@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
@@ -202,7 +203,12 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(
+              friendlyErrorMessage(
+                e,
+                fallback: AppLocalizations.of(context)!.somethingWentWrong,
+              ),
+            ),
             backgroundColor: BauhausDesign.error,
           ),
         );

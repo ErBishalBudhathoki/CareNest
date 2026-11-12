@@ -748,8 +748,20 @@ class _SignUpViewState extends ConsumerState<SignUpView>
             if (value == null || value.isEmpty) {
               return AppLocalizations.of(context)!.passwordRequired;
             }
-            if (value.length < 6) {
-              return AppLocalizations.of(context)!.passwordMinLength;
+            // Matches the backend policy (8+ characters, uppercase, number)
+            // and the reset-password screen, so a password accepted here is
+            // never rejected by the server afterwards.
+            if (value.length < 8) {
+              return 'Password must be at least 8 characters.';
+            }
+            if (!RegExp(r'[A-Z]').hasMatch(value)) {
+              return 'Password must include an uppercase letter.';
+            }
+            if (!RegExp(r'[0-9]').hasMatch(value)) {
+              return 'Password must include a number.';
+            }
+            if (!RegExp(r'[^A-Za-z0-9]').hasMatch(value)) {
+              return 'Password must include a special character.';
             }
             return null;
           },
@@ -820,6 +832,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
       signupViewModel.model.validateFields();
       if (signupViewModel.model.isValid) {
         try {
+          final signupRoute = ModalRoute.of(context);
           showAlertDialog(context);
           final response = await signupViewModel.signup(context, _formKey);
           if (!mounted) return;
@@ -835,6 +848,10 @@ class _SignUpViewState extends ConsumerState<SignUpView>
 
             Future.delayed(const Duration(milliseconds: 1200), () {
               if (!mounted) return;
+              // Only close the signup screen itself. A blind second pop used to
+              // remove the login screen underneath and strand the new account
+              // on an empty stack when a rebuild shifted the timing.
+              if (ModalRoute.of(context) != signupRoute) return;
               Navigator.of(context).pop();
             });
           } else {

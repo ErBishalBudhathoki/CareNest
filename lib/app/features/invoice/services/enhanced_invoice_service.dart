@@ -19,6 +19,7 @@ import 'package:carenest/app/features/invoice/presentation/widgets/price_prompt_
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/features/invoice/providers/period_providers.dart';
+import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
 import 'package:carenest/app/features/mileage/repositories/mileage_repository.dart';
@@ -1315,7 +1316,10 @@ class EnhancedInvoiceService {
         errorMsg = e.message;
         debugPrint('Invoice persistence blocked: ${e.message}');
       } else {
-        errorMsg = 'Error generating invoices: ${e.toString()}';
+        errorMsg = friendlyErrorMessage(
+          e,
+          fallback: 'We could not generate the invoices. Please try again.',
+        );
         debugPrint('General error in invoice generation: ${e.toString()}');
       }
 

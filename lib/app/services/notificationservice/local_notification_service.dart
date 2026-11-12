@@ -66,6 +66,25 @@ class LocalNotificationService {
     );
   }
 
+  /// Payload of the notification that launched the app from a terminated
+  /// state, if any.
+  ///
+  /// The plugin does not invoke `onDidReceiveNotificationResponse` for the
+  /// notification that started the process, so callers must read it here.
+  Future<String?> getLaunchPayload() async {
+    try {
+      final details = await _notificationsPlugin
+          .getNotificationAppLaunchDetails();
+      if (details == null || details.didNotificationLaunchApp != true) {
+        return null;
+      }
+      return details.notificationResponse?.payload;
+    } catch (e) {
+      debugPrint('DEBUG_LOCAL_NOTIF: Could not read launch details: $e');
+      return null;
+    }
+  }
+
   Future<void> createAndDisplayNotification(
     NotificationModel notificationModel,
     Map<String, dynamic> payload,
@@ -118,7 +137,9 @@ class LocalNotificationService {
         presentBadge: true,
         presentSound: true,
         sound: 'default',
-        badgeNumber: 1,
+        // No hardcoded badge count: every notification used to paint "1" on
+        // the app icon and nothing ever cleared it. Badges should come from
+        // the payload, not the display options.
         interruptionLevel: InterruptionLevel.timeSensitive,
       );
 

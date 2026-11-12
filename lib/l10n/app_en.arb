@@ -2317,7 +2317,7 @@
   "paid": "Paid",
   "passwordHint": "Enter your password",
   "passwordLabel": "Password",
-  "passwordMinLength": "Password must be at least 6 characters",
+  "passwordMinLength": "Password must be at least 8 characters, with an uppercase letter, a number, and a special character",
   "passwordRequired": "Password is required",
   "passwordsDoNotMatch": "Passwords do not match",
   "passwordUpdatedSuccess": "Password updated successfully!",
@@ -4298,5 +4298,64 @@
   "incidentReportRefLabel": "Incident report reference (optional)",
   "incidentReportRefHint": "e.g. INC-2026-03-441",
   "cancellationReason": "Cancellation reason",
-  "noticeHours": "Notice (hours)"
+  "noticeHours": "Notice (hours)",
+  "subscriptionConfirmTitle": "Confirm your subscription",
+  "subscriptionConfirmBody": "You're about to start a paid subscription. Your payment method will be charged. Do you want to continue?",
+  "subscriptionRestoreEmpty": "No previous purchases found to restore.",
+  "subscriptionActiveBanner": "Your subscription is active.",
+  "subscriptionPendingTitle": "Payment pending",
+  "subscriptionPendingMessage": "Your payment is still processing. We'll activate your subscription as soon as it completes — no need to purchase again.",
+  "subscriptionDevTools": "Developer tools",
+  "subscriptionPriceUnavailable": "Price unavailable",
+  "notificationsUnreadCount": "{count, plural, =1{{count} unread notification} other{{count} unread notifications}}",
+  "@notificationsUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "notificationsLoading": "Loading notifications…",
+  "notificationsLoadError": "Couldn't load notifications",
+  "notificationsEmptyTitle": "No notifications yet",
+  "notificationsEmptyMessage": "You're all caught up! New notifications will appear here.",
+  "notificationsMarkAsRead": "Mark as read",
+  "notificationsDelete": "Delete",
+  "verifyOtpSubtitle": "We sent a 6-digit code to {email}. Enter it below to continue.",
+  "@verifyOtpSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyOtpResendSent": "A new code was sent to {email}.",
+  "@verifyOtpResendSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "changePasswordCurrentField": "Current password",
+  "changePasswordNewField": "New password",
+  "changePasswordConfirmField": "Confirm new password",
+  "passwordRuleMinLength": "At least 8 characters",
+  "passwordRuleUppercase": "At least one uppercase letter",
+  "passwordRuleDigit": "At least one number",
+  "passwordRuleSpecial": "At least one special character",
+  "forgotPasswordCheckEmailTitle": "Check your email",
+  "forgotPasswordEnterCode": "Enter the 6-digit code sent to {email}",
+  "@forgotPasswordEnterCode": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPasswordAntiEnumeration": "If an account exists for this email address, a reset code has been sent.",
+  "aiGeneratedContentNotice": "This content was drafted with AI assistance. Please review it carefully before sending — AI can make mistakes.",
+  "aiAssistedBadge": "AI-assisted",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password"
 }

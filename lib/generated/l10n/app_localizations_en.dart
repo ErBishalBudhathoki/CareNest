@@ -4757,7 +4757,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordLabel => 'Password';
 
   @override
-  String get passwordMinLength => 'Password must be at least 6 characters';
+  String get passwordMinLength =>
+      'Password must be at least 8 characters, with an uppercase letter, a number, and a special character';
 
   @override
   String get passwordRequired => 'Password is required';
@@ -8849,4 +8850,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeHours => 'Notice (hours)';
+
+  @override
+  String get subscriptionConfirmTitle => 'Confirm your subscription';
+
+  @override
+  String get subscriptionConfirmBody =>
+      'You\'re about to start a paid subscription. Your payment method will be charged. Do you want to continue?';
+
+  @override
+  String get subscriptionRestoreEmpty =>
+      'No previous purchases found to restore.';
+
+  @override
+  String get subscriptionActiveBanner => 'Your subscription is active.';
+
+  @override
+  String get subscriptionPendingTitle => 'Payment pending';
+
+  @override
+  String get subscriptionPendingMessage =>
+      'Your payment is still processing. We\'ll activate your subscription as soon as it completes — no need to purchase again.';
+
+  @override
+  String get subscriptionDevTools => 'Developer tools';
+
+  @override
+  String get subscriptionPriceUnavailable => 'Price unavailable';
+
+  @override
+  String notificationsUnreadCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '$count unread notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsLoading => 'Loading notifications…';
+
+  @override
+  String get notificationsLoadError => 'Couldn\'t load notifications';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications yet';
+
+  @override
+  String get notificationsEmptyMessage =>
+      'You\'re all caught up! New notifications will appear here.';
+
+  @override
+  String get notificationsMarkAsRead => 'Mark as read';
+
+  @override
+  String get notificationsDelete => 'Delete';
+
+  @override
+  String verifyOtpSubtitle(String email) {
+    return 'We sent a 6-digit code to $email. Enter it below to continue.';
+  }
+
+  @override
+  String verifyOtpResendSent(String email) {
+    return 'A new code was sent to $email.';
+  }
+
+  @override
+  String get changePasswordCurrentField => 'Current password';
+
+  @override
+  String get changePasswordNewField => 'New password';
+
+  @override
+  String get changePasswordConfirmField => 'Confirm new password';
+
+  @override
+  String get passwordRuleMinLength => 'At least 8 characters';
+
+  @override
+  String get passwordRuleUppercase => 'At least one uppercase letter';
+
+  @override
+  String get passwordRuleDigit => 'At least one number';
+
+  @override
+  String get passwordRuleSpecial => 'At least one special character';
+
+  @override
+  String get forgotPasswordCheckEmailTitle => 'Check your email';
+
+  @override
+  String forgotPasswordEnterCode(String email) {
+    return 'Enter the 6-digit code sent to $email';
+  }
+
+  @override
+  String get forgotPasswordAntiEnumeration =>
+      'If an account exists for this email address, a reset code has been sent.';
+
+  @override
+  String get aiGeneratedContentNotice =>
+      'This content was drafted with AI assistance. Please review it carefully before sending — AI can make mistakes.';
+
+  @override
+  String get aiAssistedBadge => 'AI-assisted';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 }

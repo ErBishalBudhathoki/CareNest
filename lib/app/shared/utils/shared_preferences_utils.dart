@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPreferencesUtils {
@@ -306,6 +307,20 @@ class SharedPreferencesUtils {
     await init();
     await _sharedPreferences!.clear(); // .clear() is simpler for logout
     _cachedAuthToken = null;
+
+    // Offline queues hold the previous account's unsent requests, worked-time
+    // entries, and receipts. Replaying them under the next user's token would
+    // post one account's data into another, so they must not survive a logout.
+    for (final boxName in const <String>['sync_queue', 'worked_time_queue']) {
+      try {
+        final box = Hive.isBoxOpen(boxName)
+            ? Hive.box<String>(boxName)
+            : await Hive.openBox<String>(boxName);
+        await box.clear();
+      } catch (e) {
+        debugPrint('⚠️ Could not clear offline queue "$boxName": $e');
+      }
+    }
     try {
       await _secureStorage.delete(key: _kAuthTokenKey);
     } catch (e) {

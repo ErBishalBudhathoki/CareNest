@@ -1,6 +1,7 @@
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 /// Enforces max session age and provides a single logout+cleanup path.
@@ -149,6 +150,14 @@ class SessionTimeoutService {
     await _sharedPrefs.init();
     await clearSessionMetadata();
     await _sharedPrefs.clearAllUserData();
+
+    // Drop the device push token so the expired session stops receiving this
+    // account's notifications, then sign out of Firebase.
+    try {
+      await FirebaseMessaging.instance.deleteToken();
+    } catch (e) {
+      debugPrint('SessionTimeoutService: FCM token deletion failed: $e');
+    }
 
     try {
       await _auth.signOut();

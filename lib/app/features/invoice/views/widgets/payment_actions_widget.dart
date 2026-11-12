@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
@@ -104,7 +105,9 @@ class PaymentActionsWidget extends ConsumerWidget {
                         } catch (error) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(error.toString())),
+                              SnackBar(
+                                content: Text(friendlyErrorMessage(error)),
+                              ),
                             );
                           }
                         }

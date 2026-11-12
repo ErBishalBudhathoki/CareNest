@@ -32,6 +32,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   bool _loading = false;
   String? _errorMessage;
   bool _purchaseHandled = false;
+  bool _purchasePending = false;
 
   @override
   void initState() {
@@ -39,7 +40,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     _purchaseSubscription = _service.purchaseUpdates.listen(
       _onPurchaseUpdates,
       onError: (Object e) {
-        if (mounted) setState(() => _errorMessage = e.toString());
+        if (mounted) {
+          setState(() => _errorMessage = friendlyErrorMessage(e));
+        }
       },
     );
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadProduct());
@@ -119,10 +122,11 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         if (mounted) {
           setState(() {
             _purchaseHandled = true;
+            _purchasePending = false;
             _errorMessage = friendlyErrorMessage(
               purchase.error?.message,
               fallback:
-                  'The Play Store could not complete the purchase. Please try again.',
+                  'The store could not complete the purchase. Please try again.',
             );
             _loading = false;
           });
@@ -134,10 +138,24 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         } catch (_) {}
         break;
       case PurchaseStatus.canceled:
-        if (mounted) setState(() => _loading = false);
+        if (mounted) {
+          setState(() {
+            _loading = false;
+            _purchasePending = false;
+          });
+        }
         break;
       case PurchaseStatus.pending:
-        // Keep the loading indicator until the store responds.
+        // Ask-to-Buy / slow approvals can take minutes. Show an explicit
+        // "waiting for approval" state instead of an eternal spinner so the
+        // user knows the app is not stuck, and let them keep using it.
+        if (mounted) {
+          setState(() {
+            _loading = false;
+            _purchasePending = true;
+            _errorMessage = null;
+          });
+        }
         break;
     }
   }
@@ -181,6 +199,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         setState(() {
           _purchaseHandled = true;
           _loading = false;
+          _purchasePending = false;
           _errorMessage = null;
         });
         showSuccessSnack(
@@ -346,6 +365,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       _loading = true;
       _errorMessage = null;
       _purchaseHandled = false;
+      _purchasePending = false;
     });
     try {
       final product = _product ?? await _service.loadMonthlyProduct();
@@ -376,13 +396,16 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     });
     try {
       await _service.restorePurchases();
-      // Restored purchases are delivered asynchronously via the stream.
-      await Future<void>.delayed(const Duration(seconds: 5));
+      // Restored purchases arrive asynchronously via the store stream. A slow
+      // response is not proof that nothing was purchased, so this asks the
+      // user to retry instead of asserting they have no subscription.
+      await Future<void>.delayed(const Duration(seconds: 3));
       if (mounted && !_purchaseHandled) {
         setState(() {
           _loading = false;
           _errorMessage =
-              'No active subscription found to restore on this account.';
+              'The store has not confirmed a purchase yet. If you were charged, '
+              'wait a moment and tap RESTORE PURCHASES again.';
         });
       }
     } catch (e) {
@@ -459,7 +482,10 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     final statusValue = status?.asData?.value;
     final isActive = statusValue == 'active' || statusValue == 'grace';
 
-    final priceText = _product?.price ?? l10n.subscriptionPricePerMonth;
+    // The store is the only source of truth for the amount charged. A
+    // hardcoded fallback would quote a price the user may never be billed.
+    final hasStorePrice = _product != null;
+    final priceText = _product?.price ?? 'Price confirmed at checkout';
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -508,7 +534,12 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                 ),
               ),
               SizedBox(height: BauhausDesign.space4),
-              _buildPriceCard(context, l10n, priceText),
+              _buildPriceCard(
+                context,
+                l10n,
+                priceText,
+                hasStorePrice: hasStorePrice,
+              ),
               SizedBox(height: BauhausDesign.space4),
               _buildFeaturesList(context, l10n),
               SizedBox(height: BauhausDesign.space4),
@@ -524,7 +555,41 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                   ),
                 ),
               if (_errorMessage != null) SizedBox(height: BauhausDesign.space4),
-              _buildButtons(context, l10n, isActive: isActive),
+              if (_purchasePending) ...[
+                Container(
+                  padding: const EdgeInsets.all(BauhausDesign.space3),
+                  decoration: BoxDecoration(
+                    color: BauhausDesign.warning.withValues(alpha: 0.12),
+                    border: Border.all(color: BauhausDesign.warning, width: 2),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.hourglass_top, color: BauhausDesign.warning),
+                      SizedBox(width: BauhausDesign.space3),
+                      Expanded(
+                        child: Text(
+                          'WAITING FOR STORE APPROVAL\n'
+                          'Your subscription activates automatically as soon as '
+                          'the store confirms the payment. You can keep using '
+                          'the app and return to this screen at any time.',
+                          style: BauhausDesign.getTextTheme(context).bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: BauhausDesign.space4),
+              ],
+              _buildButtons(
+                context,
+                l10n,
+                isActive: isActive,
+                isPending: _purchasePending,
+              ),
             ],
           ),
         ),
@@ -590,8 +655,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   Widget _buildPriceCard(
     BuildContext context,
     AppLocalizations l10n,
-    String priceText,
-  ) {
+    String priceText, {
+    required bool hasStorePrice,
+  }) {
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space4),
       decoration: BoxDecoration(
@@ -627,11 +693,19 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               ],
             ),
           ),
-          Text(
-            priceText,
-            style: BauhausDesign.getTextTheme(
-              context,
-            ).displaySmall?.copyWith(color: BauhausDesign.primary),
+          Flexible(
+            child: Text(
+              priceText,
+              textAlign: TextAlign.end,
+              style: hasStorePrice
+                  ? BauhausDesign.getTextTheme(
+                      context,
+                    ).displaySmall?.copyWith(color: BauhausDesign.primary)
+                  : BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+            ),
           ),
         ],
       ),
@@ -687,6 +761,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     BuildContext context,
     AppLocalizations l10n, {
     required bool isActive,
+    required bool isPending,
   }) {
     final theme = BauhausDesign.getTextTheme(context);
     return Column(
@@ -694,7 +769,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       children: [
         ElevatedButton(
           // Already subscribed: don't offer another purchase.
-          onPressed: (_loading || isActive) ? null : _handleSubscribe,
+          onPressed: (_loading || isActive || isPending)
+              ? null
+              : _handleSubscribe,
           style: ElevatedButton.styleFrom(
             backgroundColor: isActive
                 ? Theme.of(context).colorScheme.surfaceContainer
@@ -721,7 +798,11 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                   ),
                 )
               : Text(
-                  isActive ? 'SUBSCRIPTION ACTIVE' : l10n.subscriptionBuyButton,
+                  isActive
+                      ? 'SUBSCRIPTION ACTIVE'
+                      : isPending
+                      ? 'AWAITING STORE APPROVAL'
+                      : l10n.subscriptionBuyButton,
                   style: theme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w900,
                     color: isActive

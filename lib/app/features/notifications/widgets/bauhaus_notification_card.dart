@@ -93,15 +93,20 @@ class BauhausNotificationCard extends StatelessWidget {
                     ),
                     if (isUnread) ...[
                       const SizedBox(width: BauhausDesign.space2),
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: BauhausDesign.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1,
+                      // The dot alone communicates unread state by colour only,
+                      // which screen readers and colour-blind users miss.
+                      Semantics(
+                        label: 'Unread',
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: BauhausDesign.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.outline,
+                              width: 1,
+                            ),
                           ),
                         ),
                       ),
@@ -155,6 +160,7 @@ class BauhausNotificationCard extends StatelessWidget {
       width: 24,
       child: PopupMenuButton<String>(
         padding: EdgeInsets.zero,
+        tooltip: 'Notification options',
         icon: Icon(
           Icons.more_horiz_rounded,
           color: Theme.of(context).colorScheme.onSurfaceVariant,

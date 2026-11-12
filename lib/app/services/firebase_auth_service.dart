@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:carenest/config/environment.dart';
@@ -235,6 +236,13 @@ class FirebaseAuthService {
   /// Sign out
   Future<void> signOut() async {
     try {
+      // Drop the device push token first: otherwise this phone keeps receiving
+      // the previous account's notifications after someone else signs in.
+      try {
+        await FirebaseMessaging.instance.deleteToken();
+      } catch (e) {
+        debugPrint('⚠️ FCM token deletion failed: $e');
+      }
       await _auth.signOut();
       debugPrint('✅ User signed out');
     } catch (e) {

@@ -198,7 +198,6 @@ Future<void> _initializeFirebase() async {
     debugPrint('\n=== FCM TOKEN REFRESHED ===');
     debugPrint('Timestamp: ${DateTime.now().toIso8601String()}');
     debugPrint('New Token: ${newToken.substring(0, 20)}...');
-    debugPrint('Full New Token: $newToken');
     debugPrint('=== END TOKEN REFRESH ===\n');
   });
 

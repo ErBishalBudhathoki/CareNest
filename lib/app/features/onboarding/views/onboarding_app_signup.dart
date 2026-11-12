@@ -95,6 +95,19 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
     widget.onNext();
   }
 
+  /// Social sign-in has no provider wired up yet. Say so instead of advancing
+  /// the flow as if the user had signed in.
+  void _showSocialUnavailable(String provider) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '$provider sign-in is not available yet. Create an account with your '
+          'email instead.',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = BauhausDesign.getTextTheme(context);
@@ -191,7 +204,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
                           child: _SocialButton(
                             label: 'Google',
                             icon: Icons.g_mobiledata,
-                            onTap: widget.onNext,
+                            onTap: () => _showSocialUnavailable('Google'),
                           ),
                         ),
                         const SizedBox(width: BauhausDesign.space3),
@@ -199,7 +212,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
                           child: _SocialButton(
                             label: 'Apple',
                             icon: Icons.apple,
-                            onTap: widget.onNext,
+                            onTap: () => _showSocialUnavailable('Apple'),
                           ),
                         ),
                       ],

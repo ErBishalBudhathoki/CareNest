@@ -198,13 +198,23 @@ class InvoiceAIDashboard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'AI-POWERED INVOICING',
-                        style: textTheme.titleMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'AI-POWERED INVOICING',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: BauhausDesign.space2),
+                          const _AiAssistedBadge(),
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -450,6 +460,7 @@ class InvoiceAIDashboard extends ConsumerWidget {
       body:
           'Generate invoices manually right now for all un-invoiced appointments? Note: Automated background generation runs weekly based on organization settings.',
       primaryLabel: 'GENERATE NOW',
+      showAiDisclosure: true,
       onPrimary: () async {
         Navigator.pop(context); // close dialog
 
@@ -543,6 +554,7 @@ class InvoiceAIDashboard extends ConsumerWidget {
     required String body,
     String? primaryLabel,
     VoidCallback? onPrimary,
+    bool showAiDisclosure = false,
   }) {
     final textTheme = BauhausDesign.getTextTheme(context);
     showDialog(
@@ -561,12 +573,22 @@ class InvoiceAIDashboard extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  if (showAiDisclosure) ...[
+                    const SizedBox(width: BauhausDesign.space2),
+                    const _AiAssistedBadge(),
+                  ],
+                ],
               ),
               const SizedBox(height: BauhausDesign.space3),
               Text(
@@ -575,6 +597,12 @@ class InvoiceAIDashboard extends ConsumerWidget {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
+              if (showAiDisclosure) ...[
+                const SizedBox(height: BauhausDesign.space3),
+                // AI disclosure — persistent, non-dismissible caption shown
+                // before the user confirms AI-drafted content.
+                const _AiDisclosureCaption(),
+              ],
               const SizedBox(height: BauhausDesign.space5),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -758,6 +786,10 @@ class _QuickGenerateWidgetState extends ConsumerState<_QuickGenerateWidget> {
             ),
           ),
           const SizedBox(height: BauhausDesign.space3),
+          // AI disclosure — persistent, non-dismissible caption shown before
+          // the user sends AI-drafted content.
+          _AiDisclosureCaption(),
+          const SizedBox(height: BauhausDesign.space3),
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -798,6 +830,64 @@ class _QuickGenerateWidgetState extends ConsumerState<_QuickGenerateWidget> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Small "AI-assisted" chip shown wherever AI-drafted content is surfaced.
+class _AiAssistedBadge extends StatelessWidget {
+  const _AiAssistedBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final textTheme = BauhausDesign.getTextTheme(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: BauhausDesign.space2,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: BauhausDesign.primary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
+        border: Border.all(color: BauhausDesign.primary, width: 1),
+      ),
+      child: Text(
+        l10n.aiAssistedBadge,
+        style: textTheme.labelSmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+}
+
+/// Persistent, non-dismissible disclosure shown before the user sends or
+/// confirms AI-drafted invoice content.
+class _AiDisclosureCaption extends StatelessWidget {
+  const _AiDisclosureCaption();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final textTheme = BauhausDesign.getTextTheme(context);
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.info_outline, size: 16, color: color),
+        const SizedBox(width: BauhausDesign.space2),
+        Expanded(
+          child: Text(
+            l10n.aiGeneratedContentNotice,
+            style: textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }

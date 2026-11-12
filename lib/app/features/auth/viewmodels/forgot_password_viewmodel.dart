@@ -1,6 +1,7 @@
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/features/auth/models/forgotPassword_model.dart';
 import 'package:carenest/app/features/auth/widgets/enhanced_auth_dialog.dart';
 
@@ -66,9 +67,17 @@ class ForgotPasswordViewModel extends Notifier<bool> {
     } catch (e) {
       if (!context.mounted) return;
       debugPrint(e.toString());
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text((e).toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            friendlyErrorMessage(
+              e,
+              fallback:
+                  'We could not send the reset code. Check your connection and try again.',
+            ),
+          ),
+        ),
+      );
     } finally {
       _setLoading(false); // Set loading to false when request completes
     }

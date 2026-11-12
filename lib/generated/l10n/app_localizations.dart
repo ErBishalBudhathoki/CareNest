@@ -8707,7 +8707,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordMinLength.
   ///
   /// In en, this message translates to:
-  /// **'Password must be at least 6 characters'**
+  /// **'Password must be at least 8 characters, with an uppercase letter, a number, and a special character'**
   String get passwordMinLength;
 
   /// No description provided for @passwordRequired.
@@ -16285,6 +16285,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notice (hours)'**
   String get noticeHours;
+
+  /// No description provided for @subscriptionConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your subscription'**
+  String get subscriptionConfirmTitle;
+
+  /// No description provided for @subscriptionConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re about to start a paid subscription. Your payment method will be charged. Do you want to continue?'**
+  String get subscriptionConfirmBody;
+
+  /// No description provided for @subscriptionRestoreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous purchases found to restore.'**
+  String get subscriptionRestoreEmpty;
+
+  /// No description provided for @subscriptionActiveBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is active.'**
+  String get subscriptionActiveBanner;
+
+  /// No description provided for @subscriptionPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending'**
+  String get subscriptionPendingTitle;
+
+  /// No description provided for @subscriptionPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is still processing. We\'ll activate your subscription as soon as it completes — no need to purchase again.'**
+  String get subscriptionPendingMessage;
+
+  /// No description provided for @subscriptionDevTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer tools'**
+  String get subscriptionDevTools;
+
+  /// No description provided for @subscriptionPriceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Price unavailable'**
+  String get subscriptionPriceUnavailable;
+
+  /// No description provided for @notificationsUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} unread notification} other{{count} unread notifications}}'**
+  String notificationsUnreadCount(num count);
+
+  /// No description provided for @notificationsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading notifications…'**
+  String get notificationsLoading;
+
+  /// No description provided for @notificationsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load notifications'**
+  String get notificationsLoadError;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up! New notifications will appear here.'**
+  String get notificationsEmptyMessage;
+
+  /// No description provided for @notificationsMarkAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get notificationsMarkAsRead;
+
+  /// No description provided for @notificationsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get notificationsDelete;
+
+  /// No description provided for @verifyOtpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. Enter it below to continue.'**
+  String verifyOtpSubtitle(String email);
+
+  /// No description provided for @verifyOtpResendSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code was sent to {email}.'**
+  String verifyOtpResendSent(String email);
+
+  /// No description provided for @changePasswordCurrentField.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get changePasswordCurrentField;
+
+  /// No description provided for @changePasswordNewField.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get changePasswordNewField;
+
+  /// No description provided for @changePasswordConfirmField.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get changePasswordConfirmField;
+
+  /// No description provided for @passwordRuleMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get passwordRuleMinLength;
+
+  /// No description provided for @passwordRuleUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one uppercase letter'**
+  String get passwordRuleUppercase;
+
+  /// No description provided for @passwordRuleDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one number'**
+  String get passwordRuleDigit;
+
+  /// No description provided for @passwordRuleSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one special character'**
+  String get passwordRuleSpecial;
+
+  /// No description provided for @forgotPasswordCheckEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get forgotPasswordCheckEmailTitle;
+
+  /// No description provided for @forgotPasswordEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to {email}'**
+  String forgotPasswordEnterCode(String email);
+
+  /// No description provided for @forgotPasswordAntiEnumeration.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email address, a reset code has been sent.'**
+  String get forgotPasswordAntiEnumeration;
+
+  /// No description provided for @aiGeneratedContentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This content was drafted with AI assistance. Please review it carefully before sending — AI can make mistakes.'**
+  String get aiGeneratedContentNotice;
+
+  /// No description provided for @aiAssistedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-assisted'**
+  String get aiAssistedBadge;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate

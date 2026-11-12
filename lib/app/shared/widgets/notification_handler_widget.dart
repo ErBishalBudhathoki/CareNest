@@ -14,6 +14,7 @@ import 'package:carenest/app/features/home/viewmodels/home_viewmodel.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/client_portal/views/client_invoice_detail_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/core/utils/navigation.dart';
 
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
@@ -118,11 +119,13 @@ class _NotificationHandlerState extends ConsumerState<NotificationHandler>
               _debugLog(
                 'DEBUG_NOTIF_HANDLER: Navigating to invoice details for ID: $invoiceId',
               );
-              if (invoiceId.isNotEmpty && mounted) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        ClientInvoiceDetailView(invoiceId: invoiceId),
+              if (invoiceId.isNotEmpty) {
+                _navigate(
+                  (navigator) => navigator.push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          ClientInvoiceDetailView(invoiceId: invoiceId),
+                    ),
                   ),
                 );
               }
@@ -152,20 +155,20 @@ class _NotificationHandlerState extends ConsumerState<NotificationHandler>
             _debugLog(
               'DEBUG_NOTIF_HANDLER: Roster publish notification, role-aware navigation',
             );
-            if (SharedPreferencesUtils().getRole() == UserRole.admin &&
-                mounted) {
-              Navigator.of(
-                context,
-                rootNavigator: true,
-              ).pushNamed(Routes.silDashboard);
+            if (SharedPreferencesUtils().getRole() == UserRole.admin) {
+              _navigate(
+                (navigator) => navigator.pushNamed(Routes.silDashboard),
+              );
             } else {
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                '/bottomNavBar',
-                (route) => false,
-                arguments: {
-                  'email': SharedPreferencesUtils().getUserEmail() ?? '',
-                  'role': UserRole.employee,
-                },
+              _navigate(
+                (navigator) => navigator.pushNamedAndRemoveUntil(
+                  '/bottomNavBar',
+                  (route) => false,
+                  arguments: {
+                    'email': SharedPreferencesUtils().getUserEmail() ?? '',
+                    'role': UserRole.employee,
+                  },
+                ),
               );
             }
             break;
@@ -174,13 +177,16 @@ class _NotificationHandlerState extends ConsumerState<NotificationHandler>
               'DEBUG_NOTIF_HANDLER: Navigating to home for emergency broadcast',
             );
             // Navigation to home will trigger refresh on load
-            Navigator.of(context).pushNamedAndRemoveUntil(
-              '/bottomNavBar',
-              (route) => false,
-              arguments: {
-                'email': SharedPreferencesUtils().getUserEmail() ?? '',
-                'role': UserRole.employee, // Default to employee for this view
-              },
+            _navigate(
+              (navigator) => navigator.pushNamedAndRemoveUntil(
+                '/bottomNavBar',
+                (route) => false,
+                arguments: {
+                  'email': SharedPreferencesUtils().getUserEmail() ?? '',
+                  'role':
+                      UserRole.employee, // Default to employee for this view
+                },
+              ),
             );
             break;
           default:
@@ -206,6 +212,73 @@ class _NotificationHandlerState extends ConsumerState<NotificationHandler>
       }
     } catch (e) {
       _debugLog('DEBUG_NOTIF_HANDLER: Error handling notification action: $e');
+    }
+  }
+
+  /// Runs a navigation action on the root navigator.
+  ///
+  /// Notification taps can arrive before this widget is mounted (app launched
+  /// from a terminated state), when no `BuildContext` is safe to use, so this
+  /// resolves [navigatorKey] and retries briefly instead of dropping the tap.
+  void _navigate(
+    void Function(NavigatorState navigator) action, {
+    int attempt = 0,
+  }) {
+    final navigator = navigatorKey.currentState;
+    if (navigator != null) {
+      action(navigator);
+      return;
+    }
+    if (attempt >= 20) {
+      _debugLog(
+        'DEBUG_NOTIF_HANDLER: Navigator unavailable - dropping notification navigation',
+      );
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(
+        const Duration(milliseconds: 150),
+        () => _navigate(action, attempt: attempt + 1),
+      );
+    });
+  }
+
+  /// Routes taps on notifications shown by the system tray while the app was
+  /// backgrounded. The local-notification callback does not fire for these.
+  void _listenForNotificationTaps() {
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      _debugLog('DEBUG_NOTIF_HANDLER: App opened from background notification');
+      _handleNotificationAction(Map<String, dynamic>.from(message.data));
+    });
+  }
+
+  /// Handles the notification that launched the app from a terminated state.
+  Future<void> _handleInitialNotificationTap() async {
+    try {
+      final initialMessage = await FirebaseMessaging.instance
+          .getInitialMessage();
+      if (initialMessage != null && initialMessage.data.isNotEmpty) {
+        _debugLog(
+          'DEBUG_NOTIF_HANDLER: App launched from terminated FCM notification',
+        );
+        _handleNotificationAction(
+          Map<String, dynamic>.from(initialMessage.data),
+        );
+        return;
+      }
+
+      final launchPayload = await _localNotificationService.getLaunchPayload();
+      if (launchPayload == null || launchPayload.isEmpty) return;
+
+      final decoded = json.decode(launchPayload);
+      if (decoded is Map<String, dynamic>) {
+        _debugLog(
+          'DEBUG_NOTIF_HANDLER: App launched from local notification tap',
+        );
+        _handleNotificationAction(decoded);
+      }
+    } catch (e) {
+      _debugLog('DEBUG_NOTIF_HANDLER: Error handling launch notification: $e');
     }
   }
 
@@ -331,6 +404,12 @@ class _NotificationHandlerState extends ConsumerState<NotificationHandler>
           'DEBUG_NOTIF_HANDLER: ℹ️ Permissions not granted — FCM token registered, foreground display skipped',
         );
       }
+
+      // Step 6: Route taps that open the app. The local-notification callback
+      // only covers notifications this app displayed itself, so background and
+      // cold-start taps need the FCM / launch-details paths.
+      _listenForNotificationTaps();
+      await _handleInitialNotificationTap();
     } catch (e) {
       _debugLog(
         'DEBUG_NOTIF_HANDLER: ❌ Error initializing notification system: $e',

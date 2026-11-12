@@ -1,4 +1,6 @@
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/utils/user_messages.dart';
+import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -107,7 +109,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
         ),
         const SizedBox(height: 32),
         Text(
-          'Enter reset code',
+          AppLocalizations.of(context)!.verifyOtpTitle,
           style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
             color: colorScheme.onSurface,
             fontWeight: FontWeight.bold,
@@ -115,7 +117,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
         ),
         const SizedBox(height: 12),
         Text(
-          'We sent a 6-digit code to ${widget.email}.',
+          AppLocalizations.of(context)!.verifyOtpSubtitle(widget.email),
           style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -256,20 +258,25 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
           .sendOTP(widget.email.trim());
       if (!mounted) return;
 
+      final l10n = AppLocalizations.of(context)!;
       final success =
           response['success'] == true || response['statusCode'] == 200;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            success
-                ? 'Password reset code sent.'
-                : (response['message']?.toString() ??
-                      AppLocalizations.of(context)!.somethingWentWrong),
-          ),
-          backgroundColor: success
-              ? BauhausDesign.success
-              : BauhausDesign.error,
+      showAppSnackBar(
+        context,
+        success
+            ? l10n.verifyOtpResendSent(widget.email.trim())
+            : (response['message']?.toString() ?? l10n.somethingWentWrong),
+        type: success ? AppSnackType.success : AppSnackType.error,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        friendlyErrorMessage(
+          e,
+          fallback: AppLocalizations.of(context)!.failedToSendCode,
         ),
+        type: AppSnackType.error,
       );
     } finally {
       if (mounted) {

@@ -182,13 +182,22 @@ class FcmTokenManager {
         );
 
         try {
-          await _apiMethod.registerFcmToken(
+          final result = await _apiMethod.registerFcmToken(
             userEmail,
             organizationId,
             currentToken,
             deviceId: _deviceId,
             deviceInfo: _deviceInfo,
           );
+          if (result['success'] != true) {
+            // The backend binds the token to the authenticated caller and
+            // rejects anonymous/mismatched requests. Do not cache the token
+            // as registered, so the next signed-in attempt retries instead of
+            // silently going 24h without push notifications.
+            throw Exception(
+              'Backend rejected FCM token registration: ${result['message']}',
+            );
+          }
           debugPrint('✅ Token sent to backend successfully');
 
           // Save the token and timestamp
@@ -231,13 +240,19 @@ class FcmTokenManager {
 
       // Send the new token to the backend
       debugPrint('Sending refreshed token to backend...');
-      await _apiMethod.registerFcmToken(
+      final result = await _apiMethod.registerFcmToken(
         userEmail,
         organizationId,
         newToken,
         deviceId: _deviceId,
         deviceInfo: _deviceInfo,
       );
+      if (result['success'] != true) {
+        debugPrint(
+          '❌ Backend rejected refreshed FCM token: ${result['message']}',
+        );
+        return;
+      }
       debugPrint('✅ Refreshed token sent to backend successfully');
 
       // Save the new token and timestamp
@@ -337,13 +352,19 @@ class FcmTokenManager {
       }
 
       // Send the token to the backend
-      await _apiMethod.registerFcmToken(
+      final result = await _apiMethod.registerFcmToken(
         userEmail,
         organizationId,
         currentToken,
         deviceId: _deviceId,
         deviceInfo: _deviceInfo,
       );
+      if (result['success'] != true) {
+        debugPrint(
+          'FCM Token Manager: Backend rejected token: ${result['message']}',
+        );
+        return false;
+      }
 
       // Save the token and timestamp
       await _saveTokenInfo(currentToken);
