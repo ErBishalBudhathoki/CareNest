@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:carenest/app/core/services/offline/queue_purge_marker.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter/foundation.dart';
 
@@ -82,6 +83,12 @@ class SyncManager {
   Future<void> init() async {
     await Hive.initFlutter();
     _queueBox = await Hive.openBox<String>('sync_queue');
+    try {
+      // A logout may have flagged the queue while this box was closed.
+      await QueuePurgeMarker.clearIfRequested(_queueBox!);
+    } catch (_) {
+      // Never block sync start-up on the purge bookkeeping.
+    }
 
     // Listen for connectivity changes
     _connectivity.onConnectivityChanged.listen((results) {

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:carenest/app/core/services/offline/queue_purge_marker.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -311,15 +312,32 @@ class SharedPreferencesUtils {
     // Offline queues hold the previous account's unsent requests, worked-time
     // entries, and receipts. Replaying them under the next user's token would
     // post one account's data into another, so they must not survive a logout.
-    // Only boxes the queue services have already opened are cleared. Opening
-    // one here throws when Hive has no path (tests, or an early logout), and
-    // that failure must never block the rest of the logout.
+    // Mark first so a queue whose box is closed here is purged by its service
+    // before it is read on the next start.
+    try {
+      await QueuePurgeMarker.request();
+    } catch (e) {
+      debugPrint('⚠️ Could not flag offline queues for purge: $e');
+    }
+
+    var queuesOpen = true;
     for (final boxName in const <String>['sync_queue', 'worked_time_queue']) {
       try {
-        if (!Hive.isBoxOpen(boxName)) continue;
+        if (!Hive.isBoxOpen(boxName)) {
+          queuesOpen = false;
+          continue;
+        }
         await Hive.box<String>(boxName).clear();
       } catch (e) {
-        debugPrint('⚠️ Could not clear offline queue "$boxName": $e');
+        queuesOpen = false;
+        debugPrint('⚠️ Could not clear open queue "$boxName": $e');
+      }
+    }
+    if (queuesOpen) {
+      try {
+        await QueuePurgeMarker.forget();
+      } catch (e) {
+        debugPrint('⚠️ Could not clear queue purge marker: $e');
       }
     }
     try {

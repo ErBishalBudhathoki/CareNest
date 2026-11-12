@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:carenest/backend/api_method.dart';
 import 'package:flutter/foundation.dart';
+import 'package:carenest/app/core/services/offline/queue_purge_marker.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 /// Durable queue for end-of-shift worked-time saves.
@@ -26,6 +27,12 @@ class WorkedTimeQueueService {
       await Hive.initFlutter();
     } catch (_) {}
     _box = await Hive.openBox<String>(_boxName);
+    try {
+      // A logout may have flagged the queue while this box was closed.
+      await QueuePurgeMarker.clearIfRequested(_box!);
+    } catch (_) {
+      // Never block queue use on the purge bookkeeping.
+    }
     return _box!;
   }
 
