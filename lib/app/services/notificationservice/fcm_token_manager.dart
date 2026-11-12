@@ -236,7 +236,7 @@ class FcmTokenManager {
       debugPrint('\n--- PROCESSING TOKEN REFRESH ---');
       debugPrint('User Email: $userEmail');
       debugPrint('Organization ID: $organizationId');
-      debugPrint('New Token: $newToken');
+      debugPrint('New Token: ${newToken.substring(0, 20)}...');
 
       // Send the new token to the backend
       debugPrint('Sending refreshed token to backend...');

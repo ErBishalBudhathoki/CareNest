@@ -162,7 +162,6 @@ Future<void> _initializeFirebase() async {
     debugPrint('\n=== FCM TOKEN REFRESHED ===');
     debugPrint('Timestamp: ${DateTime.now().toIso8601String()}');
     debugPrint('New Token: ${newToken.substring(0, 20)}...');
-    debugPrint('Full New Token: $newToken');
     debugPrint('=== END TOKEN REFRESH ===\n');
   });
 
@@ -347,6 +346,13 @@ class MyApp extends ConsumerWidget {
         themeMode: ref.watch(themeModeProvider),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        // Dense brutalist cards use fixed heights, so the system font scale is
+        // bounded rather than allowed to overflow to 2x and clip controls.
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          minScaleFactor: 0.9,
+          maxScaleFactor: 1.3,
+          child: child ?? const SizedBox.shrink(),
+        ),
         debugShowCheckedModeBanner: false,
         initialRoute: '/splashScreen',
         routes: AppPages.buildRoutes(),
