@@ -311,12 +311,13 @@ class SharedPreferencesUtils {
     // Offline queues hold the previous account's unsent requests, worked-time
     // entries, and receipts. Replaying them under the next user's token would
     // post one account's data into another, so they must not survive a logout.
+    // Only boxes the queue services have already opened are cleared. Opening
+    // one here throws when Hive has no path (tests, or an early logout), and
+    // that failure must never block the rest of the logout.
     for (final boxName in const <String>['sync_queue', 'worked_time_queue']) {
       try {
-        final box = Hive.isBoxOpen(boxName)
-            ? Hive.box<String>(boxName)
-            : await Hive.openBox<String>(boxName);
-        await box.clear();
+        if (!Hive.isBoxOpen(boxName)) continue;
+        await Hive.box<String>(boxName).clear();
       } catch (e) {
         debugPrint('⚠️ Could not clear offline queue "$boxName": $e');
       }

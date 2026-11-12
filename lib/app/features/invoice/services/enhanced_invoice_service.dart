@@ -27,6 +27,18 @@ import 'package:carenest/app/features/mileage/repositories/mileage_repository.da
 /// Thrown when an NDIA-managed invoice contains a price above the NDIS cap.
 /// Claiming above the cap is invalid, so generation is refused rather than
 /// producing an invoice that the NDIA will reject.
+/// A user-facing validation failure (for example a negative tax rate). Its
+/// message is written for the person on the screen, so it must reach them
+/// instead of being replaced by the generic generation fallback.
+class InvoiceValidationException implements Exception {
+  final String message;
+
+  const InvoiceValidationException(this.message);
+
+  @override
+  String toString() => message;
+}
+
 class PriceCapExceededException implements Exception {
   final String message;
   const PriceCapExceededException(this.message);
@@ -367,7 +379,7 @@ class EnhancedInvoiceService {
       // Validate tax rate based on applyTax flag
       // Allow 0% tax for businesses with zero GST; only block negatives
       if (applyTax && taxRate < 0) {
-        throw Exception(l10n.taxRateNegativeError);
+        throw InvoiceValidationException(l10n.taxRateNegativeError);
       } else if (!applyTax && taxRate != 0) {
         taxRate = 0.0; // Force tax rate to 0 when tax is not applied
       }
@@ -1315,6 +1327,9 @@ class EnhancedInvoiceService {
       } else if (e is InvoiceSaveBlockedException) {
         errorMsg = e.message;
         debugPrint('Invoice persistence blocked: ${e.message}');
+      } else if (e is InvoiceValidationException) {
+        errorMsg = e.message;
+        debugPrint('Invoice validation failed: ${e.message}');
       } else {
         errorMsg = friendlyErrorMessage(
           e,

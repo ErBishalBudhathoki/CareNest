@@ -99,7 +99,9 @@ class FirebaseMessagingService {
       }
     }
     final fcmToken = await FirebaseMessaging.instance.getToken();
-    debugPrint('DEBUG_FCM: FCM Token: ${fcmToken ?? "token not available"}');
+    debugPrint(
+      'DEBUG_FCM: FCM Token: ${fcmToken == null ? "not available" : "${fcmToken.substring(0, 15)}..."}',
+    );
 
     // Add token refresh listener
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {

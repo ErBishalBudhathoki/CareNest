@@ -125,7 +125,13 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: resolvedForeground,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
+      // Amber bars need dark status icons; callers that pass a dark
+      // background still get light icons.
+      systemOverlayStyle:
+          ThemeData.estimateBrightnessForColor(resolvedBackground) ==
+              Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       elevation: 0,
       // Match reference: 2px solid bottom border using onSurface color
       shape: Border(
