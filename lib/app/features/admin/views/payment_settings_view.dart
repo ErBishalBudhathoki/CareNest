@@ -24,6 +24,7 @@ class PaymentSettingsView extends ConsumerStatefulWidget {
 class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
     with WidgetsBindingObserver {
   String? _organizationId;
+  bool _stripeActionBusy = false;
 
   @override
   void initState() {
@@ -85,6 +86,21 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
     final statusMap = connectStatus?.asData?.value;
     final isLinked = statusMap?['hasAccount'] == true;
     final isConnected = stripeCanCharge(statusMap);
+    // "No account linked" and "we could not find out" are different states.
+    // Treating an unfinished or failed request as unlinked told operators their
+    // Stripe account had vanished and offered to create a second one.
+    final hasStatusError = connectStatus?.hasError ?? false;
+    final isStatusUnknown = statusMap == null;
+    final statusLabel = isConnected
+        ? 'CONNECTED'
+        : isStatusUnknown
+        ? (hasStatusError ? 'STATUS UNAVAILABLE' : 'CHECKING STATUS')
+        : isLinked
+        ? 'ACTION NEEDED'
+        : 'NOT CONNECTED';
+    final statusColor = isConnected
+        ? BauhausDesign.success
+        : (isStatusUnknown ? BauhausDesign.secondary : BauhausDesign.warning);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -172,16 +188,14 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                         vertical: BauhausDesign.space1,
                       ),
                       decoration: BoxDecoration(
-                        color: isConnected
-                            ? BauhausDesign.success
-                            : BauhausDesign.warning,
+                        color: statusColor,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.outline,
                           width: 1,
                         ),
                       ),
                       child: Text(
-                        isConnected ? 'CONNECTED' : 'ACTION NEEDED',
+                        statusLabel,
                         style: BauhausDesign.getTextTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
@@ -255,6 +269,10 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               Text(
                                 isConnected
                                     ? 'ACCOUNT CONNECTED'
+                                    : isStatusUnknown
+                                    ? (hasStatusError
+                                          ? 'STATUS UNAVAILABLE'
+                                          : 'CHECKING STRIPE STATUS…')
                                     : (isLinked
                                           ? AppLocalizations.of(
                                               context,
@@ -273,6 +291,10 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               Text(
                                 isConnected
                                     ? 'Your Stripe account is active and ready to receive payouts.'
+                                    : isStatusUnknown
+                                    ? (hasStatusError
+                                          ? 'We could not confirm this organisation\'s Stripe status. Retry before linking an account.'
+                                          : 'Checking whether this organisation already has a Stripe account.')
                                     : (isLinked
                                           ? AppLocalizations.of(
                                               context,
@@ -292,34 +314,47 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                       ],
                     ),
                     const SizedBox(height: BauhausDesign.space4),
-                    if (!isLinked)
+                    if (isStatusUnknown)
                       InkWell(
-                        onTap: () async {
-                          if (organizationId == null) {
-                            showErrorSnack(
+                        onTap: hasStatusError && organizationId != null
+                            ? () {
+                                ref.invalidate(
+                                  stripeConnectStatusProvider(organizationId),
+                                );
+                              }
+                            : null,
+                        child: Container(
+                          height: 50,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Theme.of(
                               context,
-                              'We could not load your organisation. Please reopen the screen.',
-                            );
-                            return;
-                          }
-                          try {
-                            final url = await ref
-                                .read(paymentViewModelProvider.notifier)
-                                .createOnboardingLink(organizationId);
-                            final uri = Uri.tryParse(url);
-                            if (uri == null ||
-                                !await launchUrl(
-                                  uri,
-                                  mode: LaunchMode.externalApplication,
-                                )) {
-                              throw Exception('Could not launch Stripe URL');
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              showErrorSnack(context, friendlyStripeError(e));
-                            }
-                          }
-                        },
+                            ).colorScheme.surfaceContainer,
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.outline,
+                              width: 2,
+                            ),
+                          ),
+                          child: Text(
+                            hasStatusError
+                                ? 'RETRY STATUS CHECK'
+                                : 'CHECKING STRIPE STATUS…',
+                            style: BauhausDesign.getTextTheme(context)
+                                .labelLarge
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                          ),
+                        ),
+                      )
+                    else if (!isLinked)
+                      InkWell(
+                        onTap: _stripeActionBusy
+                            ? null
+                            : () => _openStripeOnboarding(organizationId),
                         child: Container(
                           height: 50,
                           alignment: Alignment.center,
@@ -332,7 +367,9 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             boxShadow: const [BauhausDesign.shadowHardSm],
                           ),
                           child: Text(
-                            'CONNECT WITH STRIPE',
+                            _stripeActionBusy
+                                ? 'OPENING STRIPE…'
+                                : 'CONNECT WITH STRIPE',
                             style: BauhausDesign.getTextTheme(context)
                                 .labelLarge
                                 ?.copyWith(
@@ -346,26 +383,9 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                       )
                     else if (!isConnected)
                       InkWell(
-                        onTap: () async {
-                          if (organizationId == null) return;
-                          try {
-                            final url = await ref
-                                .read(paymentViewModelProvider.notifier)
-                                .createOnboardingLink(organizationId);
-                            final uri = Uri.tryParse(url);
-                            if (uri == null ||
-                                !await launchUrl(
-                                  uri,
-                                  mode: LaunchMode.externalApplication,
-                                )) {
-                              throw Exception('Could not launch Stripe URL');
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              showErrorSnack(context, friendlyStripeError(e));
-                            }
-                          }
-                        },
+                        onTap: _stripeActionBusy
+                            ? null
+                            : () => _openStripeOnboarding(organizationId),
                         child: Container(
                           height: 50,
                           alignment: Alignment.center,
@@ -378,9 +398,11 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             boxShadow: const [BauhausDesign.shadowHardSm],
                           ),
                           child: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.stripeCompleteVerification,
+                            _stripeActionBusy
+                                ? 'OPENING STRIPE…'
+                                : AppLocalizations.of(
+                                    context,
+                                  )!.stripeCompleteVerification,
                             style: BauhausDesign.getTextTheme(context)
                                 .labelLarge
                                 ?.copyWith(
@@ -469,6 +491,34 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
     );
   }
 
+  /// Opens Stripe onboarding once, ignoring repeat taps while the link is
+  /// being created and handed to the browser.
+  Future<void> _openStripeOnboarding(String? organizationId) async {
+    if (_stripeActionBusy) return;
+    if (organizationId == null) {
+      showErrorSnack(
+        context,
+        'We could not load your organisation. Please reopen the screen.',
+      );
+      return;
+    }
+    setState(() => _stripeActionBusy = true);
+    try {
+      final url = await ref
+          .read(paymentViewModelProvider.notifier)
+          .createOnboardingLink(organizationId);
+      final uri = Uri.tryParse(url);
+      if (uri == null ||
+          !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        throw Exception('Could not launch Stripe URL');
+      }
+    } catch (e) {
+      if (mounted) showErrorSnack(context, friendlyStripeError(e));
+    } finally {
+      if (mounted) setState(() => _stripeActionBusy = false);
+    }
+  }
+
   Future<void> _confirmDisconnectStripe(
     BuildContext context,
     String organizationId,
@@ -507,8 +557,9 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || _stripeActionBusy) return;
 
+    setState(() => _stripeActionBusy = true);
     try {
       await ref
           .read(paymentViewModelProvider.notifier)
@@ -521,6 +572,8 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
       if (mounted) {
         showErrorSnack(context, friendlyStripeError(e));
       }
+    } finally {
+      if (mounted) setState(() => _stripeActionBusy = false);
     }
   }
 
