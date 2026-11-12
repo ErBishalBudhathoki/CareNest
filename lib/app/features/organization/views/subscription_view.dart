@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -403,9 +402,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       if (mounted && !_purchaseHandled) {
         setState(() {
           _loading = false;
-          _errorMessage =
-              'The store has not confirmed a purchase yet. If you were charged, '
-              'wait a moment and tap RESTORE PURCHASES again.';
+          _errorMessage = AppLocalizations.of(
+            context,
+          )!.subscriptionRestoreNotConfirmed;
         });
       }
     } catch (e) {
@@ -485,7 +484,8 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     // The store is the only source of truth for the amount charged. A
     // hardcoded fallback would quote a price the user may never be billed.
     final hasStorePrice = _product != null;
-    final priceText = _product?.price ?? 'Price confirmed at checkout';
+    final priceText =
+        _product?.price ?? l10n.subscriptionPriceConfirmedAtCheckout;
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -502,7 +502,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         elevation: 0,
         shape: Border(
           bottom: BorderSide(
@@ -569,10 +569,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                       SizedBox(width: BauhausDesign.space3),
                       Expanded(
                         child: Text(
-                          'WAITING FOR STORE APPROVAL\n'
-                          'Your subscription activates automatically as soon as '
-                          'the store confirms the payment. You can keep using '
-                          'the app and return to this screen at any time.',
+                          l10n.subscriptionPendingBanner,
                           style: BauhausDesign.getTextTheme(context).bodySmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -799,9 +796,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                 )
               : Text(
                   isActive
-                      ? 'SUBSCRIPTION ACTIVE'
+                      ? l10n.subscriptionActiveLabel
                       : isPending
-                      ? 'AWAITING STORE APPROVAL'
+                      ? l10n.subscriptionAwaitingStoreApproval
                       : l10n.subscriptionBuyButton,
                   style: theme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w900,

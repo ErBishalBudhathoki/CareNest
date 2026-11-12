@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/app/core/providers/organization_provider.dart';
@@ -117,7 +116,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         elevation: 0,

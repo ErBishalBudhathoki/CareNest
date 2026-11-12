@@ -3594,6 +3594,11 @@
   "@subscriptionFeature4": {
     "description": "Fourth feature bullet"
   },
+  "subscriptionActiveLabel": "SUBSCRIPTION ACTIVE",
+  "subscriptionAwaitingStoreApproval": "AWAITING STORE APPROVAL",
+  "subscriptionPendingBanner": "WAITING FOR STORE APPROVAL\nYour subscription activates automatically as soon as the store confirms the payment. You can keep using the app and return to this screen at any time.",
+  "subscriptionPriceConfirmedAtCheckout": "Price confirmed at checkout",
+  "subscriptionRestoreNotConfirmed": "The store has not confirmed a purchase yet. If you were charged, wait a moment and tap RESTORE PURCHASES again.",
   "subscriptionBuyButton": "SUBSCRIBE NOW",
   "@subscriptionBuyButton": {
     "description": "Button to start the subscription purchase"

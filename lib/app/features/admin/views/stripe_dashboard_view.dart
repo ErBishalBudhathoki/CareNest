@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
@@ -119,7 +118,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         elevation: 0,

@@ -7379,6 +7379,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Email and PDF delivery of invoices and receipts';
 
   @override
+  String get subscriptionActiveLabel => 'SUBSCRIPTION ACTIVE';
+
+  @override
+  String get subscriptionAwaitingStoreApproval => 'AWAITING STORE APPROVAL';
+
+  @override
+  String get subscriptionPendingBanner =>
+      'WAITING FOR STORE APPROVAL\nYour subscription activates automatically as soon as the store confirms the payment. You can keep using the app and return to this screen at any time.';
+
+  @override
+  String get subscriptionPriceConfirmedAtCheckout =>
+      'Price confirmed at checkout';
+
+  @override
+  String get subscriptionRestoreNotConfirmed =>
+      'The store has not confirmed a purchase yet. If you were charged, wait a moment and tap RESTORE PURCHASES again.';
+
+  @override
   String get subscriptionBuyButton => 'SUBSCRIBE NOW';
 
   @override

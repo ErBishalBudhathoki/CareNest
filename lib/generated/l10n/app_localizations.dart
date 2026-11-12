@@ -13593,6 +13593,36 @@ abstract class AppLocalizations {
   /// **'Email and PDF delivery of invoices and receipts'**
   String get subscriptionFeature4;
 
+  /// No description provided for @subscriptionActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIPTION ACTIVE'**
+  String get subscriptionActiveLabel;
+
+  /// No description provided for @subscriptionAwaitingStoreApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'AWAITING STORE APPROVAL'**
+  String get subscriptionAwaitingStoreApproval;
+
+  /// No description provided for @subscriptionPendingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'WAITING FOR STORE APPROVAL\nYour subscription activates automatically as soon as the store confirms the payment. You can keep using the app and return to this screen at any time.'**
+  String get subscriptionPendingBanner;
+
+  /// No description provided for @subscriptionPriceConfirmedAtCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Price confirmed at checkout'**
+  String get subscriptionPriceConfirmedAtCheckout;
+
+  /// No description provided for @subscriptionRestoreNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The store has not confirmed a purchase yet. If you were charged, wait a moment and tap RESTORE PURCHASES again.'**
+  String get subscriptionRestoreNotConfirmed;
+
   /// Button to start the subscription purchase
   ///
   /// In en, this message translates to:

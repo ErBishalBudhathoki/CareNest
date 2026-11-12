@@ -989,7 +989,7 @@ $appLink
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         elevation: 0,
         shape: Border(
           bottom: BorderSide(

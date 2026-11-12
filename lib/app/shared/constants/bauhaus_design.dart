@@ -6,6 +6,11 @@ class BauhausDesign {
   static const Color primary = Color(0xFFFFC300);
   static const Color primaryDeep = Color(0xFF785A00);
   static const Color primaryRed = Color(0xFFE63946);
+
+  /// App bars sit on [primary] amber, which is bright; white status-bar icons
+  /// were nearly invisible on it, so the bars use dark icons.
+  static const SystemUiOverlayStyle appBarOverlayStyle =
+      SystemUiOverlayStyle.dark;
   static const Color secondary = Color(0xFF028090);
   static const Color secondaryDeep = Color(0xFF006876);
   static const Color primaryBlue = Color(0xFF1D4ED8);
@@ -446,7 +451,7 @@ class BauhausDesign {
         shadowColor: neoInk,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: appBarOverlayStyle,
         titleTextStyle: textTheme.titleLarge?.copyWith(
           color: textDark,
           fontWeight: FontWeight.w800,
@@ -738,7 +743,7 @@ class BauhausDesign {
         shadowColor: neoInk,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: appBarOverlayStyle,
         titleTextStyle: textTheme.titleLarge?.copyWith(
           color: textDark,
           fontWeight: FontWeight.w800,

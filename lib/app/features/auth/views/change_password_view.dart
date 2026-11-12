@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/core/providers/firebase_auth_provider.dart';
@@ -232,7 +231,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
       backgroundColor: _colorScheme.surface,
       appBar: AppBar(
         foregroundColor: _colorScheme.onSecondary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         backgroundColor: _colorScheme.secondary,
         elevation: 0,
         leading: Navigator.of(context).canPop()
