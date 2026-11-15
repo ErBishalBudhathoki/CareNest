@@ -318,6 +318,7 @@ class NotificationSettingsView extends ConsumerWidget {
                     ),
                     BauhausSwitch(
                       value: isEnabled,
+                      semanticLabel: _getCategoryName(category),
                       variant: BauhausSwitchVariant.secondary,
                       onChanged: (value) {
                         ref
@@ -498,15 +499,11 @@ class NotificationSettingsView extends ConsumerWidget {
                   SliderTheme(
                     data: SliderTheme.of(context).copyWith(
                       trackHeight: 8,
-                      thumbShape: const RoundSliderThumbShape(
-                        enabledThumbRadius: 10,
-                      ),
-                      activeTrackColor: BauhausDesign.secondary,
+                      activeTrackColor: Theme.of(context).colorScheme.secondary,
                       inactiveTrackColor: Theme.of(
                         context,
                       ).colorScheme.outline.withValues(alpha: 0.2),
-                      thumbColor: BauhausDesign.accent,
-                      overlayShape: SliderComponentShape.noOverlay,
+                      thumbColor: Theme.of(context).colorScheme.secondary,
                     ),
                     child: Slider(
                       value: preferences.geofenceRadiusKm,
@@ -668,7 +665,12 @@ class NotificationSettingsView extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: BauhausDesign.space2),
-          BauhausSwitch(value: value, variant: variant, onChanged: onChanged),
+          BauhausSwitch(
+            value: value,
+            variant: variant,
+            semanticLabel: title,
+            onChanged: onChanged,
+          ),
         ],
       ),
     );

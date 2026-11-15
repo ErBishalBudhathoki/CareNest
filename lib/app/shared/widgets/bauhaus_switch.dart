@@ -15,6 +15,7 @@ class BauhausSwitch extends StatefulWidget {
   final String? inactiveText;
   final BauhausSwitchVariant variant;
   final bool enabled;
+  final String? semanticLabel;
 
   const BauhausSwitch({
     super.key,
@@ -24,6 +25,7 @@ class BauhausSwitch extends StatefulWidget {
     this.inactiveText,
     this.variant = BauhausSwitchVariant.primary,
     this.enabled = true,
+    this.semanticLabel,
   });
 
   @override
@@ -34,6 +36,19 @@ class _BauhausSwitchState extends State<BauhausSwitch>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  bool _disableAnimations = false;
+  bool _showFocusHighlight = false;
+
+  void _toggle() {
+    if (widget.enabled) widget.onChanged(!widget.value);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (_disableAnimations) _controller.value = widget.value ? 1 : 0;
+  }
 
   @override
   void initState() {
@@ -52,7 +67,9 @@ class _BauhausSwitchState extends State<BauhausSwitch>
   void didUpdateWidget(BauhausSwitch oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value != oldWidget.value) {
-      if (widget.value) {
+      if (_disableAnimations) {
+        _controller.value = widget.value ? 1 : 0;
+      } else if (widget.value) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -90,62 +107,96 @@ class _BauhausSwitchState extends State<BauhausSwitch>
       button: true,
       toggled: widget.value,
       enabled: widget.enabled,
-      label: widget.activeText ?? widget.inactiveText,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.enabled ? () => widget.onChanged(!widget.value) : null,
-        child: SizedBox(
-          width: switchTrackWidth,
-          height: BauhausDesign.minTapTarget,
-          child: Center(
-            child: AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                final trackColor = Color.lerp(
-                  inactiveColor,
-                  activeColor,
-                  _animation.value,
-                )!;
-                // The thumb must contrast with the track it sits on. A fixed
-                // `colorScheme.surface` thumb disappeared against the dark
-                // inactive track in dark mode.
-                final thumbColor = BauhausDesign.readableOnColor(trackColor);
+      label: widget.semanticLabel ?? widget.activeText ?? widget.inactiveText,
+      onTap: widget.enabled ? _toggle : null,
+      child: FocusableActionDetector(
+        enabled: widget.enabled,
+        mouseCursor: widget.enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        onShowFocusHighlight: (value) =>
+            setState(() => _showFocusHighlight = value),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              _toggle();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.enabled ? _toggle : null,
+          child: SizedBox(
+            width: switchTrackWidth,
+            height: BauhausDesign.minTapTarget,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: _showFocusHighlight && widget.enabled
+                    ? Border.all(color: colorScheme.outline, width: 2)
+                    : null,
+              ),
+              child: Center(
+                child: AnimatedBuilder(
+                  animation: _animation,
+                  builder: (context, child) {
+                    final trackColor = Color.lerp(
+                      inactiveColor,
+                      activeColor,
+                      _animation.value,
+                    )!;
+                    // The thumb must contrast with the track it sits on. A fixed
+                    // `colorScheme.surface` thumb disappeared against the dark
+                    // inactive track in dark mode.
+                    final thumbColor = BauhausDesign.readableOnColor(
+                      trackColor,
+                    );
 
-                return Container(
-                  width: switchTrackWidth,
-                  height: switchTrackHeight,
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: trackColor,
-                    borderRadius: BorderRadius.zero,
-                    border: Border.all(color: trackBorderColor, width: 2.0),
-                  ),
-                  child: Stack(
-                    children: [
-                      AnimatedAlign(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeInOut,
-                        alignment: widget.value
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color: thumbColor,
-                            borderRadius: BorderRadius.zero,
-                            border: Border.all(
-                              color: thumbBorderColor,
-                              width: 2.0,
-                            ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
-                          ),
-                        ),
+                    return Container(
+                      width: switchTrackWidth,
+                      height: switchTrackHeight,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: trackColor,
+                        borderRadius: BorderRadius.zero,
+                        border: Border.all(color: trackBorderColor, width: 2.0),
                       ),
-                    ],
-                  ),
-                );
-              },
+                      child: Stack(
+                        children: [
+                          AnimatedAlign(
+                            duration: _disableAnimations
+                                ? Duration.zero
+                                : const Duration(milliseconds: 200),
+                            curve: Curves.easeInOut,
+                            alignment: widget.value
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            child: Container(
+                              width: 20,
+                              height: 20,
+                              decoration: BoxDecoration(
+                                color: thumbColor,
+                                borderRadius: BorderRadius.zero,
+                                border: Border.all(
+                                  color: thumbBorderColor,
+                                  width: 2.0,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colorScheme.shadow,
+                                    offset: const Offset(2, 2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),
