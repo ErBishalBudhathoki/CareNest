@@ -5,7 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/geofence_permission_dialogs.dart';
 
 /// Result of a permission request with detailed information
 class LocationPermissionResult {
@@ -191,74 +191,7 @@ class GeofenceService {
     return await showDialog<bool>(
           context: context,
           barrierDismissible: false,
-          builder: (context) => AlertDialog(
-            scrollable: true,
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 24,
-            ),
-            titleTextStyle: Theme.of(context).textTheme.titleMedium,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.location_on,
-                  color: BauhausDesign.primaryBlue,
-                  size: 28,
-                ),
-                SizedBox(height: 8),
-                Text(AppLocalizations.of(context)!.locationAccessNeeded),
-              ],
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.locationUsageIntro,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                _PermissionBullet(
-                  icon: Icons.notifications_active,
-                  text: AppLocalizations.of(context)!.locationArrivalReminders,
-                ),
-                const SizedBox(height: 8),
-                _PermissionBullet(
-                  icon: Icons.timer,
-                  text: AppLocalizations.of(
-                    context,
-                  )!.locationAccurateTimesheets,
-                ),
-                const SizedBox(height: 8),
-                _PermissionBullet(
-                  icon: Icons.map,
-                  text: AppLocalizations.of(
-                    context,
-                  )!.locationAppointmentNavigation,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  AppLocalizations.of(context)!.locationPrivacyNotice,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(AppLocalizations.of(context)!.notNow),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(AppLocalizations.of(context)!.enableLocation),
-              ),
-            ],
-          ),
+          builder: (context) => const GeofencePermissionExplanationDialog(),
         ) ??
         false;
   }
@@ -268,86 +201,7 @@ class GeofenceService {
     return await showDialog<bool>(
           context: context,
           barrierDismissible: false,
-          builder: (context) => AlertDialog(
-            scrollable: true,
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 24,
-            ),
-            titleTextStyle: Theme.of(context).textTheme.titleMedium,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.location_searching,
-                  color: BauhausDesign.primary,
-                  size: 28,
-                ),
-                SizedBox(height: 8),
-                Text(AppLocalizations.of(context)!.backgroundLocation),
-              ],
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.backgroundLocationExplanation,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-                ),
-                SizedBox(height: 16),
-                Text(
-                  AppLocalizations.of(context)!.backgroundLocationUsageIntro,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 8),
-                _PermissionBullet(
-                  icon: Icons.circle_notifications,
-                  text: AppLocalizations.of(
-                    context,
-                  )!.backgroundLocationScheduledClients,
-                ),
-                SizedBox(height: 6),
-                _PermissionBullet(
-                  icon: Icons.battery_saver,
-                  text: AppLocalizations.of(
-                    context,
-                  )!.backgroundLocationBatteryUsage,
-                ),
-                SizedBox(height: 6),
-                _PermissionBullet(
-                  icon: Icons.toggle_off,
-                  text: AppLocalizations.of(
-                    context,
-                  )!.backgroundLocationDisableHint,
-                ),
-                SizedBox(height: 16),
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.backgroundLocationAllowAlwaysHint,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: BauhausDesign.primaryBlue,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(AppLocalizations.of(context)!.skipLimitedFeatures),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(AppLocalizations.of(context)!.continueAction),
-              ),
-            ],
-          ),
+          builder: (context) => const GeofenceBackgroundPermissionDialog(),
         ) ??
         false;
   }
@@ -538,27 +392,5 @@ class GeofenceService {
   /// Dispose of resources
   void dispose() {
     stopMonitoring();
-  }
-}
-
-/// Helper widget for permission dialogs
-class _PermissionBullet extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _PermissionBullet({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18, color: BauhausDesign.primaryBlue),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
-        ),
-      ],
-    );
   }
 }
