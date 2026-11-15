@@ -223,7 +223,10 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
             builder: (ctx) => AlertDialog(
               title: const Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: BauhausDesign.warning,
+                  ),
                   SizedBox(width: 8),
                   Text('Ratio Breach Guard'),
                 ],
@@ -243,7 +246,7 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
                   },
                   child: const Text(
                     'Override & Publish',
-                    style: TextStyle(color: Colors.orange),
+                    style: TextStyle(color: BauhausDesign.primaryRed),
                   ),
                 ),
               ],

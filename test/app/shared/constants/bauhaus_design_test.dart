@@ -448,7 +448,10 @@ void _expectTheme(
   expect(theme.colorScheme.error, _red);
   expect(theme.colorScheme.surface, surface);
   expect(theme.colorScheme.onSurface, onSurface);
-  expect(theme.colorScheme.outline, _black);
+  expect(
+    theme.colorScheme.outline,
+    brightness == Brightness.dark ? BauhausDesign.textLight : _black,
+  );
   expect(theme.scaffoldBackgroundColor, background);
   expect(theme.canvasColor, background);
 }

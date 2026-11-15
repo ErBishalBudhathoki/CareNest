@@ -140,13 +140,16 @@ class BauhausDesign {
   ///
   /// `neoPaper` is a *literal* light-plane colour (#FFFCF5). Screens that
   /// painted their surfaces with it stayed parchment-white in dark mode while
-  /// the scaffold behind them went dark. Surfaces must be themed; only the
-  /// structural ink border stays black in both themes, per DESIGN.md.
+  /// the scaffold behind them went dark. Surfaces must be themed; structural
+  /// ink follows the active brightness.
   static Color neoSurface(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? surfaceDark : neoPaper;
 
   /// Ink for text sitting on [neoSurface]. Always the opposite plane.
   static Color neoInkOnSurface(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? textLight : neoInk;
+
+  static Color neoStructuralInk(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? textLight : neoInk;
 
   static BoxDecoration neoCardDecoration({
@@ -156,7 +159,10 @@ class BauhausDesign {
     return BoxDecoration(
       color:
           backgroundColor ?? (context != null ? neoSurface(context) : neoPaper),
-      border: Border.all(color: neoInk, width: neoBorderWidth),
+      border: Border.all(
+        color: context != null ? neoStructuralInk(context) : neoInk,
+        width: neoBorderWidth,
+      ),
       boxShadow: const [shadowNeoCard],
     );
   }
@@ -168,7 +174,10 @@ class BauhausDesign {
     return BoxDecoration(
       color:
           backgroundColor ?? (context != null ? neoSurface(context) : neoPaper),
-      border: Border.all(color: neoInk, width: neoInnerBorderWidth),
+      border: Border.all(
+        color: context != null ? neoStructuralInk(context) : neoInk,
+        width: neoInnerBorderWidth,
+      ),
     );
   }
 
@@ -561,7 +570,7 @@ class BauhausDesign {
           return surfaceWhite;
         }),
         checkColor: const WidgetStatePropertyAll(textDark),
-        side: BorderSide(color: neoInk, width: borderThin),
+        side: BorderSide(color: textLight, width: borderThin),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
       dialogTheme: DialogThemeData(
@@ -690,7 +699,7 @@ class BauhausDesign {
   }
 
   static ThemeData get darkTheme {
-    const border = BorderSide(color: neoInk, width: borderThick);
+    const border = BorderSide(color: textLight, width: borderThick);
     const shape = RoundedRectangleBorder(borderRadius: BorderRadius.zero);
     const colorScheme = ColorScheme.dark(
       primary: primary,
@@ -712,8 +721,8 @@ class BauhausDesign {
       surface: surfaceDark,
       onSurface: textLight,
       onSurfaceVariant: textMutedDark,
-      outline: neoInk,
-      outlineVariant: outlineVariant,
+      outline: textLight,
+      outlineVariant: textMutedDark,
       inverseSurface: surfaceDarkest,
       onInverseSurface: textLight,
       inversePrimary: primary,
@@ -943,7 +952,10 @@ class BauhausDesign {
         inactiveTrackColor: textLight.withValues(alpha: 0.28),
         overlayColor: primary.withValues(alpha: 0.18),
         trackHeight: 10,
-        thumbShape: sliderThumbShape,
+        thumbShape: const _BauhausSliderThumbShape(
+          enabledBorderColor: textLight,
+          shadowColor: textLight,
+        ),
         trackShape: sliderTrackShape,
         overlayShape: sliderOverlayShape,
         showValueIndicator: ShowValueIndicator.never,
@@ -983,7 +995,7 @@ class BauhausDesign {
     foregroundColor: textDark,
     padding: const EdgeInsets.symmetric(horizontal: space6, vertical: space3),
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-    side: const BorderSide(color: neoInk, width: borderThick),
+    side: const BorderSide(color: textLight, width: borderThick),
     elevation: 0,
   );
 
@@ -1162,9 +1174,11 @@ const inversePrimary = Color(0xFFF8BE00);
 /// radii anywhere in the component set.
 class _BauhausSliderThumbShape extends SliderComponentShape {
   final Color enabledBorderColor;
+  final Color shadowColor;
 
   const _BauhausSliderThumbShape({
     this.enabledBorderColor = BauhausDesign.neoInk,
+    this.shadowColor = BauhausDesign.neoInk,
   });
 
   @override
@@ -1200,7 +1214,7 @@ class _BauhausSliderThumbShape extends SliderComponentShape {
     // Solid offset shadow, matching the rest of the hard-edged set.
     canvas.drawRRect(
       rrect.shift(const Offset(2, 2)),
-      Paint()..color = BauhausDesign.neoInk.withValues(alpha: 0.9),
+      Paint()..color = shadowColor.withValues(alpha: 0.9),
     );
 
     final fill =

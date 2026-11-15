@@ -125,8 +125,7 @@ void main() {
         isNot(BauhausDesign.neoPaper),
         reason: 'the light-plane fill is what kept cards white on dark',
       );
-      // The structural border stays black in both themes per DESIGN.md.
-      expect((decoration.border! as Border).top.color, BauhausDesign.neoInk);
+      expect((decoration.border! as Border).top.color, BauhausDesign.textLight);
     });
 
     testWidgets('panel fill is dark in dark mode', (tester) async {

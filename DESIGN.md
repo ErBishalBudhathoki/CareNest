@@ -181,7 +181,7 @@ Geometry is strictly sharp (`roundedness: 0`).
 - Corners are unrounded (`0px`) across all cards, badges, buttons, progress tracks, and layout segments to reinforce the technical blueprint aesthetic.
 - **Exception — avatars and profile images are circular.** Human identity is the one element that reads as an illustration of a person rather than a machined surface, so profile photos, user avatars and their circular clipping (`BoxShape.circle`, `ClipOval`) are intentional. This is the only rounded element in the component set.
   - Scope: `ProfileImageWidget` (defaults to `BoxShape.circle`), `CircleAvatar`, and the circular clipping helper in `circular_profile_image_widget.dart`.
-  - A circular avatar may still carry the standard `2px` black structural border and hard offset shadow, so it stays consistent with the surrounding hard-edged set.
+  - A circular avatar may still carry the standard `2px` brightness-aware structural border and hard offset shadow, so it stays consistent with the surrounding hard-edged set.
   - This exception does **not** extend to containers, tiles, or surfaces that merely hold an avatar: the card, tile or list row around an avatar stays square.
 - The only other permissible circular geometry (`rounded-full`) is reserved for minute functional terminal indicators (e.g., live-feed pulse LEDs and active segment indicators).
 - Pill and stadium shapes are **never** acceptable, including on interactive controls such as switches and toggles. Use `BauhausSwitch`, which has a square track and square thumb.
@@ -211,7 +211,7 @@ controls that are **not** themed to zero radius (`Switch`, `Checkbox`, `Slider`,
 
 Enforcement rules:
 - **No legacy palettes.** `AppColors` (the retired Tailwind grey / purple / blue set) must not be used. Use `BauhausDesign.*` tokens or `Theme.of(context).colorScheme`.
-- **No `Colors.grey`.** Muted text is `colorScheme.onSurfaceVariant`; subtle borders are `colorScheme.outlineVariant`; structural borders are `BauhausDesign.neoInk`.
+- **No `Colors.grey`.** Muted text is `colorScheme.onSurfaceVariant`; subtle borders are `colorScheme.outlineVariant`; structural borders use `BauhausDesign.neoInk` on light surfaces and a light ink on dark surfaces.
 - **No blurred shadows.** Depth is a hard offset (`BauhausDesign.shadowHard*`), never `blurRadius > 0`.
 - **No rounded geometry** except the documented avatar / indicator exceptions in *Shapes* — this includes the FAB, which is a square block, never a `CircleBorder`.
 
