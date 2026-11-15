@@ -63,7 +63,22 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
     } else if (record == null) {
       content = Center(
         key: ValueKey('error'),
-        child: Text(AppLocalizations.of(context)!.failedToLoadOnboardingStatus),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              AppLocalizations.of(context)!.failedToLoadOnboardingStatus,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: BauhausDesign.space4),
+            TextButton.icon(
+              onPressed: () =>
+                  ref.read(onboardingViewModelProvider.notifier).loadStatus(),
+              icon: const Icon(Icons.refresh),
+              label: Text(AppLocalizations.of(context)!.retryButton),
+            ),
+          ],
+        ),
       );
     } else if (!_isReviewing &&
         const {

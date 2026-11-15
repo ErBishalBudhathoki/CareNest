@@ -30,8 +30,8 @@ class BauhausPricingDashboardView extends ConsumerStatefulWidget {
 
 class _BauhausPricingDashboardViewState
     extends ConsumerState<BauhausPricingDashboardView> {
-  static const Color _accentRed = Color(0xFFE21F26);
-  static const Color _accentBlue = Color(0xFF0D62B3);
+  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentBlue = BauhausDesign.primaryBlue;
 
   String _formatCurrency(double amount) {
     if (amount >= 1000000) return '\$${(amount / 1000000).toStringAsFixed(1)}M';

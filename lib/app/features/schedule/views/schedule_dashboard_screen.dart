@@ -683,8 +683,11 @@ class _ScheduleDashboardScreenState
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  border: Border.all(color: Colors.orange.shade700, width: 1.5),
+                  color: BauhausDesign.primary,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    width: 1.5,
+                  ),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 ),
                 child: Column(
@@ -695,7 +698,7 @@ class _ScheduleDashboardScreenState
                         Icon(
                           Icons.warning_amber_rounded,
                           size: 16,
-                          color: Colors.orange.shade900,
+                          color: BauhausDesign.textDark,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -704,7 +707,7 @@ class _ScheduleDashboardScreenState
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: Colors.orange.shade900,
+                              color: BauhausDesign.textDark,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -719,7 +722,7 @@ class _ScheduleDashboardScreenState
                         'Justification: ${shift.crisisJustificationNotes}',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Colors.orange.shade900,
+                          color: BauhausDesign.textDark,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -733,7 +736,7 @@ class _ScheduleDashboardScreenState
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: Colors.orange.shade900,
+                          color: BauhausDesign.textDark,
                         ),
                       ),
                     ],
@@ -1768,12 +1771,12 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                 Container(
                   decoration: BoxDecoration(
                     color: _isIrregularSil
-                        ? Colors.orange.shade50
+                        ? BauhausDesign.primary
                         : Theme.of(context).colorScheme.surface,
                     border: Border.all(
                       color: _isIrregularSil
-                          ? Colors.orange.shade700
-                          : Theme.of(context).dividerColor,
+                          ? Theme.of(context).colorScheme.onSurface
+                          : Theme.of(context).colorScheme.outline,
                     ),
                     // `BauhausDesign.space1` is 4.0, not a radius token, so this
                     // rendered a visibly rounded box. DESIGN.md requires zero.
@@ -1801,21 +1804,29 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                                       AppLocalizations.of(
                                         context,
                                       )!.irregularSilToggle,
-                                      style: BauhausDesign.getTextTheme(context)
-                                          .labelLarge
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                            color: _isIrregularSil
-                                                ? BauhausDesign.textDark
-                                                : null,
-                                          ),
+                                      style: BauhausDesign.getTextTheme(
+                                        context,
+                                      ).labelLarge?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: _isIrregularSil
+                                            ? BauhausDesign.textDark
+                                            : null,
+                                      ),
                                     ),
                                     const SizedBox(height: BauhausDesign.space1),
                                     Text(
                                       AppLocalizations.of(
                                         context,
                                       )!.irregularSilToggleSubtitle,
-                                      style: const TextStyle(fontSize: 12),
+                                      style: BauhausDesign.getTextTheme(
+                                        context,
+                                      ).bodySmall?.copyWith(
+                                        color: _isIrregularSil
+                                            ? BauhausDesign.textDark
+                                            : Theme.of(
+                                                context,
+                                              ).colorScheme.onSurfaceVariant,
+                                      ),
                                     ),
                                   ],
                                 ),

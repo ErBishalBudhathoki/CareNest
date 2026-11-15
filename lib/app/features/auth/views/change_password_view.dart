@@ -83,17 +83,18 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
     if (password.isEmpty) {
       return AppLocalizations.of(context)!.required;
     }
+    final l10n = AppLocalizations.of(context)!;
     if (password.length < 8) {
-      return 'Password must be at least 8 characters.';
+      return l10n.passwordRuleMinLength;
     }
     if (!RegExp(r'[A-Z]').hasMatch(password)) {
-      return 'Password must include an uppercase letter.';
+      return l10n.passwordRuleUppercase;
     }
     if (!RegExp(r'[0-9]').hasMatch(password)) {
-      return 'Password must include a number.';
+      return l10n.passwordRuleDigit;
     }
     if (!RegExp(r'[^A-Za-z0-9]').hasMatch(password)) {
-      return 'Password must include a special character.';
+      return l10n.passwordRuleSpecial;
     }
     return null;
   }
@@ -273,14 +274,14 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                   _buildHeaderCard(title: pageTitle, subtitle: pageSubtitle),
                   const SizedBox(height: BauhausDesign.space4),
                   _buildSectionCard(
-                    title: 'PASSWORD DETAILS',
+                    title: l10n.passwordDetailsSection.toUpperCase(),
                     accentColor: BauhausDesign.primary,
                     children: [
                       if (!widget.isResetFlow) ...[
                         BauhausTextField(
                           controller: _currentController,
-                          label: 'CURRENT PASSWORD',
-                          hintText: 'Enter current password',
+                          label: l10n.changePasswordCurrentField.toUpperCase(),
+                          hintText: l10n.changePasswordCurrentField,
                           obscureText: !_showCurrentPassword,
                           validator: _validateCurrentPassword,
                           prefixIcon: const Icon(
@@ -288,6 +289,9 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                             size: 20,
                           ),
                           suffixIcon: IconButton(
+                            tooltip: _showCurrentPassword
+                                ? l10n.hidePassword
+                                : l10n.showPassword,
                             onPressed: () {
                               setState(() {
                                 _showCurrentPassword = !_showCurrentPassword;
@@ -305,12 +309,15 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                       ],
                       BauhausTextField(
                         controller: _newController,
-                        label: 'NEW PASSWORD',
-                        hintText: 'Enter new password',
+                        label: l10n.changePasswordNewField.toUpperCase(),
+                        hintText: l10n.changePasswordNewField,
                         obscureText: !_showNewPassword,
                         validator: _validateNewPassword,
                         prefixIcon: const Icon(Icons.key_outlined, size: 20),
                         suffixIcon: IconButton(
+                          tooltip: _showNewPassword
+                              ? l10n.hidePassword
+                              : l10n.showPassword,
                           onPressed: () {
                             setState(() {
                               _showNewPassword = !_showNewPassword;
@@ -327,8 +334,8 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                       const SizedBox(height: BauhausDesign.space4),
                       BauhausTextField(
                         controller: _confirmController,
-                        label: 'CONFIRM PASSWORD',
-                        hintText: 'Re-enter new password',
+                        label: l10n.changePasswordConfirmField.toUpperCase(),
+                        hintText: l10n.reenterNewPassword,
                         obscureText: !_showConfirmPassword,
                         validator: _validateConfirmPassword,
                         prefixIcon: const Icon(
@@ -336,6 +343,9 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                           size: 20,
                         ),
                         suffixIcon: IconButton(
+                          tooltip: _showConfirmPassword
+                              ? l10n.hidePassword
+                              : l10n.showPassword,
                           onPressed: () {
                             setState(() {
                               _showConfirmPassword = !_showConfirmPassword;
@@ -353,7 +363,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                   ),
                   const SizedBox(height: BauhausDesign.space4),
                   _buildSectionCard(
-                    title: 'PASSWORD RULES',
+                    title: l10n.passwordRulesSection.toUpperCase(),
                     accentColor: BauhausDesign.secondary,
                     children: [
                       ValueListenableBuilder<TextEditingValue>(
@@ -363,22 +373,22 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                           return Column(
                             children: [
                               _buildRuleRow(
-                                text: 'At least 8 characters',
+                                text: l10n.passwordRuleMinLength,
                                 isMet: rules['minLength'] ?? false,
                               ),
                               const SizedBox(height: BauhausDesign.space2),
                               _buildRuleRow(
-                                text: 'At least one uppercase letter',
+                                text: l10n.passwordRuleUppercase,
                                 isMet: rules['uppercase'] ?? false,
                               ),
                               const SizedBox(height: BauhausDesign.space2),
                               _buildRuleRow(
-                                text: 'At least one number',
+                                text: l10n.passwordRuleDigit,
                                 isMet: rules['number'] ?? false,
                               ),
                               const SizedBox(height: BauhausDesign.space2),
                               _buildRuleRow(
-                                text: 'At least one special character',
+                                text: l10n.passwordRuleSpecial,
                                 isMet: rules['special'] ?? false,
                               ),
                             ],
@@ -492,7 +502,9 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
               ),
             ),
             child: Text(
-              'SECURE PASSWORD UPDATE',
+              AppLocalizations.of(
+                context,
+              )!.securePasswordUpdate.toUpperCase(),
               style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
                 color: BauhausDesign.secondary,
                 fontWeight: FontWeight.w900,

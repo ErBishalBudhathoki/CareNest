@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/features/auth/models/forgotPassword_model.dart';
 import 'package:carenest/app/features/auth/widgets/enhanced_auth_dialog.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
@@ -59,21 +60,19 @@ class ForgotPasswordViewModel extends Notifier<bool> {
         await onSuccess(msg);
       } else {
         if (!context.mounted) return;
-        await showWarningDialog(
-          context,
-          msg['message']?.toString() ?? "Error Sending OTP!",
-        );
+        final l10n = AppLocalizations.of(context)!;
+        await showWarningDialog(context, l10n.forgotPasswordSendFailed);
       }
     } catch (e) {
       if (!context.mounted) return;
       debugPrint(e.toString());
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             friendlyErrorMessage(
               e,
-              fallback:
-                  'We could not send the reset code. Check your connection and try again.',
+              fallback: l10n.forgotPasswordSendFailed,
             ),
           ),
         ),
@@ -84,11 +83,12 @@ class ForgotPasswordViewModel extends Notifier<bool> {
   }
 
   Future<void> showWarningDialog(BuildContext context, String message) async {
+    final l10n = AppLocalizations.of(context)!;
     await EnhancedAuthDialog.showErrorDialog(
       context,
-      title: 'Warning',
+      title: l10n.warning,
       message: message,
-      actionLabel: 'OK',
+      actionLabel: l10n.ok,
     );
   }
 }

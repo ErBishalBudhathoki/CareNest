@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
 import 'package:carenest/app/features/schedule/models/shift_model.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
 class WorkerShiftCard extends StatelessWidget {
   final ShiftModel shift;
@@ -11,8 +12,11 @@ class WorkerShiftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BauhausTheme.blockDecoration.copyWith(
-        border: Border.all(color: BauhausTheme.black, width: 2),
+      decoration: BauhausTheme.blockDecorationFor(context).copyWith(
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline,
+          width: 2,
+        ),
       ),
       child: Column(
         children: [
@@ -50,7 +54,9 @@ class WorkerShiftCard extends StatelessWidget {
                       ),
                       child: Text(
                         shift.status.value.toUpperCase(),
-                        style: BauhausTheme.labelStyle,
+                        style: BauhausTheme.labelStyle.copyWith(
+                          color: BauhausTheme.textDark,
+                        ),
                       ),
                     ),
                   ],
@@ -66,9 +72,9 @@ class WorkerShiftCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.person,
-                      color: BauhausTheme.black,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -81,9 +87,9 @@ class WorkerShiftCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on,
-                      color: BauhausTheme.black,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -105,9 +111,9 @@ class WorkerShiftCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade100,
+                      color: BauhausDesign.primary,
                       border: Border.all(
-                        color: Colors.amber.shade800,
+                        color: Theme.of(context).colorScheme.onSurface,
                         width: 1.5,
                       ),
                     ),
@@ -119,7 +125,7 @@ class WorkerShiftCard extends StatelessWidget {
                             Icon(
                               Icons.warning_amber_rounded,
                               size: 16,
-                              color: Colors.amber.shade900,
+                              color: BauhausDesign.textDark,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -127,7 +133,7 @@ class WorkerShiftCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.amber.shade900,
+                                color: BauhausDesign.textDark,
                               ),
                             ),
                           ],
@@ -139,7 +145,7 @@ class WorkerShiftCard extends StatelessWidget {
                             shift.crisisJustificationNotes!,
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.amber.shade900,
+                              color: BauhausDesign.textDark,
                             ),
                           ),
                         ],

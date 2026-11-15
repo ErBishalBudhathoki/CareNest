@@ -210,7 +210,7 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
                   Container(
                     margin: const EdgeInsets.only(bottom: 8.0),
                     padding: const EdgeInsets.all(12),
-                    decoration: BauhausTheme.blockDecoration.copyWith(
+                    decoration: BauhausTheme.blockDecorationFor(context).copyWith(
                       border: Border.all(color: BauhausTheme.black, width: 1),
                     ),
                     child: Row(
@@ -334,7 +334,7 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: BauhausTheme.blockDecoration,
+      decoration: BauhausTheme.blockDecorationFor(context),
       child: Center(
         child: Text(
           AppLocalizations.of(context)!.noUpcomingShifts,
@@ -348,7 +348,7 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: BauhausTheme.blockDecoration,
+      decoration: BauhausTheme.blockDecorationFor(context),
       child: Center(
         child: Text(
           AppLocalizations.of(context)!.noHistorySubtitle,

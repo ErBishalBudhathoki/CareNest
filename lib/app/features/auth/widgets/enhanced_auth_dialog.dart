@@ -2,6 +2,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 /// Dialog type enumeration for semantic styling
 enum _DialogType { error, warning, info, success, question }
@@ -748,24 +749,23 @@ class EnhancedAuthDialog {
     VoidCallback? onResendEmail,
     VoidCallback? onContactSupport,
   }) async {
+    final l10n = AppLocalizations.of(context)!;
     return _showSemanticDialog(
       context: context,
       type: _DialogType.warning,
       icon: Icons.mark_email_unread_outlined,
-      title: 'Email Verification Required',
+      title: l10n.emailVerificationRequiredTitle,
       message: email != null && email.isNotEmpty
-          ? 'We sent a verification link to $email. '
-                'Please open your inbox and verify your account before signing in.'
-          : 'Please verify your email address before signing in. '
-                'Check your inbox for a verification link.',
+          ? l10n.emailVerificationSentTo(email)
+          : l10n.emailVerificationPrompt,
       primaryAction: _DialogAction(
-        label: 'Got It',
+        label: l10n.gotItButton,
         style: _ActionStyle.primary,
         onPressed: () => Navigator.of(context).pop(),
       ),
       secondaryAction: onResendEmail != null
           ? _DialogAction(
-              label: 'Resend Email',
+              label: l10n.resendEmailButton,
               style: _ActionStyle.secondary,
               icon: Icons.refresh_outlined,
               onPressed: () {
@@ -776,7 +776,7 @@ class EnhancedAuthDialog {
           : null,
       helpAction: onContactSupport != null
           ? _DialogAction(
-              label: 'Get Support',
+              label: l10n.getSupportButton,
               style: _ActionStyle.text,
               icon: Icons.support_agent_outlined,
               onPressed: () {

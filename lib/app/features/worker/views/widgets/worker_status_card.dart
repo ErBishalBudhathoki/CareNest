@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
 class WorkerStatusCard extends StatelessWidget {
   final Map<String, dynamic>? activeTimer;
@@ -13,14 +14,13 @@ class WorkerStatusCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BauhausTheme.blockDecoration.copyWith(
+      decoration: BauhausTheme.blockDecorationFor(context).copyWith(
         color: isClockedIn
-            ? BauhausTheme.yellow.withValues(alpha: 0.2)
-            : BauhausTheme.white,
-        border: Border.all(
-          color: isClockedIn ? BauhausTheme.yellow : BauhausTheme.black,
-          width: 3,
-        ),
+            ? BauhausDesign.primary.withValues(alpha: 0.2)
+            : null,
+        border: isClockedIn
+            ? Border.all(color: BauhausDesign.primary, width: 3)
+            : null,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -30,11 +30,7 @@ class WorkerStatusCard extends StatelessWidget {
             children: [
               Text(
                 isClockedIn ? 'ON SHIFT' : 'OFF DUTY',
-                style: BauhausTheme.headerStyle.copyWith(
-                  color: isClockedIn
-                      ? BauhausTheme.textDark
-                      : BauhausTheme.textDark,
-                ),
+                style: BauhausTheme.headerStyle,
               ),
               if (isClockedIn) ...[
                 const SizedBox(height: 4),

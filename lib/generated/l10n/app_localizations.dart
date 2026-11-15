@@ -94,6 +94,330 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
+  /// No description provided for @adminSectionAccessRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This section is only available to organisation administrators.'**
+  String get adminSectionAccessRequired;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get pageNotFound;
+
+  /// Unknown page message. The route is the requested navigation path.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find this page: {route}'**
+  String routeNotFound(String route);
+
+  /// No description provided for @locationPermissionDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access was not enabled.'**
+  String get locationPermissionDeclined;
+
+  /// No description provided for @locationPermissionPermanentlyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Enable location access in Settings.'**
+  String get locationPermissionPermanentlyDenied;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationAccessNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access not granted.'**
+  String get locationAccessNotGranted;
+
+  /// No description provided for @backgroundLocationDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Background location was not enabled.'**
+  String get backgroundLocationDeclined;
+
+  /// No description provided for @locationUsageIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'CareNest uses your location to:'**
+  String get locationUsageIntro;
+
+  /// No description provided for @locationArrivalReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind you to clock in when you arrive at a client\'s location'**
+  String get locationArrivalReminders;
+
+  /// No description provided for @locationAccurateTimesheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure accurate timesheet records'**
+  String get locationAccurateTimesheets;
+
+  /// No description provided for @locationAppointmentNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide navigation to appointments'**
+  String get locationAppointmentNavigation;
+
+  /// No description provided for @locationPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location data is never shared and is only used to improve your work experience.'**
+  String get locationPrivacyNotice;
+
+  /// No description provided for @backgroundLocationExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'For automatic clock-in reminders, CareNest needs to access your location even when the app is closed.'**
+  String get backgroundLocationExplanation;
+
+  /// No description provided for @backgroundLocationUsageIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'How we use background location:'**
+  String get backgroundLocationUsageIntro;
+
+  /// No description provided for @backgroundLocationScheduledClients.
+  ///
+  /// In en, this message translates to:
+  /// **'We only monitor when you\'re near a scheduled client location'**
+  String get backgroundLocationScheduledClients;
+
+  /// No description provided for @backgroundLocationBatteryUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery-efficient monitoring (uses geofence, not GPS tracking)'**
+  String get backgroundLocationBatteryUsage;
+
+  /// No description provided for @backgroundLocationDisableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can disable this anytime in Settings'**
+  String get backgroundLocationDisableHint;
+
+  /// No description provided for @backgroundLocationAllowAlwaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the next screen, please select \"Allow all the time\" or \"Always\" for the best experience.'**
+  String get backgroundLocationAllowAlwaysHint;
+
+  /// No description provided for @silRosterPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'SIL roster published successfully.'**
+  String get silRosterPublished;
+
+  /// No description provided for @silRosterRatioBreachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing ratio warning'**
+  String get silRosterRatioBreachTitle;
+
+  /// No description provided for @silRosterRatioBreachMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This roster has understaffed shifts. Organization ratio policy prohibits publishing rosters that do not meet mandatory participant-to-staff ratios.'**
+  String get silRosterRatioBreachMessage;
+
+  /// No description provided for @silRosterBackToRoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to roster'**
+  String get silRosterBackToRoster;
+
+  /// No description provided for @silRosterOverridePublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Override & publish'**
+  String get silRosterOverridePublish;
+
+  /// No description provided for @receiptOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open receipt. Please check your internet connection or browser settings.'**
+  String get receiptOpenFailed;
+
+  /// No description provided for @receiptOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open receipt: {error}'**
+  String receiptOpenError(String error);
+
+  /// No description provided for @receiptDownloadHttpError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to download receipt (HTTP {statusCode})'**
+  String receiptDownloadHttpError(int statusCode);
+
+  /// No description provided for @attachedReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached receipts'**
+  String get attachedReceipts;
+
+  /// No description provided for @openReceiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Open receipt {number}'**
+  String openReceiptNumber(int number);
+
+  /// No description provided for @receiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number}'**
+  String receiptNumber(int number);
+
+  /// No description provided for @invoicePdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice PDF'**
+  String get invoicePdfTitle;
+
+  /// No description provided for @pdfShareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share PDF: {error}'**
+  String pdfShareError(String error);
+
+  /// No description provided for @pdfSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save PDF: {error}'**
+  String pdfSaveError(String error);
+
+  /// No description provided for @pdfOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open PDF: {error}'**
+  String pdfOpenError(String error);
+
+  /// No description provided for @pdfLoadingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load PDF: {error}'**
+  String pdfLoadingError(String error);
+
+  /// No description provided for @pdfReadySaveToFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF ready. Choose Save to Files to keep a local copy.'**
+  String get pdfReadySaveToFiles;
+
+  /// No description provided for @pdfOpenExternally.
+  ///
+  /// In en, this message translates to:
+  /// **'Open PDF in another app'**
+  String get pdfOpenExternally;
+
+  /// No description provided for @viewReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipts'**
+  String get viewReceipts;
+
+  /// No description provided for @pdfShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get pdfShare;
+
+  /// No description provided for @pdfDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get pdfDownload;
+
+  /// No description provided for @pdfViewingUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF viewing is not supported on this device or platform.'**
+  String get pdfViewingUnsupported;
+
+  /// No description provided for @pdfCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this PDF.'**
+  String get pdfCouldNotLoad;
+
+  /// No description provided for @pdfLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading PDF…'**
+  String get pdfLoading;
+
+  /// No description provided for @updateRestoreClientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update & restore client'**
+  String get updateRestoreClientTitle;
+
+  /// No description provided for @updateRestoreClientAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update & restore'**
+  String get updateRestoreClientAction;
+
+  /// No description provided for @clientRestoredSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client restored successfully. Activate the account again to allow login.'**
+  String get clientRestoredSuccess;
+
+  /// No description provided for @clientUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client updated successfully'**
+  String get clientUpdatedSuccess;
+
+  /// No description provided for @clientDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Client deleted successfully'**
+  String get clientDeletedSuccess;
+
+  /// No description provided for @clientRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore client: {error}'**
+  String clientRestoreFailed(String error);
+
+  /// No description provided for @clientUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update client: {error}'**
+  String clientUpdateFailed(String error);
+
+  /// No description provided for @clientDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete client: {error}'**
+  String clientDeleteFailed(String error);
+
+  /// No description provided for @restoreClientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore client?'**
+  String get restoreClientTitle;
+
+  /// No description provided for @restoreClientMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will move {clientName} back to the active client list.\n\nYou must activate the client account again before app login is allowed.'**
+  String restoreClientMessage(String clientName);
+
+  /// No description provided for @restoreClientAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreClientAction;
+
   /// No description provided for @pricingNationalCap.
   ///
   /// In en, this message translates to:
@@ -5224,6 +5548,12 @@ abstract class AppLocalizations {
   /// **'Don\'t worry! Enter your email address and we\'ll send you a verification code to reset your password.'**
   String get forgotPasswordSubtitle;
 
+  /// No description provided for @forgotPasswordSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not send the reset code. Check your connection and try again.'**
+  String get forgotPasswordSendFailed;
+
   /// No description provided for @forgotPasswordTitle.
   ///
   /// In en, this message translates to:
@@ -5529,6 +5859,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History'**
   String get historyTitle;
+
+  /// No description provided for @paymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment status'**
+  String get paymentStatus;
+
+  /// No description provided for @balanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get balanceDue;
+
+  /// No description provided for @payNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get payNow;
+
+  /// No description provided for @recordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get recordButton;
+
+  /// No description provided for @setupRecurringPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up recurring payment'**
+  String get setupRecurringPayment;
+
+  /// No description provided for @issueCreditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue credit note'**
+  String get issueCreditNote;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @issueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get issueButton;
+
+  /// No description provided for @partialPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get partialPayment;
 
   /// No description provided for @holiday.
   ///
@@ -8344,6 +8728,60 @@ abstract class AppLocalizations {
   /// **'Optional'**
   String get optional;
 
+  /// No description provided for @optionalDocumentSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{document} (Optional)'**
+  String optionalDocumentSuffix(String document);
+
+  /// No description provided for @uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get uploaded;
+
+  /// No description provided for @tapToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to upload'**
+  String get tapToUpload;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not upload that document. Try again.'**
+  String get uploadFailed;
+
+  /// No description provided for @deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not delete that document. Try again.'**
+  String get deleteFailed;
+
+  /// No description provided for @missingRequiredDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload these required documents before continuing:\n- {documents}'**
+  String missingRequiredDocuments(String documents);
+
+  /// No description provided for @documentDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove document?'**
+  String get documentDeleteConfirmTitle;
+
+  /// No description provided for @documentDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{document} will be removed from this application. You can upload it again later.'**
+  String documentDeleteConfirmBody(String document);
+
+  /// No description provided for @skipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get skipForNow;
+
   /// No description provided for @optionCustom.
   ///
   /// In en, this message translates to:
@@ -10168,6 +10606,42 @@ abstract class AppLocalizations {
   /// **'Resend Verification'**
   String get resendVerification;
 
+  /// No description provided for @emailVerificationRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verification required'**
+  String get emailVerificationRequiredTitle;
+
+  /// No description provided for @emailVerificationSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification link to {email}. Please open your inbox and verify your account before signing in.'**
+  String emailVerificationSentTo(String email);
+
+  /// No description provided for @emailVerificationPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email address before signing in. Check your inbox for a verification link.'**
+  String get emailVerificationPrompt;
+
+  /// No description provided for @gotItButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotItButton;
+
+  /// No description provided for @resendEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get resendEmailButton;
+
+  /// No description provided for @getSupportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Get support'**
+  String get getSupportButton;
+
   /// No description provided for @reset.
   ///
   /// In en, this message translates to:
@@ -11330,6 +11804,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create Account'**
   String get signupTitle;
+
+  /// No description provided for @signupInvalidOrganizationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That organisation code is not valid. Check the code and try again.'**
+  String get signupInvalidOrganizationCode;
+
+  /// No description provided for @signupInvalidResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not finish creating your account. Please try again.'**
+  String get signupInvalidResponse;
+
+  /// No description provided for @signupEmailVerificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Check {email} for a verification link before signing in.'**
+  String signupEmailVerificationSent(String email);
+
+  /// No description provided for @signupVerificationDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Sign in and request email verification from Settings.'**
+  String get signupVerificationDeferred;
+
+  /// No description provided for @signupFormInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are not valid yet. Check the form and try again.'**
+  String get signupFormInvalid;
+
+  /// No description provided for @reenterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter password'**
+  String get reenterPassword;
 
   /// No description provided for @smartAssign.
   ///
@@ -13083,6 +13593,42 @@ abstract class AppLocalizations {
   /// **'Verified'**
   String get verified;
 
+  /// No description provided for @emailVerifiedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified successfully. You can now sign in.'**
+  String get emailVerifiedSuccess;
+
+  /// No description provided for @verificationLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This verification link is invalid or has expired.'**
+  String get verificationLinkInvalid;
+
+  /// No description provided for @emailVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to verify email. Please request a new verification email.'**
+  String get emailVerificationFailed;
+
+  /// No description provided for @resendVerificationFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Failed'**
+  String get resendVerificationFailedTitle;
+
+  /// No description provided for @resendVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not send the verification link. Please try again.'**
+  String get resendVerificationFailed;
+
+  /// No description provided for @verificationLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification link sent to {email}.'**
+  String verificationLinkSent(String email);
+
   /// No description provided for @verifyCode.
   ///
   /// In en, this message translates to:
@@ -13551,6 +14097,72 @@ abstract class AppLocalizations {
   /// **'Failed to start the Stripe OAuth flow'**
   String get paymentSettingsOAuthStartFailed;
 
+  /// No description provided for @paymentSettingsStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'STATUS UNAVAILABLE'**
+  String get paymentSettingsStatusUnavailable;
+
+  /// No description provided for @paymentSettingsStatusUnavailableDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm whether your Stripe account can take payments. Retry the check — if setup was already finished, payouts are unaffected.'**
+  String get paymentSettingsStatusUnavailableDesc;
+
+  /// No description provided for @stripeActionInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacting Stripe…'**
+  String get stripeActionInProgress;
+
+  /// No description provided for @paymentSettingsCheckingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECKING STRIPE STATUS…'**
+  String get paymentSettingsCheckingStatus;
+
+  /// No description provided for @paymentSettingsRetryStatusCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'RETRY STATUS CHECK'**
+  String get paymentSettingsRetryStatusCheck;
+
+  /// No description provided for @paymentSettingsSubscriptionCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'APP SUBSCRIPTION'**
+  String get paymentSettingsSubscriptionCardTitle;
+
+  /// No description provided for @paymentSettingsSubscriptionCardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate your CareNest subscription to unlock invoicing, payments, scheduling and timesheets. Subscriptions are handled by the app store.'**
+  String get paymentSettingsSubscriptionCardDesc;
+
+  /// No description provided for @subscriptionSubscribeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIBE'**
+  String get subscriptionSubscribeButton;
+
+  /// No description provided for @stripeOpeningBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'OPENING STRIPE…'**
+  String get stripeOpeningBrowser;
+
+  /// No description provided for @stripeDisconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'DISCONNECTING…'**
+  String get stripeDisconnecting;
+
+  /// No description provided for @stripeDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Stripe account disconnected.'**
+  String get stripeDisconnected;
+
   /// Title for the organization subscription screen
   ///
   /// In en, this message translates to:
@@ -13566,7 +14178,7 @@ abstract class AppLocalizations {
   /// Price and interval for the monthly plan
   ///
   /// In en, this message translates to:
-  /// **'AUD 9.99 per month'**
+  /// **'Monthly subscription'**
   String get subscriptionPricePerMonth;
 
   /// First feature bullet
@@ -15506,6 +16118,12 @@ abstract class AppLocalizations {
   /// **'Disconnect Stripe?'**
   String get disconnectStripeQuestion;
 
+  /// No description provided for @disconnectStripeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove the linked Stripe account. Clients will no longer be able to pay invoices online until you reconnect a Stripe account.'**
+  String get disconnectStripeBody;
+
   /// No description provided for @employeeSignature.
   ///
   /// In en, this message translates to:
@@ -16364,6 +16982,72 @@ abstract class AppLocalizations {
   /// **'Price unavailable'**
   String get subscriptionPriceUnavailable;
 
+  /// No description provided for @subscriptionConfirmStore.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase is completed through {store}.'**
+  String subscriptionConfirmStore(String store);
+
+  /// No description provided for @subscriptionConfirmPlayNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'If your Google account is set up as a Play license tester you will NOT be charged. Otherwise Google Play will charge your saved payment method and the subscription renews until you cancel it.'**
+  String get subscriptionConfirmPlayNotice;
+
+  /// No description provided for @subscriptionConfirmGenericNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved payment method will be charged and the subscription renews until you cancel it.'**
+  String get subscriptionConfirmGenericNotice;
+
+  /// No description provided for @subscriptionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions are unavailable right now.'**
+  String get subscriptionUnavailable;
+
+  /// No description provided for @subscriptionPurchaseStoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The store could not complete the purchase. Please try again.'**
+  String get subscriptionPurchaseStoreFailed;
+
+  /// No description provided for @subscriptionPurchaseStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not start the purchase. Please try again.'**
+  String get subscriptionPurchaseStartFailed;
+
+  /// No description provided for @subscriptionRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not restore your purchases. Please try again.'**
+  String get subscriptionRestoreFailed;
+
+  /// No description provided for @subscriptionOrgUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your organisation. Please reopen the screen.'**
+  String get subscriptionOrgUnavailable;
+
+  /// No description provided for @subscriptionDevResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription reset (dev build). You can subscribe again.'**
+  String get subscriptionDevResetSuccess;
+
+  /// No description provided for @subscriptionDevResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset the subscription. Please try again.'**
+  String get subscriptionDevResetFailed;
+
+  /// No description provided for @subscriptionActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is active. All features are unlocked.'**
+  String get subscriptionActivated;
+
   /// No description provided for @notificationsUnreadCount.
   ///
   /// In en, this message translates to:
@@ -16460,6 +17144,30 @@ abstract class AppLocalizations {
   /// **'At least one special character'**
   String get passwordRuleSpecial;
 
+  /// No description provided for @passwordDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Password details'**
+  String get passwordDetailsSection;
+
+  /// No description provided for @securePasswordUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure password update'**
+  String get securePasswordUpdate;
+
+  /// No description provided for @passwordRulesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Password rules'**
+  String get passwordRulesSection;
+
+  /// No description provided for @reenterNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter new password'**
+  String get reenterNewPassword;
+
   /// No description provided for @forgotPasswordCheckEmailTitle.
   ///
   /// In en, this message translates to:
@@ -16501,6 +17209,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get hidePassword;
+
+  /// No description provided for @notificationsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get notificationsRead;
+
+  /// No description provided for @timeRangeLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get timeRangeLast7Days;
+
+  /// No description provided for @timeRangeLast90Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
+  String get timeRangeLast90Days;
 }
 
 class _AppLocalizationsDelegate

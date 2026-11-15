@@ -1,5 +1,75 @@
 {
   "@@locale": "en",
+  "adminSectionAccessRequired": "This section is only available to organisation administrators.",
+  "pageNotFound": "Page not found",
+  "routeNotFound": "We couldn't find this page: {route}",
+  "@routeNotFound": {
+    "description": "Unknown page message. The route is the requested navigation path.",
+    "placeholders": {"route": {"type": "String"}}
+  },
+  "locationPermissionDeclined": "Location access was not enabled.",
+  "locationPermissionPermanentlyDenied": "Location permission is blocked. Enable location access in Settings.",
+  "locationPermissionDenied": "Location permission denied.",
+  "locationAccessNotGranted": "Location access not granted.",
+  "backgroundLocationDeclined": "Background location was not enabled.",
+  "locationUsageIntro": "CareNest uses your location to:",
+  "locationArrivalReminders": "Remind you to clock in when you arrive at a client's location",
+  "locationAccurateTimesheets": "Ensure accurate timesheet records",
+  "locationAppointmentNavigation": "Provide navigation to appointments",
+  "locationPrivacyNotice": "Your location data is never shared and is only used to improve your work experience.",
+  "backgroundLocationExplanation": "For automatic clock-in reminders, CareNest needs to access your location even when the app is closed.",
+  "backgroundLocationUsageIntro": "How we use background location:",
+  "backgroundLocationScheduledClients": "We only monitor when you're near a scheduled client location",
+  "backgroundLocationBatteryUsage": "Battery-efficient monitoring (uses geofence, not GPS tracking)",
+  "backgroundLocationDisableHint": "You can disable this anytime in Settings",
+  "backgroundLocationAllowAlwaysHint": "On the next screen, please select \"Allow all the time\" or \"Always\" for the best experience.",
+  "silRosterPublished": "SIL roster published successfully.",
+  "silRosterRatioBreachTitle": "Staffing ratio warning",
+  "silRosterRatioBreachMessage": "This roster has understaffed shifts. Organization ratio policy prohibits publishing rosters that do not meet mandatory participant-to-staff ratios.",
+  "silRosterBackToRoster": "Back to roster",
+  "silRosterOverridePublish": "Override & publish",
+  "receiptOpenFailed": "Could not open receipt. Please check your internet connection or browser settings.",
+  "receiptOpenError": "Could not open receipt: {error}",
+  "@receiptOpenError": {"placeholders": {"error": {"type": "String"}}},
+  "receiptDownloadHttpError": "Failed to download receipt (HTTP {statusCode})",
+  "@receiptDownloadHttpError": {"placeholders": {"statusCode": {"type": "int"}}},
+  "attachedReceipts": "Attached receipts",
+  "openReceiptNumber": "Open receipt {number}",
+  "@openReceiptNumber": {"placeholders": {"number": {"type": "int"}}},
+  "receiptNumber": "Receipt {number}",
+  "@receiptNumber": {"placeholders": {"number": {"type": "int"}}},
+  "invoicePdfTitle": "Invoice PDF",
+  "pdfShareError": "Could not share PDF: {error}",
+  "@pdfShareError": {"placeholders": {"error": {"type": "String"}}},
+  "pdfSaveError": "Could not save PDF: {error}",
+  "@pdfSaveError": {"placeholders": {"error": {"type": "String"}}},
+  "pdfOpenError": "Could not open PDF: {error}",
+  "@pdfOpenError": {"placeholders": {"error": {"type": "String"}}},
+  "pdfLoadingError": "Could not load PDF: {error}",
+  "@pdfLoadingError": {"placeholders": {"error": {"type": "String"}}},
+  "pdfReadySaveToFiles": "PDF ready. Choose Save to Files to keep a local copy.",
+  "pdfOpenExternally": "Open PDF in another app",
+  "viewReceipts": "View receipts",
+  "pdfShare": "Share PDF",
+  "pdfDownload": "Download PDF",
+  "pdfViewingUnsupported": "PDF viewing is not supported on this device or platform.",
+  "pdfCouldNotLoad": "Could not load this PDF.",
+  "pdfLoading": "Loading PDF…",
+  "updateRestoreClientTitle": "Update & restore client",
+  "updateRestoreClientAction": "Update & restore",
+  "clientRestoredSuccess": "Client restored successfully. Activate the account again to allow login.",
+  "clientUpdatedSuccess": "Client updated successfully",
+  "clientDeletedSuccess": "Client deleted successfully",
+  "clientRestoreFailed": "Failed to restore client: {error}",
+  "@clientRestoreFailed": {"placeholders": {"error": {"type": "String"}}},
+  "clientUpdateFailed": "Failed to update client: {error}",
+  "@clientUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "clientDeleteFailed": "Failed to delete client: {error}",
+  "@clientDeleteFailed": {"placeholders": {"error": {"type": "String"}}},
+  "restoreClientTitle": "Restore client?",
+  "restoreClientMessage": "This will move {clientName} back to the active client list.\n\nYou must activate the client account again before app login is allowed.",
+  "@restoreClientMessage": {"placeholders": {"clientName": {"type": "String"}}},
+  "restoreClientAction": "Restore",
   "pricingNationalCap": "National Cap",
   "pricingRemoteCap": "Remote Cap",
   "pricingVeryRemoteCap": "Very Remote Cap",
@@ -1358,6 +1428,7 @@
   "forgotPassword": "Forgot password?",
   "forgotPasswordHeader": "Forgot Password?",
   "forgotPasswordSubtitle": "Don't worry! Enter your email address and we'll send you a verification code to reset your password.",
+  "forgotPasswordSendFailed": "We could not send the reset code. Check your connection and try again.",
   "forgotPasswordTitle": "Forgot Password",
   "formatOptions": "FORMAT OPTIONS",
   "frequency": "Frequency",
@@ -1451,6 +1522,15 @@
     }
   },
   "historyTitle": "History",
+  "paymentStatus": "Payment status",
+  "balanceDue": "Balance due",
+  "payNow": "Pay now",
+  "recordButton": "Record",
+  "setupRecurringPayment": "Set up recurring payment",
+  "issueCreditNote": "Issue credit note",
+  "reason": "Reason",
+  "issueButton": "Issue",
+  "partialPayment": "Partial",
   "holiday": "Holiday",
   "holidayAddedSuccessfully": "Your holiday has been added successfully",
   "holidayCreated": "Holiday Created!",
@@ -2234,6 +2314,36 @@
   "operationHistoryDesc": "View history of all bulk operations",
   "operationHistoryTitle": "Operation History",
   "optional": "Optional",
+  "optionalDocumentSuffix": "{document} (Optional)",
+  "@optionalDocumentSuffix": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "uploaded": "Uploaded",
+  "tapToUpload": "Tap to upload",
+  "uploadFailed": "We could not upload that document. Try again.",
+  "deleteFailed": "We could not delete that document. Try again.",
+  "missingRequiredDocuments": "Upload these required documents before continuing:\n- {documents}",
+  "@missingRequiredDocuments": {
+    "placeholders": {
+      "documents": {
+        "type": "String"
+      }
+    }
+  },
+  "documentDeleteConfirmTitle": "Remove document?",
+  "documentDeleteConfirmBody": "{document} will be removed from this application. You can upload it again later.",
+  "@documentDeleteConfirmBody": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "skipForNow": "Skip for now",
   "optionCustom": "Custom",
   "optionGstExclusive": "GST Exclusive",
   "optionGstInclusive": "GST Inclusive",
@@ -2715,6 +2825,19 @@
   "requiresAttention": "Requires Attention",
   "resend": "Resend",
   "resendVerification": "Resend Verification",
+  "emailVerificationRequiredTitle": "Email verification required",
+  "emailVerificationSentTo": "We sent a verification link to {email}. Please open your inbox and verify your account before signing in.",
+  "@emailVerificationSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailVerificationPrompt": "Please verify your email address before signing in. Check your inbox for a verification link.",
+  "gotItButton": "Got it",
+  "resendEmailButton": "Resend email",
+  "getSupportButton": "Get support",
   "reset": "Reset",
   "resetAll": "Reset All",
   "resetConfiguration": "Reset Configuration",
@@ -3009,6 +3132,19 @@
   "signupPrompt": "Don't have an account?",
   "signupSubtitle": "Join us and start managing your invoices efficiently",
   "signupTitle": "Create Account",
+  "signupInvalidOrganizationCode": "That organisation code is not valid. Check the code and try again.",
+  "signupInvalidResponse": "We could not finish creating your account. Please try again.",
+  "signupEmailVerificationSent": "Account created. Check {email} for a verification link before signing in.",
+  "@signupEmailVerificationSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signupVerificationDeferred": "Account created. Sign in and request email verification from Settings.",
+  "signupFormInvalid": "Some details are not valid yet. Check the form and try again.",
+  "reenterPassword": "Re-enter password",
   "smartAssign": "Smart Assign",
   "somethingWentWrong": "Something went wrong",
   "sort": "Sort",
@@ -3384,6 +3520,19 @@
   "validPositiveAmountError": "Please enter a valid positive amount.",
   "verificationCodeSent": "Verification code sent successfully!",
   "verified": "Verified",
+  "emailVerifiedSuccess": "Email verified successfully. You can now sign in.",
+  "verificationLinkInvalid": "This verification link is invalid or has expired.",
+  "emailVerificationFailed": "Failed to verify email. Please request a new verification email.",
+  "resendVerificationFailedTitle": "Resend Failed",
+  "resendVerificationFailed": "We could not send the verification link. Please try again.",
+  "verificationLinkSent": "Verification link sent to {email}.",
+  "@verificationLinkSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "verifyCode": "Verify Code",
   "verifyOtpTitle": "Verify OTP",
   "version": "Version",
@@ -3562,6 +3711,17 @@
     "description": "Button to start OAuth for an existing Stripe account"
   },
   "paymentSettingsOAuthStartFailed": "Failed to start the Stripe OAuth flow",
+  "paymentSettingsStatusUnavailable": "STATUS UNAVAILABLE",
+  "paymentSettingsStatusUnavailableDesc": "We could not confirm whether your Stripe account can take payments. Retry the check — if setup was already finished, payouts are unaffected.",
+  "stripeActionInProgress": "Contacting Stripe…",
+  "paymentSettingsCheckingStatus": "CHECKING STRIPE STATUS…",
+  "paymentSettingsRetryStatusCheck": "RETRY STATUS CHECK",
+  "paymentSettingsSubscriptionCardTitle": "APP SUBSCRIPTION",
+  "paymentSettingsSubscriptionCardDesc": "Activate your CareNest subscription to unlock invoicing, payments, scheduling and timesheets. Subscriptions are handled by the app store.",
+  "subscriptionSubscribeButton": "SUBSCRIBE",
+  "stripeOpeningBrowser": "OPENING STRIPE…",
+  "stripeDisconnecting": "DISCONNECTING…",
+  "stripeDisconnected": "Stripe account disconnected.",
   "@paymentSettingsOAuthStartFailed": {
     "description": "Error when the OAuth URL could not be generated"
   },
@@ -3574,7 +3734,7 @@
   "@subscriptionDescription": {
     "description": "Description of the organization subscription"
   },
-  "subscriptionPricePerMonth": "AUD 9.99 per month",
+  "subscriptionPricePerMonth": "Monthly subscription",
   "@subscriptionPricePerMonth": {
     "description": "Price and interval for the monthly plan"
   },
@@ -4123,6 +4283,7 @@
   "disconnectCaps": "DISCONNECT",
   "disconnectStripeCaps": "DISCONNECT STRIPE",
   "disconnectStripeQuestion": "Disconnect Stripe?",
+  "disconnectStripeBody": "This will remove the linked Stripe account. Clients will no longer be able to pay invoices online until you reconnect a Stripe account.",
   "employeeSignature": "Employee Signature",
   "exportComingSoon": "Export functionality coming soon!",
   "failedToLoadNdisItems": "Failed to load NDIS items. Please try again.",
@@ -4312,6 +4473,24 @@
   "subscriptionPendingMessage": "Your payment is still processing. We'll activate your subscription as soon as it completes — no need to purchase again.",
   "subscriptionDevTools": "Developer tools",
   "subscriptionPriceUnavailable": "Price unavailable",
+  "subscriptionConfirmStore": "This purchase is completed through {store}.",
+  "@subscriptionConfirmStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionConfirmPlayNotice": "If your Google account is set up as a Play license tester you will NOT be charged. Otherwise Google Play will charge your saved payment method and the subscription renews until you cancel it.",
+  "subscriptionConfirmGenericNotice": "Your saved payment method will be charged and the subscription renews until you cancel it.",
+  "subscriptionUnavailable": "Subscriptions are unavailable right now.",
+  "subscriptionPurchaseStoreFailed": "The store could not complete the purchase. Please try again.",
+  "subscriptionPurchaseStartFailed": "We could not start the purchase. Please try again.",
+  "subscriptionRestoreFailed": "We could not restore your purchases. Please try again.",
+  "subscriptionOrgUnavailable": "We could not load your organisation. Please reopen the screen.",
+  "subscriptionDevResetSuccess": "Subscription reset (dev build). You can subscribe again.",
+  "subscriptionDevResetFailed": "Could not reset the subscription. Please try again.",
+  "subscriptionActivated": "Your subscription is active. All features are unlocked.",
   "notificationsUnreadCount": "{count, plural, =1{{count} unread notification} other{{count} unread notifications}}",
   "@notificationsUnreadCount": {
     "placeholders": {
@@ -4349,6 +4528,10 @@
   "passwordRuleUppercase": "At least one uppercase letter",
   "passwordRuleDigit": "At least one number",
   "passwordRuleSpecial": "At least one special character",
+  "passwordDetailsSection": "Password details",
+  "securePasswordUpdate": "Secure password update",
+  "passwordRulesSection": "Password rules",
+  "reenterNewPassword": "Re-enter new password",
   "forgotPasswordCheckEmailTitle": "Check your email",
   "forgotPasswordEnterCode": "Enter the 6-digit code sent to {email}",
   "@forgotPasswordEnterCode": {
@@ -4362,5 +4545,8 @@
   "aiGeneratedContentNotice": "This content was drafted with AI assistance. Please review it carefully before sending — AI can make mistakes.",
   "aiAssistedBadge": "AI-assisted",
   "showPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "notificationsRead": "Read",
+  "timeRangeLast7Days": "Last 7 days",
+  "timeRangeLast90Days": "Last 90 days"
 }

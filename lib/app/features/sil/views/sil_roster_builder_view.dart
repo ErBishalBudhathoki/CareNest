@@ -210,7 +210,9 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
       if (mounted) setState(() => _roster = published);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('SIL Roster published successfully.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.silRosterPublished),
+          ),
         );
       }
     } catch (e) {
@@ -221,31 +223,31 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
           showDialog<void>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Row(
+              title: Row(
                 children: [
                   Icon(
                     Icons.warning_amber_rounded,
                     color: BauhausDesign.warning,
                   ),
                   SizedBox(width: 8),
-                  Text('Ratio Breach Guard'),
+                  Text(AppLocalizations.of(ctx)!.silRosterRatioBreachTitle),
                 ],
               ),
-              content: const Text(
-                'This roster has understaffed shifts. Organization ratio policy prohibits publishing rosters that do not meet mandatory participant-to-staff ratios.',
+              content: Text(
+                AppLocalizations.of(ctx)!.silRosterRatioBreachMessage,
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Back to Roster'),
+                  child: Text(AppLocalizations.of(ctx)!.silRosterBackToRoster),
                 ),
                 TextButton(
                   onPressed: () {
                     Navigator.of(ctx).pop();
                     _publish(forceOverride: true);
                   },
-                  child: const Text(
-                    'Override & Publish',
+                  child: Text(
+                    AppLocalizations.of(ctx)!.silRosterOverridePublish,
                     style: TextStyle(color: BauhausDesign.primaryRed),
                   ),
                 ),

@@ -1516,42 +1516,65 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
             )
           : RefreshIndicator(
               onRefresh: _loadFamilyMembers,
-              child: ListView(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                children: [
-                  _buildHeroCard(state, canManageMembers),
-                  const SizedBox(height: BauhausDesign.space4),
-                  if (state.error != null) ...[
-                    _buildNoticeBanner(state.error!, isError: true),
-                    const SizedBox(height: BauhausDesign.space4),
-                  ],
-                  if (state.isLoading && state.members.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(BauhausDesign.space8),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (state.members.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: BauhausDesign.space8),
-                      child: BauhausEmptyState(
-                        title: 'No Family Members Yet',
-                        subtitle: canManageMembers
-                            ? 'Invite a family member to give them controlled access to appointments, messages, approvals, and live updates.'
-                            : 'No family members have access for this client yet.',
-                        icon: Icons.family_restroom_rounded,
-                        actionLabel: canManageMembers
-                            ? 'Invite Family Member'
-                            : null,
-                        onAction: canManageMembers ? _showInviteDialog : null,
-                      ),
-                    )
-                  else
-                    ...state.members.map(
-                      (member) => _buildMemberCard(
-                        member,
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      BauhausDesign.space4,
+                      BauhausDesign.space4,
+                      BauhausDesign.space4,
+                      0,
+                    ),
+                    sliver: SliverList.list(
+                      children: [
+                        _buildHeroCard(state, canManageMembers),
+                        const SizedBox(height: BauhausDesign.space4),
+                        if (state.error != null) ...[
+                          _buildNoticeBanner(state.error!, isError: true),
+                          const SizedBox(height: BauhausDesign.space4),
+                        ],
+                        if (state.isLoading && state.members.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.all(BauhausDesign.space8),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        else if (state.members.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: BauhausDesign.space8,
+                            ),
+                            child: BauhausEmptyState(
+                              title: 'No Family Members Yet',
+                              subtitle: canManageMembers
+                                  ? 'Invite a family member to give them controlled access to appointments, messages, approvals, and live updates.'
+                                  : 'No family members have access for this client yet.',
+                              icon: Icons.family_restroom_rounded,
+                              actionLabel: canManageMembers
+                                  ? 'Invite Family Member'
+                                  : null,
+                              onAction: canManageMembers
+                                  ? _showInviteDialog
+                                  : null,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      BauhausDesign.space4,
+                      0,
+                      BauhausDesign.space4,
+                      BauhausDesign.space4,
+                    ),
+                    sliver: SliverList.builder(
+                      itemCount: state.members.length,
+                      itemBuilder: (context, index) => _buildMemberCard(
+                        state.members[index],
                         canManageMembers: canManageMembers,
                       ),
                     ),
+                  ),
                 ],
               ),
             ),

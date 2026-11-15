@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/shared/widgets/thumbnail_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -336,9 +337,8 @@ class _InvoicePhotoAttachmentWidgetState
                         ),
                       ),
                       child: ClipRRect(
-                        child: Image.file(
-                          _selectedPhotos[index],
-                          fit: BoxFit.cover,
+                        child: ThumbnailImage(
+                          image: FileImage(_selectedPhotos[index]),
                           width: double.infinity,
                           height: double.infinity,
                         ),

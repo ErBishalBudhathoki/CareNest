@@ -72,32 +72,45 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: () => ref.read(claimViewModelProvider.notifier).load(),
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if (state.error != null) _buildError(context, state.error!),
-                  if (state.lastImport != null)
-                    _buildImportResult(context, state.lastImport!),
-                  if (state.validation != null &&
-                      state.validation!.errors.isNotEmpty)
-                    _buildValidation(context, state.validation!),
-                  if (state.lastCsv != null && state.lastCsv!.isNotEmpty)
-                    _buildCsvActions(context, state.lastCsv!),
-                  Text(
-                    'Batches',
-                    style: Theme.of(context).textTheme.titleMedium,
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    sliver: SliverList.list(
+                      children: [
+                        if (state.error != null)
+                          _buildError(context, state.error!),
+                        if (state.lastImport != null)
+                          _buildImportResult(context, state.lastImport!),
+                        if (state.validation != null &&
+                            state.validation!.errors.isNotEmpty)
+                          _buildValidation(context, state.validation!),
+                        if (state.lastCsv != null && state.lastCsv!.isNotEmpty)
+                          _buildCsvActions(context, state.lastCsv!),
+                        Text(
+                          'Batches',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        if (state.batches.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Text(
+                              'No claim batches yet.\nTap the checkmark to generate one.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  if (state.batches.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Text(
-                        'No claim batches yet.\nTap the checkmark to generate one.',
-                        textAlign: TextAlign.center,
-                      ),
-                    )
-                  else
-                    ...state.batches.map(_buildBatchCard),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    sliver: SliverList.builder(
+                      itemCount: state.batches.length,
+                      itemBuilder: (context, index) =>
+                          _buildBatchCard(state.batches[index]),
+                    ),
+                  ),
                 ],
               ),
             ),

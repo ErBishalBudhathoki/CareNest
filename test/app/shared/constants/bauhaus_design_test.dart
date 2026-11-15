@@ -413,10 +413,6 @@ void main() {
         AppTheme.darkTheme.colorScheme,
         BauhausDesign.darkTheme.colorScheme,
       );
-      expect(
-        AppTheme.themeData.colorScheme,
-        BauhausDesign.lightTheme.colorScheme,
-      );
     });
   });
 }

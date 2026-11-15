@@ -43,8 +43,8 @@ class NdisPricingManagementView extends ConsumerStatefulWidget {
 
 class _NdisPricingManagementViewState
     extends ConsumerState<NdisPricingManagementView> {
-  static const Color _accentRed = Color(0xFFE21F26);
-  static const Color _accentBlue = Color(0xFF0D62B3);
+  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentBlue = BauhausDesign.primaryBlue;
   static const Color _accentYellow = Color(0xFFF5D000);
 
   late final NDISMatcher _ndisMatcher;

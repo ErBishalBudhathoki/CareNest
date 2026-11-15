@@ -734,6 +734,9 @@ class _SignUpViewState extends ConsumerState<SignUpView>
           ),
           obscureText: !_isPasswordVisible,
           suffixIcon: IconButton(
+            tooltip: _isPasswordVisible
+                ? AppLocalizations.of(context)!.hidePassword
+                : AppLocalizations.of(context)!.showPassword,
             icon: Icon(
               _isPasswordVisible ? Iconsax.eye : Iconsax.eye_slash,
               color: _colorScheme.onSurfaceVariant,
@@ -752,16 +755,16 @@ class _SignUpViewState extends ConsumerState<SignUpView>
             // and the reset-password screen, so a password accepted here is
             // never rejected by the server afterwards.
             if (value.length < 8) {
-              return 'Password must be at least 8 characters.';
+              return AppLocalizations.of(context)!.passwordRuleMinLength;
             }
             if (!RegExp(r'[A-Z]').hasMatch(value)) {
-              return 'Password must include an uppercase letter.';
+              return AppLocalizations.of(context)!.passwordRuleUppercase;
             }
             if (!RegExp(r'[0-9]').hasMatch(value)) {
-              return 'Password must include a number.';
+              return AppLocalizations.of(context)!.passwordRuleDigit;
             }
             if (!RegExp(r'[^A-Za-z0-9]').hasMatch(value)) {
-              return 'Password must include a special character.';
+              return AppLocalizations.of(context)!.passwordRuleSpecial;
             }
             return null;
           },
@@ -770,13 +773,16 @@ class _SignUpViewState extends ConsumerState<SignUpView>
         BauhausTextField(
           controller: signupViewModel.model.confirmPasswordController,
           label: AppLocalizations.of(context)!.confirmPasswordHint,
-          hintText: 'Re-enter password',
+          hintText: AppLocalizations.of(context)!.reenterPassword,
           prefixIcon: Icon(
             Iconsax.lock,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           obscureText: !_isConfirmPasswordVisible,
           suffixIcon: IconButton(
+            tooltip: _isConfirmPasswordVisible
+                ? AppLocalizations.of(context)!.hidePassword
+                : AppLocalizations.of(context)!.showPassword,
             icon: Icon(
               _isConfirmPasswordVisible ? Iconsax.eye : Iconsax.eye_slash,
               color: _colorScheme.onSurfaceVariant,

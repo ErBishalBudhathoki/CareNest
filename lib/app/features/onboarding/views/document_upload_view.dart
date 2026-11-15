@@ -8,6 +8,7 @@ import '../../../shared/constants/bauhaus_design.dart';
 import '../../../shared/widgets/button_widget.dart';
 import '../models/employee_document.dart';
 import '../providers/onboarding_providers.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 class DocumentUploadView extends ConsumerStatefulWidget {
   const DocumentUploadView({
@@ -35,6 +36,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(onboardingViewModelProvider);
     final documents = state.documents;
 
@@ -84,7 +86,9 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  isOptional ? '$docType (Optional)' : docType,
+                  isOptional
+                      ? l10n.optionalDocumentSuffix(docType)
+                      : docType,
                   style: BauhausDesign.getTextTheme(context).bodyLarge
                       ?.copyWith(
                         color: colorScheme.onSurface,
@@ -92,7 +96,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                       ),
                 ),
                 subtitle: Text(
-                  isUploaded ? 'Uploaded' : 'Tap to upload',
+                  isUploaded ? l10n.uploaded : l10n.tapToUpload,
                   style: TextStyle(
                     color: isUploaded
                         ? colorScheme.secondary
@@ -111,14 +115,30 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                             return;
                           }
 
+                          final confirmed = await _confirmDelete(
+                            context,
+                            docType,
+                          );
+                          if (!confirmed) return;
+
                           try {
                             await ref
                                 .read(onboardingViewModelProvider.notifier)
                                 .deleteDocument(uploadedDoc.id!);
                           } catch (e) {
+                            debugPrint(
+                              'DocumentUploadView: delete failed for $docType: $e',
+                            );
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Delete failed: $e')),
+                                SnackBar(
+                                  content: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.deleteFailed,
+                                  ),
+                                  backgroundColor: BauhausDesign.error,
+                                ),
                               );
                             }
                           }
@@ -148,7 +168,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Missing required documents:\n- ${missingDocs.join('\n- ')}',
+                        l10n.missingRequiredDocuments(missingDocs.join('\n- ')),
                       ),
                       backgroundColor: BauhausDesign.error,
                       duration: const Duration(seconds: 4),
@@ -174,7 +194,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                 ),
               ),
               child: Text(
-                'Skip for now',
+                l10n.skipForNow,
                 style: BauhausDesign.neoMonoStyle(
                   context,
                   color: colorScheme.onSurfaceVariant,
@@ -200,12 +220,39 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
             .read(onboardingViewModelProvider.notifier)
             .uploadDocument(file, docType);
       } catch (e) {
+        debugPrint('DocumentUploadView: upload failed for $docType: $e');
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Upload failed: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.uploadFailed),
+              backgroundColor: BauhausDesign.error,
+            ),
+          );
         }
       }
     }
+  }
+
+  Future<bool> _confirmDelete(BuildContext context, String docType) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.documentDeleteConfirmTitle),
+        content: Text(l10n.documentDeleteConfirmBody(docType)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancelButton),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: BauhausDesign.error),
+            child: Text(l10n.deleteButton),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
   }
 }

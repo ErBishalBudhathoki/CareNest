@@ -1,51 +1,55 @@
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// Legacy compatibility surface for the analytics-era Bauhaus theme.
+///
+/// The palette used to be a second, drifted source of truth (`#D02020` red,
+/// `#1D55C0` blue, `#F0C520` yellow) that no longer matched
+/// [BauhausDesign]. Every colour below now aliases the canonical token so the
+/// app has exactly one palette.
+///
+/// Typography intentionally keeps Inter for these older worker screens, but
+/// no longer bakes in an ink colour: `Text` merges these styles onto the
+/// ambient [DefaultTextStyle], so labels follow the active light/dark theme
+/// instead of painting near-black text on a dark card. Widgets that paint an
+/// explicit light block (for example the status chip) must pass their own
+/// colour with `copyWith`.
 class BauhausTheme {
-  // Primary Bauhaus Palette
-  static const Color red = Color(0xFFD02020);
-  static const Color blue = Color(0xFF1D55C0);
-  static const Color yellow = Color(0xFFF0C520);
-  static const Color black = Color(0xFF1A1A1A);
-  static const Color white = Colors.white;
-  static const Color textDark = Color(0xFF1A1A1A);
+  static const Color red = BauhausDesign.error;
+  static const Color blue = BauhausDesign.primaryBlue;
+  static const Color yellow = BauhausDesign.primary;
+  static const Color black = BauhausDesign.neutral;
+  static const Color white = BauhausDesign.surfaceContainerLowest;
+  static const Color textDark = BauhausDesign.textDark;
 
   // Text Styles
   static TextStyle get headerStyle => GoogleFonts.inter(
     fontSize: 24,
     fontWeight: FontWeight.w900,
-    color: textDark,
     height: 1.2,
   );
 
-  static TextStyle get subHeaderStyle => GoogleFonts.inter(
-    fontSize: 18,
-    fontWeight: FontWeight.bold,
-    color: textDark,
-  );
+  static TextStyle get subHeaderStyle =>
+      GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold);
 
-  static TextStyle get bodyStyle => GoogleFonts.inter(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    color: textDark,
-  );
+  static TextStyle get bodyStyle =>
+      GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600);
 
   static TextStyle get labelStyle => GoogleFonts.inter(
     fontSize: 12,
     fontWeight: FontWeight.bold,
-    color: textDark,
     letterSpacing: 0.5,
   );
 
   // Layout Constants
-  static const double borderWidth = 2.0;
-  static const EdgeInsets blockPadding = EdgeInsets.all(16.0);
+  static const double borderWidth = BauhausDesign.neoBorderWidth;
+  static const EdgeInsets blockPadding = EdgeInsets.all(BauhausDesign.space4);
   static const BorderRadius zeroRadius = BorderRadius.zero;
 
-  // Shadows (None, as per rules, but just in case we need elevation simulation via border)
-  static BoxDecoration blockDecoration = BoxDecoration(
-    color: white,
-    border: Border.all(color: black, width: borderWidth),
-    borderRadius: zeroRadius,
-  );
+  /// Themed block surface. Replaces the old static `blockDecoration`, which
+  /// hardcoded white and therefore stayed bright in dark mode while the ink
+  /// around it switched to light-on-dark.
+  static BoxDecoration blockDecorationFor(BuildContext context) =>
+      BauhausDesign.neoCardDecoration(context: context);
 }

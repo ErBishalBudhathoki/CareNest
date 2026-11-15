@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/shared/widgets/thumbnail_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
@@ -171,7 +172,9 @@ class _QuickExpenseCaptureViewState
             SizedBox(
               height: 300,
               width: double.infinity,
-              child: Image.file(File(_capturedImage!.path), fit: BoxFit.cover),
+              child: ThumbnailImage(
+                image: FileImage(File(_capturedImage!.path)),
+              ),
             ),
           ] else ...[
             Container(

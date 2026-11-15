@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carenest/app/shared/utils/pdf/pdf_viewer_io.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +14,8 @@ void main() {
       MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
         child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: PdfViewPage(
             pdfPath: 'dummy.pdf',
             receiptUrls: ['https://example.com/receipt1.jpg'],
@@ -38,8 +41,8 @@ void main() {
     // Check tooltips
     expect(find.byTooltip('Share PDF'), findsOneWidget);
     expect(find.byTooltip('Download PDF'), findsOneWidget);
-    expect(find.byTooltip('Download Receipts'), findsOneWidget);
-    expect(find.byTooltip('Open PDF externally'), findsOneWidget);
+    expect(find.byTooltip('View receipts'), findsOneWidget);
+    expect(find.byTooltip('Open PDF in another app'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
@@ -52,6 +55,8 @@ void main() {
       MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
         child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: PdfViewPage(
             pdfPath: 'dummy.pdf',
             receiptUrls: ['url1', 'url2'],
@@ -62,13 +67,13 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    final receiptButton = find.byTooltip('Download Receipts');
+    final receiptButton = find.byTooltip('View receipts');
     expect(receiptButton, findsOneWidget);
 
     await tester.tap(receiptButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Attached Receipts'), findsOneWidget);
+    expect(find.text('Attached receipts'), findsOneWidget);
     expect(find.text('Receipt 1'), findsOneWidget);
     expect(find.text('Receipt 2'), findsOneWidget);
 

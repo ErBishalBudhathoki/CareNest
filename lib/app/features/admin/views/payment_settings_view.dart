@@ -72,6 +72,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final organizationState = ref.watch(organizationProvider);
     final organization = organizationState.currentOrganization;
     final organizationId = _resolveOrganizationId();
@@ -91,12 +92,14 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
     final hasStatusError = connectStatus?.hasError ?? false;
     final isStatusUnknown = statusMap == null;
     final statusLabel = isConnected
-        ? 'CONNECTED'
+        ? l10n.paymentSettingsConnected
         : isStatusUnknown
-        ? (hasStatusError ? 'STATUS UNAVAILABLE' : 'CHECKING STATUS')
+        ? (hasStatusError
+              ? l10n.paymentSettingsStatusUnavailable
+              : l10n.paymentSettingsCheckingStatus)
         : isLinked
-        ? 'ACTION NEEDED'
-        : 'NOT CONNECTED';
+        ? l10n.paymentSettingsActionNeeded
+        : l10n.paymentSettingsNotConnectedTitle;
     final statusColor = isConnected
         ? BauhausDesign.success
         : (isStatusUnknown ? BauhausDesign.secondary : BauhausDesign.warning);
@@ -105,7 +108,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(
-          'PAYMENT SETTINGS',
+          l10n.paymentSettingsTitle,
           style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
@@ -197,7 +200,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                         statusLabel,
                         style: BauhausDesign.getTextTheme(context).labelSmall
                             ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
+                              color: _inkOn(statusColor),
                               fontWeight: FontWeight.w800,
                             ),
                       ),
@@ -207,7 +210,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
-                'Connect with Stripe',
+                l10n.paymentSettingsStripePayoutTitle,
                 style: BauhausDesign.getTextTheme(context).titleMedium
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
@@ -216,8 +219,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
               ),
               const SizedBox(height: 8),
               Text(
-                'Link your bank account to receive payments directly from clients. '
-                'We use Stripe Connect to ensure secure and compliant payouts for your NDIS business.',
+                l10n.paymentSettingsStripePayoutSubtitle,
                 style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
@@ -267,16 +269,14 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             children: [
                               Text(
                                 isConnected
-                                    ? 'ACCOUNT CONNECTED'
+                                    ? l10n.paymentSettingsAccountConnectedTitle
                                     : isStatusUnknown
                                     ? (hasStatusError
-                                          ? 'STATUS UNAVAILABLE'
-                                          : 'CHECKING STRIPE STATUS…')
+                                          ? l10n.paymentSettingsStatusUnavailable
+                                          : l10n.paymentSettingsCheckingStatus)
                                     : (isLinked
-                                          ? AppLocalizations.of(
-                                              context,
-                                            )!.paymentSettingsPendingTitle
-                                          : 'NOT CONNECTED'),
+                                          ? l10n.paymentSettingsPendingTitle
+                                          : l10n.paymentSettingsNotConnectedTitle),
                                 style: BauhausDesign.getTextTheme(context)
                                     .labelLarge
                                     ?.copyWith(
@@ -289,22 +289,24 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               const SizedBox(height: 4),
                               Text(
                                 isConnected
-                                    ? 'Your Stripe account is active and ready to receive payouts.'
+                                    ? l10n.paymentSettingsActiveDesc
                                     : isStatusUnknown
                                     ? (hasStatusError
-                                          ? 'We could not confirm this organisation\'s Stripe status. Retry before linking an account.'
-                                          : 'Checking whether this organisation already has a Stripe account.')
+                                          ? l10n
+                                                .paymentSettingsStatusUnavailableDesc
+                                          : l10n.paymentSettingsCheckingStatus)
                                     : (isLinked
-                                          ? AppLocalizations.of(
-                                              context,
-                                            )!.paymentSettingsPendingDesc
-                                          : 'Connect your account to start accepting payments.'),
+                                          ? l10n.paymentSettingsPendingDesc
+                                          : l10n.paymentSettingsConnectDesc),
                                 style: BauhausDesign.getTextTheme(context)
-                                    .bodySmall
+                                    .bodyMedium
                                     ?.copyWith(
+                                      // Status copy decides whether money can
+                                      // reach the organisation; muted small
+                                      // text was the low-contrast element.
                                       color: Theme.of(
                                         context,
-                                      ).colorScheme.onSurfaceVariant,
+                                      ).colorScheme.onSurface,
                                     ),
                               ),
                             ],
@@ -336,14 +338,14 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                           ),
                           child: Text(
                             hasStatusError
-                                ? 'RETRY STATUS CHECK'
-                                : 'CHECKING STRIPE STATUS…',
+                                ? l10n.paymentSettingsRetryStatusCheck
+                                : l10n.paymentSettingsCheckingStatus,
                             style: BauhausDesign.getTextTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  ).colorScheme.onSurface,
                                   fontWeight: FontWeight.w900,
                                 ),
                           ),
@@ -367,8 +369,8 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                           ),
                           child: Text(
                             _stripeActionBusy
-                                ? 'OPENING STRIPE…'
-                                : 'CONNECT WITH STRIPE',
+                                ? l10n.stripeOpeningBrowser
+                                : l10n.paymentSettingsConnectButton,
                             style: BauhausDesign.getTextTheme(context)
                                 .labelLarge
                                 ?.copyWith(
@@ -398,10 +400,8 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                           ),
                           child: Text(
                             _stripeActionBusy
-                                ? 'OPENING STRIPE…'
-                                : AppLocalizations.of(
-                                    context,
-                                  )!.stripeCompleteVerification,
+                                ? l10n.stripeOpeningBrowser
+                                : l10n.stripeCompleteVerification,
                             style: BauhausDesign.getTextTheme(context)
                                 .labelLarge
                                 ?.copyWith(
@@ -436,7 +436,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             boxShadow: const [BauhausDesign.shadowHardSm],
                           ),
                           child: Text(
-                            'VIEW STRIPE DASHBOARD',
+                            l10n.paymentSettingsViewDashboardButton,
                             style: BauhausDesign.getTextTheme(context)
                                 .labelLarge
                                 ?.copyWith(
@@ -451,8 +451,12 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                     if (isLinked) ...[
                       const SizedBox(height: BauhausDesign.space3),
                       InkWell(
-                        onTap: () =>
-                            _confirmDisconnectStripe(context, organizationId!),
+                        onTap: _stripeActionBusy
+                            ? null
+                            : () => _confirmDisconnectStripe(
+                                context,
+                                organizationId!,
+                              ),
                         child: Container(
                           height: 50,
                           alignment: Alignment.center,
@@ -464,10 +468,14 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               color: BauhausDesign.error,
                               width: 2,
                             ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: _stripeActionBusy
+                                ? null
+                                : const [BauhausDesign.shadowHardSm],
                           ),
                           child: Text(
-                            'DISCONNECT STRIPE',
+                            _stripeActionBusy
+                                ? l10n.stripeDisconnecting
+                                : l10n.disconnectStripeCaps,
                             style: BauhausDesign.getTextTheme(context)
                                 .labelLarge
                                 ?.copyWith(
@@ -497,7 +505,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
     if (organizationId == null) {
       showErrorSnack(
         context,
-        'We could not load your organisation. Please reopen the screen.',
+        AppLocalizations.of(context)!.subscriptionOrgUnavailable,
       );
       return;
     }
@@ -534,10 +542,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
           ),
         ),
         title: Text(AppLocalizations.of(context)!.disconnectStripeQuestion),
-        content: const Text(
-          'This will remove the linked Stripe account. Clients will no longer '
-          'be able to pay invoices online until you reconnect.',
-        ),
+        content: Text(AppLocalizations.of(context)!.disconnectStripeBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -564,7 +569,10 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
           .read(paymentViewModelProvider.notifier)
           .disconnectStripe(organizationId);
       if (mounted) {
-        showSuccessSnack(context, 'Stripe account disconnected.');
+        showSuccessSnack(
+          context,
+          AppLocalizations.of(context)!.stripeDisconnected,
+        );
         ref.invalidate(stripeConnectStatusProvider(organizationId));
       }
     } catch (e) {
@@ -576,6 +584,13 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
     }
   }
 
+  /// Ink that stays readable on a solid fill, independent of the app theme:
+  /// a fixed amber block always needs dark ink, a dark teal block light ink.
+  Color _inkOn(Color fill) =>
+      ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
+      ? Colors.white
+      : BauhausDesign.textDark;
+
   Widget _buildSubscriptionCard(BuildContext context, String? organizationId) {
     final status = organizationId == null
         ? null
@@ -586,9 +601,12 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
       error: (_, _) => null,
     );
     final isActive = statusText == 'active' || statusText == 'grace';
+    final l10n = AppLocalizations.of(context)!;
     final statusLabel = isActive
-        ? 'ACTIVE'
-        : (statusText == null ? 'UNKNOWN' : statusText.toUpperCase());
+        ? l10n.subscriptionStatusActive
+        : (statusText == null
+              ? l10n.subscriptionStatusUnknown
+              : statusText.toUpperCase());
 
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -607,7 +625,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'APP SUBSCRIPTION',
+                l10n.paymentSettingsSubscriptionCardTitle,
                 style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w900,
@@ -631,7 +649,11 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                   statusLabel,
                   style: BauhausDesign.getTextTheme(context).labelSmall
                       ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
+                        color: _inkOn(
+                          isActive
+                              ? BauhausDesign.success
+                              : BauhausDesign.warning,
+                        ),
                         fontWeight: FontWeight.w800,
                       ),
                 ),
@@ -640,10 +662,9 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
-            'Activate your CareNest subscription to unlock invoicing, payments, '
-            'scheduling and timesheets. Subscriptions are handled by the app store.',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            l10n.paymentSettingsSubscriptionCardDesc,
+            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: BauhausDesign.space3),
@@ -665,9 +686,12 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                 boxShadow: const [BauhausDesign.shadowHardSm],
               ),
               child: Text(
-                isActive ? 'MANAGE SUBSCRIPTION' : 'SUBSCRIBE',
+                (isActive
+                        ? l10n.subscriptionManageButton
+                        : l10n.subscriptionSubscribeButton)
+                    .toUpperCase(),
                 style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  color: _inkOn(BauhausDesign.secondary),
                   fontWeight: FontWeight.w900,
                 ),
               ),

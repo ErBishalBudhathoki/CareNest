@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:carenest/app/core/utils/navigation.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/auth/utils/deep_link_state.dart';
 import 'package:carenest/app/features/auth/views/change_password_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:carenest/config/build_config.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 /// Deep Link Handler
 /// Handles deep links for the application, particularly for organization signup links
@@ -284,8 +286,8 @@ class DeepLinkHandler {
 
       navState.pushNamedAndRemoveUntil(Routes.login, (route) => false);
       _showSnackBar(
-        'Email verified successfully. You can now sign in.',
-        backgroundColor: Colors.green,
+        (l10n) => l10n.emailVerifiedSuccess,
+        backgroundColor: BauhausDesign.success,
       );
     } on FirebaseAuthException catch (e) {
       debugPrint(
@@ -293,26 +295,31 @@ class DeepLinkHandler {
       );
       navState.pushNamedAndRemoveUntil(Routes.login, (route) => false);
       _showSnackBar(
-        e.message ?? 'This verification link is invalid or has expired.',
-        backgroundColor: Colors.red,
+        (l10n) => l10n.verificationLinkInvalid,
+        backgroundColor: BauhausDesign.error,
       );
     } catch (e) {
       debugPrint('DeepLinkHandler: email verification failed: $e');
       navState.pushNamedAndRemoveUntil(Routes.login, (route) => false);
       _showSnackBar(
-        'Failed to verify email. Please request a new verification email.',
-        backgroundColor: Colors.red,
+        (l10n) => l10n.emailVerificationFailed,
+        backgroundColor: BauhausDesign.error,
       );
     }
   }
 
-  static void _showSnackBar(String message, {required Color backgroundColor}) {
+  static void _showSnackBar(
+    String Function(AppLocalizations l10n) message, {
+    required Color backgroundColor,
+  }) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = navigatorKey.currentContext;
       if (context == null) return;
+      final l10n = AppLocalizations.of(context);
+      if (l10n == null) return;
       final messenger = ScaffoldMessenger.maybeOf(context);
       messenger?.showSnackBar(
-        SnackBar(content: Text(message), backgroundColor: backgroundColor),
+        SnackBar(content: Text(message(l10n)), backgroundColor: backgroundColor),
       );
     });
   }

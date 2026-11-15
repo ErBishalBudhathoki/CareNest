@@ -9,6 +9,210 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get adminSectionAccessRequired =>
+      'This section is only available to organisation administrators.';
+
+  @override
+  String get pageNotFound => 'Page not found';
+
+  @override
+  String routeNotFound(String route) {
+    return 'We couldn\'t find this page: $route';
+  }
+
+  @override
+  String get locationPermissionDeclined => 'Location access was not enabled.';
+
+  @override
+  String get locationPermissionPermanentlyDenied =>
+      'Location permission is blocked. Enable location access in Settings.';
+
+  @override
+  String get locationPermissionDenied => 'Location permission denied.';
+
+  @override
+  String get locationAccessNotGranted => 'Location access not granted.';
+
+  @override
+  String get backgroundLocationDeclined =>
+      'Background location was not enabled.';
+
+  @override
+  String get locationUsageIntro => 'CareNest uses your location to:';
+
+  @override
+  String get locationArrivalReminders =>
+      'Remind you to clock in when you arrive at a client\'s location';
+
+  @override
+  String get locationAccurateTimesheets => 'Ensure accurate timesheet records';
+
+  @override
+  String get locationAppointmentNavigation =>
+      'Provide navigation to appointments';
+
+  @override
+  String get locationPrivacyNotice =>
+      'Your location data is never shared and is only used to improve your work experience.';
+
+  @override
+  String get backgroundLocationExplanation =>
+      'For automatic clock-in reminders, CareNest needs to access your location even when the app is closed.';
+
+  @override
+  String get backgroundLocationUsageIntro => 'How we use background location:';
+
+  @override
+  String get backgroundLocationScheduledClients =>
+      'We only monitor when you\'re near a scheduled client location';
+
+  @override
+  String get backgroundLocationBatteryUsage =>
+      'Battery-efficient monitoring (uses geofence, not GPS tracking)';
+
+  @override
+  String get backgroundLocationDisableHint =>
+      'You can disable this anytime in Settings';
+
+  @override
+  String get backgroundLocationAllowAlwaysHint =>
+      'On the next screen, please select \"Allow all the time\" or \"Always\" for the best experience.';
+
+  @override
+  String get silRosterPublished => 'SIL roster published successfully.';
+
+  @override
+  String get silRosterRatioBreachTitle => 'Staffing ratio warning';
+
+  @override
+  String get silRosterRatioBreachMessage =>
+      'This roster has understaffed shifts. Organization ratio policy prohibits publishing rosters that do not meet mandatory participant-to-staff ratios.';
+
+  @override
+  String get silRosterBackToRoster => 'Back to roster';
+
+  @override
+  String get silRosterOverridePublish => 'Override & publish';
+
+  @override
+  String get receiptOpenFailed =>
+      'Could not open receipt. Please check your internet connection or browser settings.';
+
+  @override
+  String receiptOpenError(String error) {
+    return 'Could not open receipt: $error';
+  }
+
+  @override
+  String receiptDownloadHttpError(int statusCode) {
+    return 'Failed to download receipt (HTTP $statusCode)';
+  }
+
+  @override
+  String get attachedReceipts => 'Attached receipts';
+
+  @override
+  String openReceiptNumber(int number) {
+    return 'Open receipt $number';
+  }
+
+  @override
+  String receiptNumber(int number) {
+    return 'Receipt $number';
+  }
+
+  @override
+  String get invoicePdfTitle => 'Invoice PDF';
+
+  @override
+  String pdfShareError(String error) {
+    return 'Could not share PDF: $error';
+  }
+
+  @override
+  String pdfSaveError(String error) {
+    return 'Could not save PDF: $error';
+  }
+
+  @override
+  String pdfOpenError(String error) {
+    return 'Could not open PDF: $error';
+  }
+
+  @override
+  String pdfLoadingError(String error) {
+    return 'Could not load PDF: $error';
+  }
+
+  @override
+  String get pdfReadySaveToFiles =>
+      'PDF ready. Choose Save to Files to keep a local copy.';
+
+  @override
+  String get pdfOpenExternally => 'Open PDF in another app';
+
+  @override
+  String get viewReceipts => 'View receipts';
+
+  @override
+  String get pdfShare => 'Share PDF';
+
+  @override
+  String get pdfDownload => 'Download PDF';
+
+  @override
+  String get pdfViewingUnsupported =>
+      'PDF viewing is not supported on this device or platform.';
+
+  @override
+  String get pdfCouldNotLoad => 'Could not load this PDF.';
+
+  @override
+  String get pdfLoading => 'Loading PDF…';
+
+  @override
+  String get updateRestoreClientTitle => 'Update & restore client';
+
+  @override
+  String get updateRestoreClientAction => 'Update & restore';
+
+  @override
+  String get clientRestoredSuccess =>
+      'Client restored successfully. Activate the account again to allow login.';
+
+  @override
+  String get clientUpdatedSuccess => 'Client updated successfully';
+
+  @override
+  String get clientDeletedSuccess => 'Client deleted successfully';
+
+  @override
+  String clientRestoreFailed(String error) {
+    return 'Failed to restore client: $error';
+  }
+
+  @override
+  String clientUpdateFailed(String error) {
+    return 'Failed to update client: $error';
+  }
+
+  @override
+  String clientDeleteFailed(String error) {
+    return 'Failed to delete client: $error';
+  }
+
+  @override
+  String get restoreClientTitle => 'Restore client?';
+
+  @override
+  String restoreClientMessage(String clientName) {
+    return 'This will move $clientName back to the active client list.\n\nYou must activate the client account again before app login is allowed.';
+  }
+
+  @override
+  String get restoreClientAction => 'Restore';
+
+  @override
   String get pricingNationalCap => 'National Cap';
 
   @override
@@ -2840,6 +3044,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Don\'t worry! Enter your email address and we\'ll send you a verification code to reset your password.';
 
   @override
+  String get forgotPasswordSendFailed =>
+      'We could not send the reset code. Check your connection and try again.';
+
+  @override
   String get forgotPasswordTitle => 'Forgot Password';
 
   @override
@@ -3004,6 +3212,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyTitle => 'History';
+
+  @override
+  String get paymentStatus => 'Payment status';
+
+  @override
+  String get balanceDue => 'Balance due';
+
+  @override
+  String get payNow => 'Pay now';
+
+  @override
+  String get recordButton => 'Record';
+
+  @override
+  String get setupRecurringPayment => 'Set up recurring payment';
+
+  @override
+  String get issueCreditNote => 'Issue credit note';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get issueButton => 'Issue';
+
+  @override
+  String get partialPayment => 'Partial';
 
   @override
   String get holiday => 'Holiday';
@@ -4562,6 +4797,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optional => 'Optional';
 
   @override
+  String optionalDocumentSuffix(String document) {
+    return '$document (Optional)';
+  }
+
+  @override
+  String get uploaded => 'Uploaded';
+
+  @override
+  String get tapToUpload => 'Tap to upload';
+
+  @override
+  String get uploadFailed => 'We could not upload that document. Try again.';
+
+  @override
+  String get deleteFailed => 'We could not delete that document. Try again.';
+
+  @override
+  String missingRequiredDocuments(String documents) {
+    return 'Upload these required documents before continuing:\n- $documents';
+  }
+
+  @override
+  String get documentDeleteConfirmTitle => 'Remove document?';
+
+  @override
+  String documentDeleteConfirmBody(String document) {
+    return '$document will be removed from this application. You can upload it again later.';
+  }
+
+  @override
+  String get skipForNow => 'Skip for now';
+
+  @override
   String get optionCustom => 'Custom';
 
   @override
@@ -5552,6 +5820,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendVerification => 'Resend Verification';
 
   @override
+  String get emailVerificationRequiredTitle => 'Email verification required';
+
+  @override
+  String emailVerificationSentTo(String email) {
+    return 'We sent a verification link to $email. Please open your inbox and verify your account before signing in.';
+  }
+
+  @override
+  String get emailVerificationPrompt =>
+      'Please verify your email address before signing in. Check your inbox for a verification link.';
+
+  @override
+  String get gotItButton => 'Got it';
+
+  @override
+  String get resendEmailButton => 'Resend email';
+
+  @override
+  String get getSupportButton => 'Get support';
+
+  @override
   String get reset => 'Reset';
 
   @override
@@ -6184,6 +6473,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signupTitle => 'Create Account';
+
+  @override
+  String get signupInvalidOrganizationCode =>
+      'That organisation code is not valid. Check the code and try again.';
+
+  @override
+  String get signupInvalidResponse =>
+      'We could not finish creating your account. Please try again.';
+
+  @override
+  String signupEmailVerificationSent(String email) {
+    return 'Account created. Check $email for a verification link before signing in.';
+  }
+
+  @override
+  String get signupVerificationDeferred =>
+      'Account created. Sign in and request email verification from Settings.';
+
+  @override
+  String get signupFormInvalid =>
+      'Some details are not valid yet. Check the form and try again.';
+
+  @override
+  String get reenterPassword => 'Re-enter password';
 
   @override
   String get smartAssign => 'Smart Assign';
@@ -7096,6 +7409,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verified => 'Verified';
 
   @override
+  String get emailVerifiedSuccess =>
+      'Email verified successfully. You can now sign in.';
+
+  @override
+  String get verificationLinkInvalid =>
+      'This verification link is invalid or has expired.';
+
+  @override
+  String get emailVerificationFailed =>
+      'Failed to verify email. Please request a new verification email.';
+
+  @override
+  String get resendVerificationFailedTitle => 'Resend Failed';
+
+  @override
+  String get resendVerificationFailed =>
+      'We could not send the verification link. Please try again.';
+
+  @override
+  String verificationLinkSent(String email) {
+    return 'Verification link sent to $email.';
+  }
+
+  @override
   String get verifyCode => 'Verify Code';
 
   @override
@@ -7353,6 +7690,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to start the Stripe OAuth flow';
 
   @override
+  String get paymentSettingsStatusUnavailable => 'STATUS UNAVAILABLE';
+
+  @override
+  String get paymentSettingsStatusUnavailableDesc =>
+      'We could not confirm whether your Stripe account can take payments. Retry the check — if setup was already finished, payouts are unaffected.';
+
+  @override
+  String get stripeActionInProgress => 'Contacting Stripe…';
+
+  @override
+  String get paymentSettingsCheckingStatus => 'CHECKING STRIPE STATUS…';
+
+  @override
+  String get paymentSettingsRetryStatusCheck => 'RETRY STATUS CHECK';
+
+  @override
+  String get paymentSettingsSubscriptionCardTitle => 'APP SUBSCRIPTION';
+
+  @override
+  String get paymentSettingsSubscriptionCardDesc =>
+      'Activate your CareNest subscription to unlock invoicing, payments, scheduling and timesheets. Subscriptions are handled by the app store.';
+
+  @override
+  String get subscriptionSubscribeButton => 'SUBSCRIBE';
+
+  @override
+  String get stripeOpeningBrowser => 'OPENING STRIPE…';
+
+  @override
+  String get stripeDisconnecting => 'DISCONNECTING…';
+
+  @override
+  String get stripeDisconnected => 'Stripe account disconnected.';
+
+  @override
   String get subscriptionTitle => 'SUBSCRIPTION';
 
   @override
@@ -7360,7 +7732,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlock every CareNest feature for your organization with a monthly subscription. The subscription covers your whole organization, and one payment activates all team members.';
 
   @override
-  String get subscriptionPricePerMonth => 'AUD 9.99 per month';
+  String get subscriptionPricePerMonth => 'Monthly subscription';
 
   @override
   String get subscriptionFeature1 =>
@@ -8434,6 +8806,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disconnectStripeQuestion => 'Disconnect Stripe?';
 
   @override
+  String get disconnectStripeBody =>
+      'This will remove the linked Stripe account. Clients will no longer be able to pay invoices online until you reconnect a Stripe account.';
+
+  @override
   String get employeeSignature => 'Employee Signature';
 
   @override
@@ -8897,6 +9273,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionPriceUnavailable => 'Price unavailable';
 
   @override
+  String subscriptionConfirmStore(String store) {
+    return 'This purchase is completed through $store.';
+  }
+
+  @override
+  String get subscriptionConfirmPlayNotice =>
+      'If your Google account is set up as a Play license tester you will NOT be charged. Otherwise Google Play will charge your saved payment method and the subscription renews until you cancel it.';
+
+  @override
+  String get subscriptionConfirmGenericNotice =>
+      'Your saved payment method will be charged and the subscription renews until you cancel it.';
+
+  @override
+  String get subscriptionUnavailable =>
+      'Subscriptions are unavailable right now.';
+
+  @override
+  String get subscriptionPurchaseStoreFailed =>
+      'The store could not complete the purchase. Please try again.';
+
+  @override
+  String get subscriptionPurchaseStartFailed =>
+      'We could not start the purchase. Please try again.';
+
+  @override
+  String get subscriptionRestoreFailed =>
+      'We could not restore your purchases. Please try again.';
+
+  @override
+  String get subscriptionOrgUnavailable =>
+      'We could not load your organisation. Please reopen the screen.';
+
+  @override
+  String get subscriptionDevResetSuccess =>
+      'Subscription reset (dev build). You can subscribe again.';
+
+  @override
+  String get subscriptionDevResetFailed =>
+      'Could not reset the subscription. Please try again.';
+
+  @override
+  String get subscriptionActivated =>
+      'Your subscription is active. All features are unlocked.';
+
+  @override
   String notificationsUnreadCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8958,6 +9379,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordRuleSpecial => 'At least one special character';
 
   @override
+  String get passwordDetailsSection => 'Password details';
+
+  @override
+  String get securePasswordUpdate => 'Secure password update';
+
+  @override
+  String get passwordRulesSection => 'Password rules';
+
+  @override
+  String get reenterNewPassword => 'Re-enter new password';
+
+  @override
   String get forgotPasswordCheckEmailTitle => 'Check your email';
 
   @override
@@ -8981,4 +9414,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide password';
+
+  @override
+  String get notificationsRead => 'Read';
+
+  @override
+  String get timeRangeLast7Days => 'Last 7 days';
+
+  @override
+  String get timeRangeLast90Days => 'Last 90 days';
 }

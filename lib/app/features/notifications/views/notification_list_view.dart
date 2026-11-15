@@ -80,6 +80,7 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
     NotificationState state,
     NotificationNotifier notifier,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     return FadeTransition(
       opacity: _fadeAnimation,
       child: SlideTransition(
@@ -114,14 +115,14 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Notifications',
+                          l10n.notificationsTitle,
                           style: BauhausDesign.getTextTheme(
                             context,
                           ).headlineSmall,
                         ),
                         if (state.unreadCount > 0)
                           Text(
-                            '${state.unreadCount} unread',
+                            l10n.notificationsUnreadCount(state.unreadCount),
                             style: BauhausDesign.getTextTheme(context)
                                 .labelSmall
                                 ?.copyWith(
@@ -170,26 +171,28 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
     NotificationState state,
     NotificationNotifier notifier,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     if (state.isLoading) {
       return Center(
-        child: BauhausLoadingState(message: 'Loading notifications...'),
+        child: BauhausLoadingState(message: l10n.notificationsLoading),
       );
     }
 
     if (state.error != null) {
       return BauhausErrorState(
-        title: 'Error loading notifications',
-        message: state.error!,
+        title: l10n.notificationsLoadError,
+        message: l10n.errorGenericMessage,
         onRetry: () => notifier.refresh(),
+        retryText: l10n.retry,
       );
     }
 
     if (state.notifications.isEmpty) {
       return FadeTransition(
         opacity: _fadeAnimation,
-        child: const BauhausEmptyState(
-          title: 'No notifications yet',
-          message: 'You\'re all caught up! New notifications will appear here.',
+        child: BauhausEmptyState(
+          title: l10n.notificationsEmptyTitle,
+          message: l10n.notificationsEmptyMessage,
           icon: Icons.notifications_off_outlined,
         ),
       );
@@ -245,6 +248,7 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
     BuildContext context,
     NotificationNotifier notifier,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -257,13 +261,13 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Clear All Notifications?',
+                l10n.clearAllNotifications,
                 style: BauhausDesign.getTextTheme(context).headlineSmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
-                'Are you sure you want to clear all notifications? This action cannot be undone.',
+                l10n.clearAllNotificationsConfirm,
                 style: BauhausDesign.getTextTheme(context).bodyMedium,
                 textAlign: TextAlign.center,
               ),
@@ -274,7 +278,7 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
                   Expanded(
                     child: BauhausActionButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      text: 'Cancel',
+                      text: l10n.cancel,
                       variant: BauhausActionVariant.secondary,
                     ),
                   ),
@@ -285,7 +289,7 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
                         notifier.clearAllNotifications();
                         Navigator.of(context).pop();
                       },
-                      text: 'Clear All',
+                      text: l10n.clearAll,
                       variant: BauhausActionVariant.danger,
                     ),
                   ),

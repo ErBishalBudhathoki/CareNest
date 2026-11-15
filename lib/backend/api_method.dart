@@ -7,13 +7,13 @@ import 'package:carenest/app/core/utils/subscription_guard.dart';
 import 'package:carenest/app/core/utils/session_guard.dart';
 
 import 'package:carenest/app/core/utils/Services/upload_notes.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/config/environment.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/shared/utils/encryption/encrypt_decrypt.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:carenest/backend/pinned_http_client.dart';
 import 'package:carenest/backend/api_response_cache.dart';
@@ -4220,7 +4220,7 @@ class ApiMethod extends ChangeNotifier {
           title: "Success",
           message:
               response['message']?.toString() ?? "Notes uploaded successfully",
-          surfaceColor: Colors.green,
+          surfaceColor: BauhausDesign.success,
         );
       }
 
@@ -4228,7 +4228,7 @@ class ApiMethod extends ChangeNotifier {
         success: false,
         title: "Error",
         message: response['message']?.toString() ?? "Notes upload failed",
-        surfaceColor: Colors.red,
+        surfaceColor: BauhausDesign.error,
       );
     } on SocketException {
       throw Exception('Failed to upload notes: network error');
@@ -4326,14 +4326,14 @@ class ApiMethod extends ChangeNotifier {
           title: "Success",
           message:
               response['message']?.toString() ?? "Note uploaded successfully",
-          surfaceColor: Colors.green,
+          surfaceColor: BauhausDesign.success,
         );
       }
       return UploadNotes(
         success: false,
         title: "Error",
         message: response['message']?.toString() ?? "Note upload failed",
-        surfaceColor: Colors.red,
+        surfaceColor: BauhausDesign.error,
       );
     } on SocketException {
       throw Exception('Failed to upload note: network error');

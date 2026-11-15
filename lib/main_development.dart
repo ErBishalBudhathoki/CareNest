@@ -1,7 +1,7 @@
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/core/providers/theme_providers.dart';
-import 'package:carenest/app/services/notificationservice/firebase_messaging_service.dart';
+import 'package:carenest/app/services/notificationservice/fcm_background_handler.dart';
 import 'package:carenest/app/core/services/timer_service.dart';
 import 'package:carenest/app/shared/utils/logging.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
@@ -49,8 +49,8 @@ bool isDeepLinkHandled() {
   return _deepLinkHandled;
 }
 
-// Background handler is now defined in firebase_messaging_service.dart
-// This import will be used to register the handler
+// Background handler lives in fcm_background_handler.dart and is registered
+// below via FirebaseMessaging.onBackgroundMessage.
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -362,7 +362,7 @@ class MyApp extends ConsumerWidget {
             settings: settings,
             builder: (context) => Scaffold(
               appBar: AppBar(
-                title: const Text('Page Not Found'),
+                title: Text(AppLocalizations.of(context)!.pageNotFound),
                 centerTitle: true,
                 backgroundColor: BauhausDesign.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
@@ -373,7 +373,13 @@ class MyApp extends ConsumerWidget {
                       )
                     : null,
               ),
-              body: Center(child: Text('Route not found: ${settings.name}')),
+              body: Center(
+                child: Text(
+                  AppLocalizations.of(
+                    context,
+                  )!.routeNotFound(settings.name ?? ''),
+                ),
+              ),
             ),
           );
         },

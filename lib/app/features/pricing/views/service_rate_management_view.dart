@@ -25,8 +25,8 @@ class ServiceRateManagementView extends ConsumerStatefulWidget {
 class _ServiceRateManagementViewState
     extends ConsumerState<ServiceRateManagementView>
     with SingleTickerProviderStateMixin {
-  static const Color _accentRed = Color(0xFFE21F26);
-  static const Color _accentBlue = Color(0xFF0D62B3);
+  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentBlue = BauhausDesign.primaryBlue;
 
   late final TabController _tabController;
   final TextEditingController _searchController = TextEditingController();

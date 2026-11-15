@@ -64,7 +64,7 @@ class _WorkerShiftHistoryViewState
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
         title: Text(
-          'SHIFT HISTORY',
+          l10n.workerShiftHistoryTitle,
           style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
@@ -96,10 +96,10 @@ class _WorkerShiftHistoryViewState
               spacing: 8,
               runSpacing: 8,
               children: [
-                _buildFilterChip('Last 7 days', 7),
-                _buildFilterChip('Last 30 days', 30),
-                _buildFilterChip('Last 90 days', 90),
-                _buildFilterChip('All', null),
+                _buildFilterChip(l10n.timeRangeLast7Days, 7),
+                _buildFilterChip(l10n.timeRangeLast30Days, 30),
+                _buildFilterChip(l10n.timeRangeLast90Days, 90),
+                _buildFilterChip(l10n.allFilter, null),
               ],
             ),
           ),
@@ -116,9 +116,9 @@ class _WorkerShiftHistoryViewState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Failed to load history: $error',
+                        l10n.failedToLoadShifts,
                         style: BauhausTheme.bodyStyle.copyWith(
-                          color: BauhausTheme.red,
+                          color: colorScheme.error,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -139,7 +139,7 @@ class _WorkerShiftHistoryViewState
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
-                        decoration: BauhausTheme.blockDecoration,
+                        decoration: BauhausTheme.blockDecorationFor(context),
                         child: Text(
                           l10n.noHistorySubtitle,
                           style: BauhausTheme.bodyStyle.copyWith(

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'dart:typed_data';
 
 import '../utils/image_utils.dart';
+import '../constants/bauhaus_design.dart';
 import 'authed_network_image.dart';
+import 'thumbnail_image.dart';
 
 /// Unified profile image widget that handles different image sources
 ///
@@ -28,7 +30,7 @@ class ProfileImageWidget extends StatelessWidget {
   final double borderWidth;
 
   /// Border color for the circular border
-  final Color borderColor;
+  final Color? borderColor;
 
   /// Background color for the container
   final Color? surfaceColor;
@@ -62,7 +64,7 @@ class ProfileImageWidget extends StatelessWidget {
     this.size = 50.0,
     this.fallbackAsset = 'assets/icons/profile_placeholder.png',
     this.borderWidth = 2.0,
-    this.borderColor = Colors.white,
+    this.borderColor,
     this.surfaceColor,
     this.elevation = 4.0,
     this.shadowColor = Colors.black26,
@@ -85,7 +87,10 @@ class ProfileImageWidget extends StatelessWidget {
           borderRadius: shape == BoxShape.rectangle ? borderRadius : null,
           color:
               surfaceColor ?? Theme.of(context).colorScheme.surfaceContainerLow,
-          border: Border.all(color: borderColor, width: borderWidth),
+          border: Border.all(
+            color: borderColor ?? BauhausDesign.neoStructuralInk(context),
+            width: borderWidth,
+          ),
           boxShadow: elevation > 0
               ? [
                   BoxShadow(
@@ -148,11 +153,10 @@ class ProfileImageWidget extends StatelessWidget {
     // debugPrint(
     //     'ProfileImageWidget: Loading memory image (${data.length} bytes)');
 
-    return Image.memory(
-      data,
+    return ThumbnailImage(
+      image: MemoryImage(data),
       width: size,
       height: size,
-      fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) {
         ImageErrorHandler.logImageError('Memory Image', error, stackTrace);
         return _buildErrorWidget(context, error);
@@ -168,6 +172,7 @@ class ProfileImageWidget extends StatelessWidget {
     // (private /uploads) and behaves like Image.network elsewhere.
     return AuthedNetworkImage(
       url: url,
+      thumbnail: true,
       width: size,
       height: size,
       fit: BoxFit.cover,
@@ -188,11 +193,10 @@ class ProfileImageWidget extends StatelessWidget {
   Widget _buildAssetImage() {
     // debugPrint('ProfileImageWidget: Loading fallback asset: $fallbackAsset');
 
-    return Image.asset(
-      fallbackAsset,
+    return ThumbnailImage(
+      image: AssetImage(fallbackAsset),
       width: size,
       height: size,
-      fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) {
         ImageErrorHandler.logImageError('Asset Image', error, stackTrace);
         return _buildErrorWidget(context, error);
@@ -236,12 +240,7 @@ class EmployeeProfileImage extends ProfileImageWidget {
     this.filename,
     super.size,
     super.onTap,
-  }) : super(
-         imageData: profileImage,
-         borderColor: Colors.white,
-         borderWidth: 2.0,
-         elevation: 4.0,
-       );
+  }) : super(imageData: profileImage, borderWidth: 2.0, elevation: 4.0);
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +259,10 @@ class EmployeeProfileImage extends ProfileImageWidget {
               decoration: BoxDecoration(
                 color: statusColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
+                border: Border.all(
+                  color: BauhausDesign.neoStructuralInk(context),
+                  width: 1.5,
+                ),
               ),
             ),
           ),
@@ -280,10 +282,5 @@ class AdminProfileImage extends ProfileImageWidget {
     super.imageUrl,
     super.size = 60.0,
     super.onTap,
-  }) : super(
-         borderColor: Colors.white,
-         borderWidth: 3.0,
-         elevation: 6.0,
-         shadowColor: Colors.black38,
-       );
+  }) : super(borderWidth: 3.0, elevation: 6.0, shadowColor: Colors.black38);
 }

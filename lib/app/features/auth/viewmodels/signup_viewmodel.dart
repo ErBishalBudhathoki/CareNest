@@ -1,4 +1,6 @@
 import 'package:carenest/app/core/utils/Services/signup_result.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/services/firebase_auth_service.dart';
 import 'package:flutter/material.dart';
@@ -85,6 +87,7 @@ class SignupViewModel extends Notifier<int> {
     GlobalKey<FormState> formKey,
   ) async {
     debugPrint('SignupViewModel.signup');
+    final l10n = AppLocalizations.of(context)!;
     _setLoading(true);
 
     try {
@@ -116,9 +119,9 @@ class SignupViewModel extends Notifier<int> {
             } else {
               return SignupResult(
                 success: false,
-                title: "Error",
-                message: verifyResult['message'] ?? "Invalid organization code",
-                surfaceColor: Colors.red,
+                title: l10n.errorTitle,
+                message: l10n.signupInvalidOrganizationCode,
+                surfaceColor: BauhausDesign.error,
               );
             }
           }
@@ -147,12 +150,15 @@ class SignupViewModel extends Notifier<int> {
           if (success.containsKey('error')) {
             debugPrint("DEBUG: Backend registration failed!");
 
-            String errorMessage = success['error'] ?? "Unknown error occurred";
+            // The backend string is a developer diagnostic (stack detail,
+            // collection names, validation internals). Log it and show the
+            // generic signup failure instead of echoing it to the user.
+            debugPrint('DEBUG: Backend signup error: ${success['error']}');
             return SignupResult(
               success: false,
-              title: "Error",
-              message: errorMessage,
-              surfaceColor: Colors.red,
+              title: l10n.errorTitle,
+              message: l10n.signupInvalidResponse,
+              surfaceColor: BauhausDesign.error,
             );
           } else if (success.containsKey('success') ||
               success.containsKey('userId')) {
@@ -175,8 +181,7 @@ class SignupViewModel extends Notifier<int> {
             }
 
             final signupEmail = model.emailController.text.trim();
-            String message =
-                'Account created. Check $signupEmail for a verification link before signing in.';
+            String message = l10n.signupEmailVerificationSent(signupEmail);
 
             try {
               await _sendFirebaseVerificationEmail(
@@ -187,14 +192,13 @@ class SignupViewModel extends Notifier<int> {
               debugPrint(
                 'DEBUG: Non-fatal verification email send failure: $verificationError',
               );
-              message =
-                  'Account created. Please sign in and request email verification from Settings.';
+              message = l10n.signupVerificationDeferred;
             }
             return SignupResult(
               success: true,
-              title: "Success",
+              title: l10n.successTitle,
               message: message,
-              surfaceColor: Colors.green,
+              surfaceColor: BauhausDesign.success,
             );
           } else {
             debugPrint(
@@ -202,25 +206,25 @@ class SignupViewModel extends Notifier<int> {
             );
             return SignupResult(
               success: false,
-              title: "Error",
-              message: "Failed to signup user - invalid response",
-              surfaceColor: Colors.red,
+              title: l10n.errorTitle,
+              message: l10n.signupInvalidResponse,
+              surfaceColor: BauhausDesign.error,
             );
           }
         } else {
           return SignupResult(
             success: false,
-            title: "Error",
-            message: "Passwords do not match",
-            surfaceColor: Colors.red,
+            title: l10n.errorTitle,
+            message: l10n.passwordsDoNotMatch,
+            surfaceColor: BauhausDesign.error,
           );
         }
       } else {
         return SignupResult(
           success: false,
-          title: "Error",
-          message: "Form is not valid",
-          surfaceColor: Colors.red,
+          title: l10n.errorTitle,
+          message: l10n.signupFormInvalid,
+          surfaceColor: BauhausDesign.error,
         );
       }
     } finally {

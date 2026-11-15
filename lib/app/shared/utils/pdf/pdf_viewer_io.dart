@@ -16,6 +16,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
+enum _PdfLoadError { unsupported, failed }
+
 class PdfViewPage extends StatefulWidget {
   final String pdfPath;
   final List<String> receiptUrls;
@@ -32,7 +34,7 @@ class PdfViewPage extends StatefulWidget {
 
 class _PdfViewPageState extends State<PdfViewPage> {
   PdfControllerPinch? _pdfController;
-  String? _pdfError;
+  _PdfLoadError? _pdfError;
   bool _isSharing = false;
   bool _isDownloading = false;
   bool _isOpeningReceipt = false;
@@ -54,8 +56,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
       if (!await hasPdfSupport()) {
         if (!mounted) return;
         setState(() {
-          _pdfError =
-              'PDF viewing is not supported on this device or platform.';
+          _pdfError = _PdfLoadError.unsupported;
         });
         return;
       }
@@ -73,8 +74,8 @@ class _PdfViewPageState extends State<PdfViewPage> {
       if (!mounted) return;
       setState(() {
         _pdfError = e is PlatformNotSupportedException
-            ? 'PDF viewing is not supported on this device or platform.'
-            : 'Could not load this PDF.';
+            ? _PdfLoadError.unsupported
+            : _PdfLoadError.failed;
       });
     }
   }
@@ -142,9 +143,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-              'Could not open receipt. Please check your internet connection or browser settings.',
-            ),
+            content: Text(AppLocalizations.of(context)!.receiptOpenFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -154,7 +153,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error launching URL: $e'),
+            content: Text(
+              AppLocalizations.of(context)!.receiptOpenError(e.toString()),
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -167,6 +168,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
   }
 
   Future<void> _downloadAndOpenAuthenticated(String url) async {
+    final l10n = AppLocalizations.of(context)!;
     final uri = Uri.parse(url);
     final headers = <String, String>{};
 
@@ -187,9 +189,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
 
     final response = await http.get(uri, headers: headers);
     if (response.statusCode != 200) {
-      throw Exception(
-        'Failed to download receipt (HTTP ${response.statusCode})',
-      );
+      throw Exception(l10n.receiptDownloadHttpError(response.statusCode));
     }
 
     final fileName = _extractFileName(response, uri);
@@ -248,7 +248,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Attached Receipts',
+                AppLocalizations.of(context)!.attachedReceipts,
                 style: BauhausDesign.getTextTheme(context).headlineSmall,
               ),
               const SizedBox(height: 20),
@@ -260,7 +260,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
                   itemBuilder: (context, index) {
                     return Semantics(
                       button: true,
-                      label: 'Open Receipt ${index + 1}',
+                      label: AppLocalizations.of(
+                        context,
+                      )!.openReceiptNumber(index + 1),
                       child: ListTile(
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -272,7 +274,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
                           color: colorScheme.primary,
                         ),
                         title: Text(
-                          'Receipt ${index + 1}',
+                          AppLocalizations.of(
+                            context,
+                          )!.receiptNumber(index + 1),
                           style: BauhausDesign.getTextTheme(context).bodyLarge,
                         ),
                         trailing: const Icon(Icons.open_in_new, size: 20),
@@ -303,7 +307,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(widget.pdfPath)],
-          subject: 'Invoice PDF',
+          subject: AppLocalizations.of(context)!.invoicePdfTitle,
           sharePositionOrigin: box != null
               ? box.localToGlobal(Offset.zero) & box.size
               : null,
@@ -313,7 +317,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error sharing PDF: ${e.toString()}'),
+            content: Text(
+              AppLocalizations.of(context)!.pdfShareError(e.toString()),
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -335,7 +341,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(widget.pdfPath)],
-            subject: 'Invoice PDF',
+            subject: AppLocalizations.of(context)!.invoicePdfTitle,
             sharePositionOrigin: box != null
                 ? box.localToGlobal(Offset.zero) & box.size
                 : null,
@@ -345,9 +351,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                'PDF ready. Choose Save to Files to keep a local copy.',
-              ),
+              content: Text(AppLocalizations.of(context)!.pdfReadySaveToFiles),
               backgroundColor: Theme.of(context).colorScheme.secondary,
             ),
           );
@@ -369,7 +373,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error saving PDF: ${e.toString()}'),
+            content: Text(
+              AppLocalizations.of(context)!.pdfSaveError(e.toString()),
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -399,7 +405,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error opening PDF: ${e.toString()}'),
+            content: Text(
+              AppLocalizations.of(context)!.pdfOpenError(e.toString()),
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -413,13 +421,14 @@ class _PdfViewPageState extends State<PdfViewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final pdfController = _pdfController;
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
         title: Text(
-          'Invoice PDF',
+          l10n.invoicePdfTitle,
           style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
@@ -461,7 +470,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
                     icon: Icons.open_in_new,
                     onPressed: _handleOpenExternally,
                     variant: BauhausActionVariant.neutral,
-                    tooltip: 'Open PDF externally',
+                    tooltip: l10n.pdfOpenExternally,
                   ),
           ),
           if (widget.receiptUrls.isNotEmpty)
@@ -492,7 +501,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
                         }
                       },
                       variant: BauhausActionVariant.neutral,
-                      tooltip: 'Download Receipts',
+                      tooltip: l10n.viewReceipts,
                     ),
             ),
           Padding(
@@ -516,7 +525,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
                     icon: Icons.share,
                     onPressed: _handleShare,
                     variant: BauhausActionVariant.neutral,
-                    tooltip: 'Share PDF',
+                    tooltip: l10n.pdfShare,
                   ),
           ),
           Padding(
@@ -540,7 +549,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
                     icon: Icons.download,
                     onPressed: _handleDownload,
                     variant: BauhausActionVariant.neutral,
-                    tooltip: 'Download PDF',
+                    tooltip: l10n.pdfDownload,
                   ),
           ),
           if (_pdfController != null)
@@ -592,7 +601,11 @@ class _PdfViewPageState extends State<PdfViewPage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      _pdfError ?? 'Loading PDF…',
+                      switch (_pdfError) {
+                        _PdfLoadError.unsupported => l10n.pdfViewingUnsupported,
+                        _PdfLoadError.failed => l10n.pdfCouldNotLoad,
+                        null => l10n.pdfLoading,
+                      },
                       textAlign: TextAlign.center,
                       style: BauhausDesign.getTextTheme(context).bodyLarge,
                     ),
@@ -606,7 +619,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
                 debugPrint('PDF Viewer Error: $error');
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Error loading PDF: $error'),
+                    content: Text(l10n.pdfLoadingError(error.toString())),
                     backgroundColor: colorScheme.error,
                     duration: const Duration(seconds: 5),
                   ),

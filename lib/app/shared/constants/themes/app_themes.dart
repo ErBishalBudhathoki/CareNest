@@ -8,6 +8,4 @@ import 'package:flutter/material.dart';
 class AppTheme {
   static ThemeData get lightTheme => BauhausDesign.lightTheme;
   static ThemeData get darkTheme => BauhausDesign.darkTheme;
-
-  static ThemeData themeData = BauhausDesign.lightTheme;
 }

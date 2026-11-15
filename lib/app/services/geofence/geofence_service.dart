@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
 /// Result of a permission request with detailed information
 class LocationPermissionResult {
@@ -97,6 +98,7 @@ class GeofenceService {
     required BuildContext context,
     bool showExplanationDialog = true,
   }) async {
+    final l10n = AppLocalizations.of(context)!;
     // Step 1: Check current permission status
     LocationPermission currentPermission = await Geolocator.checkPermission();
 
@@ -106,10 +108,10 @@ class GeofenceService {
       if (showExplanationDialog && context.mounted) {
         final shouldProceed = await _showPermissionExplanationDialog(context);
         if (!shouldProceed) {
-          return const LocationPermissionResult(
+          return LocationPermissionResult(
             granted: false,
             backgroundGranted: false,
-            denialReason: 'User declined after explanation',
+            denialReason: l10n.locationPermissionDeclined,
           );
         }
       }
@@ -121,20 +123,19 @@ class GeofenceService {
     }
 
     if (currentPermission == LocationPermission.deniedForever) {
-      return const LocationPermissionResult(
+      return LocationPermissionResult(
         granted: false,
         backgroundGranted: false,
-        denialReason:
-            'Location permission permanently denied. Please enable in Settings.',
+        denialReason: l10n.locationPermissionPermanentlyDenied,
         permanentlyDenied: true,
       );
     }
 
     if (currentPermission == LocationPermission.denied) {
-      return const LocationPermissionResult(
+      return LocationPermissionResult(
         granted: false,
         backgroundGranted: false,
-        denialReason: 'Location permission denied',
+        denialReason: l10n.locationPermissionDenied,
       );
     }
 
@@ -144,10 +145,10 @@ class GeofenceService {
         currentPermission == LocationPermission.always;
 
     if (!hasWhenInUse) {
-      return const LocationPermissionResult(
+      return LocationPermissionResult(
         granted: false,
         backgroundGranted: false,
-        denialReason: 'Location access not granted',
+        denialReason: l10n.locationAccessNotGranted,
       );
     }
 
@@ -165,7 +166,7 @@ class GeofenceService {
           return LocationPermissionResult(
             granted: true,
             backgroundGranted: false,
-            denialReason: 'User declined background location',
+            denialReason: l10n.backgroundLocationDeclined,
           );
         }
       }
@@ -193,7 +194,11 @@ class GeofenceService {
           builder: (context) => AlertDialog(
             title: Row(
               children: [
-                Icon(Icons.location_on, color: Colors.blue, size: 28),
+                Icon(
+                  Icons.location_on,
+                  color: BauhausDesign.primaryBlue,
+                  size: 28,
+                ),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -206,29 +211,32 @@ class GeofenceService {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'CareNest uses your location to:',
+                Text(
+                  AppLocalizations.of(context)!.locationUsageIntro,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-                const _PermissionBullet(
+                _PermissionBullet(
                   icon: Icons.notifications_active,
-                  text:
-                      'Remind you to clock in when you arrive at a client\'s location',
+                  text: AppLocalizations.of(context)!.locationArrivalReminders,
                 ),
                 const SizedBox(height: 8),
-                const _PermissionBullet(
+                _PermissionBullet(
                   icon: Icons.timer,
-                  text: 'Ensure accurate timesheet records',
+                  text: AppLocalizations.of(
+                    context,
+                  )!.locationAccurateTimesheets,
                 ),
                 const SizedBox(height: 8),
-                const _PermissionBullet(
+                _PermissionBullet(
                   icon: Icons.map,
-                  text: 'Provide navigation to appointments',
+                  text: AppLocalizations.of(
+                    context,
+                  )!.locationAppointmentNavigation,
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Your location data is never shared and is only used to improve your work experience.',
+                  AppLocalizations.of(context)!.locationPrivacyNotice,
                   style: TextStyle(
                     fontSize: 12,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -259,49 +267,59 @@ class GeofenceService {
           builder: (context) => AlertDialog(
             title: Row(
               children: [
-                Icon(Icons.location_searching, color: Colors.orange, size: 28),
+                Icon(
+                  Icons.location_searching,
+                  color: BauhausDesign.primary,
+                  size: 28,
+                ),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(AppLocalizations.of(context)!.backgroundLocation),
                 ),
               ],
             ),
-            content: const Column(
+            content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'For automatic clock-in reminders, CareNest needs to access your location even when the app is closed.',
+                  AppLocalizations.of(context)!.backgroundLocationExplanation,
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 16),
                 Text(
-                  'How we use background location:',
+                  AppLocalizations.of(context)!.backgroundLocationUsageIntro,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 SizedBox(height: 8),
                 _PermissionBullet(
                   icon: Icons.circle_notifications,
-                  text:
-                      'We only monitor when you\'re near a scheduled client location',
+                  text: AppLocalizations.of(
+                    context,
+                  )!.backgroundLocationScheduledClients,
                 ),
                 SizedBox(height: 6),
                 _PermissionBullet(
                   icon: Icons.battery_saver,
-                  text:
-                      'Battery-efficient monitoring (uses geofence, not GPS tracking)',
+                  text: AppLocalizations.of(
+                    context,
+                  )!.backgroundLocationBatteryUsage,
                 ),
                 SizedBox(height: 6),
                 _PermissionBullet(
                   icon: Icons.toggle_off,
-                  text: 'You can disable this anytime in Settings',
+                  text: AppLocalizations.of(
+                    context,
+                  )!.backgroundLocationDisableHint,
                 ),
                 SizedBox(height: 16),
                 Text(
-                  'On the next screen, please select "Allow all the time" or "Always" for the best experience.',
+                  AppLocalizations.of(
+                    context,
+                  )!.backgroundLocationAllowAlwaysHint,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.blue,
+                    color: BauhausDesign.primaryBlue,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -523,7 +541,7 @@ class _PermissionBullet extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: Colors.blue),
+        Icon(icon, size: 18, color: BauhausDesign.primaryBlue),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
       ],

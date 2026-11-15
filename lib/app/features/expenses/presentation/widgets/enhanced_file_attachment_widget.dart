@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:carenest/app/shared/widgets/thumbnail_image.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart' as picker;
 import 'package:image_picker/image_picker.dart';
@@ -460,9 +461,8 @@ class _EnhancedFileAttachmentWidgetState
                                 BauhausDesign.radiusMd,
                               ),
                               child: fileType == ExpenseFileType.image
-                                  ? Image.file(
-                                      file,
-                                      fit: BoxFit.cover,
+                                  ? ThumbnailImage(
+                                      image: FileImage(file),
                                       errorBuilder:
                                           (context, error, stackTrace) {
                                             return _buildFileIcon(file);

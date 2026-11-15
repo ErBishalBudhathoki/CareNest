@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:path/path.dart' as path;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carenest/app/shared/widgets/authed_network_image.dart';
+import 'package:carenest/app/shared/widgets/thumbnail_image.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/config/environment.dart';
 import 'package:open_file/open_file.dart';
@@ -632,50 +633,68 @@ class EnhancedFileViewerWidget extends ConsumerWidget {
                                           topRight: Radius.circular(12),
                                         ),
                                         child: isServerFile
-                                            ? CachedNetworkImage(
-                                                imageUrl: _getServerUrl(
-                                                  filePath,
-                                                ),
-                                                cacheManager:
-                                                    AuthedCacheManager.instance,
-                                                fit: BoxFit.cover,
-                                                placeholder: (context, url) {
-                                                  debugPrint(
-                                                    'Loading image from URL: $url',
-                                                  );
-                                                  return Center(
-                                                    child:
-                                                        CircularProgressIndicator(),
-                                                  );
-                                                },
-                                                errorWidget: (context, url, error) {
-                                                  debugPrint(
-                                                    'Failed to load image from URL: $url',
-                                                  );
-                                                  debugPrint('Error: $error');
-                                                  return GestureDetector(
-                                                    onTap: () {
-                                                      // Show detailed error dialog and retry option
-                                                      _showImageErrorDialog(
-                                                        context,
-                                                        filePath,
-                                                        url,
-                                                        error.toString(),
+                                            ? ThumbnailImage(
+                                                image:
+                                                    CachedNetworkImageProvider(
+                                                      _getServerUrl(filePath),
+                                                      cacheManager:
+                                                          AuthedCacheManager
+                                                              .instance,
+                                                    ),
+                                                frameBuilder:
+                                                    (
+                                                      context,
+                                                      child,
+                                                      frame,
+                                                      wasSynchronouslyLoaded,
+                                                    ) {
+                                                      if (wasSynchronouslyLoaded ||
+                                                          frame != null)
+                                                        return child;
+                                                      return const Center(
+                                                        child:
+                                                            CircularProgressIndicator(),
                                                       );
                                                     },
-                                                    child:
-                                                        _buildImageErrorWidget(
-                                                          context,
-                                                          filePath,
-                                                          url,
-                                                          error.toString(),
-                                                        ),
-                                                  );
-                                                },
+                                                errorBuilder:
+                                                    (
+                                                      context,
+                                                      error,
+                                                      stackTrace,
+                                                    ) {
+                                                      final url = _getServerUrl(
+                                                        filePath,
+                                                      );
+                                                      debugPrint(
+                                                        'Failed to load image from URL: $url',
+                                                      );
+                                                      debugPrint(
+                                                        'Error: $error',
+                                                      );
+                                                      return GestureDetector(
+                                                        onTap: () {
+                                                          // Show detailed error dialog and retry option
+                                                          _showImageErrorDialog(
+                                                            context,
+                                                            filePath,
+                                                            url,
+                                                            error.toString(),
+                                                          );
+                                                        },
+                                                        child:
+                                                            _buildImageErrorWidget(
+                                                              context,
+                                                              filePath,
+                                                              url,
+                                                              error.toString(),
+                                                            ),
+                                                      );
+                                                    },
                                               )
-                                            : Image.file(
-                                                File(filePath),
-                                                fit: BoxFit.cover,
+                                            : ThumbnailImage(
+                                                image: FileImage(
+                                                  File(filePath),
+                                                ),
                                                 errorBuilder:
                                                     (
                                                       context,

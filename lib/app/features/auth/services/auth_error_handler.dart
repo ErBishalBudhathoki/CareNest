@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:carenest/app/features/auth/widgets/enhanced_auth_dialog.dart';
 import 'package:carenest/app/features/feedback/views/feedback_form_view.dart';
 import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 /// Comprehensive error handling service for authentication
 /// Handles all possible edge cases with user-friendly feedback
@@ -460,11 +462,12 @@ class AuthErrorHandler {
     BuildContext context,
     String? email,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final targetEmail = email?.trim().toLowerCase();
 
     try {
       if (targetEmail == null || targetEmail.isEmpty) {
-        throw Exception('Please enter a valid email and try again.');
+        throw Exception(l10n?.emailInvalid ?? 'Invalid email');
       }
 
       final response = await ApiMethod().resendEmailVerificationOtp(
@@ -475,28 +478,30 @@ class AuthErrorHandler {
 
       if (!isSuccess) {
         throw Exception(
-          response['message']?.toString() ??
-              'Failed to send verification link.',
+          response['message']?.toString() ?? 'resend failed',
         );
       }
-      final successMessage =
-          response['message']?.toString() ??
-          'Verification link sent to $targetEmail.';
 
       if (context.mounted) {
+        final localizations = AppLocalizations.of(context);
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(
-            content: Text(successMessage),
-            backgroundColor: Colors.green,
+            content: Text(
+              localizations?.verificationLinkSent(targetEmail) ??
+                  'Verification link sent.',
+            ),
+            backgroundColor: BauhausDesign.success,
           ),
         );
       }
     } catch (e) {
+      debugPrint('AuthErrorHandler: resend verification failed: $e');
       if (!context.mounted) return;
+      final localizations = AppLocalizations.of(context)!;
       await EnhancedAuthDialog.showErrorDialog(
         context,
-        title: 'Resend Failed',
-        message: e.toString().replaceFirst('Exception: ', ''),
+        title: localizations.resendVerificationFailedTitle,
+        message: localizations.resendVerificationFailed,
       );
     }
   }

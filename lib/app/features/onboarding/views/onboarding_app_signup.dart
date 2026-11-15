@@ -95,19 +95,6 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
     widget.onNext();
   }
 
-  /// Social sign-in has no provider wired up yet. Say so instead of advancing
-  /// the flow as if the user had signed in.
-  void _showSocialUnavailable(String provider) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '$provider sign-in is not available yet. Create an account with your '
-          'email instead.',
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = BauhausDesign.getTextTheme(context);
@@ -194,31 +181,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
               const SizedBox(height: BauhausDesign.space8),
               FadeTransition(
                 opacity: _ctaOp,
-                child: Column(
-                  children: [
-                    _BrutalistButton(label: 'Create Account', onTap: _submit),
-                    const SizedBox(height: BauhausDesign.space6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _SocialButton(
-                            label: 'Google',
-                            icon: Icons.g_mobiledata,
-                            onTap: () => _showSocialUnavailable('Google'),
-                          ),
-                        ),
-                        const SizedBox(width: BauhausDesign.space3),
-                        Expanded(
-                          child: _SocialButton(
-                            label: 'Apple',
-                            icon: Icons.apple,
-                            onTap: () => _showSocialUnavailable('Apple'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                child: _BrutalistButton(label: 'Create Account', onTap: _submit),
               ),
             ],
           ),
@@ -315,52 +278,6 @@ class _Field extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _SocialButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _SocialButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space4,
-          vertical: BauhausDesign.space3,
-        ),
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: const [BauhausDesign.shadowHardSm],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 24, color: colorScheme.onSurface),
-            const SizedBox(width: BauhausDesign.space2),
-            Text(
-              label,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

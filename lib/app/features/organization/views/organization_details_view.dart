@@ -54,6 +54,10 @@ class _OrganizationDetailsViewState
   final ScrollController _scrollController = ScrollController();
   bool _loading = false;
   bool _sendingOrganizationVerification = false;
+  // Guards the Stripe buttons. Every Stripe action ends in an external
+  // browser or a network round trip, so a second tap while the first is in
+  // flight double-starts the flow.
+  bool _stripeBusy = false;
   Map<String, dynamic>? _organization;
   String _selectedTab = 'General';
   latlong2.LatLng? _organizationLocation;
@@ -2079,16 +2083,36 @@ $appLink
     final connectAsync = (hasAccount && organizationId != null)
         ? ref.watch(stripeConnectStatusProvider(organizationId))
         : null;
+    // A linked account is not automatically a paying account: `ACTION NEEDED`
+    // is only true once Stripe has actually answered. While the status is
+    // loading, or after it failed to load, "not connected" is an unknown, not
+    // a finding — saying otherwise sends admins into onboarding they may have
+    // already completed.
+    final isStatusLoading = hasAccount && (connectAsync?.isLoading ?? false);
+    final hasStatusError = hasAccount && (connectAsync?.hasError ?? false);
     final isFullyConnected = stripeCanCharge(connectAsync?.asData?.value);
-    final isActionNeeded = hasAccount && !isFullyConnected;
+    final isActionNeeded =
+        hasAccount &&
+        !isFullyConnected &&
+        !isStatusLoading &&
+        !hasStatusError;
 
-    final Widget? trailing = isFullyConnected
-        ? _buildStripeConnectedBadge(context, l10n)
-        : (isActionNeeded ? _buildStripeActionNeededBadge(context) : null);
+    final Widget? trailing;
+    if (isFullyConnected) {
+      trailing = _buildStripeConnectedBadge(context, l10n);
+    } else if (hasStatusError) {
+      trailing = _buildStripeStatusUnavailableBadge(context, l10n);
+    } else if (isActionNeeded) {
+      trailing = _buildStripeActionNeededBadge(context, l10n);
+    } else {
+      trailing = null;
+    }
 
     final String description;
     if (isFullyConnected) {
       description = l10n.paymentSettingsActiveDesc;
+    } else if (hasStatusError) {
+      description = l10n.paymentSettingsStatusUnavailableDesc;
     } else if (isActionNeeded) {
       description = l10n.paymentSettingsPendingDesc;
     } else {
@@ -2105,8 +2129,11 @@ $appLink
       children: [
         Text(
           description,
-          style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            // Secondary status copy at bodySmall/heavily-muted failed contrast
+            // on the card surface; this is the text that tells an admin
+            // whether money can reach them.
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         SizedBox(height: BauhausDesign.space4),
@@ -2120,7 +2147,9 @@ $appLink
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => _completeStripeSetup(context, organizationId!),
+              onPressed: _stripeBusy
+                  ? null
+                  : () => _completeStripeSetup(context, organizationId!),
               style: ElevatedButton.styleFrom(
                 backgroundColor: BauhausDesign.warning,
                 foregroundColor: Theme.of(context).colorScheme.onSurface,
@@ -2129,16 +2158,20 @@ $appLink
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                 ),
               ),
-              child: Text(AppLocalizations.of(context)!.completeStripeSetup),
+              child: _stripeBusy
+                  ? const _StripeActionProgress()
+                  : Text(l10n.completeStripeSetup),
             ),
           ),
           SizedBox(height: BauhausDesign.space2),
           _buildStripeDisconnectButton(context, organizationId!),
-        ] else
+        ] else ...[
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => _startStripeOAuth(context, l10n),
+              onPressed: _stripeBusy
+                  ? null
+                  : () => _startStripeOAuth(context, l10n),
               style: ElevatedButton.styleFrom(
                 backgroundColor: BauhausDesign.secondary,
                 foregroundColor: Theme.of(context).colorScheme.surface,
@@ -2147,42 +2180,80 @@ $appLink
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                 ),
               ),
-              child: Text(l10n.paymentSettingsLinkExistingButton),
+              child: _stripeBusy
+                  ? const _StripeActionProgress()
+                  : Text(l10n.paymentSettingsLinkExistingButton),
             ),
           ),
+          if (hasStatusError && organizationId != null) ...[
+            SizedBox(height: BauhausDesign.space2),
+            TextButton.icon(
+              onPressed: () => ref.invalidate(
+                stripeConnectStatusProvider(organizationId),
+              ),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: Text(l10n.retryButton),
+            ),
+          ],
+        ],
       ],
     );
   }
 
-  Widget _buildStripeActionNeededBadge(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: BauhausDesign.warning.withValues(alpha: 0.15),
-        border: Border.all(color: BauhausDesign.warning.withValues(alpha: 0.6)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.error_outline, size: 12, color: BauhausDesign.error),
-          SizedBox(width: 4),
-          Text(
-            'ACTION NEEDED',
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-              color: BauhausDesign.error,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
+  Widget _buildStripeActionNeededBadge(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    return _StripeStatusBadge(
+      icon: Icons.error_outline,
+      iconColor: BauhausDesign.error,
+      background: BauhausDesign.warning.withValues(alpha: 0.15),
+      border: BauhausDesign.warning.withValues(alpha: 0.6),
+      label: l10n.paymentSettingsActionNeeded,
     );
+  }
+
+  Widget _buildStripeStatusUnavailableBadge(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return _StripeStatusBadge(
+      icon: Icons.help_outline,
+      iconColor: colorScheme.onSurfaceVariant,
+      background: colorScheme.surfaceContainerHighest,
+      border: colorScheme.outline,
+      label: l10n.paymentSettingsStatusUnavailable,
+    );
+  }
+
+  /// Runs a Stripe action with a single-flight guard and one error path, so
+  /// the buttons cannot be double-tapped and no raw exception reaches the UI.
+  Future<void> _runStripeAction(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    if (_stripeBusy) return;
+    setState(() => _stripeBusy = true);
+    try {
+      await action();
+    } catch (e) {
+      debugPrint('[stripe] action failed: $e');
+      if (mounted) {
+        showErrorSnack(context, friendlyStripeError(e));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _stripeBusy = false);
+      }
+    }
   }
 
   Future<void> _completeStripeSetup(
     BuildContext context,
     String organizationId,
   ) async {
-    try {
+    await _runStripeAction(context, () async {
       final url = await ref
           .read(paymentViewModelProvider.notifier)
           .createOnboardingLink(organizationId);
@@ -2190,13 +2261,9 @@ $appLink
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        throw StateError('Could not open the Stripe page');
+        throw StateError('Stripe onboarding URL could not be opened');
       }
-    } catch (e) {
-      if (mounted) {
-        showErrorSnack(context, friendlyStripeError(e));
-      }
-    }
+    });
   }
 
   Widget _buildStripeDisconnectButton(
@@ -2206,7 +2273,9 @@ $appLink
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
-        onPressed: () => _confirmDisconnectStripe(context, organizationId),
+        onPressed: _stripeBusy
+            ? null
+            : () => _confirmDisconnectStripe(context, organizationId),
         icon: Icon(Icons.link_off, size: 18),
         label: Text(AppLocalizations.of(context)!.disconnectStripeCaps),
         style: OutlinedButton.styleFrom(
@@ -2237,9 +2306,8 @@ $appLink
           ),
         ),
         title: Text(AppLocalizations.of(context)!.disconnectStripeQuestion),
-        content: const Text(
-          'This will remove the linked Stripe account. Clients will no longer '
-          'be able to pay invoices online until you reconnect a Stripe account.',
+        content: Text(
+          AppLocalizations.of(context)!.disconnectStripeBody,
         ),
         actions: [
           TextButton(
@@ -2259,45 +2327,30 @@ $appLink
     );
     if (confirmed != true) return;
 
-    try {
+    await _runStripeAction(context, () async {
       await ref
           .read(paymentViewModelProvider.notifier)
           .disconnectStripe(organizationId);
       if (mounted) {
-        showSuccessSnack(context, 'Stripe account disconnected.');
+        showSuccessSnack(
+          context,
+          AppLocalizations.of(context)!.stripeDisconnected,
+        );
         await _loadOrganization(forceRefresh: true, silent: true);
       }
-    } catch (e) {
-      if (mounted) {
-        showErrorSnack(context, friendlyStripeError(e));
-      }
-    }
+    });
   }
 
   Widget _buildStripeConnectedBadge(
     BuildContext context,
     AppLocalizations l10n,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: BauhausDesign.success.withValues(alpha: 0.1),
-        border: Border.all(color: BauhausDesign.success.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.check_circle, size: 12, color: BauhausDesign.success),
-          SizedBox(width: 4),
-          Text(
-            l10n.paymentSettingsConnected,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-              color: BauhausDesign.success,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
+    return _StripeStatusBadge(
+      icon: Icons.check_circle,
+      iconColor: BauhausDesign.success,
+      background: BauhausDesign.success.withValues(alpha: 0.1),
+      border: BauhausDesign.success.withValues(alpha: 0.5),
+      label: l10n.paymentSettingsConnected,
     );
   }
 
@@ -2321,32 +2374,25 @@ $appLink
     final organizationId = _organization?['id'] as String?;
     if (organizationId == null) {
       if (mounted) {
-        showErrorSnack(
-          context,
-          'We could not load your organisation. Please reopen the screen.',
-        );
+        showErrorSnack(context, l10n.subscriptionOrgUnavailable);
       }
       return;
     }
-    try {
+    await _runStripeAction(context, () async {
       final result = await ref
           .read(paymentRepositoryProvider)
           .startStripeOAuth(organizationId);
       final url = result['url'] as String?;
       if (url == null) {
-        throw StateError('Stripe did not return a connection URL');
+        throw StateError('Stripe OAuth did not return a connection URL');
       }
       final uri = Uri.parse(url);
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        throw StateError('Could not open the Stripe page');
+        throw StateError('Stripe OAuth URL could not be opened');
       }
-    } catch (e) {
-      if (mounted) {
-        showErrorSnack(context, friendlyStripeError(e));
-      }
-    }
+    });
   }
 
   Widget _buildSectionCard(
@@ -2805,6 +2851,76 @@ class _SectionHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _SectionHeaderDelegate oldDelegate) {
     return oldDelegate.child != child;
+  }
+}
+
+/// Status pill for the Stripe Connect card. The label keeps full-contrast ink
+/// while the tint and icon carry the meaning: tinted-on-tint label text was
+/// the low-contrast element here.
+class _StripeStatusBadge extends StatelessWidget {
+  const _StripeStatusBadge({
+    required this.icon,
+    required this.iconColor,
+    required this.background,
+    required this.border,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color background;
+  final Color border;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: iconColor),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// In-button progress for Stripe actions, which open an external browser and
+/// therefore leave no other visible feedback that the tap registered.
+class _StripeActionProgress extends StatelessWidget {
+  const _StripeActionProgress();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(width: BauhausDesign.space2),
+        Text(AppLocalizations.of(context)!.stripeActionInProgress),
+      ],
+    );
   }
 }
 

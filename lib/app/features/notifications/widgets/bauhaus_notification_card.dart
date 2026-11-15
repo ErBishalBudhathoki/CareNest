@@ -1,6 +1,7 @@
 import 'package:carenest/app/features/notifications/models/notification_model.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class BauhausNotificationCard extends StatelessWidget {
@@ -49,9 +50,18 @@ class BauhausNotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final themeColor = _getTypeColor(notification.type);
     final icon = _getTypeIcon(notification.type);
     final isUnread = !notification.isRead;
+
+    // Read the whole message as one announcement: title, body, read state and
+    // how long ago it arrived. Without this the dot communicates unread state
+    // by colour alone and the pieces are read as disconnected fragments.
+    final contentLabel =
+        '${notification.title}. ${notification.body}. '
+        '${isUnread ? l10n.notificationsUnreadCount(1) : l10n.notificationsRead}. '
+        '${notification.timeAgo}';
 
     return BauhausCard(
       onTap: onTap,
@@ -61,15 +71,17 @@ class BauhausNotificationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Icon Box
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: themeColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(color: themeColor, width: 2),
+          ExcludeSemantics(
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: themeColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+                border: Border.all(color: themeColor, width: 2),
+              ),
+              child: Icon(icon, color: themeColor, size: 24),
             ),
-            child: Icon(icon, color: themeColor, size: 24),
           ),
           const SizedBox(width: BauhausDesign.space4),
 
@@ -78,48 +90,62 @@ class BauhausNotificationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        notification.title,
-                        style: BauhausDesign.getTextTheme(context).bodyLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onSurface,
+                Semantics(
+                  container: true,
+                  label: contentLabel,
+                  child: ExcludeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                notification.title,
+                                style: BauhausDesign.getTextTheme(context)
+                                    .bodyLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                    ),
+                              ),
                             ),
-                      ),
-                    ),
-                    if (isUnread) ...[
-                      const SizedBox(width: BauhausDesign.space2),
-                      // The dot alone communicates unread state by colour only,
-                      // which screen readers and colour-blind users miss.
-                      Semantics(
-                        label: 'Unread',
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: BauhausDesign.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outline,
-                              width: 1,
-                            ),
-                          ),
+                            if (isUnread) ...[
+                              const SizedBox(width: BauhausDesign.space2),
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: BauhausDesign.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.outline,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  notification.body,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                        const SizedBox(height: BauhausDesign.space2),
+                        Text(
+                          notification.body,
+                          style: BauhausDesign.getTextTheme(context)
+                              .bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: BauhausDesign.space3),
                 Row(
@@ -155,12 +181,13 @@ class BauhausNotificationCard extends StatelessWidget {
   }
 
   Widget _buildOptionsMenu(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       height: 24,
       width: 24,
       child: PopupMenuButton<String>(
         padding: EdgeInsets.zero,
-        tooltip: 'Notification options',
+        tooltip: MaterialLocalizations.of(context).showMenuTooltip,
         icon: Icon(
           Icons.more_horiz_rounded,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -192,7 +219,7 @@ class BauhausNotificationCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Mark as read',
+                    l10n.notificationsMarkAsRead,
                     style: BauhausDesign.getTextTheme(
                       context,
                     ).bodyMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -212,7 +239,7 @@ class BauhausNotificationCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Delete',
+                    l10n.notificationsDelete,
                     style: BauhausDesign.getTextTheme(
                       context,
                     ).bodyMedium?.copyWith(fontWeight: FontWeight.bold),

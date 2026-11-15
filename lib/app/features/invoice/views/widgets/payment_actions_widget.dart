@@ -24,13 +24,14 @@ class PaymentActionsWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final payment = invoice.payment;
     final paymentStatus = payment?.status.toLowerCase() ?? 'pending';
     final balanceDue = _resolveBalanceDue(payment);
     final isPaid = paymentStatus == 'paid' || balanceDue <= 0;
 
     return Container(
-      decoration: BauhausTheme.blockDecoration,
+      decoration: BauhausTheme.blockDecorationFor(context),
       padding: BauhausTheme.blockPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,7 +39,7 @@ class PaymentActionsWidget extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('PAYMENT STATUS', style: BauhausTheme.labelStyle),
+              Text(l10n.paymentStatus.toUpperCase(), style: BauhausTheme.labelStyle),
               _buildStatusBadge(payment?.status ?? 'pending', context),
             ],
           ),
@@ -46,9 +47,12 @@ class PaymentActionsWidget extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Balance Due', style: BauhausTheme.bodyStyle),
+              Text(l10n.balanceDue, style: BauhausTheme.bodyStyle),
               Text(
-                '\$${balanceDue.toStringAsFixed(2)}',
+                l10n.priceDisplay(
+                  l10n.currencySymbol,
+                  balanceDue.toStringAsFixed(2),
+                ),
                 style: BauhausTheme.headerStyle.copyWith(
                   color: Theme.of(context).colorScheme.error,
                 ),
@@ -65,7 +69,7 @@ class PaymentActionsWidget extends ConsumerWidget {
                 if (invoiceType.toLowerCase() == 'employee') ...[
                   Expanded(
                     child: _BauhausButton(
-                      label: 'PAY NOW',
+                      label: l10n.payNow.toUpperCase(),
                       color: Theme.of(context).colorScheme.secondary,
                       onTap: () async {
                         final organization = ref
@@ -118,7 +122,7 @@ class PaymentActionsWidget extends ConsumerWidget {
                 ],
                 Expanded(
                   child: _BauhausButton(
-                    label: 'RECORD',
+                    label: l10n.recordButton.toUpperCase(),
                     color: Theme.of(context).colorScheme.surface,
                     textColor: Theme.of(context).colorScheme.onSurface,
                     onTap: () {
@@ -133,7 +137,7 @@ class PaymentActionsWidget extends ConsumerWidget {
             SizedBox(
               width: double.infinity,
               child: _BauhausButton(
-                label: 'SET UP RECURRING PAYMENT',
+                label: l10n.setupRecurringPayment.toUpperCase(),
                 color: Theme.of(context).colorScheme.secondary,
                 onTap: () {
                   final organization = ref
@@ -157,7 +161,7 @@ class PaymentActionsWidget extends ConsumerWidget {
             child: TextButton(
               onPressed: () => _showCreditNoteDialog(context, ref),
               child: Text(
-                'Issue Credit Note',
+                l10n.issueCreditNote,
                 style: BauhausTheme.labelStyle.copyWith(
                   decoration: TextDecoration.underline,
                 ),
@@ -195,6 +199,23 @@ class PaymentActionsWidget extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Status values come from the backend as lowercase enums. Showing them
+  /// raw leaks identifiers into the UI, so map the known ones.
+  String _statusLabel(AppLocalizations l10n, String status) {
+    switch (status.toLowerCase()) {
+      case 'paid':
+        return l10n.paid;
+      case 'partial':
+        return l10n.partialPayment;
+      case 'overdue':
+        return l10n.overdue;
+      case 'pending':
+        return l10n.pending;
+      default:
+        return status;
+    }
   }
 
   double _resolveBalanceDue(PaymentInfo? payment) {
@@ -256,7 +277,7 @@ class PaymentActionsWidget extends ConsumerWidget {
         border: Border.all(color: colorScheme.outline, width: 2),
       ),
       child: Text(
-        status.toUpperCase(),
+        _statusLabel(AppLocalizations.of(context)!, status).toUpperCase(),
         style: BauhausTheme.labelStyle.copyWith(color: textColor),
       ),
     );
@@ -267,16 +288,24 @@ class PaymentActionsWidget extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Record Payment', style: BauhausTheme.headerStyle),
+        title: Text(
+          AppLocalizations.of(context)!.recordPayment,
+          style: BauhausTheme.headerStyle,
+        ),
         content: TextField(
           controller: amountController,
-          decoration: const InputDecoration(labelText: 'Amount'),
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context)!.amount,
+          ),
           keyboardType: TextInputType.number,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('CANCEL', style: BauhausTheme.bodyStyle),
+            child: Text(
+              AppLocalizations.of(context)!.cancelButton.toUpperCase(),
+              style: BauhausTheme.bodyStyle,
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -293,7 +322,10 @@ class PaymentActionsWidget extends ConsumerWidget {
                 Navigator.pop(context);
               }
             },
-            child: Text('SAVE', style: BauhausTheme.bodyStyle),
+            child: Text(
+              AppLocalizations.of(context)!.save.toUpperCase(),
+              style: BauhausTheme.bodyStyle,
+            ),
           ),
         ],
       ),
@@ -301,30 +333,55 @@ class PaymentActionsWidget extends ConsumerWidget {
   }
 
   void _showCreditNoteDialog(BuildContext context, WidgetRef ref) {
+    final organizationId = ref
+        .read(organizationProvider)
+        .currentOrganization
+        ?.id;
+    if (organizationId == null || organizationId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.organizationDataUnavailable,
+          ),
+        ),
+      );
+      return;
+    }
+
     final amountController = TextEditingController();
     final reasonController = TextEditingController();
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Issue Credit Note', style: BauhausTheme.headerStyle),
+        title: Text(
+          AppLocalizations.of(context)!.issueCreditNote,
+          style: BauhausTheme.headerStyle,
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: amountController,
-              decoration: const InputDecoration(labelText: 'Amount'),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.amount,
+              ),
               keyboardType: TextInputType.number,
             ),
             TextField(
               controller: reasonController,
-              decoration: const InputDecoration(labelText: 'Reason'),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.reason,
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('CANCEL', style: BauhausTheme.bodyStyle),
+            child: Text(
+              AppLocalizations.of(context)!.cancelButton.toUpperCase(),
+              style: BauhausTheme.bodyStyle,
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -336,12 +393,15 @@ class PaymentActionsWidget extends ConsumerWidget {
                   'reason': reasonController.text,
                   'creditNoteNumber':
                       'CN-${DateTime.now().millisecondsSinceEpoch}',
-                  'organizationId': 'ORG-123', // TODO: Get from provider
+                  'organizationId': organizationId,
                 });
                 Navigator.pop(context);
               }
             },
-            child: Text('ISSUE', style: BauhausTheme.bodyStyle),
+            child: Text(
+              AppLocalizations.of(context)!.issueButton.toUpperCase(),
+              style: BauhausTheme.bodyStyle,
+            ),
           ),
         ],
       ),

@@ -22,7 +22,7 @@ class PriceHistoryView extends ConsumerStatefulWidget {
 
 class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
     with SingleTickerProviderStateMixin {
-  static const Color _accentRed = Color(0xFFE21F26);
+  static const Color _accentRed = BauhausDesign.error;
 
   late final TabController _tabController;
   final TextEditingController _searchController = TextEditingController();

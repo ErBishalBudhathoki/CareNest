@@ -67,7 +67,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         setState(
           () => _errorMessage = friendlyErrorMessage(
             e,
-            fallback: 'Subscriptions are unavailable right now.',
+            fallback: AppLocalizations.of(context)!.subscriptionUnavailable,
           ),
         );
       }
@@ -124,8 +124,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
             _purchasePending = false;
             _errorMessage = friendlyErrorMessage(
               purchase.error?.message,
-              fallback:
-                  'The store could not complete the purchase. Please try again.',
+              fallback: AppLocalizations.of(
+                context,
+              )!.subscriptionPurchaseStoreFailed,
             );
             _loading = false;
           });
@@ -201,10 +202,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           _purchasePending = false;
           _errorMessage = null;
         });
-        showSuccessSnack(
-          context,
-          'Your subscription is active. All features are unlocked.',
-        );
+        showSuccessSnack(context, AppLocalizations.of(context)!.subscriptionActivated);
       }
     } catch (e) {
       // Do NOT acknowledge on failure. Leaving the purchase unacknowledged lets
@@ -221,7 +219,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   }
 
   Future<bool> _confirmSubscribe() async {
+    final l10n = AppLocalizations.of(context)!;
     final theme = BauhausDesign.getTextTheme(context);
+    final storeName = Platform.isIOS ? 'the App Store' : 'Google Play';
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: Theme.of(
@@ -268,7 +268,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                   SizedBox(width: BauhausDesign.space3),
                   Expanded(
                     child: Text(
-                      'CONFIRM SUBSCRIPTION',
+                      l10n.subscriptionConfirmTitle.toUpperCase(),
                       style: theme.labelLarge?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -280,7 +280,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               ),
               SizedBox(height: BauhausDesign.space4),
               Text(
-                'This purchase is completed through Google Play.',
+                l10n.subscriptionConfirmBody,
                 style: theme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
@@ -288,9 +288,18 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               ),
               SizedBox(height: BauhausDesign.space2),
               Text(
-                'If your Google account is set up as a Play license tester you will '
-                'NOT be charged. Otherwise Google Play will charge your saved payment '
-                'method and the subscription renews until you cancel it.',
+                l10n.subscriptionConfirmStore(storeName),
+                style: theme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              SizedBox(height: BauhausDesign.space2),
+              Text(
+                // The Play license-tester carve-out is Android-only; quoting it
+                // on iOS would misstate how the App Store bills the user.
+                Platform.isAndroid
+                    ? l10n.subscriptionConfirmPlayNotice
+                    : l10n.subscriptionConfirmGenericNotice,
                 style: theme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
@@ -316,9 +325,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                           ),
                         ),
                       ),
-                      child: const Text(
-                        'CANCEL',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                      child: Text(
+                        l10n.cancelButton.toUpperCase(),
+                        style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),
                   ),
@@ -341,9 +350,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                         ),
                       ),
                       onPressed: () => Navigator.pop(dialogContext, true),
-                      child: const Text(
-                        'CONTINUE',
-                        style: TextStyle(fontWeight: FontWeight.w900),
+                      child: Text(
+                        l10n.continueButton.toUpperCase(),
+                        style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),
                   ),
@@ -379,7 +388,9 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         setState(() {
           _errorMessage = friendlyErrorMessage(
             e,
-            fallback: 'We could not start the purchase. Please try again.',
+            fallback: AppLocalizations.of(
+              context,
+            )!.subscriptionPurchaseStartFailed,
           );
           _loading = false;
         });
@@ -388,23 +399,30 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
   }
 
   Future<void> _handleRestore() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _loading = true;
       _errorMessage = null;
       _purchaseHandled = false;
+      _purchasePending = false;
     });
     try {
       await _service.restorePurchases();
-      // Restored purchases arrive asynchronously via the store stream. A slow
-      // response is not proof that nothing was purchased, so this asks the
-      // user to retry instead of asserting they have no subscription.
-      await Future<void>.delayed(const Duration(seconds: 3));
+      // Restored purchases arrive asynchronously via the store stream. Poll a
+      // bounded window instead of waiting out one fixed delay: a fast restore
+      // is then acknowledged immediately, and a slow one is not reported as
+      // failed while the store is still working.
+      const pollInterval = Duration(seconds: 1);
+      const maxWait = Duration(seconds: 12);
+      var waited = Duration.zero;
+      while (mounted && !_purchaseHandled && waited < maxWait) {
+        await Future<void>.delayed(pollInterval);
+        waited += pollInterval;
+      }
       if (mounted && !_purchaseHandled) {
         setState(() {
           _loading = false;
-          _errorMessage = AppLocalizations.of(
-            context,
-          )!.subscriptionRestoreNotConfirmed;
+          _errorMessage = l10n.subscriptionRestoreNotConfirmed;
         });
       }
     } catch (e) {
@@ -412,7 +430,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
         setState(() {
           _errorMessage = friendlyErrorMessage(
             e,
-            fallback: 'We could not restore your purchases. Please try again.',
+            fallback: AppLocalizations.of(context)!.subscriptionRestoreFailed,
           );
           _loading = false;
         });
@@ -425,7 +443,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     if (organizationId == null) {
       showErrorSnack(
         context,
-        'We could not load your organisation. Please reopen the screen.',
+        AppLocalizations.of(context)!.subscriptionOrgUnavailable,
       );
       return;
     }
@@ -444,7 +462,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       if (mounted) {
         showSuccessSnack(
           context,
-          'Subscription reset (dev build). You can subscribe again.',
+          AppLocalizations.of(context)!.subscriptionDevResetSuccess,
         );
       }
     } catch (e) {
@@ -453,7 +471,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           context,
           friendlyErrorMessage(
             e,
-            fallback: 'Could not reset the subscription. Please try again.',
+            fallback: AppLocalizations.of(context)!.subscriptionDevResetFailed,
           ),
         );
       }
@@ -841,7 +859,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'DEV TOOLS',
+                  l10n.subscriptionDevTools.toUpperCase(),
                   style: theme.labelSmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w900,
@@ -864,9 +882,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                         borderRadius: BorderRadius.zero,
                       ),
                     ),
-                    child: Text(
-                      AppLocalizations.of(context)!.resetSubscriptionDev,
-                    ),
+                    child: Text(l10n.resetSubscriptionDev),
                   ),
                 ),
               ],

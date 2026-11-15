@@ -571,7 +571,10 @@ class _QuoteActions extends ConsumerWidget {
               children: [
                 Text(
                   l10n.silSignIntro,
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -1256,7 +1259,7 @@ class _ConsentBypassDialogState extends State<_ConsentBypassDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.gavel_outlined, color: Colors.orange),
+          const Icon(Icons.gavel_outlined, color: BauhausDesign.primaryRed),
           const SizedBox(width: 8),
           Text(l10n.silConsentRequiredTitle),
         ],
@@ -1301,8 +1304,8 @@ class _ConsentBypassDialogState extends State<_ConsentBypassDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.amber.shade800,
-            foregroundColor: Colors.white,
+            backgroundColor: BauhausDesign.primary,
+            foregroundColor: BauhausDesign.textDark,
           ),
           onPressed: () {
             final reason = _controller.text.trim();

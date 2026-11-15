@@ -432,21 +432,20 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     final formKey = GlobalKey<FormState>();
     bool isSaving = false;
     final dialogTitle = restoreAfterSave
-        ? 'UPDATE & RESTORE CLIENT'
-        : 'EDIT CLIENT';
+        ? AppLocalizations.of(context)!.updateRestoreClientTitle
+        : AppLocalizations.of(context)!.editClient;
     final dialogColor = restoreAfterSave
         ? BauhausDesign.warning
         : BauhausDesign.secondary;
     final dialogForeground = dialogColor == BauhausDesign.secondary
         ? Theme.of(context).colorScheme.onSecondary
         : Theme.of(context).colorScheme.onPrimary;
-    final saveButtonText = restoreAfterSave ? 'Update & Restore' : 'Save';
+    final saveButtonText = restoreAfterSave
+        ? AppLocalizations.of(context)!.updateRestoreClientAction
+        : AppLocalizations.of(context)!.save;
     final saveButtonVariant = restoreAfterSave
         ? BauhausActionVariant.warning
         : BauhausActionVariant.primary;
-    final saveErrorPrefix = restoreAfterSave
-        ? 'Failed to restore client'
-        : 'Failed to update client';
 
     await showDialog<void>(
       context: context,
@@ -786,8 +785,12 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                         final message =
                                             response['message']?.toString() ??
                                             (restoreAfterSave
-                                                ? 'Client restored successfully. Activate account again to allow login.'
-                                                : 'Client updated successfully');
+                                                ? AppLocalizations.of(
+                                                    context,
+                                                  )!.clientRestoredSuccess
+                                                : AppLocalizations.of(
+                                                    context,
+                                                  )!.clientUpdatedSuccess);
                                         ScaffoldMessenger.of(
                                           context,
                                         ).showSnackBar(
@@ -816,7 +819,17 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                         ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              '$saveErrorPrefix: $e',
+                                              restoreAfterSave
+                                                  ? AppLocalizations.of(
+                                                      context,
+                                                    )!.clientRestoreFailed(
+                                                      e.toString(),
+                                                    )
+                                                  : AppLocalizations.of(
+                                                      context,
+                                                    )!.clientUpdateFailed(
+                                                      e.toString(),
+                                                    ),
                                             ),
                                             backgroundColor:
                                                 BauhausDesign.error,
@@ -1415,7 +1428,8 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           );
       if (!mounted) return;
       final message =
-          response['message']?.toString() ?? 'Client deleted successfully';
+          response['message']?.toString() ??
+          AppLocalizations.of(context)!.clientDeletedSuccess;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
@@ -1427,7 +1441,9 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to delete client: $e'),
+          content: Text(
+            AppLocalizations.of(context)!.clientDeleteFailed(e.toString()),
+          ),
           backgroundColor: BauhausDesign.error,
         ),
       );
@@ -1456,12 +1472,13 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     }
 
     final confirmed = await _showBauhausConfirmDialog(
-      title: 'Restore Client?',
-      message:
-          'This will move ${client.displayName} back to the active client list.\n\nYou must activate the client account again before app login is allowed.',
+      title: AppLocalizations.of(context)!.restoreClientTitle,
+      message: AppLocalizations.of(
+        context,
+      )!.restoreClientMessage(client.displayName),
       icon: Icons.restore_from_trash_outlined,
       headerColor: BauhausDesign.warning,
-      confirmText: 'Restore',
+      confirmText: AppLocalizations.of(context)!.restoreClientAction,
       confirmVariant: BauhausActionVariant.warning,
     );
 
@@ -1481,7 +1498,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       if (!mounted) return;
       final message =
           response['message']?.toString() ??
-          'Client restored successfully. Activate account again to allow login.';
+          AppLocalizations.of(context)!.clientRestoredSuccess;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
@@ -1494,7 +1511,9 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to restore client: $e'),
+          content: Text(
+            AppLocalizations.of(context)!.clientRestoreFailed(e.toString()),
+          ),
           backgroundColor: BauhausDesign.error,
         ),
       );

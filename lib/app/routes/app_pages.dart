@@ -710,7 +710,7 @@ class AdminRouteAccessDeniedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Access denied')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.accessDenied)),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -719,14 +719,14 @@ class AdminRouteAccessDeniedView extends StatelessWidget {
             children: [
               const Icon(Icons.lock_outline, size: 48),
               const SizedBox(height: 16),
-              const Text(
-                'This section is only available to organisation administrators.',
+              Text(
+                AppLocalizations.of(context)!.adminSectionAccessRequired,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: const Text('Go back'),
+                child: Text(AppLocalizations.of(context)!.goBackButton),
               ),
             ],
           ),

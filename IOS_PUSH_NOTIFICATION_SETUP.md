@@ -29,13 +29,12 @@ App registers FCM token with backend (`registerFcmToken`)
 Backend sends via Firebase Admin SDK → FCM → device
 ```
 
-In `lib/app/services/notificationservice/firebase_messaging_service.dart`:
+In `lib/app/services/notificationservice/fcm_token_manager.dart`:
 ```dart
 if (Platform.isIOS) {
   final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
   if (apnsToken == null) {
-    debugPrint('DEBUG_FCM: APNS token not available, skipping FCM token retrieval.');
-    return;   // <-- iOS push stops here today
+    return null;   // <-- iOS push stops here today
   }
 }
 final fcmToken = await FirebaseMessaging.instance.getToken();
@@ -53,7 +52,7 @@ Without a device, look for `DEBUG_FCM: APNS token not available` in the iOS logs
 | Background mode `remote-notification` | `ios/Runner/Info.plist` → `UIBackgroundModes` |
 | Notification usage description | `ios/Runner/Info.plist` → `NSUserNotificationsUsageDescription` |
 | `GoogleService-Info.plist` | `ios/Runner/GoogleService-Info.plist` (bundle `com.bishal.invoice`, project `invoice-660f3`) |
-| Firebase Messaging wiring | `FirebaseMessagingService`, background handler, `FcmTokenManager` (registers token to backend) |
+| Firebase Messaging wiring | `firebaseMessagingBackgroundHandler` (`fcm_background_handler.dart`), `FcmTokenManager` (registers token to backend) |
 | Local notifications fallback | `LocalNotificationService` (`flutter_local_notifications`) |
 | iOS deployment target | 15.5 (APNs needs ≥ 10) |
 | Backend push sending | Firebase Admin SDK → FCM (`backend/config/firebase.js`, `firebase-admin-config.js`) — needs only the Firebase **service account key**, not APNs credentials |

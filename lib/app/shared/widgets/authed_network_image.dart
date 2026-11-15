@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:carenest/config/environment.dart';
+import 'thumbnail_image.dart';
 
 /// `Image.network` that authenticates backend file requests.
 ///
@@ -18,14 +19,18 @@ class AuthedNetworkImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.thumbnail = false,
     this.loadingBuilder,
     this.errorBuilder,
-  });
+  }) : assert(!thumbnail || fit == BoxFit.cover);
 
   final String url;
   final double? width;
   final double? height;
   final BoxFit fit;
+
+  /// Opt in only for bounded cover-cropped previews, never zoomable viewers.
+  final bool thumbnail;
   final ImageLoadingBuilder? loadingBuilder;
   final ImageErrorWidgetBuilder? errorBuilder;
 
@@ -71,14 +76,7 @@ class AuthedNetworkImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!needsAuth(url)) {
-      return Image.network(
-        url,
-        width: width,
-        height: height,
-        fit: fit,
-        loadingBuilder: loadingBuilder,
-        errorBuilder: errorBuilder,
-      );
+      return _buildImage();
     }
     return FutureBuilder<Map<String, String>?>(
       future: authedHeadersFor(url),
@@ -92,16 +90,29 @@ class AuthedNetworkImage extends StatelessWidget {
             ),
           );
         }
-        return Image.network(
-          url,
-          headers: snapshot.data,
-          width: width,
-          height: height,
-          fit: fit,
-          loadingBuilder: loadingBuilder,
-          errorBuilder: errorBuilder,
-        );
+        return _buildImage(headers: snapshot.data);
       },
+    );
+  }
+
+  Widget _buildImage({Map<String, String>? headers}) {
+    if (thumbnail) {
+      return ThumbnailImage(
+        image: NetworkImage(url, headers: headers),
+        width: width,
+        height: height,
+        loadingBuilder: loadingBuilder,
+        errorBuilder: errorBuilder,
+      );
+    }
+    return Image.network(
+      url,
+      headers: headers,
+      width: width,
+      height: height,
+      fit: fit,
+      loadingBuilder: loadingBuilder,
+      errorBuilder: errorBuilder,
     );
   }
 }
