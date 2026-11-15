@@ -74,58 +74,66 @@ class NavBarWidget extends ConsumerWidget {
             sharedPrefs.getString('photoUrl');
 
         return SizedBox(
-          width:
-              MediaQuery.of(context).size.width *
-              0.5, // Adjust the width as needed
+          width: (MediaQuery.sizeOf(context).width - 56).clamp(0.0, 360.0),
           child: Drawer(
             key: _navBarScaffoldKey,
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                UserAccountsDrawerHeader(
-                  accountName: Text('$firstName $lastName'),
-                  accountEmail: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(email),
-                      if (organizationName != null)
-                        Text(
-                          'Org: $organizationName',
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
-                              ?.copyWith(
-                                fontSize: 12,
-                                fontStyle: FontStyle.italic,
-                              ),
-                        ),
-                      if (organizationCode != null)
-                        Text(
-                          'Code: $organizationCode',
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
-                              ?.copyWith(
-                                fontSize: 12,
-                                fontStyle: FontStyle.italic,
-                                color: theme.colorScheme.onPrimary.withValues(
-                                  alpha: 0.7,
-                                ),
-                              ),
-                        ),
-                    ],
-                  ),
-                  currentAccountPicture: CircleAvatar(
-                    child: ClipOval(
-                      child: ProfileImageWidget(
-                        photoData: currentPhotoData,
-                        imageUrl: currentImageUrl,
-                        size: 55.0,
-                      ),
-                    ),
-                  ),
+                Container(
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary,
                     image: const DecorationImage(
                       fit: BoxFit.fitHeight,
                       image: AssetImage('assets/images/Invo.gif'),
+                    ),
+                  ),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.all(BauhausDesign.space4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ProfileImageWidget(
+                            photoData: currentPhotoData,
+                            imageUrl: currentImageUrl,
+                            size: 55.0,
+                          ),
+                          const SizedBox(height: BauhausDesign.space3),
+                          Text(
+                            '$firstName $lastName',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                            ),
+                          ),
+                          Text(
+                            email,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                            ),
+                          ),
+                          if (organizationName != null)
+                            Text(
+                              '${AppLocalizations.of(context)!.organization}: $organizationName',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontStyle: FontStyle.italic,
+                                color: theme.colorScheme.onPrimary,
+                              ),
+                            ),
+                          if (organizationCode != null)
+                            Text(
+                              '${AppLocalizations.of(context)!.organizationCode}: $organizationCode',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontStyle: FontStyle.italic,
+                                color: theme.colorScheme.onPrimary.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

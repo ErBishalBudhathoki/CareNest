@@ -11,6 +11,7 @@ import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 class BottomNavBarWidget extends ConsumerStatefulWidget {
   final String email;
@@ -240,27 +241,63 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
       child: SafeArea(
         top: false,
         child: Container(
-          height: 64, // Precise height for content
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: _buildNavItems(context),
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final l10n = AppLocalizations.of(context)!;
+              final labels = [
+                l10n.homeTitle,
+                if (widget.role == UserRole.admin) l10n.assign,
+                l10n.settings,
+              ];
+              final itemWidth = constraints.maxWidth / labels.length;
+              final stacked = labels.any((label) {
+                final painter = TextPainter(
+                  text: TextSpan(
+                    text: label.toUpperCase(),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  textDirection: Directionality.of(context),
+                  textScaler: MediaQuery.textScalerOf(context),
+                )..layout();
+                final fits = painter.width <= itemWidth - 24;
+                painter.dispose();
+                return !fits;
+              });
+              final items = _buildNavItems(context, stacked: stacked);
+              if (stacked) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: items,
+                );
+              }
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: items.map((item) => Expanded(child: item)).toList(),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  List<Widget> _buildNavItems(BuildContext context) {
+  List<Widget> _buildNavItems(BuildContext context, {required bool stacked}) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final items = <Widget>[
       _buildNavItem(
         0,
         Icons.home,
         Icons.home_outlined,
-        'HOME',
+        l10n.homeTitle.toUpperCase(),
         colorScheme.primary,
         colorScheme.onPrimary,
+        stacked: stacked,
       ),
     ];
 
@@ -271,9 +308,10 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
           1,
           Icons.how_to_reg,
           Icons.how_to_reg_outlined,
-          'ASSIGN',
+          l10n.assign.toUpperCase(),
           colorScheme.tertiary,
           colorScheme.onTertiary,
+          stacked: stacked,
         ),
       );
       indexOffset = 2;
@@ -284,9 +322,10 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
         indexOffset,
         Icons.settings,
         Icons.settings_outlined,
-        'SETTINGS',
+        l10n.settings.toUpperCase(),
         colorScheme.inverseSurface,
         colorScheme.onInverseSurface,
+        stacked: stacked,
       ),
     );
 
@@ -299,24 +338,28 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
     IconData inactiveIcon,
     String label,
     Color activeBg,
-    Color activeContent,
-  ) {
+    Color activeContent, {
+    required bool stacked,
+  }) {
     final isSelected = _selectedIndex == index;
+    void selectTab() {
+      HapticFeedback.selectionClick();
+      setState(() {
+        _selectedIndex = index;
+        _visitedTabs.add(index);
+      });
+    }
 
     return Semantics(
       button: true,
       selected: isSelected,
       label: label,
+      excludeSemantics: true,
+      onTap: selectTab,
       child: InkWell(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          setState(() {
-            _selectedIndex = index;
-            _visitedTabs.add(index);
-          });
-        },
+        onTap: selectTab,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 72, minHeight: 48),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: isSelected
               ? _buildActiveItem(
@@ -325,8 +368,14 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
                   label,
                   activeBg,
                   activeContent,
+                  stacked: stacked,
                 )
-              : _buildInactiveItem(context, inactiveIcon, label),
+              : _buildInactiveItem(
+                  context,
+                  inactiveIcon,
+                  label,
+                  stacked: stacked,
+                ),
         ),
       ),
     );
@@ -337,12 +386,12 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
     IconData icon,
     String label,
     Color bgColor,
-    Color contentColor,
-  ) {
+    Color contentColor, {
+    required bool stacked,
+  }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      width: 72,
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: bgColor,
@@ -356,19 +405,39 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
+      child: stacked
+          ? _buildHorizontalItem(icon, label, contentColor)
+          : Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20, color: contentColor, semanticLabel: label),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: contentColor,
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildHorizontalItem(IconData icon, String label, Color color) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
         children: [
-          Icon(icon, size: 20, color: contentColor, semanticLabel: label),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: contentColor,
-              fontSize: 10,
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: color),
             ),
           ),
         ],
@@ -376,8 +445,19 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
     );
   }
 
-  Widget _buildInactiveItem(BuildContext context, IconData icon, String label) {
+  Widget _buildInactiveItem(
+    BuildContext context,
+    IconData icon,
+    String label, {
+    required bool stacked,
+  }) {
     final theme = Theme.of(context);
+    if (stacked)
+      return _buildHorizontalItem(
+        icon,
+        label,
+        theme.colorScheme.onSurfaceVariant,
+      );
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
@@ -386,9 +466,9 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
         const SizedBox(height: 4),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
-            fontSize: 10,
           ),
         ),
       ],

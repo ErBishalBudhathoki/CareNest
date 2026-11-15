@@ -33,14 +33,16 @@ class FlushBarWidget {
       duration: duration,
       borderColor: colorScheme.outline,
       borderWidth: 2,
-      message: message,
-      messageSize: 14,
+      messageText: Text(
+        message,
+        style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
+      ),
       mainButton: actionLabel != null
           ? TextButton(
               onPressed: onAction,
               child: Text(
                 actionLabel,
-                style: TextStyle(
+                style: theme.textTheme.labelLarge?.copyWith(
                   color: foreground,
                   fontWeight: FontWeight.w700,
                 ),
@@ -49,10 +51,7 @@ class FlushBarWidget {
           : null,
       titleText: Text(
         title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 16,
+        style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
           color: foreground,
         ),

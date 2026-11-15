@@ -1,10 +1,14 @@
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/shared/widgets/bottom_nav_bar_widget.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Regression coverage for the splash-screen loop.
 ///
@@ -33,6 +37,7 @@ class _StubRoleNotifier extends UserRoleNotifier {
 }
 
 void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -63,7 +68,12 @@ void main() {
     );
   });
 
-  Future<void> pumpShell(WidgetTester tester, {int? initialIndex}) async {
+  Future<void> pumpShell(
+    WidgetTester tester, {
+    int? initialIndex,
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -71,6 +81,17 @@ void main() {
           userRoleProvider.overrideWith(_StubRoleNotifier.new),
         ],
         child: MaterialApp(
+          theme: brightness == Brightness.dark
+              ? BauhausDesign.darkTheme
+              : BauhausDesign.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: BottomNavBarWidget(
             email: 'admin@carenest.test',
             role: UserRole.admin,
@@ -92,6 +113,48 @@ void main() {
   }
 
   Finder backScope() => find.byKey(const ValueKey('bottom_nav_back_scope'));
+
+  for (final brightness in Brightness.values) {
+    for (final scale in [1.0, 1.3, 2.0, 3.0]) {
+      testWidgets('navigation fits 320dp at $scale scale in $brightness', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 640);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await pumpShell(tester, textScale: scale, brightness: brightness);
+
+        for (final label in ['HOME', 'ASSIGN', 'SETTINGS']) {
+          await tester.tap(find.text(label));
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(
+            tester
+                .widgetList<Semantics>(find.byType(Semantics))
+                .any(
+                  (node) =>
+                      node.properties.label == label &&
+                      node.properties.selected == true &&
+                      node.properties.onTap != null,
+                ),
+            isTrue,
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.text(label),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse);
+          expect(paragraph.textScaler.scale(11), closeTo(11 * scale, 0.01));
+          final target = find.ancestor(
+            of: find.text(label),
+            matching: find.byType(InkWell),
+          );
+          expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
+          expect(tester.getSize(target).width, greaterThanOrEqualTo(48));
+        }
+      });
+    }
+  }
 
   bool canPopNow(WidgetTester tester) =>
       tester.widget<PopScope<Object?>>(backScope()).canPop;

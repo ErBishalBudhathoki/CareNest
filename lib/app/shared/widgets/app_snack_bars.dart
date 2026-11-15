@@ -66,8 +66,6 @@ void showAppSnackBar(
             Expanded(
               child: Text(
                 message,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
                 style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
                   color: foreground,
                   fontWeight: FontWeight.w700,

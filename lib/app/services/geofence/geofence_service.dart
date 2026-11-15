@@ -192,19 +192,22 @@ class GeofenceService {
           context: context,
           barrierDismissible: false,
           builder: (context) => AlertDialog(
-            title: Row(
+            scrollable: true,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 24,
+            ),
+            titleTextStyle: Theme.of(context).textTheme.titleMedium,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   Icons.location_on,
                   color: BauhausDesign.primaryBlue,
                   size: 28,
                 ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context)!.locationAccessNeeded,
-                  ),
-                ),
+                SizedBox(height: 8),
+                Text(AppLocalizations.of(context)!.locationAccessNeeded),
               ],
             ),
             content: Column(
@@ -213,7 +216,9 @@ class GeofenceService {
               children: [
                 Text(
                   AppLocalizations.of(context)!.locationUsageIntro,
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 _PermissionBullet(
@@ -237,8 +242,7 @@ class GeofenceService {
                 const SizedBox(height: 16),
                 Text(
                   AppLocalizations.of(context)!.locationPrivacyNotice,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -265,17 +269,22 @@ class GeofenceService {
           context: context,
           barrierDismissible: false,
           builder: (context) => AlertDialog(
-            title: Row(
+            scrollable: true,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 24,
+            ),
+            titleTextStyle: Theme.of(context).textTheme.titleMedium,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   Icons.location_searching,
                   color: BauhausDesign.primary,
                   size: 28,
                 ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(AppLocalizations.of(context)!.backgroundLocation),
-                ),
+                SizedBox(height: 8),
+                Text(AppLocalizations.of(context)!.backgroundLocation),
               ],
             ),
             content: Column(
@@ -284,12 +293,16 @@ class GeofenceService {
               children: [
                 Text(
                   AppLocalizations.of(context)!.backgroundLocationExplanation,
-                  style: TextStyle(fontWeight: FontWeight.w500),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 16),
                 Text(
                   AppLocalizations.of(context)!.backgroundLocationUsageIntro,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 8),
                 _PermissionBullet(
@@ -317,8 +330,7 @@ class GeofenceService {
                   AppLocalizations.of(
                     context,
                   )!.backgroundLocationAllowAlwaysHint,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: BauhausDesign.primaryBlue,
                     fontWeight: FontWeight.w500,
                   ),
@@ -543,7 +555,9 @@ class _PermissionBullet extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: BauhausDesign.primaryBlue),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        ),
       ],
     );
   }

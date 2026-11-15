@@ -346,13 +346,6 @@ class MyApp extends ConsumerWidget {
         themeMode: ref.watch(themeModeProvider),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        // Dense brutalist cards use fixed heights, so the system font scale is
-        // bounded rather than allowed to overflow to 2x and clip controls.
-        builder: (context, child) => MediaQuery.withClampedTextScaling(
-          minScaleFactor: 0.9,
-          maxScaleFactor: 1.3,
-          child: child ?? const SizedBox.shrink(),
-        ),
         debugShowCheckedModeBanner: false,
         initialRoute: '/splashScreen',
         routes: AppPages.buildRoutes(),
@@ -374,10 +367,15 @@ class MyApp extends ConsumerWidget {
                     : null,
               ),
               body: Center(
-                child: Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.routeNotFound(settings.name ?? ''),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(BauhausDesign.space6),
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    )!.routeNotFound(settings.name ?? ''),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 ),
               ),
             ),

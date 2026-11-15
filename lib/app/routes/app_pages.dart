@@ -431,8 +431,7 @@ class AppPages {
               children: [
                 Text(
                   'Assignment Successful!',
-                  style: TextStyle(
-                    fontSize: 24,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).primaryColor,
                   ),
@@ -440,16 +439,16 @@ class AppPages {
                 const SizedBox(height: 8),
                 Text(
                   'Employee: $userEmail',
-                  style: const TextStyle(fontSize: 16),
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 Text(
                   'Client: $clientEmail',
-                  style: const TextStyle(fontSize: 16),
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Assigned Shifts:',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 10),
                 Expanded(child: ShiftDetailsWidget(shiftData: shiftData)),
@@ -712,7 +711,7 @@ class AdminRouteAccessDeniedView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(AppLocalizations.of(context)!.accessDenied)),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
