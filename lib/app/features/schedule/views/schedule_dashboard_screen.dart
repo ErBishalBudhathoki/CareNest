@@ -7,6 +7,7 @@ import 'package:carenest/app/features/schedule/models/shift_model.dart';
 import 'package:carenest/app/features/schedule/widgets/smart_assign_dialog.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1774,33 +1775,64 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                           ? Colors.orange.shade700
                           : Theme.of(context).dividerColor,
                     ),
-                    borderRadius: BorderRadius.circular(BauhausDesign.space1),
+                    // `BauhausDesign.space1` is 4.0, not a radius token, so this
+                    // rendered a visibly rounded box. DESIGN.md requires zero.
+                    borderRadius: BorderRadius.zero,
                   ),
                   padding: const EdgeInsets.all(BauhausDesign.space3),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          AppLocalizations.of(context)!.irregularSilToggle,
-                          style: BauhausDesign.getTextTheme(context).labelLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: _isIrregularSil
-                                    ? Colors.orange.shade900
-                                    : null,
+                      // Bauhaus switch: square track, square thumb. Material
+                      // `SwitchListTile` renders a pill, which DESIGN.md bans.
+                      InkWell(
+                        onTap: () => setState(
+                          () => _isIrregularSil = !_isIrregularSil,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.irregularSilToggle,
+                                      style: BauhausDesign.getTextTheme(context)
+                                          .labelLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            color: _isIrregularSil
+                                                ? BauhausDesign.textDark
+                                                : null,
+                                          ),
+                                    ),
+                                    const SizedBox(height: BauhausDesign.space1),
+                                    Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.irregularSilToggleSubtitle,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ],
+                                ),
                               ),
+                              const SizedBox(width: BauhausDesign.space3),
+                              // The whole row is the tap target; the switch is
+                              // visual only so a tap never toggles twice.
+                              IgnorePointer(
+                                child: BauhausSwitch(
+                                  value: _isIrregularSil,
+                                  onChanged: (val) =>
+                                      setState(() => _isIrregularSil = val),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        subtitle: Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.irregularSilToggleSubtitle,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        value: _isIrregularSil,
-                        onChanged: (val) =>
-                            setState(() => _isIrregularSil = val),
                       ),
                       if (_isIrregularSil) ...[
                         const SizedBox(height: BauhausDesign.space2),

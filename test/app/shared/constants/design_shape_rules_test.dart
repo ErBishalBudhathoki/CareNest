@@ -79,9 +79,18 @@ const _expectedImageCircles = <String, int>{
 /// overrides them. `Card(` and `Chip(` are deliberately absent because the
 /// theme already forces a zero radius on them.
 ///
+/// `SwitchListTile` must be listed separately: the `Switch(` alternative does
+/// not match it (the next token is `ListTile`, not `(`), so a bare
+/// `SwitchListTile` rendered a pill through the whole app while this guard
+/// reported clean. There is no `switchTheme` in either `ThemeData`, so the
+/// switch geometry is genuinely unthemed — unlike `Checkbox` and `Slider`,
+/// which `checkboxTheme`/`sliderTheme` already force square.
+///
 /// The negative lookbehind matters: `BauhausSwitch(` is the compliant widget
 /// and would otherwise match a plain `Switch(` substring search.
-final _unthemedPillWidget = RegExp(r'(?<!Bauhaus)\bSwitch(\.adaptive)?\(');
+final _unthemedPillWidget = RegExp(
+  r'(?<!Bauhaus)\b(?:SwitchListTile|Switch)(?:\.adaptive)?\(',
+);
 
 /// A non-zero literal Flutter corner radius. Catches `BorderRadius.circular(8)`
 /// but not `BorderRadius.circular(BauhausDesign.radiusMd)`, which is 0.0.
@@ -91,6 +100,17 @@ final _unthemedPillWidget = RegExp(r'(?<!Bauhaus)\bSwitch(\.adaptive)?\(');
 /// govern it.
 final _literalRadius = RegExp(
   r'(?<!pw\.)\bBorderRadius\.circular\(\s*[1-9][0-9]*',
+);
+
+/// A spacing token used as a corner radius.
+///
+/// `BauhausDesign.space1` is 4.0, not 0.0, so
+/// `BorderRadius.circular(BauhausDesign.space1)` slips past `_literalRadius`
+/// (which only matches numeric literals) and renders a visibly rounded box. One
+/// such call site survived every audit until it was read by hand. Only the
+/// `radius*` family is 0.0, so any other token here is a violation.
+final _spacingTokenRadius = RegExp(
+  r'(?<!pw\.)\bBorderRadius\.circular\(\s*BauhausDesign\.(?!radius)',
 );
 
 /// Files still containing non-zero literal corner radii. DESIGN.md requires
@@ -225,6 +245,8 @@ const _scopedFiles = <String>[
   'lib/app/features/invoice/views/price_override_view.dart',
   'lib/app/features/pricing/views/pricing_configuration_view.dart',
   'lib/app/features/pricing/views/ndis_pricing_management_view.dart',
+  'lib/app/features/schedule/views/schedule_dashboard_screen.dart',
+  'lib/app/features/sil/views/sil_absence_sheet.dart',
   'lib/app/shared/widgets/bauhaus_switch.dart',
   'lib/app/shared/widgets/bauhaus_time_picker.dart',
   'lib/app/shared/widgets/home_detail_card_widget.dart',
@@ -238,7 +260,10 @@ void main() {
       if (_avatarFiles.contains(path)) continue;
 
       test('$path has no non-zero corner radius', () {
-        final matches = _literalRadius.allMatches(_read(path)).toList();
+        final matches = [
+          ..._literalRadius.allMatches(_read(path)),
+          ..._spacingTokenRadius.allMatches(_read(path)),
+        ];
         expect(
           matches,
           isEmpty,
@@ -384,7 +409,8 @@ void main() {
     for (final f in _libFiles()) {
       final rel = _rel(f);
       if (_avatarFiles.contains(rel) || _scopedFiles.contains(rel)) continue;
-      if (_literalRadius.hasMatch(_codeOf(f.readAsStringSync()))) {
+      final code = _codeOf(f.readAsStringSync());
+      if (_literalRadius.hasMatch(code) || _spacingTokenRadius.hasMatch(code)) {
         offenders.add(rel);
       }
     }

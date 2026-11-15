@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
 import '../repositories/sil_repository.dart';
@@ -362,14 +364,41 @@ class _RecordAbsenceDialogState extends State<_RecordAbsenceDialog> {
                 if (picked != null) setState(() => _startDate = picked);
               },
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.silAbsenceStillAway),
-              value: _stillAway,
-              onChanged: (value) => setState(() {
-                _stillAway = value;
-                if (value) _endDate = null;
+            InkWell(
+              onTap: () => setState(() {
+                _stillAway = !_stillAway;
+                if (_stillAway) _endDate = null;
               }),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.silAbsenceStillAway,
+                        style: BauhausDesign.getTextTheme(context).bodyLarge
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                      ),
+                    ),
+                    const SizedBox(width: BauhausDesign.space3),
+                    // Bauhaus switch: square track, square thumb. Material
+                    // `SwitchListTile` renders a pill, which DESIGN.md bans.
+                    // The whole row is the tap target; the switch is visual
+                    // only so a tap never toggles twice.
+                    IgnorePointer(
+                      child: BauhausSwitch(
+                        value: _stillAway,
+                        onChanged: (value) => setState(() {
+                          _stillAway = value;
+                          if (value) _endDate = null;
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             if (!_stillAway) ...[
               ListTile(
