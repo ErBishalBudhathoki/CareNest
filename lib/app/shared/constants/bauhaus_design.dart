@@ -208,6 +208,19 @@ class BauhausDesign {
     return background.computeLuminance() > 0.45 ? textDark : textLight;
   }
 
+  /// Minimum interactive extent for any custom-painted control.
+  ///
+  /// Apple's HIG asks 44x44pt and Android's Material spec asks 48x48dp. This is
+  /// the union, so a control sized to it is compliant on both. Material widgets
+  /// (`IconButton`, `Checkbox`, `Switch`) already pad their hit area to this on
+  /// their own; it matters only for the hand-built controls in
+  /// `bauhaus_widgets.dart` and `bauhaus_switch.dart`, whose painted geometry is
+  /// smaller than the tap target and would otherwise miss on the first tap.
+  ///
+  /// Keep the painted shape and the tap target separate: the sharp Bauhaus
+  /// geometry must not grow just to satisfy a platform floor.
+  static const double minTapTarget = 48.0;
+
   /// Half-extent of the slider thumb, so the block is `2 * sliderThumbRadius`
   /// square.
   static const double sliderThumbRadius = 9;

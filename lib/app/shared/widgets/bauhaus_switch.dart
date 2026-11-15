@@ -3,6 +3,11 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
 enum BauhausSwitchVariant { primary, secondary, neutral }
 
+/// Painted track geometry. `56x32` is wider than the 48x48 tap-target floor, so
+/// only the height needs the extra room.
+const double switchTrackWidth = 56;
+const double switchTrackHeight = 32;
+
 class BauhausSwitch extends StatefulWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -77,53 +82,73 @@ class _BauhausSwitchState extends State<BauhausSwitch>
         ? colorScheme.outline
         : colorScheme.outline.withValues(alpha: 0.5);
 
-    return GestureDetector(
-      onTap: widget.enabled ? () => widget.onChanged(!widget.value) : null,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          final trackColor = Color.lerp(
-            inactiveColor,
-            activeColor,
-            _animation.value,
-          )!;
-          // The thumb must contrast with the track it sits on. A fixed
-          // `colorScheme.surface` thumb disappeared against the dark inactive
-          // track in dark mode.
-          final thumbColor = BauhausDesign.readableOnColor(trackColor);
+    // The painted track is 56x32, but 32 is below both the iOS 44pt and the
+    // Android 48dp minimum, so the switch missed on the first tap in a
+    // one-handed field context. Wrap it in a full-height tap target and centre
+    // the track inside, so the geometry stays sharp while the hit area grows.
+    return Semantics(
+      button: true,
+      toggled: widget.value,
+      enabled: widget.enabled,
+      label: widget.activeText ?? widget.inactiveText,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.enabled ? () => widget.onChanged(!widget.value) : null,
+        child: SizedBox(
+          width: switchTrackWidth,
+          height: BauhausDesign.minTapTarget,
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _animation,
+              builder: (context, child) {
+                final trackColor = Color.lerp(
+                  inactiveColor,
+                  activeColor,
+                  _animation.value,
+                )!;
+                // The thumb must contrast with the track it sits on. A fixed
+                // `colorScheme.surface` thumb disappeared against the dark
+                // inactive track in dark mode.
+                final thumbColor = BauhausDesign.readableOnColor(trackColor);
 
-          return Container(
-            width: 56,
-            height: 32,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: trackColor,
-              borderRadius: BorderRadius.zero,
-              border: Border.all(color: trackBorderColor, width: 2.0),
-            ),
-            child: Stack(
-              children: [
-                AnimatedAlign(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  alignment: widget.value
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: thumbColor,
-                      borderRadius: BorderRadius.zero,
-                      border: Border.all(color: thumbBorderColor, width: 2.0),
-                      boxShadow: const [BauhausDesign.shadowHardSm],
-                    ),
+                return Container(
+                  width: switchTrackWidth,
+                  height: switchTrackHeight,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: trackColor,
+                    borderRadius: BorderRadius.zero,
+                    border: Border.all(color: trackBorderColor, width: 2.0),
                   ),
-                ),
-              ],
+                  child: Stack(
+                    children: [
+                      AnimatedAlign(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        alignment: widget.value
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: thumbColor,
+                            borderRadius: BorderRadius.zero,
+                            border: Border.all(
+                              color: thumbBorderColor,
+                              width: 2.0,
+                            ),
+                            boxShadow: const [BauhausDesign.shadowHardSm],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

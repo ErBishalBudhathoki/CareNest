@@ -197,8 +197,21 @@ class _BauhausDateRangePickerDialogState
           children: [
             _buildHeader(),
             _buildSelectionSummary(),
-            _buildCalendar(),
-            _buildStatusHint(),
+            // The calendar is the tallest block and cannot always fit: at
+            // 320x568 this Column overflowed by 78px. Scroll it so the header
+            // and actions stay pinned and narrow phones stay usable.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildCalendar(),
+                    _buildStatusHint(),
+                  ],
+                ),
+              ),
+            ),
             _buildActions(),
           ],
         ),
@@ -227,18 +240,32 @@ class _BauhausDateRangePickerDialogState
               ),
             ),
           ),
+          // Painted 30px, but the tap target is the 48px platform floor. The
+          // detector wraps the sized box so the whole 48px square is live, not
+          // just the small painted box inside it.
           GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).pop(null),
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: _paper.withValues(alpha: 0.5),
-                  width: 1.5,
+            child: SizedBox(
+              width: BauhausDesign.minTapTarget,
+              height: BauhausDesign.minTapTarget,
+              child: Center(
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: _paper.withValues(alpha: 0.5),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: _paper,
+                    size: 16,
+                  ),
                 ),
               ),
-              child: const Icon(Icons.close_rounded, color: _paper, size: 16),
             ),
           ),
         ],
@@ -342,18 +369,27 @@ class _BauhausDateRangePickerDialogState
   }
 
   Widget _navButton(IconData icon, VoidCallback onTap) {
+    // Painted 34px, tap target 48px. The detector wraps the sized box so the
+    // whole 48px square is live and not just the small painted box inside it.
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: _ink,
-            width: BauhausDesign.neoInnerBorderWidth,
+      child: SizedBox(
+        width: BauhausDesign.minTapTarget,
+        height: BauhausDesign.minTapTarget,
+        child: Center(
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: _ink,
+                width: BauhausDesign.neoInnerBorderWidth,
+              ),
+            ),
+            child: Icon(icon, color: _signal, size: 20),
           ),
         ),
-        child: Icon(icon, color: _signal, size: 20),
       ),
     );
   }
@@ -394,7 +430,9 @@ class _BauhausDateRangePickerDialogState
             int idx = r * 7 + c;
             int dayNum = idx - firstWd + 1;
             if (dayNum < 1 || dayNum > daysInMonth) {
-              return const Expanded(child: SizedBox(height: 38));
+              return const Expanded(
+                child: SizedBox(height: BauhausDesign.minTapTarget),
+              );
             }
             final day = DateTime(_viewMonth.year, _viewMonth.month, dayNum);
             return Expanded(child: _buildDayCell(day, today));
@@ -426,7 +464,8 @@ class _BauhausDateRangePickerDialogState
     Widget cell = GestureDetector(
       onTap: () => _onDayTapped(day),
       child: Container(
-        height: 38,
+        // Day cells were 38dp, below the iOS 44pt and Android 48dp floors.
+        height: BauhausDesign.minTapTarget,
         margin: const EdgeInsets.all(1.5),
         decoration: BoxDecoration(
           color: bg,
@@ -716,9 +755,16 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildHeader(),
-            const SizedBox(height: 12),
-            _buildCalendar(),
-            const SizedBox(height: 12),
+            // Same reason as the range picker: the calendar cannot always fit,
+            // so scroll it and keep the header and actions pinned.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: _buildCalendar(),
+                ),
+              ),
+            ),
             _buildActions(),
           ],
         ),
@@ -745,18 +791,32 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
               ),
             ),
           ),
+          // Painted 30px, but the tap target is the 48px platform floor. The
+          // detector wraps the sized box so the whole 48px square is live, not
+          // just the small painted box inside it.
           GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).pop(null),
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: _paper.withValues(alpha: 0.5),
-                  width: 1.5,
+            child: SizedBox(
+              width: BauhausDesign.minTapTarget,
+              height: BauhausDesign.minTapTarget,
+              child: Center(
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: _paper.withValues(alpha: 0.5),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: _paper,
+                    size: 16,
+                  ),
                 ),
               ),
-              child: const Icon(Icons.close_rounded, color: _paper, size: 16),
             ),
           ),
         ],
@@ -802,18 +862,27 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
   }
 
   Widget _navButton(IconData icon, VoidCallback onTap) {
+    // Painted 34px, tap target 48px. The detector wraps the sized box so the
+    // whole 48px square is live and not just the small painted box inside it.
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: _ink,
-            width: BauhausDesign.neoInnerBorderWidth,
+      child: SizedBox(
+        width: BauhausDesign.minTapTarget,
+        height: BauhausDesign.minTapTarget,
+        child: Center(
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: _ink,
+                width: BauhausDesign.neoInnerBorderWidth,
+              ),
+            ),
+            child: Icon(icon, color: _signal, size: 20),
           ),
         ),
-        child: Icon(icon, color: _signal, size: 20),
       ),
     );
   }
@@ -855,7 +924,9 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
             int idx = r * 7 + c;
             int dayNum = idx - firstWd + 1;
             if (dayNum < 1 || dayNum > daysInMonth) {
-              return const Expanded(child: SizedBox(height: 38));
+              return const Expanded(
+                child: SizedBox(height: BauhausDesign.minTapTarget),
+              );
             }
             final day = DateTime(_viewMonth.year, _viewMonth.month, dayNum);
             return Expanded(child: _buildDayCell(day, today));
@@ -873,7 +944,8 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
     return GestureDetector(
       onTap: () => setState(() => _selected = day),
       child: Container(
-        height: 38,
+        // Day cells were 38dp, below the iOS 44pt and Android 48dp floors.
+        height: BauhausDesign.minTapTarget,
         margin: const EdgeInsets.all(1.5),
         decoration: BoxDecoration(
           color: isSelected ? _signal : Colors.transparent,
@@ -976,13 +1048,19 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
                   children: [
                     const Icon(Icons.check_rounded, color: _paper, size: 16),
                     const SizedBox(width: 6),
-                    Text(
-                      'CONFIRM DATE',
-                      style: GoogleFonts.oswald(
-                        color: _paper,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
+                    // Flexible so the label ellipsises instead of overflowing.
+                    // Measured 35px of overflow at 320 wide.
+                    Flexible(
+                      child: Text(
+                        'CONFIRM DATE',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.oswald(
+                          color: _paper,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                        ),
                       ),
                     ),
                   ],
