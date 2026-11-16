@@ -4546,6 +4546,14 @@
   "aiAssistedBadge": "AI-assisted",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
+  "channelsEnabled": "{count, plural, =1{1 channel enabled} other{{count} channels enabled}}",
+  "@channelsEnabled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsRead": "Read",
   "timeRangeLast7Days": "Last 7 days",
   "timeRangeLast90Days": "Last 90 days"

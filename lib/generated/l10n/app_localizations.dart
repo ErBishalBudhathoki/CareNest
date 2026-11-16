@@ -17210,6 +17210,12 @@ abstract class AppLocalizations {
   /// **'Hide password'**
   String get hidePassword;
 
+  /// No description provided for @channelsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 channel enabled} other{{count} channels enabled}}'**
+  String channelsEnabled(int count);
+
   /// No description provided for @notificationsRead.
   ///
   /// In en, this message translates to:

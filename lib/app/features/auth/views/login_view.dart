@@ -269,6 +269,9 @@ class _LoginViewState extends ConsumerState<LoginView>
                     autofillHints: const [AutofillHints.password],
                     textInputAction: TextInputAction.done,
                     suffixIcon: IconButton(
+                      tooltip: viewModel.model.isVisible
+                          ? AppLocalizations.of(context)!.hidePassword
+                          : AppLocalizations.of(context)!.showPassword,
                       icon: Icon(
                         viewModel.model.isVisible
                             ? Iconsax.eye

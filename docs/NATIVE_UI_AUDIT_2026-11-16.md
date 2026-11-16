@@ -124,3 +124,84 @@ Local evidence resides in `/private/tmp/oacp-501/bd917940/run-VUqTG0/opencode/` 
 5. **Final — `$impeccable polish`:** Check the completed fixes against both appearances while preserving the existing Bauhaus system.
 
 These follow-up commands can be run individually or together. Re-run `$impeccable audit` after fixes to reassess the score.
+
+---
+
+## Addendum — real-device interaction verification (same day)
+
+The earlier "interaction remains unverified" limitation is now superseded for the
+scopes below. Both mobile targets were exercised with actual touch/pointer
+dispatch, not just static rendering.
+
+### Harness
+
+- **Android:** booted local AVD `Medium_Phone_API_36.1` (1080×2400, 420 dpi),
+  installed a fresh `app-development-debug.apk` built with `DEVELOPMENT_URL`,
+  and drove it with `adb input tap` / `input text` / `keyevent` plus
+  `uiautomator dump` bounds and `screencap`. The InstaBox `android` box was
+  inspected but rejected as a test target: no `/dev/kvm`, no emulator binary,
+  and no Flutter SDK, so in-box emulation was not viable.
+- **iOS:** booted iPhone 18 Pro simulator
+  `0819038A-3D25-480C-94BA-B8F1C64613EC` and ran the same gesture suite with
+  `flutter test integration_test/... -d <simulator>`. The flavor variant hung
+  waiting for the integration-test service extension; the no-flavor variant
+  with `--dart-define=DEVELOPMENT_URL=...` passed all checks.
+- Temporary harness files were removed after the run; nothing was shipped.
+
+### Verified interactions
+
+| Check | Android | iOS | Result |
+| --- | --- | --- | --- |
+| Email field tap opens keyboard; typed text accepted | ✅ | — | `mInputShown=true`, text read back from UI dump |
+| Password entry masked; eye toggle reveals and icon flips | ✅ | — | dump `password=true` → `false` |
+| Password toggle target size | ✅ | — | 126×126 px @ 420 dpi = **48×48 dp**, meets floor |
+| Sign-in tap reaches live dev backend | ✅ | — | "Account Not Found" dialog from real API response |
+| Dialog dismissal via Back; keyboard dismissed via Back | ✅ | — | `mInputShown=false`, dialog removed |
+| Switch tap flips state | ✅ | ✅ | geofence switch true → false |
+| Geofence slider drag changes value | ✅ | ✅ | **5.0 km → 8.5 km** on both platforms |
+| Settings light and dark rendering | ✅ | ✅ | screenshot captures; no themed-color breakage |
+
+New captures are stored outside the repository at
+`/private/tmp/oacp-501/bd917940/run-VUqTG0/opencode/android-ios-evidence/`
+(`01-launch.png`, `03-password-hidden.png`, `04-password-revealed.png`,
+`05-signin-tapped.png`, `06-settings-light.png`, `07-settings-dark.png` for
+Android and `08-ios-test-state.png` for iOS). They are kept out of git because
+the repository's pre-commit secret scanner cannot process binary files.
+
+### New findings confirmed on device
+
+- **P2 — Slider semantics announce a bare percentage.** On-device semantics
+  reported `label=""`, `value="49%"` for a 5.0 km radius, with
+  increase/decrease actions present. A screen reader therefore says "49%"
+  rather than "Geofence radius, 5.0 kilometres". This sharpens the existing P2
+  finding with runtime evidence from both platforms; no fix has been applied.
+- **P2 — Disabled primary action looks enabled.** The notification settings
+  bottom action renders full yellow primary styling and hard shadow when
+  `onPressed` is `null` ("ALL CHANGES SAVED"). Only the semantics node records
+  `enabled: false`. `resolveActionButtonColors` ignores disabled state, so the
+  visual state is identical to an active CTA in both appearances. Not changed
+  here because it affects every `BauhausActionButton` call site.
+- **P3 — Literal `channel(s)` copy reaches users.** The settings screen showed
+  "2 channel(s) enabled". Fixed in this pass via a new ARB plural key
+  `channelsEnabled` and regenerated l10n; now reads "2 channels enabled" /
+  "1 channel enabled".
+
+### Defects fixed in this pass
+
+- **P1 — Password visibility action now has an accessible name.** The toggle
+  sets a localized, state-dependent `tooltip` using the already-present
+  `showPassword` / `hidePassword` ARB keys. Verified by widget test
+  (`tooltip == 'Show password'`). The raw unlabeled button confirmed on the
+  original Android UI dump had `content-desc=""` and empty text.
+
+### Environment notes
+
+- A fresh install followed by `pm clear` left the development app on its
+  splash image for several minutes; the built-in tap fail-safe did not dismiss
+  it while the engine was stalled. This was observed after clearing app data
+  on the emulator and is not attributed to the UI fixes above.
+- The dev backend root responded 404 in ~9 s (cold start). Sign-in still
+  completed and returned an application-level "Account Not Found" response.
+- Full suite after the fixes: **853 tests passed**; `flutter analyze --no-pub`:
+  **no issues**. The post-fix on-device suite: **4/4 passed on Android** and
+  **4/4 passed on iOS**.

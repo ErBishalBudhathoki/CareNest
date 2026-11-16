@@ -9416,6 +9416,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hidePassword => 'Hide password';
 
   @override
+  String channelsEnabled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count channels enabled',
+      one: '1 channel enabled',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notificationsRead => 'Read';
 
   @override
