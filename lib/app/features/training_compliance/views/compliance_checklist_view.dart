@@ -261,21 +261,34 @@ class _ChecklistDetailViewState extends ConsumerState<ChecklistDetailView> {
             padding: const EdgeInsets.all(BauhausDesign.space4),
             child: BauhausButton(
               text: AppLocalizations.of(context)!.saveProgressButton,
-              onPressed: () {
+              onPressed: () async {
                 final isCompleted = widget.checklist.items.every((item) {
                   final itemId = item.id ?? item.text;
                   // If required, must be checked. Assuming all required for now or check isRequired
                   return !item.isRequired || (_itemsStatus[itemId] ?? false);
                 });
 
-                ref
+                final l10n = AppLocalizations.of(context)!;
+                final messenger = ScaffoldMessenger.of(context);
+                final navigator = Navigator.of(context);
+                final saved = await ref
                     .read(complianceViewModelProvider.notifier)
                     .updateChecklistStatus(
                       widget.checklist.id!,
                       _itemsStatus,
                       isCompleted,
                     );
-                Navigator.pop(context);
+                // B47: confirm the save instead of closing silently; stay open on failure.
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      saved
+                          ? l10n.checklistProgressSaved
+                          : l10n.checklistProgressSaveFailed,
+                    ),
+                  ),
+                );
+                if (saved && mounted) navigator.pop();
               },
             ),
           ),

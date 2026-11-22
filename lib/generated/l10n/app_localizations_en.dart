@@ -1688,6 +1688,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customPricingSaved => 'Custom pricing saved successfully';
 
   @override
+  String get checklistProgressSaved => 'Checklist progress saved';
+
+  @override
+  String get checklistProgressSaveFailed =>
+      'Could not save checklist progress. Please try again.';
+
+  @override
   String get customReportBuilder => 'Custom Report Builder';
 
   @override

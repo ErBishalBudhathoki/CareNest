@@ -4556,5 +4556,7 @@
   },
   "notificationsRead": "Read",
   "timeRangeLast7Days": "Last 7 days",
-  "timeRangeLast90Days": "Last 90 days"
+  "timeRangeLast90Days": "Last 90 days",
+  "checklistProgressSaved": "Checklist progress saved",
+  "checklistProgressSaveFailed": "Could not save checklist progress. Please try again."
 }

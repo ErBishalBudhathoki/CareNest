@@ -3148,6 +3148,18 @@ abstract class AppLocalizations {
   /// **'Custom pricing saved successfully'**
   String get customPricingSaved;
 
+  /// No description provided for @checklistProgressSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist progress saved'**
+  String get checklistProgressSaved;
+
+  /// No description provided for @checklistProgressSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save checklist progress. Please try again.'**
+  String get checklistProgressSaveFailed;
+
   /// No description provided for @customReportBuilder.
   ///
   /// In en, this message translates to:

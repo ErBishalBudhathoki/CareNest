@@ -48,7 +48,8 @@ class ComplianceViewModel extends Notifier<ComplianceState> {
     }
   }
 
-  Future<void> updateChecklistStatus(
+  /// Returns true when the server saved the progress, so the screen can confirm it (B47).
+  Future<bool> updateChecklistStatus(
     String checklistId,
     Map<String, bool> itemsStatus,
     bool isCompleted,
@@ -60,8 +61,10 @@ class ComplianceViewModel extends Notifier<ComplianceState> {
         isCompleted,
       );
       await loadChecklists();
+      return true;
     } catch (e) {
       state = state.copyWith(errorMessage: e.toString());
+      return false;
     }
   }
 
