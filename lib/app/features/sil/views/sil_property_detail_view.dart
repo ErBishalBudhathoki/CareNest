@@ -71,7 +71,18 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
     try {
       final api = ref.read(app_providers.apiMethodProvider);
       final clients = await api.fetchClientData();
-      if (mounted) setState(() => _clients = clients);
+      // B56: only offer clients from the active organisation. A foreign-org
+      // client in this list was pre-selected and the occupancy POST then
+      // failed with 403 CROSS_ORG_CLIENT.
+      final orgId = ref.read(app_providers.organizationIdProvider);
+      final scoped = (orgId == null || orgId.isEmpty)
+          ? clients
+          : clients
+                .where(
+                  (c) => c.organizationId == null || c.organizationId == orgId,
+                )
+                .toList();
+      if (mounted) setState(() => _clients = scoped);
     } catch (_) {}
   }
 
