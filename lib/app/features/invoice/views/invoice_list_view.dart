@@ -165,12 +165,16 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
             color: Colors.transparent,
             child: InkWell(
               onTap: () {
+                // B48: Enhanced Invoice needs a pre-selected employee/client
+                // list; opened directly it had nothing to generate. Start at the
+                // same selector the Command Desk uses, which then opens it.
                 Navigator.pushNamed(
                   context,
-                  '/enhancedInvoiceGeneration',
+                  Routes.employeeSelection,
                   arguments: {
-                    'userEmail': widget.userEmail,
+                    'email': widget.userEmail,
                     'organizationId': widget.organizationId,
+                    'organizationName': '',
                   },
                 );
               },
@@ -375,7 +379,8 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
-            '${l10n.dueLabel}: ${DateFormat.yMMMd(l10n.localeName).format(invoice.dueDate)}',
+            // dueLabel already ends with "Due: " (B57).
+            '${l10n.dueLabel}${DateFormat.yMMMd(l10n.localeName).format(invoice.dueDate)}',
             style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
