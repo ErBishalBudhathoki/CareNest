@@ -577,3 +577,7 @@ riverpod_3_migration_plan.md
 # Python bytecode produced by the pipeline scripts
 __pycache__/
 *.pyc
+
+# E2E test runtime state: JWTs (embed real owner email) + disposable-inbox tokens.
+# Test credentials are documented in docs/testing/E2E_MULTI_ROLE_TEST.md instead.
+docs/testing/e2e_state.json
