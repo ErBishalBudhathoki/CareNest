@@ -92,11 +92,34 @@ class ApiMethod extends ChangeNotifier {
     return await get(endpoint);
   }
 
+  /// The employee's own time-off requests.
+  ///
+  /// B58: leave is submitted into the org request queue (`/api/requests`), which
+  /// is where admins review and approve it, so the employee's list is read from
+  /// the same place. `/api/leave/requests` reads a separate collection that
+  /// nothing writes to and that has no approval endpoint.
   Future<Map<String, dynamic>> getUserLeaveRequests(String userEmail) async {
-    final endpoint = 'leave/requests/$userEmail';
-    return await get(endpoint);
+    final sharedUtils = SharedPreferencesUtils();
+    await sharedUtils.init();
+    final organizationId = sharedUtils.getOrganizationId();
+    if (organizationId == null || organizationId.isEmpty) {
+      return {'success': false, 'message': 'Organization ID not found'};
+    }
+    final response = await get(
+      'requests/organization/$organizationId'
+      '?userId=${Uri.encodeQueryComponent(userEmail)}&type=TimeOff',
+      // Read straight after a submit, so never serve a cached list.
+      forceRefresh: true,
+    );
+    if (response['success'] == true && response['requests'] == null) {
+      return {...response, 'requests': response['data'] ?? const []};
+    }
+    return response;
   }
 
+  /// B58: this used to POST to `/api/requests`, which has no handler for
+  /// employees (403), without the organizationId/userId the request validator
+  /// requires. `/api/requests/create` is open to any org member.
   Future<Map<String, dynamic>> submitLeaveRequest({
     required String userEmail,
     required String leaveType,
@@ -105,10 +128,22 @@ class ApiMethod extends ChangeNotifier {
     required String reason,
     required double totalHours,
   }) async {
-    final endpoint = 'requests';
+    final sharedUtils = SharedPreferencesUtils();
+    await sharedUtils.init();
+    final organizationId = sharedUtils.getOrganizationId();
+    final userId = sharedUtils.getUserId();
+    if (organizationId == null || organizationId.isEmpty) {
+      return {'success': false, 'message': 'Organization ID not found'};
+    }
+    if (userId == null || userId.isEmpty) {
+      return {'success': false, 'message': 'User ID not found'};
+    }
     final body = {
+      'organizationId': organizationId,
+      'userId': userId,
       'userEmail': userEmail,
       'type': 'TimeOff',
+      'note': reason,
       'details': {
         'leaveType': leaveType,
         'startDate': startDate.toIso8601String(),
@@ -117,7 +152,7 @@ class ApiMethod extends ChangeNotifier {
         'totalHours': totalHours,
       },
     };
-    return await post(endpoint, body: body);
+    return await post('requests/create', body: body);
   }
 
   Future<Map<String, dynamic>> updateLeaveRequestStatus({
