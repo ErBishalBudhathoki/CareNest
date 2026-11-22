@@ -53,12 +53,14 @@ class MileageState {
 }
 
 class MileageController extends Notifier<MileageState> {
-  late final ApiMethod _api;
+  // Read on use: assigning a `late final` in build() threw
+  // LateInitializationError whenever build() re-ran (B36/B37).
+  ApiMethod get _api => ref.read(app_providers.apiMethodProvider);
   StreamSubscription<Position>? _positionSubscription;
 
   @override
   MileageState build() {
-    _api = ref.watch(app_providers.apiMethodProvider);
+    ref.watch(app_providers.apiMethodProvider);
     ref.onDispose(() {
       _positionSubscription?.cancel();
     });

@@ -58,10 +58,11 @@ final mileageViewModelProvider =
     NotifierProvider<MileageViewModel, MileageViewState>(MileageViewModel.new);
 
 class MileageViewModel extends Notifier<MileageViewState> {
-  late final MileageController _controller;
   // NOTE: never cache providers in `late final` fields here — build() can
   // re-run on the same notifier instance and reassigning a late final
-  // throws LateInitializationError.
+  // throws LateInitializationError (B36/B37: crash when reopening Mileage).
+  MileageController get _controller =>
+      ref.read(mileageControllerProvider.notifier);
   MileageRepository get _repository => ref.read(mileageRepositoryProvider);
 
   // TextEditingControllers are not in state (they are Flutter objects, not serializable)
@@ -71,11 +72,19 @@ class MileageViewModel extends Notifier<MileageViewState> {
 
   @override
   MileageViewState build() {
-    _controller = ref.watch(mileageControllerProvider.notifier);
     ref.watch(mileageRepositoryProvider);
 
-    // Sync from the backing MileageController state
-    final controllerState = ref.watch(mileageControllerProvider);
+    // Sync from the backing MileageController state. Listen instead of watch:
+    // watching rebuilt this notifier on every tracking update, which reset the
+    // screen state and ran onDispose on the text controllers still in use.
+    final controllerState = ref.read(mileageControllerProvider);
+    ref.listen<MileageState>(mileageControllerProvider, (_, next) {
+      state = state.copyWith(
+        isTracking: next.isTracking,
+        trackingStartTime: next.startTime,
+        error: next.error,
+      );
+    });
     ref.onDispose(() {
       startLocationController.dispose();
       endLocationController.dispose();
