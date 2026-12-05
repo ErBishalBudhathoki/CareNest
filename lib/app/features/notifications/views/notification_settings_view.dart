@@ -304,8 +304,9 @@ class NotificationSettingsView extends ConsumerWidget {
                           const SizedBox(height: BauhausDesign.space1),
                           Text(
                             isEnabled
-                                ? AppLocalizations.of(context)!
-                                    .channelsEnabled(channels.length)
+                                ? AppLocalizations.of(
+                                    context,
+                                  )!.channelsEnabled(channels.length)
                                 : 'Disabled',
                             style: BauhausDesign.getTextTheme(context).bodySmall
                                 ?.copyWith(

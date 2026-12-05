@@ -24,11 +24,8 @@ class BauhausTheme {
   static const Color textDark = BauhausDesign.textDark;
 
   // Text Styles
-  static TextStyle get headerStyle => GoogleFonts.inter(
-    fontSize: 24,
-    fontWeight: FontWeight.w900,
-    height: 1.2,
-  );
+  static TextStyle get headerStyle =>
+      GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2);
 
   static TextStyle get subHeaderStyle =>
       GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold);

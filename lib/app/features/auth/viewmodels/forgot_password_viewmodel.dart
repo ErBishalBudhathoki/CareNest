@@ -70,10 +70,7 @@ class ForgotPasswordViewModel extends Notifier<bool> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            friendlyErrorMessage(
-              e,
-              fallback: l10n.forgotPasswordSendFailed,
-            ),
+            friendlyErrorMessage(e, fallback: l10n.forgotPasswordSendFailed),
           ),
         ),
       );

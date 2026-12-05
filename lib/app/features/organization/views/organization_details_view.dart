@@ -2092,10 +2092,7 @@ $appLink
     final hasStatusError = hasAccount && (connectAsync?.hasError ?? false);
     final isFullyConnected = stripeCanCharge(connectAsync?.asData?.value);
     final isActionNeeded =
-        hasAccount &&
-        !isFullyConnected &&
-        !isStatusLoading &&
-        !hasStatusError;
+        hasAccount && !isFullyConnected && !isStatusLoading && !hasStatusError;
 
     final Widget? trailing;
     if (isFullyConnected) {
@@ -2188,9 +2185,8 @@ $appLink
           if (hasStatusError && organizationId != null) ...[
             SizedBox(height: BauhausDesign.space2),
             TextButton.icon(
-              onPressed: () => ref.invalidate(
-                stripeConnectStatusProvider(organizationId),
-              ),
+              onPressed: () =>
+                  ref.invalidate(stripeConnectStatusProvider(organizationId)),
               icon: const Icon(Icons.refresh, size: 18),
               label: Text(l10n.retryButton),
             ),
@@ -2306,9 +2302,7 @@ $appLink
           ),
         ),
         title: Text(AppLocalizations.of(context)!.disconnectStripeQuestion),
-        content: Text(
-          AppLocalizations.of(context)!.disconnectStripeBody,
-        ),
+        content: Text(AppLocalizations.of(context)!.disconnectStripeBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),

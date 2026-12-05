@@ -181,7 +181,10 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
               const SizedBox(height: BauhausDesign.space8),
               FadeTransition(
                 opacity: _ctaOp,
-                child: _BrutalistButton(label: 'Create Account', onTap: _submit),
+                child: _BrutalistButton(
+                  label: 'Create Account',
+                  onTap: _submit,
+                ),
               ),
             ],
           ),

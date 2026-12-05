@@ -135,8 +135,7 @@ class BauhausNotificationCard extends StatelessWidget {
                         const SizedBox(height: BauhausDesign.space2),
                         Text(
                           notification.body,
-                          style: BauhausDesign.getTextTheme(context)
-                              .bodyMedium
+                          style: BauhausDesign.getTextTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(
                                   context,

@@ -39,7 +39,10 @@ class PaymentActionsWidget extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.paymentStatus.toUpperCase(), style: BauhausTheme.labelStyle),
+              Text(
+                l10n.paymentStatus.toUpperCase(),
+                style: BauhausTheme.labelStyle,
+              ),
               _buildStatusBadge(payment?.status ?? 'pending', context),
             ],
           ),

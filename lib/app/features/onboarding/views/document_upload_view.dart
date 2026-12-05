@@ -86,9 +86,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  isOptional
-                      ? l10n.optionalDocumentSuffix(docType)
-                      : docType,
+                  isOptional ? l10n.optionalDocumentSuffix(docType) : docType,
                   style: BauhausDesign.getTextTheme(context).bodyLarge
                       ?.copyWith(
                         color: colorScheme.onSurface,
@@ -133,9 +131,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.deleteFailed,
+                                    AppLocalizations.of(context)!.deleteFailed,
                                   ),
                                   backgroundColor: BauhausDesign.error,
                                 ),

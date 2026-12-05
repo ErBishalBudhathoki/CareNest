@@ -210,9 +210,13 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
                   Container(
                     margin: const EdgeInsets.only(bottom: 8.0),
                     padding: const EdgeInsets.all(12),
-                    decoration: BauhausTheme.blockDecorationFor(context).copyWith(
-                      border: Border.all(color: BauhausTheme.black, width: 1),
-                    ),
+                    decoration: BauhausTheme.blockDecorationFor(context)
+                        .copyWith(
+                          border: Border.all(
+                            color: BauhausTheme.black,
+                            width: 1,
+                          ),
+                        ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [

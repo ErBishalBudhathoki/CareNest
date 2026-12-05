@@ -319,7 +319,10 @@ class DeepLinkHandler {
       if (l10n == null) return;
       final messenger = ScaffoldMessenger.maybeOf(context);
       messenger?.showSnackBar(
-        SnackBar(content: Text(message(l10n)), backgroundColor: backgroundColor),
+        SnackBar(
+          content: Text(message(l10n)),
+          backgroundColor: backgroundColor,
+        ),
       );
     });
   }

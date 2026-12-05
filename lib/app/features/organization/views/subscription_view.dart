@@ -202,7 +202,10 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           _purchasePending = false;
           _errorMessage = null;
         });
-        showSuccessSnack(context, AppLocalizations.of(context)!.subscriptionActivated);
+        showSuccessSnack(
+          context,
+          AppLocalizations.of(context)!.subscriptionActivated,
+        );
       }
     } catch (e) {
       // Do NOT acknowledge on failure. Leaving the purchase unacknowledged lets

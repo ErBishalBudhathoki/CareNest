@@ -134,10 +134,7 @@ Future<void> storeBackgroundNotification(
     existingNotifications.add(json.encode(notificationModel.toJson()));
 
     if (existingNotifications.length > 50) {
-      existingNotifications.removeRange(
-        0,
-        existingNotifications.length - 50,
-      );
+      existingNotifications.removeRange(0, existingNotifications.length - 50);
     }
 
     await prefs.setStringList('surface_notifications', existingNotifications);

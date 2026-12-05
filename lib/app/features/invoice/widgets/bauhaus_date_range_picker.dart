@@ -205,10 +205,7 @@ class _BauhausDateRangePickerDialogState
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildCalendar(),
-                    _buildStatusHint(),
-                  ],
+                  children: [_buildCalendar(), _buildStatusHint()],
                 ),
               ),
             ),

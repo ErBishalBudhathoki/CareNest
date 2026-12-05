@@ -68,7 +68,8 @@ void main() {
           initialStart: DateTime(2026, 11),
           initialEnd: DateTime(2026, 12),
         ),
-        (c) => showBauhausDatePicker(context: c, initialDate: DateTime(2026, 11)),
+        (c) =>
+            showBauhausDatePicker(context: c, initialDate: DateTime(2026, 11)),
       );
 
       for (final label in ['range', 'single']) {
@@ -147,10 +148,7 @@ void main() {
     for (final icon in [Icons.close_rounded, Icons.chevron_left_rounded]) {
       final target = tester.getSize(
         find
-            .ancestor(
-              of: find.byIcon(icon),
-              matching: find.byType(SizedBox),
-            )
+            .ancestor(of: find.byIcon(icon), matching: find.byType(SizedBox))
             .first,
       );
       expect(

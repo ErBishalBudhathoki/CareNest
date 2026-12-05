@@ -502,9 +502,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
               ),
             ),
             child: Text(
-              AppLocalizations.of(
-                context,
-              )!.securePasswordUpdate.toUpperCase(),
+              AppLocalizations.of(context)!.securePasswordUpdate.toUpperCase(),
               style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
                 color: BauhausDesign.secondary,
                 fontWeight: FontWeight.w900,

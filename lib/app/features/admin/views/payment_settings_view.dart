@@ -292,8 +292,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                                     ? l10n.paymentSettingsActiveDesc
                                     : isStatusUnknown
                                     ? (hasStatusError
-                                          ? l10n
-                                                .paymentSettingsStatusUnavailableDesc
+                                          ? l10n.paymentSettingsStatusUnavailableDesc
                                           : l10n.paymentSettingsCheckingStatus)
                                     : (isLinked
                                           ? l10n.paymentSettingsPendingDesc

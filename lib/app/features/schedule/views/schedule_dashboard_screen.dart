@@ -1789,9 +1789,8 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                       // Bauhaus switch: square track, square thumb. Material
                       // `SwitchListTile` renders a pill, which DESIGN.md bans.
                       InkWell(
-                        onTap: () => setState(
-                          () => _isIrregularSil = !_isIrregularSil,
-                        ),
+                        onTap: () =>
+                            setState(() => _isIrregularSil = !_isIrregularSil),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48),
                           child: Row(
@@ -1804,29 +1803,31 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                                       AppLocalizations.of(
                                         context,
                                       )!.irregularSilToggle,
-                                      style: BauhausDesign.getTextTheme(
-                                        context,
-                                      ).labelLarge?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: _isIrregularSil
-                                            ? BauhausDesign.textDark
-                                            : null,
-                                      ),
+                                      style: BauhausDesign.getTextTheme(context)
+                                          .labelLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            color: _isIrregularSil
+                                                ? BauhausDesign.textDark
+                                                : null,
+                                          ),
                                     ),
-                                    const SizedBox(height: BauhausDesign.space1),
+                                    const SizedBox(
+                                      height: BauhausDesign.space1,
+                                    ),
                                     Text(
                                       AppLocalizations.of(
                                         context,
                                       )!.irregularSilToggleSubtitle,
-                                      style: BauhausDesign.getTextTheme(
-                                        context,
-                                      ).bodySmall?.copyWith(
-                                        color: _isIrregularSil
-                                            ? BauhausDesign.textDark
-                                            : Theme.of(
-                                                context,
-                                              ).colorScheme.onSurfaceVariant,
-                                      ),
+                                      style: BauhausDesign.getTextTheme(context)
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: _isIrregularSil
+                                                ? BauhausDesign.textDark
+                                                : Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                          ),
                                     ),
                                   ],
                                 ),

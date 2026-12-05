@@ -477,9 +477,7 @@ class AuthErrorHandler {
           response['success'] == true || response['statusCode'] == 200;
 
       if (!isSuccess) {
-        throw Exception(
-          response['message']?.toString() ?? 'resend failed',
-        );
+        throw Exception(response['message']?.toString() ?? 'resend failed');
       }
 
       if (context.mounted) {
