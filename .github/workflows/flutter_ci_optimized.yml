@@ -85,6 +85,16 @@ jobs:
           # Check for known vulnerabilities in dependencies
           dart pub audit || echo "::warning::Vulnerabilities found in dependencies"
 
+      - name: Run Ruby dependency audit
+        run: |
+          # Audit the fastlane toolchain lockfile (android/Gemfile.lock).
+          # Warning-only, matching the dart pub audit step above: a transitive
+          # advisory shouldn't block the build gate, but it must be visible.
+          gem install bundler-audit --no-document
+          cd android
+          bundle audit update
+          bundle audit check --update || echo "::warning::Ruby dependency vulnerabilities found (bundler-audit output above)"
+
       # sync_manager_test.dart imports sync_manager_test.mocks.dart, which
       # mockito generates and .gitignore excludes. The analyzer resolves imports
       # at a fresh checkout, so it must run after codegen or it reports the
