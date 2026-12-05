@@ -372,8 +372,13 @@ void main() {
   testWidgets(
     'Milestone 3.1: displays cancel icon for future shifts and opens cancellation dialog',
     (tester) async {
-      // Use a future date so the shift is not treated as past
-      final api = _ClockableApiMethod(shiftType: 'day', date: '2026-11-20');
+      // Compute a future date so the shift is never treated as past. This
+      // was a hardcoded '2026-11-20' until it became history and the test
+      // rotted (the view gates on DateTime.now(): isPast = shiftDate < today).
+      final soon = DateTime.now().add(const Duration(days: 7));
+      final futureDate =
+          '${soon.year}-${soon.month.toString().padLeft(2, '0')}-${soon.day.toString().padLeft(2, '0')}';
+      final api = _ClockableApiMethod(shiftType: 'day', date: futureDate);
 
       await tester.pumpWidget(_buildApp(api));
       await _pumpFrames(tester);
