@@ -39,10 +39,10 @@ Validate Play listing metadata and screenshots without uploading anything
 
 Increment the build number in pubspec.yaml (the source of truth for Flutter)
 
-### android capture_screenshots
+### android capture_store_screenshots
 
 ```sh
-[bundle exec] fastlane android capture_screenshots
+[bundle exec] fastlane android capture_store_screenshots
 ```
 
 Capture screenshots for the store

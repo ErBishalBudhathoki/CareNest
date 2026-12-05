@@ -274,7 +274,10 @@ platform :android do
   end
 
   desc "Capture screenshots for the store"
-  lane :capture_screenshots do
+  # Renamed from :capture_screenshots, which collided with fastlane's
+  # built-in capture_screenshots action (alias for capture_ios_screenshots)
+  # and triggered a lane-name warning on every run.
+  lane :capture_store_screenshots do
     # Build APKs for testing (using development flavor)
     sh "cd .. && ./gradlew assembleDevelopmentDebug assembleDevelopmentDebugAndroidTest"
 
