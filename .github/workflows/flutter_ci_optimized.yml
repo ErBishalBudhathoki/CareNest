@@ -90,9 +90,21 @@ jobs:
           # Audit the fastlane toolchain lockfile (android/Gemfile.lock).
           # Warning-only, matching the dart pub audit step above: a transitive
           # advisory shouldn't block the build gate, but it must be visible.
+          #
+          # This job has no ruby/setup-ruby step, and the runner's bundler and
+          # user-installed gem bins are NOT on PATH (first attempt died with
+          # "bundle: command not found", exit 127). Install both tools into
+          # the user gem dir and expose it explicitly. `bundle audit`
+          # delegates to the bundler-audit executable, which must resolve
+          # from PATH too. `check --update` refreshes the advisory db itself,
+          # so no separate `bundle audit update` is needed.
+          USER_GEM_BIN="$(ruby -r rubygems -e 'print Gem.user_dir')/bin"
+          echo "$USER_GEM_BIN" >> "$GITHUB_PATH"
+          export PATH="$USER_GEM_BIN:$PATH"
+          BUNDLER_VERSION="$(awk '/BUNDLED WITH/{print $2}' android/Gemfile.lock)"
+          gem install bundler -v "${BUNDLER_VERSION:-$(gem list bundler | head -1)}" --no-document || gem install bundler --no-document
           gem install bundler-audit --no-document
           cd android
-          bundle audit update
           bundle audit check --update || echo "::warning::Ruby dependency vulnerabilities found (bundler-audit output above)"
 
       # sync_manager_test.dart imports sync_manager_test.mocks.dart, which
