@@ -7,6 +7,8 @@ on:
       - 'lib/**'
       - 'android/**'
       - 'ios/**'
+      - 'test/**'
+      - 'integration_test/**'
       - 'pubspec.yaml'
       - '.github/workflows/flutter_ci_optimized.yml'
   pull_request:
