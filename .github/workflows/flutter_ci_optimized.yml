@@ -350,13 +350,34 @@ jobs:
             fi
           done
 
-          # NOTE: do NOT add --dart-define=FLUTTER_APP_FLAVOR=... here. That
-          # name is reserved by the Flutter framework: when building with
-          # --flavor, the tool itself injects FLUTTER_APP_FLAVOR=<flavor>
-          # (flutter_command.dart), and setting it manually is a hard
-          # toolExit. main.dart therefore already receives
-          # 'production' deterministically from the --flavor flag below;
-          # the package-name inference fallback never runs in CI.
+          # Mirror android/deploy_internal_minor.sh - the established internal
+          # release policy: AABs uploaded to the internal track must talk to
+          # the dev backend ONLY, so DEVELOPMENT_URL is injected as
+          # PRODUCTION_URL too, plus the same defines the script passes.
+          # The ENV_FILE secret keeps distinct hosts, so the validation step
+          # above still passes; the override happens at the dart-define level.
+          # Do NOT pass --dart-define=FLUTTER_APP_FLAVOR: the framework
+          # reserves that name and injects it from --flavor itself.
+          if [ "${{ matrix.build-type }}" == "release" ]; then
+            dev_url="$(grep -m1 '^DEVELOPMENT_URL=' .env | cut -d= -f2- | tr -d '[:space:]' || true)"
+            if [ -z "$dev_url" ]; then
+              echo "::error::DEVELOPMENT_URL missing from .env; cannot apply the internal-release URL policy."
+              exit 1
+            fi
+            filtered_defines=()
+            for d in "${DEFINES[@]}"; do
+              case "$d" in
+                --dart-define=PRODUCTION_URL=*|--dart-define=DEVELOPMENT_URL=*) ;;
+                *) filtered_defines+=("$d") ;;
+              esac
+            done
+            DEFINES=("${filtered_defines[@]}" \
+              --dart-define=PRODUCTION_URL="$dev_url" \
+              --dart-define=DEVELOPMENT_URL="$dev_url" \
+              --dart-define=ANDROID_MONTHLY_SUBSCRIPTION_ID=carenest_monthly \
+              --dart-define=ENABLE_DEV_SUBSCRIPTION_RESET=true)
+            echo "::notice::Internal-release policy applied: PRODUCTION_URL and DEVELOPMENT_URL both set to the .env DEVELOPMENT_URL value (mirrors deploy_internal_minor.sh)."
+          fi
 
           if [ "${{ matrix.build-type }}" == "release" ]; then
             # versionCode comes from pubspec.yaml, NOT github.run_number: the
