@@ -361,12 +361,15 @@ jobs:
             flutter build apk --debug --flavor production --target-platform android-arm64 "${DEFINES[@]}"
           fi
 
-      - name: Sign APK/AAB with apksigner (additional verification)
+      - name: Verify release AAB signature
         if: matrix.build-type == 'release'
         run: |
-          # Verify the signature
-          $ANDROID_HOME/build-tools/*/apksigner verify build/app/outputs/bundle/productionRelease/app-production-release.aab || \
-            echo "::warning::APK/AAB verification failed"
+          # apksigner only verifies APKs - pointed at an .aab it always failed,
+          # so this "check" was a permanent warning with no signal. The release
+          # AAB is signed with the decoded keystore, so jarsigner (ships with
+          # the JDK on the runner) can verify the embedded JAR signature block.
+          jarsigner -verify build/app/outputs/bundle/productionRelease/app-production-release.aab || \
+            echo "::warning::Release AAB signature verification failed"
 
       - name: Generate SBOM (Software Bill of Materials)
         if: matrix.build-type == 'release'
