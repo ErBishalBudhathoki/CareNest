@@ -61,6 +61,8 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # full history: pubspec.yaml must be readable at the commit that set the versionCode
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
@@ -74,16 +76,37 @@ jobs:
           gem install bundler
           bundle install
 
-      - name: Resolve versionName from pubspec.yaml
+      - name: Resolve versionName for the promoted versionCode
         id: version
+        env:
+          VERSION_CODE: ${{ inputs.version_code }}
         run: |
-          VERSION_LINE="$(grep -m1 '^version:' pubspec.yaml || true)"
-          VERSION_NAME="$(printf '%s' "$VERSION_LINE" | sed -E 's/^version:[[:space:]]*//; s/\+.*$//')"
+          # The AAB being promoted was built when pubspec.yaml read
+          # '<versionName>+<VERSION_CODE>'. Reading the CURRENT checkout's
+          # version would mismatch whenever pubspec was bumped after the
+          # internal deploy (changelog source file, listing metadata).
+          # So: find the commit that last set this versionCode and read
+          # versionName from THAT revision of pubspec.yaml.
+          # -G matches ADDED or REMOVED diff lines, and those carry a +/-
+          # prefix, so the pattern must NOT be anchored with ^. A literal
+          # [+] plus the $ end anchor keeps code 30 from matching '+230'.
+          # \$ keeps the anchor literal inside double quotes.
+          PATTERN="version:.*[+]${VERSION_CODE}\$"
+          COMMIT="$(git log --format='%H' -n1 -G "$PATTERN" -- pubspec.yaml || true)"
+          VERSION_NAME=""
+          if [ -n "$COMMIT" ]; then
+            VERSION_NAME="$(git show "$COMMIT:pubspec.yaml" | sed -nE 's/^version:[[:space:]]*([^+[:space:]]+)\+.*/\1/p' | head -1)"
+          fi
           if [ -z "$VERSION_NAME" ]; then
-            echo "::error::Could not read versionName from pubspec.yaml."
+            VERSION_NAME="$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+)\+.*/\1/p' pubspec.yaml | head -1)"
+            echo "::warning::No commit found that set versionCode ${VERSION_CODE}; fell back to the current pubspec versionName '${VERSION_NAME}'. Changelog/metadata may not match the AAB."
+          fi
+          if [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not resolve a versionName for versionCode ${VERSION_CODE}."
             exit 1
           fi
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "Resolved versionName=$VERSION_NAME for versionCode=$VERSION_CODE"
           echo "Listing changelog will be generated from android/release_notes_${VERSION_NAME}.txt"
 
       - name: Setup Google Play credentials

@@ -82,10 +82,12 @@ jobs:
       - name: Generate .env from example
         run: cp .env.example .env
 
-      - name: Run dependency audit
-        run: |
-          # Check for known vulnerabilities in dependencies
-          dart pub audit || echo "::warning::Vulnerabilities found in dependencies"
+      # NOTE: there is deliberately no `dart pub audit` step here. That
+      # subcommand does not exist in the pinned Dart SDK (3.11), so the step
+      # exited non-zero on every run and printed a permanent, false
+      # "Vulnerabilities found in dependencies" warning with zero signal.
+      # Dart-side coverage comes from the Trivy filesystem scan above (which
+      # uploads to GitHub code scanning) and Dependabot alerts.
 
       - name: Run Ruby dependency audit
         run: |
@@ -347,6 +349,12 @@ jobs:
               DEFINES+=(--dart-define=$key=$value)
             fi
           done
+
+          # CI always builds the production flavor, and main.dart would infer
+          # that at runtime from the package name (no .dev suffix). Pin it
+          # explicitly so the baked-in environment never depends on a
+          # fallback path. Valid values: 'development' | 'production'.
+          DEFINES+=(--dart-define=FLUTTER_APP_FLAVOR=production)
 
           if [ "${{ matrix.build-type }}" == "release" ]; then
             # versionCode comes from pubspec.yaml, NOT github.run_number: the

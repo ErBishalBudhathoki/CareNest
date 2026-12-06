@@ -105,6 +105,11 @@ cp .env.example .env
 
 ### Flutter App
 
+The app has two Gradle flavors (`development` → applicationId suffix `.dev`,
+`production` → the Play Store applicationId) and reads its API base URLs from
+compile-time `--dart-define`s — there are no hardcoded fallbacks, so a build
+without the URL defines crashes on the first request.
+
 ```bash
 # Install dependencies
 flutter pub get
@@ -112,24 +117,36 @@ flutter pub get
 # Generate localization, JSON serialization, and freezed code
 dart run build_runner build --delete-conflicting-outputs
 
-# Run on a connected device or emulator
-flutter run
-
-# Run with a specific flavor (dev or prod)
-flutter run --dart-define=FLUTTER_APP_FLAVOR=dev
+# Run against the development backend (find your device id: flutter devices).
+# While the production backend is offline, PRODUCTION_URL intentionally points
+# at the dev backend too. Keep both values in sync with .env.
+flutter run -d <device-id> --flavor development -t lib/main_development.dart --debug \
+  --dart-define=ANDROID_MONTHLY_SUBSCRIPTION_ID=carenest_monthly \
+  --dart-define=PRODUCTION_URL="https://backend-dev-406509736623.australia-southeast1.run.app/api/" \
+  --dart-define=DEVELOPMENT_URL="https://backend-dev-406509736623.australia-southeast1.run.app/api/" \
+  --dart-define=ENABLE_DEV_SUBSCRIPTION_RESET=true
 ```
+
+If you use `lib/main.dart` instead (it auto-detects the flavor), pass
+`--dart-define=FLUTTER_APP_FLAVOR=development` — the value must be exactly
+`development` or `production`; anything else falls through to package-name
+inference.
 
 ### Build
 
 ```bash
-# Android APK
-flutter build apk --release
+# Android APK / App Bundle: prefer the Makefile targets, which read the URLs
+# from .env and enforce the env contract (make check-env):
+make release-apk    # production APK
+make release-aab    # production App Bundle (Play Store)
 
-# Android App Bundle (Play Store)
-flutter build appbundle --release
+# Or manually — always pass --flavor and both URL defines:
+flutter build apk --release --flavor production \
+  --dart-define=PRODUCTION_URL="<from .env>" \
+  --dart-define=DEVELOPMENT_URL="<from .env>"
 
 # iOS
-flutter build ios --release
+flutter build ios --release --flavor production
 
 # Web
 flutter build web --release --no-wasm-dry-run
