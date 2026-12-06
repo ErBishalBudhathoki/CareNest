@@ -350,11 +350,13 @@ jobs:
             fi
           done
 
-          # CI always builds the production flavor, and main.dart would infer
-          # that at runtime from the package name (no .dev suffix). Pin it
-          # explicitly so the baked-in environment never depends on a
-          # fallback path. Valid values: 'development' | 'production'.
-          DEFINES+=(--dart-define=FLUTTER_APP_FLAVOR=production)
+          # NOTE: do NOT add --dart-define=FLUTTER_APP_FLAVOR=... here. That
+          # name is reserved by the Flutter framework: when building with
+          # --flavor, the tool itself injects FLUTTER_APP_FLAVOR=<flavor>
+          # (flutter_command.dart), and setting it manually is a hard
+          # toolExit. main.dart therefore already receives
+          # 'production' deterministically from the --flavor flag below;
+          # the package-name inference fallback never runs in CI.
 
           if [ "${{ matrix.build-type }}" == "release" ]; then
             # versionCode comes from pubspec.yaml, NOT github.run_number: the
