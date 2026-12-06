@@ -348,23 +348,6 @@ jobs:
             fi
           done
 
-          # Bake in which API environment the app talks to. main.dart reads
-          # FLUTTER_APP_FLAVOR; without this define it infers from the package
-          # name suffix (.dev) and always lands on production for release
-          # builds. Flip the repo variable API_ENV to 'development' to ship a
-          # dev-backend build to the internal track (e.g. while the production
-          # backend is down). Push runs deploy; the define never changes the
-          # applicationId, so it stays the same Play listing.
-          API_ENV="${{ vars.API_ENV || 'production' }}"
-          case "$API_ENV" in
-            production|development) ;;
-            *) echo "::error::API_ENV repo variable must be 'production' or 'development' (got '$API_ENV')"; exit 1 ;;
-          esac
-          DEFINES+=(--dart-define=FLUTTER_APP_FLAVOR=$API_ENV)
-          if [ "$API_ENV" = "development" ]; then
-            echo "::warning::API_ENV=development - this build bakes in DEVELOPMENT_URL. Do NOT promote this versionCode to production."
-          fi
-
           if [ "${{ matrix.build-type }}" == "release" ]; then
             # versionCode comes from pubspec.yaml, NOT github.run_number: the
             # latter is a per-workflow counter that can be lower than a code
@@ -520,7 +503,6 @@ jobs:
 
           **Track:** internal
           **Version:** ${{ steps.deploy-version.outputs.version_name }}+${{ steps.deploy-version.outputs.version_code }}
-          **API environment baked in:** `${{ vars.API_ENV || 'production' }}`
           **Commit:** ${{ github.sha }}
           **Deployed by:** ${{ github.actor }}
 
@@ -528,9 +510,6 @@ jobs:
           - Test this exact versionCode on the internal track.
           - Run the manual **Promote to Production** workflow with that versionCode
             once testing passes. Nothing in this workflow can reach production.
-          - If **API environment** above is `development`, do NOT promote this
-            versionCode - repoint API_ENV to production, bump the version and
-            redeploy first.
           - Monitor crash reports and analytics.
           EOF
 
