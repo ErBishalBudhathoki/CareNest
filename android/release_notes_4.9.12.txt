@@ -1,0 +1,1 @@
+Carenest 4.9.12: Payroll Adjustments admin screen restyled to the app's Bauhaus neo-brutalism design — fully readable in light and dark themes, themed app bar and strip tabs, real employee names everywhere (never ids or emails), fixed tab truncation and an empty-state crash. Internal build targeting the dev backend.

@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import '../../models/payroll_adjustment_state.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
 
 /// Tab 1 — the audit trail: every payroll adjustment with who/when/why/what,
-/// plus the revert action for applied adjustments.
+/// plus apply (drafts) and revert (applied) actions.
+///
+/// People are always shown as names (first + last), never raw ids/emails.
 class PayrollAuditTab extends ConsumerWidget {
   const PayrollAuditTab({super.key});
 
@@ -18,25 +21,21 @@ class PayrollAuditTab extends ConsumerWidget {
     final vm = ref.read(payrollAdjustmentViewModelProvider.notifier);
 
     if (state.isLoading && state.adjustments.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const BauhausLoadingState();
     }
     if (state.adjustments.isEmpty) {
       return RefreshIndicator(
         onRefresh: vm.loadAdjustments,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            const SizedBox(height: 120),
-            Icon(
-              Icons.history_rounded,
-              size: 64,
-              color: Colors.white.withOpacity(0.3),
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: Text(
-                l10n.payrollNoAdjustments,
-                style: const TextStyle(color: Colors.white70),
-              ),
+            const SizedBox(height: 60),
+            BauhausEmptyState(
+              title: l10n.payrollTabAudit,
+              message: l10n.payrollNoAdjustments,
+              icon: Icons.history_rounded,
+              actionLabel: l10n.payrollRetry,
+              onAction: vm.loadAdjustments,
             ),
           ],
         ),
@@ -46,6 +45,7 @@ class PayrollAuditTab extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: vm.loadAdjustments,
       child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         itemCount: state.adjustments.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -66,10 +66,11 @@ class PayrollAuditTab extends ConsumerWidget {
     PayrollAdjustmentItem adjustment,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: BauhausDesign.neutral,
+      backgroundColor: cs.surface,
       builder: (sheetContext) => DraggableScrollableSheet(
         initialChildSize: 0.75,
         minChildSize: 0.4,
@@ -83,28 +84,20 @@ class PayrollAuditTab extends ConsumerWidget {
                   final confirmed = await showDialog<bool>(
                     context: sheetContext,
                     builder: (dialogContext) => AlertDialog(
-                      backgroundColor: BauhausDesign.neutral,
                       title: Text(l10n.payrollConfirmApplyTitle),
-                      content: Text(
-                        l10n.payrollConfirmApplyBody,
-                        style: const TextStyle(color: Colors.white70),
-                      ),
+                      content: Text(l10n.payrollConfirmApplyBody),
                       actions: [
                         TextButton(
                           onPressed: () =>
                               Navigator.of(dialogContext).pop(false),
                           child: Text(l10n.cancel),
                         ),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: BauhausDesign.primary,
-                          ),
+                        BauhausActionButton(
+                          text: l10n.payrollApplyButton,
+                          variant: BauhausActionVariant.primary,
+                          isSmall: true,
                           onPressed: () =>
                               Navigator.of(dialogContext).pop(true),
-                          child: Text(
-                            l10n.payrollApplyButton,
-                            style: const TextStyle(color: Colors.black),
-                          ),
                         ),
                       ],
                     ),
@@ -117,14 +110,7 @@ class PayrollAuditTab extends ConsumerWidget {
                       .applyAdjustment(adjustment.id);
                   navigator.pop();
                   messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        error ?? l10n.payrollApplied,
-                        style: TextStyle(
-                          color: error == null ? null : BauhausDesign.error,
-                        ),
-                      ),
-                    ),
+                    SnackBar(content: Text(error ?? l10n.payrollApplied)),
                   );
                 }
               : null,
@@ -140,14 +126,7 @@ class PayrollAuditTab extends ConsumerWidget {
                       .revertAdjustment(adjustment.id, reason.trim());
                   navigator.pop();
                   messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        error ?? l10n.payrollReverted,
-                        style: TextStyle(
-                          color: error == null ? null : BauhausDesign.error,
-                        ),
-                      ),
-                    ),
+                    SnackBar(content: Text(error ?? l10n.payrollReverted)),
                   );
                 }
               : null,
@@ -162,33 +141,18 @@ class PayrollAuditTab extends ConsumerWidget {
     return showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: BauhausDesign.neutral,
         title: Text(l10n.payrollConfirmRevertTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.payrollConfirmRevertBody,
-              style: const TextStyle(color: Colors.white70),
-            ),
+            Text(l10n.payrollConfirmRevertBody),
             const SizedBox(height: 12),
-            TextField(
+            BauhausTextField(
               controller: controller,
+              label: l10n.payrollRevertReasonLabel,
+              hintText: l10n.payrollRevertReasonHint,
               maxLines: 3,
-              decoration: InputDecoration(
-                labelText: l10n.payrollRevertReasonLabel,
-                hintText: l10n.payrollRevertReasonHint,
-                labelStyle: const TextStyle(color: Colors.white70),
-                hintStyle: const TextStyle(color: Colors.white38),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(color: Colors.white38),
-                ),
-                focusedBorder: const OutlineInputBorder(
-                  borderSide: BorderSide(color: BauhausDesign.primary),
-                ),
-              ),
-              style: const TextStyle(color: Colors.white),
             ),
           ],
         ),
@@ -197,10 +161,11 @@ class PayrollAuditTab extends ConsumerWidget {
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: BauhausDesign.error),
+          BauhausActionButton(
+            text: l10n.payrollRevertButton,
+            variant: BauhausActionVariant.danger,
+            isSmall: true,
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: Text(l10n.payrollRevertButton),
           ),
         ],
       ),
@@ -217,64 +182,61 @@ class _AdjustmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
     final date = adjustment.effectiveDate;
-    return Card(
-      color: Colors.white.withOpacity(0.06),
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return BauhausCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        _StatusChip(status: adjustment.status),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            adjustment.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                    _StatusChip(status: adjustment.status),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        adjustment.name,
+                        style: BauhausDesign.getTextTheme(context).titleMedium
+                            ?.copyWith(
+                              color: cs.onSurface,
+                              fontWeight: FontWeight.w700,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '+${adjustment.percentRaise.toStringAsFixed(2)}%'
-                      '${date != null ? '  •  ${DateFormat.yMMMd().format(date.toLocal())}' : ''}'
-                      '${adjustment.status == 'applied' ? '  •  ${adjustment.appliedCount} ${l10n.payrollAffectedEmployees}' : ''}',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      adjustment.reason,
-                      style: const TextStyle(
-                        color: Colors.white38,
-                        fontSize: 12,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: Colors.white38),
-            ],
+                const SizedBox(height: 6),
+                Text(
+                  '+${adjustment.percentRaise.toStringAsFixed(2)}%'
+                  '${date != null ? '  •  ${DateFormat.yMMMd().format(date.toLocal())}' : ''}'
+                  '${adjustment.status == 'applied' ? '  •  ${adjustment.appliedCount} ${l10n.payrollAffectedEmployees}' : ''}',
+                  style: BauhausDesign.neoMonoStyle(
+                    context,
+                    color: cs.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  adjustment.reason,
+                  style: BauhausDesign.neoMonoStyle(
+                    context,
+                    color: cs.onSurfaceVariant.withValues(alpha: 0.8),
+                    fontSize: 12,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
-        ),
+          Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+        ],
       ),
     );
   }
@@ -287,26 +249,16 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final (label, color) = switch (status) {
-      'draft' => (l10n.payrollStatusDraft, BauhausDesign.warning),
-      'applied' => (l10n.payrollStatusApplied, BauhausDesign.success),
-      'reverted' => (l10n.payrollStatusReverted, Colors.white38),
-      _ => (status, Colors.white38),
+    final (label, variant) = switch (status) {
+      'draft' => (l10n.payrollStatusDraft, BauhausChipVariant.warning),
+      'applied' => (l10n.payrollStatusApplied, BauhausChipVariant.success),
+      'reverted' => (l10n.payrollStatusReverted, BauhausChipVariant.neutral),
+      _ => (status, BauhausChipVariant.neutral),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.18),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+    return BauhausChip(
+      label: label,
+      variant: variant,
+      size: BauhausChipSize.small,
     );
   }
 }
@@ -327,9 +279,19 @@ class _AdjustmentDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
     final a = adjustment;
     final dateFmt = DateFormat.yMMMd();
     final stampFmt = DateFormat.yMMMd().add_jm();
+
+    // Names only — never ids or emails (project rule).
+    String actorLabel(PayrollActor? actor) {
+      final name = actor?.name;
+      return (name != null && name.trim().isNotEmpty)
+          ? name.trim()
+          : l10n.payrollUnknownUser;
+    }
+
     return ListView(
       controller: scrollController,
       padding: const EdgeInsets.all(20),
@@ -341,10 +303,9 @@ class _AdjustmentDetailSheet extends StatelessWidget {
             Expanded(
               child: Text(
                 a.name,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+                  color: cs.onSurface,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -355,31 +316,43 @@ class _AdjustmentDetailSheet extends StatelessWidget {
           '+${a.percentRaise.toStringAsFixed(2)}%'
           '${a.effectiveDate != null ? '  •  ${l10n.payrollEffectiveDate}: ${dateFmt.format(a.effectiveDate!.toLocal())}' : ''}'
           '${a.scopeMode == 'levels' && a.scopeLevels.isNotEmpty ? '  •  ${a.scopeLevels.join(', ')}' : ''}',
-          style: const TextStyle(color: BauhausDesign.primary, fontSize: 14),
+          style: BauhausDesign.neoMonoStyle(
+            context,
+            color: cs.primary,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: 16),
-        _Section(title: l10n.payrollReason),
-        Text(a.reason, style: const TextStyle(color: Colors.white)),
+        BauhausSectionHeader(title: l10n.payrollReason),
+        const SizedBox(height: 6),
+        Text(
+          a.reason,
+          style: BauhausDesign.getTextTheme(
+            context,
+          ).bodyMedium?.copyWith(color: cs.onSurface),
+        ),
         const SizedBox(height: 16),
-        _Section(title: l10n.payrollAuditTrail),
+        BauhausSectionHeader(title: l10n.payrollAuditTrail),
+        const SizedBox(height: 6),
         _AuditRow(
           label: l10n.payrollCreatedByLabel,
           value:
-              '${a.createdBy?.email ?? '—'}'
+              '${actorLabel(a.createdBy)}'
               '${a.createdAt != null ? '  •  ${stampFmt.format(a.createdAt!.toLocal())}' : ''}',
         ),
         if (a.appliedBy != null)
           _AuditRow(
             label: l10n.payrollAppliedByLabel,
             value:
-                '${a.appliedBy?.email ?? '—'}'
+                '${actorLabel(a.appliedBy)}'
                 '${a.appliedAt != null ? '  •  ${stampFmt.format(a.appliedAt!.toLocal())}' : ''}',
           ),
         if (a.revertedBy != null)
           _AuditRow(
             label: l10n.payrollRevertedByLabel,
             value:
-                '${a.revertedBy?.email ?? '—'}'
+                '${actorLabel(a.revertedBy)}'
                 '${a.revertedAt != null ? '  •  ${stampFmt.format(a.revertedAt!.toLocal())}' : ''}',
           ),
         if (a.revertReason != null && a.revertReason!.isNotEmpty)
@@ -388,102 +361,33 @@ class _AdjustmentDetailSheet extends StatelessWidget {
             value: a.revertReason!,
           ),
         const SizedBox(height: 16),
-        _Section(
+        BauhausSectionHeader(
           title: '${l10n.payrollAffectedEmployees} (${a.affected.length})',
         ),
+        const SizedBox(height: 6),
         if (a.affected.isEmpty)
-          const Text('—', style: TextStyle(color: Colors.white38))
+          Text('—', style: TextStyle(color: cs.onSurfaceVariant))
         else
-          ...a.affected.map(
-            (e) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          e.employeeName ?? e.employeeId,
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        if (e.payPoint != null)
-                          Text(
-                            'pay point ${e.payPoint}',
-                            style: const TextStyle(
-                              color: Colors.white38,
-                              fontSize: 11,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (e.status == 'applied')
-                    Text(
-                      e.beforePayRate != null
-                          ? '\$${e.beforePayRate!.toStringAsFixed(2)} → '
-                                '\$${(e.afterPayRate ?? e.newBaseRate ?? e.beforePayRate!).toStringAsFixed(2)}'
-                          : '→ \$${(e.newBaseRate ?? 0).toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: BauhausDesign.primary,
-                        fontSize: 12,
-                      ),
-                    )
-                  else
-                    Text(
-                      e.skipReason ?? l10n.payrollSkipped,
-                      style: const TextStyle(
-                        color: Colors.white38,
-                        fontSize: 11,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          ...a.affected.map((e) => _AffectedRow(entry: e)),
         const SizedBox(height: 24),
         if (onApply != null)
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: BauhausDesign.primary,
-            ),
+          BauhausActionButton(
+            text: l10n.payrollApplyButton,
+            icon: Icons.check_circle_outline_rounded,
+            variant: BauhausActionVariant.primary,
             onPressed: onApply,
-            icon: Icon(Icons.check_circle_outline_rounded, color: Colors.black),
-            label: Text(
-              l10n.payrollApplyButton,
-              style: const TextStyle(color: Colors.black),
-            ),
+            isFullWidth: true,
           ),
         if (onApply != null && onRevert != null) const SizedBox(height: 12),
         if (onRevert != null)
-          FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: BauhausDesign.error),
+          BauhausActionButton(
+            text: l10n.payrollRevertButton,
+            icon: Icons.undo_rounded,
+            variant: BauhausActionVariant.danger,
             onPressed: onRevert,
-            icon: const Icon(Icons.undo_rounded),
-            label: Text(l10n.payrollRevertButton),
+            isFullWidth: true,
           ),
       ],
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  final String title;
-  const _Section({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title.toUpperCase(),
-        style: const TextStyle(
-          color: Colors.white38,
-          fontSize: 11,
-          letterSpacing: 1.1,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
     );
   }
 }
@@ -495,6 +399,7 @@ class _AuditRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -504,15 +409,91 @@ class _AuditRow extends StatelessWidget {
             width: 110,
             child: Text(
               label,
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
+              style: BauhausDesign.neoMonoStyle(
+                context,
+                color: cs.onSurfaceVariant,
+                fontSize: 12,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
+              style: BauhausDesign.neoMonoStyle(
+                context,
+                color: cs.onSurface,
+                fontSize: 12,
+              ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AffectedRow extends StatelessWidget {
+  final PayrollAffectedEntry entry;
+  const _AffectedRow({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final e = entry;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  // Name (first + last) only — never the raw id.
+                  e.employeeName ?? l10n.payrollEmployeeFallback,
+                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                      ?.copyWith(
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                if (e.payPoint != null)
+                  Text(
+                    e.payPoint!,
+                    style: BauhausDesign.neoMonoStyle(
+                      context,
+                      color: cs.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (e.status == 'applied')
+            Text(
+              e.beforePayRate != null
+                  ? '\$${e.beforePayRate!.toStringAsFixed(2)} → '
+                        '\$${(e.afterPayRate ?? e.newBaseRate ?? e.beforePayRate!).toStringAsFixed(2)}'
+                  : '→ \$${(e.newBaseRate ?? 0).toStringAsFixed(2)}',
+              style: BauhausDesign.neoMonoStyle(
+                context,
+                color: cs.primary,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          else
+            Text(
+              e.skipReason ?? l10n.payrollSkipped,
+              style: BauhausDesign.neoMonoStyle(
+                context,
+                color: cs.onSurfaceVariant,
+                fontSize: 11,
+              ),
+              textAlign: TextAlign.right,
+            ),
         ],
       ),
     );

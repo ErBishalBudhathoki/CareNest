@@ -4629,5 +4629,8 @@
   "payrollBelowCostShort": "BELOW COST",
   "payrollAboveCostShort": "OK",
   "payrollHeadroom": "Headroom",
-  "payrollModelCost": "Model cost"
+  "payrollModelCost": "Model cost",
+  "payrollEmployeeFallback": "Employee",
+  "payrollUnknownUser": "Unknown user",
+  "payrollUnmappedChip": "Not in model"
 }

@@ -16,9 +16,10 @@ class PayrollAdjustmentViewModel extends Notifier<PayrollAdjustmentState> {
     // Defer the first load: _loadAdjustments writes `state` synchronously,
     // and reading `state` inside build() hits Riverpod's uninitialized-provider
     // state (throws). A microtask runs after build() returns, so the state
-    // exists by then.
+    // exists by then. Start in loading so consumers never flash an empty
+    // state before the first fetch lands.
     Future.microtask(_loadAdjustments);
-    return const PayrollAdjustmentState();
+    return const PayrollAdjustmentState(isLoading: true);
   }
 
   Future<void> _loadAdjustments() async {

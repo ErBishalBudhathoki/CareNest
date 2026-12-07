@@ -17641,6 +17641,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Model cost'**
   String get payrollModelCost;
+
+  /// No description provided for @payrollEmployeeFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get payrollEmployeeFallback;
+
+  /// No description provided for @payrollUnknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown user'**
+  String get payrollUnknownUser;
+
+  /// No description provided for @payrollUnmappedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in model'**
+  String get payrollUnmappedChip;
 }
 
 class _AppLocalizationsDelegate

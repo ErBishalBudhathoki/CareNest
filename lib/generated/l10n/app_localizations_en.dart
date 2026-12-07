@@ -9660,4 +9660,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payrollModelCost => 'Model cost';
+
+  @override
+  String get payrollEmployeeFallback => 'Employee';
+
+  @override
+  String get payrollUnknownUser => 'Unknown user';
+
+  @override
+  String get payrollUnmappedChip => 'Not in model';
 }

@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
 
 /// Tab 2 — the bulk-raise wizard: scope + percentage + effective date +
 /// documented reason -> no-write preview -> create draft -> apply.
+///
+/// Form input lives here as ephemeral UI state; all business state and calls
+/// go through the Riverpod viewmodel (MVVM).
 class PayrollNewAdjustmentTab extends ConsumerStatefulWidget {
   const PayrollNewAdjustmentTab({super.key});
 
@@ -36,17 +40,9 @@ class _PayrollNewAdjustmentTabState
 
   void _snack(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: error
-              ? const TextStyle(color: Colors.white)
-              : const TextStyle(color: Colors.black),
-        ),
-        backgroundColor: error ? BauhausDesign.error : null,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   String? _validate(AppLocalizations l10n) {
@@ -146,28 +142,23 @@ class _PayrollNewAdjustmentTabState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: BauhausDesign.neutral,
         title: Text(l10n.payrollConfirmApplyTitle),
         content: Text(
           count > 0
-              ? '${l10n.payrollConfirmApplyBody}\n\n$count ${l10n.payrollAffectedEmployees.toLowerCase()}'
+              ? '${l10n.payrollConfirmApplyBody}\n\n'
+                    '$count ${l10n.payrollAffectedEmployees}'
               : l10n.payrollConfirmApplyBody,
-          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: BauhausDesign.primary,
-            ),
+          BauhausActionButton(
+            text: l10n.payrollApplyButton,
+            variant: BauhausActionVariant.primary,
+            isSmall: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              l10n.payrollApplyButton,
-              style: const TextStyle(color: Colors.black),
-            ),
           ),
         ],
       ),
@@ -200,6 +191,7 @@ class _PayrollNewAdjustmentTabState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
     final state = ref.watch(payrollAdjustmentViewModelProvider);
 
     return SingleChildScrollView(
@@ -209,133 +201,120 @@ class _PayrollNewAdjustmentTabState
         children: [
           Text(
             l10n.payrollNewIntro,
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
+            style: BauhausDesign.getTextTheme(
+              context,
+            ).bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
-          _label(l10n.payrollAdjustmentName),
-          TextField(
+          BauhausTextField(
             controller: _nameController,
-            decoration: _inputDecoration(l10n.payrollAdjustmentNameHint),
-            style: const TextStyle(color: Colors.white),
+            label: l10n.payrollAdjustmentName,
+            hintText: l10n.payrollAdjustmentNameHint,
           ),
           const SizedBox(height: 16),
-          _label(l10n.payrollPercentRaise),
-          TextField(
+          BauhausTextField(
             controller: _percentController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: _inputDecoration(l10n.payrollPercentHint),
-            style: const TextStyle(color: Colors.white),
+            label: l10n.payrollPercentRaise,
+            hintText: l10n.payrollPercentHint,
           ),
           const SizedBox(height: 16),
           _label(l10n.payrollScope),
           Wrap(
             spacing: 8,
             children: [
-              ChoiceChip(
-                label: Text(l10n.payrollScopeAll),
-                selected: _scopeMode == 'all',
-                onSelected: (_) => setState(() => _scopeMode = 'all'),
-                selectedColor: BauhausDesign.primary.withOpacity(0.25),
-                labelStyle: const TextStyle(color: Colors.white),
+              BauhausChip(
+                label: l10n.payrollScopeAll,
+                isSelected: _scopeMode == 'all',
+                onTap: () => setState(() => _scopeMode = 'all'),
               ),
-              ChoiceChip(
-                label: Text(l10n.payrollScopeLevels),
-                selected: _scopeMode == 'levels',
-                onSelected: (_) => setState(() => _scopeMode = 'levels'),
-                selectedColor: BauhausDesign.primary.withOpacity(0.25),
-                labelStyle: const TextStyle(color: Colors.white),
+              BauhausChip(
+                label: l10n.payrollScopeLevels,
+                isSelected: _scopeMode == 'levels',
+                onTap: () => setState(() => _scopeMode = 'levels'),
               ),
             ],
           ),
           if (_scopeMode == 'levels') ...[
             const SizedBox(height: 10),
-            TextField(
+            BauhausTextField(
               controller: _levelsController,
-              decoration: _inputDecoration(l10n.payrollLevelsHint),
-              style: const TextStyle(color: Colors.white),
+              hintText: l10n.payrollLevelsHint,
             ),
           ],
           const SizedBox(height: 16),
           _label(l10n.payrollEffectiveDate),
-          OutlinedButton.icon(
+          BauhausActionButton(
+            text: _effectiveDate != null
+                ? DateFormat.yMMMd().format(_effectiveDate!)
+                : l10n.payrollPickDate,
+            icon: Icons.event_rounded,
+            isOutlined: true,
+            isFullWidth: true,
             onPressed: _pickDate,
-            icon: const Icon(Icons.event_rounded),
-            label: Text(
-              _effectiveDate != null
-                  ? DateFormat.yMMMd().format(_effectiveDate!)
-                  : l10n.payrollPickDate,
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white38),
-            ),
           ),
           const SizedBox(height: 16),
-          _label(l10n.payrollReason),
-          TextField(
+          BauhausTextField(
             controller: _reasonController,
             maxLines: 3,
-            decoration: _inputDecoration(l10n.payrollReasonHint),
-            style: const TextStyle(color: Colors.white),
+            label: l10n.payrollReason,
+            hintText: l10n.payrollReasonHint,
           ),
           const SizedBox(height: 20),
-          OutlinedButton.icon(
-            onPressed: state.previewLoading ? null : _preview,
-            icon: state.previewLoading
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.visibility_rounded),
-            label: Text(l10n.payrollPreviewButton),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: BauhausDesign.primary,
-              side: const BorderSide(color: BauhausDesign.primary),
-            ),
+          BauhausActionButton(
+            text: l10n.payrollPreviewButton,
+            icon: Icons.visibility_rounded,
+            isOutlined: true,
+            isFullWidth: true,
+            isLoading: state.previewLoading,
+            onPressed: _preview,
           ),
           if (state.previewRows.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(
-              '${l10n.payrollAffectedPreview} (${state.previewRows.length})',
-              style: const TextStyle(
-                color: Colors.white38,
-                fontSize: 11,
-                letterSpacing: 1.1,
-                fontWeight: FontWeight.w700,
-              ),
+            BauhausSectionHeader(
+              title:
+                  '${l10n.payrollAffectedPreview} (${state.previewRows.length})',
             ),
             const SizedBox(height: 8),
-            ...state.previewRows.map(
-              (row) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${row.employeeName ?? row.employeeId}'
-                        '${row.payPoint != null ? '  •  ${row.payPoint}' : ''}',
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
+            BauhausCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Column(
+                children: state.previewRows
+                    .map(
+                      (row) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                // Name (first + last) only — never id/email.
+                                '${row.employeeName ?? l10n.payrollEmployeeFallback}'
+                                '${row.payPoint != null ? '  •  ${row.payPoint}' : ''}',
+                                style: BauhausDesign.getTextTheme(context)
+                                    .bodySmall
+                                    ?.copyWith(color: cs.onSurfaceVariant),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            if (row.currentBaseRate != null &&
+                                row.projectedBaseRate != null)
+                              Text(
+                                '\$${row.currentBaseRate!.toStringAsFixed(2)} → '
+                                '\$${row.projectedBaseRate!.toStringAsFixed(2)}',
+                                style: BauhausDesign.neoMonoStyle(
+                                  context,
+                                  color: cs.primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                          ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    if (row.currentBaseRate != null &&
-                        row.projectedBaseRate != null)
-                      Text(
-                        '\$${row.currentBaseRate!.toStringAsFixed(2)} → '
-                        '\$${row.projectedBaseRate!.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          color: BauhausDesign.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
-                ),
+                    )
+                    .toList(),
               ),
             ),
           ],
@@ -343,38 +322,19 @@ class _PayrollNewAdjustmentTabState
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: BauhausActionButton(
+                  text: l10n.payrollCreateDraft,
+                  isOutlined: true,
                   onPressed: state.isMutating ? null : _createDraftOnly,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white38),
-                  ),
-                  child: Text(l10n.payrollCreateDraft),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
+                child: BauhausActionButton(
+                  text: l10n.payrollCreateAndApply,
+                  variant: BauhausActionVariant.primary,
+                  isLoading: state.isMutating,
                   onPressed: state.isMutating ? null : _createAndApply,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: BauhausDesign.primary,
-                  ),
-                  child: state.isMutating
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.black,
-                          ),
-                        )
-                      : Text(
-                          l10n.payrollCreateAndApply,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
                 ),
               ),
             ],
@@ -389,23 +349,13 @@ class _PayrollNewAdjustmentTabState
     padding: const EdgeInsets.only(bottom: 6),
     child: Text(
       text.toUpperCase(),
-      style: const TextStyle(
-        color: Colors.white38,
+      style: BauhausDesign.neoMonoStyle(
+        context,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
         fontSize: 11,
-        letterSpacing: 1.1,
         fontWeight: FontWeight.w700,
+        letterSpacing: 0.9,
       ),
-    ),
-  );
-
-  InputDecoration _inputDecoration(String hint) => InputDecoration(
-    hintText: hint,
-    hintStyle: const TextStyle(color: Colors.white38),
-    enabledBorder: OutlineInputBorder(
-      borderSide: const BorderSide(color: Colors.white24),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderSide: const BorderSide(color: BauhausDesign.primary),
     ),
   );
 }
