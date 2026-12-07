@@ -98,12 +98,20 @@ class PriceConsentViewModel extends Notifier<PriceConsentState> {
 
   Future<String?> send(String id) => _mutate(
     () => _api.sendPriceChangeCampaign(id),
-    onDone: () => _loadCampaigns(),
+    // Refresh BOTH: the open detail screen shows the campaign object and
+    // would otherwise keep displaying the pre-send status chip.
+    onDone: () async {
+      await loadDetail(id);
+      await _loadCampaigns();
+    },
   );
 
   Future<String?> remind(String id) => _mutate(
     () => _api.remindPriceChangeCampaign(id),
-    onDone: () => _loadCampaigns(),
+    onDone: () async {
+      await loadDetail(id);
+      await _loadCampaigns();
+    },
   );
 
   Future<String?> close(String id, String reason) => _mutate(

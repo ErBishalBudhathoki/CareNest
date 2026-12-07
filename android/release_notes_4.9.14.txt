@@ -1,0 +1,1 @@
+Carenest 4.9.14: Price Change Consents polish — campaign detail now refreshes after send/remind/record so status chips and consent rows stay accurate without a manual reload. Internal build targeting the dev backend.
