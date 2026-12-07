@@ -9669,4 +9669,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payrollUnmappedChip => 'Not in model';
+
+  @override
+  String get priceConsentsTitle => 'Price Change Consents';
+
+  @override
+  String get priceConsentsRetry => 'Retry';
+
+  @override
+  String get priceConsentsNew => 'New campaign';
+
+  @override
+  String get priceConsentsNone =>
+      'No price-change campaigns yet. Create one to start collecting participant agreements.';
+
+  @override
+  String get priceConsentsEffective => 'Effective';
+
+  @override
+  String get priceConsentsParticipants => 'participants';
+
+  @override
+  String get priceConsentsAgreed => 'Agreed';
+
+  @override
+  String get priceConsentsDeclined => 'Declined';
+
+  @override
+  String get priceConsentsPending => 'Pending';
+
+  @override
+  String get priceConsentsNoResponse => 'No response';
+
+  @override
+  String get priceConsentsStatusDraft => 'DRAFT';
+
+  @override
+  String get priceConsentsStatusSent => 'SENT';
+
+  @override
+  String get priceConsentsStatusClosed => 'CLOSED';
+
+  @override
+  String get priceConsentsNewTitle => 'Campaign title';
+
+  @override
+  String get priceConsentsNewTitleHint =>
+      'e.g. NDIS price update — December 2026';
+
+  @override
+  String get priceConsentsNewDescription => 'Description (why)';
+
+  @override
+  String get priceConsentsNewDescriptionHint =>
+      'What changes, when, and why — recorded permanently (min 10 chars)';
+
+  @override
+  String get priceConsentsNewItems => 'Support items (optional)';
+
+  @override
+  String get priceConsentsNewItemsHint =>
+      'Comma-separated NDIS item numbers affected';
+
+  @override
+  String get priceConsentsPickDate => 'Pick effective date';
+
+  @override
+  String get priceConsentsCreateDraft => 'Create draft';
+
+  @override
+  String get priceConsentsCreated =>
+      'Campaign draft created — review and send it';
+
+  @override
+  String get priceConsentsCreateFailed => 'Could not create the campaign';
+
+  @override
+  String get priceConsentsValidationTitle =>
+      'Campaign title must be at least 3 characters';
+
+  @override
+  String get priceConsentsValidationDescription =>
+      'A description of at least 10 characters is required';
+
+  @override
+  String get priceConsentsValidationDate => 'Pick an effective date';
+
+  @override
+  String get priceConsentsSend => 'Send to participants';
+
+  @override
+  String get priceConsentsSent => 'Campaign sent to participants';
+
+  @override
+  String get priceConsentsRemind => 'Send reminders';
+
+  @override
+  String get priceConsentsReminded => 'Reminders sent';
+
+  @override
+  String get priceConsentsClose => 'Close campaign';
+
+  @override
+  String get priceConsentsCloseReason => 'Reason for closing';
+
+  @override
+  String get priceConsentsCloseReasonHint =>
+      'e.g. Price update superseded by corrected schedule';
+
+  @override
+  String get priceConsentsClosed => 'Campaign closed';
+
+  @override
+  String get priceConsentsItems => 'Items';
+
+  @override
+  String get priceConsentsDetail => 'Participant consents';
+
+  @override
+  String get priceConsentsUnknownParticipant => 'Participant';
+
+  @override
+  String get priceConsentsRecord => 'Record';
+
+  @override
+  String get priceConsentsRecordTitle => 'Record consent';
+
+  @override
+  String get priceConsentsMethodAdmin => 'Admin recorded';
+
+  @override
+  String get priceConsentsMethodPaper => 'Paper form';
+
+  @override
+  String get priceConsentsMethodEmail => 'Email';
+
+  @override
+  String get priceConsentsMethodPhone => 'Phone';
+
+  @override
+  String get priceConsentsEvidence => 'Evidence / where recorded';
+
+  @override
+  String get priceConsentsEvidenceHint =>
+      'e.g. Signed paper form filed with client';
+
+  @override
+  String get priceConsentsValidationEvidence =>
+      'An evidence note of at least 10 characters is required';
+
+  @override
+  String get priceConsentsSave => 'Save';
+
+  @override
+  String get priceConsentsSectionTitle => 'Price changes';
+
+  @override
+  String priceConsentsSectionPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count price changes need your response',
+      one: '1 price change needs your response',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get priceConsentsSectionAllDone =>
+      'All price changes acknowledged. Thank you.';
+
+  @override
+  String get priceConsentsAgree => 'Agree';
+
+  @override
+  String get priceConsentsDecline => 'Decline';
+
+  @override
+  String get priceConsentsConfirmAgree =>
+      'Agree to the new prices from the effective date shown?';
+
+  @override
+  String get priceConsentsConfirmDecline =>
+      'Decline the new prices? Your provider may need to discuss alternatives with you.';
+
+  @override
+  String get priceConsentsResponded => 'Response recorded';
 }

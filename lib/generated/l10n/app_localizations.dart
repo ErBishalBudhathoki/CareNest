@@ -17659,6 +17659,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not in model'**
   String get payrollUnmappedChip;
+
+  /// No description provided for @priceConsentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Change Consents'**
+  String get priceConsentsTitle;
+
+  /// No description provided for @priceConsentsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get priceConsentsRetry;
+
+  /// No description provided for @priceConsentsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New campaign'**
+  String get priceConsentsNew;
+
+  /// No description provided for @priceConsentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No price-change campaigns yet. Create one to start collecting participant agreements.'**
+  String get priceConsentsNone;
+
+  /// No description provided for @priceConsentsEffective.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective'**
+  String get priceConsentsEffective;
+
+  /// No description provided for @priceConsentsParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'participants'**
+  String get priceConsentsParticipants;
+
+  /// No description provided for @priceConsentsAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed'**
+  String get priceConsentsAgreed;
+
+  /// No description provided for @priceConsentsDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get priceConsentsDeclined;
+
+  /// No description provided for @priceConsentsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get priceConsentsPending;
+
+  /// No description provided for @priceConsentsNoResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'No response'**
+  String get priceConsentsNoResponse;
+
+  /// No description provided for @priceConsentsStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT'**
+  String get priceConsentsStatusDraft;
+
+  /// No description provided for @priceConsentsStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'SENT'**
+  String get priceConsentsStatusSent;
+
+  /// No description provided for @priceConsentsStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'CLOSED'**
+  String get priceConsentsStatusClosed;
+
+  /// No description provided for @priceConsentsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign title'**
+  String get priceConsentsNewTitle;
+
+  /// No description provided for @priceConsentsNewTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. NDIS price update — December 2026'**
+  String get priceConsentsNewTitleHint;
+
+  /// No description provided for @priceConsentsNewDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (why)'**
+  String get priceConsentsNewDescription;
+
+  /// No description provided for @priceConsentsNewDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What changes, when, and why — recorded permanently (min 10 chars)'**
+  String get priceConsentsNewDescriptionHint;
+
+  /// No description provided for @priceConsentsNewItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Support items (optional)'**
+  String get priceConsentsNewItems;
+
+  /// No description provided for @priceConsentsNewItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma-separated NDIS item numbers affected'**
+  String get priceConsentsNewItemsHint;
+
+  /// No description provided for @priceConsentsPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick effective date'**
+  String get priceConsentsPickDate;
+
+  /// No description provided for @priceConsentsCreateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Create draft'**
+  String get priceConsentsCreateDraft;
+
+  /// No description provided for @priceConsentsCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign draft created — review and send it'**
+  String get priceConsentsCreated;
+
+  /// No description provided for @priceConsentsCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the campaign'**
+  String get priceConsentsCreateFailed;
+
+  /// No description provided for @priceConsentsValidationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign title must be at least 3 characters'**
+  String get priceConsentsValidationTitle;
+
+  /// No description provided for @priceConsentsValidationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A description of at least 10 characters is required'**
+  String get priceConsentsValidationDescription;
+
+  /// No description provided for @priceConsentsValidationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an effective date'**
+  String get priceConsentsValidationDate;
+
+  /// No description provided for @priceConsentsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to participants'**
+  String get priceConsentsSend;
+
+  /// No description provided for @priceConsentsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign sent to participants'**
+  String get priceConsentsSent;
+
+  /// No description provided for @priceConsentsRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reminders'**
+  String get priceConsentsRemind;
+
+  /// No description provided for @priceConsentsReminded.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders sent'**
+  String get priceConsentsReminded;
+
+  /// No description provided for @priceConsentsClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close campaign'**
+  String get priceConsentsClose;
+
+  /// No description provided for @priceConsentsCloseReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for closing'**
+  String get priceConsentsCloseReason;
+
+  /// No description provided for @priceConsentsCloseReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Price update superseded by corrected schedule'**
+  String get priceConsentsCloseReasonHint;
+
+  /// No description provided for @priceConsentsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign closed'**
+  String get priceConsentsClosed;
+
+  /// No description provided for @priceConsentsItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get priceConsentsItems;
+
+  /// No description provided for @priceConsentsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant consents'**
+  String get priceConsentsDetail;
+
+  /// No description provided for @priceConsentsUnknownParticipant.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant'**
+  String get priceConsentsUnknownParticipant;
+
+  /// No description provided for @priceConsentsRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get priceConsentsRecord;
+
+  /// No description provided for @priceConsentsRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record consent'**
+  String get priceConsentsRecordTitle;
+
+  /// No description provided for @priceConsentsMethodAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin recorded'**
+  String get priceConsentsMethodAdmin;
+
+  /// No description provided for @priceConsentsMethodPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper form'**
+  String get priceConsentsMethodPaper;
+
+  /// No description provided for @priceConsentsMethodEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get priceConsentsMethodEmail;
+
+  /// No description provided for @priceConsentsMethodPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get priceConsentsMethodPhone;
+
+  /// No description provided for @priceConsentsEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence / where recorded'**
+  String get priceConsentsEvidence;
+
+  /// No description provided for @priceConsentsEvidenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Signed paper form filed with client'**
+  String get priceConsentsEvidenceHint;
+
+  /// No description provided for @priceConsentsValidationEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'An evidence note of at least 10 characters is required'**
+  String get priceConsentsValidationEvidence;
+
+  /// No description provided for @priceConsentsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get priceConsentsSave;
+
+  /// No description provided for @priceConsentsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price changes'**
+  String get priceConsentsSectionTitle;
+
+  /// No description provided for @priceConsentsSectionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 price change needs your response} other{{count} price changes need your response}}'**
+  String priceConsentsSectionPending(int count);
+
+  /// No description provided for @priceConsentsSectionAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All price changes acknowledged. Thank you.'**
+  String get priceConsentsSectionAllDone;
+
+  /// No description provided for @priceConsentsAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get priceConsentsAgree;
+
+  /// No description provided for @priceConsentsDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get priceConsentsDecline;
+
+  /// No description provided for @priceConsentsConfirmAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to the new prices from the effective date shown?'**
+  String get priceConsentsConfirmAgree;
+
+  /// No description provided for @priceConsentsConfirmDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline the new prices? Your provider may need to discuss alternatives with you.'**
+  String get priceConsentsConfirmDecline;
+
+  /// No description provided for @priceConsentsResponded.
+  ///
+  /// In en, this message translates to:
+  /// **'Response recorded'**
+  String get priceConsentsResponded;
 }
 
 class _AppLocalizationsDelegate

@@ -269,6 +269,97 @@ class ApiMethod extends ChangeNotifier {
     return await get('payroll-adjustments/benchmark/$employeeId');
   }
 
+  // ---- Price-change consents (org-scoped admin surface) ----
+  // Backend: routes/priceChangeConsentRoutes.js — NDIA participant agreement
+  // to price changes. Admin-guarded; org header attached automatically.
+
+  Future<Map<String, dynamic>> getPriceChangeCampaigns({
+    String? status,
+    int limit = 50,
+    int skip = 0,
+  }) async {
+    final qs = <String>[];
+    if (status != null && status.isNotEmpty) qs.add('status=$status');
+    qs.add('limit=$limit');
+    qs.add('skip=$skip');
+    return await get('price-change-consents/campaigns?${qs.join('&')}');
+  }
+
+  Future<Map<String, dynamic>> getPriceChangeCampaign(String id) async {
+    return await get('price-change-consents/campaigns/$id');
+  }
+
+  Future<Map<String, dynamic>> createPriceChangeCampaign({
+    required String title,
+    required String description,
+    required String effectiveDate,
+    String source = 'ndis_price_update',
+    List<String> supportItemNumbers = const [],
+  }) async {
+    final body = <String, dynamic>{
+      'title': title,
+      'description': description,
+      'effectiveDate': effectiveDate,
+      'source': source,
+      'supportItemNumbers': supportItemNumbers,
+    };
+    return await post('price-change-consents/campaigns', body: body);
+  }
+
+  Future<Map<String, dynamic>> sendPriceChangeCampaign(String id) async {
+    return await post('price-change-consents/campaigns/$id/send');
+  }
+
+  Future<Map<String, dynamic>> remindPriceChangeCampaign(String id) async {
+    return await post('price-change-consents/campaigns/$id/remind');
+  }
+
+  Future<Map<String, dynamic>> closePriceChangeCampaign(
+    String id,
+    String reason,
+  ) async {
+    return await post(
+      'price-change-consents/campaigns/$id/close',
+      body: {'reason': reason},
+    );
+  }
+
+  Future<Map<String, dynamic>> recordPriceChangeConsent({
+    required String campaignId,
+    required String clientId,
+    required String status,
+    required String method,
+    String? evidenceNote,
+  }) async {
+    final body = <String, dynamic>{
+      'clientId': clientId,
+      'status': status,
+      'method': method,
+      if (evidenceNote != null && evidenceNote.isNotEmpty)
+        'evidenceNote': evidenceNote,
+    };
+    return await post(
+      'price-change-consents/campaigns/$campaignId/consents',
+      body: body,
+    );
+  }
+
+  // ---- Participant side (client portal) ----
+
+  Future<Map<String, dynamic>> getMyPriceChanges() async {
+    return await get('client-portal/price-changes');
+  }
+
+  Future<Map<String, dynamic>> respondToPriceChange(
+    String campaignId,
+    bool consent,
+  ) async {
+    return await post(
+      'client-portal/price-changes/$campaignId/respond',
+      body: {'consent': consent},
+    );
+  }
+
   // HTTP Methods for RESTful API calls
   Future<Map<String, dynamic>> get(
     String endpoint, {

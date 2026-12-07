@@ -1,6 +1,8 @@
 import 'package:carenest/app/features/client_portal/models/client_portal_models.dart';
 import 'package:carenest/app/features/client_portal/viewmodels/client_invoice_viewmodel.dart';
 import 'package:carenest/app/features/client_portal/viewmodels/client_portal_viewmodel.dart';
+import 'package:carenest/app/features/price_consent/models/price_consent_state.dart';
+import 'package:carenest/app/features/price_consent/viewmodels/price_consent_view_model.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/views/secure_messaging_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
@@ -261,6 +263,9 @@ class _ClientPortalDashboardBodyState
                     _buildHeader(context),
                     const SizedBox(height: BauhausDesign.space6),
                   ],
+                  // NDIA: participants must agree to price changes. Renders
+                  // nothing when the participant has nothing in scope.
+                  const _PriceChangesSection(),
                   if (_perm((p) => p.manageFamily))
                     _buildFamilyAccessSection(context),
                   if (_perm((p) => p.manageFamily))
@@ -1350,6 +1355,214 @@ class _ClientPortalDashboardBodyState
         'workerName': appointment.workerName,
         'serviceName': appointment.serviceName,
       },
+    );
+  }
+}
+
+/// NDIA participant consent: price changes in scope for this participant.
+/// Shows pending campaigns with Agree/Decline; renders nothing when the
+/// participant has nothing in scope (no noise for unaffected clients).
+class _PriceChangesSection extends ConsumerWidget {
+  const _PriceChangesSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final state = ref.watch(clientPriceConsentViewModelProvider);
+    if (state.isLoading && state.myChanges.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    if (state.myChanges.isEmpty) return const SizedBox.shrink();
+
+    final pending = state.myChanges.where((c) => c.needsResponse).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BauhausSectionHeader(title: l10n.priceConsentsSectionTitle),
+        const SizedBox(height: BauhausDesign.space2),
+        if (pending.isNotEmpty)
+          BauhausCard(
+            backgroundColor: cs.errorContainer,
+            borderColor: cs.onErrorContainer,
+            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+            child: Row(
+              children: [
+                Icon(Icons.priority_high_rounded, color: cs.onErrorContainer),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.priceConsentsSectionPending(pending.length),
+                    style: TextStyle(
+                      color: cs.onErrorContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ...state.myChanges.map(
+          (change) => Padding(
+            padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
+            child: _PriceChangeConsentCard(change: change),
+          ),
+        ),
+        if (pending.isEmpty)
+          BauhausCard(
+            child: Text(
+              l10n.priceConsentsSectionAllDone,
+              style: BauhausDesign.getTextTheme(
+                context,
+              ).bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+        const SizedBox(height: BauhausDesign.space6),
+      ],
+    );
+  }
+}
+
+class _PriceChangeConsentCard extends ConsumerWidget {
+  final MyPriceChange change;
+  const _PriceChangeConsentCard({required this.change});
+
+  Future<void> _respond(
+    BuildContext context,
+    WidgetRef ref,
+    bool consent,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          consent ? l10n.priceConsentsAgree : l10n.priceConsentsDecline,
+        ),
+        content: Text(
+          consent
+              ? l10n.priceConsentsConfirmAgree
+              : l10n.priceConsentsConfirmDecline,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          BauhausActionButton(
+            text: consent ? l10n.priceConsentsAgree : l10n.priceConsentsDecline,
+            variant: consent
+                ? BauhausActionVariant.primary
+                : BauhausActionVariant.danger,
+            isSmall: true,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final error = await ref
+        .read(clientPriceConsentViewModelProvider.notifier)
+        .respond(change.id, consent);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error ?? l10n.priceConsentsResponded)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final state = ref.watch(clientPriceConsentViewModelProvider);
+    final answered = change.myConsent?.status;
+    final (chipLabel, chipVariant) = switch (answered) {
+      'consented' => (l10n.priceConsentsAgreed, BauhausChipVariant.success),
+      'declined' => (l10n.priceConsentsDeclined, BauhausChipVariant.error),
+      'no_response' => (
+        l10n.priceConsentsNoResponse,
+        BauhausChipVariant.neutral,
+      ),
+      _ => (l10n.priceConsentsPending, BauhausChipVariant.warning),
+    };
+    return BauhausCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              BauhausChip(
+                label: chipLabel,
+                variant: chipVariant,
+                size: BauhausChipSize.small,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  change.title,
+                  style: BauhausDesign.getTextTheme(context).titleSmall
+                      ?.copyWith(
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${l10n.priceConsentsEffective}: '
+            '${change.effectiveDate != null ? DateFormat.yMMMd().format(change.effectiveDate!.toLocal()) : '—'}',
+            style: BauhausDesign.neoMonoStyle(
+              context,
+              color: cs.onSurfaceVariant,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            change.description,
+            style: BauhausDesign.getTextTheme(
+              context,
+            ).bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (change.needsResponse) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: BauhausActionButton(
+                    text: l10n.priceConsentsAgree,
+                    variant: BauhausActionVariant.primary,
+                    isSmall: true,
+                    isLoading: state.isMutating,
+                    onPressed: state.isMutating
+                        ? null
+                        : () => _respond(context, ref, true),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: BauhausActionButton(
+                    text: l10n.priceConsentsDecline,
+                    isOutlined: true,
+                    isSmall: true,
+                    isLoading: state.isMutating,
+                    onPressed: state.isMutating
+                        ? null
+                        : () => _respond(context, ref, false),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -65,6 +65,7 @@ import 'package:carenest/app/features/workforce_optimization/views/workforce_opt
 import 'package:carenest/app/features/care_intelligence/views/care_intelligence_dashboard.dart';
 import 'package:carenest/app/features/financial_intelligence/views/financial_intelligence_dashboard.dart';
 import 'package:carenest/app/features/admin/views/payroll/payroll_adjustments_view.dart';
+import 'package:carenest/app/features/price_consent/views/price_change_consents_view.dart';
 import 'package:carenest/config/environment.dart';
 
 class AdminDashboardView extends ConsumerStatefulWidget {
@@ -1727,6 +1728,18 @@ class _AdminDashboardViewControllerState
               color: BauhausDesign.primary,
               onTap: _navigateToApiUsageDashboard,
             ),
+          CommandAction(
+            icon: Icon(Icons.rule_rounded),
+            title: 'Price Change Consents',
+            subtitle: 'Participant agreements to price changes',
+            color: BauhausDesign.secondary,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const PriceChangeConsentsView(),
+              ),
+            ),
+          ),
           CommandAction(
             icon: Icon(Icons.trending_up_rounded),
             title: 'Payroll Adjustments',
