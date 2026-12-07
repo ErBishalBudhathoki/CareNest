@@ -1,163 +1,130 @@
 # Android Google Play Deployment — Runbook & Reference
 
 **Repo**: https://github.com/ErBishalBudhathoki/CareNest
-**Workflow**: `.github/workflows/flutter_ci_optimized.yml` (id `267597313`)
-**Last updated**: Aug 8, 2026
+**Workflows**: `.github/workflows/flutter_ci_optimized.yml` (CI + internal auto-deploy),
+`.github/workflows/promote-to-production.yml` (production promotion)
+**Last updated**: Dec 7, 2026 — rewritten. The Aug 2026 version described a
+dispatch-only deploy model, `github.run_number` versioning, and direct
+production dispatches; all three were replaced (see AGENTS.md → CI/CD section).
 
 ---
 
-## 1. What We Achieved (this release cycle)
+## 1. Current flow
 
-- **Android 16 (targetSdk 36) compliance** — edge-to-edge, large-screen support.
-- **Versioning fixed end-to-end**: version name is parsed from `pubspec.yaml`, version code is `github.run_number`. No more reliance on the gitignored `android/local.properties` (commit `a8a3f99`).
-- **CI-only build + deploy-on-dispatch architecture**: push runs build/test/scan but never deploy; deployment only happens from an explicit `workflow_dispatch`.
-- **Secure credential handling**: keystore, signing config, `.env`, `google-services.json`, and the Play service key are passed as GitHub Actions secrets and written/cleaned on every run (never committed).
-- **App secrets removed from the binary (P0)**: `.env` is no longer a Flutter asset, so backend secrets (MongoDB, JWT, SMTP, EmailJS, Stripe, Xero) never ship in the APK/AAB/IPA. Only 3 non-secret values (production/dev base URL, universal link host) are injected at build time via `--dart-define` from `lib/config/build_config.dart`; invoice email is now sent by the backend via `POST /sendInvoiceEmail`.
-- **Play Console release note limit honored** (500 chars max) — trimmed note in commit `0226d94`.
-- **Successfully deployed**:
-  - Internal track: `4.4.0` / code `155` (run `31204671313`)
-  - Production track: `4.4.0` / code `158` (run `31245734729`) — live and under review.
-
-### Key commits this cycle
 ```
-0226d94 fix: trim release note to under 500 chars for Play Console limit
-ba7cf16 chore(release): bump to 4.4.0+52; fix Android 15/16 compliance
-a8a3f99 fix: resolve version from CI env instead of gitignored local.properties
-61fec84 fix: mkdir -p before placing AAB in deploy job
-e4368c9 fix: replace indented heredoc with printf in key.properties step
-f179243 fix: remove secrets context from if conditions in optimized workflow
-da348e6 feat: android 16 (targetSdk 36) compliance and deploy-only-on-flag workflow
+push to main (paths: lib/, android/, ios/, test/, integration_test/, pubspec.yaml, workflow)
+   └─> security-scan ─> test ─> build-android [debug APK + release AAB]
+                                        └─> deploy-android   (push to main ONLY — dispatch never deploys)
+                                              ├─ resolve version from pubspec.yaml
+                                              ├─ fastlane android verify_version_code  (must beat every live track)
+                                              ├─ fastlane android upload_internal_aab (internal track + release notes)
+                                              └─ deploy summary
+
+manual: Actions ─> "Promote Internal to Production" ─> workflow_dispatch
+   inputs: version_code (must be on internal) + confirmation = PROMOTE
+   └─> fastlane android promote_internal_to_production
+       (no rebuild; promotes the exact code; ships listing metadata + screenshots + icon)
+```
+
+### Hard rules
+
+1. **versionCode** (from `pubspec.yaml`) must be *strictly higher than every
+   live Play track* — enforced by the deploy job and the `verify_version_code`
+   lane. Bump it on every deploy-intended push or the run goes red at the guard.
+2. **Release notes are mandatory**: `android/release_notes_<versionName>.txt`,
+   non-empty, **≤ 500 characters** (Play en-US cap). Keyed by version *name* —
+   bumping only the code silently reuses the previous name's notes.
+3. **Internal builds always target the dev backend** while production is
+   offline: CI injects `DEVELOPMENT_URL` as *both* `PRODUCTION_URL` and
+   `DEVELOPMENT_URL`, plus `ANDROID_MONTHLY_SUBSCRIPTION_ID=carenest_monthly`
+   and `ENABLE_DEV_SUBSCRIPTION_RESET=true` (mirrors
+   `android/deploy_internal_minor.sh`).
+4. **Production is promotion-only** — nothing in the CI workflow can reach the
+   production track. Promotion runs on the `production` GitHub environment
+   (configure required reviewers there for two-person approval).
+5. Docs-only pushes (root `*.md`) don't match the path filter — no pipeline,
+   no deploy, no version bump needed.
+
+---
+
+## 2. Cutting an internal release
+
+```bash
+# 1. Bump version in pubspec.yaml  (name usually bumps with the code so fresh notes apply)
+#      version: 4.9.11+233
+# 2. Write tester notes (<= 500 chars)
+$EDITOR android/release_notes_4.9.11.txt
+# 3. Commit + push, then watch the run
+git add pubspec.yaml android/release_notes_4.9.11.txt
+git commit -m "release: 4.9.11+233 internal"
+git push origin main
+gh run list --repo ErBishalBudhathoki/CareNest --branch main --limit 1
+gh run view <id> --repo ErBishalBudhathoki/CareNest --log-failed   # if red
+# 4. After green: install from the internal track, verify, then promote:
+#    Actions -> "Promote Internal to Production" -> version_code + PROMOTE
 ```
 
 ---
 
-## 2. How It Works
+## 3. GitHub Actions secrets (frontend repo)
 
-```
-git push (main/develop)  -->  security-scan -> test -> build-android [debug+release]
-                                    ^ no deploy job ever runs on push
+| Secret | Purpose |
+|---|---|
+| `ENV_FILE` | base64 of the real `.env`. Release builds **refuse** the `.env.example` fallback. Supplies `PRODUCTION_URL` / `DEVELOPMENT_URL` / `UNIVERSAL_LINK_HOST` defines |
+| `GOOGLE_SERVICES_JSON` / `GOOGLE_SERVICES_JSON_DEV` | prod / dev `google-services.json` |
+| `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` | release signing (a missing keystore secret makes the build step *skip* with a warning — don't rely on that) |
+| `GOOGLE_PLAY_API_KEY` | Fastlane service-account JSON (internal deploy + promotion) |
+| `SLACK_WEBHOOK_URL` | failure notifications |
 
-workflow_dispatch (manual) -->  build-android -> deploy-android -> notify-failure
-```
-
-- **`build-android`** (matrix debug/release): checks out, restores `.env` (`ENV_FILE`, used only to extract non-secret build defines), writes
-  `google-services.json` for prod + dev, decodes `keystore.jks`, writes `key.properties`,
-  builds:
-  - release: `flutter build appbundle --release --flavor production --build-number=<run_number>`
-  - debug: `flutter build apk --debug --flavor production`
-  Uploads AAB as artifact `android-release-build`. Cleans keystore/key.properties afterwards.
-- **`deploy-android`** (only on `workflow_dispatch`): installs Fastlane, downloads the AAB,
-  places it at `build/app/outputs/bundle/productionRelease/app-production-release.aab`,
-  writes the Play service key, then runs:
-  - `production`  -> lane `upload_production_aab`
-  - anything else (`development`/`internal`) -> lane `upload_internal_aab`
-- **Version plumbing**: workflow exports `VERSION_CODE=${{ github.run_number }}` and
-  `VERSION_NAME` (parsed from `pubspec.yaml` before `+`). Fastlane `load_flutter_properties`
-  prefers these env vars over `local.properties`.
-- **Changelog**: Fastlane `ensure_changelog` reads `android/release_notes_<VERSION_NAME>.txt`
-  and copies it to `android/fastlane/metadata/android/en-US/changelogs/<VERSION_CODE>.txt`.
-- **Concurrency**: `concurrency.group = <workflow>-<ref>` blocks overlapping runs on the same
-  branch; a queued dispatch waits for the in-progress run to finish (no auto-cancel).
+No repository variables are currently in use.
 
 ---
 
-## 3. Deploy Commands (run on a machine with the GitHub token)
+## 4. Fastlane lanes (`cd android`)
 
-The `gh` CLI is not authenticated on the build host; use the REST API with a PAT that has
-`actions:write`. The token is stored at `/tmp/opencode/ghtoken` on the host.
-
-### Prerequisites
-```bash
-TOKEN=$(cat /tmp/opencode/ghtoken)
-API=https://api.github.com/repos/ErBishalBudhathoki/CareNest/actions/workflows/267597313/dispatches
-```
-
-### Test / debug (internal track — quick feedback)
-```bash
-curl -s -X POST -H "Authorization: Bearer $TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  "$API" -d '{"ref":"main","inputs":{"deploy_target":"internal","skip_tests":"true"}}'
-```
-- Skips the test job, still runs security-scan + builds, then uploads the AAB to the
-  **internal testing** track. Version name from pubspec, code = next run_number.
-- Debug APK artifact `android-debug-build` is produced on every run.
-
-### Release (production track)
-```bash
-curl -s -X POST -H "Authorization: Bearer $TOKEN" \
-  -H "Accept: application/vnd.github+json" \
-  "$API" -d '{"ref":"main","inputs":{"deploy_target":"production","skip_tests":"false"}}'
-```
-- Uploads AAB to the **production** track on Play Console. **Only do this after an internal
-  test deploy passes.** No manual approval gate exists — this deploys immediately.
-
-### Watch progress
-```bash
-curl -s -H "Authorization: Bearer $TOKEN" \
-  "https://api.github.com/repos/ErBishalBudhathoki/CareNest/actions/runs?branch=main&per_page=3"
-```
-- Or open: https://github.com/ErBishalBudhathoki/CareNest/actions
-
-### Before every release
-1. Bump `version:` in `pubspec.yaml` (e.g. `4.4.1+53`). Version name must exceed the last
-   published version.
-2. Update `android/release_notes_<new-version>.txt` — **must be ≤ 500 characters** (Play cap).
-3. Commit + push to `main`, wait for the push CI to go green.
-4. Dispatch `internal`, then dispatch `production`.
+| Lane | Use |
+|---|---|
+| `verify_version_code` | CI guard: code must beat every live track (needs `VERSION_CODE` env) |
+| `upload_internal_aab` | CI internal upload (AAB must exist; enforces release notes via `ensure_changelog`) |
+| `verify_store_metadata` | promotion pre-check: listing + screenshot aspect ratios (≤ 2:1) |
+| `promote_internal_to_production` | the **only** production path (needs `VERSION_CODE`; refuses codes not on internal or already on production) |
+| `increment_version_code` | local pubspec bump helper |
+| `capture_store_screenshots` | store screenshot capture |
+| `deploy_internal` / `deploy_development` | legacy local build+upload; `deploy_development` is misnamed (builds the production entry) |
+| `upload_production_aab` / `deploy_production` | **gated off** by `assert_no_direct_production!` (escape hatch: `ALLOW_DIRECT_PRODUCTION=true` — do not use) |
 
 ---
 
-## 4. Files & Secrets — What Is Needed and How It Is Stored
+## 5. Local paths
 
-### Secrets (GitHub → Settings → Secrets and variables → Actions)
-| Secret | Purpose | Where written in CI |
-|---|---|---|
-| `ANDROID_KEYSTORE_BASE64` | base64 of `keystore.jks` | `android/app/keystore.jks` (deleted after build) |
-| `ANDROID_KEYSTORE_PASSWORD` | keystore store password | `android/key.properties` (deleted after build) |
-| `ANDROID_KEY_ALIAS` | signing key alias | `android/key.properties` |
-| `ANDROID_KEY_PASSWORD` | signing key password | `android/key.properties` |
-| `ENV_FILE` | base64 of real `.env` (Firebase, URLs, etc.) | `./.env` (only `PRODUCTION_URL`/`DEVELOPMENT_URL`/`UNIVERSAL_LINK_HOST` are read and passed via `--dart-define`; **not bundled into the app**) |
-| `GOOGLE_SERVICES_JSON` | production `google-services.json` | `android/app/google-services.json` |
-| `GOOGLE_SERVICES_JSON_DEV` | development `google-services.json` | `android/app/src/development/google-services.json` |
-| `GOOGLE_PLAY_API_KEY` | Fastlane service-account JSON (Play Console API access) | `android/fastlane/google-play-service-key.json` (deleted after deploy) |
-| `SLACK_WEBHOOK_URL` | failure notifications | consumed by `notify-failure` job |
-
-### On the build host (not in the repo)
-| Item | Path | Notes |
-|---|---|---|
-| GitHub PAT (actions:write) | `/tmp/opencode/ghtoken` | used for dispatch + run polling |
-| Git credentials | `/home/opc/.git-credentials` | owned by `opc`; used for `git push` |
-| Flutter SDK | `/tmp/opencode/flutter` (v3.44.9) | not needed for deploys — CI builds |
-
-### In the repo (tracked)
-- `.github/workflows/flutter_ci_optimized.yml` — the one real deployment workflow
-- `pubspec.yaml` — `version: 4.4.0+52` (source of version name)
-- `android/fastlane/Fastfile` — lanes + version/changelog logic
-- `android/app/build.gradle` — release `minifyEnabled`/`shrinkResources` + signing config
-
-### In the repo (gitignored — force-added, must be handled manually)
-- `android/release_notes_<version>.txt` — release note consumed by `ensure_changelog`
-  (tracked via `git add -f`; `*.txt` release notes are gitignored)
-- `android/local.properties` — NEVER used by CI anymore (version now comes from env)
-
----
-
-## 5. Handy Fastlane lanes (local, when a machine has the Android SDK)
-```bash
-cd android
-bundle exec fastlane upload_internal_aab    # upload existing AAB to internal
-bundle exec fastlane upload_production_aab  # upload existing AAB to production
-```
-Local builds still need `android/local.properties` + a locally built AAB; the CI path above
-is the supported flow.
+- **`android/deploy_internal_minor.sh`** — the local build+upload path (still
+  policy-correct): loads `.env`, bumps the version with rollback-on-failure,
+  strips dev-only plugins (`strip_dev_plugins.py`), injects the dev-backend
+  defines, uploads via `upload_internal_aab`.
+- **`android/deploy_with_notes.sh`** — **stale, do not use**: builds without
+  URL defines (the app crashes at startup with "base URL is empty") and its
+  production path is gated off.
+- Store listing assets: `android/fastlane/metadata/android/en-US/` — icon,
+  8 phone screenshots, title/short/full description, per-code changelogs.
+  Promotion re-uploads them together with the release.
 
 ---
 
 ## 6. Gotchas
-- Play caps release notes at **500 characters**; longer notes fail the deploy (`31245145968`).
-- Version name must strictly increase vs the latest published one (Play enforces it).
-- Deploys happen on the **push trigger's** concurrency group — a push run must finish before a
-  dispatched run can start.
-- The `deploy-android` job only runs when `github.event_name == 'workflow_dispatch'`; pushes
-  will never deploy even if the workflow file is edited.
-- Production deploys are **not** gated by manual approval in the UI — double-check target.
+
+- **`FLUTTER_APP_FLAVOR` is reserved** by the Flutter framework: `--flavor`
+  injects the define automatically and passing it via `--dart-define` is a hard
+  `toolExit`. Never add it to build commands.
+- **Pre-commit hook + binary files**: `scripts/check_sensitive_files.sh` fails
+  on commits that add/modify binaries (`sed: illegal byte sequence` under
+  `set -e`). Known, unfixed — use `--no-verify` with a note in the commit
+  message when unavoidable.
+- A red deploy-guard run after a push without a version bump is **expected
+  noise**, not a regression — nothing deploys.
+- Play CDN/device caches can delay icon/screenshot display by hours after an
+  upload.
+- `dart pub audit` does not exist in Dart 3.11 — the removed CI step was a
+  permanent false warning. Dependency coverage = Trivy + Dependabot.
+- Promotion resolves the AAB's versionName from the **commit that set that
+  versionCode** (not the current checkout), so changelog/metadata can't drift
+  from the binary.

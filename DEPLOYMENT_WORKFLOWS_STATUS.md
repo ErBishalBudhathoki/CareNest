@@ -1,5 +1,11 @@
 # Backend Deployment Workflows - Status Summary
 
+> **⚠️ Historical document (point-in-time snapshot).** The repository migration
+> it describes is complete — the backend repo owns `.github/workflows/`
+> (including `backend-deploy-dev-hybrid.yml`, which deploys on push to `dev`).
+> Current backend deploy + secrets model: see `AGENTS.md` → "Backend repo
+> operations". Do not follow the "Next Steps" below.
+
 **Date**: February 15, 2026  
 **Issue**: Backend deployment URL exposure + repository location
 

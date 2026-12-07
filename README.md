@@ -152,6 +152,22 @@ flutter build ios --release --flavor production
 flutter build web --release --no-wasm-dry-run
 ```
 
+### Release & Deployment
+
+- Pushing to `main` runs CI and **auto-deploys to the Play internal track**.
+  Every deploy-intended push must bump `version: <name>+<code>` in
+  `pubspec.yaml` (the code must be strictly higher than every live Play track)
+  and provide `android/release_notes_<version name>.txt` (non-empty, ≤ 500
+  characters) — both are enforced by the pipeline.
+- Internal builds intentionally target the **dev backend** while the
+  production backend is offline: CI injects `DEVELOPMENT_URL` for both URL
+  defines (plus the subscription ID and dev-reset flag).
+- Production releases happen only through the manual **Promote Internal to
+  Production** GitHub Actions workflow, which promotes an exact tested
+  internal versionCode — it never rebuilds.
+- Full runbook: [`ANDROID_PLAY_DEPLOYMENT.md`](ANDROID_PLAY_DEPLOYMENT.md);
+  agent/operator rules: [`AGENTS.md`](AGENTS.md).
+
 ### Backend
 
 The backend is maintained in a separate repository. Clone and follow its README for detailed setup.
