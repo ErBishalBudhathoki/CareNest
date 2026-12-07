@@ -1688,13 +1688,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customPricingSaved => 'Custom pricing saved successfully';
 
   @override
-  String get checklistProgressSaved => 'Checklist progress saved';
-
-  @override
-  String get checklistProgressSaveFailed =>
-      'Could not save checklist progress. Please try again.';
-
-  @override
   String get customReportBuilder => 'Custom Report Builder';
 
   @override
@@ -9441,4 +9434,230 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeRangeLast90Days => 'Last 90 days';
+
+  @override
+  String get checklistProgressSaved => 'Checklist progress saved';
+
+  @override
+  String get checklistProgressSaveFailed =>
+      'Could not save checklist progress. Please try again.';
+
+  @override
+  String get payrollAdjustmentsTitle => 'Payroll Adjustments';
+
+  @override
+  String get payrollTabAudit => 'Audit Trail';
+
+  @override
+  String get payrollTabNew => 'New Adjustment';
+
+  @override
+  String get payrollTabBenchmarks => 'Benchmarks';
+
+  @override
+  String get payrollRetry => 'Retry';
+
+  @override
+  String get payrollNoAdjustments =>
+      'No payroll adjustments yet. Create one from the New Adjustment tab.';
+
+  @override
+  String get payrollReverted =>
+      'Adjustment reverted — exact pay rates restored';
+
+  @override
+  String get payrollConfirmRevertTitle => 'Revert adjustment?';
+
+  @override
+  String get payrollConfirmRevertBody =>
+      'This restores every affected employee\'s exact pay state from before the adjustment. A documented reason is required and recorded in the audit trail.';
+
+  @override
+  String get payrollRevertReasonLabel => 'Reason for reverting';
+
+  @override
+  String get payrollRevertReasonHint =>
+      'e.g. Rate applied in error; superseded by correction';
+
+  @override
+  String get payrollRevertButton => 'Revert';
+
+  @override
+  String get payrollStatusDraft => 'DRAFT';
+
+  @override
+  String get payrollStatusApplied => 'APPLIED';
+
+  @override
+  String get payrollStatusReverted => 'REVERTED';
+
+  @override
+  String get payrollAffectedEmployees => 'affected employees';
+
+  @override
+  String get payrollEffectiveDate => 'Effective date';
+
+  @override
+  String get payrollReason => 'Reason';
+
+  @override
+  String get payrollAuditTrail => 'Audit trail';
+
+  @override
+  String get payrollCreatedByLabel => 'Created by';
+
+  @override
+  String get payrollAppliedByLabel => 'Applied by';
+
+  @override
+  String get payrollRevertedByLabel => 'Reverted by';
+
+  @override
+  String get payrollSkipped => 'Skipped';
+
+  @override
+  String get payrollNewIntro =>
+      'Raise pay for your workforce by a percentage. Every adjustment is documented (who, when, why) and fully auditable — and can be reverted exactly.';
+
+  @override
+  String get payrollAdjustmentName => 'Adjustment name';
+
+  @override
+  String get payrollAdjustmentNameHint => 'e.g. Dec 2026 SCHADS home-care rise';
+
+  @override
+  String get payrollPercentRaise => 'Percentage raise (%)';
+
+  @override
+  String get payrollPercentHint => 'e.g. 15';
+
+  @override
+  String get payrollScope => 'Who it affects';
+
+  @override
+  String get payrollScopeAll => 'Everyone';
+
+  @override
+  String get payrollScopeLevels => 'By pay point';
+
+  @override
+  String get payrollLevelsHint =>
+      'Pay points, comma-separated (e.g. 2.3, 2.4, 3.1)';
+
+  @override
+  String get payrollPickDate => 'Pick effective date';
+
+  @override
+  String get payrollReasonHint =>
+      'Why is this raise happening? (min 10 characters — recorded permanently)';
+
+  @override
+  String get payrollPreviewButton => 'Preview impact';
+
+  @override
+  String get payrollAffectedPreview => 'Affected employees (preview)';
+
+  @override
+  String get payrollCreateDraft => 'Save draft';
+
+  @override
+  String get payrollCreateAndApply => 'Create & apply';
+
+  @override
+  String get payrollValidationName =>
+      'Give the adjustment a name (min 3 characters)';
+
+  @override
+  String get payrollValidationPercent =>
+      'Enter a raise percentage between 0.01% and 100%';
+
+  @override
+  String get payrollValidationDate => 'Pick an effective date';
+
+  @override
+  String get payrollValidationLevels => 'Enter at least one pay point';
+
+  @override
+  String get payrollValidationReason =>
+      'A reason of at least 10 characters is required';
+
+  @override
+  String get payrollCreateFailed => 'Could not create the adjustment';
+
+  @override
+  String get payrollDraftCreated =>
+      'Draft saved — apply it from the Audit Trail tab';
+
+  @override
+  String get payrollConfirmApplyTitle => 'Apply this raise?';
+
+  @override
+  String get payrollConfirmApplyBody =>
+      'This updates employee pay records immediately for shifts on/after the effective date. Historical payslips keep their original rates. This action is auditable and can be reverted.';
+
+  @override
+  String get payrollApplyButton => 'Apply';
+
+  @override
+  String get payrollApplied => 'Adjustment applied';
+
+  @override
+  String get payrollBenchmarkTitle => 'Pay vs NDIA cost model';
+
+  @override
+  String get payrollBenchmarkModel => 'Model';
+
+  @override
+  String get payrollBenchmarkWorkforce => 'Workforce';
+
+  @override
+  String get payrollBenchmarkedLabel => 'Benchmarked';
+
+  @override
+  String get payrollBenchmarkUnmappedLabel => 'Unmapped';
+
+  @override
+  String get payrollBelowCostLabel => 'Below cost';
+
+  @override
+  String get payrollBenchmarkReference => 'Reference cap';
+
+  @override
+  String get payrollBenchmarkReferenceFallback =>
+      'Reference cap: not configured';
+
+  @override
+  String get payrollAverageHeadroom => 'Average headroom under cap';
+
+  @override
+  String get payrollBenchmarkByLevel => 'By DSW level';
+
+  @override
+  String payrollBelowCostAlert(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count employees are',
+      one: '1 employee is',
+    );
+    return '$_temp0 paid below the NDIA modelled cost of delivery. Review them for a raise.';
+  }
+
+  @override
+  String get payrollBenchmarkEmployees => 'Employees';
+
+  @override
+  String get payrollCurrentRate => 'Current';
+
+  @override
+  String get payrollBelowCostShort => 'BELOW COST';
+
+  @override
+  String get payrollAboveCostShort => 'OK';
+
+  @override
+  String get payrollHeadroom => 'Headroom';
+
+  @override
+  String get payrollModelCost => 'Model cost';
 }

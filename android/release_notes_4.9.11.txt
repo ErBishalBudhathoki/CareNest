@@ -1,0 +1,1 @@
+Carenest 4.9.11: new Payroll Adjustments admin surface — bulk pay raises with a full audit trail (who/when/why), effective-dated rate overrides that keep historical payslips intact, one-tap revert, and NDIA cost-model benchmarking against 2026-27 price caps. Also includes the December 2026 NDIS price update. Internal build targeting the dev backend.

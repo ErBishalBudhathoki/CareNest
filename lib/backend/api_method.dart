@@ -193,6 +193,82 @@ class ApiMethod extends ChangeNotifier {
     return await get(endpoint);
   }
 
+  // ---- Payroll adjustments (org-scoped admin surface) ----
+  // Backend: routes/payrollAdjustmentRoutes.js — every call carries
+  // x-organization-id automatically; the backend scopes by org and requires
+  // admin role. Audit trail: who/when/why/what for every pay change.
+
+  Future<Map<String, dynamic>> getPayrollAdjustments({
+    String? status,
+    int limit = 50,
+    int skip = 0,
+  }) async {
+    final qs = <String>[];
+    if (status != null && status.isNotEmpty) qs.add('status=$status');
+    qs.add('limit=$limit');
+    qs.add('skip=$skip');
+    return await get('payroll-adjustments?${qs.join('&')}');
+  }
+
+  Future<Map<String, dynamic>> getPayrollAdjustment(String id) async {
+    return await get('payroll-adjustments/$id');
+  }
+
+  Future<Map<String, dynamic>> previewPayrollAdjustment({
+    required double percentRaise,
+    Map<String, dynamic>? scope,
+  }) async {
+    final body = <String, dynamic>{'percentRaise': percentRaise};
+    if (scope != null) body['scope'] = scope;
+    return await post('payroll-adjustments/preview', body: body);
+  }
+
+  Future<Map<String, dynamic>> createPayrollAdjustment({
+    required String name,
+    required double percentRaise,
+    required String effectiveDate,
+    required String reason,
+    String source = 'business_decision',
+    Map<String, dynamic>? scope,
+  }) async {
+    final body = <String, dynamic>{
+      'name': name,
+      'percentRaise': percentRaise,
+      'effectiveDate': effectiveDate,
+      'reason': reason,
+      'source': source,
+    };
+    if (scope != null) body['scope'] = scope;
+    return await post('payroll-adjustments', body: body);
+  }
+
+  Future<Map<String, dynamic>> applyPayrollAdjustment(String id) async {
+    return await post('payroll-adjustments/$id/apply');
+  }
+
+  Future<Map<String, dynamic>> revertPayrollAdjustment(
+    String id,
+    String reason,
+  ) async {
+    return await post(
+      'payroll-adjustments/$id/revert',
+      body: {'reason': reason},
+    );
+  }
+
+  Future<Map<String, dynamic>> getPayrollBenchmarkSummary({
+    String? supportItemNumber,
+  }) async {
+    final endpoint = (supportItemNumber != null && supportItemNumber.isNotEmpty)
+        ? 'payroll-adjustments/benchmark/summary?supportItemNumber=$supportItemNumber'
+        : 'payroll-adjustments/benchmark/summary';
+    return await get(endpoint);
+  }
+
+  Future<Map<String, dynamic>> getPayrollBenchmark(String employeeId) async {
+    return await get('payroll-adjustments/benchmark/$employeeId');
+  }
+
   // HTTP Methods for RESTful API calls
   Future<Map<String, dynamic>> get(
     String endpoint, {

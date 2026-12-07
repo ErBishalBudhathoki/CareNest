@@ -3148,18 +3148,6 @@ abstract class AppLocalizations {
   /// **'Custom pricing saved successfully'**
   String get customPricingSaved;
 
-  /// No description provided for @checklistProgressSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Checklist progress saved'**
-  String get checklistProgressSaved;
-
-  /// No description provided for @checklistProgressSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save checklist progress. Please try again.'**
-  String get checklistProgressSaveFailed;
-
   /// No description provided for @customReportBuilder.
   ///
   /// In en, this message translates to:
@@ -17245,6 +17233,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last 90 days'**
   String get timeRangeLast90Days;
+
+  /// No description provided for @checklistProgressSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist progress saved'**
+  String get checklistProgressSaved;
+
+  /// No description provided for @checklistProgressSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save checklist progress. Please try again.'**
+  String get checklistProgressSaveFailed;
+
+  /// No description provided for @payrollAdjustmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll Adjustments'**
+  String get payrollAdjustmentsTitle;
+
+  /// No description provided for @payrollTabAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit Trail'**
+  String get payrollTabAudit;
+
+  /// No description provided for @payrollTabNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New Adjustment'**
+  String get payrollTabNew;
+
+  /// No description provided for @payrollTabBenchmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmarks'**
+  String get payrollTabBenchmarks;
+
+  /// No description provided for @payrollRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get payrollRetry;
+
+  /// No description provided for @payrollNoAdjustments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payroll adjustments yet. Create one from the New Adjustment tab.'**
+  String get payrollNoAdjustments;
+
+  /// No description provided for @payrollReverted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment reverted — exact pay rates restored'**
+  String get payrollReverted;
+
+  /// No description provided for @payrollConfirmRevertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert adjustment?'**
+  String get payrollConfirmRevertTitle;
+
+  /// No description provided for @payrollConfirmRevertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This restores every affected employee\'s exact pay state from before the adjustment. A documented reason is required and recorded in the audit trail.'**
+  String get payrollConfirmRevertBody;
+
+  /// No description provided for @payrollRevertReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for reverting'**
+  String get payrollRevertReasonLabel;
+
+  /// No description provided for @payrollRevertReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rate applied in error; superseded by correction'**
+  String get payrollRevertReasonHint;
+
+  /// No description provided for @payrollRevertButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get payrollRevertButton;
+
+  /// No description provided for @payrollStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT'**
+  String get payrollStatusDraft;
+
+  /// No description provided for @payrollStatusApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'APPLIED'**
+  String get payrollStatusApplied;
+
+  /// No description provided for @payrollStatusReverted.
+  ///
+  /// In en, this message translates to:
+  /// **'REVERTED'**
+  String get payrollStatusReverted;
+
+  /// No description provided for @payrollAffectedEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'affected employees'**
+  String get payrollAffectedEmployees;
+
+  /// No description provided for @payrollEffectiveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective date'**
+  String get payrollEffectiveDate;
+
+  /// No description provided for @payrollReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get payrollReason;
+
+  /// No description provided for @payrollAuditTrail.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit trail'**
+  String get payrollAuditTrail;
+
+  /// No description provided for @payrollCreatedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by'**
+  String get payrollCreatedByLabel;
+
+  /// No description provided for @payrollAppliedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied by'**
+  String get payrollAppliedByLabel;
+
+  /// No description provided for @payrollRevertedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverted by'**
+  String get payrollRevertedByLabel;
+
+  /// No description provided for @payrollSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get payrollSkipped;
+
+  /// No description provided for @payrollNewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise pay for your workforce by a percentage. Every adjustment is documented (who, when, why) and fully auditable — and can be reverted exactly.'**
+  String get payrollNewIntro;
+
+  /// No description provided for @payrollAdjustmentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment name'**
+  String get payrollAdjustmentName;
+
+  /// No description provided for @payrollAdjustmentNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Dec 2026 SCHADS home-care rise'**
+  String get payrollAdjustmentNameHint;
+
+  /// No description provided for @payrollPercentRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage raise (%)'**
+  String get payrollPercentRaise;
+
+  /// No description provided for @payrollPercentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 15'**
+  String get payrollPercentHint;
+
+  /// No description provided for @payrollScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Who it affects'**
+  String get payrollScope;
+
+  /// No description provided for @payrollScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get payrollScopeAll;
+
+  /// No description provided for @payrollScopeLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'By pay point'**
+  String get payrollScopeLevels;
+
+  /// No description provided for @payrollLevelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay points, comma-separated (e.g. 2.3, 2.4, 3.1)'**
+  String get payrollLevelsHint;
+
+  /// No description provided for @payrollPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick effective date'**
+  String get payrollPickDate;
+
+  /// No description provided for @payrollReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is this raise happening? (min 10 characters — recorded permanently)'**
+  String get payrollReasonHint;
+
+  /// No description provided for @payrollPreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview impact'**
+  String get payrollPreviewButton;
+
+  /// No description provided for @payrollAffectedPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected employees (preview)'**
+  String get payrollAffectedPreview;
+
+  /// No description provided for @payrollCreateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get payrollCreateDraft;
+
+  /// No description provided for @payrollCreateAndApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Create & apply'**
+  String get payrollCreateAndApply;
+
+  /// No description provided for @payrollValidationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the adjustment a name (min 3 characters)'**
+  String get payrollValidationName;
+
+  /// No description provided for @payrollValidationPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a raise percentage between 0.01% and 100%'**
+  String get payrollValidationPercent;
+
+  /// No description provided for @payrollValidationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an effective date'**
+  String get payrollValidationDate;
+
+  /// No description provided for @payrollValidationLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one pay point'**
+  String get payrollValidationLevels;
+
+  /// No description provided for @payrollValidationReason.
+  ///
+  /// In en, this message translates to:
+  /// **'A reason of at least 10 characters is required'**
+  String get payrollValidationReason;
+
+  /// No description provided for @payrollCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the adjustment'**
+  String get payrollCreateFailed;
+
+  /// No description provided for @payrollDraftCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved — apply it from the Audit Trail tab'**
+  String get payrollDraftCreated;
+
+  /// No description provided for @payrollConfirmApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply this raise?'**
+  String get payrollConfirmApplyTitle;
+
+  /// No description provided for @payrollConfirmApplyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This updates employee pay records immediately for shifts on/after the effective date. Historical payslips keep their original rates. This action is auditable and can be reverted.'**
+  String get payrollConfirmApplyBody;
+
+  /// No description provided for @payrollApplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get payrollApplyButton;
+
+  /// No description provided for @payrollApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment applied'**
+  String get payrollApplied;
+
+  /// No description provided for @payrollBenchmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay vs NDIA cost model'**
+  String get payrollBenchmarkTitle;
+
+  /// No description provided for @payrollBenchmarkModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get payrollBenchmarkModel;
+
+  /// No description provided for @payrollBenchmarkWorkforce.
+  ///
+  /// In en, this message translates to:
+  /// **'Workforce'**
+  String get payrollBenchmarkWorkforce;
+
+  /// No description provided for @payrollBenchmarkedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmarked'**
+  String get payrollBenchmarkedLabel;
+
+  /// No description provided for @payrollBenchmarkUnmappedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmapped'**
+  String get payrollBenchmarkUnmappedLabel;
+
+  /// No description provided for @payrollBelowCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Below cost'**
+  String get payrollBelowCostLabel;
+
+  /// No description provided for @payrollBenchmarkReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference cap'**
+  String get payrollBenchmarkReference;
+
+  /// No description provided for @payrollBenchmarkReferenceFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference cap: not configured'**
+  String get payrollBenchmarkReferenceFallback;
+
+  /// No description provided for @payrollAverageHeadroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Average headroom under cap'**
+  String get payrollAverageHeadroom;
+
+  /// No description provided for @payrollBenchmarkByLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'By DSW level'**
+  String get payrollBenchmarkByLevel;
+
+  /// No description provided for @payrollBelowCostAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 employee is} other{{count} employees are}} paid below the NDIA modelled cost of delivery. Review them for a raise.'**
+  String payrollBelowCostAlert(int count);
+
+  /// No description provided for @payrollBenchmarkEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get payrollBenchmarkEmployees;
+
+  /// No description provided for @payrollCurrentRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get payrollCurrentRate;
+
+  /// No description provided for @payrollBelowCostShort.
+  ///
+  /// In en, this message translates to:
+  /// **'BELOW COST'**
+  String get payrollBelowCostShort;
+
+  /// No description provided for @payrollAboveCostShort.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get payrollAboveCostShort;
+
+  /// No description provided for @payrollHeadroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Headroom'**
+  String get payrollHeadroom;
+
+  /// No description provided for @payrollModelCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Model cost'**
+  String get payrollModelCost;
 }
 
 class _AppLocalizationsDelegate

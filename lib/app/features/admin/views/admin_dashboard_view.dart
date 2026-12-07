@@ -64,6 +64,7 @@ import 'package:carenest/app/features/realtime_portal/views/realtime_portal_dash
 import 'package:carenest/app/features/workforce_optimization/views/workforce_optimization_dashboard.dart';
 import 'package:carenest/app/features/care_intelligence/views/care_intelligence_dashboard.dart';
 import 'package:carenest/app/features/financial_intelligence/views/financial_intelligence_dashboard.dart';
+import 'package:carenest/app/features/admin/views/payroll/payroll_adjustments_view.dart';
 import 'package:carenest/config/environment.dart';
 
 class AdminDashboardView extends ConsumerStatefulWidget {
@@ -1726,6 +1727,23 @@ class _AdminDashboardViewControllerState
               color: BauhausDesign.primary,
               onTap: _navigateToApiUsageDashboard,
             ),
+          CommandAction(
+            icon: Icon(Icons.trending_up_rounded),
+            title: 'Payroll Adjustments',
+            subtitle: 'Bulk raises, audit trail & cost benchmarks',
+            color: BauhausDesign.secondary,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => PayrollAdjustmentsView(
+                  email: widget.email,
+                  organizationId: widget.organizationId,
+                  organizationName: widget.organizationName,
+                  organizationCode: widget.organizationCode,
+                ),
+              ),
+            ),
+          ),
           CommandAction(
             icon: Icon(Icons.download_rounded),
             title: 'Payroll Export',
