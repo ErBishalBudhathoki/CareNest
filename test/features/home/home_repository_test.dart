@@ -80,8 +80,11 @@ void main() {
 
   test('builds an in-progress card from a day-first schedule date', () async {
     final now = DateTime.now();
-    final start = now.subtract(const Duration(hours: 1));
-    final end = now.add(const Duration(hours: 1));
+    // Anchor the shift to a full-day window on the schedule date: with
+    // now-1h/now+1h the start falls on the previous day near midnight while
+    // _dayFirst(now) stays today, making the assertion time-of-day dependent.
+    final start = DateTime(now.year, now.month, now.day, 0, 0);
+    final end = DateTime(now.year, now.month, now.day, 23, 59);
 
     final repo = HomeRepository(
       _FakeApiMethod(
