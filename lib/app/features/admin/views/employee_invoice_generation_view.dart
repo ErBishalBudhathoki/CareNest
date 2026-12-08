@@ -6,6 +6,7 @@ import 'package:carenest/app/features/admin/utils/employee_invoice_validation.da
 import 'package:carenest/app/features/admin/viewmodels/bank_details_viewmodel.dart';
 import 'package:carenest/app/features/admin/views/bank_details_view.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/shared/utils/pdf/pdf_viewer_io.dart';
 import 'package:carenest/backend/api_method.dart';
@@ -487,42 +488,75 @@ class _EmployeeInvoiceGenerationViewState
       final start = _dateRange!.start;
       final end = _dateRange!.end;
 
-      final paths = await service.generateInvoicesWithPricing(
-        context,
-        selectedEmployeesAndClients: selectionPayload,
-        organizationId: widget.organizationId,
-        validatePrices: false,
-        includeDetailedPricingInfo: false,
-        applyTax: _includeTax,
-        taxRate: _includeTax ? _taxRate : 0.0,
-        includeExpenses: _includeExpenses,
-        useAdminBankDetails: false,
-        startDate: start,
-        endDate: end,
-        invoiceType: 'employee',
-        applyMinEngagement: _applyMinEngagement,
-      );
-      final uniquePaths = _dedupePdfPaths(paths);
-
-      final invoices = service.invoices;
-      final results = <_GeneratedPdfResult>[];
-      for (int i = 0; i < uniquePaths.length; i++) {
-        final dynamic rawInvoice = i < invoices.length ? invoices[i] : null;
-        final invoice = rawInvoice is Map
-            ? Map<String, dynamic>.from(rawInvoice)
-            : <String, dynamic>{};
-        final List<String> receipts = _includeExpenses
-            ? _extractReceiptUrlsFromInvoice(invoice)
-            : const <String>[];
-        results.add(
-          _GeneratedPdfResult(pdfPath: uniquePaths[i], receiptUrls: receipts),
+      Future<List<String>> runGeneration({
+        bool allowBlocked = false,
+        String? reason,
+      }) {
+        return service.generateInvoicesWithPricing(
+          context,
+          selectedEmployeesAndClients: selectionPayload,
+          organizationId: widget.organizationId,
+          validatePrices: false,
+          includeDetailedPricingInfo: false,
+          applyTax: _includeTax,
+          taxRate: _includeTax ? _taxRate : 0.0,
+          includeExpenses: _includeExpenses,
+          useAdminBankDetails: false,
+          startDate: start,
+          endDate: end,
+          invoiceType: 'employee',
+          applyMinEngagement: _applyMinEngagement,
+          allowBlockedItems: allowBlocked,
+          blockedOverrideReason: reason,
         );
       }
 
-      setState(() {
-        _generatedResults = results;
-        _isGenerating = false;
-      });
+      void applyResults(List<String> generatedPaths) {
+        final unique = _dedupePdfPaths(generatedPaths);
+        final invoices = service.invoices;
+        final results = <_GeneratedPdfResult>[];
+        for (int i = 0; i < unique.length; i++) {
+          final dynamic rawInvoice = i < invoices.length ? invoices[i] : null;
+          final invoice = rawInvoice is Map
+              ? Map<String, dynamic>.from(rawInvoice)
+              : <String, dynamic>{};
+          final List<String> receipts = _includeExpenses
+              ? _extractReceiptUrlsFromInvoice(invoice)
+              : const <String>[];
+          results.add(
+            _GeneratedPdfResult(pdfPath: unique[i], receiptUrls: receipts),
+          );
+        }
+        setState(() {
+          _generatedResults = results;
+          _isGenerating = false;
+        });
+      }
+
+      var paths = await runGeneration();
+      applyResults(paths);
+
+      // Registration policy: report clamped quotes and blocked-category
+      // exclusions; offer the documented include-anyway override.
+      final l10nGen = AppLocalizations.of(context)!;
+      final notes = service.registrationNotes;
+      final clamped = notes.where((n) => n['clamped'] == true).toList();
+      final blocked = notes.where((n) => n['blocked'] == true).toList();
+
+      if (clamped.isNotEmpty) {
+        _showSnackBar(l10nGen.invoiceRegClampedNote(clamped.length));
+      }
+
+      if (blocked.isNotEmpty && mounted) {
+        final reason = await _promptBlockedInclusion(context, blocked);
+        if (reason != null && mounted) {
+          setState(() => _isGenerating = true);
+          paths = await runGeneration(allowBlocked: true, reason: reason);
+          applyResults(paths);
+        } else if (mounted) {
+          _showSnackBar(l10nGen.invoiceRegBlockedExcluded(blocked.length));
+        }
+      }
 
       if (paths.isEmpty) {
         _showSnackBar('Invoice generation returned no PDFs.', isError: true);
@@ -530,7 +564,9 @@ class _EmployeeInvoiceGenerationViewState
       }
 
       HapticFeedback.lightImpact();
-      _showSnackBar('Generated ${uniquePaths.length} invoice PDF(s).');
+      _showSnackBar(
+        'Generated ${_dedupePdfPaths(paths).length} invoice PDF(s).',
+      );
     } catch (e) {
       final errorText = _friendlyGenerateError(e);
       setState(() {
@@ -539,6 +575,61 @@ class _EmployeeInvoiceGenerationViewState
       });
       _showSnackBar(errorText, isError: true);
     }
+  }
+
+  Future<String?> _promptBlockedInclusion(
+    BuildContext context,
+    List<Map<String, dynamic>> blocked,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.invoiceRegBlockedTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.invoiceRegBlockedBody),
+            const SizedBox(height: 8),
+            ...blocked.map(
+              (n) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  '• ${n['description'] ?? n['ndisItemNumber'] ?? ''}'
+                  '${n['key'] != null ? ' (${n['key']})' : ''}',
+                  style: BauhausDesign.getTextTheme(dialogContext).bodySmall,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            BauhausTextField(
+              controller: controller,
+              maxLines: 2,
+              label: l10n.invoiceRegReasonLabel,
+              hintText: l10n.invoiceRegReasonHint,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.cancel),
+          ),
+          BauhausActionButton(
+            text: l10n.invoiceRegInclude,
+            variant: BauhausActionVariant.danger,
+            isSmall: true,
+            onPressed: () {
+              final reason = controller.text.trim();
+              if (reason.length < 10) return;
+              Navigator.of(dialogContext).pop(reason);
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   bool _isBankDetailsMissingMessage(String text) {

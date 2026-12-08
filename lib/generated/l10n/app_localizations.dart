@@ -17989,6 +17989,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Response recorded'**
   String get priceConsentsResponded;
+
+  /// No description provided for @invoiceRegClampedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line item was adjusted to the unregistered-provider maximum rate} other{{count} line items were adjusted to the unregistered-provider maximum rate}}'**
+  String invoiceRegClampedNote(int count);
+
+  /// No description provided for @invoiceRegBlockedExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item was excluded: unregistered providers cannot invoice it} other{{count} items were excluded: unregistered providers cannot invoice them}}'**
+  String invoiceRegBlockedExcluded(int count);
+
+  /// No description provided for @invoiceRegBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items requiring confirmation'**
+  String get invoiceRegBlockedTitle;
+
+  /// No description provided for @invoiceRegBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unregistered providers cannot invoice the following items. Include them anyway?'**
+  String get invoiceRegBlockedBody;
+
+  /// No description provided for @invoiceRegReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for including'**
+  String get invoiceRegReasonLabel;
+
+  /// No description provided for @invoiceRegReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. care-plan requirement confirmed with participant'**
+  String get invoiceRegReasonHint;
+
+  /// No description provided for @invoiceRegInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include anyway'**
+  String get invoiceRegInclude;
 }
 
 class _AppLocalizationsDelegate

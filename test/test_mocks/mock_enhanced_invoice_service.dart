@@ -31,6 +31,8 @@ class MockEnhancedInvoiceService extends EnhancedInvoiceService {
     String? invoiceType,
     bool applyMinEngagement = true,
     Map<String, dynamic>? recurrence,
+    bool allowBlockedItems = false,
+    String? blockedOverrideReason,
   }) async {
     final paths = <String>[];
     _invoices.clear();

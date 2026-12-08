@@ -146,6 +146,11 @@ class EnhancedInvoiceService {
   String _errorMessage = '';
   List<Map<String, dynamic>> _invoices = [];
 
+  /// Registration-policy notes from the most recent generation run:
+  /// blocked-category exclusions and clamped unregistered quotes. The UI
+  /// warns on these and offers the documented include-anyway override.
+  final List<Map<String, dynamic>> registrationNotes = [];
+
   bool get isLoading => _isLoading;
   String get errorMessage => _errorMessage;
   List<Map<String, dynamic>> get invoices => _invoices;
@@ -368,10 +373,13 @@ class EnhancedInvoiceService {
     String? invoiceType,
     bool applyMinEngagement = true,
     Map<String, dynamic>? recurrence,
+    bool allowBlockedItems = false,
+    String? blockedOverrideReason,
   }) async {
     try {
       _isLoading = true;
       _errorMessage = '';
+      registrationNotes.clear();
 
       // Define l10n for localization
       final l10n = AppLocalizations.of(context)!;
@@ -937,6 +945,15 @@ class EnhancedInvoiceService {
         );
       }
 
+      // Registration policy applies to every path (blocked exclusion +
+      // clamped quotes + notes for the UI), independent of validatePrices.
+      await _applyRegistrationPricing(
+        processedData,
+        organizationId: organizationId,
+        allowBlockedItems: allowBlockedItems,
+        blockedOverrideReason: blockedOverrideReason,
+      );
+
       // Store processed invoices
       _invoices = List<Map<String, dynamic>>.from(processedData['clients']);
 
@@ -1475,6 +1492,128 @@ class EnhancedInvoiceService {
   /// - Rounds applied prices and totals to 2 decimals for consistency.
   /// - Falls back to suggested price and cap APIs when bulk data is absent.
   /// - Returns a list of prompt payloads for items still missing pricing.
+  /// Registration-policy pass (unregistered providers, NDIA Jan-2027).
+  ///
+  /// Runs on EVERY generation path — including validatePrices:false flows
+  /// like the employee invoice view — so blocked categories are excluded
+  /// (with notes for the UI + an explicit include-anyway override) and
+  /// modifier-category quotes are clamped to the unregistered maximum.
+  /// Fail-safe: a lookup or resolution error never breaks generation.
+  Future<void> _applyRegistrationPricing(
+    Map<String, dynamic> processedData, {
+    String? organizationId,
+    bool allowBlockedItems = false,
+    String? blockedOverrideReason,
+  }) async {
+    if (organizationId == null || organizationId.isEmpty) return;
+    try {
+      final clients = processedData['clients'] as List<dynamic>? ?? [];
+      if (clients.isEmpty) return;
+
+      final numbers = <String>[];
+      for (final c in clients) {
+        if (c is! Map) continue;
+        final items =
+            (c['lineItems'] as List<dynamic>?) ??
+            (c['items'] as List<dynamic>?) ??
+            [];
+        for (final it in items) {
+          if (it is Map) {
+            final n = it['ndisItemNumber'] ?? it['itemCode'];
+            if (n != null) numbers.add(n.toString());
+          }
+        }
+      }
+      if (numbers.isEmpty) return;
+
+      final bulk = await _apiMethod.getBulkPricingLookup(
+        organizationId,
+        numbers.toSet().toList(),
+      );
+      if (bulk == null) return;
+
+      for (final c in clients) {
+        if (c is! Map) continue;
+        final items =
+            (c['lineItems'] as List<dynamic>?) ??
+            (c['items'] as List<dynamic>?) ??
+            [];
+        final excluded = <Map<dynamic, dynamic>>[];
+        for (final raw in items) {
+          if (raw is! Map<dynamic, dynamic>) continue;
+          final n = (raw['ndisItemNumber'] ?? raw['itemCode'])?.toString();
+          if (n == null) continue;
+          final pricing = bulk[n];
+          if (pricing is! Map) continue;
+          final blocked = pricing['registrationBlocked'];
+          final adjustment = pricing['registrationAdjustment'];
+
+          if (blocked is Map && blocked['key'] != null) {
+            if (!allowBlockedItems) {
+              registrationNotes.add({
+                'blocked': true,
+                'ndisItemNumber': n,
+                'description': raw['description'] ?? raw['itemName'] ?? '',
+                'key': blocked['key'],
+                'category': blocked['category'],
+              });
+              excluded.add(raw);
+              continue;
+            }
+            final meta = Map<dynamic, dynamic>.from(
+              raw['pricingMetadata'] as Map? ?? {},
+            );
+            meta['registrationBlocked'] = <dynamic, dynamic>{
+              ...Map<dynamic, dynamic>.from(blocked),
+              'overridden': true,
+              'overrideReason': (blockedOverrideReason ?? '').trim(),
+            };
+            raw['pricingMetadata'] = meta;
+            continue;
+          }
+
+          if (adjustment is Map && adjustment['threshold'] != null) {
+            final existing =
+                (raw['pricingMetadata'] as Map?)?['registrationAdjustment'];
+            if (existing == null) {
+              registrationNotes.add({
+                'blocked': false,
+                'clamped': true,
+                'ndisItemNumber': n,
+                'description': raw['description'] ?? raw['itemName'] ?? '',
+                'key': adjustment['key'],
+                'threshold': adjustment['threshold'],
+                'adjustedFrom': adjustment['adjustedFrom'],
+              });
+            }
+            final threshold = _asDouble(adjustment['threshold']);
+            final current = _asDouble(
+              raw['price'] ?? raw['rate'] ?? raw['unitPrice'],
+            );
+            if (threshold != null && current != null && current > threshold) {
+              raw['price'] = threshold;
+              raw['rate'] = threshold;
+              raw['unitPrice'] = threshold;
+              final qty = _asDouble(raw['quantity'] ?? raw['hours']) ?? 1;
+              raw['total'] = threshold * qty;
+              raw['amount'] = threshold * qty;
+              final meta = Map<dynamic, dynamic>.from(
+                raw['pricingMetadata'] as Map? ?? {},
+              );
+              meta['registrationAdjustment'] = adjustment;
+              raw['pricingMetadata'] = meta;
+            }
+          }
+        }
+        if (excluded.isNotEmpty) {
+          items.removeWhere((it) => excluded.any((x) => identical(x, it)));
+        }
+      }
+    } catch (e) {
+      debugPrint('Registration pricing pass skipped: $e');
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _checkForMissingPrices(
     Map<String, dynamic> processedData, {
     String? organizationId,

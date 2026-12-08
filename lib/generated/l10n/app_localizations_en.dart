@@ -9855,4 +9855,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceConsentsResponded => 'Response recorded';
+
+  @override
+  String invoiceRegClampedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count line items were adjusted to the unregistered-provider maximum rate',
+      one: '1 line item was adjusted to the unregistered-provider maximum rate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invoiceRegBlockedExcluded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items were excluded: unregistered providers cannot invoice them',
+      one: '1 item was excluded: unregistered providers cannot invoice it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invoiceRegBlockedTitle => 'Items requiring confirmation';
+
+  @override
+  String get invoiceRegBlockedBody =>
+      'Unregistered providers cannot invoice the following items. Include them anyway?';
+
+  @override
+  String get invoiceRegReasonLabel => 'Reason for including';
+
+  @override
+  String get invoiceRegReasonHint =>
+      'e.g. care-plan requirement confirmed with participant';
+
+  @override
+  String get invoiceRegInclude => 'Include anyway';
 }

@@ -4692,5 +4692,22 @@
   "priceConsentsDecline": "Decline",
   "priceConsentsConfirmAgree": "Agree to the new prices from the effective date shown?",
   "priceConsentsConfirmDecline": "Decline the new prices? Your provider may need to discuss alternatives with you.",
-  "priceConsentsResponded": "Response recorded"
+  "priceConsentsResponded": "Response recorded",
+  "invoiceRegClampedNote": "{count, plural, =1{1 line item was adjusted to the unregistered-provider maximum rate} other{{count} line items were adjusted to the unregistered-provider maximum rate}}",
+  "@invoiceRegClampedNote": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "invoiceRegBlockedExcluded": "{count, plural, =1{1 item was excluded: unregistered providers cannot invoice it} other{{count} items were excluded: unregistered providers cannot invoice them}}",
+  "@invoiceRegBlockedExcluded": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "invoiceRegBlockedTitle": "Items requiring confirmation",
+  "invoiceRegBlockedBody": "Unregistered providers cannot invoice the following items. Include them anyway?",
+  "invoiceRegReasonLabel": "Reason for including",
+  "invoiceRegReasonHint": "e.g. care-plan requirement confirmed with participant",
+  "invoiceRegInclude": "Include anyway"
 }
