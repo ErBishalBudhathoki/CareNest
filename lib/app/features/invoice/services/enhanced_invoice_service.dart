@@ -1582,17 +1582,13 @@ class EnhancedInvoiceService {
 
         final blocked = pricing['registrationBlocked'];
         if (blocked is Map && blocked['key'] != null) {
-          if (_registrationHandledNumbers.contains(p['number'])) continue;
+          final firstSight = !_registrationHandledNumbers.contains(p['number']);
           _registrationHandledNumbers.add(p['number']!);
           if (!allowBlockedItems) {
+            // One entry per SHIFT: several shifts share the same item
+            // number, so a per-number guard here would leave the later
+            // shifts of the item billable.
             registrationExcludedShiftKeys.add('${p['date']}|${p['number']}');
-            registrationNotes.add({
-              'blocked': true,
-              'ndisItemNumber': p['number'],
-              'description': p['description'],
-              'key': blocked['key'],
-              'category': blocked['category'],
-            });
             for (final raw in lineItems) {
               if (raw is Map &&
                   (raw['ndisItemNumber'] ?? raw['itemCode'])?.toString() ==
@@ -1600,13 +1596,22 @@ class EnhancedInvoiceService {
                 remove.add(raw);
               }
             }
+            if (firstSight) {
+              registrationNotes.add({
+                'blocked': true,
+                'ndisItemNumber': p['number'],
+                'description': p['description'],
+                'key': blocked['key'],
+                'category': blocked['category'],
+              });
+            }
           }
           continue;
         }
 
         final adjustment = pricing['registrationAdjustment'];
         if (adjustment is Map && adjustment['threshold'] != null) {
-          if (_registrationHandledNumbers.contains(p['number'])) continue;
+          final firstSight = !_registrationHandledNumbers.contains(p['number']);
           _registrationHandledNumbers.add(p['number']!);
           final threshold = _asDouble(adjustment['threshold']);
           for (final raw in lineItems) {
@@ -1626,7 +1631,7 @@ class EnhancedInvoiceService {
               raw['amount'] = threshold * qty;
             }
           }
-          if (invoiceType != 'employee') {
+          if (invoiceType != 'employee' && firstSight) {
             registrationNotes.add({
               'blocked': false,
               'clamped': true,
