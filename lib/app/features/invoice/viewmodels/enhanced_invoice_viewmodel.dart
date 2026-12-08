@@ -53,6 +53,8 @@ class EnhancedInvoiceViewModel extends Notifier<EnhancedInvoiceState> {
     DateTime? endDate,
     String? invoiceType,
     Map<String, dynamic>? recurrence,
+    bool allowBlockedItems = false,
+    String? blockedOverrideReason,
   }) async {
     try {
       // Update local state
@@ -121,6 +123,8 @@ class EnhancedInvoiceViewModel extends Notifier<EnhancedInvoiceState> {
         endDate: endDate,
         invoiceType: invoiceType,
         recurrence: recurrence,
+        allowBlockedItems: allowBlockedItems,
+        blockedOverrideReason: blockedOverrideReason,
       );
       final dedupedPdfPaths = _dedupePdfPaths(pdfPaths);
 

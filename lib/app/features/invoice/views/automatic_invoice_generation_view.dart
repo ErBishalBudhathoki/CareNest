@@ -13,6 +13,8 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/core/providers/invoice_providers.dart';
+import 'package:carenest/app/features/invoice/utils/registration_policy_ui.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 
@@ -45,6 +47,9 @@ class _AutomaticInvoiceGenerationViewState
   bool _hasAttemptedGeneration = false;
   bool _includeExpenses = true;
   bool _applyTax = true;
+  // Unregistered-provider registration policy (blocked categories +
+  // modifier clamps); off = pre-allow blocked supports without the dialog.
+  bool _enforceRegistrationPolicy = true;
   double _taxRate = 0.00;
   bool _validatePrices = true;
   bool _allowPriceCapOverride = false;
@@ -333,6 +338,16 @@ class _AutomaticInvoiceGenerationViewState
                   const SizedBox(height: BauhausDesign.space4),
                   _buildTaxRateSlider(),
                 ],
+                const SizedBox(height: BauhausDesign.space4),
+                _buildConfigOption(
+                  'Enforce Unregistered-Provider Policy',
+                  'Block supports unregistered providers cannot invoice and '
+                  'clamp modifier categories to the unregistered maximum',
+                  _enforceRegistrationPolicy,
+                  (value) =>
+                      setState(() => _enforceRegistrationPolicy = value),
+                  Icons.shield_outlined,
+                ),
                 const SizedBox(height: BauhausDesign.space4),
                 _buildConfigOption(
                   AppLocalizations.of(context)!.validatePricesOption,
@@ -1192,25 +1207,76 @@ class _AutomaticInvoiceGenerationViewState
       _hasAttemptedGeneration = true;
     });
 
-    await viewModel.generateAutomaticInvoices(
-      context,
-      organizationId: _organizationId!,
-      validatePrices: _validatePrices,
-      allowPriceCapOverride: _allowPriceCapOverride,
-      includeDetailedPricingInfo: _includeDetailedPricingInfo,
-      applyTax: _applyTax,
-      taxRate: _taxRate,
-      includeExpenses: _includeExpenses,
-      selectedEmployeeEmails: _useSelectedEmployees
-          ? _selectedEmployeeEmails.toList()
-          : null,
-      selectedClientEmails: _useSelectedClients
-          ? _selectedClientEmails.toList()
-          : null,
-      startDate: _selectedStartDate,
-      endDate: _selectedEndDate,
-      invoiceType: widget.invoiceType,
+    Future<List<String>> runGeneration({
+      bool allowBlocked = false,
+      String? reason,
+    }) {
+      return viewModel.generateAutomaticInvoices(
+        context,
+        organizationId: _organizationId!,
+        validatePrices: _validatePrices,
+        allowPriceCapOverride: _allowPriceCapOverride,
+        includeDetailedPricingInfo: _includeDetailedPricingInfo,
+        applyTax: _applyTax,
+        taxRate: _taxRate,
+        includeExpenses: _includeExpenses,
+        selectedEmployeeEmails: _useSelectedEmployees
+            ? _selectedEmployeeEmails.toList()
+            : null,
+        selectedClientEmails: _useSelectedClients
+            ? _selectedClientEmails.toList()
+            : null,
+        startDate: _selectedStartDate,
+        endDate: _selectedEndDate,
+        invoiceType: widget.invoiceType,
+        allowBlockedItems: allowBlocked,
+        blockedOverrideReason: reason,
+      );
+    }
+
+    var generatedPaths = await runGeneration(
+      allowBlocked: !_enforceRegistrationPolicy,
     );
+
+    // Registration policy: report clamped quotes and blocked-category
+    // exclusions; offer the documented include-anyway override.
+    final l10n = AppLocalizations.of(context)!;
+    final notes = ref.read(enhancedInvoiceServiceProvider).registrationNotes;
+    final clamped = notes.where((n) => n['clamped'] == true).toList();
+    final blocked = notes.where((n) => n['blocked'] == true).toList();
+    if (clamped.isNotEmpty && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.invoiceRegClampedNote(clamped.length)),
+          backgroundColor: BauhausDesign.warning,
+        ),
+      );
+    }
+    if (blocked.isNotEmpty && mounted) {
+      final reason = await promptBlockedInclusion(context, blocked);
+      if (reason != null && mounted) {
+        generatedPaths = await runGeneration(
+          allowBlocked: true,
+          reason: reason,
+        );
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.invoiceRegBlockedExcluded(blocked.length)),
+            backgroundColor: BauhausDesign.warning,
+          ),
+        );
+      }
+    }
+    if (!mounted) return;
+    if (generatedPaths.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.noInvoicesGenerated),
+          backgroundColor: BauhausDesign.warning,
+        ),
+      );
+    }
   }
 
   /// Opens a bottom sheet to quickly pick employees to include

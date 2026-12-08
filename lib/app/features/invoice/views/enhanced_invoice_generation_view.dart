@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // StateProvider
+import 'package:carenest/app/features/invoice/utils/registration_policy_ui.dart';
 import 'package:carenest/app/core/providers/invoice_providers.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
@@ -53,6 +54,9 @@ class _EnhancedInvoiceGenerationViewState
   bool _showTax = true;
   bool _includeExpenses = true;
   bool _allowPriceOverride = true;
+  // Unregistered-provider registration policy (blocked categories +
+  // modifier clamps); off = pre-allow blocked supports without the dialog.
+  bool _enforceRegistrationPolicy = true;
   bool _useAdminBankDetails = false; // Default to employee bank details
   double _taxRate = 0.00; // Default 0% GST
   final TextEditingController _taxRateController = TextEditingController();
@@ -1125,6 +1129,57 @@ class _EnhancedInvoiceGenerationViewState
               },
             ),
           ],
+        ),
+        const SizedBox(height: BauhausDesign.space3),
+        Container(
+          padding: const EdgeInsets.all(BauhausDesign.space4),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            border: Border.all(
+              color: Theme.of(context).colorScheme.onSurface,
+              width: 2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Enforce Unregistered-Provider Policy',
+                      style: _neoLabelStyle(
+                        fontSize: 12,
+                        weight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Block supports unregistered providers cannot invoice '
+                      'and clamp modifier categories to the unregistered maximum',
+                      style: BauhausDesign.neoMonoStyle(
+                        context,
+                        color: BauhausDesign.neoInkOnSurface(
+                          context,
+                        ).withValues(alpha: 0.65),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              BauhausSwitch(
+                value: _enforceRegistrationPolicy,
+                variant: BauhausSwitchVariant.secondary,
+                onChanged: (value) {
+                  setState(() {
+                    _enforceRegistrationPolicy = value;
+                  });
+                },
+              ),
+            ],
+          ),
         ),
         if (_showTax) ...[
           const SizedBox(height: BauhausDesign.space2),
@@ -3020,28 +3075,70 @@ class _EnhancedInvoiceGenerationViewState
         duration: const Duration(seconds: 10),
       );
 
-      final generatedPaths = await viewModel.generateInvoices(
-        context,
-        selectedEmployeesAndClients: widget.selectedEmployeesAndClients,
-        organizationId: organizationId,
-        validatePrices: true,
-        allowPriceCapOverride: _allowPriceOverride,
-        includeDetailedPricingInfo: true,
-        applyTax: _showTax,
-        taxRate: _taxRate,
-        includeExpenses: _includeExpenses,
-        attachedPhotos: _attachedPhotos,
-        photoDescription: _photoDescription,
-        additionalAttachments: _additionalAttachments,
-        priceOverrides: _priceOverrides.isNotEmpty ? _priceOverrides : null,
-        useAdminBankDetails: effectiveUseAdminBankDetails,
-        startDate: _selectedStartDate,
-        endDate: _selectedEndDate,
-        invoiceType: _invoiceType,
-        recurrence: _isRecurring
-            ? {'isRecurring': true, 'frequency': _recurrenceFrequency}
-            : null,
+      Future<List<String>> runGeneration({
+        bool allowBlocked = false,
+        String? reason,
+      }) {
+        return viewModel.generateInvoices(
+          context,
+          selectedEmployeesAndClients: widget.selectedEmployeesAndClients,
+          organizationId: organizationId,
+          validatePrices: true,
+          allowPriceCapOverride: _allowPriceOverride,
+          includeDetailedPricingInfo: true,
+          applyTax: _showTax,
+          taxRate: _taxRate,
+          includeExpenses: _includeExpenses,
+          attachedPhotos: _attachedPhotos,
+          photoDescription: _photoDescription,
+          additionalAttachments: _additionalAttachments,
+          priceOverrides: _priceOverrides.isNotEmpty ? _priceOverrides : null,
+          useAdminBankDetails: effectiveUseAdminBankDetails,
+          startDate: _selectedStartDate,
+          endDate: _selectedEndDate,
+          invoiceType: _invoiceType,
+          recurrence: _isRecurring
+              ? {'isRecurring': true, 'frequency': _recurrenceFrequency}
+              : null,
+          allowBlockedItems: allowBlocked,
+          blockedOverrideReason: reason,
+        );
+      }
+
+      var generatedPaths = await runGeneration(
+        allowBlocked: !_enforceRegistrationPolicy,
       );
+
+      // Registration policy: report clamped quotes and blocked-category
+      // exclusions; offer the documented include-anyway override.
+      final notes =
+          ref.read(enhancedInvoiceServiceProvider).registrationNotes;
+      final clamped = notes.where((n) => n['clamped'] == true).toList();
+      final blocked = notes.where((n) => n['blocked'] == true).toList();
+      if (clamped.isNotEmpty && mounted) {
+        messenger.hideCurrentSnackBar();
+        showAppSnackBar(
+          context,
+          l10n.invoiceRegClampedNote(clamped.length),
+          type: AppSnackType.warning,
+        );
+      }
+      if (blocked.isNotEmpty && mounted) {
+        final reason = await promptBlockedInclusion(context, blocked);
+        if (reason != null && mounted) {
+          generatedPaths = await runGeneration(
+            allowBlocked: true,
+            reason: reason,
+          );
+        } else if (mounted) {
+          messenger.hideCurrentSnackBar();
+          showAppSnackBar(
+            context,
+            l10n.invoiceRegBlockedExcluded(blocked.length),
+            type: AppSnackType.warning,
+          );
+        }
+      }
 
       if (!mounted) return;
       messenger.hideCurrentSnackBar();

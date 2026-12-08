@@ -37,6 +37,8 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
     List<String>? selectedEmployeeEmails,
     List<String>? selectedClientEmails,
     String? invoiceType,
+    bool allowBlockedItems = false,
+    String? blockedOverrideReason,
   }) async {
     try {
       final l10n = AppLocalizations.of(context)!;
@@ -301,6 +303,8 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
           startDate: startDate,
           endDate: endDate,
           invoiceType: currentType,
+          allowBlockedItems: allowBlockedItems,
+          blockedOverrideReason: blockedOverrideReason,
         );
 
         allPdfPaths.addAll(pdfPaths);
