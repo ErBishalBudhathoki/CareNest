@@ -1549,16 +1549,17 @@ class EnhancedInvoiceService {
       final d = raw['date']?.toString() ?? '';
       final rawDesc =
           (raw['description'] ??
-              raw['itemName'] ??
-              raw['ndisItemName'] ??
-              raw['supportItemName'])?.toString();
+                  raw['itemName'] ??
+                  raw['ndisItemName'] ??
+                  raw['supportItemName'])
+              ?.toString();
       pairs.add({
         'number': n,
         'date': d.split('T').first,
         'description':
             (rawDesc == null || rawDesc.isEmpty || rawDesc == 'undefined')
-                ? n
-                : rawDesc,
+            ? n
+            : rawDesc,
       });
     }
     final numbers = pairs.map((p) => p['number']!).toSet().toList();
@@ -1620,8 +1621,9 @@ class EnhancedInvoiceService {
                 p['number']) {
               continue;
             }
-            final current =
-                _asDouble(raw['price'] ?? raw['rate'] ?? raw['unitPrice']);
+            final current = _asDouble(
+              raw['price'] ?? raw['rate'] ?? raw['unitPrice'],
+            );
             if (threshold > 0 && current > threshold) {
               raw['price'] = threshold;
               raw['rate'] = threshold;
@@ -1646,9 +1648,7 @@ class EnhancedInvoiceService {
       }
 
       if (remove.isNotEmpty) {
-        lineItems.removeWhere(
-          (it) => remove.any((x) => identical(x, it)),
-        );
+        lineItems.removeWhere((it) => remove.any((x) => identical(x, it)));
       }
     } catch (e) {
       debugPrint('Registration shift pre-pass skipped: $e');

@@ -342,10 +342,9 @@ class _AutomaticInvoiceGenerationViewState
                 _buildConfigOption(
                   'Enforce Unregistered-Provider Policy',
                   'Block supports unregistered providers cannot invoice and '
-                  'clamp modifier categories to the unregistered maximum',
+                      'clamp modifier categories to the unregistered maximum',
                   _enforceRegistrationPolicy,
-                  (value) =>
-                      setState(() => _enforceRegistrationPolicy = value),
+                  (value) => setState(() => _enforceRegistrationPolicy = value),
                   Icons.shield_outlined,
                 ),
                 const SizedBox(height: BauhausDesign.space4),

@@ -3111,8 +3111,7 @@ class _EnhancedInvoiceGenerationViewState
 
       // Registration policy: report clamped quotes and blocked-category
       // exclusions; offer the documented include-anyway override.
-      final notes =
-          ref.read(enhancedInvoiceServiceProvider).registrationNotes;
+      final notes = ref.read(enhancedInvoiceServiceProvider).registrationNotes;
       final clamped = notes.where((n) => n['clamped'] == true).toList();
       final blocked = notes.where((n) => n['blocked'] == true).toList();
       if (clamped.isNotEmpty && mounted) {
