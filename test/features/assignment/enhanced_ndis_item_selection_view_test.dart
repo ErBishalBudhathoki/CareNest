@@ -61,6 +61,7 @@ class SelectorPricingApi extends ApiMethod {
     String organizationId,
     List<String> supportItemNumbers, {
     String? clientId,
+    String? serviceDate,
   }) async => {
     'data': {
       for (final number in supportItemNumbers)

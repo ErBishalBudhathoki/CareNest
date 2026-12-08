@@ -336,6 +336,7 @@ class InvoiceDataProcessor {
     DateTime? endDate,
     String? invoiceType,
     bool applyMinEngagement = true,
+    Set<String>? excludedShiftKeys,
   }) async {
     // Load NDIS matcher if needed
     if (!_matcherLoaded) {
@@ -451,6 +452,7 @@ class InvoiceDataProcessor {
               holidaySet: holidaySet,
               applyMinEngagement: applyMinEngagement,
               processedExpenseIds: processedExpenseIds,
+              excludedShiftKeys: excludedShiftKeys,
             );
             processedClients.add(clientData);
           }
@@ -490,6 +492,7 @@ class InvoiceDataProcessor {
                 holidaySet: holidaySet,
                 applyMinEngagement: applyMinEngagement,
                 processedExpenseIds: processedExpenseIds,
+                excludedShiftKeys: excludedShiftKeys,
               );
 
               clientData['clientId'] = client['clientId'];
@@ -813,6 +816,7 @@ class InvoiceDataProcessor {
     Set<String>? holidaySet,
     bool applyMinEngagement = true,
     Set<String>? processedExpenseIds,
+    Set<String>? excludedShiftKeys,
   }) async {
     Map<String, dynamic> clientData = {};
 
@@ -1010,6 +1014,14 @@ class InvoiceDataProcessor {
               debugPrint(
                 'Using fallback item generation: $itemNumber - $itemName',
               );
+            }
+
+            if (_isExcludedShift(excludedShiftKeys, date, itemNumber)) {
+              debugPrint(
+                'InvoiceDataProcessor: skipping shift $date $itemNumber '
+                '(blocked for unregistered provider)',
+              );
+              continue;
             }
 
             double rate = 0.0;
@@ -1269,6 +1281,14 @@ class InvoiceDataProcessor {
           debugPrint(
             'Using fallback calculated item generation: $itemNumber - $itemName',
           );
+        }
+
+        if (_isExcludedShift(excludedShiftKeys, dateList[i], itemNumber)) {
+          debugPrint(
+            'InvoiceDataProcessor: skipping shift ${dateList[i]} $itemNumber '
+            '(blocked for unregistered provider)',
+          );
+          continue;
         }
 
         double rate = 0.0;
@@ -2208,6 +2228,24 @@ class InvoiceDataProcessor {
     }
 
     return resultItems;
+  }
+
+  /// Shifts whose NDIS item the registration policy blocked for this
+  /// organisation are dropped from invoice lines, keyed `date|itemNumber`.
+  bool _isExcludedShift(
+    Set<String>? excludedShiftKeys,
+    String date,
+    String itemNumber,
+  ) {
+    if (excludedShiftKeys == null ||
+        excludedShiftKeys.isEmpty ||
+        itemNumber.isEmpty) {
+      return false;
+    }
+    final normalized =
+        _tryParseDateFlexible(date)?.toIso8601String().split('T')[0] ?? date;
+    return excludedShiftKeys.contains('$normalized|$itemNumber') ||
+        excludedShiftKeys.contains('$date|$itemNumber');
   }
 
   String _deriveItemName(

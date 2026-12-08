@@ -150,6 +150,13 @@ class EnhancedInvoiceService {
   /// blocked-category exclusions and clamped unregistered quotes. The UI
   /// warns on these and offers the documented include-anyway override.
   final List<Map<String, dynamic>> registrationNotes = [];
+  // Shifts (`date|itemNumber`) the registration policy blocked for this org,
+  // dropped before wage-row generation so employee invoices exclude them too.
+  final Set<String> registrationExcludedShiftKeys = <String>{};
+  // Numbers already reported/handled by the pre-processing registration pass,
+  // so the post-processing pass never double-notes or double-clamps them.
+  final Set<String> _registrationHandledNumbers = <String>{};
+  Map<String, dynamic>? _registrationBulkCache;
 
   bool get isLoading => _isLoading;
   String get errorMessage => _errorMessage;
@@ -380,6 +387,9 @@ class EnhancedInvoiceService {
       _isLoading = true;
       _errorMessage = '';
       registrationNotes.clear();
+      registrationExcludedShiftKeys.clear();
+      _registrationHandledNumbers.clear();
+      _registrationBulkCache = null;
 
       // Define l10n for localization
       final l10n = AppLocalizations.of(context)!;
@@ -713,6 +723,18 @@ class EnhancedInvoiceService {
         return [];
       }
 
+      // Registration policy pre-pass: the raw server line items carry the
+      // NDIS item attached to each shift, so evaluating them here lets
+      // blocked shifts be dropped from wage-based employee invoices too
+      // (the post-processing pass only sees what survives processing).
+      await _evaluateRegistrationShiftPricing(
+        lineItems,
+        organizationId: organizationId,
+        invoiceType: invoiceType,
+        allowBlockedItems: allowBlockedItems,
+        serviceDate: effectiveEnd?.toIso8601String(),
+      );
+
       // Process data and create invoice models
       Map<String, dynamic> processedData;
       try {
@@ -731,6 +753,7 @@ class EnhancedInvoiceService {
           endDate: userProvidedPeriod ? effectiveEnd : null,
           invoiceType: invoiceType,
           applyMinEngagement: applyMinEngagement,
+          excludedShiftKeys: registrationExcludedShiftKeys,
         );
 
         // Validate processed data structure
@@ -952,6 +975,7 @@ class EnhancedInvoiceService {
         organizationId: organizationId,
         allowBlockedItems: allowBlockedItems,
         blockedOverrideReason: blockedOverrideReason,
+        serviceDate: effectiveEnd?.toIso8601String(),
       );
 
       // Store processed invoices
@@ -1499,11 +1523,139 @@ class EnhancedInvoiceService {
   /// (with notes for the UI + an explicit include-anyway override) and
   /// modifier-category quotes are clamped to the unregistered maximum.
   /// Fail-safe: a lookup or resolution error never breaks generation.
+  /// Pre-processing registration evaluation against the raw server line
+  /// items (which carry the NDIS item attached to each shift).
+  ///
+  /// Blocked categories are excluded from the generation entirely (shift
+  /// keys recorded for the processor, notes surfaced to the UI) unless the
+  /// caller opts in via `allowBlockedItems`. Modifier-category clamps are
+  /// applied to the raw prices and noted only for NDIS-billed flows — wage
+  /// based employee invoices do not bill NDIS prices, so a clamp note there
+  /// would describe an adjustment that never happens.
+  Future<void> _evaluateRegistrationShiftPricing(
+    List<dynamic> lineItems, {
+    String? organizationId,
+    String? invoiceType,
+    bool allowBlockedItems = false,
+    String? serviceDate,
+  }) async {
+    if (organizationId == null || organizationId.isEmpty) return;
+
+    final pairs = <Map<String, String>>[];
+    for (final raw in lineItems) {
+      if (raw is! Map) continue;
+      final n = (raw['ndisItemNumber'] ?? raw['itemCode'])?.toString();
+      if (n == null || n.isEmpty) continue;
+      final d = raw['date']?.toString() ?? '';
+      final rawDesc =
+          (raw['description'] ??
+              raw['itemName'] ??
+              raw['ndisItemName'] ??
+              raw['supportItemName'])?.toString();
+      pairs.add({
+        'number': n,
+        'date': d.split('T').first,
+        'description':
+            (rawDesc == null || rawDesc.isEmpty || rawDesc == 'undefined')
+                ? n
+                : rawDesc,
+      });
+    }
+    final numbers = pairs.map((p) => p['number']!).toSet().toList();
+    if (numbers.isEmpty) return;
+
+    try {
+      final bulk =
+          _registrationBulkCache ??
+          await _apiMethod.getBulkPricingLookup(
+            organizationId,
+            numbers,
+            serviceDate: serviceDate,
+          );
+      _registrationBulkCache = bulk;
+      if (bulk == null) return;
+
+      final remove = <Map<dynamic, dynamic>>[];
+      for (final p in pairs) {
+        final pricing = bulk[p['number']];
+        if (pricing is! Map) continue;
+
+        final blocked = pricing['registrationBlocked'];
+        if (blocked is Map && blocked['key'] != null) {
+          if (_registrationHandledNumbers.contains(p['number'])) continue;
+          _registrationHandledNumbers.add(p['number']!);
+          if (!allowBlockedItems) {
+            registrationExcludedShiftKeys.add('${p['date']}|${p['number']}');
+            registrationNotes.add({
+              'blocked': true,
+              'ndisItemNumber': p['number'],
+              'description': p['description'],
+              'key': blocked['key'],
+              'category': blocked['category'],
+            });
+            for (final raw in lineItems) {
+              if (raw is Map &&
+                  (raw['ndisItemNumber'] ?? raw['itemCode'])?.toString() ==
+                      p['number']) {
+                remove.add(raw);
+              }
+            }
+          }
+          continue;
+        }
+
+        final adjustment = pricing['registrationAdjustment'];
+        if (adjustment is Map && adjustment['threshold'] != null) {
+          if (_registrationHandledNumbers.contains(p['number'])) continue;
+          _registrationHandledNumbers.add(p['number']!);
+          final threshold = _asDouble(adjustment['threshold']);
+          for (final raw in lineItems) {
+            if (raw is! Map) continue;
+            if ((raw['ndisItemNumber'] ?? raw['itemCode'])?.toString() !=
+                p['number']) {
+              continue;
+            }
+            final current =
+                _asDouble(raw['price'] ?? raw['rate'] ?? raw['unitPrice']);
+            if (threshold > 0 && current > threshold) {
+              raw['price'] = threshold;
+              raw['rate'] = threshold;
+              raw['unitPrice'] = threshold;
+              final qty = _asDouble(raw['quantity'] ?? raw['hours']) ?? 1;
+              raw['total'] = threshold * qty;
+              raw['amount'] = threshold * qty;
+            }
+          }
+          if (invoiceType != 'employee') {
+            registrationNotes.add({
+              'blocked': false,
+              'clamped': true,
+              'ndisItemNumber': p['number'],
+              'description': p['description'],
+              'key': adjustment['key'],
+              'threshold': adjustment['threshold'],
+              'adjustedFrom': adjustment['adjustedFrom'],
+            });
+          }
+        }
+      }
+
+      if (remove.isNotEmpty) {
+        lineItems.removeWhere(
+          (it) => remove.any((x) => identical(x, it)),
+        );
+      }
+    } catch (e) {
+      debugPrint('Registration shift pre-pass skipped: $e');
+    }
+  }
+
   Future<void> _applyRegistrationPricing(
     Map<String, dynamic> processedData, {
     String? organizationId,
     bool allowBlockedItems = false,
     String? blockedOverrideReason,
+    String? serviceDate,
   }) async {
     if (organizationId == null || organizationId.isEmpty) return;
     try {
@@ -1529,6 +1681,7 @@ class EnhancedInvoiceService {
       final bulk = await _apiMethod.getBulkPricingLookup(
         organizationId,
         numbers.toSet().toList(),
+        serviceDate: serviceDate,
       );
       if (bulk == null) return;
 
@@ -1549,7 +1702,8 @@ class EnhancedInvoiceService {
           final adjustment = pricing['registrationAdjustment'];
 
           if (blocked is Map && blocked['key'] != null) {
-            if (!allowBlockedItems) {
+            if (!allowBlockedItems &&
+                !_registrationHandledNumbers.contains(n)) {
               registrationNotes.add({
                 'blocked': true,
                 'ndisItemNumber': n,
@@ -1575,7 +1729,7 @@ class EnhancedInvoiceService {
           if (adjustment is Map && adjustment['threshold'] != null) {
             final existing =
                 (raw['pricingMetadata'] as Map?)?['registrationAdjustment'];
-            if (existing == null) {
+            if (existing == null && !_registrationHandledNumbers.contains(n)) {
               registrationNotes.add({
                 'blocked': false,
                 'clamped': true,

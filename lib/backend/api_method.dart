@@ -6447,6 +6447,7 @@ class ApiMethod extends ChangeNotifier {
     String organizationId,
     List<String> supportItemNumbers, {
     String? clientId,
+    String? serviceDate,
   }) async {
     try {
       if (supportItemNumbers.isEmpty) {
@@ -6458,6 +6459,10 @@ class ApiMethod extends ChangeNotifier {
         'organizationId': organizationId,
         'supportItemNumbers': supportItemNumbers,
       };
+
+      if (serviceDate != null) {
+        body['serviceDate'] = serviceDate;
+      }
 
       if (clientId != null) {
         body['clientId'] = clientId;
@@ -6527,11 +6532,13 @@ class ApiMethod extends ChangeNotifier {
     String organizationId,
     List<String> supportItemNumbers, {
     String? clientId,
+    String? serviceDate,
   }) async {
     final response = await getBulkPricingLookupResponse(
       organizationId,
       supportItemNumbers,
       clientId: clientId,
+      serviceDate: serviceDate,
     );
     if (response == null) return null;
     final data = response['data'];

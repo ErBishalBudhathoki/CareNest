@@ -38,6 +38,7 @@ class RegionInvoiceApi extends ApiMethod {
     String organizationId,
     List<String> supportItemNumbers, {
     String? clientId,
+    String? serviceDate,
   }) async => {
     for (final number in supportItemNumbers)
       if ((clientId != null ? clientPrice ?? orgPrice : orgPrice) != null)

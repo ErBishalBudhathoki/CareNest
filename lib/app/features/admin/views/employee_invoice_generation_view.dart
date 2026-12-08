@@ -6,8 +6,8 @@ import 'package:carenest/app/features/admin/utils/employee_invoice_validation.da
 import 'package:carenest/app/features/admin/viewmodels/bank_details_viewmodel.dart';
 import 'package:carenest/app/features/admin/views/bank_details_view.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/invoice/utils/registration_policy_ui.dart';
 import 'package:carenest/app/shared/utils/pdf/pdf_viewer_io.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/config/environment.dart';
@@ -123,6 +123,10 @@ class _EmployeeInvoiceGenerationViewState
   List<Map<String, dynamic>> _employees = [];
 
   bool _includeExpenses = false;
+  // Unregistered-provider registration policy (blocked categories +
+  // modifier clamps). Toggle off to pre-allow blocked supports without
+  // the per-generation include-anyway dialog.
+  bool _enforceRegistrationPolicy = true;
   bool _includeTax = false;
   bool _applyMinEngagement = true; // Default to true (SCHADS standard)
   double _taxRate = 0.10;
@@ -533,7 +537,9 @@ class _EmployeeInvoiceGenerationViewState
         });
       }
 
-      var paths = await runGeneration();
+      var paths = await runGeneration(
+        allowBlocked: !_enforceRegistrationPolicy,
+      );
       applyResults(paths);
 
       // Registration policy: report clamped quotes and blocked-category
@@ -548,7 +554,7 @@ class _EmployeeInvoiceGenerationViewState
       }
 
       if (blocked.isNotEmpty && mounted) {
-        final reason = await _promptBlockedInclusion(context, blocked);
+        final reason = await promptBlockedInclusion(context, blocked);
         if (reason != null && mounted) {
           setState(() => _isGenerating = true);
           paths = await runGeneration(allowBlocked: true, reason: reason);
@@ -575,61 +581,6 @@ class _EmployeeInvoiceGenerationViewState
       });
       _showSnackBar(errorText, isError: true);
     }
-  }
-
-  Future<String?> _promptBlockedInclusion(
-    BuildContext context,
-    List<Map<String, dynamic>> blocked,
-  ) {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.invoiceRegBlockedTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.invoiceRegBlockedBody),
-            const SizedBox(height: 8),
-            ...blocked.map(
-              (n) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text(
-                  '• ${n['description'] ?? n['ndisItemNumber'] ?? ''}'
-                  '${n['key'] != null ? ' (${n['key']})' : ''}',
-                  style: BauhausDesign.getTextTheme(dialogContext).bodySmall,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            BauhausTextField(
-              controller: controller,
-              maxLines: 2,
-              label: l10n.invoiceRegReasonLabel,
-              hintText: l10n.invoiceRegReasonHint,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.cancel),
-          ),
-          BauhausActionButton(
-            text: l10n.invoiceRegInclude,
-            variant: BauhausActionVariant.danger,
-            isSmall: true,
-            onPressed: () {
-              final reason = controller.text.trim();
-              if (reason.length < 10) return;
-              Navigator.of(dialogContext).pop(reason);
-            },
-          ),
-        ],
-      ),
-    );
   }
 
   bool _isBankDetailsMissingMessage(String text) {
@@ -1869,6 +1820,18 @@ class _EmployeeInvoiceGenerationViewState
           onChanged: _selectedEmployeesByEmail.isEmpty
               ? null
               : (v) => setState(() => _includeExpenses = v),
+        ),
+        Container(height: 1, color: Theme.of(context).colorScheme.onSurface),
+        _buildNeoSwitchTile(
+          context: context,
+          title: 'Enforce Unregistered-Provider Policy',
+          subtitle:
+              'Block supports unregistered providers cannot invoice and '
+              'clamp modifier categories to the unregistered maximum',
+          value: _enforceRegistrationPolicy,
+          onChanged: _selectedEmployeesByEmail.isEmpty
+              ? null
+              : (v) => setState(() => _enforceRegistrationPolicy = v),
         ),
         Container(height: 1, color: Theme.of(context).colorScheme.onSurface),
         _buildNeoSwitchTile(

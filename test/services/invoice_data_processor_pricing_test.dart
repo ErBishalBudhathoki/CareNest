@@ -21,6 +21,7 @@ class StubApiMethod extends Mock implements ApiMethod {
     String organizationId,
     List<String> supportItemNumbers, {
     String? clientId,
+    String? serviceDate,
   }) async {
     return bulkReturn;
   }
