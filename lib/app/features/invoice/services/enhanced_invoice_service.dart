@@ -153,6 +153,11 @@ class EnhancedInvoiceService {
   // Shifts (`date|itemNumber`) the registration policy blocked for this org,
   // dropped before wage-row generation so employee invoices exclude them too.
   final Set<String> registrationExcludedShiftKeys = <String>{};
+  // Documented include-anyway overrides (blocked item + reason), persisted
+  // on invoice metadata so the decision is auditable even on wage invoices
+  // where the blocked shift leaves no NDIS line to stamp.
+  final List<Map<String, dynamic>> registrationOverrides = [];
+  final Set<String> _overrideRecordedNumbers = <String>{};
   // Numbers already reported/handled by the pre-processing registration pass,
   // so the post-processing pass never double-notes or double-clamps them.
   final Set<String> _registrationHandledNumbers = <String>{};
@@ -389,6 +394,8 @@ class EnhancedInvoiceService {
       registrationNotes.clear();
       registrationExcludedShiftKeys.clear();
       _registrationHandledNumbers.clear();
+      registrationOverrides.clear();
+      _overrideRecordedNumbers.clear();
       _registrationBulkCache = null;
 
       // Define l10n for localization
@@ -732,6 +739,7 @@ class EnhancedInvoiceService {
         organizationId: organizationId,
         invoiceType: invoiceType,
         allowBlockedItems: allowBlockedItems,
+        blockedOverrideReason: blockedOverrideReason,
         serviceDate: effectiveEnd?.toIso8601String(),
       );
 
@@ -1537,6 +1545,7 @@ class EnhancedInvoiceService {
     String? organizationId,
     String? invoiceType,
     bool allowBlockedItems = false,
+    String? blockedOverrideReason,
     String? serviceDate,
   }) async {
     if (organizationId == null || organizationId.isEmpty) return;
@@ -1604,6 +1613,19 @@ class EnhancedInvoiceService {
                 'description': p['description'],
                 'key': blocked['key'],
                 'category': blocked['category'],
+              });
+            }
+          } else if ((blockedOverrideReason ?? '').trim().isNotEmpty) {
+            // Documented override: record it for persistence on the invoice
+            // metadata (wage invoices have no NDIS line to stamp).
+            if (!_overrideRecordedNumbers.contains(p['number'])) {
+              _overrideRecordedNumbers.add(p['number']!);
+              registrationOverrides.add({
+                'ndisItemNumber': p['number'],
+                'key': blocked['key'],
+                'category': blocked['category'],
+                'reason': (blockedOverrideReason ?? '').trim(),
+                'overriddenAt': DateTime.now().toIso8601String(),
               });
             }
           }
@@ -4317,6 +4339,17 @@ class EnhancedInvoiceService {
       if (invoices.isEmpty) {
         debugPrint('No invoices to save');
         return null;
+      }
+
+      // Persist the documented include-anyway overrides so the decision is
+      // auditable on every invoice type (wage invoices have no NDIS line
+      // carrying the provenance stamp).
+      if (registrationOverrides.isNotEmpty) {
+        final meta = Map<String, dynamic>.from(
+          processedData['metadata'] as Map? ?? const <String, dynamic>{},
+        );
+        meta['registrationOverrides'] = registrationOverrides;
+        processedData['metadata'] = meta;
       }
 
       for (int i = 0; i < invoices.length; i++) {

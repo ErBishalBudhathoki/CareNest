@@ -8,7 +8,6 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'package:image_picker/image_picker.dart';
 import 'package:carenest/app/core/services/file_upload_service.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
@@ -58,8 +57,11 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
   // NDIS
   final _registrationNumberController = TextEditingController();
   final _expiryDateController = TextEditingController();
+  final _evidenceNoteController = TextEditingController();
 
-  bool _isRegistered = false;
+  // Explicit registration state; 'applying' keeps unregistered pricing
+  // rules in force until the status flips to 'registered'.
+  String _ndisStatus = 'registered';
   bool _loading = false;
   Map<String, dynamic>? _organization;
   late final ApiMethod _api;
@@ -97,6 +99,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
     _accountNumberController.dispose();
     _registrationNumberController.dispose();
     _expiryDateController.dispose();
+    _evidenceNoteController.dispose();
     super.dispose();
   }
 
@@ -178,7 +181,13 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
         );
 
         final ndis = org['ndisRegistration'] as Map<String, dynamic>? ?? {};
-        _isRegistered = (ndis['isRegistered'] ?? false) == true;
+        _ndisStatus =
+            (ndis['status'] as String?) ??
+            ((ndis['isRegistered'] ?? false) == true
+                ? 'registered'
+                : 'unregistered');
+        _evidenceNoteController.text =
+            (ndis['evidenceNote'] ?? '').toString();
         _registrationNumberController.text = (ndis['registrationNumber'] ?? '')
             .toString()
             .replaceAll(RegExp(r'\D'), '');
@@ -222,8 +231,10 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
         'accountNumber': _accountNumberController.text.trim(),
       },
       'ndisRegistration': {
-        'isRegistered': _isRegistered,
-        'registrationNumber': _isRegistered
+        'isRegistered': _ndisStatus == 'registered',
+        'status': _ndisStatus,
+        'evidenceNote': _evidenceNoteController.text.trim(),
+        'registrationNumber': _ndisStatus == 'registered'
             ? normalizedNdisRegistrationNumber
             : '',
         'renewalDate': _expiryDateController.text.trim(),
@@ -350,7 +361,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       return;
     }
 
-    if (_isRegistered &&
+    if (_ndisStatus == 'registered' &&
         !_isValidNdisRegistrationNumber(_registrationNumberController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -762,18 +773,45 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                                   ],
                                 ),
                               ),
-                              // Bauhaus switch: zero radius, 2px borders, hard
-                              // shadow, themed track/thumb. `Switch.adaptive`
-                              // renders a rounded pill and is off-spec.
-                              BauhausSwitch(
-                                value: _isRegistered,
-                                onChanged: (val) =>
-                                    setState(() => _isRegistered = val),
-                              ),
                             ],
                           ),
                         ),
-                        if (_isRegistered) ...[
+                        SizedBox(height: BauhausDesign.space4),
+                        Text(
+                          'REGISTRATION STATUS',
+                          style: BauhausDesign.neoMonoStyle(
+                            context,
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        SizedBox(height: BauhausDesign.space2),
+                        Wrap(
+                          spacing: BauhausDesign.space2,
+                          children: [
+                            for (final entry in const [
+                              ('registered', 'Registered'),
+                              ('applying', 'Applying'),
+                              ('unregistered', 'Unregistered'),
+                            ])
+                              BauhausChip(
+                                label: entry.$2,
+                                isSelected: _ndisStatus == entry.$1,
+                                onTap: () =>
+                                    setState(() => _ndisStatus = entry.$1),
+                              ),
+                          ],
+                        ),
+                        SizedBox(height: BauhausDesign.space4),
+                        BauhausTextField(
+                          label: 'EVIDENCE NOTE',
+                          controller: _evidenceNoteController,
+                          hintText:
+                              'Why this status was set (e.g. NDIA letter received, application lodged)',
+                          maxLines: 3,
+                        ),
+                        if (_ndisStatus == 'registered') ...[
                           SizedBox(height: BauhausDesign.space4),
                           BauhausTextField(
                             label: l10n.registrationNumberLabel.toUpperCase(),
