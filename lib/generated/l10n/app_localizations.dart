@@ -8506,6 +8506,12 @@ abstract class AppLocalizations {
   /// **'NOT REGISTERED'**
   String get notRegistered;
 
+  /// No description provided for @ndisStatusApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Application in progress'**
+  String get ndisStatusApplying;
+
   /// No description provided for @notSet.
   ///
   /// In en, this message translates to:

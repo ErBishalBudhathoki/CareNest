@@ -1290,7 +1290,11 @@ $appLink
                           iconBackgroundColor: BauhausDesign.secondary
                               .withValues(alpha: 0.12),
                           children: [
-                            if (ndis['isRegistered'] == true) ...[
+                            if ((ndis['status'] as String? ??
+                                        (ndis['isRegistered'] == true
+                                            ? 'registered'
+                                            : 'unregistered')) !=
+                                    'unregistered') ...[
                               Builder(
                                 builder: (context) {
                                   final status = _getNdisStatus(ndis);
@@ -2574,6 +2578,18 @@ $appLink
   }
 
   Map<String, dynamic> _getNdisStatus(Map<String, dynamic> ndis) {
+    // Explicit registration status wins over the date-derived badge: an
+    // organisation mid-application is not "registered", and legacy docs
+    // without the enum fall back to isRegistered.
+    final registrationStatus =
+        (ndis['status'] as String?) ??
+        (ndis['isRegistered'] == true ? 'registered' : 'unregistered');
+    if (registrationStatus == 'applying') {
+      return {
+        'text': AppLocalizations.of(context)!.ndisStatusApplying,
+        'color': BauhausDesign.warning,
+      };
+    }
     final dateStr = ndis['renewalDate'] ?? ndis['expiryDate'];
     if (dateStr == null) {
       return {

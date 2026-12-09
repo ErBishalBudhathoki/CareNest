@@ -4682,6 +4682,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notRegistered => 'NOT REGISTERED';
 
   @override
+  String get ndisStatusApplying => 'Application in progress';
+
+  @override
   String get notSet => 'Not set';
 
   @override
