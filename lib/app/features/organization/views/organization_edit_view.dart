@@ -788,7 +788,8 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         ),
                         SizedBox(height: BauhausDesign.space2),
                         Wrap(
-                          spacing: BauhausDesign.space2,
+                          spacing: BauhausDesign.space3,
+                          runSpacing: BauhausDesign.space3,
                           children: [
                             for (final entry in const [
                               ('registered', 'Registered'),
