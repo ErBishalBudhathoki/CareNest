@@ -69,6 +69,10 @@ class EnhancedInvoiceViewModel extends Notifier<EnhancedInvoiceState> {
       if (startDate != null && endDate != null) {
         if (endDate.isBefore(startDate)) {
           final msg = l10n.endDateBeforeStartDateError;
+          // A rejected pass never reaches the service, so notes left over
+          // from an earlier generation would otherwise prompt a pointless
+          // (and unsavable) override dialog in the view.
+          ref.read(enhancedInvoiceServiceProvider).registrationNotes.clear();
           state = state.copyWith(isLoading: false, errorMessage: msg);
           ref.read(invoiceGenerationStateProvider.notifier).state =
               InvoiceGenerationState.error;
@@ -80,6 +84,7 @@ class EnhancedInvoiceViewModel extends Notifier<EnhancedInvoiceState> {
         final diffDays = endDate.difference(startDate).inDays;
         if (diffDays > 366) {
           final msg = l10n.periodExceedsLimitError;
+          ref.read(enhancedInvoiceServiceProvider).registrationNotes.clear();
           state = state.copyWith(isLoading: false, errorMessage: msg);
           ref.read(invoiceGenerationStateProvider.notifier).state =
               InvoiceGenerationState.error;
@@ -93,6 +98,7 @@ class EnhancedInvoiceViewModel extends Notifier<EnhancedInvoiceState> {
         final maxFuture = DateTime(now.year, now.month + 1, now.day);
         if (endDate.isAfter(maxFuture)) {
           final msg = l10n.futureEndDateError;
+          ref.read(enhancedInvoiceServiceProvider).registrationNotes.clear();
           state = state.copyWith(isLoading: false, errorMessage: msg);
           ref.read(invoiceGenerationStateProvider.notifier).state =
               InvoiceGenerationState.error;
