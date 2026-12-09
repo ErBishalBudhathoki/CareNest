@@ -143,7 +143,7 @@
   "addBankDetails": "Add Your Bank Details",
   "addBusiness": "Add Business",
   "addBusinessButton": "Add Business",
-  "addBusinessDesc": "Add business information to get started",
+  "addBusinessDesc": "Register a business under your organisation - typically the plan management business your client uses.",
   "addBusinessTitle": "Add Business",
   "addButton": "Add",
   "addChecklistButton": "Add Checklist",
@@ -1774,7 +1774,7 @@
   "julInitial": "Jul",
   "junInitial": "Jun",
   "keyMetrics": "Key Metrics",
-  "knowYourBusiness": "Know Your\nBusiness!",
+  "knowYourBusiness": "Businesses Your\nClients Use",
   "knowYourClient": "Know Your\nClient!",
   "last": "Last: {date}",
   "@last": {
@@ -4709,5 +4709,10 @@
   "invoiceRegBlockedBody": "Unregistered providers cannot invoice the following items. Include them anyway?",
   "invoiceRegReasonLabel": "Reason for including",
   "invoiceRegReasonHint": "e.g. care-plan requirement confirmed with participant",
-  "invoiceRegInclude": "Include anyway"
+  "invoiceRegInclude": "Include anyway",
+  "addBusinessIntro": "A business is a company you work with - typically the plan management business your client uses. It is registered under your organisation and linked to clients; it is not your provider organisation, which is set up in Organisation Details.",
+  "clientBusinessLinkSection": "Plan Management Business",
+  "clientBusinessLinkLabel": "Link a business",
+  "clientBusinessLinkHint": "Select the business this client uses for plan management (added via Add Business). Leave empty if the client self-manages.",
+  "businessesSubtitle": "Businesses registered under your organisation, e.g. clients' plan management businesses."
 }

@@ -727,7 +727,7 @@ abstract class AppLocalizations {
   /// No description provided for @addBusinessDesc.
   ///
   /// In en, this message translates to:
-  /// **'Add business information to get started'**
+  /// **'Register a business under your organisation - typically the plan management business your client uses.'**
   String get addBusinessDesc;
 
   /// No description provided for @addBusinessTitle.
@@ -6679,7 +6679,7 @@ abstract class AppLocalizations {
   /// No description provided for @knowYourBusiness.
   ///
   /// In en, this message translates to:
-  /// **'Know Your\nBusiness!'**
+  /// **'Businesses Your\nClients Use'**
   String get knowYourBusiness;
 
   /// No description provided for @knowYourClient.
@@ -18031,6 +18031,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Include anyway'**
   String get invoiceRegInclude;
+
+  /// No description provided for @addBusinessIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A business is a company you work with - typically the plan management business your client uses. It is registered under your organisation and linked to clients; it is not your provider organisation, which is set up in Organisation Details.'**
+  String get addBusinessIntro;
+
+  /// No description provided for @clientBusinessLinkSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan Management Business'**
+  String get clientBusinessLinkSection;
+
+  /// No description provided for @clientBusinessLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a business'**
+  String get clientBusinessLinkLabel;
+
+  /// No description provided for @clientBusinessLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the business this client uses for plan management (added via Add Business). Leave empty if the client self-manages.'**
+  String get clientBusinessLinkHint;
+
+  /// No description provided for @businessesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses registered under your organisation, e.g. clients\' plan management businesses.'**
+  String get businessesSubtitle;
 }
 
 class _AppLocalizationsDelegate

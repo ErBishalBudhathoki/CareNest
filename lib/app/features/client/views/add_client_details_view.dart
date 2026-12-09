@@ -549,13 +549,13 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
   }) {
     return _buildSectionCard(
       context,
-      title: l10n.businessInformation,
+      title: l10n.clientBusinessLinkSection,
       icon: Icons.business_outlined,
       accentColor: BauhausDesign.info,
       isCompact: isCompact,
       children: [
         Text(
-          l10n.businessName.toUpperCase(),
+          l10n.clientBusinessLinkLabel.toUpperCase(),
           style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
@@ -568,6 +568,13 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
             _clientBusinessNameController.text = selectedValue;
             debugPrint('Selected Business Name: $selectedValue');
           },
+        ),
+        const SizedBox(height: BauhausDesign.space1),
+        Text(
+          l10n.clientBusinessLinkHint,
+          style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         SizedBox(
           height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,

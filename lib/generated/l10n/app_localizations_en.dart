@@ -376,7 +376,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBusinessButton => 'Add Business';
 
   @override
-  String get addBusinessDesc => 'Add business information to get started';
+  String get addBusinessDesc =>
+      'Register a business under your organisation - typically the plan management business your client uses.';
 
   @override
   String get addBusinessTitle => 'Add Business';
@@ -3679,7 +3680,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyMetrics => 'Key Metrics';
 
   @override
-  String get knowYourBusiness => 'Know Your\nBusiness!';
+  String get knowYourBusiness => 'Businesses Your\nClients Use';
 
   @override
   String get knowYourClient => 'Know Your\nClient!';
@@ -9896,4 +9897,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invoiceRegInclude => 'Include anyway';
+
+  @override
+  String get addBusinessIntro =>
+      'A business is a company you work with - typically the plan management business your client uses. It is registered under your organisation and linked to clients; it is not your provider organisation, which is set up in Organisation Details.';
+
+  @override
+  String get clientBusinessLinkSection => 'Plan Management Business';
+
+  @override
+  String get clientBusinessLinkLabel => 'Link a business';
+
+  @override
+  String get clientBusinessLinkHint =>
+      'Select the business this client uses for plan management (added via Add Business). Leave empty if the client self-manages.';
+
+  @override
+  String get businessesSubtitle =>
+      'Businesses registered under your organisation, e.g. clients\' plan management businesses.';
 }
