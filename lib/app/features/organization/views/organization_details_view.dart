@@ -1291,10 +1291,10 @@ $appLink
                               .withValues(alpha: 0.12),
                           children: [
                             if ((ndis['status'] as String? ??
-                                        (ndis['isRegistered'] == true
-                                            ? 'registered'
-                                            : 'unregistered')) !=
-                                    'unregistered') ...[
+                                    (ndis['isRegistered'] == true
+                                        ? 'registered'
+                                        : 'unregistered')) !=
+                                'unregistered') ...[
                               Builder(
                                 builder: (context) {
                                   final status = _getNdisStatus(ndis);
@@ -1355,30 +1355,41 @@ $appLink
                                                       ),
                                                     ),
                                                     SizedBox(width: 6),
-                                                    Text(
-                                                      status['text'] as String,
-                                                      style:
-                                                          BauhausDesign.getTextTheme(
-                                                            context,
-                                                          ).bodyMedium?.copyWith(
-                                                            // The status dot
-                                                            // above already
-                                                            // carries the
-                                                            // semantic hue;
-                                                            // tinting the label
-                                                            // with raw
-                                                            // success/error hex
-                                                            // left it at ~1.5:1
-                                                            // on the dark surface.
-                                                            color:
-                                                                Theme.of(
-                                                                      context,
-                                                                    )
-                                                                    .colorScheme
-                                                                    .onSurface,
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                          ),
+                                                    // Expanded so the status
+                                                    // text wraps inside the
+                                                    // column instead of
+                                                    // demanding unbounded
+                                                    // width from the Row (long
+                                                    // labels like "Application
+                                                    // in progress" overflowed).
+                                                    Expanded(
+                                                      child: Text(
+                                                        status['text']
+                                                            as String,
+                                                        style:
+                                                            BauhausDesign.getTextTheme(
+                                                              context,
+                                                            ).bodyMedium?.copyWith(
+                                                              // The status dot
+                                                              // above already
+                                                              // carries the
+                                                              // semantic hue;
+                                                              // tinting the label
+                                                              // with raw
+                                                              // success/error hex
+                                                              // left it at ~1.5:1
+                                                              // on the dark surface.
+                                                              color:
+                                                                  Theme.of(
+                                                                        context,
+                                                                      )
+                                                                      .colorScheme
+                                                                      .onSurface,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
