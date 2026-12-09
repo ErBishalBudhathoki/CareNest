@@ -9915,4 +9915,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get businessesSubtitle =>
       'Businesses registered under your organisation, e.g. clients\' plan management businesses.';
+
+  @override
+  String get organisationDetailsHelper =>
+      'Your provider organisation. Businesses you register for clients (e.g. plan management) are added under Get Started - Add Business.';
 }

@@ -615,7 +615,17 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
     return SingleChildScrollView(
       padding: EdgeInsets.all(BauhausDesign.space4),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: BauhausDesign.space4),
+            child: Text(
+              l10n.businessesSubtitle,
+              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
           ...viewModel.businesses.map(
             (business) => Padding(
               padding: EdgeInsets.only(bottom: BauhausDesign.space4),

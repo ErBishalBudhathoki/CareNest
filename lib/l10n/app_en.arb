@@ -4714,5 +4714,6 @@
   "clientBusinessLinkSection": "Plan Management Business",
   "clientBusinessLinkLabel": "Link a business",
   "clientBusinessLinkHint": "Select the business this client uses for plan management (added via Add Business). Leave empty if the client self-manages.",
-  "businessesSubtitle": "Businesses registered under your organisation, e.g. clients' plan management businesses."
+  "businessesSubtitle": "Businesses registered under your organisation, e.g. clients' plan management businesses.",
+  "organisationDetailsHelper": "Your provider organisation. Businesses you register for clients (e.g. plan management) are added under Get Started - Add Business."
 }

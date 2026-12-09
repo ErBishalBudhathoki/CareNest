@@ -1722,6 +1722,20 @@ $appLink
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              BauhausDesign.space4,
+              0,
+              BauhausDesign.space4,
+              BauhausDesign.space4,
+            ),
+            child: Text(
+              AppLocalizations.of(context)!.organisationDetailsHelper,
+              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         ],
       ),
     );

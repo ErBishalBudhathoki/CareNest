@@ -1355,6 +1355,16 @@ class _AdminDashboardViewControllerState
         accentColor: BauhausDesign.secondary,
         actions: [
           CommandAction(
+            icon: Icon(Icons.apartment_rounded),
+            title: 'Businesses',
+            subtitle: 'View businesses under your organisation',
+            color: BauhausDesign.secondary,
+            onTap: () => Navigator.of(
+              context,
+              rootNavigator: true,
+            ).pushNamed(Routes.businessList),
+          ),
+          CommandAction(
             icon: Icon(Icons.calendar_month_rounded),
             title: l10n.scheduleTitle,
             subtitle: 'Manage shifts and assignments',

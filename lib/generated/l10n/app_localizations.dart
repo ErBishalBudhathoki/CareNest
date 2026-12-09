@@ -18061,6 +18061,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Businesses registered under your organisation, e.g. clients\' plan management businesses.'**
   String get businessesSubtitle;
+
+  /// No description provided for @organisationDetailsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider organisation. Businesses you register for clients (e.g. plan management) are added under Get Started - Add Business.'**
+  String get organisationDetailsHelper;
 }
 
 class _AppLocalizationsDelegate
