@@ -512,6 +512,28 @@ class _EnhancedAssignmentCardState
     }
   }
 
+  Widget _buildSilBadge(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: BauhausDesign.space2,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: BauhausDesign.secondary.withValues(alpha: 0.15),
+        border: Border.all(color: BauhausDesign.secondary, width: 2),
+        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
+      ),
+      child: Text(
+        AppLocalizations.of(context)!.silBadgeShort,
+        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final String userEmail = widget.assignment['userEmail'] ?? '';
@@ -585,6 +607,8 @@ class _EnhancedAssignmentCardState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (widget.assignment['silContext'] != null)
+                      _buildSilBadge(context),
                     _buildHeader(employeeName, clientName, shiftCount),
                     const SizedBox(height: BauhausDesign.space3),
                     _buildMetaRow(

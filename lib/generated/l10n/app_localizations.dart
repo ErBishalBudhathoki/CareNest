@@ -8506,6 +8506,24 @@ abstract class AppLocalizations {
   /// **'NOT REGISTERED'**
   String get notRegistered;
 
+  /// No description provided for @highIntensityItemMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This schedule is flagged high intensity — select a high-intensity NDIS item.'**
+  String get highIntensityItemMismatch;
+
+  /// No description provided for @silAssignShiftsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign shifts via Schedule Assignment'**
+  String get silAssignShiftsTooltip;
+
+  /// No description provided for @silBadgeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'SIL'**
+  String get silBadgeShort;
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:

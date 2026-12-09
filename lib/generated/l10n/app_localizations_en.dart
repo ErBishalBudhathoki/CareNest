@@ -4682,6 +4682,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notRegistered => 'NOT REGISTERED';
 
   @override
+  String get highIntensityItemMismatch =>
+      'This schedule is flagged high intensity — select a high-intensity NDIS item.';
+
+  @override
+  String get silAssignShiftsTooltip => 'Assign shifts via Schedule Assignment';
+
+  @override
+  String get silBadgeShort => 'SIL';
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override

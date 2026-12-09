@@ -3,6 +3,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/assignment/views/enhanced_ndis_item_selection_view.dart';
+import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
 import 'package:carenest/app/routes/app_pages.dart';
@@ -47,7 +48,13 @@ class ScheduleAssignment extends ConsumerStatefulWidget {
     this.initialBreakValue,
     this.initialHighIntensity,
     this.initialNdisItem,
+    this.silContext,
   });
+
+  /// SIL context (propertyId / rosterOfCareId) forwarded to the backend so the
+  /// submitted schedule is mirrored into the Shift store. Null for general
+  /// assignments.
+  final Map<String, dynamic>? silContext;
 
   @override
   ConsumerState<ScheduleAssignment> createState() => _TimeAndDatePickerState();
@@ -611,6 +618,13 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
 
       if (ndisItemList[index] == null) {
         return AppLocalizations.of(context)!.ndisItemRequired;
+      }
+
+      // High-intensity shifts must carry a high-intensity NDIS item; the
+      // picker filters, this is the server-parity guard at submit time.
+      if (highIntensityList[index] == true &&
+          !isHighIntensityPricingItem(ndisItemList[index]!)) {
+        return AppLocalizations.of(context)!.highIntensityItemMismatch;
       }
 
       return null;
@@ -1962,6 +1976,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       ndisItemWithPricing ?? {},
       highIntensityList,
       scheduleWithNdisItems,
+      widget.silContext,
     );
     return ins;
   }

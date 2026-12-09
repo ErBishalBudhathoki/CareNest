@@ -219,6 +219,23 @@ class SILRepository {
     );
   }
 
+  /// Staff one roster entry through the SIL-owned seam; the response carries
+  /// the recomputed roster so callers render counts without refetching.
+  Future<SILRoster> staffRosterEntry(
+    String rosterId, {
+    required String shiftId,
+    required String employeeEmail,
+  }) async {
+    final response = await _apiMethod.staffSilRosterEntry(
+      rosterId,
+      shiftId: shiftId,
+      employeeEmail: employeeEmail,
+    );
+    _ensureSuccess(response, 'Failed to assign staff to shift');
+    final data = Map<String, dynamic>.from(response['data'] as Map);
+    return SILRoster.fromJson(Map<String, dynamic>.from(data['roster'] as Map));
+  }
+
   // ---- Quotes ----
 
   Future<List<SILQuote>> getQuotes({String? clientId}) async {

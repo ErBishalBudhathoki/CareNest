@@ -13,7 +13,12 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
 class AssignC2E extends ConsumerStatefulWidget {
-  const AssignC2E({super.key});
+  /// SIL context (propertyId / rosterOfCareId / clientId) carried through the
+  /// assignment chain so SIL shifts land in the Shift store. Null for the
+  /// general (non-SIL) assignment flow.
+  final Map<String, dynamic>? silContext;
+
+  const AssignC2E({super.key, this.silContext});
 
   @override
   ConsumerState<AssignC2E> createState() => _AssignC2EState();
@@ -113,6 +118,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                             SelectClientForAssignment(
                               userName: user.name,
                               userEmail: user.email,
+                              silContext: widget.silContext,
                             ),
                         transitionsBuilder:
                             (context, animation, secondaryAnimation, child) {

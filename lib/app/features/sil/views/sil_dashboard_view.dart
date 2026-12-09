@@ -10,6 +10,7 @@ import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
 import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
 import 'package:carenest/app/features/sil/utils/roc_invoice_idempotency.dart';
+import 'package:carenest/app/features/Appointment/views/select_employee_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
@@ -972,6 +973,24 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
                             ? l10n.silPlanNotBillable
                             : l10n.silPlanNoPattern,
                         onPressed: plannable ? () => _planAndStaff(roc) : null,
+                      ),
+                      // SIL shifts through the Schedule Assignment flow so they
+                      // land in the Shift store the roster/invoice paths read.
+                      IconButton(
+                        icon: const Icon(Icons.schedule_outlined),
+                        tooltip: l10n.silAssignShiftsTooltip,
+                        onPressed: billable
+                            ? () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => AssignC2E(
+                                    silContext: {
+                                      'propertyId': roc.propertyId,
+                                      'rosterOfCareId': roc.id,
+                                    },
+                                  ),
+                                ),
+                              )
+                            : null,
                       ),
                       IconButton(
                         icon: const Icon(Icons.receipt_long_outlined),

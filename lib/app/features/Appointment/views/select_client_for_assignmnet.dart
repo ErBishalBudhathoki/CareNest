@@ -18,10 +18,14 @@ class SelectClientForAssignment extends ConsumerStatefulWidget {
   final String userName;
   final String userEmail;
 
+  /// SIL context carried from the SIL module into the assignment chain.
+  final Map<String, dynamic>? silContext;
+
   const SelectClientForAssignment({
     super.key,
     required this.userName,
     required this.userEmail,
+    this.silContext,
   });
 
   @override
@@ -490,6 +494,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
                         (client.id != null && client.id!.trim().isNotEmpty)
                         ? client.id
                         : client.clientEmail,
+                    silContext: widget.silContext,
                   ),
                 ),
               );

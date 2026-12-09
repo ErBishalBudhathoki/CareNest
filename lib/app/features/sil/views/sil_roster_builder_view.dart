@@ -132,27 +132,22 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
     );
     if (selected == null || !mounted) return;
     try {
-      final api = ref.read(app_providers.apiMethodProvider);
-      final response = await api.updateShift(entry.shiftId!, {
-        'employeeEmail': selected['email'],
-      });
+      final rosterId = _roster?.id;
+      if (rosterId == null || entry.shiftId == null) return;
+      final updated = await _repo.staffRosterEntry(
+        rosterId,
+        shiftId: entry.shiftId!,
+        employeeEmail: selected['email'] as String,
+      );
       if (!mounted) return;
-      if (response['success'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.silRosterAssignedTo(_employeeLabel(selected))),
-          ),
-        );
-        await _build();
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              response['error']?.toString() ?? l10n.silRosterAssignFailed,
-            ),
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.silRosterAssignedTo(_employeeLabel(selected))),
+        ),
+      );
+      // Render counts from the server-recomputed roster instead of racing a
+      // separate rebuild request.
+      setState(() => _roster = updated);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(

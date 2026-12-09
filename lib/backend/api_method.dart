@@ -3916,6 +3916,7 @@ class ApiMethod extends ChangeNotifier {
     Map<String, dynamic>? ndisItem,
     List<bool> highIntensityList,
     List<Map<String, dynamic>> scheduleWithNdisItems,
+    Map<String, dynamic>? silContext,
   ) async {
     debugPrint('${_baseUrl}assignClientToUser');
     //post method with body
@@ -3948,6 +3949,7 @@ class ApiMethod extends ChangeNotifier {
         "scheduleWithNdisItems": scheduleWithNdisItems, // New parameter
         if (organizationId != null && organizationId.isNotEmpty)
           "organizationId": organizationId,
+        "silContext": ?silContext,
       };
 
       // Add customPricing as a separate field if it exists
@@ -4747,6 +4749,21 @@ class ApiMethod extends ChangeNotifier {
         body['blockOnRatioBreach'] = blockOnRatioBreach;
       }
       return await post('sil/rosters/$id/publish', body: body);
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> staffSilRosterEntry(
+    String rosterId, {
+    required String shiftId,
+    required String employeeEmail,
+  }) async {
+    try {
+      return await put(
+        'sil/rosters/$rosterId/staff',
+        body: {'shiftId': shiftId, 'employeeEmail': employeeEmail},
+      );
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }
