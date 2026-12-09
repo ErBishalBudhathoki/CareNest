@@ -4688,6 +4688,10 @@ class EnhancedInvoiceService {
             'uploadedAdditionalFileUrls':
                 processedData['uploadedAdditionalFileUrls'],
             'employeeEmail': employeeEmailForSave,
+            // Documented include-anyway overrides travel with the invoice so
+            // wage invoices keep the audit trail of the registration decision.
+            if (registrationOverrides.isNotEmpty)
+              'registrationOverrides': registrationOverrides,
           },
         };
 
