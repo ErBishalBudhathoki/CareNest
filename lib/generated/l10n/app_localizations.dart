@@ -8524,6 +8524,12 @@ abstract class AppLocalizations {
   /// **'SIL'**
   String get silBadgeShort;
 
+  /// No description provided for @silQuoteNoProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'No property'**
+  String get silQuoteNoProperty;
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:

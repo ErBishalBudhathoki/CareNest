@@ -4692,6 +4692,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silBadgeShort => 'SIL';
 
   @override
+  String get silQuoteNoProperty => 'No property';
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override

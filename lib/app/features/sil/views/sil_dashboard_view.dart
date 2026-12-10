@@ -313,6 +313,16 @@ class _QuotesTab extends ConsumerWidget {
   final List<Patient> clients;
   final bool clientsLoading;
 
+  String _quoteClientLabel(SILQuote quote) {
+    for (final client in clients) {
+      if (client.id != null && client.id == quote.clientId) {
+        return client.displayName;
+      }
+    }
+    // Fall back to a short ID prefix so the tile stays identifiable.
+    return quote.id.substring(0, quote.id.length.clamp(0, 8));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(silQuoteViewModelProvider);
@@ -332,15 +342,20 @@ class _QuotesTab extends ConsumerWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final quote = state.quotes[index];
+                final propertyState = ref.watch(silPropertiesViewModelProvider);
+                String? propertyName;
+                for (final p in propertyState.properties) {
+                  if (p.id == quote.propertyId) {
+                    propertyName = p.name;
+                    break;
+                  }
+                }
                 return Card(
                   child: ListTile(
                     leading: const Icon(Icons.request_quote_outlined),
-                    title: Text(
-                      l10n.silQuoteTitle(
-                        quote.id.substring(0, quote.id.length.clamp(0, 8)),
-                      ),
-                    ),
+                    title: Text(_quoteClientLabel(quote)),
                     subtitle: Text(
+                      '${propertyName ?? l10n.silQuoteNoProperty} · '
                       '${quote.status} · '
                       '${l10n.silWeeklyShort(quote.totals.weeklyAmount.toStringAsFixed(2))}',
                     ),

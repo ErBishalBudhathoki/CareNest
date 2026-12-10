@@ -2280,6 +2280,7 @@
   "highIntensityItemMismatch": "This schedule is flagged high intensity — select a high-intensity NDIS item.",
   "silAssignShiftsTooltip": "Assign shifts via Schedule Assignment",
   "silBadgeShort": "SIL",
+  "silQuoteNoProperty": "No property",
   "ndisStatusApplying": "Application in progress",
   "notSet": "Not set",
   "notSetLabel": "Not Set",
