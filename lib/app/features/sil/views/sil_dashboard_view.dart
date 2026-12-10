@@ -194,6 +194,10 @@ class _PropertiesTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final nameController = TextEditingController();
     final roomsController = TextEditingController(text: '1');
+    final addressLine1Controller = TextEditingController();
+    final addressSuburbController = TextEditingController();
+    final addressPostcodeController = TextEditingController();
+    String addressState = 'NSW';
     String propertyType = 'house';
     String designCategory = 'basic';
 
@@ -258,6 +262,45 @@ class _PropertiesTab extends ConsumerWidget {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(labelText: l10n.silNumberOfRooms),
                 ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: addressLine1Controller,
+                  decoration: InputDecoration(labelText: l10n.silAddressLine1),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: addressSuburbController,
+                  decoration: InputDecoration(labelText: l10n.silAddressSuburb),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: addressState,
+                  decoration: InputDecoration(labelText: l10n.silAddressState),
+                  items:
+                      const [
+                            'NSW',
+                            'VIC',
+                            'QLD',
+                            'WA',
+                            'SA',
+                            'TAS',
+                            'NT',
+                            'ACT',
+                          ]
+                          .map(
+                            (s) => DropdownMenuItem(value: s, child: Text(s)),
+                          )
+                          .toList(),
+                  onChanged: (v) => setState(() => addressState = v ?? 'NSW'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: addressPostcodeController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.silAddressPostcode,
+                  ),
+                ),
               ],
             ),
           ),
@@ -283,6 +326,14 @@ class _PropertiesTab extends ConsumerWidget {
                       'rooms': rooms,
                       'bedrooms': roomCount,
                       'maxOccupancy': roomCount,
+                      'address': {
+                        'line1': addressLine1Controller.text.trim(),
+                        'line2': '',
+                        'suburb': addressSuburbController.text.trim(),
+                        'state': addressState,
+                        'postcode': addressPostcodeController.text.trim(),
+                        'country': 'Australia',
+                      },
                     });
                 if (dialogContext.mounted) Navigator.of(dialogContext).pop(ok);
               },

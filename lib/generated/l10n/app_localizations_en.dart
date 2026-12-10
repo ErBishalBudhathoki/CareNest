@@ -4704,6 +4704,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silSupportLine => 'Support line';
 
   @override
+  String get silAddressLine1 => 'Street address';
+
+  @override
+  String get silAddressSuburb => 'Suburb';
+
+  @override
+  String get silAddressState => 'State';
+
+  @override
+  String get silAddressPostcode => 'Postcode';
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override

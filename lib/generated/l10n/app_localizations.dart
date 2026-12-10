@@ -8548,6 +8548,30 @@ abstract class AppLocalizations {
   /// **'Support line'**
   String get silSupportLine;
 
+  /// No description provided for @silAddressLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Street address'**
+  String get silAddressLine1;
+
+  /// No description provided for @silAddressSuburb.
+  ///
+  /// In en, this message translates to:
+  /// **'Suburb'**
+  String get silAddressSuburb;
+
+  /// No description provided for @silAddressState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get silAddressState;
+
+  /// No description provided for @silAddressPostcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postcode'**
+  String get silAddressPostcode;
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:
