@@ -8572,6 +8572,36 @@ abstract class AppLocalizations {
   /// **'Postcode'**
   String get silAddressPostcode;
 
+  /// No description provided for @silAmendRoCTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Amend supports'**
+  String get silAmendRoCTooltip;
+
+  /// No description provided for @silAmendRoCTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amend roster of care'**
+  String get silAmendRoCTitle;
+
+  /// No description provided for @silAmendNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for the amendment'**
+  String get silAmendNote;
+
+  /// No description provided for @silAmendNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A change note is required for the amendment history.'**
+  String get silAmendNoteRequired;
+
+  /// No description provided for @silAmendDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Roster of care amended.'**
+  String get silAmendDone;
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:

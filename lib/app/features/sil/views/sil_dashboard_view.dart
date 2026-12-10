@@ -1005,6 +1005,11 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
                             ? () => _showInvoiceDialog(roc)
                             : null,
                       ),
+                      IconButton(
+                        icon: const Icon(Icons.rule_outlined),
+                        tooltip: l10n.silAmendRoCTooltip,
+                        onPressed: () => _showAmendRoCDialog(roc),
+                      ),
                     ],
                   ),
                 ),
@@ -1021,6 +1026,144 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
         ],
       ),
     );
+  }
+
+  /// Amend a roster of care's agreed supports (remove existing lines, add
+  /// new ones). The backend replaces `supports` wholesale and records the
+  /// change note in the RoC history, so amendments stay auditable.
+  Future<void> _showAmendRoCDialog(SILRosterOfCare roc) async {
+    final l10n = AppLocalizations.of(context)!;
+    final kept = List<SILRocSupport>.from(roc.supports);
+    final added = <_QuoteLineDraft>[];
+    final noteController = TextEditingController();
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) => AlertDialog(
+          title: Text(l10n.silAmendRoCTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < kept.length; i++)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '${kept[i].supportNumber} · '
+                      '${kept[i].hoursPerWeek}h/wk',
+                    ),
+                    subtitle: Text(kept[i].supportName),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: l10n.silRemoveQuoteLine,
+                      onPressed: () => setState(() => kept.removeAt(i)),
+                    ),
+                  ),
+                for (var i = 0; i < added.length; i++)
+                  _QuoteLineEditor(
+                    line: added[i],
+                    index: kept.length + i,
+                    canRemove: true,
+                    onRemove: () => setState(() => added.removeAt(i)),
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        setState(() => added.add(_QuoteLineDraft())),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.silAddQuoteLine),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: noteController,
+                  decoration: InputDecoration(labelText: l10n.silAmendNote),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final note = noteController.text.trim();
+                if (note.isEmpty) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    SnackBar(content: Text(l10n.silAmendNoteRequired)),
+                  );
+                  return;
+                }
+                final supports = <Map<String, dynamic>>[
+                  for (final s in kept)
+                    {
+                      'supportNumber': s.supportNumber,
+                      'supportName': s.supportName,
+                      'shiftType': s.shiftType,
+                      'hoursPerWeek': s.hoursPerWeek,
+                      'unitPrice': s.unitPrice,
+                      'gstCode': s.gstCode,
+                      'amount': s.amount,
+                      'days': s.days,
+                      'startTime': s.startTime,
+                      'endTime': s.endTime,
+                    },
+                  for (final d in added)
+                    if (d.supportController.text.trim().isNotEmpty)
+                      {
+                        'supportNumber': d.supportController.text.trim(),
+                        'supportName': '',
+                        'shiftType': 'day',
+                        'hoursPerWeek':
+                            double.tryParse(d.hoursController.text.trim()) ?? 0,
+                        'unitPrice':
+                            double.tryParse(d.priceController.text.trim()) ?? 0,
+                        'gstCode': 'P2',
+                        'amount':
+                            (double.tryParse(d.hoursController.text.trim()) ??
+                                0) *
+                            (double.tryParse(d.priceController.text.trim()) ??
+                                0),
+                        'days': d.selectedDays.toList(),
+                        'startTime': _QuoteLineDraft.fmt(d.startTime),
+                        'endTime': _QuoteLineDraft.fmt(d.endTime),
+                      },
+                ];
+                final repo = ref.read(silRepositoryProvider);
+                try {
+                  await repo.updateRosterOfCare(roc.id, {
+                    'supports': supports,
+                    'changeNote': note,
+                  });
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop(true);
+                  }
+                } catch (e) {
+                  if (dialogContext.mounted) {
+                    ScaffoldMessenger.of(
+                      dialogContext,
+                    ).showSnackBar(SnackBar(content: Text('$e')));
+                  }
+                }
+              },
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved == true) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.silAmendDone)));
+      _load();
+    }
   }
 
   /// Prompt for a billing period (defaulting to the current week) and bill the

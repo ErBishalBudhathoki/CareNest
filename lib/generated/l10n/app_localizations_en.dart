@@ -4716,6 +4716,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silAddressPostcode => 'Postcode';
 
   @override
+  String get silAmendRoCTooltip => 'Amend supports';
+
+  @override
+  String get silAmendRoCTitle => 'Amend roster of care';
+
+  @override
+  String get silAmendNote => 'Reason for the amendment';
+
+  @override
+  String get silAmendNoteRequired =>
+      'A change note is required for the amendment history.';
+
+  @override
+  String get silAmendDone => 'Roster of care amended.';
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override
