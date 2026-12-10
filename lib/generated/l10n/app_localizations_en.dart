@@ -4695,6 +4695,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silQuoteNoProperty => 'No property';
 
   @override
+  String get silAddQuoteLine => 'Add support line';
+
+  @override
+  String get silRemoveQuoteLine => 'Remove support line';
+
+  @override
+  String get silSupportLine => 'Support line';
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override

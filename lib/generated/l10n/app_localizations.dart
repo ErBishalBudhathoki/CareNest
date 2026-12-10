@@ -8530,6 +8530,24 @@ abstract class AppLocalizations {
   /// **'No property'**
   String get silQuoteNoProperty;
 
+  /// No description provided for @silAddQuoteLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add support line'**
+  String get silAddQuoteLine;
+
+  /// No description provided for @silRemoveQuoteLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove support line'**
+  String get silRemoveQuoteLine;
+
+  /// No description provided for @silSupportLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Support line'**
+  String get silSupportLine;
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:

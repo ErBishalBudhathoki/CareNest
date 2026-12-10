@@ -380,16 +380,11 @@ class _QuotesTab extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context)!;
     String? clientId = clients.first.id;
-    final supportController = TextEditingController();
-    final hoursController = TextEditingController(text: '1');
-    final priceController = TextEditingController();
     String fundingType = 'plan_managed';
-    final selectedDays = <String>{};
-    TimeOfDay startTime = const TimeOfDay(hour: 9, minute: 0);
-    TimeOfDay endTime = const TimeOfDay(hour: 15, minute: 0);
-
-    String fmt(TimeOfDay t) =>
-        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    // Multi-line quotes: one draft per support line (item number, hours,
+    // price, weekly pattern). The backend accepts any number of lines, so a
+    // participant with several supports no longer needs several quotes.
+    final lines = <_QuoteLineDraft>[_QuoteLineDraft()];
 
     final created = await showDialog<bool>(
       context: context,
@@ -429,87 +424,21 @@ class _QuotesTab extends ConsumerWidget {
                       setState(() => fundingType = v ?? 'plan_managed'),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: supportController,
-                  decoration: InputDecoration(
-                    labelText: l10n.silSupportItemNumber,
-                    // Example NDIS support-item number: a data value, not prose.
-                    hintText: '01_011_0107_1_1',
+                for (var li = 0; li < lines.length; li++)
+                  _QuoteLineEditor(
+                    line: lines[li],
+                    index: li,
+                    canRemove: lines.length > 1,
+                    onRemove: () => setState(() => lines.removeAt(li)),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: hoursController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(labelText: l10n.silHoursPerWeek),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: priceController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(labelText: l10n.silUnitPrice),
-                ),
-                const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    l10n.silWeeklyPattern,
-                    style: Theme.of(dialogContext).textTheme.labelLarge,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        setState(() => lines.add(_QuoteLineDraft())),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.silAddQuoteLine),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  // Day abbreviations double as the API `days` values
-                  // ('Mon'..'Sun'), so they stay untranslated.
-                  children:
-                      const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                          .map(
-                            (d) => FilterChip(
-                              label: Text(d),
-                              selected: selectedDays.contains(d),
-                              onSelected: (on) => setState(
-                                () => on
-                                    ? selectedDays.add(d)
-                                    : selectedDays.remove(d),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          final t = await showBauhausTimePicker(
-                            context: dialogContext,
-                            initialTime: startTime,
-                          );
-                          if (t != null) setState(() => startTime = t);
-                        },
-                        child: Text(l10n.silStart(fmt(startTime))),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          final t = await showBauhausTimePicker(
-                            context: dialogContext,
-                            initialTime: endTime,
-                          );
-                          if (t != null) setState(() => endTime = t);
-                        },
-                        child: Text(l10n.silEnd(fmt(endTime))),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
@@ -527,16 +456,25 @@ class _QuotesTab extends ConsumerWidget {
                       'clientId': clientId,
                       'fundingType': fundingType,
                       'lines': [
-                        {
-                          'supportNumber': supportController.text.trim(),
-                          'hoursPerWeek':
-                              double.tryParse(hoursController.text.trim()) ?? 0,
-                          'unitPrice':
-                              double.tryParse(priceController.text.trim()) ?? 0,
-                          'days': selectedDays.toList(),
-                          'startTime': fmt(startTime),
-                          'endTime': fmt(endTime),
-                        },
+                        for (final line in lines)
+                          if (line.supportController.text.trim().isNotEmpty)
+                            {
+                              'supportNumber': line.supportController.text
+                                  .trim(),
+                              'hoursPerWeek':
+                                  double.tryParse(
+                                    line.hoursController.text.trim(),
+                                  ) ??
+                                  0,
+                              'unitPrice':
+                                  double.tryParse(
+                                    line.priceController.text.trim(),
+                                  ) ??
+                                  0,
+                              'days': line.selectedDays.toList(),
+                              'startTime': _QuoteLineDraft.fmt(line.startTime),
+                              'endTime': _QuoteLineDraft.fmt(line.endTime),
+                            },
                       ],
                     });
                 if (dialogContext.mounted)
@@ -1389,6 +1327,151 @@ class _EmptyState extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Create-quote multi-line editor
+// ---------------------------------------------------------------------------
+
+/// One support line draft inside the create-quote dialog: item number,
+/// hours/week, unit price and the agreed weekly pattern.
+class _QuoteLineDraft {
+  final supportController = TextEditingController();
+  final hoursController = TextEditingController(text: '1');
+  final priceController = TextEditingController();
+  final selectedDays = <String>{};
+  TimeOfDay startTime = const TimeOfDay(hour: 9, minute: 0);
+  TimeOfDay endTime = const TimeOfDay(hour: 15, minute: 0);
+
+  static String fmt(TimeOfDay t) =>
+      '${t.hour.toString().padLeft(2, '0')}:'
+      '${t.minute.toString().padLeft(2, '0')}';
+}
+
+/// Per-line editor rows inside the create-quote dialog.
+class _QuoteLineEditor extends StatefulWidget {
+  const _QuoteLineEditor({
+    required this.line,
+    required this.index,
+    required this.canRemove,
+    required this.onRemove,
+  });
+
+  final _QuoteLineDraft line;
+  final int index;
+  final bool canRemove;
+  final VoidCallback onRemove;
+
+  @override
+  State<_QuoteLineEditor> createState() => _QuoteLineEditorState();
+}
+
+class _QuoteLineEditorState extends State<_QuoteLineEditor> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final line = widget.line;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${l10n.silSupportLine} ${widget.index + 1}',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            if (widget.canRemove)
+              IconButton(
+                tooltip: l10n.silRemoveQuoteLine,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: widget.onRemove,
+              ),
+          ],
+        ),
+        TextField(
+          controller: line.supportController,
+          decoration: InputDecoration(
+            labelText: l10n.silSupportItemNumber,
+            // Example NDIS support-item number: a data value, not prose.
+            hintText: '01_011_0107_1_1',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: line.hoursController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: l10n.silHoursPerWeek),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: line.priceController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: l10n.silUnitPrice),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          l10n.silWeeklyPattern,
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          // Day abbreviations double as the API `days` values
+          // ('Mon'..'Sun'), so they stay untranslated.
+          children: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+              .map(
+                (d) => FilterChip(
+                  label: Text(d),
+                  selected: line.selectedDays.contains(d),
+                  onSelected: (on) => setState(() {
+                    if (on) {
+                      line.selectedDays.add(d);
+                    } else {
+                      line.selectedDays.remove(d);
+                    }
+                  }),
+                ),
+              )
+              .toList(),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () async {
+                  final t = await showBauhausTimePicker(
+                    context: context,
+                    initialTime: line.startTime,
+                  );
+                  if (t != null) setState(() => line.startTime = t);
+                },
+                child: Text(l10n.silStart(_QuoteLineDraft.fmt(line.startTime))),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () async {
+                  final t = await showBauhausTimePicker(
+                    context: context,
+                    initialTime: line.endTime,
+                  );
+                  if (t != null) setState(() => line.endTime = t);
+                },
+                child: Text(l10n.silEnd(_QuoteLineDraft.fmt(line.endTime))),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Divider(),
+      ],
     );
   }
 }
