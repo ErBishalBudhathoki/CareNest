@@ -136,6 +136,12 @@ organisation membership.
 - **Amending supports**: RoC row → **Amend supports**: remove existing lines,
   add new ones, with a mandatory change note recorded in the RoC history
   (`PUT /api/sil/rosters-of-care/:id` replaces `supports` wholesale).
+- **Client self-signing**: participants sign their own quotes from the client
+  portal (`GET /api/client-portal/sil-quotes`,
+  `POST /api/client-portal/sil-quotes/:id/sign`); identity resolves from the
+  authenticated account, signing reuses the acceptance flow so the active
+  ServiceAgreement lands. The admin-side signature dialog remains as the
+  on-behalf fallback.
 - **Property creation** captures the address (street, suburb, state, postcode)
   alongside name/type/design-category/room-count.
 
