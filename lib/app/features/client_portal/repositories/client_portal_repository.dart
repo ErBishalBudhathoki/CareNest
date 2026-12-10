@@ -400,6 +400,44 @@ class ClientPortalRepository {
       return {'success': false, 'message': 'Error requesting appointment: $e'};
     }
   }
+
+  /// Client-portal SIL quotes for the authenticated participant, with the
+  /// signature state of each.
+  Future<List<Map<String, dynamic>>> getSilQuotes() async {
+    try {
+      final apiMethod = ref.read(apiMethodProvider);
+      final response = await apiMethod.get('client-portal/sil-quotes');
+      if (response['success'] == true && response['data'] != null) {
+        final rows = (response['data'] as Map?)?['quotes'];
+        if (rows is List) {
+          return rows
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        }
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// Sign the participant's own SIL quote from the client portal.
+  Future<bool> signSilQuote(
+    String quoteId,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      final apiMethod = ref.read(apiMethodProvider);
+      final response = await apiMethod.post(
+        'client-portal/sil-quotes/$quoteId/sign',
+        body: payload,
+      );
+      return response['success'] == true;
+    } catch (e) {
+      return false;
+    }
+  }
 }
 
 final clientPortalRepositoryProvider = Provider<ClientPortalRepository>((ref) {

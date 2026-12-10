@@ -8602,6 +8602,66 @@ abstract class AppLocalizations {
   /// **'Roster of care amended.'**
   String get silAmendDone;
 
+  /// No description provided for @silQuotesSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your SIL quotes'**
+  String get silQuotesSectionTitle;
+
+  /// No description provided for @silSignQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get silSignQuote;
+
+  /// No description provided for @silSignQuoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign your SIL quote'**
+  String get silSignQuoteTitle;
+
+  /// No description provided for @silSignatoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Signatory Name *'**
+  String get silSignatoryName;
+
+  /// No description provided for @silSignatoryRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Signatory Role'**
+  String get silSignatoryRole;
+
+  /// No description provided for @silTypedSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your name as signature'**
+  String get silTypedSignature;
+
+  /// No description provided for @silSignConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to these supports and the service agreement terms.'**
+  String get silSignConsent;
+
+  /// No description provided for @silSignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote signed. Your service agreement is active.'**
+  String get silSignDone;
+
+  /// No description provided for @silSignFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign the quote. Try again.'**
+  String get silSignFailed;
+
+  /// No description provided for @silQuoteSignedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by {name}'**
+  String silQuoteSignedBy(Object name);
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:
@@ -16826,23 +16886,11 @@ abstract class AppLocalizations {
   /// **'Record digital e-signature and auto-link the NDIS Service Agreement:'**
   String get silSignIntro;
 
-  /// No description provided for @silSignatoryName.
-  ///
-  /// In en, this message translates to:
-  /// **'Signatory Name *'**
-  String get silSignatoryName;
-
   /// No description provided for @silSignatoryNameHint.
   ///
   /// In en, this message translates to:
   /// **'e.g. John Doe'**
   String get silSignatoryNameHint;
-
-  /// No description provided for @silSignatoryRole.
-  ///
-  /// In en, this message translates to:
-  /// **'Signatory Role'**
-  String get silSignatoryRole;
 
   /// No description provided for @silRoleParticipant.
   ///

@@ -1,4 +1,5 @@
 import 'package:carenest/app/features/client_portal/models/client_portal_models.dart';
+import 'package:carenest/app/features/client_portal/repositories/client_portal_repository.dart';
 import 'package:carenest/app/features/client_portal/viewmodels/client_invoice_viewmodel.dart';
 import 'package:carenest/app/features/client_portal/viewmodels/client_portal_viewmodel.dart';
 import 'package:carenest/app/features/price_consent/models/price_consent_state.dart';
@@ -266,6 +267,7 @@ class _ClientPortalDashboardBodyState
                   // NDIA: participants must agree to price changes. Renders
                   // nothing when the participant has nothing in scope.
                   const _PriceChangesSection(),
+                  const _SilQuotesSection(),
                   if (_perm((p) => p.manageFamily))
                     _buildFamilyAccessSection(context),
                   if (_perm((p) => p.manageFamily))
@@ -1563,6 +1565,189 @@ class _PriceChangeConsentCard extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Client self-signing: SIL quotes awaiting the participant's signature
+// ---------------------------------------------------------------------------
+
+class _SilQuotesSection extends ConsumerStatefulWidget {
+  const _SilQuotesSection();
+
+  @override
+  ConsumerState<_SilQuotesSection> createState() => _SilQuotesSectionState();
+}
+
+class _SilQuotesSectionState extends ConsumerState<_SilQuotesSection> {
+  List<Map<String, dynamic>> _quotes = const [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final quotes = await ref
+        .read(clientPortalRepositoryProvider)
+        .getSilQuotes();
+    if (mounted) {
+      setState(() {
+        _quotes = quotes;
+        _loading = false;
+      });
+    }
+  }
+
+  bool _signable(Map<String, dynamic> quote) {
+    final status = quote['status']?.toString() ?? '';
+    return status == 'sent' || status == 'pending_signature';
+  }
+
+  Future<void> _sign(Map<String, dynamic> quote) async {
+    final l10n = AppLocalizations.of(context)!;
+    final nameCtrl = TextEditingController();
+    var role = 'participant';
+    var typedSignature = '';
+    var consent = false;
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) => AlertDialog(
+          title: Text(l10n.silSignQuoteTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final raw in ((quote['lines'] as List?) ?? const []))
+                  if (raw is Map)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        '${raw['supportNumber']} · '
+                        '${raw['supportName'] ?? ''} · '
+                        '${raw['hoursPerWeek']}h/wk',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: InputDecoration(labelText: l10n.silSignatoryName),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: role,
+                  decoration: InputDecoration(labelText: l10n.silSignatoryRole),
+                  items: const ['participant', 'guardian', 'nominee']
+                      .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                      .toList(),
+                  onChanged: (v) => setState(() => role = v ?? 'participant'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  decoration: InputDecoration(
+                    labelText: l10n.silTypedSignature,
+                  ),
+                  onChanged: (v) => typedSignature = v,
+                ),
+                CheckboxListTile(
+                  value: consent,
+                  onChanged: (v) => setState(() => consent = v ?? false),
+                  title: Text(l10n.silSignConsent),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: consent && nameCtrl.text.trim().isNotEmpty
+                  ? () => Navigator.of(dialogContext).pop(true)
+                  : null,
+              child: Text(l10n.silSignQuote),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+
+    final done = await ref
+        .read(clientPortalRepositoryProvider)
+        .signSilQuote(quote['id'] as String, {
+          'signedBy': nameCtrl.text.trim(),
+          'signatoryRole': role,
+          'signatureData': typedSignature,
+        });
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(done ? l10n.silSignDone : l10n.silSignFailed)),
+    );
+    if (done) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    if (_loading || _quotes.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BauhausSectionHeader(title: l10n.silQuotesSectionTitle),
+        const SizedBox(height: BauhausDesign.space2),
+        for (final quote in _quotes)
+          BauhausCard(
+            margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${quote['status']}',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (_signable(quote))
+                      FilledButton(
+                        onPressed: () => _sign(quote),
+                        child: Text(l10n.silSignQuote),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                for (final raw in ((quote['lines'] as List?) ?? const []))
+                  if (raw is Map)
+                    Text(
+                      '${raw['supportNumber']} · '
+                      '${raw['supportName'] ?? ''} · '
+                      '${raw['hoursPerWeek']}h/wk',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                if ((quote['signedBy'] ?? '').toString().isNotEmpty)
+                  Text(
+                    l10n.silQuoteSignedBy(quote['signedBy'].toString()),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

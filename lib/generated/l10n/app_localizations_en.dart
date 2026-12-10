@@ -4732,6 +4732,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silAmendDone => 'Roster of care amended.';
 
   @override
+  String get silQuotesSectionTitle => 'Your SIL quotes';
+
+  @override
+  String get silSignQuote => 'Sign';
+
+  @override
+  String get silSignQuoteTitle => 'Sign your SIL quote';
+
+  @override
+  String get silSignatoryName => 'Signatory Name *';
+
+  @override
+  String get silSignatoryRole => 'Signatory Role';
+
+  @override
+  String get silTypedSignature => 'Type your name as signature';
+
+  @override
+  String get silSignConsent =>
+      'I agree to these supports and the service agreement terms.';
+
+  @override
+  String get silSignDone => 'Quote signed. Your service agreement is active.';
+
+  @override
+  String get silSignFailed => 'Could not sign the quote. Try again.';
+
+  @override
+  String silQuoteSignedBy(Object name) {
+    return 'Signed by $name';
+  }
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override
@@ -9187,13 +9220,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Record digital e-signature and auto-link the NDIS Service Agreement:';
 
   @override
-  String get silSignatoryName => 'Signatory Name *';
-
-  @override
   String get silSignatoryNameHint => 'e.g. John Doe';
-
-  @override
-  String get silSignatoryRole => 'Signatory Role';
 
   @override
   String get silRoleParticipant => 'Participant';
