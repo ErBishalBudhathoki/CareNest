@@ -120,6 +120,25 @@ organisation membership.
 
 ---
 
+## SIL lifecycle notes (quotes, agreements, amendments)
+
+- **Quote identity**: Quotes-tab tiles lead with the client name and show the
+  property, status and weekly total, so a list of quotes says who each was
+  created for.
+- **Multi-line quotes**: the create-quote dialog accepts several support
+  lines (item numbers, hours, prices, weekly patterns) in ONE quote; the
+  backend maps every line into the RoC's supports on convert.
+- **Service agreements**: accepting a quote captures the participant's digital
+  e-signature and auto-generates/links an **active ServiceAgreement**, which
+  satisfies the RoC-activation consent gate. The signed agreement is emailed
+  to the client (clients don't use the app); mail failures never roll back
+  acceptance.
+- **Amending supports**: RoC row → **Amend supports**: remove existing lines,
+  add new ones, with a mandatory change note recorded in the RoC history
+  (`PUT /api/sil/rosters-of-care/:id` replaces `supports` wholesale).
+- **Property creation** captures the address (street, suburb, state, postcode)
+  alongside name/type/design-category/room-count.
+
 ## Data model pointers
 
 - `silRosters.entries[]` — `shiftId`, `requiredStaff`, `assignedStaff`,
