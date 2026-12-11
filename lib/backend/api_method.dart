@@ -4727,6 +4727,14 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  Future<Map<String, dynamic>> sendSilQuoteClientEmail(String quoteId) async {
+    try {
+      return await post('sil/quotes/$quoteId/email-client', body: {});
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   Future<Map<String, dynamic>> deleteSilRatioRule(String id) async {
     try {
       return await delete('sil/ratio-rules/$id');

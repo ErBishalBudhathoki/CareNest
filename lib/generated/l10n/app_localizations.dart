@@ -8794,6 +8794,24 @@ abstract class AppLocalizations {
   /// **'Action failed. Try again.'**
   String get silActionFailed;
 
+  /// No description provided for @silEmailClientAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Email client'**
+  String get silEmailClientAction;
+
+  /// No description provided for @silEmailClientConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this quote to the client\'s email address using the organisation\'s Email Settings account?'**
+  String get silEmailClientConfirm;
+
+  /// No description provided for @silEmailClientSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote emailed to {to}.'**
+  String silEmailClientSent(Object to);
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:

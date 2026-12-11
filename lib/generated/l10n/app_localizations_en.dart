@@ -4831,6 +4831,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silActionFailed => 'Action failed. Try again.';
 
   @override
+  String get silEmailClientAction => 'Email client';
+
+  @override
+  String get silEmailClientConfirm =>
+      'Send this quote to the client\'s email address using the organisation\'s Email Settings account?';
+
+  @override
+  String silEmailClientSent(Object to) {
+    return 'Quote emailed to $to.';
+  }
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override

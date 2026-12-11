@@ -730,6 +730,8 @@ class _QuoteActions extends ConsumerWidget {
               context,
             ).showSnackBar(SnackBar(content: Text(l10n.silConvertedToRoC)));
           }
+        } else if (action == 'email') {
+          await _emailClient(context, ref, l10n);
         }
       },
       itemBuilder: (context) => [
@@ -743,8 +745,49 @@ class _QuoteActions extends ConsumerWidget {
             value: 'convert',
             child: Text(l10n.silQuoteConvertAction),
           ),
+        if (quote.status == 'sent' || quote.status == 'accepted')
+          PopupMenuItem(value: 'email', child: Text(l10n.silEmailClientAction)),
       ],
     );
+  }
+
+  Future<void> _emailClient(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.silEmailClientAction),
+        content: Text(l10n.silEmailClientConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.silEmailClientAction),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !context.mounted) return;
+    try {
+      final to = await ref
+          .read(silRepositoryProvider)
+          .emailQuoteToClient(quote.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.silEmailClientSent(to))));
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(silErrorMessage(e))));
+    }
   }
 }
 

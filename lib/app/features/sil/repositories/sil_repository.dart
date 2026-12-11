@@ -188,6 +188,16 @@ class SILRepository {
     );
   }
 
+  Future<String> emailQuoteToClient(String quoteId) async {
+    final response = await _apiMethod.sendSilQuoteClientEmail(quoteId);
+    _ensureSuccess(response, 'Failed to email the client');
+    final data = response['data'];
+    if (data is Map && data['to'] is String) {
+      return data['to'] as String;
+    }
+    return '';
+  }
+
   Future<void> deleteRatioRule(String id) async {
     final response = await _apiMethod.deleteSilRatioRule(id);
     _ensureSuccess(response, 'Failed to deactivate ratio rule');
