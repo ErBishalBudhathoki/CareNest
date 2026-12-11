@@ -117,6 +117,13 @@ Tap **Create** to save it as `draft`.
 From the quote tile's menu, **Send**. The quote moves `draft → sent`, which is
 the state the client can sign from. Sent quotes show a **sent** badge.
 
+Optionally, the quote menu also offers **Email client** (sent/accepted quotes):
+a confirm dialog, then the quote summary goes to the client's email through
+the organisation's own Gmail account — the one configured under
+**Configuration & Finance → Email Settings** (Gmail address + app password).
+If no account is configured there the server answers `409
+EMAIL_SETTINGS_MISSING` instead of sending from a shared account.
+
 ![Quotes sent](assets/sil-guide/24-quotes-sent.png)
 
 ---
@@ -331,7 +338,8 @@ or decline from the portal (Part D).
 
 - Roster counts look stale: staffing must go through `PUT /api/sil/rosters/:id/staff`.
 - SIL badge missing on an assignment: the list endpoint must project `silContext` (fixed in `f90c31b`); re-enter the list to refresh.
-- Agreement email not received: dispatch is best-effort and logged (`Service agreement email dispatch failed`).
+- Agreement email not received: dispatch is best-effort and logged (`Service agreement email dispatch failed`). The agreement email prefers the org's Email Settings Gmail account and falls back to the shared transport only when none is configured.
+- "Email client" returns `EMAIL_SETTINGS_MISSING`: configure Configuration & Finance → Email Settings for the acting user (Gmail + app password); the server decrypts the stored credential server-side and never logs it.
 - Client login "Account is not linked yet": the `users` record needs a `clientId` link **and** a `userorganizations` membership row (role `client`, `isActive`) — both are required for the client portal to load.
 
 ---
