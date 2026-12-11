@@ -186,8 +186,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
             ((ndis['isRegistered'] ?? false) == true
                 ? 'registered'
                 : 'unregistered');
-        _evidenceNoteController.text =
-            (ndis['evidenceNote'] ?? '').toString();
+        _evidenceNoteController.text = (ndis['evidenceNote'] ?? '').toString();
         _registrationNumberController.text = (ndis['registrationNumber'] ?? '')
             .toString()
             .replaceAll(RegExp(r'\D'), '');

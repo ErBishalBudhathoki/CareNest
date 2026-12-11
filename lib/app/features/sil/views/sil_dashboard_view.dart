@@ -8,6 +8,7 @@ import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.
 import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
 import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
 import 'package:carenest/app/features/sil/utils/roc_invoice_idempotency.dart';
 import 'package:carenest/app/features/Appointment/views/select_employee_view.dart';
@@ -26,8 +27,9 @@ class SILDashboardView extends ConsumerStatefulWidget {
 
 class _SILDashboardViewState extends ConsumerState<SILDashboardView>
     with SingleTickerProviderStateMixin {
+  // Properties · Quotes · Rosters of Care · Ratio rules
   late final TabController _tabController = TabController(
-    length: 3,
+    length: 4,
     vsync: this,
   );
   List<Patient> _clients = const [];
@@ -109,6 +111,7 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
                   Tab(text: l10n.silTabProperties),
                   Tab(text: l10n.silTabQuotes),
                   Tab(text: l10n.silTabRostersOfCare),
+                  Tab(text: l10n.silTabRatioRules),
                 ],
               ),
             ],
@@ -121,6 +124,7 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
           _PropertiesTab(clients: _clients),
           _QuotesTab(clients: _clients, clientsLoading: _clientsLoading),
           _RostersOfCareTab(clients: _clients),
+          const _RatioRulesTab(),
         ],
       ),
     );
@@ -1645,7 +1649,15 @@ class _QuoteLineEditorState extends State<_QuoteLineEditor> {
                   );
                   if (t != null) setState(() => line.startTime = t);
                 },
-                child: Text(l10n.silStart(_QuoteLineDraft.fmt(line.startTime))),
+                // scaleDown + maxLines keeps both time buttons on one line so
+                // they never differ in height (Start wrapped where End didn't).
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.silStart(_QuoteLineDraft.fmt(line.startTime)),
+                    maxLines: 1,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -1658,13 +1670,450 @@ class _QuoteLineEditorState extends State<_QuoteLineEditor> {
                   );
                   if (t != null) setState(() => line.endTime = t);
                 },
-                child: Text(l10n.silEnd(_QuoteLineDraft.fmt(line.endTime))),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.silEnd(_QuoteLineDraft.fmt(line.endTime)),
+                    maxLines: 1,
+                  ),
+                ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
         const Divider(),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Ratio rules tab — staffing guardrails per shift type (guide Step 5)
+// ---------------------------------------------------------------------------
+
+class _RatioRulesTab extends ConsumerStatefulWidget {
+  const _RatioRulesTab();
+
+  @override
+  ConsumerState<_RatioRulesTab> createState() => _RatioRulesTabState();
+}
+
+class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
+  static const _shiftTypes = [
+    'day',
+    'evening',
+    'active_night',
+    'sleepover',
+    'split',
+  ];
+  static const _designCategories = [
+    'basic',
+    'basic_vacancy',
+    'improved_liveability',
+    'robust',
+    'fully_accessible',
+    'high_physical_support',
+    'high_intensity_ventilation',
+    'custom',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(silRatioRulesViewModelProvider.notifier).load();
+      ref.read(silPropertiesViewModelProvider.notifier).load();
+    });
+  }
+
+  Future<void> _openDialog({SILRatioRule? rule}) async {
+    final properties = ref.read(silPropertiesViewModelProvider).properties;
+    final body = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => _RatioRuleDialog(
+        rule: rule,
+        propertyNames: {for (final p in properties) p.id: p.name},
+        shiftTypes: _shiftTypes,
+        designCategories: _designCategories,
+      ),
+    );
+    if (body == null || !mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final ok = rule == null
+        ? await ref.read(silRatioRulesViewModelProvider.notifier).saveRule(body)
+        : await ref
+              .read(silRatioRulesViewModelProvider.notifier)
+              .saveRule(body, id: rule.id);
+    if (!mounted) return;
+    final error = ref.read(silRatioRulesViewModelProvider).error;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? (rule == null ? l10n.silRatioCreated : l10n.silRatioUpdated)
+              : (error != null ? silErrorMessage(error) : l10n.silActionFailed),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deactivate(SILRatioRule rule) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await ref
+        .read(silRatioRulesViewModelProvider.notifier)
+        .deactivateRule(rule.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? l10n.silRatioDeactivated : l10n.silActionFailed),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final state = ref.watch(silRatioRulesViewModelProvider);
+    if (state.isLoading && state.rules.isEmpty) {
+      return const BauhausLoadingState();
+    }
+    if (state.error != null && state.rules.isEmpty) {
+      return BauhausErrorState(
+        title: l10n.silRatioRulesTitle,
+        description: state.error,
+        onRetry: () => ref.read(silRatioRulesViewModelProvider.notifier).load(),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BauhausSectionHeader(
+          title: l10n.silRatioRulesTitle,
+          subtitle: l10n.silRatioRulesDesc,
+          action: BauhausActionButton(
+            text: l10n.silRatioRuleNew,
+            icon: Icons.add,
+            onPressed: () => _openDialog(),
+          ),
+        ),
+        Expanded(
+          child: state.rules.isEmpty
+              ? BauhausEmptyState(
+                  title: l10n.silRatioEmpty,
+                  icon: Icons.balance_outlined,
+                  action: BauhausActionButton(
+                    text: l10n.silRatioRuleNew,
+                    icon: Icons.add,
+                    onPressed: () => _openDialog(),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(BauhausDesign.space3),
+                  itemCount: state.rules.length,
+                  itemBuilder: (context, index) {
+                    final rule = state.rules[index];
+                    final colorScheme = Theme.of(context).colorScheme;
+                    final applies = <String>[];
+                    if (rule.appliesTo.propertyIds.isNotEmpty) {
+                      applies.add(
+                        '${rule.appliesTo.propertyIds.length} '
+                        '${l10n.silRatioProperties}',
+                      );
+                    }
+                    if (rule.appliesTo.designCategories.isNotEmpty) {
+                      applies.add(
+                        '${rule.appliesTo.designCategories.length} '
+                        '${l10n.silRatioDesignCategories}',
+                      );
+                    }
+                    return BauhausCard(
+                      margin: const EdgeInsets.only(
+                        bottom: BauhausDesign.space3,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  rule.name,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                              BauhausChip(
+                                label: rule.isActive
+                                    ? l10n.silStatusActive
+                                    : l10n.silStatusInactive,
+                                isSelected: rule.isActive,
+                              ),
+                              BauhausIconButton(
+                                icon: Icons.edit_outlined,
+                                tooltip: l10n.silRatioRuleEdit,
+                                onPressed: () => _openDialog(rule: rule),
+                              ),
+                              if (rule.isActive)
+                                BauhausIconButton(
+                                  icon: Icons.block_outlined,
+                                  tooltip: l10n.silRatioDeactivated,
+                                  onPressed: () => _deactivate(rule),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: BauhausDesign.space2),
+                          Text(
+                            '${rule.shiftType} · '
+                            '${rule.ratio.staff} ${l10n.silRatioStaff} : '
+                            '${rule.ratio.participants} '
+                            '${l10n.silRatioParticipants}',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          Text(
+                            '${l10n.silRatioMinParticipants}: '
+                            '${rule.minParticipants} · '
+                            '${l10n.silRatioMaxParticipants}: '
+                            '${rule.maxParticipants == 0 ? '∞' : rule.maxParticipants}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                          ),
+                          if (applies.isNotEmpty)
+                            Text(
+                              '${l10n.silRatioAppliesTo}: ${applies.join(' · ')}',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                            )
+                          else
+                            Text(
+                              '${l10n.silRatioAppliesTo}: ${l10n.silRatioAny}',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RatioRuleDialog extends StatefulWidget {
+  const _RatioRuleDialog({
+    required this.rule,
+    required this.propertyNames,
+    required this.shiftTypes,
+    required this.designCategories,
+  });
+
+  final SILRatioRule? rule;
+  final Map<String, String> propertyNames;
+  final List<String> shiftTypes;
+  final List<String> designCategories;
+
+  @override
+  State<_RatioRuleDialog> createState() => _RatioRuleDialogState();
+}
+
+class _RatioRuleDialogState extends State<_RatioRuleDialog> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _staffCtrl;
+  late final TextEditingController _participantsCtrl;
+  late final TextEditingController _minCtrl;
+  late final TextEditingController _maxCtrl;
+  late String _shiftType;
+  late final Set<String> _propertyIds;
+  late final Set<String> _categories;
+  late bool _isActive;
+
+  @override
+  void initState() {
+    super.initState();
+    final rule = widget.rule;
+    _nameCtrl = TextEditingController(text: rule?.name ?? '');
+    _staffCtrl = TextEditingController(
+      text: (rule?.ratio.staff ?? 1).toString(),
+    );
+    _participantsCtrl = TextEditingController(
+      text: (rule?.ratio.participants ?? 1).toString(),
+    );
+    _minCtrl = TextEditingController(
+      text: (rule?.minParticipants ?? 1).toString(),
+    );
+    _maxCtrl = TextEditingController(
+      text: (rule?.maxParticipants ?? 0).toString(),
+    );
+    _shiftType = rule?.shiftType ?? 'day';
+    _propertyIds = {...?rule?.appliesTo.propertyIds};
+    _categories = {...?rule?.appliesTo.designCategories};
+    _isActive = rule?.isActive ?? true;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _staffCtrl.dispose();
+    _participantsCtrl.dispose();
+    _minCtrl.dispose();
+    _maxCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    Navigator.of(context).pop(<String, dynamic>{
+      'name': _nameCtrl.text.trim(),
+      'ratio': <String, dynamic>{
+        'staff': int.tryParse(_staffCtrl.text.trim()) ?? 1,
+        'participants': int.tryParse(_participantsCtrl.text.trim()) ?? 1,
+      },
+      'shiftType': _shiftType,
+      'appliesTo': <String, dynamic>{
+        'propertyIds': _propertyIds.toList(),
+        'silDesignCategories': _categories.toList(),
+      },
+      'minParticipants': int.tryParse(_minCtrl.text.trim()) ?? 1,
+      'maxParticipants': int.tryParse(_maxCtrl.text.trim()) ?? 0,
+      'isActive': _isActive,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final canSubmit = _nameCtrl.text.trim().isNotEmpty;
+    return AlertDialog(
+      title: Text(
+        widget.rule == null ? l10n.silRatioRuleNew : l10n.silRatioRuleEdit,
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BauhausTextField(
+              controller: _nameCtrl,
+              label: l10n.silRatioRuleName,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: BauhausDesign.space3),
+            Text(l10n.silRatioShiftType),
+            Wrap(
+              spacing: BauhausDesign.space2,
+              children: [
+                for (final type in widget.shiftTypes)
+                  BauhausChip(
+                    label: type,
+                    isSelected: _shiftType == type,
+                    onTap: () => setState(() => _shiftType = type),
+                  ),
+              ],
+            ),
+            const SizedBox(height: BauhausDesign.space3),
+            Row(
+              children: [
+                Expanded(
+                  child: BauhausTextField(
+                    controller: _staffCtrl,
+                    label: l10n.silRatioStaff,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: BauhausDesign.space2),
+                Expanded(
+                  child: BauhausTextField(
+                    controller: _participantsCtrl,
+                    label: l10n.silRatioParticipants,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: BauhausDesign.space3),
+            Row(
+              children: [
+                Expanded(
+                  child: BauhausTextField(
+                    controller: _minCtrl,
+                    label: l10n.silRatioMinParticipants,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: BauhausDesign.space2),
+                Expanded(
+                  child: BauhausTextField(
+                    controller: _maxCtrl,
+                    label: l10n.silRatioMaxParticipants,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: BauhausDesign.space3),
+            Text(l10n.silRatioProperties),
+            Wrap(
+              spacing: BauhausDesign.space2,
+              children: [
+                for (final entry in widget.propertyNames.entries)
+                  BauhausChip(
+                    label: entry.value,
+                    isSelected: _propertyIds.contains(entry.key),
+                    onTap: () => setState(() {
+                      if (_propertyIds.contains(entry.key)) {
+                        _propertyIds.remove(entry.key);
+                      } else {
+                        _propertyIds.add(entry.key);
+                      }
+                    }),
+                  ),
+                if (widget.propertyNames.isEmpty) Text(l10n.silRatioAny),
+              ],
+            ),
+            const SizedBox(height: BauhausDesign.space3),
+            Text(l10n.silRatioDesignCategories),
+            Wrap(
+              spacing: BauhausDesign.space2,
+              children: [
+                for (final category in widget.designCategories)
+                  BauhausChip(
+                    label: category,
+                    isSelected: _categories.contains(category),
+                    onTap: () => setState(() {
+                      if (_categories.contains(category)) {
+                        _categories.remove(category);
+                      } else {
+                        _categories.add(category);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+            CheckboxListTile(
+              value: _isActive,
+              onChanged: (v) => setState(() => _isActive = v ?? true),
+              title: Text(l10n.silRatioActive),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        BauhausActionButton(
+          text: l10n.save,
+          onPressed: canSubmit ? _submit : null,
+        ),
       ],
     );
   }

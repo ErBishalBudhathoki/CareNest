@@ -8662,6 +8662,138 @@ abstract class AppLocalizations {
   /// **'Signed by {name}'**
   String silQuoteSignedBy(Object name);
 
+  /// No description provided for @silRatioRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio rules'**
+  String get silRatioRulesTitle;
+
+  /// No description provided for @silRatioRulesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Staffing guardrails per shift type'**
+  String get silRatioRulesDesc;
+
+  /// No description provided for @silRatioRuleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New ratio rule'**
+  String get silRatioRuleNew;
+
+  /// No description provided for @silRatioRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule name'**
+  String get silRatioRuleName;
+
+  /// No description provided for @silRatioShiftType.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift type'**
+  String get silRatioShiftType;
+
+  /// No description provided for @silRatioStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get silRatioStaff;
+
+  /// No description provided for @silRatioParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get silRatioParticipants;
+
+  /// No description provided for @silRatioPer.
+  ///
+  /// In en, this message translates to:
+  /// **'staff per'**
+  String get silRatioPer;
+
+  /// No description provided for @silRatioMinParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Min participants'**
+  String get silRatioMinParticipants;
+
+  /// No description provided for @silRatioMaxParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Max participants (0 = unbounded)'**
+  String get silRatioMaxParticipants;
+
+  /// No description provided for @silRatioAppliesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to'**
+  String get silRatioAppliesTo;
+
+  /// No description provided for @silRatioProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get silRatioProperties;
+
+  /// No description provided for @silRatioDesignCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'SIL design categories'**
+  String get silRatioDesignCategories;
+
+  /// No description provided for @silRatioActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get silRatioActive;
+
+  /// No description provided for @silRatioEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratio rules yet. Add one to guard staffing.'**
+  String get silRatioEmpty;
+
+  /// No description provided for @silRatioCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio rule created.'**
+  String get silRatioCreated;
+
+  /// No description provided for @silRatioUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio rule updated.'**
+  String get silRatioUpdated;
+
+  /// No description provided for @silRatioDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio rule deactivated.'**
+  String get silRatioDeactivated;
+
+  /// No description provided for @silRatioAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any (all properties)'**
+  String get silRatioAny;
+
+  /// No description provided for @silTabRatioRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratios'**
+  String get silTabRatioRules;
+
+  /// No description provided for @silRatioRuleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit ratio rule'**
+  String get silRatioRuleEdit;
+
+  /// No description provided for @silActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Action failed. Try again.'**
+  String get silActionFailed;
+
   /// No description provided for @ndisStatusApplying.
   ///
   /// In en, this message translates to:

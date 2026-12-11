@@ -74,9 +74,18 @@ and fill the start/end window.
 
 ## Step 5 — Ratio rules (staffing guardrails)
 
-Ratio rules (e.g. "day 1:1, active night 2:1") drive the roster builder's
-warnings and the publish gate. **There is no mobile UI yet** — maintain them via
-API/seed (`POST/PUT /api/sil/ratio-rules`). *(Improvement candidate — Part D.)*
+Ratio rules (e.g. "day 2 staff : 1 participant") drive the roster builder's
+warnings and the publish gate. Manage them in the **Ratios** tab (fourth tab of
+SIL Management): each card shows the rule name, shift type, staff:participant
+ratio, participant min/max, scope (properties / SIL design categories, or
+"Any") and active state, with edit and deactivate actions. **+ New ratio rule**
+opens the editor: name, shift type chips (day/evening/active_night/sleepover/
+split), staff and participants per ratio, min/max participants, property and
+design-category scope chips, and the active toggle.
+
+![Ratio rules tab](assets/sil-guide/33-ratio-rules-tab.png)
+
+![Ratio rule editor](assets/sil-guide/34-ratio-rule-dialog.png)
 
 ---
 
@@ -180,9 +189,17 @@ For one-off or extra shifts outside the weekly pattern, use **Assign shifts via
 Schedule Assignment**: pick the employee, confirm the client, then configure the
 schedule (date, start/end, break, **High Intensity** switch) and pick the NDIS
 item (the picker is high-intensity-filtered when the switch is on; the server
-enforces `422 HIGH_INTENSITY_ITEM_REQUIRED` on mismatch). Add each schedule,
-then **Submit Assignment** — shifts land linked to the RoC and carry a SIL badge
+enforces `422 HIGH_INTENSITY_ITEM_REQUIRED` on mismatch). The picker also
+offers a **$ price-override option** per item: choosing it lets you set a price
+for **that specific client** and for **the organisation**, overriding the
+standard NDIS price — see the note in Part C. Add each schedule, then
+**Submit Assignment** — shifts land linked to the RoC and carry a SIL badge
 in the assignment list.
+
+> **$ price-override note (remember across sessions).** In *Select NDIS item*,
+> the `$` option is not decorative: selecting it opens per-client **and**
+> per-organisation price settings for that item. Any work on the picker,
+> quotes, assignments or billing must preserve both override levels.
 
 ![Employee picker](assets/sil-guide/02-employee-picker.png)
 
@@ -323,7 +340,8 @@ or decline from the portal (Part D).
 
 1. **Client cannot view the signed agreement** (PDF/summary) in the portal.
 2. **No client-side decline** of a quote (decline is admin-only).
-3. **Ratio rules have no mobile UI** (API/seed only).
+3. ~~Ratio rules have no mobile UI~~ — **done 2026-12-11**: Ratios tab with
+   full CRUD editor (see Step 5).
 4. **Quote lines can't be edited after send** (new quote or RoC amend instead).
 5. **Typed-signature only** — no canvas/hand-drawn capture.
 6. **No magic-link signing** for clients without portal accounts.

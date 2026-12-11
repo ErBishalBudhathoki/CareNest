@@ -2010,9 +2010,287 @@ as int,
 
 
 /// @nodoc
+mixin _$SILRatioAppliesTo {
+
+ List<String> get propertyIds; List<String> get designCategories;
+/// Create a copy of SILRatioAppliesTo
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILRatioAppliesToCopyWith<SILRatioAppliesTo> get copyWith => _$SILRatioAppliesToCopyWithImpl<SILRatioAppliesTo>(this as SILRatioAppliesTo, _$identity);
+
+  /// Serializes this SILRatioAppliesTo to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILRatioAppliesTo&&const DeepCollectionEquality().equals(other.propertyIds, propertyIds)&&const DeepCollectionEquality().equals(other.designCategories, designCategories));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(propertyIds),const DeepCollectionEquality().hash(designCategories));
+
+@override
+String toString() {
+  return 'SILRatioAppliesTo(propertyIds: $propertyIds, designCategories: $designCategories)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILRatioAppliesToCopyWith<$Res>  {
+  factory $SILRatioAppliesToCopyWith(SILRatioAppliesTo value, $Res Function(SILRatioAppliesTo) _then) = _$SILRatioAppliesToCopyWithImpl;
+@useResult
+$Res call({
+ List<String> propertyIds, List<String> designCategories
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILRatioAppliesToCopyWithImpl<$Res>
+    implements $SILRatioAppliesToCopyWith<$Res> {
+  _$SILRatioAppliesToCopyWithImpl(this._self, this._then);
+
+  final SILRatioAppliesTo _self;
+  final $Res Function(SILRatioAppliesTo) _then;
+
+/// Create a copy of SILRatioAppliesTo
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? propertyIds = null,Object? designCategories = null,}) {
+  return _then(_self.copyWith(
+propertyIds: null == propertyIds ? _self.propertyIds : propertyIds // ignore: cast_nullable_to_non_nullable
+as List<String>,designCategories: null == designCategories ? _self.designCategories : designCategories // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILRatioAppliesTo].
+extension SILRatioAppliesToPatterns on SILRatioAppliesTo {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILRatioAppliesTo value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILRatioAppliesTo() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILRatioAppliesTo value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILRatioAppliesTo():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILRatioAppliesTo value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILRatioAppliesTo() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> propertyIds,  List<String> designCategories)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILRatioAppliesTo() when $default != null:
+return $default(_that.propertyIds,_that.designCategories);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> propertyIds,  List<String> designCategories)  $default,) {final _that = this;
+switch (_that) {
+case _SILRatioAppliesTo():
+return $default(_that.propertyIds,_that.designCategories);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> propertyIds,  List<String> designCategories)?  $default,) {final _that = this;
+switch (_that) {
+case _SILRatioAppliesTo() when $default != null:
+return $default(_that.propertyIds,_that.designCategories);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILRatioAppliesTo implements SILRatioAppliesTo {
+  const _SILRatioAppliesTo({final  List<String> propertyIds = const <String>[], final  List<String> designCategories = const <String>[]}): _propertyIds = propertyIds,_designCategories = designCategories;
+  factory _SILRatioAppliesTo.fromJson(Map<String, dynamic> json) => _$SILRatioAppliesToFromJson(json);
+
+ final  List<String> _propertyIds;
+@override@JsonKey() List<String> get propertyIds {
+  if (_propertyIds is EqualUnmodifiableListView) return _propertyIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_propertyIds);
+}
+
+ final  List<String> _designCategories;
+@override@JsonKey() List<String> get designCategories {
+  if (_designCategories is EqualUnmodifiableListView) return _designCategories;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_designCategories);
+}
+
+
+/// Create a copy of SILRatioAppliesTo
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILRatioAppliesToCopyWith<_SILRatioAppliesTo> get copyWith => __$SILRatioAppliesToCopyWithImpl<_SILRatioAppliesTo>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILRatioAppliesToToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILRatioAppliesTo&&const DeepCollectionEquality().equals(other._propertyIds, _propertyIds)&&const DeepCollectionEquality().equals(other._designCategories, _designCategories));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_propertyIds),const DeepCollectionEquality().hash(_designCategories));
+
+@override
+String toString() {
+  return 'SILRatioAppliesTo(propertyIds: $propertyIds, designCategories: $designCategories)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILRatioAppliesToCopyWith<$Res> implements $SILRatioAppliesToCopyWith<$Res> {
+  factory _$SILRatioAppliesToCopyWith(_SILRatioAppliesTo value, $Res Function(_SILRatioAppliesTo) _then) = __$SILRatioAppliesToCopyWithImpl;
+@override @useResult
+$Res call({
+ List<String> propertyIds, List<String> designCategories
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILRatioAppliesToCopyWithImpl<$Res>
+    implements _$SILRatioAppliesToCopyWith<$Res> {
+  __$SILRatioAppliesToCopyWithImpl(this._self, this._then);
+
+  final _SILRatioAppliesTo _self;
+  final $Res Function(_SILRatioAppliesTo) _then;
+
+/// Create a copy of SILRatioAppliesTo
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? propertyIds = null,Object? designCategories = null,}) {
+  return _then(_SILRatioAppliesTo(
+propertyIds: null == propertyIds ? _self._propertyIds : propertyIds // ignore: cast_nullable_to_non_nullable
+as List<String>,designCategories: null == designCategories ? _self._designCategories : designCategories // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SILRatioRule {
 
- String get id; String get name; SILRatioValue get ratio; String get shiftType; int get minParticipants; int get maxParticipants; bool get isActive;
+ String get id; String get name; SILRatioValue get ratio; String get shiftType; SILRatioAppliesTo get appliesTo; int get minParticipants; int get maxParticipants; bool get isActive;
 /// Create a copy of SILRatioRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2025,16 +2303,16 @@ $SILRatioRuleCopyWith<SILRatioRule> get copyWith => _$SILRatioRuleCopyWithImpl<S
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILRatioRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.shiftType, shiftType) || other.shiftType == shiftType)&&(identical(other.minParticipants, minParticipants) || other.minParticipants == minParticipants)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILRatioRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.shiftType, shiftType) || other.shiftType == shiftType)&&(identical(other.appliesTo, appliesTo) || other.appliesTo == appliesTo)&&(identical(other.minParticipants, minParticipants) || other.minParticipants == minParticipants)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,ratio,shiftType,minParticipants,maxParticipants,isActive);
+int get hashCode => Object.hash(runtimeType,id,name,ratio,shiftType,appliesTo,minParticipants,maxParticipants,isActive);
 
 @override
 String toString() {
-  return 'SILRatioRule(id: $id, name: $name, ratio: $ratio, shiftType: $shiftType, minParticipants: $minParticipants, maxParticipants: $maxParticipants, isActive: $isActive)';
+  return 'SILRatioRule(id: $id, name: $name, ratio: $ratio, shiftType: $shiftType, appliesTo: $appliesTo, minParticipants: $minParticipants, maxParticipants: $maxParticipants, isActive: $isActive)';
 }
 
 
@@ -2045,11 +2323,11 @@ abstract mixin class $SILRatioRuleCopyWith<$Res>  {
   factory $SILRatioRuleCopyWith(SILRatioRule value, $Res Function(SILRatioRule) _then) = _$SILRatioRuleCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, SILRatioValue ratio, String shiftType, int minParticipants, int maxParticipants, bool isActive
+ String id, String name, SILRatioValue ratio, String shiftType, SILRatioAppliesTo appliesTo, int minParticipants, int maxParticipants, bool isActive
 });
 
 
-$SILRatioValueCopyWith<$Res> get ratio;
+$SILRatioValueCopyWith<$Res> get ratio;$SILRatioAppliesToCopyWith<$Res> get appliesTo;
 
 }
 /// @nodoc
@@ -2062,13 +2340,14 @@ class _$SILRatioRuleCopyWithImpl<$Res>
 
 /// Create a copy of SILRatioRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? ratio = null,Object? shiftType = null,Object? minParticipants = null,Object? maxParticipants = null,Object? isActive = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? ratio = null,Object? shiftType = null,Object? appliesTo = null,Object? minParticipants = null,Object? maxParticipants = null,Object? isActive = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,ratio: null == ratio ? _self.ratio : ratio // ignore: cast_nullable_to_non_nullable
 as SILRatioValue,shiftType: null == shiftType ? _self.shiftType : shiftType // ignore: cast_nullable_to_non_nullable
-as String,minParticipants: null == minParticipants ? _self.minParticipants : minParticipants // ignore: cast_nullable_to_non_nullable
+as String,appliesTo: null == appliesTo ? _self.appliesTo : appliesTo // ignore: cast_nullable_to_non_nullable
+as SILRatioAppliesTo,minParticipants: null == minParticipants ? _self.minParticipants : minParticipants // ignore: cast_nullable_to_non_nullable
 as int,maxParticipants: null == maxParticipants ? _self.maxParticipants : maxParticipants // ignore: cast_nullable_to_non_nullable
 as int,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -2082,6 +2361,15 @@ $SILRatioValueCopyWith<$Res> get ratio {
   
   return $SILRatioValueCopyWith<$Res>(_self.ratio, (value) {
     return _then(_self.copyWith(ratio: value));
+  });
+}/// Create a copy of SILRatioRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILRatioAppliesToCopyWith<$Res> get appliesTo {
+  
+  return $SILRatioAppliesToCopyWith<$Res>(_self.appliesTo, (value) {
+    return _then(_self.copyWith(appliesTo: value));
   });
 }
 }
@@ -2165,10 +2453,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  SILRatioValue ratio,  String shiftType,  int minParticipants,  int maxParticipants,  bool isActive)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  SILRatioValue ratio,  String shiftType,  SILRatioAppliesTo appliesTo,  int minParticipants,  int maxParticipants,  bool isActive)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SILRatioRule() when $default != null:
-return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.minParticipants,_that.maxParticipants,_that.isActive);case _:
+return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.appliesTo,_that.minParticipants,_that.maxParticipants,_that.isActive);case _:
   return orElse();
 
 }
@@ -2186,10 +2474,10 @@ return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.minPartici
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  SILRatioValue ratio,  String shiftType,  int minParticipants,  int maxParticipants,  bool isActive)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  SILRatioValue ratio,  String shiftType,  SILRatioAppliesTo appliesTo,  int minParticipants,  int maxParticipants,  bool isActive)  $default,) {final _that = this;
 switch (_that) {
 case _SILRatioRule():
-return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.minParticipants,_that.maxParticipants,_that.isActive);case _:
+return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.appliesTo,_that.minParticipants,_that.maxParticipants,_that.isActive);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2206,10 +2494,10 @@ return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.minPartici
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  SILRatioValue ratio,  String shiftType,  int minParticipants,  int maxParticipants,  bool isActive)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  SILRatioValue ratio,  String shiftType,  SILRatioAppliesTo appliesTo,  int minParticipants,  int maxParticipants,  bool isActive)?  $default,) {final _that = this;
 switch (_that) {
 case _SILRatioRule() when $default != null:
-return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.minParticipants,_that.maxParticipants,_that.isActive);case _:
+return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.appliesTo,_that.minParticipants,_that.maxParticipants,_that.isActive);case _:
   return null;
 
 }
@@ -2221,13 +2509,14 @@ return $default(_that.id,_that.name,_that.ratio,_that.shiftType,_that.minPartici
 @JsonSerializable()
 
 class _SILRatioRule implements SILRatioRule {
-  const _SILRatioRule({required this.id, required this.name, this.ratio = const SILRatioValue(), this.shiftType = 'day', this.minParticipants = 1, this.maxParticipants = 0, this.isActive = true});
+  const _SILRatioRule({required this.id, required this.name, this.ratio = const SILRatioValue(), this.shiftType = 'day', this.appliesTo = const SILRatioAppliesTo(), this.minParticipants = 1, this.maxParticipants = 0, this.isActive = true});
   factory _SILRatioRule.fromJson(Map<String, dynamic> json) => _$SILRatioRuleFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override@JsonKey() final  SILRatioValue ratio;
 @override@JsonKey() final  String shiftType;
+@override@JsonKey() final  SILRatioAppliesTo appliesTo;
 @override@JsonKey() final  int minParticipants;
 @override@JsonKey() final  int maxParticipants;
 @override@JsonKey() final  bool isActive;
@@ -2245,16 +2534,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILRatioRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.shiftType, shiftType) || other.shiftType == shiftType)&&(identical(other.minParticipants, minParticipants) || other.minParticipants == minParticipants)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILRatioRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.shiftType, shiftType) || other.shiftType == shiftType)&&(identical(other.appliesTo, appliesTo) || other.appliesTo == appliesTo)&&(identical(other.minParticipants, minParticipants) || other.minParticipants == minParticipants)&&(identical(other.maxParticipants, maxParticipants) || other.maxParticipants == maxParticipants)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,ratio,shiftType,minParticipants,maxParticipants,isActive);
+int get hashCode => Object.hash(runtimeType,id,name,ratio,shiftType,appliesTo,minParticipants,maxParticipants,isActive);
 
 @override
 String toString() {
-  return 'SILRatioRule(id: $id, name: $name, ratio: $ratio, shiftType: $shiftType, minParticipants: $minParticipants, maxParticipants: $maxParticipants, isActive: $isActive)';
+  return 'SILRatioRule(id: $id, name: $name, ratio: $ratio, shiftType: $shiftType, appliesTo: $appliesTo, minParticipants: $minParticipants, maxParticipants: $maxParticipants, isActive: $isActive)';
 }
 
 
@@ -2265,11 +2554,11 @@ abstract mixin class _$SILRatioRuleCopyWith<$Res> implements $SILRatioRuleCopyWi
   factory _$SILRatioRuleCopyWith(_SILRatioRule value, $Res Function(_SILRatioRule) _then) = __$SILRatioRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, SILRatioValue ratio, String shiftType, int minParticipants, int maxParticipants, bool isActive
+ String id, String name, SILRatioValue ratio, String shiftType, SILRatioAppliesTo appliesTo, int minParticipants, int maxParticipants, bool isActive
 });
 
 
-@override $SILRatioValueCopyWith<$Res> get ratio;
+@override $SILRatioValueCopyWith<$Res> get ratio;@override $SILRatioAppliesToCopyWith<$Res> get appliesTo;
 
 }
 /// @nodoc
@@ -2282,13 +2571,14 @@ class __$SILRatioRuleCopyWithImpl<$Res>
 
 /// Create a copy of SILRatioRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? ratio = null,Object? shiftType = null,Object? minParticipants = null,Object? maxParticipants = null,Object? isActive = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? ratio = null,Object? shiftType = null,Object? appliesTo = null,Object? minParticipants = null,Object? maxParticipants = null,Object? isActive = null,}) {
   return _then(_SILRatioRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,ratio: null == ratio ? _self.ratio : ratio // ignore: cast_nullable_to_non_nullable
 as SILRatioValue,shiftType: null == shiftType ? _self.shiftType : shiftType // ignore: cast_nullable_to_non_nullable
-as String,minParticipants: null == minParticipants ? _self.minParticipants : minParticipants // ignore: cast_nullable_to_non_nullable
+as String,appliesTo: null == appliesTo ? _self.appliesTo : appliesTo // ignore: cast_nullable_to_non_nullable
+as SILRatioAppliesTo,minParticipants: null == minParticipants ? _self.minParticipants : minParticipants // ignore: cast_nullable_to_non_nullable
 as int,maxParticipants: null == maxParticipants ? _self.maxParticipants : maxParticipants // ignore: cast_nullable_to_non_nullable
 as int,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -2303,6 +2593,15 @@ $SILRatioValueCopyWith<$Res> get ratio {
   
   return $SILRatioValueCopyWith<$Res>(_self.ratio, (value) {
     return _then(_self.copyWith(ratio: value));
+  });
+}/// Create a copy of SILRatioRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILRatioAppliesToCopyWith<$Res> get appliesTo {
+  
+  return $SILRatioAppliesToCopyWith<$Res>(_self.appliesTo, (value) {
+    return _then(_self.copyWith(appliesTo: value));
   });
 }
 }

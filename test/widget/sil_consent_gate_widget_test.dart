@@ -137,7 +137,7 @@ void main() {
       final rocsTabFinder = find.byIcon(Icons.assignment_outlined);
       // Tap on the TabBar tab (third tab)
       final tabs = find.byType(Tab);
-      expect(tabs, findsNWidgets(3));
+      expect(tabs, findsNWidgets(4));
       await tester.tap(tabs.at(2));
       await tester.pumpAndSettle();
 

@@ -4765,6 +4765,72 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get silRatioRulesTitle => 'Ratio rules';
+
+  @override
+  String get silRatioRulesDesc => 'Staffing guardrails per shift type';
+
+  @override
+  String get silRatioRuleNew => 'New ratio rule';
+
+  @override
+  String get silRatioRuleName => 'Rule name';
+
+  @override
+  String get silRatioShiftType => 'Shift type';
+
+  @override
+  String get silRatioStaff => 'Staff';
+
+  @override
+  String get silRatioParticipants => 'Participants';
+
+  @override
+  String get silRatioPer => 'staff per';
+
+  @override
+  String get silRatioMinParticipants => 'Min participants';
+
+  @override
+  String get silRatioMaxParticipants => 'Max participants (0 = unbounded)';
+
+  @override
+  String get silRatioAppliesTo => 'Applies to';
+
+  @override
+  String get silRatioProperties => 'Properties';
+
+  @override
+  String get silRatioDesignCategories => 'SIL design categories';
+
+  @override
+  String get silRatioActive => 'Active';
+
+  @override
+  String get silRatioEmpty => 'No ratio rules yet. Add one to guard staffing.';
+
+  @override
+  String get silRatioCreated => 'Ratio rule created.';
+
+  @override
+  String get silRatioUpdated => 'Ratio rule updated.';
+
+  @override
+  String get silRatioDeactivated => 'Ratio rule deactivated.';
+
+  @override
+  String get silRatioAny => 'Any (all properties)';
+
+  @override
+  String get silTabRatioRules => 'Ratios';
+
+  @override
+  String get silRatioRuleEdit => 'Edit ratio rule';
+
+  @override
+  String get silActionFailed => 'Action failed. Try again.';
+
+  @override
   String get ndisStatusApplying => 'Application in progress';
 
   @override

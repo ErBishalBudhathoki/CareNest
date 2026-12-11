@@ -4716,6 +4716,25 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  Future<Map<String, dynamic>> updateSilRatioRule(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await put('sil/ratio-rules/$id', body: body);
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> deleteSilRatioRule(String id) async {
+    try {
+      return await delete('sil/ratio-rules/$id');
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   Future<Map<String, dynamic>> getSilRoster({
     required String propertyId,
     required String weekStarting,

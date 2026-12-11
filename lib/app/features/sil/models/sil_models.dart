@@ -120,12 +120,24 @@ abstract class SILRatioValue with _$SILRatioValue {
 }
 
 @freezed
+abstract class SILRatioAppliesTo with _$SILRatioAppliesTo {
+  const factory SILRatioAppliesTo({
+    @Default(<String>[]) List<String> propertyIds,
+    @Default(<String>[]) List<String> designCategories,
+  }) = _SILRatioAppliesTo;
+
+  factory SILRatioAppliesTo.fromJson(Map<String, dynamic> json) =>
+      _$SILRatioAppliesToFromJson(json);
+}
+
+@freezed
 abstract class SILRatioRule with _$SILRatioRule {
   const factory SILRatioRule({
     required String id,
     required String name,
     @Default(SILRatioValue()) SILRatioValue ratio,
     @Default('day') String shiftType,
+    @Default(SILRatioAppliesTo()) SILRatioAppliesTo appliesTo,
     @Default(1) int minParticipants,
     @Default(0) int maxParticipants,
     @Default(true) bool isActive,

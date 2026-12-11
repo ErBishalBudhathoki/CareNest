@@ -160,6 +160,26 @@ Map<String, dynamic> _$SILRatioValueToJson(_SILRatioValue instance) =>
       'participants': instance.participants,
     };
 
+_SILRatioAppliesTo _$SILRatioAppliesToFromJson(Map<String, dynamic> json) =>
+    _SILRatioAppliesTo(
+      propertyIds:
+          (json['propertyIds'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+      designCategories:
+          (json['designCategories'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+    );
+
+Map<String, dynamic> _$SILRatioAppliesToToJson(_SILRatioAppliesTo instance) =>
+    <String, dynamic>{
+      'propertyIds': instance.propertyIds,
+      'designCategories': instance.designCategories,
+    };
+
 _SILRatioRule _$SILRatioRuleFromJson(Map<String, dynamic> json) =>
     _SILRatioRule(
       id: json['id'] as String,
@@ -168,6 +188,11 @@ _SILRatioRule _$SILRatioRuleFromJson(Map<String, dynamic> json) =>
           ? const SILRatioValue()
           : SILRatioValue.fromJson(json['ratio'] as Map<String, dynamic>),
       shiftType: json['shiftType'] as String? ?? 'day',
+      appliesTo: json['appliesTo'] == null
+          ? const SILRatioAppliesTo()
+          : SILRatioAppliesTo.fromJson(
+              json['appliesTo'] as Map<String, dynamic>,
+            ),
       minParticipants: (json['minParticipants'] as num?)?.toInt() ?? 1,
       maxParticipants: (json['maxParticipants'] as num?)?.toInt() ?? 0,
       isActive: json['isActive'] as bool? ?? true,
@@ -179,6 +204,7 @@ Map<String, dynamic> _$SILRatioRuleToJson(_SILRatioRule instance) =>
       'name': instance.name,
       'ratio': instance.ratio,
       'shiftType': instance.shiftType,
+      'appliesTo': instance.appliesTo,
       'minParticipants': instance.minParticipants,
       'maxParticipants': instance.maxParticipants,
       'isActive': instance.isActive,

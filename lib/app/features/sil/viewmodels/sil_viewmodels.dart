@@ -60,12 +60,15 @@ class SILPropertiesViewModel extends Notifier<SILPropertiesState> {
   }
 
   Future<void> load() async {
+    if (!ref.mounted) return;
     state = state.copyWith(isLoading: true, error: null);
     try {
       final properties = await _repository.getProperties();
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, properties: properties);
     } catch (e) {
       debugPrint('Error loading SIL properties: $e');
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -446,4 +449,93 @@ class SILRosterOfCareViewModel extends Notifier<SILRosterOfCareState> {
 final silRosterOfCareViewModelProvider =
     NotifierProvider<SILRosterOfCareViewModel, SILRosterOfCareState>(
       SILRosterOfCareViewModel.new,
+    );
+
+// ---------------------------------------------------------------------------
+// Ratio rules
+// ---------------------------------------------------------------------------
+
+class SILRatioRulesState {
+  final bool isLoading;
+  final String? error;
+  final List<SILRatioRule> rules;
+
+  const SILRatioRulesState({
+    this.isLoading = false,
+    this.error,
+    this.rules = const [],
+  });
+
+  SILRatioRulesState copyWith({
+    bool? isLoading,
+    String? error,
+    List<SILRatioRule>? rules,
+  }) {
+    return SILRatioRulesState(
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      rules: rules ?? this.rules,
+    );
+  }
+}
+
+class SILRatioRulesViewModel extends Notifier<SILRatioRulesState> {
+  SILRepository get _repository => ref.read(silRepositoryProvider);
+
+  @override
+  SILRatioRulesState build() {
+    ref.watch(silRepositoryProvider);
+    return const SILRatioRulesState();
+  }
+
+  Future<void> load() async {
+    if (!ref.mounted) return;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final rules = await _repository.getRatioRules();
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, rules: rules);
+    } catch (e) {
+      debugPrint('Error loading ratio rules: $e');
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
+  }
+
+  Future<bool> saveRule(Map<String, dynamic> body, {String? id}) async {
+    if (!ref.mounted) return false;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      if (id == null) {
+        await _repository.createRatioRule(body);
+      } else {
+        await _repository.updateRatioRule(id, body);
+      }
+      await load();
+      return true;
+    } catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> deactivateRule(String id) async {
+    if (!ref.mounted) return false;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      await _repository.deleteRatioRule(id);
+      await load();
+      return true;
+    } catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
+    }
+  }
+}
+
+final silRatioRulesViewModelProvider =
+    NotifierProvider<SILRatioRulesViewModel, SILRatioRulesState>(
+      SILRatioRulesViewModel.new,
     );

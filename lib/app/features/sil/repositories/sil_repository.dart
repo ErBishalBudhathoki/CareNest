@@ -177,6 +177,22 @@ class SILRepository {
     );
   }
 
+  Future<SILRatioRule> updateRatioRule(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _apiMethod.updateSilRatioRule(id, body);
+    _ensureSuccess(response, 'Failed to update ratio rule');
+    return SILRatioRule.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  Future<void> deleteRatioRule(String id) async {
+    final response = await _apiMethod.deleteSilRatioRule(id);
+    _ensureSuccess(response, 'Failed to deactivate ratio rule');
+  }
+
   // ---- Rosters ----
 
   Future<SILRoster?> getRoster({
