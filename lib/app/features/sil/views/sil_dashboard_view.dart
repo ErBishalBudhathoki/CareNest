@@ -108,10 +108,20 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
                   context,
                 ).labelLarge?.copyWith(fontWeight: FontWeight.w600),
                 tabs: [
-                  Tab(text: l10n.silTabProperties),
-                  Tab(text: l10n.silTabQuotes),
-                  Tab(text: l10n.silTabRostersOfCare),
-                  Tab(text: l10n.silTabRatioRules),
+                  // scaleDown keeps every label on one line at 4 tabs
+                  // instead of truncating the first two.
+                  for (final label in [
+                    l10n.silTabProperties,
+                    l10n.silTabQuotes,
+                    l10n.silTabRostersOfCare,
+                    l10n.silTabRatioRules,
+                  ])
+                    Tab(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1),
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -1792,10 +1802,20 @@ class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
         BauhausSectionHeader(
           title: l10n.silRatioRulesTitle,
           subtitle: l10n.silRatioRulesDesc,
-          action: BauhausActionButton(
-            text: l10n.silRatioRuleNew,
-            icon: Icons.add,
-            onPressed: () => _openDialog(),
+        ),
+        // Own row so the action can never collide with the header text.
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(
+              right: BauhausDesign.space3,
+              bottom: BauhausDesign.space2,
+            ),
+            child: BauhausActionButton(
+              text: l10n.silRatioRuleNew,
+              icon: Icons.add,
+              onPressed: () => _openDialog(),
+            ),
           ),
         ),
         Expanded(
