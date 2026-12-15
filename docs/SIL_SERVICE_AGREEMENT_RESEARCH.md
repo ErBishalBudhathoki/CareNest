@@ -270,10 +270,16 @@ custom: {
 - `source: 'external'`: record the agreement, attach the signed PDF, and
   **one** explicit confirm ("mark externally signed") sets status to `signed`
   (or `active`) and is enough for the consent gate; history records who/when.
-- Clause library: **built-in starter set per state** (resolved), seeded/static
-  starter clauses + editable per-agreement sections; optional
-  `serviceAgreementClauses` collection for org-custom clauses (or inline
-  `sections[]` first).
+- Clause library: **built-in starter set per state** (resolved) + an
+  **organisation-owned reusable library** (`serviceAgreementClauses`). The
+  starter set can be imported into the org library (`POST
+  /api/sil/service-agreements/clause-library/import-starter`, idempotent by
+  key), and admins can create/edit/deactivate org clauses. Inserting a clause
+  into an agreement **copies** its title/body into `custom.sections[]` and
+  records its id in `custom.clauseLibraryIds` as provenance, so library edits
+  never change a drafted/signed agreement. Signed/active agreements are
+  frozen for supports, calculation, clauses and provenance (409
+  `AGREEMENT_LOCKED`).
 - Keep `participantContribution`, `nomineeConsent`, `signedBy` untouched;
   parties are one participant + optional guardian/nominee.
 

@@ -226,8 +226,13 @@ required before captures (in flight).
    signatures, history), "Share PDF" + "Send for signature" actions, client
    portal "Your service agreements" section with expandable lines/PH dates
    and sign sheet; l10n; 4 new tests; 859/859, analyze/format clean.
-   Remaining optional: reusable org clause library collection (inline
-   sections + per-state starter set are shipped).
+   Org-wide reusable clause library DONE: backend 2e5371b (`GET/POST/PUT/
+   DELETE /api/sil/service-agreements/clause-library`, idempotent
+   `import-starter`, org-scoped, soft-deactivate) + freeze rule for clauses
+   on signed agreements; frontend 574d53d4 (Clause library manager dialog,
+   wizard "Insert from library" with text snapshot + provenance ids,
+   client-portal expandable clause text, l10n). Backend 1422 tests, frontend
+   861 tests, analyze/format clean.
 5. NDIS item picker `$` option sets per-client AND per-organisation prices —
    documented 2026-12-11 in guide Step 13 + Part C, AGENTS.md domain rules.
 
