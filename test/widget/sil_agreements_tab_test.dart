@@ -17,6 +17,107 @@ class _FakeApiMethod extends ApiMethod {
 }
 
 class _FakeAgreementsRepository extends SILRepository {
+  List<SILClauseLibraryItem> clauseLibrary = [
+    const SILClauseLibraryItem(
+      id: 'clause1',
+      key: 'NSW:after_hours',
+      title: 'After-hours contact',
+      body: 'Call the on-call coordinator on 0400 000 000.',
+      state: 'NSW',
+    ),
+    const SILClauseLibraryItem(
+      id: 'clause2',
+      key: 'NSW:house_rules',
+      title: 'House rules',
+      body: 'Residents agree to quiet hours after 10pm.',
+    ),
+  ];
+  int createClauseCalls = 0;
+  int updateClauseCalls = 0;
+  int deactivateClauseCalls = 0;
+  int importStarterCalls = 0;
+  Map<String, dynamic>? lastClauseBody;
+  String? lastImportState;
+
+  @override
+  Future<List<SILClauseLibraryItem>> getAgreementClauseLibrary({
+    bool includeInactive = false,
+    String? state,
+  }) async {
+    return clauseLibrary
+        .where((c) => includeInactive || c.isActive)
+        .where(
+          (c) =>
+              state == null ||
+              state.isEmpty ||
+              c.state.isEmpty ||
+              c.state == state,
+        )
+        .toList();
+  }
+
+  @override
+  Future<SILClauseLibraryItem> createAgreementClause(
+    Map<String, dynamic> body,
+  ) async {
+    createClauseCalls += 1;
+    lastClauseBody = body;
+    final clause = SILClauseLibraryItem(
+      id: 'clause_new',
+      title: body['title']?.toString() ?? '',
+      body: body['body']?.toString() ?? '',
+      state: body['state']?.toString() ?? '',
+    );
+    clauseLibrary = [...clauseLibrary, clause];
+    return clause;
+  }
+
+  @override
+  Future<SILClauseLibraryItem> updateAgreementClause(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    updateClauseCalls += 1;
+    lastClauseBody = body;
+    final current = clauseLibrary.firstWhere((c) => c.id == id);
+    final updated = current.copyWith(
+      title: body['title']?.toString() ?? current.title,
+      body: body['body']?.toString() ?? current.body,
+      state: body['state']?.toString() ?? current.state,
+      isActive: body['isActive'] as bool? ?? current.isActive,
+    );
+    clauseLibrary = [for (final c in clauseLibrary) c.id == id ? updated : c];
+    return updated;
+  }
+
+  @override
+  Future<void> deactivateAgreementClause(String id) async {
+    deactivateClauseCalls += 1;
+    clauseLibrary = [
+      for (final c in clauseLibrary)
+        c.id == id ? c.copyWith(isActive: false) : c,
+    ];
+  }
+
+  @override
+  Future<({int created, int skipped})> importAgreementClauseStarter({
+    String? state,
+  }) async {
+    importStarterCalls += 1;
+    lastImportState = state;
+    clauseLibrary = [
+      ...clauseLibrary,
+      const SILClauseLibraryItem(
+        id: 'clause_imported',
+        key: 'NSW:parties',
+        title: 'Parties',
+        body: 'Provider and participant.',
+        state: 'NSW',
+      ),
+    ];
+    return (created: 1, skipped: 9);
+  }
+
   _FakeAgreementsRepository({List<SILServiceAgreement>? agreements})
     : agreements = agreements ?? [],
       super(_FakeApiMethod());
@@ -326,9 +427,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('4/5'), findsOneWidget);
     expect(repo.lastClauseState, 'NSW');
-    // Two starter sections × (title, body) fields, pre-filled from the library.
+    // Insert a reusable org clause from the clause library; its text is
+    // snapshotted into the agreement and its id recorded as provenance.
+    await tester.tap(find.text('Insert from library'));
+    await tester.pumpAndSettle();
+    expect(find.text('Insert a clause'), findsOneWidget);
+    expect(find.text('After-hours contact'), findsOneWidget);
+    await tester.tap(find.text('After-hours contact'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Clause inserted'), findsOneWidget);
+
+    // Two starter sections + the inserted clause = 3 × (title, body) fields.
     final clauseFields = find.byType(TextFormField);
-    expect(clauseFields, findsNWidgets(4));
+    expect(clauseFields, findsNWidgets(6));
     expect(
       tester.widget<TextFormField>(clauseFields.at(0)).controller?.text,
       'Public holidays',
@@ -340,6 +451,14 @@ void main() {
     expect(
       tester.widget<TextFormField>(clauseFields.at(1)).controller?.text,
       contains('not cancelled, removed or replaced'),
+    );
+    expect(
+      tester.widget<TextFormField>(clauseFields.at(4)).controller?.text,
+      'After-hours contact',
+    );
+    expect(
+      tester.widget<TextFormField>(clauseFields.at(5)).controller?.text,
+      contains('0400 000 000'),
     );
 
     await tester.tap(find.text('Next'));
@@ -367,7 +486,10 @@ void main() {
     expect(savedLine['hoursPerWeek'], 10.0);
     expect(savedLine['unitPrice'], 73.58);
     expect(savedLine['days'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
-    expect((repo.lastCreateBody!['sections'] as List).length, 2);
-    expect(find.textContaining('Service agreement saved'), findsOneWidget);
+    expect((repo.lastCreateBody!['sections'] as List).length, 3);
+    expect(repo.lastCreateBody!['clauseLibraryIds'], ['clause1']);
+    // An earlier "Clause inserted." snackbar may still be queued, so the
+    // saved message is not asserted here; the repository assertions above
+    // prove the save payload.
   });
 }

@@ -458,6 +458,64 @@ class SILRepository {
     );
   }
 
+  /// Organisation-owned reusable clause library.
+  Future<List<SILClauseLibraryItem>> getAgreementClauseLibrary({
+    bool includeInactive = false,
+    String? state,
+  }) async {
+    final response = await _apiMethod.getSilAgreementClauseLibrary(
+      includeInactive: includeInactive,
+      state: state,
+    );
+    _ensureSuccess(response, 'Failed to load clause library');
+    final list = (response['data']?['clauses'] as List?) ?? const [];
+    return list
+        .whereType<Map>()
+        .map((e) => SILClauseLibraryItem.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
+  Future<SILClauseLibraryItem> createAgreementClause(
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _apiMethod.createSilAgreementClause(body);
+    _ensureSuccess(response, 'Failed to create clause');
+    return SILClauseLibraryItem.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  Future<SILClauseLibraryItem> updateAgreementClause(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _apiMethod.updateSilAgreementClause(id, body);
+    _ensureSuccess(response, 'Failed to update clause');
+    return SILClauseLibraryItem.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  Future<void> deactivateAgreementClause(String id) async {
+    final response = await _apiMethod.deleteSilAgreementClause(id);
+    _ensureSuccess(response, 'Failed to deactivate clause');
+  }
+
+  /// Import the built-in starter set for a state into the org library.
+  Future<({int created, int skipped})> importAgreementClauseStarter({
+    String? state,
+  }) async {
+    final response = await _apiMethod.importSilAgreementClauseStarter(
+      state: state,
+    );
+    _ensureSuccess(response, 'Failed to import starter clauses');
+    final data = response['data'];
+    return (
+      created: (data?['createdCount'] as num?)?.toInt() ?? 0,
+      skipped: (data?['skippedCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   /// Built-in clause starter set for a state/territory.
   Future<SILClauseStarter> getAgreementClauseStarter({
     String? state,

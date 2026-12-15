@@ -689,3 +689,121 @@ final silServiceAgreementsViewModelProvider =
     NotifierProvider<SILServiceAgreementsViewModel, SILServiceAgreementsState>(
       SILServiceAgreementsViewModel.new,
     );
+
+// ---------------------------------------------------------------------------
+// Organisation clause library (reusable agreement clauses)
+// ---------------------------------------------------------------------------
+
+class SILClauseLibraryState {
+  final bool isLoading;
+  final String? error;
+  final List<SILClauseLibraryItem> items;
+  final bool includeInactive;
+
+  const SILClauseLibraryState({
+    this.isLoading = false,
+    this.error,
+    this.items = const [],
+    this.includeInactive = false,
+  });
+
+  SILClauseLibraryState copyWith({
+    bool? isLoading,
+    String? error,
+    List<SILClauseLibraryItem>? items,
+    bool? includeInactive,
+  }) {
+    return SILClauseLibraryState(
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      items: items ?? this.items,
+      includeInactive: includeInactive ?? this.includeInactive,
+    );
+  }
+}
+
+class SILClauseLibraryViewModel extends Notifier<SILClauseLibraryState> {
+  SILRepository get _repository => ref.read(silRepositoryProvider);
+
+  @override
+  SILClauseLibraryState build() {
+    ref.watch(silRepositoryProvider);
+    return const SILClauseLibraryState();
+  }
+
+  Future<void> load({bool? includeInactive, String? stateCode}) async {
+    if (!ref.mounted) return;
+    final inactive = includeInactive ?? state.includeInactive;
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      includeInactive: inactive,
+    );
+    try {
+      final items = await _repository.getAgreementClauseLibrary(
+        includeInactive: inactive,
+        state: stateCode,
+      );
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, items: items);
+    } catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+    }
+  }
+
+  Future<bool> save(Map<String, dynamic> body, {String? id}) async {
+    if (!ref.mounted) return false;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      if (id == null) {
+        await _repository.createAgreementClause(body);
+      } else {
+        await _repository.updateAgreementClause(id, body);
+      }
+      await load();
+      return true;
+    } catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+      return false;
+    }
+  }
+
+  Future<bool> deactivate(String id) async {
+    if (!ref.mounted) return false;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      await _repository.deactivateAgreementClause(id);
+      await load();
+      return true;
+    } catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+      return false;
+    }
+  }
+
+  Future<({int created, int skipped})?> importStarter({
+    String? stateCode,
+  }) async {
+    if (!ref.mounted) return null;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final result = await _repository.importAgreementClauseStarter(
+        state: stateCode,
+      );
+      await load();
+      return result;
+    } catch (e) {
+      if (!ref.mounted) return null;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+      return null;
+    }
+  }
+}
+
+final silClauseLibraryViewModelProvider =
+    NotifierProvider<SILClauseLibraryViewModel, SILClauseLibraryState>(
+      SILClauseLibraryViewModel.new,
+    );

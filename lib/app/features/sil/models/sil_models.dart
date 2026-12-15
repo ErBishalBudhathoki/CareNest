@@ -424,6 +424,7 @@ abstract class SILServiceAgreement with _$SILServiceAgreement {
     @Default('') String state,
     SILAgreementCalculation? calculation,
     @Default('') String externalSignedPdfUrl,
+    @Default(<String>[]) List<String> clauseLibraryIds,
   }) = _SILServiceAgreement;
 
   factory SILServiceAgreement.fromJson(Map<String, dynamic> json) =>
@@ -578,6 +579,26 @@ abstract class SILClauseStarter with _$SILClauseStarter {
       _$SILClauseStarterFromJson(json);
 }
 
+/// One organisation-owned reusable clause (clause library).
+@freezed
+abstract class SILClauseLibraryItem with _$SILClauseLibraryItem {
+  const factory SILClauseLibraryItem({
+    required String id,
+    @Default('') String key,
+    @Default('') String title,
+    @Default('') String body,
+    @Default('') String state,
+    @Default(0) int order,
+    @Default(true) bool isActive,
+    @Default('') String createdBy,
+    @Default('') String updatedBy,
+    String? updatedAt,
+  }) = _SILClauseLibraryItem;
+
+  factory SILClauseLibraryItem.fromJson(Map<String, dynamic> json) =>
+      _$SILClauseLibraryItemFromJson(json);
+}
+
 @freezed
 abstract class SILStateOption with _$SILStateOption {
   const factory SILStateOption({
@@ -642,6 +663,12 @@ Map<String, dynamic> _normalizeServiceAgreementJson(Map<String, dynamic> json) {
         : const <Map<String, dynamic>>[];
     normalized['externalSignedPdfUrl'] =
         custom['externalSignedPdfUrl']?.toString() ?? '';
+    normalized['clauseLibraryIds'] = custom['clauseLibraryIds'] is List
+        ? (custom['clauseLibraryIds'] as List)
+              .map((id) => id?.toString() ?? '')
+              .where((id) => id.isNotEmpty)
+              .toList()
+        : const <String>[];
     final calc = custom['calculation'] is Map
         ? custom['calculation'] as Map
         : null;

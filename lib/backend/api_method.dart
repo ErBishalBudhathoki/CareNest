@@ -5006,6 +5006,69 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  // ---- Organisation clause library -------------------------------------
+
+  /// List the organisation's reusable agreement clauses.
+  Future<Map<String, dynamic>> getSilAgreementClauseLibrary({
+    bool includeInactive = false,
+    String? state,
+  }) async {
+    try {
+      final params = <String>[];
+      if (includeInactive) params.add('includeInactive=true');
+      if (state != null && state.isNotEmpty) {
+        params.add('state=${Uri.encodeQueryComponent(state)}');
+      }
+      final query = params.isNotEmpty ? '?${params.join('&')}' : '';
+      return await get('sil/service-agreements/clause-library$query');
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> createSilAgreementClause(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await post('sil/service-agreements/clause-library', body: body);
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> updateSilAgreementClause(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await put('sil/service-agreements/clause-library/$id', body: body);
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> deleteSilAgreementClause(String id) async {
+    try {
+      return await delete('sil/service-agreements/clause-library/$id');
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Import the built-in starter clause set for a state into the org library.
+  Future<Map<String, dynamic>> importSilAgreementClauseStarter({
+    String? state,
+  }) async {
+    try {
+      return await post(
+        'sil/service-agreements/clause-library/import-starter',
+        body: {if (state != null && state.isNotEmpty) 'state': state},
+      );
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   /// Send a draft agreement to the participant for portal signature.
   Future<Map<String, dynamic>> sendSilServiceAgreementForSignature(
     String id,

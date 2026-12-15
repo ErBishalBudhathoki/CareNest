@@ -1817,14 +1817,30 @@ class _SilAgreementsSectionState extends ConsumerState<_SilAgreementsSection> {
                 for (final raw
                     in ((agreement['sections'] as List?) ?? const []))
                   if (raw is Map && (raw['title'] ?? '').toString().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      childrenPadding: EdgeInsets.zero,
+                      title: Text(
                         '${raw['title']}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '${raw['body'] ?? ''}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                        const SizedBox(height: BauhausDesign.space2),
+                      ],
                     ),
                 if ((agreement['signedBy'] ?? '').toString().isNotEmpty)
                   Text(

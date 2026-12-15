@@ -5817,7 +5817,7 @@ $SILReviewScheduleCopyWith<$Res> get reviewSchedule {
 /// @nodoc
 mixin _$SILServiceAgreement {
 
- String get id; String get organizationId; String get clientId; String? get propertyId; String? get quoteId; String? get rosterOfCareId; String get agreementNumber; String get agreementType; String get status; String get effectiveFrom; String? get effectiveTo; String? get signedAt; String get signedByName; String get signedByRole; double get boardAndLodgingWeekly; String get notes; String get signedPdfUrl; String get customSource; List<SILAgreementSection> get sections; List<SILAgreementHistoryEntry> get history; String get state; SILAgreementCalculation? get calculation; String get externalSignedPdfUrl;
+ String get id; String get organizationId; String get clientId; String? get propertyId; String? get quoteId; String? get rosterOfCareId; String get agreementNumber; String get agreementType; String get status; String get effectiveFrom; String? get effectiveTo; String? get signedAt; String get signedByName; String get signedByRole; double get boardAndLodgingWeekly; String get notes; String get signedPdfUrl; String get customSource; List<SILAgreementSection> get sections; List<SILAgreementHistoryEntry> get history; String get state; SILAgreementCalculation? get calculation; String get externalSignedPdfUrl; List<String> get clauseLibraryIds;
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5830,16 +5830,16 @@ $SILServiceAgreementCopyWith<SILServiceAgreement> get copyWith => _$SILServiceAg
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.signedPdfUrl, signedPdfUrl) || other.signedPdfUrl == signedPdfUrl)&&(identical(other.customSource, customSource) || other.customSource == customSource)&&const DeepCollectionEquality().equals(other.sections, sections)&&const DeepCollectionEquality().equals(other.history, history)&&(identical(other.state, state) || other.state == state)&&(identical(other.calculation, calculation) || other.calculation == calculation)&&(identical(other.externalSignedPdfUrl, externalSignedPdfUrl) || other.externalSignedPdfUrl == externalSignedPdfUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.signedPdfUrl, signedPdfUrl) || other.signedPdfUrl == signedPdfUrl)&&(identical(other.customSource, customSource) || other.customSource == customSource)&&const DeepCollectionEquality().equals(other.sections, sections)&&const DeepCollectionEquality().equals(other.history, history)&&(identical(other.state, state) || other.state == state)&&(identical(other.calculation, calculation) || other.calculation == calculation)&&(identical(other.externalSignedPdfUrl, externalSignedPdfUrl) || other.externalSignedPdfUrl == externalSignedPdfUrl)&&const DeepCollectionEquality().equals(other.clauseLibraryIds, clauseLibraryIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes,signedPdfUrl,customSource,const DeepCollectionEquality().hash(sections),const DeepCollectionEquality().hash(history),state,calculation,externalSignedPdfUrl]);
+int get hashCode => Object.hashAll([runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes,signedPdfUrl,customSource,const DeepCollectionEquality().hash(sections),const DeepCollectionEquality().hash(history),state,calculation,externalSignedPdfUrl,const DeepCollectionEquality().hash(clauseLibraryIds)]);
 
 @override
 String toString() {
-  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes, signedPdfUrl: $signedPdfUrl, customSource: $customSource, sections: $sections, history: $history, state: $state, calculation: $calculation, externalSignedPdfUrl: $externalSignedPdfUrl)';
+  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes, signedPdfUrl: $signedPdfUrl, customSource: $customSource, sections: $sections, history: $history, state: $state, calculation: $calculation, externalSignedPdfUrl: $externalSignedPdfUrl, clauseLibraryIds: $clauseLibraryIds)';
 }
 
 
@@ -5850,7 +5850,7 @@ abstract mixin class $SILServiceAgreementCopyWith<$Res>  {
   factory $SILServiceAgreementCopyWith(SILServiceAgreement value, $Res Function(SILServiceAgreement) _then) = _$SILServiceAgreementCopyWithImpl;
 @useResult
 $Res call({
- String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes, String signedPdfUrl, String customSource, List<SILAgreementSection> sections, List<SILAgreementHistoryEntry> history, String state, SILAgreementCalculation? calculation, String externalSignedPdfUrl
+ String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes, String signedPdfUrl, String customSource, List<SILAgreementSection> sections, List<SILAgreementHistoryEntry> history, String state, SILAgreementCalculation? calculation, String externalSignedPdfUrl, List<String> clauseLibraryIds
 });
 
 
@@ -5867,7 +5867,7 @@ class _$SILServiceAgreementCopyWithImpl<$Res>
 
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,Object? signedPdfUrl = null,Object? customSource = null,Object? sections = null,Object? history = null,Object? state = null,Object? calculation = freezed,Object? externalSignedPdfUrl = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,Object? signedPdfUrl = null,Object? customSource = null,Object? sections = null,Object? history = null,Object? state = null,Object? calculation = freezed,Object? externalSignedPdfUrl = null,Object? clauseLibraryIds = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,organizationId: null == organizationId ? _self.organizationId : organizationId // ignore: cast_nullable_to_non_nullable
@@ -5892,7 +5892,8 @@ as List<SILAgreementSection>,history: null == history ? _self.history : history 
 as List<SILAgreementHistoryEntry>,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as String,calculation: freezed == calculation ? _self.calculation : calculation // ignore: cast_nullable_to_non_nullable
 as SILAgreementCalculation?,externalSignedPdfUrl: null == externalSignedPdfUrl ? _self.externalSignedPdfUrl : externalSignedPdfUrl // ignore: cast_nullable_to_non_nullable
-as String,
+as String,clauseLibraryIds: null == clauseLibraryIds ? _self.clauseLibraryIds : clauseLibraryIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 /// Create a copy of SILServiceAgreement
@@ -5989,10 +5990,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl,  List<String> clauseLibraryIds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SILServiceAgreement() when $default != null:
-return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl);case _:
+return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl,_that.clauseLibraryIds);case _:
   return orElse();
 
 }
@@ -6010,10 +6011,10 @@ return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl,  List<String> clauseLibraryIds)  $default,) {final _that = this;
 switch (_that) {
 case _SILServiceAgreement():
-return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl);case _:
+return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl,_that.clauseLibraryIds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -6030,10 +6031,10 @@ return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl,  List<String> clauseLibraryIds)?  $default,) {final _that = this;
 switch (_that) {
 case _SILServiceAgreement() when $default != null:
-return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl);case _:
+return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl,_that.clauseLibraryIds);case _:
   return null;
 
 }
@@ -6045,7 +6046,7 @@ return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_t
 @JsonSerializable()
 
 class _SILServiceAgreement implements SILServiceAgreement {
-  const _SILServiceAgreement({required this.id, required this.organizationId, required this.clientId, this.propertyId, this.quoteId, this.rosterOfCareId, required this.agreementNumber, this.agreementType = 'sil', this.status = 'draft', required this.effectiveFrom, this.effectiveTo, this.signedAt, this.signedByName = '', this.signedByRole = 'participant', this.boardAndLodgingWeekly = 0, this.notes = '', this.signedPdfUrl = '', this.customSource = '', final  List<SILAgreementSection> sections = const <SILAgreementSection>[], final  List<SILAgreementHistoryEntry> history = const <SILAgreementHistoryEntry>[], this.state = '', this.calculation, this.externalSignedPdfUrl = ''}): _sections = sections,_history = history;
+  const _SILServiceAgreement({required this.id, required this.organizationId, required this.clientId, this.propertyId, this.quoteId, this.rosterOfCareId, required this.agreementNumber, this.agreementType = 'sil', this.status = 'draft', required this.effectiveFrom, this.effectiveTo, this.signedAt, this.signedByName = '', this.signedByRole = 'participant', this.boardAndLodgingWeekly = 0, this.notes = '', this.signedPdfUrl = '', this.customSource = '', final  List<SILAgreementSection> sections = const <SILAgreementSection>[], final  List<SILAgreementHistoryEntry> history = const <SILAgreementHistoryEntry>[], this.state = '', this.calculation, this.externalSignedPdfUrl = '', final  List<String> clauseLibraryIds = const <String>[]}): _sections = sections,_history = history,_clauseLibraryIds = clauseLibraryIds;
   factory _SILServiceAgreement.fromJson(Map<String, dynamic> json) => _$SILServiceAgreementFromJson(json);
 
 @override final  String id;
@@ -6083,6 +6084,13 @@ class _SILServiceAgreement implements SILServiceAgreement {
 @override@JsonKey() final  String state;
 @override final  SILAgreementCalculation? calculation;
 @override@JsonKey() final  String externalSignedPdfUrl;
+ final  List<String> _clauseLibraryIds;
+@override@JsonKey() List<String> get clauseLibraryIds {
+  if (_clauseLibraryIds is EqualUnmodifiableListView) return _clauseLibraryIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_clauseLibraryIds);
+}
+
 
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
@@ -6097,16 +6105,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.signedPdfUrl, signedPdfUrl) || other.signedPdfUrl == signedPdfUrl)&&(identical(other.customSource, customSource) || other.customSource == customSource)&&const DeepCollectionEquality().equals(other._sections, _sections)&&const DeepCollectionEquality().equals(other._history, _history)&&(identical(other.state, state) || other.state == state)&&(identical(other.calculation, calculation) || other.calculation == calculation)&&(identical(other.externalSignedPdfUrl, externalSignedPdfUrl) || other.externalSignedPdfUrl == externalSignedPdfUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.signedPdfUrl, signedPdfUrl) || other.signedPdfUrl == signedPdfUrl)&&(identical(other.customSource, customSource) || other.customSource == customSource)&&const DeepCollectionEquality().equals(other._sections, _sections)&&const DeepCollectionEquality().equals(other._history, _history)&&(identical(other.state, state) || other.state == state)&&(identical(other.calculation, calculation) || other.calculation == calculation)&&(identical(other.externalSignedPdfUrl, externalSignedPdfUrl) || other.externalSignedPdfUrl == externalSignedPdfUrl)&&const DeepCollectionEquality().equals(other._clauseLibraryIds, _clauseLibraryIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes,signedPdfUrl,customSource,const DeepCollectionEquality().hash(_sections),const DeepCollectionEquality().hash(_history),state,calculation,externalSignedPdfUrl]);
+int get hashCode => Object.hashAll([runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes,signedPdfUrl,customSource,const DeepCollectionEquality().hash(_sections),const DeepCollectionEquality().hash(_history),state,calculation,externalSignedPdfUrl,const DeepCollectionEquality().hash(_clauseLibraryIds)]);
 
 @override
 String toString() {
-  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes, signedPdfUrl: $signedPdfUrl, customSource: $customSource, sections: $sections, history: $history, state: $state, calculation: $calculation, externalSignedPdfUrl: $externalSignedPdfUrl)';
+  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes, signedPdfUrl: $signedPdfUrl, customSource: $customSource, sections: $sections, history: $history, state: $state, calculation: $calculation, externalSignedPdfUrl: $externalSignedPdfUrl, clauseLibraryIds: $clauseLibraryIds)';
 }
 
 
@@ -6117,7 +6125,7 @@ abstract mixin class _$SILServiceAgreementCopyWith<$Res> implements $SILServiceA
   factory _$SILServiceAgreementCopyWith(_SILServiceAgreement value, $Res Function(_SILServiceAgreement) _then) = __$SILServiceAgreementCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes, String signedPdfUrl, String customSource, List<SILAgreementSection> sections, List<SILAgreementHistoryEntry> history, String state, SILAgreementCalculation? calculation, String externalSignedPdfUrl
+ String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes, String signedPdfUrl, String customSource, List<SILAgreementSection> sections, List<SILAgreementHistoryEntry> history, String state, SILAgreementCalculation? calculation, String externalSignedPdfUrl, List<String> clauseLibraryIds
 });
 
 
@@ -6134,7 +6142,7 @@ class __$SILServiceAgreementCopyWithImpl<$Res>
 
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,Object? signedPdfUrl = null,Object? customSource = null,Object? sections = null,Object? history = null,Object? state = null,Object? calculation = freezed,Object? externalSignedPdfUrl = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,Object? signedPdfUrl = null,Object? customSource = null,Object? sections = null,Object? history = null,Object? state = null,Object? calculation = freezed,Object? externalSignedPdfUrl = null,Object? clauseLibraryIds = null,}) {
   return _then(_SILServiceAgreement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,organizationId: null == organizationId ? _self.organizationId : organizationId // ignore: cast_nullable_to_non_nullable
@@ -6159,7 +6167,8 @@ as List<SILAgreementSection>,history: null == history ? _self._history : history
 as List<SILAgreementHistoryEntry>,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as String,calculation: freezed == calculation ? _self.calculation : calculation // ignore: cast_nullable_to_non_nullable
 as SILAgreementCalculation?,externalSignedPdfUrl: null == externalSignedPdfUrl ? _self.externalSignedPdfUrl : externalSignedPdfUrl // ignore: cast_nullable_to_non_nullable
-as String,
+as String,clauseLibraryIds: null == clauseLibraryIds ? _self._clauseLibraryIds : clauseLibraryIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -8543,6 +8552,296 @@ as String,stateCode: null == stateCode ? _self.stateCode : stateCode // ignore: 
 as String,clauses: null == clauses ? _self._clauses : clauses // ignore: cast_nullable_to_non_nullable
 as List<SILAgreementSection>,states: null == states ? _self._states : states // ignore: cast_nullable_to_non_nullable
 as List<SILStateOption>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILClauseLibraryItem {
+
+ String get id; String get key; String get title; String get body; String get state; int get order; bool get isActive; String get createdBy; String get updatedBy; String? get updatedAt;
+/// Create a copy of SILClauseLibraryItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILClauseLibraryItemCopyWith<SILClauseLibraryItem> get copyWith => _$SILClauseLibraryItemCopyWithImpl<SILClauseLibraryItem>(this as SILClauseLibraryItem, _$identity);
+
+  /// Serializes this SILClauseLibraryItem to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILClauseLibraryItem&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.state, state) || other.state == state)&&(identical(other.order, order) || other.order == order)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedBy, updatedBy) || other.updatedBy == updatedBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,key,title,body,state,order,isActive,createdBy,updatedBy,updatedAt);
+
+@override
+String toString() {
+  return 'SILClauseLibraryItem(id: $id, key: $key, title: $title, body: $body, state: $state, order: $order, isActive: $isActive, createdBy: $createdBy, updatedBy: $updatedBy, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILClauseLibraryItemCopyWith<$Res>  {
+  factory $SILClauseLibraryItemCopyWith(SILClauseLibraryItem value, $Res Function(SILClauseLibraryItem) _then) = _$SILClauseLibraryItemCopyWithImpl;
+@useResult
+$Res call({
+ String id, String key, String title, String body, String state, int order, bool isActive, String createdBy, String updatedBy, String? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILClauseLibraryItemCopyWithImpl<$Res>
+    implements $SILClauseLibraryItemCopyWith<$Res> {
+  _$SILClauseLibraryItemCopyWithImpl(this._self, this._then);
+
+  final SILClauseLibraryItem _self;
+  final $Res Function(SILClauseLibraryItem) _then;
+
+/// Create a copy of SILClauseLibraryItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? key = null,Object? title = null,Object? body = null,Object? state = null,Object? order = null,Object? isActive = null,Object? createdBy = null,Object? updatedBy = null,Object? updatedAt = freezed,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
+as String,updatedBy: null == updatedBy ? _self.updatedBy : updatedBy // ignore: cast_nullable_to_non_nullable
+as String,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILClauseLibraryItem].
+extension SILClauseLibraryItemPatterns on SILClauseLibraryItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILClauseLibraryItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILClauseLibraryItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILClauseLibraryItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILClauseLibraryItem():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILClauseLibraryItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILClauseLibraryItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String key,  String title,  String body,  String state,  int order,  bool isActive,  String createdBy,  String updatedBy,  String? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILClauseLibraryItem() when $default != null:
+return $default(_that.id,_that.key,_that.title,_that.body,_that.state,_that.order,_that.isActive,_that.createdBy,_that.updatedBy,_that.updatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String key,  String title,  String body,  String state,  int order,  bool isActive,  String createdBy,  String updatedBy,  String? updatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _SILClauseLibraryItem():
+return $default(_that.id,_that.key,_that.title,_that.body,_that.state,_that.order,_that.isActive,_that.createdBy,_that.updatedBy,_that.updatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String key,  String title,  String body,  String state,  int order,  bool isActive,  String createdBy,  String updatedBy,  String? updatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _SILClauseLibraryItem() when $default != null:
+return $default(_that.id,_that.key,_that.title,_that.body,_that.state,_that.order,_that.isActive,_that.createdBy,_that.updatedBy,_that.updatedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILClauseLibraryItem implements SILClauseLibraryItem {
+  const _SILClauseLibraryItem({required this.id, this.key = '', this.title = '', this.body = '', this.state = '', this.order = 0, this.isActive = true, this.createdBy = '', this.updatedBy = '', this.updatedAt});
+  factory _SILClauseLibraryItem.fromJson(Map<String, dynamic> json) => _$SILClauseLibraryItemFromJson(json);
+
+@override final  String id;
+@override@JsonKey() final  String key;
+@override@JsonKey() final  String title;
+@override@JsonKey() final  String body;
+@override@JsonKey() final  String state;
+@override@JsonKey() final  int order;
+@override@JsonKey() final  bool isActive;
+@override@JsonKey() final  String createdBy;
+@override@JsonKey() final  String updatedBy;
+@override final  String? updatedAt;
+
+/// Create a copy of SILClauseLibraryItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILClauseLibraryItemCopyWith<_SILClauseLibraryItem> get copyWith => __$SILClauseLibraryItemCopyWithImpl<_SILClauseLibraryItem>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILClauseLibraryItemToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILClauseLibraryItem&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body)&&(identical(other.state, state) || other.state == state)&&(identical(other.order, order) || other.order == order)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedBy, updatedBy) || other.updatedBy == updatedBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,key,title,body,state,order,isActive,createdBy,updatedBy,updatedAt);
+
+@override
+String toString() {
+  return 'SILClauseLibraryItem(id: $id, key: $key, title: $title, body: $body, state: $state, order: $order, isActive: $isActive, createdBy: $createdBy, updatedBy: $updatedBy, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILClauseLibraryItemCopyWith<$Res> implements $SILClauseLibraryItemCopyWith<$Res> {
+  factory _$SILClauseLibraryItemCopyWith(_SILClauseLibraryItem value, $Res Function(_SILClauseLibraryItem) _then) = __$SILClauseLibraryItemCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String key, String title, String body, String state, int order, bool isActive, String createdBy, String updatedBy, String? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILClauseLibraryItemCopyWithImpl<$Res>
+    implements _$SILClauseLibraryItemCopyWith<$Res> {
+  __$SILClauseLibraryItemCopyWithImpl(this._self, this._then);
+
+  final _SILClauseLibraryItem _self;
+  final $Res Function(_SILClauseLibraryItem) _then;
+
+/// Create a copy of SILClauseLibraryItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? key = null,Object? title = null,Object? body = null,Object? state = null,Object? order = null,Object? isActive = null,Object? createdBy = null,Object? updatedBy = null,Object? updatedAt = freezed,}) {
+  return _then(_SILClauseLibraryItem(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
+as int,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
+as String,updatedBy: null == updatedBy ? _self.updatedBy : updatedBy // ignore: cast_nullable_to_non_nullable
+as String,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

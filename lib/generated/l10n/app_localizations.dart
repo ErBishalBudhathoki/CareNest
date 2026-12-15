@@ -18865,6 +18865,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Term'**
   String get silAgreementTerm;
+
+  /// No description provided for @silClauseLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause library'**
+  String get silClauseLibraryTitle;
+
+  /// No description provided for @silClauseLibraryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reusable clauses your organisation owns. Inserting one copies it into the agreement, so signed agreements stay frozen.'**
+  String get silClauseLibraryDesc;
+
+  /// No description provided for @silClauseLibraryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New clause'**
+  String get silClauseLibraryNew;
+
+  /// No description provided for @silClauseLibraryEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit clause'**
+  String get silClauseLibraryEdit;
+
+  /// No description provided for @silClauseLibraryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No clauses yet. Add one, or import the state starter set.'**
+  String get silClauseLibraryEmpty;
+
+  /// No description provided for @silClauseLibraryImportStarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Import starter set'**
+  String get silClauseLibraryImportStarter;
+
+  /// No description provided for @silClauseLibraryImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the built-in starter clauses for a state. Existing clauses are skipped.'**
+  String get silClauseLibraryImportHint;
+
+  /// No description provided for @silClauseLibraryImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {created} clauses ({skipped} already existed).'**
+  String silClauseLibraryImportDone(Object created, Object skipped);
+
+  /// No description provided for @silClauseLibraryTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause title'**
+  String get silClauseLibraryTitleLabel;
+
+  /// No description provided for @silClauseLibraryBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause text'**
+  String get silClauseLibraryBodyLabel;
+
+  /// No description provided for @silClauseLibraryStateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'State / territory'**
+  String get silClauseLibraryStateLabel;
+
+  /// No description provided for @silClauseLibraryAllStates.
+  ///
+  /// In en, this message translates to:
+  /// **'All states'**
+  String get silClauseLibraryAllStates;
+
+  /// No description provided for @silClauseLibraryShowInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Show inactive'**
+  String get silClauseLibraryShowInactive;
+
+  /// No description provided for @silClauseLibraryInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert from library'**
+  String get silClauseLibraryInsert;
+
+  /// No description provided for @silClauseLibraryInsertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a clause'**
+  String get silClauseLibraryInsertTitle;
+
+  /// No description provided for @silClauseLibraryInserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause inserted.'**
+  String get silClauseLibraryInserted;
+
+  /// No description provided for @silClauseLibraryDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate clause'**
+  String get silClauseLibraryDelete;
+
+  /// No description provided for @silClauseLibraryDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause deactivated.'**
+  String get silClauseLibraryDeactivated;
+
+  /// No description provided for @silClauseLibrarySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause saved.'**
+  String get silClauseLibrarySaved;
+
+  /// No description provided for @silClauseLibrarySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the clause.'**
+  String get silClauseLibrarySaveFailed;
+
+  /// No description provided for @silClauseLibraryNoActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No active clauses in the library yet.'**
+  String get silClauseLibraryNoActive;
+
+  /// No description provided for @silClauseLibraryManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause library'**
+  String get silClauseLibraryManage;
 }
 
 class _AppLocalizationsDelegate

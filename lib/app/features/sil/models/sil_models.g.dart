@@ -519,6 +519,11 @@ _SILServiceAgreement _$SILServiceAgreementFromJson(
           json['calculation'] as Map<String, dynamic>,
         ),
   externalSignedPdfUrl: json['externalSignedPdfUrl'] as String? ?? '',
+  clauseLibraryIds:
+      (json['clauseLibraryIds'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
 );
 
 Map<String, dynamic> _$SILServiceAgreementToJson(
@@ -547,6 +552,7 @@ Map<String, dynamic> _$SILServiceAgreementToJson(
   'state': instance.state,
   'calculation': instance.calculation,
   'externalSignedPdfUrl': instance.externalSignedPdfUrl,
+  'clauseLibraryIds': instance.clauseLibraryIds,
 };
 
 _SILAgreementSection _$SILAgreementSectionFromJson(Map<String, dynamic> json) =>
@@ -791,6 +797,36 @@ Map<String, dynamic> _$SILClauseStarterToJson(_SILClauseStarter instance) =>
       'clauses': instance.clauses,
       'states': instance.states,
     };
+
+_SILClauseLibraryItem _$SILClauseLibraryItemFromJson(
+  Map<String, dynamic> json,
+) => _SILClauseLibraryItem(
+  id: json['id'] as String,
+  key: json['key'] as String? ?? '',
+  title: json['title'] as String? ?? '',
+  body: json['body'] as String? ?? '',
+  state: json['state'] as String? ?? '',
+  order: (json['order'] as num?)?.toInt() ?? 0,
+  isActive: json['isActive'] as bool? ?? true,
+  createdBy: json['createdBy'] as String? ?? '',
+  updatedBy: json['updatedBy'] as String? ?? '',
+  updatedAt: json['updatedAt'] as String?,
+);
+
+Map<String, dynamic> _$SILClauseLibraryItemToJson(
+  _SILClauseLibraryItem instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'key': instance.key,
+  'title': instance.title,
+  'body': instance.body,
+  'state': instance.state,
+  'order': instance.order,
+  'isActive': instance.isActive,
+  'createdBy': instance.createdBy,
+  'updatedBy': instance.updatedBy,
+  'updatedAt': instance.updatedAt,
+};
 
 _SILStateOption _$SILStateOptionFromJson(Map<String, dynamic> json) =>
     _SILStateOption(

@@ -129,6 +129,10 @@ void main() {
       expect(find.textContaining('\$915.56'), findsOneWidget);
       expect(find.textContaining('GST-free (P2)'), findsOneWidget);
       expect(find.text('Public holidays'), findsOneWidget);
+      // Clause text is readable in the portal (expandable), not just titles.
+      await tester.tap(find.text('Public holidays'));
+      await tester.pumpAndSettle();
+      expect(find.text('PH terms'), findsOneWidget);
 
       // Expand the calculation details: lines + holiday-rated dates.
       await tester.tap(find.text('View agreement'));

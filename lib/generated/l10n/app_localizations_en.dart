@@ -10336,4 +10336,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get silAgreementTerm => 'Term';
+
+  @override
+  String get silClauseLibraryTitle => 'Clause library';
+
+  @override
+  String get silClauseLibraryDesc =>
+      'Reusable clauses your organisation owns. Inserting one copies it into the agreement, so signed agreements stay frozen.';
+
+  @override
+  String get silClauseLibraryNew => 'New clause';
+
+  @override
+  String get silClauseLibraryEdit => 'Edit clause';
+
+  @override
+  String get silClauseLibraryEmpty =>
+      'No clauses yet. Add one, or import the state starter set.';
+
+  @override
+  String get silClauseLibraryImportStarter => 'Import starter set';
+
+  @override
+  String get silClauseLibraryImportHint =>
+      'Import the built-in starter clauses for a state. Existing clauses are skipped.';
+
+  @override
+  String silClauseLibraryImportDone(Object created, Object skipped) {
+    return 'Imported $created clauses ($skipped already existed).';
+  }
+
+  @override
+  String get silClauseLibraryTitleLabel => 'Clause title';
+
+  @override
+  String get silClauseLibraryBodyLabel => 'Clause text';
+
+  @override
+  String get silClauseLibraryStateLabel => 'State / territory';
+
+  @override
+  String get silClauseLibraryAllStates => 'All states';
+
+  @override
+  String get silClauseLibraryShowInactive => 'Show inactive';
+
+  @override
+  String get silClauseLibraryInsert => 'Insert from library';
+
+  @override
+  String get silClauseLibraryInsertTitle => 'Insert a clause';
+
+  @override
+  String get silClauseLibraryInserted => 'Clause inserted.';
+
+  @override
+  String get silClauseLibraryDelete => 'Deactivate clause';
+
+  @override
+  String get silClauseLibraryDeactivated => 'Clause deactivated.';
+
+  @override
+  String get silClauseLibrarySaved => 'Clause saved.';
+
+  @override
+  String get silClauseLibrarySaveFailed => 'Could not save the clause.';
+
+  @override
+  String get silClauseLibraryNoActive =>
+      'No active clauses in the library yet.';
+
+  @override
+  String get silClauseLibraryManage => 'Clause library';
 }

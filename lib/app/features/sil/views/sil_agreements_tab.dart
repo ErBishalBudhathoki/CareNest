@@ -11,6 +11,7 @@ import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.
 import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
 import 'package:carenest/app/features/sil/services/service_agreement_pdf_service.dart';
+import 'package:carenest/app/features/sil/views/sil_clause_library_dialog.dart';
 import 'package:carenest/app/features/sil/utils/roc_invoice_idempotency.dart';
 import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
@@ -100,18 +101,28 @@ class _SilAgreementsTabState extends ConsumerState<SilAgreementsTab> {
           title: l10n.silAgreementsTitle,
           subtitle: l10n.silAgreementsDesc,
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(
-              right: BauhausDesign.space3,
-              bottom: BauhausDesign.space2,
-            ),
-            child: BauhausActionButton(
-              text: l10n.silAgreementNew,
-              icon: Icons.add,
-              onPressed: widget.clients.isEmpty ? null : _openWizard,
-            ),
+        Padding(
+          padding: const EdgeInsets.only(
+            right: BauhausDesign.space3,
+            bottom: BauhausDesign.space2,
+          ),
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: BauhausDesign.space2,
+            runSpacing: BauhausDesign.space2,
+            children: [
+              BauhausActionButton(
+                text: l10n.silClauseLibraryManage,
+                icon: Icons.library_books_outlined,
+                isOutlined: true,
+                onPressed: () => showSilClauseLibraryDialog(context),
+              ),
+              BauhausActionButton(
+                text: l10n.silAgreementNew,
+                icon: Icons.add,
+                onPressed: widget.clients.isEmpty ? null : _openWizard,
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -289,6 +300,7 @@ class _AgreementWizardDialogState
   final List<_AgreementLineDraft> _lines = [_AgreementLineDraft()];
   final List<_AgreementSectionDraft> _sections = [];
 
+  final Set<String> _insertedClauseIds = <String>{};
   bool _starterLoaded = false;
   bool _starterLoading = false;
   bool _previewLoading = false;
@@ -380,6 +392,29 @@ class _AgreementWizardDialogState
     });
   }
 
+  Future<void> _insertFromLibrary() async {
+    final clause = await showSilClauseInsertDialog(
+      context,
+      alreadyInsertedIds: _insertedClauseIds,
+    );
+    if (!mounted || clause == null) return;
+    setState(() {
+      _sections.add(
+        _AgreementSectionDraft(
+          key: clause.key,
+          title: clause.title,
+          body: clause.body,
+        ),
+      );
+      _insertedClauseIds.add(clause.id);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.silClauseLibraryInserted),
+      ),
+    );
+  }
+
   Future<void> _runPreview() async {
     if (_lineBodies().isEmpty) {
       setState(() {
@@ -444,6 +479,7 @@ class _AgreementWizardDialogState
           'to': silIsoDate(_effectiveTo!),
         },
       'sections': [for (final section in _sections) section.toBody()],
+      'clauseLibraryIds': _insertedClauseIds.toList(),
     };
   }
 
@@ -929,15 +965,22 @@ class _AgreementWizardDialogState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Text(
+          l10n.silAgreementClauseLibraryHint,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: BauhausDesign.space2),
+        Wrap(
+          spacing: BauhausDesign.space2,
+          runSpacing: BauhausDesign.space2,
           children: [
-            Expanded(
-              child: Text(
-                l10n.silAgreementClauseLibraryHint,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
+            BauhausActionButton(
+              text: l10n.silClauseLibraryInsert,
+              isSmall: true,
+              isOutlined: true,
+              onPressed: _insertFromLibrary,
             ),
             BauhausActionButton(
               text: l10n.silAgreementClauseState,
