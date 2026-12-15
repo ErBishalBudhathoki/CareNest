@@ -478,26 +478,48 @@ Map<String, dynamic> _$SILRosterOfCareToJson(_SILRosterOfCare instance) =>
       'supports': instance.supports,
     };
 
-_SILServiceAgreement _$SILServiceAgreementFromJson(Map<String, dynamic> json) =>
-    _SILServiceAgreement(
-      id: json['id'] as String,
-      organizationId: json['organizationId'] as String,
-      clientId: json['clientId'] as String,
-      propertyId: json['propertyId'] as String?,
-      quoteId: json['quoteId'] as String?,
-      rosterOfCareId: json['rosterOfCareId'] as String?,
-      agreementNumber: json['agreementNumber'] as String,
-      agreementType: json['agreementType'] as String? ?? 'sil',
-      status: json['status'] as String? ?? 'draft',
-      effectiveFrom: json['effectiveFrom'] as String,
-      effectiveTo: json['effectiveTo'] as String?,
-      signedAt: json['signedAt'] as String?,
-      signedByName: json['signedByName'] as String? ?? '',
-      signedByRole: json['signedByRole'] as String? ?? 'participant',
-      boardAndLodgingWeekly:
-          (json['boardAndLodgingWeekly'] as num?)?.toDouble() ?? 0,
-      notes: json['notes'] as String? ?? '',
-    );
+_SILServiceAgreement _$SILServiceAgreementFromJson(
+  Map<String, dynamic> json,
+) => _SILServiceAgreement(
+  id: json['id'] as String,
+  organizationId: json['organizationId'] as String,
+  clientId: json['clientId'] as String,
+  propertyId: json['propertyId'] as String?,
+  quoteId: json['quoteId'] as String?,
+  rosterOfCareId: json['rosterOfCareId'] as String?,
+  agreementNumber: json['agreementNumber'] as String,
+  agreementType: json['agreementType'] as String? ?? 'sil',
+  status: json['status'] as String? ?? 'draft',
+  effectiveFrom: json['effectiveFrom'] as String,
+  effectiveTo: json['effectiveTo'] as String?,
+  signedAt: json['signedAt'] as String?,
+  signedByName: json['signedByName'] as String? ?? '',
+  signedByRole: json['signedByRole'] as String? ?? 'participant',
+  boardAndLodgingWeekly:
+      (json['boardAndLodgingWeekly'] as num?)?.toDouble() ?? 0,
+  notes: json['notes'] as String? ?? '',
+  signedPdfUrl: json['signedPdfUrl'] as String? ?? '',
+  customSource: json['customSource'] as String? ?? '',
+  sections:
+      (json['sections'] as List<dynamic>?)
+          ?.map((e) => SILAgreementSection.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <SILAgreementSection>[],
+  history:
+      (json['history'] as List<dynamic>?)
+          ?.map(
+            (e) => SILAgreementHistoryEntry.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      const <SILAgreementHistoryEntry>[],
+  state: json['state'] as String? ?? '',
+  calculation: json['calculation'] == null
+      ? null
+      : SILAgreementCalculation.fromJson(
+          json['calculation'] as Map<String, dynamic>,
+        ),
+  externalSignedPdfUrl: json['externalSignedPdfUrl'] as String? ?? '',
+);
 
 Map<String, dynamic> _$SILServiceAgreementToJson(
   _SILServiceAgreement instance,
@@ -518,4 +540,263 @@ Map<String, dynamic> _$SILServiceAgreementToJson(
   'signedByRole': instance.signedByRole,
   'boardAndLodgingWeekly': instance.boardAndLodgingWeekly,
   'notes': instance.notes,
+  'signedPdfUrl': instance.signedPdfUrl,
+  'customSource': instance.customSource,
+  'sections': instance.sections,
+  'history': instance.history,
+  'state': instance.state,
+  'calculation': instance.calculation,
+  'externalSignedPdfUrl': instance.externalSignedPdfUrl,
 };
+
+_SILAgreementSection _$SILAgreementSectionFromJson(Map<String, dynamic> json) =>
+    _SILAgreementSection(
+      key: json['key'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      body: json['body'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$SILAgreementSectionToJson(
+  _SILAgreementSection instance,
+) => <String, dynamic>{
+  'key': instance.key,
+  'title': instance.title,
+  'body': instance.body,
+};
+
+_SILAgreementHistoryEntry _$SILAgreementHistoryEntryFromJson(
+  Map<String, dynamic> json,
+) => _SILAgreementHistoryEntry(
+  at: json['at'] as String?,
+  by: json['by'] as String? ?? '',
+  action: json['action'] as String? ?? '',
+  note: json['note'] as String? ?? '',
+);
+
+Map<String, dynamic> _$SILAgreementHistoryEntryToJson(
+  _SILAgreementHistoryEntry instance,
+) => <String, dynamic>{
+  'at': instance.at,
+  'by': instance.by,
+  'action': instance.action,
+  'note': instance.note,
+};
+
+_SILAgreementCalcLine _$SILAgreementCalcLineFromJson(
+  Map<String, dynamic> json,
+) => _SILAgreementCalcLine(
+  supportNumber: json['supportNumber'] as String? ?? '',
+  supportName: json['supportName'] as String? ?? '',
+  shiftType: json['shiftType'] as String? ?? 'day',
+  days:
+      (json['days'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  hoursPerWeek: (json['hoursPerWeek'] as num?)?.toDouble() ?? 0,
+  unitPrice: (json['unitPrice'] as num?)?.toDouble() ?? 0,
+  phSupportNumber: json['phSupportNumber'] as String? ?? '',
+  phSupportName: json['phSupportName'] as String? ?? '',
+  phUnitPrice: (json['phUnitPrice'] as num?)?.toDouble(),
+  gstCode: json['gstCode'] as String? ?? 'P2',
+  weeklyHours: (json['weeklyHours'] as num?)?.toDouble() ?? 0,
+  weeklyAmount: (json['weeklyAmount'] as num?)?.toDouble() ?? 0,
+  baseOccurrences: (json['baseOccurrences'] as num?)?.toInt() ?? 0,
+  phOccurrences: (json['phOccurrences'] as num?)?.toInt() ?? 0,
+  baseAmount: (json['baseAmount'] as num?)?.toDouble() ?? 0,
+  phAmount: (json['phAmount'] as num?)?.toDouble() ?? 0,
+  periodAmount: (json['periodAmount'] as num?)?.toDouble() ?? 0,
+  annualisedAmount: (json['annualisedAmount'] as num?)?.toDouble() ?? 0,
+  phFallback: json['phFallback'] as bool? ?? false,
+  phRated: json['phRated'] as bool? ?? false,
+  unscheduled: json['unscheduled'] as bool? ?? false,
+  overrideSource: json['overrideSource'] as String? ?? '',
+);
+
+Map<String, dynamic> _$SILAgreementCalcLineToJson(
+  _SILAgreementCalcLine instance,
+) => <String, dynamic>{
+  'supportNumber': instance.supportNumber,
+  'supportName': instance.supportName,
+  'shiftType': instance.shiftType,
+  'days': instance.days,
+  'hoursPerWeek': instance.hoursPerWeek,
+  'unitPrice': instance.unitPrice,
+  'phSupportNumber': instance.phSupportNumber,
+  'phSupportName': instance.phSupportName,
+  'phUnitPrice': instance.phUnitPrice,
+  'gstCode': instance.gstCode,
+  'weeklyHours': instance.weeklyHours,
+  'weeklyAmount': instance.weeklyAmount,
+  'baseOccurrences': instance.baseOccurrences,
+  'phOccurrences': instance.phOccurrences,
+  'baseAmount': instance.baseAmount,
+  'phAmount': instance.phAmount,
+  'periodAmount': instance.periodAmount,
+  'annualisedAmount': instance.annualisedAmount,
+  'phFallback': instance.phFallback,
+  'phRated': instance.phRated,
+  'unscheduled': instance.unscheduled,
+  'overrideSource': instance.overrideSource,
+};
+
+_SILAgreementPhOccurrence _$SILAgreementPhOccurrenceFromJson(
+  Map<String, dynamic> json,
+) => _SILAgreementPhOccurrence(
+  date: json['date'] as String? ?? '',
+  supportNumber: json['supportNumber'] as String? ?? '',
+  supportName: json['supportName'] as String? ?? '',
+  phSupportNumber: json['phSupportNumber'] as String? ?? '',
+  baseUnitPrice: (json['baseUnitPrice'] as num?)?.toDouble() ?? 0,
+  phUnitPrice: (json['phUnitPrice'] as num?)?.toDouble() ?? 0,
+  hours: (json['hours'] as num?)?.toDouble() ?? 0,
+  shifts: (json['shifts'] as num?)?.toInt() ?? 0,
+  phFallback: json['phFallback'] as bool? ?? false,
+);
+
+Map<String, dynamic> _$SILAgreementPhOccurrenceToJson(
+  _SILAgreementPhOccurrence instance,
+) => <String, dynamic>{
+  'date': instance.date,
+  'supportNumber': instance.supportNumber,
+  'supportName': instance.supportName,
+  'phSupportNumber': instance.phSupportNumber,
+  'baseUnitPrice': instance.baseUnitPrice,
+  'phUnitPrice': instance.phUnitPrice,
+  'hours': instance.hours,
+  'shifts': instance.shifts,
+  'phFallback': instance.phFallback,
+};
+
+_SILAgreementPeriod _$SILAgreementPeriodFromJson(Map<String, dynamic> json) =>
+    _SILAgreementPeriod(
+      from: json['from'] as String? ?? '',
+      to: json['to'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$SILAgreementPeriodToJson(_SILAgreementPeriod instance) =>
+    <String, dynamic>{'from': instance.from, 'to': instance.to};
+
+_SILAgreementTotals _$SILAgreementTotalsFromJson(Map<String, dynamic> json) =>
+    _SILAgreementTotals(
+      weeklyHours: (json['weeklyHours'] as num?)?.toDouble() ?? 0,
+      weeklyAmount: (json['weeklyAmount'] as num?)?.toDouble() ?? 0,
+      periodDays: (json['periodDays'] as num?)?.toInt() ?? 0,
+      periodWeeks: (json['periodWeeks'] as num?)?.toDouble() ?? 52,
+      periodWeeksExact: (json['periodWeeksExact'] as num?)?.toDouble() ?? 52,
+      years: (json['years'] as num?)?.toDouble() ?? 1,
+      periodAmount: (json['periodAmount'] as num?)?.toDouble() ?? 0,
+      annualisedAmount: (json['annualisedAmount'] as num?)?.toDouble() ?? 0,
+      baselineAnnualisedAmount:
+          (json['baselineAnnualisedAmount'] as num?)?.toDouble() ?? 0,
+      gstAmount: (json['gstAmount'] as num?)?.toDouble() ?? 0,
+      gstFree: json['gstFree'] as bool? ?? true,
+      phOccurrences: (json['phOccurrences'] as num?)?.toInt() ?? 0,
+      boardAndLodgingWeekly:
+          (json['boardAndLodgingWeekly'] as num?)?.toDouble() ?? 0,
+      boardAndLodgingPeriod:
+          (json['boardAndLodgingPeriod'] as num?)?.toDouble() ?? 0,
+      paymentFrequency: json['paymentFrequency'] as String? ?? 'fortnightly',
+    );
+
+Map<String, dynamic> _$SILAgreementTotalsToJson(_SILAgreementTotals instance) =>
+    <String, dynamic>{
+      'weeklyHours': instance.weeklyHours,
+      'weeklyAmount': instance.weeklyAmount,
+      'periodDays': instance.periodDays,
+      'periodWeeks': instance.periodWeeks,
+      'periodWeeksExact': instance.periodWeeksExact,
+      'years': instance.years,
+      'periodAmount': instance.periodAmount,
+      'annualisedAmount': instance.annualisedAmount,
+      'baselineAnnualisedAmount': instance.baselineAnnualisedAmount,
+      'gstAmount': instance.gstAmount,
+      'gstFree': instance.gstFree,
+      'phOccurrences': instance.phOccurrences,
+      'boardAndLodgingWeekly': instance.boardAndLodgingWeekly,
+      'boardAndLodgingPeriod': instance.boardAndLodgingPeriod,
+      'paymentFrequency': instance.paymentFrequency,
+    };
+
+_SILAgreementCalculation _$SILAgreementCalculationFromJson(
+  Map<String, dynamic> json,
+) => _SILAgreementCalculation(
+  state: json['state'] as String? ?? '',
+  period: json['period'] == null
+      ? null
+      : SILAgreementPeriod.fromJson(json['period'] as Map<String, dynamic>),
+  holidays:
+      (json['holidays'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  holidaysInPeriod:
+      (json['holidaysInPeriod'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
+  lines:
+      (json['lines'] as List<dynamic>?)
+          ?.map((e) => SILAgreementCalcLine.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <SILAgreementCalcLine>[],
+  phOccurrences:
+      (json['phOccurrences'] as List<dynamic>?)
+          ?.map(
+            (e) => SILAgreementPhOccurrence.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      const <SILAgreementPhOccurrence>[],
+  totals: json['totals'] == null
+      ? const SILAgreementTotals()
+      : SILAgreementTotals.fromJson(json['totals'] as Map<String, dynamic>),
+  partialWeekPolicy: json['partialWeekPolicy'] as String? ?? 'prorata',
+  generatedAt: json['generatedAt'] as String?,
+);
+
+Map<String, dynamic> _$SILAgreementCalculationToJson(
+  _SILAgreementCalculation instance,
+) => <String, dynamic>{
+  'state': instance.state,
+  'period': instance.period,
+  'holidays': instance.holidays,
+  'holidaysInPeriod': instance.holidaysInPeriod,
+  'lines': instance.lines,
+  'phOccurrences': instance.phOccurrences,
+  'totals': instance.totals,
+  'partialWeekPolicy': instance.partialWeekPolicy,
+  'generatedAt': instance.generatedAt,
+};
+
+_SILClauseStarter _$SILClauseStarterFromJson(Map<String, dynamic> json) =>
+    _SILClauseStarter(
+      state: json['state'] as String? ?? '',
+      stateName: json['stateName'] as String? ?? '',
+      stateCode: json['stateCode'] as String? ?? '',
+      clauses:
+          (json['clauses'] as List<dynamic>?)
+              ?.map(
+                (e) => SILAgreementSection.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const <SILAgreementSection>[],
+      states:
+          (json['states'] as List<dynamic>?)
+              ?.map((e) => SILStateOption.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <SILStateOption>[],
+    );
+
+Map<String, dynamic> _$SILClauseStarterToJson(_SILClauseStarter instance) =>
+    <String, dynamic>{
+      'state': instance.state,
+      'stateName': instance.stateName,
+      'stateCode': instance.stateCode,
+      'clauses': instance.clauses,
+      'states': instance.states,
+    };
+
+_SILStateOption _$SILStateOptionFromJson(Map<String, dynamic> json) =>
+    _SILStateOption(
+      code: json['code'] as String,
+      name: json['name'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$SILStateOptionToJson(_SILStateOption instance) =>
+    <String, dynamic>{'code': instance.code, 'name': instance.name};

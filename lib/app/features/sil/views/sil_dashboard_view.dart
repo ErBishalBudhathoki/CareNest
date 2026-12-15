@@ -7,6 +7,7 @@ import 'package:carenest/app/features/client/models/client_model.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
 import 'package:carenest/app/features/sil/models/sil_models.dart';
+import 'package:carenest/app/features/sil/views/sil_agreements_tab.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
@@ -27,9 +28,9 @@ class SILDashboardView extends ConsumerStatefulWidget {
 
 class _SILDashboardViewState extends ConsumerState<SILDashboardView>
     with SingleTickerProviderStateMixin {
-  // Properties · Quotes · Rosters of Care · Ratio rules
+  // Properties · Quotes · Rosters of Care · Ratio rules · Agreements
   late final TabController _tabController = TabController(
-    length: 4,
+    length: 5,
     vsync: this,
   );
   List<Patient> _clients = const [];
@@ -41,6 +42,7 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(silPropertiesViewModelProvider.notifier).load();
       ref.read(silQuoteViewModelProvider.notifier).load();
+      ref.read(silServiceAgreementsViewModelProvider.notifier).load();
       _loadClients();
     });
   }
@@ -115,6 +117,7 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
                     l10n.silTabQuotes,
                     l10n.silTabRostersOfCare,
                     l10n.silTabRatioRules,
+                    l10n.silTabAgreements,
                   ])
                     Tab(
                       child: FittedBox(
@@ -135,6 +138,7 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
           _QuotesTab(clients: _clients, clientsLoading: _clientsLoading),
           _RostersOfCareTab(clients: _clients),
           const _RatioRulesTab(),
+          SilAgreementsTab(clients: _clients),
         ],
       ),
     );

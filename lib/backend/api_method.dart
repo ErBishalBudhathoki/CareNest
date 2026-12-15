@@ -4981,6 +4981,110 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  /// Update a Service Agreement (custom agreement content, external-signed PDF,
+  /// status transitions). See docs/SIL_SERVICE_AGREEMENT_RESEARCH.md §5.
+  Future<Map<String, dynamic>> updateSilServiceAgreement(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await put('sil/service-agreements/$id', body: body);
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Mark an externally signed agreement as signed with the attached PDF.
+  Future<Map<String, dynamic>> markSilServiceAgreementExternallySigned(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await post('sil/service-agreements/$id/external-sign', body: body);
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Built-in clause starter set for a state/territory (clause library).
+  Future<Map<String, dynamic>> getSilAgreementClauseStarter({
+    String? state,
+    String? clientId,
+    String? effectiveFrom,
+    String? effectiveTo,
+    String? paymentFrequency,
+  }) async {
+    try {
+      final params = <String>[];
+      if (state != null && state.isNotEmpty) {
+        params.add('state=${Uri.encodeQueryComponent(state)}');
+      }
+      if (clientId != null && clientId.isNotEmpty) {
+        params.add('clientId=${Uri.encodeQueryComponent(clientId)}');
+      }
+      if (effectiveFrom != null && effectiveFrom.isNotEmpty) {
+        params.add('effectiveFrom=${Uri.encodeQueryComponent(effectiveFrom)}');
+      }
+      if (effectiveTo != null && effectiveTo.isNotEmpty) {
+        params.add('effectiveTo=${Uri.encodeQueryComponent(effectiveTo)}');
+      }
+      if (paymentFrequency != null && paymentFrequency.isNotEmpty) {
+        params.add(
+          'paymentFrequency=${Uri.encodeQueryComponent(paymentFrequency)}',
+        );
+      }
+      final query = params.isNotEmpty ? '?${params.join('&')}' : '';
+      return await get('sil/service-agreements/clauses$query');
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Live calculation preview for a custom service agreement (holiday-rated
+  /// dates, actual period weeks, annualisation, GST-free totals).
+  Future<Map<String, dynamic>> previewSilAgreementCalculation(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await post('sil/service-agreements/preview', body: body);
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Upload a signed agreement PDF (multipart, field `file`). Returns the
+  /// authenticated file-proxy URL in `data.fileUrl`.
+  Future<Map<String, dynamic>> uploadSilAgreementPdf(File file) async {
+    try {
+      final uri = _buildUri('sil/service-agreements/upload-pdf');
+      final request = http.MultipartRequest('POST', uri);
+      final authValue = await _getAuthorizationHeaderValue();
+      if (authValue != null) {
+        request.headers['Authorization'] = authValue;
+      }
+      final appCheckToken = await _getAppCheckToken();
+      if (appCheckToken != null && appCheckToken.isNotEmpty) {
+        request.headers['X-Firebase-AppCheck'] = appCheckToken;
+      }
+      final organizationId = SharedPreferencesUtils().getOrganizationId();
+      if (organizationId != null && organizationId.isNotEmpty) {
+        request.headers['x-organization-id'] = organizationId;
+      }
+      request.files.add(await http.MultipartFile.fromPath('file', file.path));
+      final streamedResponse = await _send(request);
+      final response = await http.Response.fromStream(streamedResponse);
+      final decoded = response.body.isNotEmpty
+          ? json.decode(response.body)
+          : {};
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+      return {'success': false, 'message': 'Upload failed'};
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   // -------------------------------------------------------------------------
   // Multi-stakeholder CRM (Phase 5)
   // -------------------------------------------------------------------------

@@ -5817,7 +5817,7 @@ $SILReviewScheduleCopyWith<$Res> get reviewSchedule {
 /// @nodoc
 mixin _$SILServiceAgreement {
 
- String get id; String get organizationId; String get clientId; String? get propertyId; String? get quoteId; String? get rosterOfCareId; String get agreementNumber; String get agreementType; String get status; String get effectiveFrom; String? get effectiveTo; String? get signedAt; String get signedByName; String get signedByRole; double get boardAndLodgingWeekly; String get notes;
+ String get id; String get organizationId; String get clientId; String? get propertyId; String? get quoteId; String? get rosterOfCareId; String get agreementNumber; String get agreementType; String get status; String get effectiveFrom; String? get effectiveTo; String? get signedAt; String get signedByName; String get signedByRole; double get boardAndLodgingWeekly; String get notes; String get signedPdfUrl; String get customSource; List<SILAgreementSection> get sections; List<SILAgreementHistoryEntry> get history; String get state; SILAgreementCalculation? get calculation; String get externalSignedPdfUrl;
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5830,16 +5830,16 @@ $SILServiceAgreementCopyWith<SILServiceAgreement> get copyWith => _$SILServiceAg
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.signedPdfUrl, signedPdfUrl) || other.signedPdfUrl == signedPdfUrl)&&(identical(other.customSource, customSource) || other.customSource == customSource)&&const DeepCollectionEquality().equals(other.sections, sections)&&const DeepCollectionEquality().equals(other.history, history)&&(identical(other.state, state) || other.state == state)&&(identical(other.calculation, calculation) || other.calculation == calculation)&&(identical(other.externalSignedPdfUrl, externalSignedPdfUrl) || other.externalSignedPdfUrl == externalSignedPdfUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes);
+int get hashCode => Object.hashAll([runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes,signedPdfUrl,customSource,const DeepCollectionEquality().hash(sections),const DeepCollectionEquality().hash(history),state,calculation,externalSignedPdfUrl]);
 
 @override
 String toString() {
-  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes)';
+  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes, signedPdfUrl: $signedPdfUrl, customSource: $customSource, sections: $sections, history: $history, state: $state, calculation: $calculation, externalSignedPdfUrl: $externalSignedPdfUrl)';
 }
 
 
@@ -5850,11 +5850,11 @@ abstract mixin class $SILServiceAgreementCopyWith<$Res>  {
   factory $SILServiceAgreementCopyWith(SILServiceAgreement value, $Res Function(SILServiceAgreement) _then) = _$SILServiceAgreementCopyWithImpl;
 @useResult
 $Res call({
- String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes
+ String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes, String signedPdfUrl, String customSource, List<SILAgreementSection> sections, List<SILAgreementHistoryEntry> history, String state, SILAgreementCalculation? calculation, String externalSignedPdfUrl
 });
 
 
-
+$SILAgreementCalculationCopyWith<$Res>? get calculation;
 
 }
 /// @nodoc
@@ -5867,7 +5867,7 @@ class _$SILServiceAgreementCopyWithImpl<$Res>
 
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,Object? signedPdfUrl = null,Object? customSource = null,Object? sections = null,Object? history = null,Object? state = null,Object? calculation = freezed,Object? externalSignedPdfUrl = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,organizationId: null == organizationId ? _self.organizationId : organizationId // ignore: cast_nullable_to_non_nullable
@@ -5885,10 +5885,29 @@ as String?,signedByName: null == signedByName ? _self.signedByName : signedByNam
 as String,signedByRole: null == signedByRole ? _self.signedByRole : signedByRole // ignore: cast_nullable_to_non_nullable
 as String,boardAndLodgingWeekly: null == boardAndLodgingWeekly ? _self.boardAndLodgingWeekly : boardAndLodgingWeekly // ignore: cast_nullable_to_non_nullable
 as double,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String,signedPdfUrl: null == signedPdfUrl ? _self.signedPdfUrl : signedPdfUrl // ignore: cast_nullable_to_non_nullable
+as String,customSource: null == customSource ? _self.customSource : customSource // ignore: cast_nullable_to_non_nullable
+as String,sections: null == sections ? _self.sections : sections // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementSection>,history: null == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementHistoryEntry>,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,calculation: freezed == calculation ? _self.calculation : calculation // ignore: cast_nullable_to_non_nullable
+as SILAgreementCalculation?,externalSignedPdfUrl: null == externalSignedPdfUrl ? _self.externalSignedPdfUrl : externalSignedPdfUrl // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
+/// Create a copy of SILServiceAgreement
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILAgreementCalculationCopyWith<$Res>? get calculation {
+    if (_self.calculation == null) {
+    return null;
+  }
 
+  return $SILAgreementCalculationCopyWith<$Res>(_self.calculation!, (value) {
+    return _then(_self.copyWith(calculation: value));
+  });
+}
 }
 
 
@@ -5970,10 +5989,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SILServiceAgreement() when $default != null:
-return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes);case _:
+return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl);case _:
   return orElse();
 
 }
@@ -5991,10 +6010,10 @@ return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl)  $default,) {final _that = this;
 switch (_that) {
 case _SILServiceAgreement():
-return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes);case _:
+return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -6011,10 +6030,10 @@ return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String organizationId,  String clientId,  String? propertyId,  String? quoteId,  String? rosterOfCareId,  String agreementNumber,  String agreementType,  String status,  String effectiveFrom,  String? effectiveTo,  String? signedAt,  String signedByName,  String signedByRole,  double boardAndLodgingWeekly,  String notes,  String signedPdfUrl,  String customSource,  List<SILAgreementSection> sections,  List<SILAgreementHistoryEntry> history,  String state,  SILAgreementCalculation? calculation,  String externalSignedPdfUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _SILServiceAgreement() when $default != null:
-return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes);case _:
+return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_that.quoteId,_that.rosterOfCareId,_that.agreementNumber,_that.agreementType,_that.status,_that.effectiveFrom,_that.effectiveTo,_that.signedAt,_that.signedByName,_that.signedByRole,_that.boardAndLodgingWeekly,_that.notes,_that.signedPdfUrl,_that.customSource,_that.sections,_that.history,_that.state,_that.calculation,_that.externalSignedPdfUrl);case _:
   return null;
 
 }
@@ -6026,7 +6045,7 @@ return $default(_that.id,_that.organizationId,_that.clientId,_that.propertyId,_t
 @JsonSerializable()
 
 class _SILServiceAgreement implements SILServiceAgreement {
-  const _SILServiceAgreement({required this.id, required this.organizationId, required this.clientId, this.propertyId, this.quoteId, this.rosterOfCareId, required this.agreementNumber, this.agreementType = 'sil', this.status = 'draft', required this.effectiveFrom, this.effectiveTo, this.signedAt, this.signedByName = '', this.signedByRole = 'participant', this.boardAndLodgingWeekly = 0, this.notes = ''});
+  const _SILServiceAgreement({required this.id, required this.organizationId, required this.clientId, this.propertyId, this.quoteId, this.rosterOfCareId, required this.agreementNumber, this.agreementType = 'sil', this.status = 'draft', required this.effectiveFrom, this.effectiveTo, this.signedAt, this.signedByName = '', this.signedByRole = 'participant', this.boardAndLodgingWeekly = 0, this.notes = '', this.signedPdfUrl = '', this.customSource = '', final  List<SILAgreementSection> sections = const <SILAgreementSection>[], final  List<SILAgreementHistoryEntry> history = const <SILAgreementHistoryEntry>[], this.state = '', this.calculation, this.externalSignedPdfUrl = ''}): _sections = sections,_history = history;
   factory _SILServiceAgreement.fromJson(Map<String, dynamic> json) => _$SILServiceAgreementFromJson(json);
 
 @override final  String id;
@@ -6045,6 +6064,25 @@ class _SILServiceAgreement implements SILServiceAgreement {
 @override@JsonKey() final  String signedByRole;
 @override@JsonKey() final  double boardAndLodgingWeekly;
 @override@JsonKey() final  String notes;
+@override@JsonKey() final  String signedPdfUrl;
+@override@JsonKey() final  String customSource;
+ final  List<SILAgreementSection> _sections;
+@override@JsonKey() List<SILAgreementSection> get sections {
+  if (_sections is EqualUnmodifiableListView) return _sections;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_sections);
+}
+
+ final  List<SILAgreementHistoryEntry> _history;
+@override@JsonKey() List<SILAgreementHistoryEntry> get history {
+  if (_history is EqualUnmodifiableListView) return _history;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_history);
+}
+
+@override@JsonKey() final  String state;
+@override final  SILAgreementCalculation? calculation;
+@override@JsonKey() final  String externalSignedPdfUrl;
 
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
@@ -6059,16 +6097,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILServiceAgreement&&(identical(other.id, id) || other.id == id)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.propertyId, propertyId) || other.propertyId == propertyId)&&(identical(other.quoteId, quoteId) || other.quoteId == quoteId)&&(identical(other.rosterOfCareId, rosterOfCareId) || other.rosterOfCareId == rosterOfCareId)&&(identical(other.agreementNumber, agreementNumber) || other.agreementNumber == agreementNumber)&&(identical(other.agreementType, agreementType) || other.agreementType == agreementType)&&(identical(other.status, status) || other.status == status)&&(identical(other.effectiveFrom, effectiveFrom) || other.effectiveFrom == effectiveFrom)&&(identical(other.effectiveTo, effectiveTo) || other.effectiveTo == effectiveTo)&&(identical(other.signedAt, signedAt) || other.signedAt == signedAt)&&(identical(other.signedByName, signedByName) || other.signedByName == signedByName)&&(identical(other.signedByRole, signedByRole) || other.signedByRole == signedByRole)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.signedPdfUrl, signedPdfUrl) || other.signedPdfUrl == signedPdfUrl)&&(identical(other.customSource, customSource) || other.customSource == customSource)&&const DeepCollectionEquality().equals(other._sections, _sections)&&const DeepCollectionEquality().equals(other._history, _history)&&(identical(other.state, state) || other.state == state)&&(identical(other.calculation, calculation) || other.calculation == calculation)&&(identical(other.externalSignedPdfUrl, externalSignedPdfUrl) || other.externalSignedPdfUrl == externalSignedPdfUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes);
+int get hashCode => Object.hashAll([runtimeType,id,organizationId,clientId,propertyId,quoteId,rosterOfCareId,agreementNumber,agreementType,status,effectiveFrom,effectiveTo,signedAt,signedByName,signedByRole,boardAndLodgingWeekly,notes,signedPdfUrl,customSource,const DeepCollectionEquality().hash(_sections),const DeepCollectionEquality().hash(_history),state,calculation,externalSignedPdfUrl]);
 
 @override
 String toString() {
-  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes)';
+  return 'SILServiceAgreement(id: $id, organizationId: $organizationId, clientId: $clientId, propertyId: $propertyId, quoteId: $quoteId, rosterOfCareId: $rosterOfCareId, agreementNumber: $agreementNumber, agreementType: $agreementType, status: $status, effectiveFrom: $effectiveFrom, effectiveTo: $effectiveTo, signedAt: $signedAt, signedByName: $signedByName, signedByRole: $signedByRole, boardAndLodgingWeekly: $boardAndLodgingWeekly, notes: $notes, signedPdfUrl: $signedPdfUrl, customSource: $customSource, sections: $sections, history: $history, state: $state, calculation: $calculation, externalSignedPdfUrl: $externalSignedPdfUrl)';
 }
 
 
@@ -6079,11 +6117,11 @@ abstract mixin class _$SILServiceAgreementCopyWith<$Res> implements $SILServiceA
   factory _$SILServiceAgreementCopyWith(_SILServiceAgreement value, $Res Function(_SILServiceAgreement) _then) = __$SILServiceAgreementCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes
+ String id, String organizationId, String clientId, String? propertyId, String? quoteId, String? rosterOfCareId, String agreementNumber, String agreementType, String status, String effectiveFrom, String? effectiveTo, String? signedAt, String signedByName, String signedByRole, double boardAndLodgingWeekly, String notes, String signedPdfUrl, String customSource, List<SILAgreementSection> sections, List<SILAgreementHistoryEntry> history, String state, SILAgreementCalculation? calculation, String externalSignedPdfUrl
 });
 
 
-
+@override $SILAgreementCalculationCopyWith<$Res>? get calculation;
 
 }
 /// @nodoc
@@ -6096,7 +6134,7 @@ class __$SILServiceAgreementCopyWithImpl<$Res>
 
 /// Create a copy of SILServiceAgreement
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? organizationId = null,Object? clientId = null,Object? propertyId = freezed,Object? quoteId = freezed,Object? rosterOfCareId = freezed,Object? agreementNumber = null,Object? agreementType = null,Object? status = null,Object? effectiveFrom = null,Object? effectiveTo = freezed,Object? signedAt = freezed,Object? signedByName = null,Object? signedByRole = null,Object? boardAndLodgingWeekly = null,Object? notes = null,Object? signedPdfUrl = null,Object? customSource = null,Object? sections = null,Object? history = null,Object? state = null,Object? calculation = freezed,Object? externalSignedPdfUrl = null,}) {
   return _then(_SILServiceAgreement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,organizationId: null == organizationId ? _self.organizationId : organizationId // ignore: cast_nullable_to_non_nullable
@@ -6114,6 +6152,2662 @@ as String?,signedByName: null == signedByName ? _self.signedByName : signedByNam
 as String,signedByRole: null == signedByRole ? _self.signedByRole : signedByRole // ignore: cast_nullable_to_non_nullable
 as String,boardAndLodgingWeekly: null == boardAndLodgingWeekly ? _self.boardAndLodgingWeekly : boardAndLodgingWeekly // ignore: cast_nullable_to_non_nullable
 as double,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String,signedPdfUrl: null == signedPdfUrl ? _self.signedPdfUrl : signedPdfUrl // ignore: cast_nullable_to_non_nullable
+as String,customSource: null == customSource ? _self.customSource : customSource // ignore: cast_nullable_to_non_nullable
+as String,sections: null == sections ? _self._sections : sections // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementSection>,history: null == history ? _self._history : history // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementHistoryEntry>,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,calculation: freezed == calculation ? _self.calculation : calculation // ignore: cast_nullable_to_non_nullable
+as SILAgreementCalculation?,externalSignedPdfUrl: null == externalSignedPdfUrl ? _self.externalSignedPdfUrl : externalSignedPdfUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+/// Create a copy of SILServiceAgreement
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILAgreementCalculationCopyWith<$Res>? get calculation {
+    if (_self.calculation == null) {
+    return null;
+  }
+
+  return $SILAgreementCalculationCopyWith<$Res>(_self.calculation!, (value) {
+    return _then(_self.copyWith(calculation: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$SILAgreementSection {
+
+ String get key; String get title; String get body;
+/// Create a copy of SILAgreementSection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILAgreementSectionCopyWith<SILAgreementSection> get copyWith => _$SILAgreementSectionCopyWithImpl<SILAgreementSection>(this as SILAgreementSection, _$identity);
+
+  /// Serializes this SILAgreementSection to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILAgreementSection&&(identical(other.key, key) || other.key == key)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,key,title,body);
+
+@override
+String toString() {
+  return 'SILAgreementSection(key: $key, title: $title, body: $body)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILAgreementSectionCopyWith<$Res>  {
+  factory $SILAgreementSectionCopyWith(SILAgreementSection value, $Res Function(SILAgreementSection) _then) = _$SILAgreementSectionCopyWithImpl;
+@useResult
+$Res call({
+ String key, String title, String body
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILAgreementSectionCopyWithImpl<$Res>
+    implements $SILAgreementSectionCopyWith<$Res> {
+  _$SILAgreementSectionCopyWithImpl(this._self, this._then);
+
+  final SILAgreementSection _self;
+  final $Res Function(SILAgreementSection) _then;
+
+/// Create a copy of SILAgreementSection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? title = null,Object? body = null,}) {
+  return _then(_self.copyWith(
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILAgreementSection].
+extension SILAgreementSectionPatterns on SILAgreementSection {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILAgreementSection value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILAgreementSection() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILAgreementSection value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementSection():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILAgreementSection value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementSection() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String key,  String title,  String body)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILAgreementSection() when $default != null:
+return $default(_that.key,_that.title,_that.body);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String key,  String title,  String body)  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementSection():
+return $default(_that.key,_that.title,_that.body);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String key,  String title,  String body)?  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementSection() when $default != null:
+return $default(_that.key,_that.title,_that.body);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILAgreementSection implements SILAgreementSection {
+  const _SILAgreementSection({this.key = '', this.title = '', this.body = ''});
+  factory _SILAgreementSection.fromJson(Map<String, dynamic> json) => _$SILAgreementSectionFromJson(json);
+
+@override@JsonKey() final  String key;
+@override@JsonKey() final  String title;
+@override@JsonKey() final  String body;
+
+/// Create a copy of SILAgreementSection
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILAgreementSectionCopyWith<_SILAgreementSection> get copyWith => __$SILAgreementSectionCopyWithImpl<_SILAgreementSection>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILAgreementSectionToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILAgreementSection&&(identical(other.key, key) || other.key == key)&&(identical(other.title, title) || other.title == title)&&(identical(other.body, body) || other.body == body));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,key,title,body);
+
+@override
+String toString() {
+  return 'SILAgreementSection(key: $key, title: $title, body: $body)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILAgreementSectionCopyWith<$Res> implements $SILAgreementSectionCopyWith<$Res> {
+  factory _$SILAgreementSectionCopyWith(_SILAgreementSection value, $Res Function(_SILAgreementSection) _then) = __$SILAgreementSectionCopyWithImpl;
+@override @useResult
+$Res call({
+ String key, String title, String body
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILAgreementSectionCopyWithImpl<$Res>
+    implements _$SILAgreementSectionCopyWith<$Res> {
+  __$SILAgreementSectionCopyWithImpl(this._self, this._then);
+
+  final _SILAgreementSection _self;
+  final $Res Function(_SILAgreementSection) _then;
+
+/// Create a copy of SILAgreementSection
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? key = null,Object? title = null,Object? body = null,}) {
+  return _then(_SILAgreementSection(
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILAgreementHistoryEntry {
+
+ String? get at; String get by; String get action; String get note;
+/// Create a copy of SILAgreementHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILAgreementHistoryEntryCopyWith<SILAgreementHistoryEntry> get copyWith => _$SILAgreementHistoryEntryCopyWithImpl<SILAgreementHistoryEntry>(this as SILAgreementHistoryEntry, _$identity);
+
+  /// Serializes this SILAgreementHistoryEntry to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILAgreementHistoryEntry&&(identical(other.at, at) || other.at == at)&&(identical(other.by, by) || other.by == by)&&(identical(other.action, action) || other.action == action)&&(identical(other.note, note) || other.note == note));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,at,by,action,note);
+
+@override
+String toString() {
+  return 'SILAgreementHistoryEntry(at: $at, by: $by, action: $action, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILAgreementHistoryEntryCopyWith<$Res>  {
+  factory $SILAgreementHistoryEntryCopyWith(SILAgreementHistoryEntry value, $Res Function(SILAgreementHistoryEntry) _then) = _$SILAgreementHistoryEntryCopyWithImpl;
+@useResult
+$Res call({
+ String? at, String by, String action, String note
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILAgreementHistoryEntryCopyWithImpl<$Res>
+    implements $SILAgreementHistoryEntryCopyWith<$Res> {
+  _$SILAgreementHistoryEntryCopyWithImpl(this._self, this._then);
+
+  final SILAgreementHistoryEntry _self;
+  final $Res Function(SILAgreementHistoryEntry) _then;
+
+/// Create a copy of SILAgreementHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? at = freezed,Object? by = null,Object? action = null,Object? note = null,}) {
+  return _then(_self.copyWith(
+at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as String?,by: null == by ? _self.by : by // ignore: cast_nullable_to_non_nullable
+as String,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as String,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILAgreementHistoryEntry].
+extension SILAgreementHistoryEntryPatterns on SILAgreementHistoryEntry {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILAgreementHistoryEntry value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILAgreementHistoryEntry() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILAgreementHistoryEntry value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementHistoryEntry():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILAgreementHistoryEntry value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementHistoryEntry() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? at,  String by,  String action,  String note)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILAgreementHistoryEntry() when $default != null:
+return $default(_that.at,_that.by,_that.action,_that.note);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? at,  String by,  String action,  String note)  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementHistoryEntry():
+return $default(_that.at,_that.by,_that.action,_that.note);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? at,  String by,  String action,  String note)?  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementHistoryEntry() when $default != null:
+return $default(_that.at,_that.by,_that.action,_that.note);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILAgreementHistoryEntry implements SILAgreementHistoryEntry {
+  const _SILAgreementHistoryEntry({this.at, this.by = '', this.action = '', this.note = ''});
+  factory _SILAgreementHistoryEntry.fromJson(Map<String, dynamic> json) => _$SILAgreementHistoryEntryFromJson(json);
+
+@override final  String? at;
+@override@JsonKey() final  String by;
+@override@JsonKey() final  String action;
+@override@JsonKey() final  String note;
+
+/// Create a copy of SILAgreementHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILAgreementHistoryEntryCopyWith<_SILAgreementHistoryEntry> get copyWith => __$SILAgreementHistoryEntryCopyWithImpl<_SILAgreementHistoryEntry>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILAgreementHistoryEntryToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILAgreementHistoryEntry&&(identical(other.at, at) || other.at == at)&&(identical(other.by, by) || other.by == by)&&(identical(other.action, action) || other.action == action)&&(identical(other.note, note) || other.note == note));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,at,by,action,note);
+
+@override
+String toString() {
+  return 'SILAgreementHistoryEntry(at: $at, by: $by, action: $action, note: $note)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILAgreementHistoryEntryCopyWith<$Res> implements $SILAgreementHistoryEntryCopyWith<$Res> {
+  factory _$SILAgreementHistoryEntryCopyWith(_SILAgreementHistoryEntry value, $Res Function(_SILAgreementHistoryEntry) _then) = __$SILAgreementHistoryEntryCopyWithImpl;
+@override @useResult
+$Res call({
+ String? at, String by, String action, String note
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILAgreementHistoryEntryCopyWithImpl<$Res>
+    implements _$SILAgreementHistoryEntryCopyWith<$Res> {
+  __$SILAgreementHistoryEntryCopyWithImpl(this._self, this._then);
+
+  final _SILAgreementHistoryEntry _self;
+  final $Res Function(_SILAgreementHistoryEntry) _then;
+
+/// Create a copy of SILAgreementHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? at = freezed,Object? by = null,Object? action = null,Object? note = null,}) {
+  return _then(_SILAgreementHistoryEntry(
+at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as String?,by: null == by ? _self.by : by // ignore: cast_nullable_to_non_nullable
+as String,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as String,note: null == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILAgreementCalcLine {
+
+ String get supportNumber; String get supportName; String get shiftType; List<String> get days; double get hoursPerWeek; double get unitPrice; String get phSupportNumber; String get phSupportName; double? get phUnitPrice; String get gstCode; double get weeklyHours; double get weeklyAmount; int get baseOccurrences; int get phOccurrences; double get baseAmount; double get phAmount; double get periodAmount; double get annualisedAmount; bool get phFallback; bool get phRated; bool get unscheduled; String get overrideSource;
+/// Create a copy of SILAgreementCalcLine
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILAgreementCalcLineCopyWith<SILAgreementCalcLine> get copyWith => _$SILAgreementCalcLineCopyWithImpl<SILAgreementCalcLine>(this as SILAgreementCalcLine, _$identity);
+
+  /// Serializes this SILAgreementCalcLine to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILAgreementCalcLine&&(identical(other.supportNumber, supportNumber) || other.supportNumber == supportNumber)&&(identical(other.supportName, supportName) || other.supportName == supportName)&&(identical(other.shiftType, shiftType) || other.shiftType == shiftType)&&const DeepCollectionEquality().equals(other.days, days)&&(identical(other.hoursPerWeek, hoursPerWeek) || other.hoursPerWeek == hoursPerWeek)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.phSupportNumber, phSupportNumber) || other.phSupportNumber == phSupportNumber)&&(identical(other.phSupportName, phSupportName) || other.phSupportName == phSupportName)&&(identical(other.phUnitPrice, phUnitPrice) || other.phUnitPrice == phUnitPrice)&&(identical(other.gstCode, gstCode) || other.gstCode == gstCode)&&(identical(other.weeklyHours, weeklyHours) || other.weeklyHours == weeklyHours)&&(identical(other.weeklyAmount, weeklyAmount) || other.weeklyAmount == weeklyAmount)&&(identical(other.baseOccurrences, baseOccurrences) || other.baseOccurrences == baseOccurrences)&&(identical(other.phOccurrences, phOccurrences) || other.phOccurrences == phOccurrences)&&(identical(other.baseAmount, baseAmount) || other.baseAmount == baseAmount)&&(identical(other.phAmount, phAmount) || other.phAmount == phAmount)&&(identical(other.periodAmount, periodAmount) || other.periodAmount == periodAmount)&&(identical(other.annualisedAmount, annualisedAmount) || other.annualisedAmount == annualisedAmount)&&(identical(other.phFallback, phFallback) || other.phFallback == phFallback)&&(identical(other.phRated, phRated) || other.phRated == phRated)&&(identical(other.unscheduled, unscheduled) || other.unscheduled == unscheduled)&&(identical(other.overrideSource, overrideSource) || other.overrideSource == overrideSource));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hashAll([runtimeType,supportNumber,supportName,shiftType,const DeepCollectionEquality().hash(days),hoursPerWeek,unitPrice,phSupportNumber,phSupportName,phUnitPrice,gstCode,weeklyHours,weeklyAmount,baseOccurrences,phOccurrences,baseAmount,phAmount,periodAmount,annualisedAmount,phFallback,phRated,unscheduled,overrideSource]);
+
+@override
+String toString() {
+  return 'SILAgreementCalcLine(supportNumber: $supportNumber, supportName: $supportName, shiftType: $shiftType, days: $days, hoursPerWeek: $hoursPerWeek, unitPrice: $unitPrice, phSupportNumber: $phSupportNumber, phSupportName: $phSupportName, phUnitPrice: $phUnitPrice, gstCode: $gstCode, weeklyHours: $weeklyHours, weeklyAmount: $weeklyAmount, baseOccurrences: $baseOccurrences, phOccurrences: $phOccurrences, baseAmount: $baseAmount, phAmount: $phAmount, periodAmount: $periodAmount, annualisedAmount: $annualisedAmount, phFallback: $phFallback, phRated: $phRated, unscheduled: $unscheduled, overrideSource: $overrideSource)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILAgreementCalcLineCopyWith<$Res>  {
+  factory $SILAgreementCalcLineCopyWith(SILAgreementCalcLine value, $Res Function(SILAgreementCalcLine) _then) = _$SILAgreementCalcLineCopyWithImpl;
+@useResult
+$Res call({
+ String supportNumber, String supportName, String shiftType, List<String> days, double hoursPerWeek, double unitPrice, String phSupportNumber, String phSupportName, double? phUnitPrice, String gstCode, double weeklyHours, double weeklyAmount, int baseOccurrences, int phOccurrences, double baseAmount, double phAmount, double periodAmount, double annualisedAmount, bool phFallback, bool phRated, bool unscheduled, String overrideSource
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILAgreementCalcLineCopyWithImpl<$Res>
+    implements $SILAgreementCalcLineCopyWith<$Res> {
+  _$SILAgreementCalcLineCopyWithImpl(this._self, this._then);
+
+  final SILAgreementCalcLine _self;
+  final $Res Function(SILAgreementCalcLine) _then;
+
+/// Create a copy of SILAgreementCalcLine
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? supportNumber = null,Object? supportName = null,Object? shiftType = null,Object? days = null,Object? hoursPerWeek = null,Object? unitPrice = null,Object? phSupportNumber = null,Object? phSupportName = null,Object? phUnitPrice = freezed,Object? gstCode = null,Object? weeklyHours = null,Object? weeklyAmount = null,Object? baseOccurrences = null,Object? phOccurrences = null,Object? baseAmount = null,Object? phAmount = null,Object? periodAmount = null,Object? annualisedAmount = null,Object? phFallback = null,Object? phRated = null,Object? unscheduled = null,Object? overrideSource = null,}) {
+  return _then(_self.copyWith(
+supportNumber: null == supportNumber ? _self.supportNumber : supportNumber // ignore: cast_nullable_to_non_nullable
+as String,supportName: null == supportName ? _self.supportName : supportName // ignore: cast_nullable_to_non_nullable
+as String,shiftType: null == shiftType ? _self.shiftType : shiftType // ignore: cast_nullable_to_non_nullable
+as String,days: null == days ? _self.days : days // ignore: cast_nullable_to_non_nullable
+as List<String>,hoursPerWeek: null == hoursPerWeek ? _self.hoursPerWeek : hoursPerWeek // ignore: cast_nullable_to_non_nullable
+as double,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double,phSupportNumber: null == phSupportNumber ? _self.phSupportNumber : phSupportNumber // ignore: cast_nullable_to_non_nullable
+as String,phSupportName: null == phSupportName ? _self.phSupportName : phSupportName // ignore: cast_nullable_to_non_nullable
+as String,phUnitPrice: freezed == phUnitPrice ? _self.phUnitPrice : phUnitPrice // ignore: cast_nullable_to_non_nullable
+as double?,gstCode: null == gstCode ? _self.gstCode : gstCode // ignore: cast_nullable_to_non_nullable
+as String,weeklyHours: null == weeklyHours ? _self.weeklyHours : weeklyHours // ignore: cast_nullable_to_non_nullable
+as double,weeklyAmount: null == weeklyAmount ? _self.weeklyAmount : weeklyAmount // ignore: cast_nullable_to_non_nullable
+as double,baseOccurrences: null == baseOccurrences ? _self.baseOccurrences : baseOccurrences // ignore: cast_nullable_to_non_nullable
+as int,phOccurrences: null == phOccurrences ? _self.phOccurrences : phOccurrences // ignore: cast_nullable_to_non_nullable
+as int,baseAmount: null == baseAmount ? _self.baseAmount : baseAmount // ignore: cast_nullable_to_non_nullable
+as double,phAmount: null == phAmount ? _self.phAmount : phAmount // ignore: cast_nullable_to_non_nullable
+as double,periodAmount: null == periodAmount ? _self.periodAmount : periodAmount // ignore: cast_nullable_to_non_nullable
+as double,annualisedAmount: null == annualisedAmount ? _self.annualisedAmount : annualisedAmount // ignore: cast_nullable_to_non_nullable
+as double,phFallback: null == phFallback ? _self.phFallback : phFallback // ignore: cast_nullable_to_non_nullable
+as bool,phRated: null == phRated ? _self.phRated : phRated // ignore: cast_nullable_to_non_nullable
+as bool,unscheduled: null == unscheduled ? _self.unscheduled : unscheduled // ignore: cast_nullable_to_non_nullable
+as bool,overrideSource: null == overrideSource ? _self.overrideSource : overrideSource // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILAgreementCalcLine].
+extension SILAgreementCalcLinePatterns on SILAgreementCalcLine {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILAgreementCalcLine value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILAgreementCalcLine() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILAgreementCalcLine value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementCalcLine():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILAgreementCalcLine value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementCalcLine() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String supportNumber,  String supportName,  String shiftType,  List<String> days,  double hoursPerWeek,  double unitPrice,  String phSupportNumber,  String phSupportName,  double? phUnitPrice,  String gstCode,  double weeklyHours,  double weeklyAmount,  int baseOccurrences,  int phOccurrences,  double baseAmount,  double phAmount,  double periodAmount,  double annualisedAmount,  bool phFallback,  bool phRated,  bool unscheduled,  String overrideSource)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILAgreementCalcLine() when $default != null:
+return $default(_that.supportNumber,_that.supportName,_that.shiftType,_that.days,_that.hoursPerWeek,_that.unitPrice,_that.phSupportNumber,_that.phSupportName,_that.phUnitPrice,_that.gstCode,_that.weeklyHours,_that.weeklyAmount,_that.baseOccurrences,_that.phOccurrences,_that.baseAmount,_that.phAmount,_that.periodAmount,_that.annualisedAmount,_that.phFallback,_that.phRated,_that.unscheduled,_that.overrideSource);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String supportNumber,  String supportName,  String shiftType,  List<String> days,  double hoursPerWeek,  double unitPrice,  String phSupportNumber,  String phSupportName,  double? phUnitPrice,  String gstCode,  double weeklyHours,  double weeklyAmount,  int baseOccurrences,  int phOccurrences,  double baseAmount,  double phAmount,  double periodAmount,  double annualisedAmount,  bool phFallback,  bool phRated,  bool unscheduled,  String overrideSource)  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementCalcLine():
+return $default(_that.supportNumber,_that.supportName,_that.shiftType,_that.days,_that.hoursPerWeek,_that.unitPrice,_that.phSupportNumber,_that.phSupportName,_that.phUnitPrice,_that.gstCode,_that.weeklyHours,_that.weeklyAmount,_that.baseOccurrences,_that.phOccurrences,_that.baseAmount,_that.phAmount,_that.periodAmount,_that.annualisedAmount,_that.phFallback,_that.phRated,_that.unscheduled,_that.overrideSource);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String supportNumber,  String supportName,  String shiftType,  List<String> days,  double hoursPerWeek,  double unitPrice,  String phSupportNumber,  String phSupportName,  double? phUnitPrice,  String gstCode,  double weeklyHours,  double weeklyAmount,  int baseOccurrences,  int phOccurrences,  double baseAmount,  double phAmount,  double periodAmount,  double annualisedAmount,  bool phFallback,  bool phRated,  bool unscheduled,  String overrideSource)?  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementCalcLine() when $default != null:
+return $default(_that.supportNumber,_that.supportName,_that.shiftType,_that.days,_that.hoursPerWeek,_that.unitPrice,_that.phSupportNumber,_that.phSupportName,_that.phUnitPrice,_that.gstCode,_that.weeklyHours,_that.weeklyAmount,_that.baseOccurrences,_that.phOccurrences,_that.baseAmount,_that.phAmount,_that.periodAmount,_that.annualisedAmount,_that.phFallback,_that.phRated,_that.unscheduled,_that.overrideSource);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILAgreementCalcLine implements SILAgreementCalcLine {
+  const _SILAgreementCalcLine({this.supportNumber = '', this.supportName = '', this.shiftType = 'day', final  List<String> days = const <String>[], this.hoursPerWeek = 0, this.unitPrice = 0, this.phSupportNumber = '', this.phSupportName = '', this.phUnitPrice, this.gstCode = 'P2', this.weeklyHours = 0, this.weeklyAmount = 0, this.baseOccurrences = 0, this.phOccurrences = 0, this.baseAmount = 0, this.phAmount = 0, this.periodAmount = 0, this.annualisedAmount = 0, this.phFallback = false, this.phRated = false, this.unscheduled = false, this.overrideSource = ''}): _days = days;
+  factory _SILAgreementCalcLine.fromJson(Map<String, dynamic> json) => _$SILAgreementCalcLineFromJson(json);
+
+@override@JsonKey() final  String supportNumber;
+@override@JsonKey() final  String supportName;
+@override@JsonKey() final  String shiftType;
+ final  List<String> _days;
+@override@JsonKey() List<String> get days {
+  if (_days is EqualUnmodifiableListView) return _days;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_days);
+}
+
+@override@JsonKey() final  double hoursPerWeek;
+@override@JsonKey() final  double unitPrice;
+@override@JsonKey() final  String phSupportNumber;
+@override@JsonKey() final  String phSupportName;
+@override final  double? phUnitPrice;
+@override@JsonKey() final  String gstCode;
+@override@JsonKey() final  double weeklyHours;
+@override@JsonKey() final  double weeklyAmount;
+@override@JsonKey() final  int baseOccurrences;
+@override@JsonKey() final  int phOccurrences;
+@override@JsonKey() final  double baseAmount;
+@override@JsonKey() final  double phAmount;
+@override@JsonKey() final  double periodAmount;
+@override@JsonKey() final  double annualisedAmount;
+@override@JsonKey() final  bool phFallback;
+@override@JsonKey() final  bool phRated;
+@override@JsonKey() final  bool unscheduled;
+@override@JsonKey() final  String overrideSource;
+
+/// Create a copy of SILAgreementCalcLine
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILAgreementCalcLineCopyWith<_SILAgreementCalcLine> get copyWith => __$SILAgreementCalcLineCopyWithImpl<_SILAgreementCalcLine>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILAgreementCalcLineToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILAgreementCalcLine&&(identical(other.supportNumber, supportNumber) || other.supportNumber == supportNumber)&&(identical(other.supportName, supportName) || other.supportName == supportName)&&(identical(other.shiftType, shiftType) || other.shiftType == shiftType)&&const DeepCollectionEquality().equals(other._days, _days)&&(identical(other.hoursPerWeek, hoursPerWeek) || other.hoursPerWeek == hoursPerWeek)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.phSupportNumber, phSupportNumber) || other.phSupportNumber == phSupportNumber)&&(identical(other.phSupportName, phSupportName) || other.phSupportName == phSupportName)&&(identical(other.phUnitPrice, phUnitPrice) || other.phUnitPrice == phUnitPrice)&&(identical(other.gstCode, gstCode) || other.gstCode == gstCode)&&(identical(other.weeklyHours, weeklyHours) || other.weeklyHours == weeklyHours)&&(identical(other.weeklyAmount, weeklyAmount) || other.weeklyAmount == weeklyAmount)&&(identical(other.baseOccurrences, baseOccurrences) || other.baseOccurrences == baseOccurrences)&&(identical(other.phOccurrences, phOccurrences) || other.phOccurrences == phOccurrences)&&(identical(other.baseAmount, baseAmount) || other.baseAmount == baseAmount)&&(identical(other.phAmount, phAmount) || other.phAmount == phAmount)&&(identical(other.periodAmount, periodAmount) || other.periodAmount == periodAmount)&&(identical(other.annualisedAmount, annualisedAmount) || other.annualisedAmount == annualisedAmount)&&(identical(other.phFallback, phFallback) || other.phFallback == phFallback)&&(identical(other.phRated, phRated) || other.phRated == phRated)&&(identical(other.unscheduled, unscheduled) || other.unscheduled == unscheduled)&&(identical(other.overrideSource, overrideSource) || other.overrideSource == overrideSource));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hashAll([runtimeType,supportNumber,supportName,shiftType,const DeepCollectionEquality().hash(_days),hoursPerWeek,unitPrice,phSupportNumber,phSupportName,phUnitPrice,gstCode,weeklyHours,weeklyAmount,baseOccurrences,phOccurrences,baseAmount,phAmount,periodAmount,annualisedAmount,phFallback,phRated,unscheduled,overrideSource]);
+
+@override
+String toString() {
+  return 'SILAgreementCalcLine(supportNumber: $supportNumber, supportName: $supportName, shiftType: $shiftType, days: $days, hoursPerWeek: $hoursPerWeek, unitPrice: $unitPrice, phSupportNumber: $phSupportNumber, phSupportName: $phSupportName, phUnitPrice: $phUnitPrice, gstCode: $gstCode, weeklyHours: $weeklyHours, weeklyAmount: $weeklyAmount, baseOccurrences: $baseOccurrences, phOccurrences: $phOccurrences, baseAmount: $baseAmount, phAmount: $phAmount, periodAmount: $periodAmount, annualisedAmount: $annualisedAmount, phFallback: $phFallback, phRated: $phRated, unscheduled: $unscheduled, overrideSource: $overrideSource)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILAgreementCalcLineCopyWith<$Res> implements $SILAgreementCalcLineCopyWith<$Res> {
+  factory _$SILAgreementCalcLineCopyWith(_SILAgreementCalcLine value, $Res Function(_SILAgreementCalcLine) _then) = __$SILAgreementCalcLineCopyWithImpl;
+@override @useResult
+$Res call({
+ String supportNumber, String supportName, String shiftType, List<String> days, double hoursPerWeek, double unitPrice, String phSupportNumber, String phSupportName, double? phUnitPrice, String gstCode, double weeklyHours, double weeklyAmount, int baseOccurrences, int phOccurrences, double baseAmount, double phAmount, double periodAmount, double annualisedAmount, bool phFallback, bool phRated, bool unscheduled, String overrideSource
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILAgreementCalcLineCopyWithImpl<$Res>
+    implements _$SILAgreementCalcLineCopyWith<$Res> {
+  __$SILAgreementCalcLineCopyWithImpl(this._self, this._then);
+
+  final _SILAgreementCalcLine _self;
+  final $Res Function(_SILAgreementCalcLine) _then;
+
+/// Create a copy of SILAgreementCalcLine
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? supportNumber = null,Object? supportName = null,Object? shiftType = null,Object? days = null,Object? hoursPerWeek = null,Object? unitPrice = null,Object? phSupportNumber = null,Object? phSupportName = null,Object? phUnitPrice = freezed,Object? gstCode = null,Object? weeklyHours = null,Object? weeklyAmount = null,Object? baseOccurrences = null,Object? phOccurrences = null,Object? baseAmount = null,Object? phAmount = null,Object? periodAmount = null,Object? annualisedAmount = null,Object? phFallback = null,Object? phRated = null,Object? unscheduled = null,Object? overrideSource = null,}) {
+  return _then(_SILAgreementCalcLine(
+supportNumber: null == supportNumber ? _self.supportNumber : supportNumber // ignore: cast_nullable_to_non_nullable
+as String,supportName: null == supportName ? _self.supportName : supportName // ignore: cast_nullable_to_non_nullable
+as String,shiftType: null == shiftType ? _self.shiftType : shiftType // ignore: cast_nullable_to_non_nullable
+as String,days: null == days ? _self._days : days // ignore: cast_nullable_to_non_nullable
+as List<String>,hoursPerWeek: null == hoursPerWeek ? _self.hoursPerWeek : hoursPerWeek // ignore: cast_nullable_to_non_nullable
+as double,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
+as double,phSupportNumber: null == phSupportNumber ? _self.phSupportNumber : phSupportNumber // ignore: cast_nullable_to_non_nullable
+as String,phSupportName: null == phSupportName ? _self.phSupportName : phSupportName // ignore: cast_nullable_to_non_nullable
+as String,phUnitPrice: freezed == phUnitPrice ? _self.phUnitPrice : phUnitPrice // ignore: cast_nullable_to_non_nullable
+as double?,gstCode: null == gstCode ? _self.gstCode : gstCode // ignore: cast_nullable_to_non_nullable
+as String,weeklyHours: null == weeklyHours ? _self.weeklyHours : weeklyHours // ignore: cast_nullable_to_non_nullable
+as double,weeklyAmount: null == weeklyAmount ? _self.weeklyAmount : weeklyAmount // ignore: cast_nullable_to_non_nullable
+as double,baseOccurrences: null == baseOccurrences ? _self.baseOccurrences : baseOccurrences // ignore: cast_nullable_to_non_nullable
+as int,phOccurrences: null == phOccurrences ? _self.phOccurrences : phOccurrences // ignore: cast_nullable_to_non_nullable
+as int,baseAmount: null == baseAmount ? _self.baseAmount : baseAmount // ignore: cast_nullable_to_non_nullable
+as double,phAmount: null == phAmount ? _self.phAmount : phAmount // ignore: cast_nullable_to_non_nullable
+as double,periodAmount: null == periodAmount ? _self.periodAmount : periodAmount // ignore: cast_nullable_to_non_nullable
+as double,annualisedAmount: null == annualisedAmount ? _self.annualisedAmount : annualisedAmount // ignore: cast_nullable_to_non_nullable
+as double,phFallback: null == phFallback ? _self.phFallback : phFallback // ignore: cast_nullable_to_non_nullable
+as bool,phRated: null == phRated ? _self.phRated : phRated // ignore: cast_nullable_to_non_nullable
+as bool,unscheduled: null == unscheduled ? _self.unscheduled : unscheduled // ignore: cast_nullable_to_non_nullable
+as bool,overrideSource: null == overrideSource ? _self.overrideSource : overrideSource // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILAgreementPhOccurrence {
+
+ String get date; String get supportNumber; String get supportName; String get phSupportNumber; double get baseUnitPrice; double get phUnitPrice; double get hours; int get shifts; bool get phFallback;
+/// Create a copy of SILAgreementPhOccurrence
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILAgreementPhOccurrenceCopyWith<SILAgreementPhOccurrence> get copyWith => _$SILAgreementPhOccurrenceCopyWithImpl<SILAgreementPhOccurrence>(this as SILAgreementPhOccurrence, _$identity);
+
+  /// Serializes this SILAgreementPhOccurrence to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILAgreementPhOccurrence&&(identical(other.date, date) || other.date == date)&&(identical(other.supportNumber, supportNumber) || other.supportNumber == supportNumber)&&(identical(other.supportName, supportName) || other.supportName == supportName)&&(identical(other.phSupportNumber, phSupportNumber) || other.phSupportNumber == phSupportNumber)&&(identical(other.baseUnitPrice, baseUnitPrice) || other.baseUnitPrice == baseUnitPrice)&&(identical(other.phUnitPrice, phUnitPrice) || other.phUnitPrice == phUnitPrice)&&(identical(other.hours, hours) || other.hours == hours)&&(identical(other.shifts, shifts) || other.shifts == shifts)&&(identical(other.phFallback, phFallback) || other.phFallback == phFallback));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,date,supportNumber,supportName,phSupportNumber,baseUnitPrice,phUnitPrice,hours,shifts,phFallback);
+
+@override
+String toString() {
+  return 'SILAgreementPhOccurrence(date: $date, supportNumber: $supportNumber, supportName: $supportName, phSupportNumber: $phSupportNumber, baseUnitPrice: $baseUnitPrice, phUnitPrice: $phUnitPrice, hours: $hours, shifts: $shifts, phFallback: $phFallback)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILAgreementPhOccurrenceCopyWith<$Res>  {
+  factory $SILAgreementPhOccurrenceCopyWith(SILAgreementPhOccurrence value, $Res Function(SILAgreementPhOccurrence) _then) = _$SILAgreementPhOccurrenceCopyWithImpl;
+@useResult
+$Res call({
+ String date, String supportNumber, String supportName, String phSupportNumber, double baseUnitPrice, double phUnitPrice, double hours, int shifts, bool phFallback
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILAgreementPhOccurrenceCopyWithImpl<$Res>
+    implements $SILAgreementPhOccurrenceCopyWith<$Res> {
+  _$SILAgreementPhOccurrenceCopyWithImpl(this._self, this._then);
+
+  final SILAgreementPhOccurrence _self;
+  final $Res Function(SILAgreementPhOccurrence) _then;
+
+/// Create a copy of SILAgreementPhOccurrence
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? supportNumber = null,Object? supportName = null,Object? phSupportNumber = null,Object? baseUnitPrice = null,Object? phUnitPrice = null,Object? hours = null,Object? shifts = null,Object? phFallback = null,}) {
+  return _then(_self.copyWith(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as String,supportNumber: null == supportNumber ? _self.supportNumber : supportNumber // ignore: cast_nullable_to_non_nullable
+as String,supportName: null == supportName ? _self.supportName : supportName // ignore: cast_nullable_to_non_nullable
+as String,phSupportNumber: null == phSupportNumber ? _self.phSupportNumber : phSupportNumber // ignore: cast_nullable_to_non_nullable
+as String,baseUnitPrice: null == baseUnitPrice ? _self.baseUnitPrice : baseUnitPrice // ignore: cast_nullable_to_non_nullable
+as double,phUnitPrice: null == phUnitPrice ? _self.phUnitPrice : phUnitPrice // ignore: cast_nullable_to_non_nullable
+as double,hours: null == hours ? _self.hours : hours // ignore: cast_nullable_to_non_nullable
+as double,shifts: null == shifts ? _self.shifts : shifts // ignore: cast_nullable_to_non_nullable
+as int,phFallback: null == phFallback ? _self.phFallback : phFallback // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILAgreementPhOccurrence].
+extension SILAgreementPhOccurrencePatterns on SILAgreementPhOccurrence {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILAgreementPhOccurrence value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILAgreementPhOccurrence() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILAgreementPhOccurrence value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementPhOccurrence():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILAgreementPhOccurrence value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementPhOccurrence() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String date,  String supportNumber,  String supportName,  String phSupportNumber,  double baseUnitPrice,  double phUnitPrice,  double hours,  int shifts,  bool phFallback)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILAgreementPhOccurrence() when $default != null:
+return $default(_that.date,_that.supportNumber,_that.supportName,_that.phSupportNumber,_that.baseUnitPrice,_that.phUnitPrice,_that.hours,_that.shifts,_that.phFallback);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String date,  String supportNumber,  String supportName,  String phSupportNumber,  double baseUnitPrice,  double phUnitPrice,  double hours,  int shifts,  bool phFallback)  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementPhOccurrence():
+return $default(_that.date,_that.supportNumber,_that.supportName,_that.phSupportNumber,_that.baseUnitPrice,_that.phUnitPrice,_that.hours,_that.shifts,_that.phFallback);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String date,  String supportNumber,  String supportName,  String phSupportNumber,  double baseUnitPrice,  double phUnitPrice,  double hours,  int shifts,  bool phFallback)?  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementPhOccurrence() when $default != null:
+return $default(_that.date,_that.supportNumber,_that.supportName,_that.phSupportNumber,_that.baseUnitPrice,_that.phUnitPrice,_that.hours,_that.shifts,_that.phFallback);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILAgreementPhOccurrence implements SILAgreementPhOccurrence {
+  const _SILAgreementPhOccurrence({this.date = '', this.supportNumber = '', this.supportName = '', this.phSupportNumber = '', this.baseUnitPrice = 0, this.phUnitPrice = 0, this.hours = 0, this.shifts = 0, this.phFallback = false});
+  factory _SILAgreementPhOccurrence.fromJson(Map<String, dynamic> json) => _$SILAgreementPhOccurrenceFromJson(json);
+
+@override@JsonKey() final  String date;
+@override@JsonKey() final  String supportNumber;
+@override@JsonKey() final  String supportName;
+@override@JsonKey() final  String phSupportNumber;
+@override@JsonKey() final  double baseUnitPrice;
+@override@JsonKey() final  double phUnitPrice;
+@override@JsonKey() final  double hours;
+@override@JsonKey() final  int shifts;
+@override@JsonKey() final  bool phFallback;
+
+/// Create a copy of SILAgreementPhOccurrence
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILAgreementPhOccurrenceCopyWith<_SILAgreementPhOccurrence> get copyWith => __$SILAgreementPhOccurrenceCopyWithImpl<_SILAgreementPhOccurrence>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILAgreementPhOccurrenceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILAgreementPhOccurrence&&(identical(other.date, date) || other.date == date)&&(identical(other.supportNumber, supportNumber) || other.supportNumber == supportNumber)&&(identical(other.supportName, supportName) || other.supportName == supportName)&&(identical(other.phSupportNumber, phSupportNumber) || other.phSupportNumber == phSupportNumber)&&(identical(other.baseUnitPrice, baseUnitPrice) || other.baseUnitPrice == baseUnitPrice)&&(identical(other.phUnitPrice, phUnitPrice) || other.phUnitPrice == phUnitPrice)&&(identical(other.hours, hours) || other.hours == hours)&&(identical(other.shifts, shifts) || other.shifts == shifts)&&(identical(other.phFallback, phFallback) || other.phFallback == phFallback));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,date,supportNumber,supportName,phSupportNumber,baseUnitPrice,phUnitPrice,hours,shifts,phFallback);
+
+@override
+String toString() {
+  return 'SILAgreementPhOccurrence(date: $date, supportNumber: $supportNumber, supportName: $supportName, phSupportNumber: $phSupportNumber, baseUnitPrice: $baseUnitPrice, phUnitPrice: $phUnitPrice, hours: $hours, shifts: $shifts, phFallback: $phFallback)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILAgreementPhOccurrenceCopyWith<$Res> implements $SILAgreementPhOccurrenceCopyWith<$Res> {
+  factory _$SILAgreementPhOccurrenceCopyWith(_SILAgreementPhOccurrence value, $Res Function(_SILAgreementPhOccurrence) _then) = __$SILAgreementPhOccurrenceCopyWithImpl;
+@override @useResult
+$Res call({
+ String date, String supportNumber, String supportName, String phSupportNumber, double baseUnitPrice, double phUnitPrice, double hours, int shifts, bool phFallback
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILAgreementPhOccurrenceCopyWithImpl<$Res>
+    implements _$SILAgreementPhOccurrenceCopyWith<$Res> {
+  __$SILAgreementPhOccurrenceCopyWithImpl(this._self, this._then);
+
+  final _SILAgreementPhOccurrence _self;
+  final $Res Function(_SILAgreementPhOccurrence) _then;
+
+/// Create a copy of SILAgreementPhOccurrence
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? supportNumber = null,Object? supportName = null,Object? phSupportNumber = null,Object? baseUnitPrice = null,Object? phUnitPrice = null,Object? hours = null,Object? shifts = null,Object? phFallback = null,}) {
+  return _then(_SILAgreementPhOccurrence(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as String,supportNumber: null == supportNumber ? _self.supportNumber : supportNumber // ignore: cast_nullable_to_non_nullable
+as String,supportName: null == supportName ? _self.supportName : supportName // ignore: cast_nullable_to_non_nullable
+as String,phSupportNumber: null == phSupportNumber ? _self.phSupportNumber : phSupportNumber // ignore: cast_nullable_to_non_nullable
+as String,baseUnitPrice: null == baseUnitPrice ? _self.baseUnitPrice : baseUnitPrice // ignore: cast_nullable_to_non_nullable
+as double,phUnitPrice: null == phUnitPrice ? _self.phUnitPrice : phUnitPrice // ignore: cast_nullable_to_non_nullable
+as double,hours: null == hours ? _self.hours : hours // ignore: cast_nullable_to_non_nullable
+as double,shifts: null == shifts ? _self.shifts : shifts // ignore: cast_nullable_to_non_nullable
+as int,phFallback: null == phFallback ? _self.phFallback : phFallback // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILAgreementPeriod {
+
+ String get from; String get to;
+/// Create a copy of SILAgreementPeriod
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILAgreementPeriodCopyWith<SILAgreementPeriod> get copyWith => _$SILAgreementPeriodCopyWithImpl<SILAgreementPeriod>(this as SILAgreementPeriod, _$identity);
+
+  /// Serializes this SILAgreementPeriod to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILAgreementPeriod&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,from,to);
+
+@override
+String toString() {
+  return 'SILAgreementPeriod(from: $from, to: $to)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILAgreementPeriodCopyWith<$Res>  {
+  factory $SILAgreementPeriodCopyWith(SILAgreementPeriod value, $Res Function(SILAgreementPeriod) _then) = _$SILAgreementPeriodCopyWithImpl;
+@useResult
+$Res call({
+ String from, String to
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILAgreementPeriodCopyWithImpl<$Res>
+    implements $SILAgreementPeriodCopyWith<$Res> {
+  _$SILAgreementPeriodCopyWithImpl(this._self, this._then);
+
+  final SILAgreementPeriod _self;
+  final $Res Function(SILAgreementPeriod) _then;
+
+/// Create a copy of SILAgreementPeriod
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? from = null,Object? to = null,}) {
+  return _then(_self.copyWith(
+from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
+as String,to: null == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILAgreementPeriod].
+extension SILAgreementPeriodPatterns on SILAgreementPeriod {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILAgreementPeriod value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILAgreementPeriod() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILAgreementPeriod value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementPeriod():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILAgreementPeriod value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementPeriod() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String from,  String to)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILAgreementPeriod() when $default != null:
+return $default(_that.from,_that.to);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String from,  String to)  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementPeriod():
+return $default(_that.from,_that.to);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String from,  String to)?  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementPeriod() when $default != null:
+return $default(_that.from,_that.to);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILAgreementPeriod implements SILAgreementPeriod {
+  const _SILAgreementPeriod({this.from = '', this.to = ''});
+  factory _SILAgreementPeriod.fromJson(Map<String, dynamic> json) => _$SILAgreementPeriodFromJson(json);
+
+@override@JsonKey() final  String from;
+@override@JsonKey() final  String to;
+
+/// Create a copy of SILAgreementPeriod
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILAgreementPeriodCopyWith<_SILAgreementPeriod> get copyWith => __$SILAgreementPeriodCopyWithImpl<_SILAgreementPeriod>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILAgreementPeriodToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILAgreementPeriod&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,from,to);
+
+@override
+String toString() {
+  return 'SILAgreementPeriod(from: $from, to: $to)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILAgreementPeriodCopyWith<$Res> implements $SILAgreementPeriodCopyWith<$Res> {
+  factory _$SILAgreementPeriodCopyWith(_SILAgreementPeriod value, $Res Function(_SILAgreementPeriod) _then) = __$SILAgreementPeriodCopyWithImpl;
+@override @useResult
+$Res call({
+ String from, String to
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILAgreementPeriodCopyWithImpl<$Res>
+    implements _$SILAgreementPeriodCopyWith<$Res> {
+  __$SILAgreementPeriodCopyWithImpl(this._self, this._then);
+
+  final _SILAgreementPeriod _self;
+  final $Res Function(_SILAgreementPeriod) _then;
+
+/// Create a copy of SILAgreementPeriod
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? from = null,Object? to = null,}) {
+  return _then(_SILAgreementPeriod(
+from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
+as String,to: null == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILAgreementTotals {
+
+ double get weeklyHours; double get weeklyAmount; int get periodDays; double get periodWeeks; double get periodWeeksExact; double get years; double get periodAmount; double get annualisedAmount; double get baselineAnnualisedAmount; double get gstAmount; bool get gstFree; int get phOccurrences; double get boardAndLodgingWeekly; double get boardAndLodgingPeriod; String get paymentFrequency;
+/// Create a copy of SILAgreementTotals
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILAgreementTotalsCopyWith<SILAgreementTotals> get copyWith => _$SILAgreementTotalsCopyWithImpl<SILAgreementTotals>(this as SILAgreementTotals, _$identity);
+
+  /// Serializes this SILAgreementTotals to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILAgreementTotals&&(identical(other.weeklyHours, weeklyHours) || other.weeklyHours == weeklyHours)&&(identical(other.weeklyAmount, weeklyAmount) || other.weeklyAmount == weeklyAmount)&&(identical(other.periodDays, periodDays) || other.periodDays == periodDays)&&(identical(other.periodWeeks, periodWeeks) || other.periodWeeks == periodWeeks)&&(identical(other.periodWeeksExact, periodWeeksExact) || other.periodWeeksExact == periodWeeksExact)&&(identical(other.years, years) || other.years == years)&&(identical(other.periodAmount, periodAmount) || other.periodAmount == periodAmount)&&(identical(other.annualisedAmount, annualisedAmount) || other.annualisedAmount == annualisedAmount)&&(identical(other.baselineAnnualisedAmount, baselineAnnualisedAmount) || other.baselineAnnualisedAmount == baselineAnnualisedAmount)&&(identical(other.gstAmount, gstAmount) || other.gstAmount == gstAmount)&&(identical(other.gstFree, gstFree) || other.gstFree == gstFree)&&(identical(other.phOccurrences, phOccurrences) || other.phOccurrences == phOccurrences)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.boardAndLodgingPeriod, boardAndLodgingPeriod) || other.boardAndLodgingPeriod == boardAndLodgingPeriod)&&(identical(other.paymentFrequency, paymentFrequency) || other.paymentFrequency == paymentFrequency));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,weeklyHours,weeklyAmount,periodDays,periodWeeks,periodWeeksExact,years,periodAmount,annualisedAmount,baselineAnnualisedAmount,gstAmount,gstFree,phOccurrences,boardAndLodgingWeekly,boardAndLodgingPeriod,paymentFrequency);
+
+@override
+String toString() {
+  return 'SILAgreementTotals(weeklyHours: $weeklyHours, weeklyAmount: $weeklyAmount, periodDays: $periodDays, periodWeeks: $periodWeeks, periodWeeksExact: $periodWeeksExact, years: $years, periodAmount: $periodAmount, annualisedAmount: $annualisedAmount, baselineAnnualisedAmount: $baselineAnnualisedAmount, gstAmount: $gstAmount, gstFree: $gstFree, phOccurrences: $phOccurrences, boardAndLodgingWeekly: $boardAndLodgingWeekly, boardAndLodgingPeriod: $boardAndLodgingPeriod, paymentFrequency: $paymentFrequency)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILAgreementTotalsCopyWith<$Res>  {
+  factory $SILAgreementTotalsCopyWith(SILAgreementTotals value, $Res Function(SILAgreementTotals) _then) = _$SILAgreementTotalsCopyWithImpl;
+@useResult
+$Res call({
+ double weeklyHours, double weeklyAmount, int periodDays, double periodWeeks, double periodWeeksExact, double years, double periodAmount, double annualisedAmount, double baselineAnnualisedAmount, double gstAmount, bool gstFree, int phOccurrences, double boardAndLodgingWeekly, double boardAndLodgingPeriod, String paymentFrequency
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILAgreementTotalsCopyWithImpl<$Res>
+    implements $SILAgreementTotalsCopyWith<$Res> {
+  _$SILAgreementTotalsCopyWithImpl(this._self, this._then);
+
+  final SILAgreementTotals _self;
+  final $Res Function(SILAgreementTotals) _then;
+
+/// Create a copy of SILAgreementTotals
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? weeklyHours = null,Object? weeklyAmount = null,Object? periodDays = null,Object? periodWeeks = null,Object? periodWeeksExact = null,Object? years = null,Object? periodAmount = null,Object? annualisedAmount = null,Object? baselineAnnualisedAmount = null,Object? gstAmount = null,Object? gstFree = null,Object? phOccurrences = null,Object? boardAndLodgingWeekly = null,Object? boardAndLodgingPeriod = null,Object? paymentFrequency = null,}) {
+  return _then(_self.copyWith(
+weeklyHours: null == weeklyHours ? _self.weeklyHours : weeklyHours // ignore: cast_nullable_to_non_nullable
+as double,weeklyAmount: null == weeklyAmount ? _self.weeklyAmount : weeklyAmount // ignore: cast_nullable_to_non_nullable
+as double,periodDays: null == periodDays ? _self.periodDays : periodDays // ignore: cast_nullable_to_non_nullable
+as int,periodWeeks: null == periodWeeks ? _self.periodWeeks : periodWeeks // ignore: cast_nullable_to_non_nullable
+as double,periodWeeksExact: null == periodWeeksExact ? _self.periodWeeksExact : periodWeeksExact // ignore: cast_nullable_to_non_nullable
+as double,years: null == years ? _self.years : years // ignore: cast_nullable_to_non_nullable
+as double,periodAmount: null == periodAmount ? _self.periodAmount : periodAmount // ignore: cast_nullable_to_non_nullable
+as double,annualisedAmount: null == annualisedAmount ? _self.annualisedAmount : annualisedAmount // ignore: cast_nullable_to_non_nullable
+as double,baselineAnnualisedAmount: null == baselineAnnualisedAmount ? _self.baselineAnnualisedAmount : baselineAnnualisedAmount // ignore: cast_nullable_to_non_nullable
+as double,gstAmount: null == gstAmount ? _self.gstAmount : gstAmount // ignore: cast_nullable_to_non_nullable
+as double,gstFree: null == gstFree ? _self.gstFree : gstFree // ignore: cast_nullable_to_non_nullable
+as bool,phOccurrences: null == phOccurrences ? _self.phOccurrences : phOccurrences // ignore: cast_nullable_to_non_nullable
+as int,boardAndLodgingWeekly: null == boardAndLodgingWeekly ? _self.boardAndLodgingWeekly : boardAndLodgingWeekly // ignore: cast_nullable_to_non_nullable
+as double,boardAndLodgingPeriod: null == boardAndLodgingPeriod ? _self.boardAndLodgingPeriod : boardAndLodgingPeriod // ignore: cast_nullable_to_non_nullable
+as double,paymentFrequency: null == paymentFrequency ? _self.paymentFrequency : paymentFrequency // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILAgreementTotals].
+extension SILAgreementTotalsPatterns on SILAgreementTotals {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILAgreementTotals value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILAgreementTotals() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILAgreementTotals value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementTotals():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILAgreementTotals value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementTotals() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double weeklyHours,  double weeklyAmount,  int periodDays,  double periodWeeks,  double periodWeeksExact,  double years,  double periodAmount,  double annualisedAmount,  double baselineAnnualisedAmount,  double gstAmount,  bool gstFree,  int phOccurrences,  double boardAndLodgingWeekly,  double boardAndLodgingPeriod,  String paymentFrequency)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILAgreementTotals() when $default != null:
+return $default(_that.weeklyHours,_that.weeklyAmount,_that.periodDays,_that.periodWeeks,_that.periodWeeksExact,_that.years,_that.periodAmount,_that.annualisedAmount,_that.baselineAnnualisedAmount,_that.gstAmount,_that.gstFree,_that.phOccurrences,_that.boardAndLodgingWeekly,_that.boardAndLodgingPeriod,_that.paymentFrequency);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double weeklyHours,  double weeklyAmount,  int periodDays,  double periodWeeks,  double periodWeeksExact,  double years,  double periodAmount,  double annualisedAmount,  double baselineAnnualisedAmount,  double gstAmount,  bool gstFree,  int phOccurrences,  double boardAndLodgingWeekly,  double boardAndLodgingPeriod,  String paymentFrequency)  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementTotals():
+return $default(_that.weeklyHours,_that.weeklyAmount,_that.periodDays,_that.periodWeeks,_that.periodWeeksExact,_that.years,_that.periodAmount,_that.annualisedAmount,_that.baselineAnnualisedAmount,_that.gstAmount,_that.gstFree,_that.phOccurrences,_that.boardAndLodgingWeekly,_that.boardAndLodgingPeriod,_that.paymentFrequency);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double weeklyHours,  double weeklyAmount,  int periodDays,  double periodWeeks,  double periodWeeksExact,  double years,  double periodAmount,  double annualisedAmount,  double baselineAnnualisedAmount,  double gstAmount,  bool gstFree,  int phOccurrences,  double boardAndLodgingWeekly,  double boardAndLodgingPeriod,  String paymentFrequency)?  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementTotals() when $default != null:
+return $default(_that.weeklyHours,_that.weeklyAmount,_that.periodDays,_that.periodWeeks,_that.periodWeeksExact,_that.years,_that.periodAmount,_that.annualisedAmount,_that.baselineAnnualisedAmount,_that.gstAmount,_that.gstFree,_that.phOccurrences,_that.boardAndLodgingWeekly,_that.boardAndLodgingPeriod,_that.paymentFrequency);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILAgreementTotals implements SILAgreementTotals {
+  const _SILAgreementTotals({this.weeklyHours = 0, this.weeklyAmount = 0, this.periodDays = 0, this.periodWeeks = 52, this.periodWeeksExact = 52, this.years = 1, this.periodAmount = 0, this.annualisedAmount = 0, this.baselineAnnualisedAmount = 0, this.gstAmount = 0, this.gstFree = true, this.phOccurrences = 0, this.boardAndLodgingWeekly = 0, this.boardAndLodgingPeriod = 0, this.paymentFrequency = 'fortnightly'});
+  factory _SILAgreementTotals.fromJson(Map<String, dynamic> json) => _$SILAgreementTotalsFromJson(json);
+
+@override@JsonKey() final  double weeklyHours;
+@override@JsonKey() final  double weeklyAmount;
+@override@JsonKey() final  int periodDays;
+@override@JsonKey() final  double periodWeeks;
+@override@JsonKey() final  double periodWeeksExact;
+@override@JsonKey() final  double years;
+@override@JsonKey() final  double periodAmount;
+@override@JsonKey() final  double annualisedAmount;
+@override@JsonKey() final  double baselineAnnualisedAmount;
+@override@JsonKey() final  double gstAmount;
+@override@JsonKey() final  bool gstFree;
+@override@JsonKey() final  int phOccurrences;
+@override@JsonKey() final  double boardAndLodgingWeekly;
+@override@JsonKey() final  double boardAndLodgingPeriod;
+@override@JsonKey() final  String paymentFrequency;
+
+/// Create a copy of SILAgreementTotals
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILAgreementTotalsCopyWith<_SILAgreementTotals> get copyWith => __$SILAgreementTotalsCopyWithImpl<_SILAgreementTotals>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILAgreementTotalsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILAgreementTotals&&(identical(other.weeklyHours, weeklyHours) || other.weeklyHours == weeklyHours)&&(identical(other.weeklyAmount, weeklyAmount) || other.weeklyAmount == weeklyAmount)&&(identical(other.periodDays, periodDays) || other.periodDays == periodDays)&&(identical(other.periodWeeks, periodWeeks) || other.periodWeeks == periodWeeks)&&(identical(other.periodWeeksExact, periodWeeksExact) || other.periodWeeksExact == periodWeeksExact)&&(identical(other.years, years) || other.years == years)&&(identical(other.periodAmount, periodAmount) || other.periodAmount == periodAmount)&&(identical(other.annualisedAmount, annualisedAmount) || other.annualisedAmount == annualisedAmount)&&(identical(other.baselineAnnualisedAmount, baselineAnnualisedAmount) || other.baselineAnnualisedAmount == baselineAnnualisedAmount)&&(identical(other.gstAmount, gstAmount) || other.gstAmount == gstAmount)&&(identical(other.gstFree, gstFree) || other.gstFree == gstFree)&&(identical(other.phOccurrences, phOccurrences) || other.phOccurrences == phOccurrences)&&(identical(other.boardAndLodgingWeekly, boardAndLodgingWeekly) || other.boardAndLodgingWeekly == boardAndLodgingWeekly)&&(identical(other.boardAndLodgingPeriod, boardAndLodgingPeriod) || other.boardAndLodgingPeriod == boardAndLodgingPeriod)&&(identical(other.paymentFrequency, paymentFrequency) || other.paymentFrequency == paymentFrequency));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,weeklyHours,weeklyAmount,periodDays,periodWeeks,periodWeeksExact,years,periodAmount,annualisedAmount,baselineAnnualisedAmount,gstAmount,gstFree,phOccurrences,boardAndLodgingWeekly,boardAndLodgingPeriod,paymentFrequency);
+
+@override
+String toString() {
+  return 'SILAgreementTotals(weeklyHours: $weeklyHours, weeklyAmount: $weeklyAmount, periodDays: $periodDays, periodWeeks: $periodWeeks, periodWeeksExact: $periodWeeksExact, years: $years, periodAmount: $periodAmount, annualisedAmount: $annualisedAmount, baselineAnnualisedAmount: $baselineAnnualisedAmount, gstAmount: $gstAmount, gstFree: $gstFree, phOccurrences: $phOccurrences, boardAndLodgingWeekly: $boardAndLodgingWeekly, boardAndLodgingPeriod: $boardAndLodgingPeriod, paymentFrequency: $paymentFrequency)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILAgreementTotalsCopyWith<$Res> implements $SILAgreementTotalsCopyWith<$Res> {
+  factory _$SILAgreementTotalsCopyWith(_SILAgreementTotals value, $Res Function(_SILAgreementTotals) _then) = __$SILAgreementTotalsCopyWithImpl;
+@override @useResult
+$Res call({
+ double weeklyHours, double weeklyAmount, int periodDays, double periodWeeks, double periodWeeksExact, double years, double periodAmount, double annualisedAmount, double baselineAnnualisedAmount, double gstAmount, bool gstFree, int phOccurrences, double boardAndLodgingWeekly, double boardAndLodgingPeriod, String paymentFrequency
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILAgreementTotalsCopyWithImpl<$Res>
+    implements _$SILAgreementTotalsCopyWith<$Res> {
+  __$SILAgreementTotalsCopyWithImpl(this._self, this._then);
+
+  final _SILAgreementTotals _self;
+  final $Res Function(_SILAgreementTotals) _then;
+
+/// Create a copy of SILAgreementTotals
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? weeklyHours = null,Object? weeklyAmount = null,Object? periodDays = null,Object? periodWeeks = null,Object? periodWeeksExact = null,Object? years = null,Object? periodAmount = null,Object? annualisedAmount = null,Object? baselineAnnualisedAmount = null,Object? gstAmount = null,Object? gstFree = null,Object? phOccurrences = null,Object? boardAndLodgingWeekly = null,Object? boardAndLodgingPeriod = null,Object? paymentFrequency = null,}) {
+  return _then(_SILAgreementTotals(
+weeklyHours: null == weeklyHours ? _self.weeklyHours : weeklyHours // ignore: cast_nullable_to_non_nullable
+as double,weeklyAmount: null == weeklyAmount ? _self.weeklyAmount : weeklyAmount // ignore: cast_nullable_to_non_nullable
+as double,periodDays: null == periodDays ? _self.periodDays : periodDays // ignore: cast_nullable_to_non_nullable
+as int,periodWeeks: null == periodWeeks ? _self.periodWeeks : periodWeeks // ignore: cast_nullable_to_non_nullable
+as double,periodWeeksExact: null == periodWeeksExact ? _self.periodWeeksExact : periodWeeksExact // ignore: cast_nullable_to_non_nullable
+as double,years: null == years ? _self.years : years // ignore: cast_nullable_to_non_nullable
+as double,periodAmount: null == periodAmount ? _self.periodAmount : periodAmount // ignore: cast_nullable_to_non_nullable
+as double,annualisedAmount: null == annualisedAmount ? _self.annualisedAmount : annualisedAmount // ignore: cast_nullable_to_non_nullable
+as double,baselineAnnualisedAmount: null == baselineAnnualisedAmount ? _self.baselineAnnualisedAmount : baselineAnnualisedAmount // ignore: cast_nullable_to_non_nullable
+as double,gstAmount: null == gstAmount ? _self.gstAmount : gstAmount // ignore: cast_nullable_to_non_nullable
+as double,gstFree: null == gstFree ? _self.gstFree : gstFree // ignore: cast_nullable_to_non_nullable
+as bool,phOccurrences: null == phOccurrences ? _self.phOccurrences : phOccurrences // ignore: cast_nullable_to_non_nullable
+as int,boardAndLodgingWeekly: null == boardAndLodgingWeekly ? _self.boardAndLodgingWeekly : boardAndLodgingWeekly // ignore: cast_nullable_to_non_nullable
+as double,boardAndLodgingPeriod: null == boardAndLodgingPeriod ? _self.boardAndLodgingPeriod : boardAndLodgingPeriod // ignore: cast_nullable_to_non_nullable
+as double,paymentFrequency: null == paymentFrequency ? _self.paymentFrequency : paymentFrequency // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILAgreementCalculation {
+
+ String get state; SILAgreementPeriod? get period; List<String> get holidays; List<String> get holidaysInPeriod; List<SILAgreementCalcLine> get lines; List<SILAgreementPhOccurrence> get phOccurrences; SILAgreementTotals get totals; String get partialWeekPolicy; String? get generatedAt;
+/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILAgreementCalculationCopyWith<SILAgreementCalculation> get copyWith => _$SILAgreementCalculationCopyWithImpl<SILAgreementCalculation>(this as SILAgreementCalculation, _$identity);
+
+  /// Serializes this SILAgreementCalculation to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILAgreementCalculation&&(identical(other.state, state) || other.state == state)&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other.holidays, holidays)&&const DeepCollectionEquality().equals(other.holidaysInPeriod, holidaysInPeriod)&&const DeepCollectionEquality().equals(other.lines, lines)&&const DeepCollectionEquality().equals(other.phOccurrences, phOccurrences)&&(identical(other.totals, totals) || other.totals == totals)&&(identical(other.partialWeekPolicy, partialWeekPolicy) || other.partialWeekPolicy == partialWeekPolicy)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,state,period,const DeepCollectionEquality().hash(holidays),const DeepCollectionEquality().hash(holidaysInPeriod),const DeepCollectionEquality().hash(lines),const DeepCollectionEquality().hash(phOccurrences),totals,partialWeekPolicy,generatedAt);
+
+@override
+String toString() {
+  return 'SILAgreementCalculation(state: $state, period: $period, holidays: $holidays, holidaysInPeriod: $holidaysInPeriod, lines: $lines, phOccurrences: $phOccurrences, totals: $totals, partialWeekPolicy: $partialWeekPolicy, generatedAt: $generatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILAgreementCalculationCopyWith<$Res>  {
+  factory $SILAgreementCalculationCopyWith(SILAgreementCalculation value, $Res Function(SILAgreementCalculation) _then) = _$SILAgreementCalculationCopyWithImpl;
+@useResult
+$Res call({
+ String state, SILAgreementPeriod? period, List<String> holidays, List<String> holidaysInPeriod, List<SILAgreementCalcLine> lines, List<SILAgreementPhOccurrence> phOccurrences, SILAgreementTotals totals, String partialWeekPolicy, String? generatedAt
+});
+
+
+$SILAgreementPeriodCopyWith<$Res>? get period;$SILAgreementTotalsCopyWith<$Res> get totals;
+
+}
+/// @nodoc
+class _$SILAgreementCalculationCopyWithImpl<$Res>
+    implements $SILAgreementCalculationCopyWith<$Res> {
+  _$SILAgreementCalculationCopyWithImpl(this._self, this._then);
+
+  final SILAgreementCalculation _self;
+  final $Res Function(SILAgreementCalculation) _then;
+
+/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? period = freezed,Object? holidays = null,Object? holidaysInPeriod = null,Object? lines = null,Object? phOccurrences = null,Object? totals = null,Object? partialWeekPolicy = null,Object? generatedAt = freezed,}) {
+  return _then(_self.copyWith(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,period: freezed == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as SILAgreementPeriod?,holidays: null == holidays ? _self.holidays : holidays // ignore: cast_nullable_to_non_nullable
+as List<String>,holidaysInPeriod: null == holidaysInPeriod ? _self.holidaysInPeriod : holidaysInPeriod // ignore: cast_nullable_to_non_nullable
+as List<String>,lines: null == lines ? _self.lines : lines // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementCalcLine>,phOccurrences: null == phOccurrences ? _self.phOccurrences : phOccurrences // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementPhOccurrence>,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
+as SILAgreementTotals,partialWeekPolicy: null == partialWeekPolicy ? _self.partialWeekPolicy : partialWeekPolicy // ignore: cast_nullable_to_non_nullable
+as String,generatedAt: freezed == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILAgreementPeriodCopyWith<$Res>? get period {
+    if (_self.period == null) {
+    return null;
+  }
+
+  return $SILAgreementPeriodCopyWith<$Res>(_self.period!, (value) {
+    return _then(_self.copyWith(period: value));
+  });
+}/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILAgreementTotalsCopyWith<$Res> get totals {
+  
+  return $SILAgreementTotalsCopyWith<$Res>(_self.totals, (value) {
+    return _then(_self.copyWith(totals: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [SILAgreementCalculation].
+extension SILAgreementCalculationPatterns on SILAgreementCalculation {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILAgreementCalculation value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILAgreementCalculation() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILAgreementCalculation value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementCalculation():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILAgreementCalculation value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILAgreementCalculation() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String state,  SILAgreementPeriod? period,  List<String> holidays,  List<String> holidaysInPeriod,  List<SILAgreementCalcLine> lines,  List<SILAgreementPhOccurrence> phOccurrences,  SILAgreementTotals totals,  String partialWeekPolicy,  String? generatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILAgreementCalculation() when $default != null:
+return $default(_that.state,_that.period,_that.holidays,_that.holidaysInPeriod,_that.lines,_that.phOccurrences,_that.totals,_that.partialWeekPolicy,_that.generatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String state,  SILAgreementPeriod? period,  List<String> holidays,  List<String> holidaysInPeriod,  List<SILAgreementCalcLine> lines,  List<SILAgreementPhOccurrence> phOccurrences,  SILAgreementTotals totals,  String partialWeekPolicy,  String? generatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementCalculation():
+return $default(_that.state,_that.period,_that.holidays,_that.holidaysInPeriod,_that.lines,_that.phOccurrences,_that.totals,_that.partialWeekPolicy,_that.generatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String state,  SILAgreementPeriod? period,  List<String> holidays,  List<String> holidaysInPeriod,  List<SILAgreementCalcLine> lines,  List<SILAgreementPhOccurrence> phOccurrences,  SILAgreementTotals totals,  String partialWeekPolicy,  String? generatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _SILAgreementCalculation() when $default != null:
+return $default(_that.state,_that.period,_that.holidays,_that.holidaysInPeriod,_that.lines,_that.phOccurrences,_that.totals,_that.partialWeekPolicy,_that.generatedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILAgreementCalculation implements SILAgreementCalculation {
+  const _SILAgreementCalculation({this.state = '', this.period, final  List<String> holidays = const <String>[], final  List<String> holidaysInPeriod = const <String>[], final  List<SILAgreementCalcLine> lines = const <SILAgreementCalcLine>[], final  List<SILAgreementPhOccurrence> phOccurrences = const <SILAgreementPhOccurrence>[], this.totals = const SILAgreementTotals(), this.partialWeekPolicy = 'prorata', this.generatedAt}): _holidays = holidays,_holidaysInPeriod = holidaysInPeriod,_lines = lines,_phOccurrences = phOccurrences;
+  factory _SILAgreementCalculation.fromJson(Map<String, dynamic> json) => _$SILAgreementCalculationFromJson(json);
+
+@override@JsonKey() final  String state;
+@override final  SILAgreementPeriod? period;
+ final  List<String> _holidays;
+@override@JsonKey() List<String> get holidays {
+  if (_holidays is EqualUnmodifiableListView) return _holidays;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_holidays);
+}
+
+ final  List<String> _holidaysInPeriod;
+@override@JsonKey() List<String> get holidaysInPeriod {
+  if (_holidaysInPeriod is EqualUnmodifiableListView) return _holidaysInPeriod;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_holidaysInPeriod);
+}
+
+ final  List<SILAgreementCalcLine> _lines;
+@override@JsonKey() List<SILAgreementCalcLine> get lines {
+  if (_lines is EqualUnmodifiableListView) return _lines;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_lines);
+}
+
+ final  List<SILAgreementPhOccurrence> _phOccurrences;
+@override@JsonKey() List<SILAgreementPhOccurrence> get phOccurrences {
+  if (_phOccurrences is EqualUnmodifiableListView) return _phOccurrences;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_phOccurrences);
+}
+
+@override@JsonKey() final  SILAgreementTotals totals;
+@override@JsonKey() final  String partialWeekPolicy;
+@override final  String? generatedAt;
+
+/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILAgreementCalculationCopyWith<_SILAgreementCalculation> get copyWith => __$SILAgreementCalculationCopyWithImpl<_SILAgreementCalculation>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILAgreementCalculationToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILAgreementCalculation&&(identical(other.state, state) || other.state == state)&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other._holidays, _holidays)&&const DeepCollectionEquality().equals(other._holidaysInPeriod, _holidaysInPeriod)&&const DeepCollectionEquality().equals(other._lines, _lines)&&const DeepCollectionEquality().equals(other._phOccurrences, _phOccurrences)&&(identical(other.totals, totals) || other.totals == totals)&&(identical(other.partialWeekPolicy, partialWeekPolicy) || other.partialWeekPolicy == partialWeekPolicy)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,state,period,const DeepCollectionEquality().hash(_holidays),const DeepCollectionEquality().hash(_holidaysInPeriod),const DeepCollectionEquality().hash(_lines),const DeepCollectionEquality().hash(_phOccurrences),totals,partialWeekPolicy,generatedAt);
+
+@override
+String toString() {
+  return 'SILAgreementCalculation(state: $state, period: $period, holidays: $holidays, holidaysInPeriod: $holidaysInPeriod, lines: $lines, phOccurrences: $phOccurrences, totals: $totals, partialWeekPolicy: $partialWeekPolicy, generatedAt: $generatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILAgreementCalculationCopyWith<$Res> implements $SILAgreementCalculationCopyWith<$Res> {
+  factory _$SILAgreementCalculationCopyWith(_SILAgreementCalculation value, $Res Function(_SILAgreementCalculation) _then) = __$SILAgreementCalculationCopyWithImpl;
+@override @useResult
+$Res call({
+ String state, SILAgreementPeriod? period, List<String> holidays, List<String> holidaysInPeriod, List<SILAgreementCalcLine> lines, List<SILAgreementPhOccurrence> phOccurrences, SILAgreementTotals totals, String partialWeekPolicy, String? generatedAt
+});
+
+
+@override $SILAgreementPeriodCopyWith<$Res>? get period;@override $SILAgreementTotalsCopyWith<$Res> get totals;
+
+}
+/// @nodoc
+class __$SILAgreementCalculationCopyWithImpl<$Res>
+    implements _$SILAgreementCalculationCopyWith<$Res> {
+  __$SILAgreementCalculationCopyWithImpl(this._self, this._then);
+
+  final _SILAgreementCalculation _self;
+  final $Res Function(_SILAgreementCalculation) _then;
+
+/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? period = freezed,Object? holidays = null,Object? holidaysInPeriod = null,Object? lines = null,Object? phOccurrences = null,Object? totals = null,Object? partialWeekPolicy = null,Object? generatedAt = freezed,}) {
+  return _then(_SILAgreementCalculation(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,period: freezed == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as SILAgreementPeriod?,holidays: null == holidays ? _self._holidays : holidays // ignore: cast_nullable_to_non_nullable
+as List<String>,holidaysInPeriod: null == holidaysInPeriod ? _self._holidaysInPeriod : holidaysInPeriod // ignore: cast_nullable_to_non_nullable
+as List<String>,lines: null == lines ? _self._lines : lines // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementCalcLine>,phOccurrences: null == phOccurrences ? _self._phOccurrences : phOccurrences // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementPhOccurrence>,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
+as SILAgreementTotals,partialWeekPolicy: null == partialWeekPolicy ? _self.partialWeekPolicy : partialWeekPolicy // ignore: cast_nullable_to_non_nullable
+as String,generatedAt: freezed == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILAgreementPeriodCopyWith<$Res>? get period {
+    if (_self.period == null) {
+    return null;
+  }
+
+  return $SILAgreementPeriodCopyWith<$Res>(_self.period!, (value) {
+    return _then(_self.copyWith(period: value));
+  });
+}/// Create a copy of SILAgreementCalculation
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SILAgreementTotalsCopyWith<$Res> get totals {
+  
+  return $SILAgreementTotalsCopyWith<$Res>(_self.totals, (value) {
+    return _then(_self.copyWith(totals: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$SILClauseStarter {
+
+ String get state; String get stateName; String get stateCode; List<SILAgreementSection> get clauses; List<SILStateOption> get states;
+/// Create a copy of SILClauseStarter
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILClauseStarterCopyWith<SILClauseStarter> get copyWith => _$SILClauseStarterCopyWithImpl<SILClauseStarter>(this as SILClauseStarter, _$identity);
+
+  /// Serializes this SILClauseStarter to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILClauseStarter&&(identical(other.state, state) || other.state == state)&&(identical(other.stateName, stateName) || other.stateName == stateName)&&(identical(other.stateCode, stateCode) || other.stateCode == stateCode)&&const DeepCollectionEquality().equals(other.clauses, clauses)&&const DeepCollectionEquality().equals(other.states, states));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,state,stateName,stateCode,const DeepCollectionEquality().hash(clauses),const DeepCollectionEquality().hash(states));
+
+@override
+String toString() {
+  return 'SILClauseStarter(state: $state, stateName: $stateName, stateCode: $stateCode, clauses: $clauses, states: $states)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILClauseStarterCopyWith<$Res>  {
+  factory $SILClauseStarterCopyWith(SILClauseStarter value, $Res Function(SILClauseStarter) _then) = _$SILClauseStarterCopyWithImpl;
+@useResult
+$Res call({
+ String state, String stateName, String stateCode, List<SILAgreementSection> clauses, List<SILStateOption> states
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILClauseStarterCopyWithImpl<$Res>
+    implements $SILClauseStarterCopyWith<$Res> {
+  _$SILClauseStarterCopyWithImpl(this._self, this._then);
+
+  final SILClauseStarter _self;
+  final $Res Function(SILClauseStarter) _then;
+
+/// Create a copy of SILClauseStarter
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? state = null,Object? stateName = null,Object? stateCode = null,Object? clauses = null,Object? states = null,}) {
+  return _then(_self.copyWith(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,stateName: null == stateName ? _self.stateName : stateName // ignore: cast_nullable_to_non_nullable
+as String,stateCode: null == stateCode ? _self.stateCode : stateCode // ignore: cast_nullable_to_non_nullable
+as String,clauses: null == clauses ? _self.clauses : clauses // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementSection>,states: null == states ? _self.states : states // ignore: cast_nullable_to_non_nullable
+as List<SILStateOption>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILClauseStarter].
+extension SILClauseStarterPatterns on SILClauseStarter {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILClauseStarter value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILClauseStarter() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILClauseStarter value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILClauseStarter():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILClauseStarter value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILClauseStarter() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String state,  String stateName,  String stateCode,  List<SILAgreementSection> clauses,  List<SILStateOption> states)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILClauseStarter() when $default != null:
+return $default(_that.state,_that.stateName,_that.stateCode,_that.clauses,_that.states);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String state,  String stateName,  String stateCode,  List<SILAgreementSection> clauses,  List<SILStateOption> states)  $default,) {final _that = this;
+switch (_that) {
+case _SILClauseStarter():
+return $default(_that.state,_that.stateName,_that.stateCode,_that.clauses,_that.states);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String state,  String stateName,  String stateCode,  List<SILAgreementSection> clauses,  List<SILStateOption> states)?  $default,) {final _that = this;
+switch (_that) {
+case _SILClauseStarter() when $default != null:
+return $default(_that.state,_that.stateName,_that.stateCode,_that.clauses,_that.states);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILClauseStarter implements SILClauseStarter {
+  const _SILClauseStarter({this.state = '', this.stateName = '', this.stateCode = '', final  List<SILAgreementSection> clauses = const <SILAgreementSection>[], final  List<SILStateOption> states = const <SILStateOption>[]}): _clauses = clauses,_states = states;
+  factory _SILClauseStarter.fromJson(Map<String, dynamic> json) => _$SILClauseStarterFromJson(json);
+
+@override@JsonKey() final  String state;
+@override@JsonKey() final  String stateName;
+@override@JsonKey() final  String stateCode;
+ final  List<SILAgreementSection> _clauses;
+@override@JsonKey() List<SILAgreementSection> get clauses {
+  if (_clauses is EqualUnmodifiableListView) return _clauses;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_clauses);
+}
+
+ final  List<SILStateOption> _states;
+@override@JsonKey() List<SILStateOption> get states {
+  if (_states is EqualUnmodifiableListView) return _states;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_states);
+}
+
+
+/// Create a copy of SILClauseStarter
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILClauseStarterCopyWith<_SILClauseStarter> get copyWith => __$SILClauseStarterCopyWithImpl<_SILClauseStarter>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILClauseStarterToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILClauseStarter&&(identical(other.state, state) || other.state == state)&&(identical(other.stateName, stateName) || other.stateName == stateName)&&(identical(other.stateCode, stateCode) || other.stateCode == stateCode)&&const DeepCollectionEquality().equals(other._clauses, _clauses)&&const DeepCollectionEquality().equals(other._states, _states));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,state,stateName,stateCode,const DeepCollectionEquality().hash(_clauses),const DeepCollectionEquality().hash(_states));
+
+@override
+String toString() {
+  return 'SILClauseStarter(state: $state, stateName: $stateName, stateCode: $stateCode, clauses: $clauses, states: $states)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILClauseStarterCopyWith<$Res> implements $SILClauseStarterCopyWith<$Res> {
+  factory _$SILClauseStarterCopyWith(_SILClauseStarter value, $Res Function(_SILClauseStarter) _then) = __$SILClauseStarterCopyWithImpl;
+@override @useResult
+$Res call({
+ String state, String stateName, String stateCode, List<SILAgreementSection> clauses, List<SILStateOption> states
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILClauseStarterCopyWithImpl<$Res>
+    implements _$SILClauseStarterCopyWith<$Res> {
+  __$SILClauseStarterCopyWithImpl(this._self, this._then);
+
+  final _SILClauseStarter _self;
+  final $Res Function(_SILClauseStarter) _then;
+
+/// Create a copy of SILClauseStarter
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? state = null,Object? stateName = null,Object? stateCode = null,Object? clauses = null,Object? states = null,}) {
+  return _then(_SILClauseStarter(
+state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,stateName: null == stateName ? _self.stateName : stateName // ignore: cast_nullable_to_non_nullable
+as String,stateCode: null == stateCode ? _self.stateCode : stateCode // ignore: cast_nullable_to_non_nullable
+as String,clauses: null == clauses ? _self._clauses : clauses // ignore: cast_nullable_to_non_nullable
+as List<SILAgreementSection>,states: null == states ? _self._states : states // ignore: cast_nullable_to_non_nullable
+as List<SILStateOption>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SILStateOption {
+
+ String get code; String get name;
+/// Create a copy of SILStateOption
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SILStateOptionCopyWith<SILStateOption> get copyWith => _$SILStateOptionCopyWithImpl<SILStateOption>(this as SILStateOption, _$identity);
+
+  /// Serializes this SILStateOption to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SILStateOption&&(identical(other.code, code) || other.code == code)&&(identical(other.name, name) || other.name == name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,code,name);
+
+@override
+String toString() {
+  return 'SILStateOption(code: $code, name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SILStateOptionCopyWith<$Res>  {
+  factory $SILStateOptionCopyWith(SILStateOption value, $Res Function(SILStateOption) _then) = _$SILStateOptionCopyWithImpl;
+@useResult
+$Res call({
+ String code, String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$SILStateOptionCopyWithImpl<$Res>
+    implements $SILStateOptionCopyWith<$Res> {
+  _$SILStateOptionCopyWithImpl(this._self, this._then);
+
+  final SILStateOption _self;
+  final $Res Function(SILStateOption) _then;
+
+/// Create a copy of SILStateOption
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? name = null,}) {
+  return _then(_self.copyWith(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SILStateOption].
+extension SILStateOptionPatterns on SILStateOption {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SILStateOption value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SILStateOption() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SILStateOption value)  $default,){
+final _that = this;
+switch (_that) {
+case _SILStateOption():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SILStateOption value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SILStateOption() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  String name)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SILStateOption() when $default != null:
+return $default(_that.code,_that.name);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  String name)  $default,) {final _that = this;
+switch (_that) {
+case _SILStateOption():
+return $default(_that.code,_that.name);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  String name)?  $default,) {final _that = this;
+switch (_that) {
+case _SILStateOption() when $default != null:
+return $default(_that.code,_that.name);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SILStateOption implements SILStateOption {
+  const _SILStateOption({required this.code, this.name = ''});
+  factory _SILStateOption.fromJson(Map<String, dynamic> json) => _$SILStateOptionFromJson(json);
+
+@override final  String code;
+@override@JsonKey() final  String name;
+
+/// Create a copy of SILStateOption
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SILStateOptionCopyWith<_SILStateOption> get copyWith => __$SILStateOptionCopyWithImpl<_SILStateOption>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SILStateOptionToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SILStateOption&&(identical(other.code, code) || other.code == code)&&(identical(other.name, name) || other.name == name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,code,name);
+
+@override
+String toString() {
+  return 'SILStateOption(code: $code, name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SILStateOptionCopyWith<$Res> implements $SILStateOptionCopyWith<$Res> {
+  factory _$SILStateOptionCopyWith(_SILStateOption value, $Res Function(_SILStateOption) _then) = __$SILStateOptionCopyWithImpl;
+@override @useResult
+$Res call({
+ String code, String name
+});
+
+
+
+
+}
+/// @nodoc
+class __$SILStateOptionCopyWithImpl<$Res>
+    implements _$SILStateOptionCopyWith<$Res> {
+  __$SILStateOptionCopyWithImpl(this._self, this._then);
+
+  final _SILStateOption _self;
+  final $Res Function(_SILStateOption) _then;
+
+/// Create a copy of SILStateOption
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? name = null,}) {
+  return _then(_SILStateOption(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

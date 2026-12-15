@@ -18367,6 +18367,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your provider organisation. Businesses you register for clients (e.g. plan management) are added under Get Started - Add Business.'**
   String get organisationDetailsHelper;
+
+  /// No description provided for @silTabAgreements.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreements'**
+  String get silTabAgreements;
+
+  /// No description provided for @silAgreementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service agreements'**
+  String get silAgreementsTitle;
+
+  /// No description provided for @silAgreementsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom and auto-generated agreements with holiday-rated totals'**
+  String get silAgreementsDesc;
+
+  /// No description provided for @silAgreementNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New agreement'**
+  String get silAgreementNew;
+
+  /// No description provided for @silAgreementEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No service agreements yet. Create one for a participant.'**
+  String get silAgreementEmpty;
+
+  /// No description provided for @silAgreementWizardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New service agreement'**
+  String get silAgreementWizardTitle;
+
+  /// No description provided for @silAgreementStepParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties'**
+  String get silAgreementStepParties;
+
+  /// No description provided for @silAgreementStepSupports.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports & pricing'**
+  String get silAgreementStepSupports;
+
+  /// No description provided for @silAgreementStepPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period & holidays'**
+  String get silAgreementStepPeriod;
+
+  /// No description provided for @silAgreementStepClauses.
+  ///
+  /// In en, this message translates to:
+  /// **'Clauses'**
+  String get silAgreementStepClauses;
+
+  /// No description provided for @silAgreementStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get silAgreementStepReview;
+
+  /// No description provided for @silAgreementNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get silAgreementNext;
+
+  /// No description provided for @silAgreementBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get silAgreementBack;
+
+  /// No description provided for @silAgreementSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get silAgreementSaveDraft;
+
+  /// No description provided for @silAgreementParticipant.
+  ///
+  /// In en, this message translates to:
+  /// **'Participant'**
+  String get silAgreementParticipant;
+
+  /// No description provided for @silAgreementOneParticipantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One participant per agreement; add a guardian or nominee where appointed.'**
+  String get silAgreementOneParticipantHint;
+
+  /// No description provided for @silAgreementEffectiveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective from'**
+  String get silAgreementEffectiveFrom;
+
+  /// No description provided for @silAgreementEffectiveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective to'**
+  String get silAgreementEffectiveTo;
+
+  /// No description provided for @silAgreementState.
+  ///
+  /// In en, this message translates to:
+  /// **'State / territory'**
+  String get silAgreementState;
+
+  /// No description provided for @silAgreementBoardWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Board & lodging (weekly)'**
+  String get silAgreementBoardWeekly;
+
+  /// No description provided for @silAgreementPaymentFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment frequency'**
+  String get silAgreementPaymentFrequency;
+
+  /// No description provided for @silAgreementSupportItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Support item number'**
+  String get silAgreementSupportItem;
+
+  /// No description provided for @silAgreementHoursWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours / week'**
+  String get silAgreementHoursWeek;
+
+  /// No description provided for @silAgreementUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get silAgreementUnitPrice;
+
+  /// No description provided for @silAgreementPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly pattern'**
+  String get silAgreementPattern;
+
+  /// No description provided for @silAgreementShiftType.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift type'**
+  String get silAgreementShiftType;
+
+  /// No description provided for @silAgreementAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add support line'**
+  String get silAgreementAddLine;
+
+  /// No description provided for @silAgreementRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove support line'**
+  String get silAgreementRemoveLine;
+
+  /// No description provided for @silAgreementPeriodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank for the 52-week baseline'**
+  String get silAgreementPeriodHint;
+
+  /// No description provided for @silAgreementStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get silAgreementStartDate;
+
+  /// No description provided for @silAgreementEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get silAgreementEndDate;
+
+  /// No description provided for @silAgreementStarterClauses.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter clauses'**
+  String get silAgreementStarterClauses;
+
+  /// No description provided for @silAgreementClauseLibraryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Editable starter set for the state; edit any clause.'**
+  String get silAgreementClauseLibraryHint;
+
+  /// No description provided for @silAgreementPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview calculation'**
+  String get silAgreementPreview;
+
+  /// No description provided for @silAgreementPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not calculate the preview.'**
+  String get silAgreementPreviewFailed;
+
+  /// No description provided for @silAgreementWeeklyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly total'**
+  String get silAgreementWeeklyTotal;
+
+  /// No description provided for @silAgreementPeriodTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Period total'**
+  String get silAgreementPeriodTotal;
+
+  /// No description provided for @silAgreementAnnualised.
+  ///
+  /// In en, this message translates to:
+  /// **'Annualised (52 weeks)'**
+  String get silAgreementAnnualised;
+
+  /// No description provided for @silAgreementBaselineAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'52-week baseline'**
+  String get silAgreementBaselineAnnual;
+
+  /// No description provided for @silAgreementWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks'**
+  String get silAgreementWeeks;
+
+  /// No description provided for @silAgreementYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get silAgreementYears;
+
+  /// No description provided for @silAgreementHolidayRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday-rated dates'**
+  String get silAgreementHolidayRated;
+
+  /// No description provided for @silAgreementGstFree.
+  ///
+  /// In en, this message translates to:
+  /// **'GST-free (P2)'**
+  String get silAgreementGstFree;
+
+  /// No description provided for @silAgreementSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Service agreement saved.'**
+  String get silAgreementSaved;
+
+  /// No description provided for @silAgreementSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the agreement.'**
+  String get silAgreementSaveFailed;
+
+  /// No description provided for @silAgreementSignExternally.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark externally signed'**
+  String get silAgreementSignExternally;
+
+  /// No description provided for @silAgreementSignExternallyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark externally signed'**
+  String get silAgreementSignExternallyTitle;
+
+  /// No description provided for @silAgreementSignExternallyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the signed PDF, confirm the signatory, and activate the agreement.'**
+  String get silAgreementSignExternallyHint;
+
+  /// No description provided for @silAgreementAttachPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach signed PDF'**
+  String get silAgreementAttachPdf;
+
+  /// No description provided for @silAgreementPdfAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed PDF attached'**
+  String get silAgreementPdfAttached;
+
+  /// No description provided for @silAgreementPdfRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the signed PDF first.'**
+  String get silAgreementPdfRequired;
+
+  /// No description provided for @silAgreementAlreadySigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreement marked as signed.'**
+  String get silAgreementAlreadySigned;
+
+  /// No description provided for @silAgreementSignatoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Signatory name'**
+  String get silAgreementSignatoryName;
+
+  /// No description provided for @silAgreementExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Externally signed'**
+  String get silAgreementExternal;
+
+  /// No description provided for @silAgreementBuilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Built in app'**
+  String get silAgreementBuilt;
+
+  /// No description provided for @silAgreementNoPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'52-week baseline'**
+  String get silAgreementNoPeriod;
+
+  /// No description provided for @silAgreementBoardContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Board & lodging (participant contribution)'**
+  String get silAgreementBoardContribution;
+
+  /// No description provided for @silAgreementHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get silAgreementHistory;
+
+  /// No description provided for @silAgreementNoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one support line.'**
+  String get silAgreementNoLines;
+
+  /// No description provided for @silAgreementRecalc.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate'**
+  String get silAgreementRecalc;
+
+  /// No description provided for @silAgreementClauseState.
+  ///
+  /// In en, this message translates to:
+  /// **'State starter set'**
+  String get silAgreementClauseState;
+
+  /// No description provided for @silAgreementClauseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get silAgreementClauseTitle;
+
+  /// No description provided for @silAgreementClauseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause text'**
+  String get silAgreementClauseBody;
+
+  /// No description provided for @silAgreementView.
+  ///
+  /// In en, this message translates to:
+  /// **'View agreement'**
+  String get silAgreementView;
+
+  /// No description provided for @silAgreementClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get silAgreementClose;
+
+  /// No description provided for @silAgreementSignedPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed agreement PDF'**
+  String get silAgreementSignedPdf;
+
+  /// No description provided for @silAgreementSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get silAgreementSourceLabel;
+
+  /// No description provided for @silAgreementLineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Support line'**
+  String get silAgreementLineLabel;
+
+  /// No description provided for @silAgreementPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreement period'**
+  String get silAgreementPeriod;
+
+  /// No description provided for @silAgreementPublicHolidayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled supports that fall on a public holiday are billed at the NDIS Public Holiday item price (never removed or replaced).'**
+  String get silAgreementPublicHolidayNote;
+
+  /// No description provided for @silAgreementPhFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'base rate fallback'**
+  String get silAgreementPhFallback;
 }
 
 class _AppLocalizationsDelegate

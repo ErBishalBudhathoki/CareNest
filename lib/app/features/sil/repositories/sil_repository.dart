@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/sil/models/sil_models.dart';
@@ -401,11 +403,90 @@ class SILRepository {
       status: status,
     );
     _ensureSuccess(response, 'Failed to load service agreements');
-    final list = (response['data']?['agreements'] as List?) ?? const [];
+    final data = response['data'];
+    final list =
+        (data?['serviceAgreements'] as List?) ??
+        (data?['agreements'] as List?) ??
+        const [];
     return list
         .whereType<Map>()
         .map((e) => SILServiceAgreement.fromJson(Map<String, dynamic>.from(e)))
         .toList();
+  }
+
+  /// Update a service agreement (custom sections, period, supports, PDF, or
+  /// status transition).
+  Future<SILServiceAgreement> updateServiceAgreement(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _apiMethod.updateSilServiceAgreement(id, body);
+    _ensureSuccess(response, 'Failed to update service agreement');
+    return SILServiceAgreement.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  /// Single-confirm external-sign flow: attaches the signed PDF and activates
+  /// the agreement (`signed`).
+  Future<SILServiceAgreement> markServiceAgreementExternallySigned(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _apiMethod.markSilServiceAgreementExternallySigned(
+      id,
+      body,
+    );
+    _ensureSuccess(response, 'Failed to mark agreement externally signed');
+    return SILServiceAgreement.fromJson(
+      Map<String, dynamic>.from(response['data'] as Map),
+    );
+  }
+
+  /// Built-in clause starter set for a state/territory.
+  Future<SILClauseStarter> getAgreementClauseStarter({
+    String? state,
+    String? clientId,
+    String? effectiveFrom,
+    String? effectiveTo,
+    String? paymentFrequency,
+  }) async {
+    final response = await _apiMethod.getSilAgreementClauseStarter(
+      state: state,
+      clientId: clientId,
+      effectiveFrom: effectiveFrom,
+      effectiveTo: effectiveTo,
+      paymentFrequency: paymentFrequency,
+    );
+    _ensureSuccess(response, 'Failed to load clause starter');
+    final data = response['data'];
+    return SILClauseStarter.fromJson(
+      data is Map ? Map<String, dynamic>.from(data) : const {},
+    );
+  }
+
+  /// Live calculation preview (holiday-rated dates, actual period weeks,
+  /// GST-free totals).
+  Future<SILAgreementCalculation> previewAgreementCalculation(
+    Map<String, dynamic> body,
+  ) async {
+    final response = await _apiMethod.previewSilAgreementCalculation(body);
+    _ensureSuccess(response, 'Failed to preview calculation');
+    final data = response['data'];
+    return SILAgreementCalculation.fromJson(
+      data is Map ? Map<String, dynamic>.from(data) : const {},
+    );
+  }
+
+  /// Upload the signed agreement PDF and return its authenticated file URL.
+  Future<String> uploadAgreementPdf(File file) async {
+    final response = await _apiMethod.uploadSilAgreementPdf(file);
+    _ensureSuccess(response, 'Failed to upload signed agreement PDF');
+    final url = response['data']?['fileUrl']?.toString() ?? '';
+    if (url.isEmpty) {
+      throw Exception('Upload did not return a file URL');
+    }
+    return url;
   }
 
   Future<SILServiceAgreement> createServiceAgreement(

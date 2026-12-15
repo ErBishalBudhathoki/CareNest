@@ -10077,4 +10077,224 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get organisationDetailsHelper =>
       'Your provider organisation. Businesses you register for clients (e.g. plan management) are added under Get Started - Add Business.';
+
+  @override
+  String get silTabAgreements => 'Agreements';
+
+  @override
+  String get silAgreementsTitle => 'Service agreements';
+
+  @override
+  String get silAgreementsDesc =>
+      'Custom and auto-generated agreements with holiday-rated totals';
+
+  @override
+  String get silAgreementNew => 'New agreement';
+
+  @override
+  String get silAgreementEmpty =>
+      'No service agreements yet. Create one for a participant.';
+
+  @override
+  String get silAgreementWizardTitle => 'New service agreement';
+
+  @override
+  String get silAgreementStepParties => 'Parties';
+
+  @override
+  String get silAgreementStepSupports => 'Supports & pricing';
+
+  @override
+  String get silAgreementStepPeriod => 'Period & holidays';
+
+  @override
+  String get silAgreementStepClauses => 'Clauses';
+
+  @override
+  String get silAgreementStepReview => 'Review';
+
+  @override
+  String get silAgreementNext => 'Next';
+
+  @override
+  String get silAgreementBack => 'Back';
+
+  @override
+  String get silAgreementSaveDraft => 'Save draft';
+
+  @override
+  String get silAgreementParticipant => 'Participant';
+
+  @override
+  String get silAgreementOneParticipantHint =>
+      'One participant per agreement; add a guardian or nominee where appointed.';
+
+  @override
+  String get silAgreementEffectiveFrom => 'Effective from';
+
+  @override
+  String get silAgreementEffectiveTo => 'Effective to';
+
+  @override
+  String get silAgreementState => 'State / territory';
+
+  @override
+  String get silAgreementBoardWeekly => 'Board & lodging (weekly)';
+
+  @override
+  String get silAgreementPaymentFrequency => 'Payment frequency';
+
+  @override
+  String get silAgreementSupportItem => 'Support item number';
+
+  @override
+  String get silAgreementHoursWeek => 'Hours / week';
+
+  @override
+  String get silAgreementUnitPrice => 'Unit price';
+
+  @override
+  String get silAgreementPattern => 'Weekly pattern';
+
+  @override
+  String get silAgreementShiftType => 'Shift type';
+
+  @override
+  String get silAgreementAddLine => 'Add support line';
+
+  @override
+  String get silAgreementRemoveLine => 'Remove support line';
+
+  @override
+  String get silAgreementPeriodHint => 'Leave blank for the 52-week baseline';
+
+  @override
+  String get silAgreementStartDate => 'Start date';
+
+  @override
+  String get silAgreementEndDate => 'End date';
+
+  @override
+  String get silAgreementStarterClauses => 'Starter clauses';
+
+  @override
+  String get silAgreementClauseLibraryHint =>
+      'Editable starter set for the state; edit any clause.';
+
+  @override
+  String get silAgreementPreview => 'Preview calculation';
+
+  @override
+  String get silAgreementPreviewFailed => 'Could not calculate the preview.';
+
+  @override
+  String get silAgreementWeeklyTotal => 'Weekly total';
+
+  @override
+  String get silAgreementPeriodTotal => 'Period total';
+
+  @override
+  String get silAgreementAnnualised => 'Annualised (52 weeks)';
+
+  @override
+  String get silAgreementBaselineAnnual => '52-week baseline';
+
+  @override
+  String get silAgreementWeeks => 'Weeks';
+
+  @override
+  String get silAgreementYears => 'Years';
+
+  @override
+  String get silAgreementHolidayRated => 'Holiday-rated dates';
+
+  @override
+  String get silAgreementGstFree => 'GST-free (P2)';
+
+  @override
+  String get silAgreementSaved => 'Service agreement saved.';
+
+  @override
+  String get silAgreementSaveFailed => 'Could not save the agreement.';
+
+  @override
+  String get silAgreementSignExternally => 'Mark externally signed';
+
+  @override
+  String get silAgreementSignExternallyTitle => 'Mark externally signed';
+
+  @override
+  String get silAgreementSignExternallyHint =>
+      'Attach the signed PDF, confirm the signatory, and activate the agreement.';
+
+  @override
+  String get silAgreementAttachPdf => 'Attach signed PDF';
+
+  @override
+  String get silAgreementPdfAttached => 'Signed PDF attached';
+
+  @override
+  String get silAgreementPdfRequired => 'Attach the signed PDF first.';
+
+  @override
+  String get silAgreementAlreadySigned => 'Agreement marked as signed.';
+
+  @override
+  String get silAgreementSignatoryName => 'Signatory name';
+
+  @override
+  String get silAgreementExternal => 'Externally signed';
+
+  @override
+  String get silAgreementBuilt => 'Built in app';
+
+  @override
+  String get silAgreementNoPeriod => '52-week baseline';
+
+  @override
+  String get silAgreementBoardContribution =>
+      'Board & lodging (participant contribution)';
+
+  @override
+  String get silAgreementHistory => 'History';
+
+  @override
+  String get silAgreementNoLines => 'Add at least one support line.';
+
+  @override
+  String get silAgreementRecalc => 'Recalculate';
+
+  @override
+  String get silAgreementClauseState => 'State starter set';
+
+  @override
+  String get silAgreementClauseTitle => 'Title';
+
+  @override
+  String get silAgreementClauseBody => 'Clause text';
+
+  @override
+  String get silAgreementView => 'View agreement';
+
+  @override
+  String get silAgreementClose => 'Close';
+
+  @override
+  String get silAgreementSignedPdf => 'Signed agreement PDF';
+
+  @override
+  String get silAgreementSourceLabel => 'Source';
+
+  @override
+  String get silAgreementLineLabel => 'Support line';
+
+  @override
+  String get silAgreementPeriod => 'Agreement period';
+
+  @override
+  String get silAgreementPublicHolidayNote =>
+      'Scheduled supports that fall on a public holiday are billed at the NDIS Public Holiday item price (never removed or replaced).';
+
+  @override
+  String get silAgreementPhFallback => 'base rate fallback';
 }

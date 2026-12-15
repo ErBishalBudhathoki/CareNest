@@ -416,10 +416,177 @@ abstract class SILServiceAgreement with _$SILServiceAgreement {
     @Default('participant') String signedByRole,
     @Default(0) double boardAndLodgingWeekly,
     @Default('') String notes,
+    @Default('') String signedPdfUrl,
+    @Default('') String customSource,
+    @Default(<SILAgreementSection>[]) List<SILAgreementSection> sections,
+    @Default(<SILAgreementHistoryEntry>[])
+    List<SILAgreementHistoryEntry> history,
+    @Default('') String state,
+    SILAgreementCalculation? calculation,
+    @Default('') String externalSignedPdfUrl,
   }) = _SILServiceAgreement;
 
   factory SILServiceAgreement.fromJson(Map<String, dynamic> json) =>
       _$SILServiceAgreementFromJson(_normalizeServiceAgreementJson(json));
+}
+
+/// One editable clause section stored on a custom agreement.
+@freezed
+abstract class SILAgreementSection with _$SILAgreementSection {
+  const factory SILAgreementSection({
+    @Default('') String key,
+    @Default('') String title,
+    @Default('') String body,
+  }) = _SILAgreementSection;
+
+  factory SILAgreementSection.fromJson(Map<String, dynamic> json) =>
+      _$SILAgreementSectionFromJson(json);
+}
+
+/// Audit entry in a custom agreement's history.
+@freezed
+abstract class SILAgreementHistoryEntry with _$SILAgreementHistoryEntry {
+  const factory SILAgreementHistoryEntry({
+    String? at,
+    @Default('') String by,
+    @Default('') String action,
+    @Default('') String note,
+  }) = _SILAgreementHistoryEntry;
+
+  factory SILAgreementHistoryEntry.fromJson(Map<String, dynamic> json) =>
+      _$SILAgreementHistoryEntryFromJson(json);
+}
+
+/// Snapshot of one agreement line's public-holiday-resolved pricing.
+@freezed
+abstract class SILAgreementCalcLine with _$SILAgreementCalcLine {
+  const factory SILAgreementCalcLine({
+    @Default('') String supportNumber,
+    @Default('') String supportName,
+    @Default('day') String shiftType,
+    @Default(<String>[]) List<String> days,
+    @Default(0) double hoursPerWeek,
+    @Default(0) double unitPrice,
+    @Default('') String phSupportNumber,
+    @Default('') String phSupportName,
+    double? phUnitPrice,
+    @Default('P2') String gstCode,
+    @Default(0) double weeklyHours,
+    @Default(0) double weeklyAmount,
+    @Default(0) int baseOccurrences,
+    @Default(0) int phOccurrences,
+    @Default(0) double baseAmount,
+    @Default(0) double phAmount,
+    @Default(0) double periodAmount,
+    @Default(0) double annualisedAmount,
+    @Default(false) bool phFallback,
+    @Default(false) bool phRated,
+    @Default(false) bool unscheduled,
+    @Default('') String overrideSource,
+  }) = _SILAgreementCalcLine;
+
+  factory SILAgreementCalcLine.fromJson(Map<String, dynamic> json) =>
+      _$SILAgreementCalcLineFromJson(json);
+}
+
+/// One scheduled date that fell on a public holiday and was PH-rated.
+@freezed
+abstract class SILAgreementPhOccurrence with _$SILAgreementPhOccurrence {
+  const factory SILAgreementPhOccurrence({
+    @Default('') String date,
+    @Default('') String supportNumber,
+    @Default('') String supportName,
+    @Default('') String phSupportNumber,
+    @Default(0) double baseUnitPrice,
+    @Default(0) double phUnitPrice,
+    @Default(0) double hours,
+    @Default(0) int shifts,
+    @Default(false) bool phFallback,
+  }) = _SILAgreementPhOccurrence;
+
+  factory SILAgreementPhOccurrence.fromJson(Map<String, dynamic> json) =>
+      _$SILAgreementPhOccurrenceFromJson(json);
+}
+
+@freezed
+abstract class SILAgreementPeriod with _$SILAgreementPeriod {
+  const factory SILAgreementPeriod({
+    @Default('') String from,
+    @Default('') String to,
+  }) = _SILAgreementPeriod;
+
+  factory SILAgreementPeriod.fromJson(Map<String, dynamic> json) =>
+      _$SILAgreementPeriodFromJson(json);
+}
+
+@freezed
+abstract class SILAgreementTotals with _$SILAgreementTotals {
+  const factory SILAgreementTotals({
+    @Default(0) double weeklyHours,
+    @Default(0) double weeklyAmount,
+    @Default(0) int periodDays,
+    @Default(52) double periodWeeks,
+    @Default(52) double periodWeeksExact,
+    @Default(1) double years,
+    @Default(0) double periodAmount,
+    @Default(0) double annualisedAmount,
+    @Default(0) double baselineAnnualisedAmount,
+    @Default(0) double gstAmount,
+    @Default(true) bool gstFree,
+    @Default(0) int phOccurrences,
+    @Default(0) double boardAndLodgingWeekly,
+    @Default(0) double boardAndLodgingPeriod,
+    @Default('fortnightly') String paymentFrequency,
+  }) = _SILAgreementTotals;
+
+  factory SILAgreementTotals.fromJson(Map<String, dynamic> json) =>
+      _$SILAgreementTotalsFromJson(json);
+}
+
+/// Engine snapshot for a custom agreement (`ServiceAgreement.custom.calculation`).
+@freezed
+abstract class SILAgreementCalculation with _$SILAgreementCalculation {
+  const factory SILAgreementCalculation({
+    @Default('') String state,
+    SILAgreementPeriod? period,
+    @Default(<String>[]) List<String> holidays,
+    @Default(<String>[]) List<String> holidaysInPeriod,
+    @Default(<SILAgreementCalcLine>[]) List<SILAgreementCalcLine> lines,
+    @Default(<SILAgreementPhOccurrence>[])
+    List<SILAgreementPhOccurrence> phOccurrences,
+    @Default(SILAgreementTotals()) SILAgreementTotals totals,
+    @Default('prorata') String partialWeekPolicy,
+    String? generatedAt,
+  }) = _SILAgreementCalculation;
+
+  factory SILAgreementCalculation.fromJson(Map<String, dynamic> json) =>
+      _$SILAgreementCalculationFromJson(json);
+}
+
+/// Built-in starter clause set for a state (clause library endpoint).
+@freezed
+abstract class SILClauseStarter with _$SILClauseStarter {
+  const factory SILClauseStarter({
+    @Default('') String state,
+    @Default('') String stateName,
+    @Default('') String stateCode,
+    @Default(<SILAgreementSection>[]) List<SILAgreementSection> clauses,
+    @Default(<SILStateOption>[]) List<SILStateOption> states,
+  }) = _SILClauseStarter;
+
+  factory SILClauseStarter.fromJson(Map<String, dynamic> json) =>
+      _$SILClauseStarterFromJson(json);
+}
+
+@freezed
+abstract class SILStateOption with _$SILStateOption {
+  const factory SILStateOption({
+    required String code,
+    @Default('') String name,
+  }) = _SILStateOption;
+
+  factory SILStateOption.fromJson(Map<String, dynamic> json) =>
+      _$SILStateOptionFromJson(json);
 }
 
 /// Helper to normalize MongoDB _id and nested signedBy/contribution structures for SILServiceAgreement
@@ -463,6 +630,35 @@ Map<String, dynamic> _normalizeServiceAgreementJson(Map<String, dynamic> json) {
   if (contrib != null) {
     normalized['boardAndLodgingWeekly'] =
         (contrib['boardAndLodgingWeekly'] as num?)?.toDouble() ?? 0.0;
+  }
+  final custom = json['custom'] is Map ? json['custom'] as Map : null;
+  if (custom != null) {
+    normalized['customSource'] = custom['source']?.toString() ?? '';
+    normalized['sections'] = custom['sections'] is List
+        ? custom['sections']
+        : const <Map<String, dynamic>>[];
+    normalized['history'] = custom['history'] is List
+        ? custom['history']
+        : const <Map<String, dynamic>>[];
+    normalized['externalSignedPdfUrl'] =
+        custom['externalSignedPdfUrl']?.toString() ?? '';
+    final calc = custom['calculation'] is Map
+        ? custom['calculation'] as Map
+        : null;
+    if (calc != null) {
+      normalized['calculation'] = Map<String, dynamic>.from(calc);
+      normalized['state'] = calc['state']?.toString() ?? '';
+    } else {
+      normalized['calculation'] = null;
+      normalized['state'] = '';
+    }
+  } else {
+    normalized['customSource'] = '';
+    normalized['sections'] = const <Map<String, dynamic>>[];
+    normalized['history'] = const <Map<String, dynamic>>[];
+    normalized['externalSignedPdfUrl'] = '';
+    normalized['calculation'] = null;
+    normalized['state'] = '';
   }
   return normalized;
 }

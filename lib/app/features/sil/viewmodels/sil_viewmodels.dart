@@ -539,3 +539,139 @@ final silRatioRulesViewModelProvider =
     NotifierProvider<SILRatioRulesViewModel, SILRatioRulesState>(
       SILRatioRulesViewModel.new,
     );
+
+// ---------------------------------------------------------------------------
+// Custom service agreements (#4)
+// ---------------------------------------------------------------------------
+
+class SILServiceAgreementsState {
+  final bool isLoading;
+  final String? error;
+  final List<SILServiceAgreement> agreements;
+
+  const SILServiceAgreementsState({
+    this.isLoading = false,
+    this.error,
+    this.agreements = const [],
+  });
+
+  SILServiceAgreementsState copyWith({
+    bool? isLoading,
+    String? error,
+    List<SILServiceAgreement>? agreements,
+  }) {
+    return SILServiceAgreementsState(
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      agreements: agreements ?? this.agreements,
+    );
+  }
+}
+
+class SILServiceAgreementsViewModel
+    extends Notifier<SILServiceAgreementsState> {
+  SILRepository get _repository => ref.read(silRepositoryProvider);
+
+  @override
+  SILServiceAgreementsState build() {
+    ref.watch(silRepositoryProvider);
+    return const SILServiceAgreementsState();
+  }
+
+  Future<void> load({String? clientId, String? status}) async {
+    if (!ref.mounted) return;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final agreements = await _repository.getServiceAgreements(
+        clientId: clientId,
+        status: status,
+      );
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, agreements: agreements);
+    } catch (e) {
+      debugPrint('Error loading service agreements: $e');
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+    }
+  }
+
+  Future<SILServiceAgreement?> save(
+    Map<String, dynamic> body, {
+    String? id,
+  }) async {
+    if (!ref.mounted) return null;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final agreement = id == null
+          ? await _repository.createServiceAgreement(body)
+          : await _repository.updateServiceAgreement(id, body);
+      await load();
+      return agreement;
+    } catch (e) {
+      if (!ref.mounted) return null;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+      return null;
+    }
+  }
+
+  Future<SILServiceAgreement?> markExternallySigned(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    if (!ref.mounted) return null;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final agreement = await _repository.markServiceAgreementExternallySigned(
+        id,
+        body,
+      );
+      await load();
+      return agreement;
+    } catch (e) {
+      if (!ref.mounted) return null;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+      return null;
+    }
+  }
+
+  /// Fetch the state starter clause set (clause library).
+  Future<SILClauseStarter?> loadClauseStarter({
+    String? stateCode,
+    String? clientId,
+    String? effectiveFrom,
+    String? effectiveTo,
+    String? paymentFrequency,
+  }) async {
+    try {
+      return await _repository.getAgreementClauseStarter(
+        state: stateCode,
+        clientId: clientId,
+        effectiveFrom: effectiveFrom,
+        effectiveTo: effectiveTo,
+        paymentFrequency: paymentFrequency,
+      );
+    } catch (e) {
+      if (ref.mounted) {
+        state = state.copyWith(error: silErrorMessage(e));
+      }
+      return null;
+    }
+  }
+
+  /// Live calculation preview (no persistence).
+  Future<SILAgreementCalculation?> preview(Map<String, dynamic> body) async {
+    try {
+      return await _repository.previewAgreementCalculation(body);
+    } catch (e) {
+      if (ref.mounted) {
+        state = state.copyWith(error: silErrorMessage(e));
+      }
+      return null;
+    }
+  }
+}
+
+final silServiceAgreementsViewModelProvider =
+    NotifierProvider<SILServiceAgreementsViewModel, SILServiceAgreementsState>(
+      SILServiceAgreementsViewModel.new,
+    );
