@@ -267,6 +267,7 @@ class _ClientPortalDashboardBodyState
                   // NDIA: participants must agree to price changes. Renders
                   // nothing when the participant has nothing in scope.
                   const _PriceChangesSection(),
+                  const _SilAgreementsSection(),
                   const _SilQuotesSection(),
                   if (_perm((p) => p.manageFamily))
                     _buildFamilyAccessSection(context),
@@ -1572,6 +1573,271 @@ class _PriceChangeConsentCard extends ConsumerWidget {
 // ---------------------------------------------------------------------------
 // Client self-signing: SIL quotes awaiting the participant's signature
 // ---------------------------------------------------------------------------
+
+class _SilAgreementsSection extends ConsumerStatefulWidget {
+  const _SilAgreementsSection();
+
+  @override
+  ConsumerState<_SilAgreementsSection> createState() =>
+      _SilAgreementsSectionState();
+}
+
+class _SilAgreementsSectionState extends ConsumerState<_SilAgreementsSection> {
+  List<Map<String, dynamic>> _agreements = const [];
+  bool _loading = true;
+  final Set<String> _expanded = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final agreements = await ref
+        .read(clientPortalRepositoryProvider)
+        .getSilAgreements();
+    if (mounted) {
+      setState(() {
+        _agreements = agreements;
+        _loading = false;
+      });
+    }
+  }
+
+  bool _signable(Map<String, dynamic> agreement) =>
+      agreement['status']?.toString() == 'pending_signature';
+
+  Future<void> _sign(Map<String, dynamic> agreement) async {
+    final l10n = AppLocalizations.of(context)!;
+    final nameCtrl = TextEditingController();
+    var role = 'participant';
+    var typedSignature = '';
+    var consent = false;
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) => AlertDialog(
+          title: Text(l10n.silAgreementSignTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${agreement['agreementNumber'] ?? ''}',
+                  style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: InputDecoration(labelText: l10n.silSignatoryName),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: role,
+                  decoration: InputDecoration(labelText: l10n.silSignatoryRole),
+                  items: const ['participant', 'guardian', 'nominee']
+                      .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                      .toList(),
+                  onChanged: (v) => setState(() => role = v ?? 'participant'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  decoration: InputDecoration(
+                    labelText: l10n.silTypedSignature,
+                  ),
+                  onChanged: (v) => typedSignature = v,
+                ),
+                CheckboxListTile(
+                  value: consent,
+                  onChanged: (v) => setState(() => consent = v ?? false),
+                  title: Text(l10n.silSignConsent),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: consent && nameCtrl.text.trim().isNotEmpty
+                  ? () => Navigator.of(dialogContext).pop(true)
+                  : null,
+              child: Text(l10n.silSignQuote),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+
+    final done = await ref
+        .read(clientPortalRepositoryProvider)
+        .signSilAgreement(agreement['id'] as String, {
+          'signedBy': nameCtrl.text.trim(),
+          'signatoryRole': role,
+          'signatureData': typedSignature,
+        });
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          done ? l10n.silAgreementSignDone : l10n.silAgreementSignFailed,
+        ),
+      ),
+    );
+    if (done) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    if (_loading || _agreements.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BauhausSectionHeader(title: l10n.silAgreementsSectionTitle),
+        const SizedBox(height: BauhausDesign.space2),
+        for (final agreement in _agreements)
+          BauhausCard(
+            margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${agreement['agreementNumber'] ?? ''} · '
+                        '${agreement['status'] ?? ''}',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (_signable(agreement))
+                      FilledButton(
+                        onPressed: () => _sign(agreement),
+                        child: Text(l10n.silSignQuote),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${l10n.silAgreementTerm}: '
+                  '${(agreement['effectiveFrom'] ?? '').toString().split('T').first}'
+                  '${agreement['effectiveTo'] == null ? '' : ' → ${agreement['effectiveTo'].toString().split('T').first}'}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (agreement['calculation'] is Map)
+                  Builder(
+                    builder: (context) {
+                      final calc = Map<String, dynamic>.from(
+                        agreement['calculation'],
+                      );
+                      final totals = calc['totals'] is Map
+                          ? Map<String, dynamic>.from(calc['totals'])
+                          : const <String, dynamic>{};
+                      final lines = (calc['lines'] as List?) ?? const [];
+                      final ph = (calc['phOccurrences'] as List?) ?? const [];
+                      final expanded = _expanded.contains(agreement['id']);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 4),
+                          Text(
+                            '${l10n.silAgreementWeeklyTotal}: '
+                            '\$${(totals['weeklyAmount'] as num?)?.toStringAsFixed(2) ?? '0.00'} · '
+                            '${l10n.silAgreementPeriodTotal}: '
+                            '\$${(totals['periodAmount'] as num?)?.toStringAsFixed(2) ?? '0.00'}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          Text(
+                            '${l10n.silAgreementWeeks}: '
+                            '${(totals['periodWeeks'] as num?)?.toStringAsFixed(2) ?? '0.00'} · '
+                            '${l10n.silAgreementYears}: '
+                            '${(totals['years'] as num?)?.toStringAsFixed(2) ?? '0.00'} · '
+                            '${l10n.silAgreementGstFree}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 4),
+                          if (lines.isNotEmpty)
+                            TextButton(
+                              onPressed: () => setState(() {
+                                if (expanded) {
+                                  _expanded.remove(agreement['id']);
+                                } else {
+                                  _expanded.add(agreement['id'] as String);
+                                }
+                              }),
+                              child: Text(l10n.silAgreementView),
+                            ),
+                          if (expanded) ...[
+                            for (final raw in lines)
+                              if (raw is Map)
+                                Text(
+                                  '${raw['supportNumber']} · '
+                                  '${(raw['hoursPerWeek'] as num?)?.toStringAsFixed(1) ?? '0'}h/wk · '
+                                  '\$${(raw['periodAmount'] as num?)?.toStringAsFixed(2) ?? '0.00'}',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                            if (ph.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                '${l10n.silAgreementPhNote} (${ph.length})',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              for (final raw in ph)
+                                if (raw is Map)
+                                  Text(
+                                    '${raw['date']} · ${raw['supportNumber']} → '
+                                    '${raw['phSupportNumber']} '
+                                    '(\$${(raw['phUnitPrice'] as num?)?.toStringAsFixed(2) ?? '0.00'})',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                  ),
+                            ],
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                const SizedBox(height: 4),
+                for (final raw
+                    in ((agreement['sections'] as List?) ?? const []))
+                  if (raw is Map && (raw['title'] ?? '').toString().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text(
+                        '${raw['title']}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                if ((agreement['signedBy'] ?? '').toString().isNotEmpty)
+                  Text(
+                    l10n.silQuoteSignedBy(agreement['signedBy'].toString()),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
 
 class _SilQuotesSection extends ConsumerStatefulWidget {
   const _SilQuotesSection();

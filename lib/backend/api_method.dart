@@ -5006,6 +5006,20 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  /// Send a draft agreement to the participant for portal signature.
+  Future<Map<String, dynamic>> sendSilServiceAgreementForSignature(
+    String id,
+  ) async {
+    try {
+      return await post(
+        'sil/service-agreements/$id/send-for-signature',
+        body: const {},
+      );
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   /// Built-in clause starter set for a state/territory (clause library).
   Future<Map<String, dynamic>> getSilAgreementClauseStarter({
     String? state,

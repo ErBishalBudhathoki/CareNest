@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -9,6 +10,7 @@ import 'package:carenest/app/features/client/models/client_model.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
+import 'package:carenest/app/features/sil/services/service_agreement_pdf_service.dart';
 import 'package:carenest/app/features/sil/utils/roc_invoice_idempotency.dart';
 import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
@@ -1119,7 +1121,65 @@ class _AgreementDetailDialogState
     extends ConsumerState<_AgreementDetailDialog> {
   late SILServiceAgreement _agreement = widget.agreement;
   bool _busy = false;
+  bool _sending = false;
   String? _error;
+
+  /// Send a draft custom agreement to the participant's portal for
+  /// signature; the participant signs from the client portal.
+  Future<void> _sendForSignature() async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    final updated = await ref
+        .read(silServiceAgreementsViewModelProvider.notifier)
+        .sendForSignature(_agreement.id);
+    if (!mounted) return;
+    if (updated == null) {
+      setState(() {
+        _sending = false;
+        _error =
+            ref.read(silServiceAgreementsViewModelProvider).error ??
+            l10n.silAgreementSendFailed;
+      });
+      return;
+    }
+    setState(() {
+      _agreement = updated;
+      _sending = false;
+    });
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.silAgreementSentForSignature)));
+  }
+
+  /// Build the agreement PDF artefact and open the platform share sheet.
+  Future<void> _sharePdf() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final file = await ServiceAgreementPdfService().generateAgreementPdf(
+        agreement: _agreement,
+        clientName: widget.clientName,
+      );
+      final box = context.findRenderObject() as RenderBox?;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          subject: 'Service agreement ${_agreement.agreementNumber}',
+          text: 'Service agreement ${_agreement.agreementNumber}',
+          sharePositionOrigin: box != null
+              ? box.localToGlobal(Offset.zero) & box.size
+              : null,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.silAgreementPdfShareFailed)));
+    }
+  }
 
   Future<void> _pickAndMarkExternallySigned() async {
     final l10n = AppLocalizations.of(context)!;
@@ -1457,10 +1517,23 @@ class _AgreementDetailDialogState
         ),
       ),
       actions: [
+        TextButton(
+          onPressed: _sharePdf,
+          child: Text(l10n.silAgreementSharePdf),
+        ),
         if (hasPdf)
           TextButton(
             onPressed: _openSignedPdf,
             child: Text(l10n.silAgreementSignedPdf),
+          ),
+        if (!locked)
+          BauhausActionButton(
+            text: l10n.silAgreementSendForSignature,
+            isOutlined: true,
+            isLoading: _sending,
+            onPressed: _agreement.status == 'pending_signature'
+                ? null
+                : _sendForSignature,
           ),
         if (!locked)
           BauhausActionButton(

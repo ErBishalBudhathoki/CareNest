@@ -137,6 +137,18 @@ class _FakeAgreementsRepository extends SILRepository {
     });
   }
 
+  int sendForSignatureCalls = 0;
+
+  @override
+  Future<SILServiceAgreement> sendServiceAgreementForSignature(
+    String id,
+  ) async {
+    sendForSignatureCalls += 1;
+    final updated = agreements.first.copyWith(status: 'pending_signature');
+    agreements = [updated];
+    return updated;
+  }
+
   @override
   Future<SILServiceAgreement> markServiceAgreementExternallySigned(
     String id,
@@ -262,6 +274,13 @@ void main() {
     expect(find.textContaining('01_806_0138_1_1'), findsOneWidget);
     expect(find.text('Public holidays'), findsOneWidget);
     expect(find.textContaining('Mark externally signed'), findsOneWidget);
+
+    // Send for signature transitions the draft to pending_signature.
+    await tester.tap(find.text('Send for signature'));
+    await tester.pumpAndSettle();
+    expect(repo.sendForSignatureCalls, 1);
+    expect(find.textContaining('Agreement sent for signature'), findsOneWidget);
+    expect(find.textContaining('pending_signature'), findsWidgets);
   });
 
   testWidgets('wizard walks five steps, loads clauses, previews, and saves', (
@@ -291,7 +310,9 @@ void main() {
     await tester.enterText(lineFields.at(1), '10');
     await tester.enterText(lineFields.at(2), '73.58');
     for (final day in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) {
-      await tester.tap(find.widgetWithText(BauhausChip, day));
+      final chip = find.widgetWithText(BauhausChip, day);
+      await tester.ensureVisible(chip);
+      await tester.tap(chip, warnIfMissed: false);
       await tester.pump();
     }
 
@@ -339,6 +360,13 @@ void main() {
     expect(repo.lastCreateBody!['source'], 'built');
     expect(repo.lastCreateBody!['state'], 'NSW');
     expect((repo.lastCreateBody!['lines'] as List).length, 1);
+    final savedLine = Map<String, dynamic>.from(
+      (repo.lastCreateBody!['lines'] as List).first as Map,
+    );
+    expect(savedLine['supportNumber'], '01_801_0138_1_1');
+    expect(savedLine['hoursPerWeek'], 10.0);
+    expect(savedLine['unitPrice'], 73.58);
+    expect(savedLine['days'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
     expect((repo.lastCreateBody!['sections'] as List).length, 2);
     expect(find.textContaining('Service agreement saved'), findsOneWidget);
   });

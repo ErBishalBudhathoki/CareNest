@@ -614,6 +614,20 @@ class SILServiceAgreementsViewModel
     }
   }
 
+  Future<SILServiceAgreement?> sendForSignature(String id) async {
+    if (!ref.mounted) return null;
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final agreement = await _repository.sendServiceAgreementForSignature(id);
+      await load();
+      return agreement;
+    } catch (e) {
+      if (!ref.mounted) return null;
+      state = state.copyWith(isLoading: false, error: silErrorMessage(e));
+      return null;
+    }
+  }
+
   Future<SILServiceAgreement?> markExternallySigned(
     String id,
     Map<String, dynamic> body,

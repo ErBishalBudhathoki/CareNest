@@ -10297,4 +10297,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get silAgreementPhFallback => 'base rate fallback';
+
+  @override
+  String get silAgreementsSectionTitle => 'Your service agreements';
+
+  @override
+  String get silAgreementSignTitle => 'Sign your service agreement';
+
+  @override
+  String get silAgreementSignDone => 'Agreement signed. It is now active.';
+
+  @override
+  String get silAgreementSignFailed =>
+      'Could not sign the agreement. Try again.';
+
+  @override
+  String get silAgreementSendForSignature => 'Send for signature';
+
+  @override
+  String get silAgreementSentForSignature => 'Agreement sent for signature.';
+
+  @override
+  String get silAgreementSendFailed =>
+      'Could not send the agreement for signature.';
+
+  @override
+  String get silAgreementSharePdf => 'Share PDF';
+
+  @override
+  String get silAgreementPdfShareFailed =>
+      'Could not create the agreement PDF.';
+
+  @override
+  String get silAgreementPendingSignature => 'Awaiting your signature';
+
+  @override
+  String get silAgreementPhNote => 'Holiday-rated dates';
+
+  @override
+  String get silAgreementTerm => 'Term';
 }

@@ -443,6 +443,21 @@ class SILRepository {
     );
   }
 
+  /// Send a draft agreement to the participant for portal signature.
+  Future<SILServiceAgreement> sendServiceAgreementForSignature(
+    String id,
+  ) async {
+    final response = await _apiMethod.sendSilServiceAgreementForSignature(id);
+    _ensureSuccess(response, 'Failed to send agreement for signature');
+    final data = response['data'];
+    final agreement = data is Map ? data['agreement'] : null;
+    return SILServiceAgreement.fromJson(
+      agreement is Map
+          ? Map<String, dynamic>.from(agreement)
+          : Map<String, dynamic>.from(data as Map),
+    );
+  }
+
   /// Built-in clause starter set for a state/territory.
   Future<SILClauseStarter> getAgreementClauseStarter({
     String? state,

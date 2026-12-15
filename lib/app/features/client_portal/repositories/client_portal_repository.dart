@@ -438,6 +438,44 @@ class ClientPortalRepository {
       return false;
     }
   }
+
+  /// Client-portal service agreements belonging to the authenticated
+  /// participant (sections, calculation snapshot, signature state).
+  Future<List<Map<String, dynamic>>> getSilAgreements() async {
+    try {
+      final apiMethod = ref.read(apiMethodProvider);
+      final response = await apiMethod.get('client-portal/sil-agreements');
+      if (response['success'] == true && response['data'] != null) {
+        final rows = (response['data'] as Map?)?['agreements'];
+        if (rows is List) {
+          return rows
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        }
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// Sign an agreement the provider sent for signature.
+  Future<bool> signSilAgreement(
+    String agreementId,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      final apiMethod = ref.read(apiMethodProvider);
+      final response = await apiMethod.post(
+        'client-portal/sil-agreements/$agreementId/sign',
+        body: payload,
+      );
+      return response['success'] == true;
+    } catch (e) {
+      return false;
+    }
+  }
 }
 
 final clientPortalRepositoryProvider = Provider<ClientPortalRepository>((ref) {

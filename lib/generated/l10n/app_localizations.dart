@@ -18793,6 +18793,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'base rate fallback'**
   String get silAgreementPhFallback;
+
+  /// No description provided for @silAgreementsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your service agreements'**
+  String get silAgreementsSectionTitle;
+
+  /// No description provided for @silAgreementSignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign your service agreement'**
+  String get silAgreementSignTitle;
+
+  /// No description provided for @silAgreementSignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreement signed. It is now active.'**
+  String get silAgreementSignDone;
+
+  /// No description provided for @silAgreementSignFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign the agreement. Try again.'**
+  String get silAgreementSignFailed;
+
+  /// No description provided for @silAgreementSendForSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for signature'**
+  String get silAgreementSendForSignature;
+
+  /// No description provided for @silAgreementSentForSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreement sent for signature.'**
+  String get silAgreementSentForSignature;
+
+  /// No description provided for @silAgreementSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the agreement for signature.'**
+  String get silAgreementSendFailed;
+
+  /// No description provided for @silAgreementSharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get silAgreementSharePdf;
+
+  /// No description provided for @silAgreementPdfShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the agreement PDF.'**
+  String get silAgreementPdfShareFailed;
+
+  /// No description provided for @silAgreementPendingSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting your signature'**
+  String get silAgreementPendingSignature;
+
+  /// No description provided for @silAgreementPhNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday-rated dates'**
+  String get silAgreementPhNote;
+
+  /// No description provided for @silAgreementTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Term'**
+  String get silAgreementTerm;
 }
 
 class _AppLocalizationsDelegate
