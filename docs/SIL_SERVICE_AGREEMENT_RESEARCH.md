@@ -315,7 +315,7 @@ New surface under SIL Management (or a dedicated "Agreements" tab):
 | P1 ✅ | `serviceAgreementCalcService` (`backend/services/serviceAgreementCalcService.js`) + `HolidayService` resolution wrapper + 19 unit tests. Commit backend `8a83047`. |
 | P2 ✅ | `ServiceAgreement.custom` block; `config/serviceAgreementClauses.js` (NSW/VIC/QLD/WA/SA/TAS/ACT/NT starter sets); `GET /api/sil/service-agreements/clauses`, `POST /api/sil/service-agreements/preview`, `POST /api/sil/service-agreements/upload-pdf`, `PUT /api/sil/service-agreements/:id`, `POST /api/sil/service-agreements/:id/external-sign`; 16 tests. Commit backend `ce3c37f`. |
 | P3 ✅ | Agreements tab (5th tab) + 5-step builder wizard with live holiday-rated preview; detail dialog with sections, history, single-confirm external-sign + signed PDF upload; l10n; 2 widget tests. Commit frontend `e22979c7`. |
-| P4 | PDF artefact generation + client-portal view/sign; optional org clause library UI (not started). |
+| P4 ✅ | Shareable PDF artefact (`service_agreement_pdf_service.dart`, frontend `3904d724`); `POST /api/sil/service-agreements/:id/send-for-signature`; client-portal `GET /api/client-portal/sil-agreements` + `POST /api/client-portal/sil-agreements/:id/sign` (backend `a6be6f7`); client portal "Your service agreements" section with view + sign; clause starter set editable in wizard. Optional org-wide reusable clause collection deferred (inline `sections[]` shipped). |
 
 ## 9. Decisions log (resolved 2026-12-15)
 

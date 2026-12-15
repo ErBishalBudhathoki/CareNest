@@ -215,8 +215,19 @@ required before captures (in flight).
    route; 16 tests). **P3 DONE** frontend e22979c7 (5th Agreements tab,
    5-step wizard with live holiday-rated preview, detail dialog with
    external-sign + PDF attach, l10n, widget tests 2; 856/856 tests, analyze
-   clean). **P4 TODO**: PDF artefact generation + client-portal view/sign;
-   optional org clause library UI.
+   clean). **P4 DONE** backend a6be6f7 (pushed dev): `POST
+   /api/sil/service-agreements/:id/send-for-signature` (pending_signature +
+   org-mail email, best-effort) and client-portal `GET
+   /api/client-portal/sil-agreements` + `POST .../:id/sign` (own agreements
+   only, typed name/role/consent, activates consent gate); 7 tests. Frontend
+   3904d724: shareable agreement PDF artefact
+   (`service_agreement_pdf_service.dart`: supports + PH pricing table, PH
+   dates, calculation summary weeks/years/annualisation/GST-free, clauses,
+   signatures, history), "Share PDF" + "Send for signature" actions, client
+   portal "Your service agreements" section with expandable lines/PH dates
+   and sign sheet; l10n; 4 new tests; 859/859, analyze/format clean.
+   Remaining optional: reusable org clause library collection (inline
+   sections + per-state starter set are shipped).
 5. NDIS item picker `$` option sets per-client AND per-organisation prices —
    documented 2026-12-11 in guide Step 13 + Part C, AGENTS.md domain rules.
 
