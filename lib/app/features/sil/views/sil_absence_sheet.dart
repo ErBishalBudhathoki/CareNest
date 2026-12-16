@@ -324,10 +324,7 @@ class _SilAbsenceSheetState extends ConsumerState<SilAbsenceSheet> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                _reasonIcon(row.reason),
-                color: BauhausDesign.primaryDeep,
-              ),
+              Icon(_reasonIcon(row.reason), color: BauhausDesign.primaryDeep),
               const SizedBox(width: BauhausDesign.space3),
               Expanded(
                 child: Column(

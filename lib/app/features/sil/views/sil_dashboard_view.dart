@@ -1737,26 +1737,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return BauhausEmptyState(title: message, message: '', icon: icon);
   }
 }
 
@@ -2049,6 +2030,7 @@ class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
           child: state.rules.isEmpty
               ? BauhausEmptyState(
                   title: l10n.silRatioEmpty,
+                  message: l10n.silRatioRulesDesc,
                   icon: Icons.balance_outlined,
                   action: BauhausActionButton(
                     text: l10n.silRatioRuleNew,
@@ -2305,6 +2287,7 @@ class _RatioRuleDialogState extends State<_RatioRuleDialog> {
                 child: BauhausTextField(
                   controller: _maxCtrl,
                   label: l10n.silRatioMaxParticipants,
+                  hintText: l10n.silRatioMaxParticipantsHint,
                   keyboardType: TextInputType.number,
                 ),
               ),

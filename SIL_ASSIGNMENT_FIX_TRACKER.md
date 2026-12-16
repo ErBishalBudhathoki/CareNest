@@ -296,4 +296,21 @@ Invoice metadata RoC link field is `metadata.silRosterOfCareId` (not
   silContext → date/time/item/Hi-intensity → Add Schedule ×2 ("2 schedules")
   → Submit Assignment 200 "Assignment updated successfully". Shift mirroring
   absent because deployed backend predates the SIL branch (expected).
-- Backend pushed to dev (6f2b555..bef7034); deploy pending at log time.
+- Backend pushed to dev (6f2b555..bef7034); deploy pending at log time.- 2026-12-17 — SIL dashboard + dialogs Bauhaus alignment pass (commit
+  `9cc55519` + follow-up): shared `BauhausDialog` (16dp inset, max-width panel,
+  coloured header band, scrollable body, sticky actions, hard shadow),
+  `BauhausDropdownField`, `BauhausCheckboxTile`; global dialog `insetPadding`
+  and `ExpansionTile` theme; converted every SIL dialog (Properties, Quotes +
+  accept/email, Rosters + amend/invoice/ready/dispatch, consent bypass, ratio
+  rules, Agreements wizard/detail/external-sign, clause library/editor/import/
+  insert, property occupancy, roster worker picker/ratio breach, absences) and
+  the client-portal sign/price-consent dialogs; replaced raw Material controls
+  and flat cards with Bauhaus widgets/hard-shadow cards. Fixed: Ratios header
+  padding, duplicate roster status text, ratio min/max label alignment, and a
+  Ratios-tab crash when empty (`BauhausEmptyState` assertion on missing
+  message). Other dashboards: converted the admin access dialog, added right
+  padding to the Business Overview carousel; audited Admin Dashboard,
+  Settings, Employee home and Client Portal on the emulator (screenshots in
+  `screenshots/sil-ui-*.png` and `screenshots/dash-ui-*.png`). Remaining: the
+  ~85 `AlertDialog` call sites outside these dashboards still use stock
+  Material layouts (they inherit the new global insetPadding/theme).

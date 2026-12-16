@@ -1823,15 +1823,17 @@ class _AdminDashboardViewControllerState
     } else {
       showDialog(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => BauhausDialog(
+          tone: BauhausDialogTone.primary,
+          icon: Icons.lock_outline,
           title: Text(AppLocalizations.of(context)!.adminAccessRequiredTitle),
           content: Text(
             AppLocalizations.of(context)!.adminAccessRequiredMessage,
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: AppLocalizations.of(context)!.ok,
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context)!.ok),
             ),
           ],
         ),

@@ -4792,7 +4792,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silRatioMinParticipants => 'Min participants';
 
   @override
-  String get silRatioMaxParticipants => 'Max participants (0 = unbounded)';
+  String get silRatioMaxParticipants => 'Max participants';
+
+  @override
+  String get silRatioMaxParticipantsHint => '0 = unbounded';
 
   @override
   String get silRatioAppliesTo => 'Applies to';

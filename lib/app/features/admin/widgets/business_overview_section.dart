@@ -51,6 +51,7 @@ class BusinessOverviewSection extends StatelessWidget {
                 clipBehavior: Clip.none,
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.only(right: BauhausDesign.space2),
                 children: [
                   _buildEnhancedStatsCard(
                     context: context,

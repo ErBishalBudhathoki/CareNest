@@ -8719,8 +8719,14 @@ abstract class AppLocalizations {
   /// No description provided for @silRatioMaxParticipants.
   ///
   /// In en, this message translates to:
-  /// **'Max participants (0 = unbounded)'**
+  /// **'Max participants'**
   String get silRatioMaxParticipants;
+
+  /// No description provided for @silRatioMaxParticipantsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0 = unbounded'**
+  String get silRatioMaxParticipantsHint;
 
   /// No description provided for @silRatioAppliesTo.
   ///
