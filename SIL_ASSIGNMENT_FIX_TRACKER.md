@@ -232,7 +232,36 @@ required before captures (in flight).
    on signed agreements; frontend 574d53d4 (Clause library manager dialog,
    wizard "Insert from library" with text snapshot + provenance ids,
    client-portal expandable clause text, l10n). Backend 1422 tests, frontend
-   861 tests, analyze/format clean.
+   861 tests, analyze/format clean. **Follow-up fixes a92c8496**: Agreements
+   tab header padding aligned with cards, readable two-line date buttons
+   (replacing FittedBox-shrunk labels), stray Parties hint removed from
+   Supports step, review-specific hint + spacing, shorter nominee/signature
+   hints, clause-library save/import/deactivate feedback shown inline in the
+   dialog (was hidden behind the modal), insert picker marks clauses already
+   present as inserted (duplicate guard); new widget test for the picker;
+   analyze clean, 862/862 tests, format clean. **02848ec5**: forward the
+   wizard's optional guardian/nominee (`nomineeName`) to the starter-clause
+   endpoint (backend already supported it; the Parties clause had rendered
+   `not applicable`) and reload the starter when the nominee changes; covered
+   in the wizard widget test; analyze clean, 862/862 tests, format clean.
+   **Device pass 2026-12-17** (emulator, dev backend): admin clause library
+   import (idempotent NSW re-import), new clause, deactivate + Show inactive,
+   reactivate via Edit with inline "Clause saved."; both QA drafts (Ada
+   `SA-MXQ8FIWO-9465`, Grace `SA-MXQ9O26G-8878`) sent for signature; both
+   clients signed from the portal (`signed_by_participant` history); signed
+   agreement frozen in UI (Share PDF / Close only) and Share PDF opened the
+   system share sheet. Full UI-created agreement for Ada
+   `SA-MXQDM8M1-6144` (nominee "Nora Lovelace", support `01_801_0138_1_1`
+   10 h/wk $73.58 Mon–Fri, starter set + QA clause inserted from the
+   library, preview $735.80/wk / $38261.60 52-week baseline, sent for
+   signature, signed by client in portal; nominee rendered in the Parties
+   clause and history shows created/sent_for_signature/signed_by_participant).
+   Step-by-step guide: `docs/SIL_CLAUSE_LIBRARY_GUIDE.md` with screenshots
+   under `docs/assets/sil-guide/clause-library-*.png`. QA seed scripts
+   (`backend/scripts/seed_clause_library_qa*.js`,
+   `backend/scripts/tmp_seed_grace_agreement.js`) remain untracked and contain
+   hardcoded QA credentials — not opened per instruction; delete/parameterize
+   before any wider use (user confirmation needed before deletion).
 5. NDIS item picker `$` option sets per-client AND per-organisation prices —
    documented 2026-12-11 in guide Step 13 + Part C, AGENTS.md domain rules.
 

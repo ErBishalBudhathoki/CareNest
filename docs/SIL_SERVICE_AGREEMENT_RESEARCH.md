@@ -1,8 +1,9 @@
 # Custom Service Agreements — Research & Design (SIL)
 
-Status: **approved for build** (answers received 2026-12-15; P1 in progress).
-Companion to `SIL_MANAGEMENT_GUIDE.md` Step 8/10 and
-`SIL_ASSIGNMENT_FIX_TRACKER.md`.
+Status: **approved for build** — P1–P5 complete and device-verified
+(2026-12-17; admin clause library, agreement wizard, client-portal signing).
+Companion to `SIL_MANAGEMENT_GUIDE.md` Step 8/10,
+`SIL_CLAUSE_LIBRARY_GUIDE.md` and `SIL_ASSIGNMENT_FIX_TRACKER.md`.
 
 ## 1. Why this exists
 
@@ -321,7 +322,8 @@ New surface under SIL Management (or a dedicated "Agreements" tab):
 | P1 ✅ | `serviceAgreementCalcService` (`backend/services/serviceAgreementCalcService.js`) + `HolidayService` resolution wrapper + 19 unit tests. Commit backend `8a83047`. |
 | P2 ✅ | `ServiceAgreement.custom` block; `config/serviceAgreementClauses.js` (NSW/VIC/QLD/WA/SA/TAS/ACT/NT starter sets); `GET /api/sil/service-agreements/clauses`, `POST /api/sil/service-agreements/preview`, `POST /api/sil/service-agreements/upload-pdf`, `PUT /api/sil/service-agreements/:id`, `POST /api/sil/service-agreements/:id/external-sign`; 16 tests. Commit backend `ce3c37f`. |
 | P3 ✅ | Agreements tab (5th tab) + 5-step builder wizard with live holiday-rated preview; detail dialog with sections, history, single-confirm external-sign + signed PDF upload; l10n; 2 widget tests. Commit frontend `e22979c7`. |
-| P4 ✅ | Shareable PDF artefact (`service_agreement_pdf_service.dart`, frontend `3904d724`); `POST /api/sil/service-agreements/:id/send-for-signature`; client-portal `GET /api/client-portal/sil-agreements` + `POST /api/client-portal/sil-agreements/:id/sign` (backend `a6be6f7`); client portal "Your service agreements" section with view + sign; clause starter set editable in wizard. Optional org-wide reusable clause collection deferred (inline `sections[]` shipped). |
+| P4 ✅ | Shareable PDF artefact (`service_agreement_pdf_service.dart`, frontend `3904d724`); `POST /api/sil/service-agreements/:id/send-for-signature`; client-portal `GET /api/client-portal/sil-agreements` + `POST /api/client-portal/sil-agreements/:id/sign` (backend `a6be6f7`); client portal "Your service agreements" section with view + sign; clause starter set editable in wizard. Optional org-wide reusable clause collection deferred here (delivered in P5). |
+| P5 ✅ | Org-owned reusable clause library (`serviceAgreementClauses`, backend `2e5371b`): `GET/POST/PUT/DELETE /api/sil/service-agreements/clause-library`, idempotent `import-starter`, soft-deactivate, `409 AGREEMENT_LOCKED` freeze rule for signed agreements. Frontend `574d53d4` + follow-up fixes `a92c8496`, `02848ec5`: library manager dialog, wizard "Insert from library" (text snapshot + provenance ids, duplicate-title guard, placeholder rendering), client-portal expandable clause text, nominee field forwarded to the starter endpoint, readable date buttons, 5-tab label "Rosters". Device-verified 2026-12-17 (admin + 2 clients; three agreements incl. one full UI-built draft signed from portal); step-by-step guide `SIL_CLAUSE_LIBRARY_GUIDE.md`. |
 
 ## 9. Decisions log (resolved 2026-12-15)
 
