@@ -128,7 +128,7 @@ void main() {
     // dropdown, then confirm in the inner dialog.
     await tester.tap(find.text('Import starter set').first);
     await tester.pumpAndSettle();
-    final importDialog = find.byType(AlertDialog).last;
+    final importDialog = find.byType(BauhausDialog).last;
     await tester.tap(
       find.descendant(
         of: importDialog,

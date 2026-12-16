@@ -170,28 +170,64 @@ class _PropertiesTab extends ConsumerWidget {
               onRefresh: () =>
                   ref.read(silPropertiesViewModelProvider.notifier).load(),
               child: ListView.separated(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(BauhausDesign.space3),
                 itemCount: state.properties.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: BauhausDesign.space3),
                 itemBuilder: (context, index) {
                   final property = state.properties[index];
-                  return Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.home_work_outlined),
-                      title: Text(property.name),
-                      subtitle: Text(
-                        '${property.propertyType} · '
-                        '${l10n.silRoomsCount(property.rooms.length)} · '
-                        '${property.active ? l10n.silStatusActive : l10n.silStatusInactive}',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).pushNamed(
-                        Routes.silPropertyDetail,
-                        arguments: {
-                          'propertyId': property.id,
-                          'propertyName': property.name,
-                        },
-                      ),
+                  final colorScheme = Theme.of(context).colorScheme;
+                  return BauhausCard(
+                    padding: const EdgeInsets.all(BauhausDesign.space3),
+                    onTap: () => Navigator.of(context).pushNamed(
+                      Routes.silPropertyDetail,
+                      arguments: {
+                        'propertyId': property.id,
+                        'propertyName': property.name,
+                      },
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.home_work_outlined,
+                          color: BauhausDesign.primaryBlue,
+                        ),
+                        const SizedBox(width: BauhausDesign.space3),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                property.name,
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${property.propertyType} · '
+                                '${l10n.silRoomsCount(property.rooms.length)}',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: BauhausDesign.space2),
+                        BauhausChip(
+                          label: property.active
+                              ? l10n.silStatusActive
+                              : l10n.silStatusInactive,
+                          isSmall: true,
+                          isSelected: property.active,
+                        ),
+                        const SizedBox(width: BauhausDesign.space1),
+                        Icon(
+                          Icons.chevron_right,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -222,112 +258,95 @@ class _PropertiesTab extends ConsumerWidget {
     final created = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
+        builder: (dialogContext, setState) => BauhausDialog(
+          tone: BauhausDialogTone.info,
+          icon: Icons.home_work_outlined,
           title: Text(l10n.silNewProperty),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(labelText: l10n.silPropertyName),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: propertyType,
-                  decoration: InputDecoration(labelText: l10n.silPropertyType),
-                  items:
-                      const [
-                            'house',
-                            'townhouse',
-                            'apartment',
-                            'group_home',
-                            'other',
-                          ]
-                          .map(
-                            (t) => DropdownMenuItem(value: t, child: Text(t)),
-                          )
-                          .toList(),
-                  onChanged: (v) => setState(() => propertyType = v ?? 'house'),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: designCategory,
-                  decoration: InputDecoration(
-                    labelText: l10n.silDesignCategory,
-                  ),
-                  items:
-                      const [
-                            'basic',
-                            'basic_vacancy',
-                            'improved_liveability',
-                            'robust',
-                            'fully_accessible',
-                            'high_physical_support',
-                            'high_intensity_ventilation',
-                            'custom',
-                          ]
-                          .map(
-                            (t) => DropdownMenuItem(value: t, child: Text(t)),
-                          )
-                          .toList(),
-                  onChanged: (v) =>
-                      setState(() => designCategory = v ?? 'basic'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: roomsController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: l10n.silNumberOfRooms),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: addressLine1Controller,
-                  decoration: InputDecoration(labelText: l10n.silAddressLine1),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: addressSuburbController,
-                  decoration: InputDecoration(labelText: l10n.silAddressSuburb),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: addressState,
-                  decoration: InputDecoration(labelText: l10n.silAddressState),
-                  items:
-                      const [
-                            'NSW',
-                            'VIC',
-                            'QLD',
-                            'WA',
-                            'SA',
-                            'TAS',
-                            'NT',
-                            'ACT',
-                          ]
-                          .map(
-                            (s) => DropdownMenuItem(value: s, child: Text(s)),
-                          )
-                          .toList(),
-                  onChanged: (v) => setState(() => addressState = v ?? 'NSW'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: addressPostcodeController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.silAddressPostcode,
-                  ),
-                ),
-              ],
-            ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BauhausTextField(
+                controller: nameController,
+                label: l10n.silPropertyName,
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                label: l10n.silPropertyType,
+                initialValue: propertyType,
+                items:
+                    const [
+                          'house',
+                          'townhouse',
+                          'apartment',
+                          'group_home',
+                          'other',
+                        ]
+                        .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                        .toList(),
+                onChanged: (v) => setState(() => propertyType = v ?? 'house'),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                label: l10n.silDesignCategory,
+                initialValue: designCategory,
+                items:
+                    const [
+                          'basic',
+                          'basic_vacancy',
+                          'improved_liveability',
+                          'robust',
+                          'fully_accessible',
+                          'high_physical_support',
+                          'high_intensity_ventilation',
+                          'custom',
+                        ]
+                        .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                        .toList(),
+                onChanged: (v) => setState(() => designCategory = v ?? 'basic'),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: roomsController,
+                keyboardType: TextInputType.number,
+                label: l10n.silNumberOfRooms,
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: addressLine1Controller,
+                label: l10n.silAddressLine1,
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: addressSuburbController,
+                label: l10n.silAddressSuburb,
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                label: l10n.silAddressState,
+                initialValue: addressState,
+                items:
+                    const ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'NT', 'ACT']
+                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                        .toList(),
+                onChanged: (v) => setState(() => addressState = v ?? 'NSW'),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: addressPostcodeController,
+                keyboardType: TextInputType.number,
+                label: l10n.silAddressPostcode,
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
+            BauhausActionButton(
+              text: l10n.silCreate,
               onPressed: () async {
                 final roomCount =
                     int.tryParse(roomsController.text.trim()) ?? 1;
@@ -355,7 +374,6 @@ class _PropertiesTab extends ConsumerWidget {
                     });
                 if (dialogContext.mounted) Navigator.of(dialogContext).pop(ok);
               },
-              child: Text(l10n.silCreate),
             ),
           ],
         ),
@@ -406,9 +424,10 @@ class _QuotesTab extends ConsumerWidget {
               message: l10n.silNoQuotes,
             )
           : ListView.separated(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(BauhausDesign.space3),
               itemCount: state.quotes.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: BauhausDesign.space3),
               itemBuilder: (context, index) {
                 final quote = state.quotes[index];
                 final propertyState = ref.watch(silPropertiesViewModelProvider);
@@ -419,16 +438,41 @@ class _QuotesTab extends ConsumerWidget {
                     break;
                   }
                 }
-                return Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.request_quote_outlined),
-                    title: Text(_quoteClientLabel(quote)),
-                    subtitle: Text(
-                      '${propertyName ?? l10n.silQuoteNoProperty} · '
-                      '${quote.status} · '
-                      '${l10n.silWeeklyShort(quote.totals.weeklyAmount.toStringAsFixed(2))}',
-                    ),
-                    trailing: _QuoteActions(quote: quote),
+                final colorScheme = Theme.of(context).colorScheme;
+                return BauhausCard(
+                  padding: const EdgeInsets.all(BauhausDesign.space3),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.request_quote_outlined,
+                        color: BauhausDesign.primaryBlue,
+                      ),
+                      const SizedBox(width: BauhausDesign.space3),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _quoteClientLabel(quote),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${propertyName ?? l10n.silQuoteNoProperty} · '
+                              '${quote.status} · '
+                              '${l10n.silWeeklyShort(quote.totals.weeklyAmount.toStringAsFixed(2))}',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: BauhausDesign.space2),
+                      _QuoteActions(quote: quote),
+                    ],
                   ),
                 );
               },
@@ -458,66 +502,70 @@ class _QuotesTab extends ConsumerWidget {
     final created = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
+        builder: (dialogContext, setState) => BauhausDialog(
+          tone: BauhausDialogTone.info,
+          icon: Icons.request_quote_outlined,
           title: Text(l10n.silNewQuote),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: clientId,
-                  decoration: InputDecoration(labelText: l10n.client),
-                  items: clients
-                      .where((c) => c.id != null)
-                      .map(
-                        (c) => DropdownMenuItem(
-                          value: c.id,
-                          child: Text(
-                            c.clientName ??
-                                '${c.clientFirstName ?? ''} ${c.clientLastName ?? ''}'
-                                    .trim(),
-                          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BauhausDropdownField<String>(
+                label: l10n.client,
+                initialValue: clientId,
+                items: clients
+                    .where((c) => c.id != null)
+                    .map(
+                      (c) => DropdownMenuItem(
+                        value: c.id,
+                        child: Text(
+                          c.clientName ??
+                              '${c.clientFirstName ?? ''} ${c.clientLastName ?? ''}'
+                                  .trim(),
                         ),
-                      )
-                      .toList(),
-                  onChanged: (v) => setState(() => clientId = v),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) => setState(() => clientId = v),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                label: l10n.silFundingType,
+                initialValue: fundingType,
+                items: const ['ndia_managed', 'plan_managed', 'self_managed']
+                    .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                    .toList(),
+                onChanged: (v) =>
+                    setState(() => fundingType = v ?? 'plan_managed'),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              for (var li = 0; li < lines.length; li++)
+                _QuoteLineEditor(
+                  line: lines[li],
+                  index: li,
+                  canRemove: lines.length > 1,
+                  onRemove: () => setState(() => lines.removeAt(li)),
                 ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: fundingType,
-                  decoration: InputDecoration(labelText: l10n.silFundingType),
-                  items: const ['ndia_managed', 'plan_managed', 'self_managed']
-                      .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                      .toList(),
-                  onChanged: (v) =>
-                      setState(() => fundingType = v ?? 'plan_managed'),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: BauhausActionButton(
+                  text: l10n.silAddQuoteLine,
+                  icon: Icons.add,
+                  isSmall: true,
+                  isOutlined: true,
+                  onPressed: () => setState(() => lines.add(_QuoteLineDraft())),
                 ),
-                const SizedBox(height: 12),
-                for (var li = 0; li < lines.length; li++)
-                  _QuoteLineEditor(
-                    line: lines[li],
-                    index: li,
-                    canRemove: lines.length > 1,
-                    onRemove: () => setState(() => lines.removeAt(li)),
-                  ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        setState(() => lines.add(_QuoteLineDraft())),
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.silAddQuoteLine),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
+            BauhausActionButton(
+              text: l10n.silCreate,
               onPressed: () async {
                 final quote = await ref
                     .read(silQuoteViewModelProvider.notifier)
@@ -549,7 +597,6 @@ class _QuotesTab extends ConsumerWidget {
                 if (dialogContext.mounted)
                   Navigator.of(dialogContext).pop(quote != null);
               },
-              child: Text(l10n.silCreate),
             ),
           ],
         ),
@@ -585,106 +632,88 @@ class _QuoteActions extends ConsumerWidget {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx, setDialogState) => BauhausDialog(
+          tone: BauhausDialogTone.primary,
+          icon: Icons.draw_outlined,
           title: Text(l10n.silQuoteAcceptAction),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.silSignIntro,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.silSignIntro,
+                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const ValueKey('sil_quote_signatory_name_field'),
-                  controller: nameCtrl,
-                  decoration: InputDecoration(
-                    labelText: l10n.silSignatoryName,
-                    hintText: l10n.silSignatoryNameHint,
-                    border: const OutlineInputBorder(),
-                    isDense: true,
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                key: const ValueKey('sil_quote_signatory_name_field'),
+                controller: nameCtrl,
+                label: l10n.silSignatoryName,
+                hintText: l10n.silSignatoryNameHint,
+                onChanged: (_) => setDialogState(() {}),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                key: const ValueKey('sil_quote_signatory_role_dropdown'),
+                label: l10n.silSignatoryRole,
+                initialValue: selectedRole,
+                items: [
+                  DropdownMenuItem(
+                    value: 'participant',
+                    child: Text(l10n.silRoleParticipant),
                   ),
-                  onChanged: (_) => setDialogState(() {}),
+                  DropdownMenuItem(
+                    value: 'guardian',
+                    child: Text(l10n.silRoleGuardian),
+                  ),
+                  DropdownMenuItem(
+                    value: 'plan_manager',
+                    child: Text(l10n.silRolePlanManager),
+                  ),
+                  DropdownMenuItem(
+                    value: 'provider',
+                    child: Text(l10n.silRoleProviderRep),
+                  ),
+                ],
+                onChanged: (val) {
+                  if (val != null) {
+                    setDialogState(() => selectedRole = val);
+                  }
+                },
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                key: const ValueKey('sil_quote_board_lodging_field'),
+                controller: boardCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  key: const ValueKey('sil_quote_signatory_role_dropdown'),
-                  value: selectedRole,
-                  decoration: InputDecoration(
-                    labelText: l10n.silSignatoryRole,
-                    border: const OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                      value: 'participant',
-                      child: Text(l10n.silRoleParticipant),
-                    ),
-                    DropdownMenuItem(
-                      value: 'guardian',
-                      child: Text(l10n.silRoleGuardian),
-                    ),
-                    DropdownMenuItem(
-                      value: 'plan_manager',
-                      child: Text(l10n.silRolePlanManager),
-                    ),
-                    DropdownMenuItem(
-                      value: 'provider',
-                      child: Text(l10n.silRoleProviderRep),
-                    ),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) {
-                      setDialogState(() => selectedRole = val);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const ValueKey('sil_quote_board_lodging_field'),
-                  controller: boardCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: l10n.silBoardLodgingLabel,
-                    hintText: l10n.silBoardLodgingHint,
-                    border: const OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                CheckboxListTile(
-                  key: const ValueKey('sil_quote_consent_checkbox'),
-                  contentPadding: EdgeInsets.zero,
-                  value: confirmed,
-                  onChanged: (val) =>
-                      setDialogState(() => confirmed = val ?? false),
-                  title: Text(
-                    l10n.silDigitalConsentConfirm,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
-                ),
-              ],
-            ),
+                label: l10n.silBoardLodgingLabel,
+                hintText: l10n.silBoardLodgingHint,
+              ),
+              const SizedBox(height: BauhausDesign.space2),
+              BauhausCheckboxTile(
+                key: const ValueKey('sil_quote_consent_checkbox'),
+                value: confirmed,
+                onChanged: (val) => setDialogState(() => confirmed = val),
+                label: l10n.silDigitalConsentConfirm,
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.cancel),
             ),
-            ElevatedButton(
+            BauhausActionButton(
               key: const ValueKey('sil_quote_sign_accept_button'),
+              text: l10n.silSignAndAccept,
               onPressed: (confirmed && nameCtrl.text.trim().isNotEmpty)
                   ? () => Navigator.of(ctx).pop(true)
                   : null,
-              child: Text(l10n.silSignAndAccept),
             ),
           ],
         ),
@@ -762,17 +791,21 @@ class _QuoteActions extends ConsumerWidget {
   ) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.email_outlined,
         title: Text(l10n.silEmailClientAction),
         content: Text(l10n.silEmailClientConfirm),
         actions: [
-          TextButton(
+          BauhausActionButton(
+            text: l10n.cancel,
+            variant: BauhausActionVariant.ghost,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
           ),
-          TextButton(
+          BauhausActionButton(
+            text: l10n.silEmailClientAction,
+            icon: Icons.send_outlined,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.silEmailClientAction),
           ),
         ],
       ),
@@ -1005,74 +1038,126 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
               final billable =
                   roc.status == 'active' || roc.status == 'under_review';
               final plannable = billable && _hasPattern(roc);
-              return Card(
-                child: ListTile(
-                  leading: const Icon(Icons.assignment_outlined),
-                  title: Text(_clientLabel(roc)),
-                  subtitle: Text(
-                    l10n.silRoCSubtitle(
-                      _shortId(roc.id),
-                      roc.status,
-                      roc.supports.length,
-                      roc.reviewSchedule.cadence,
-                    ),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Milestone 4.2 Consent Gate: Activate button for draft RoCs
-                      if (roc.status == 'draft')
-                        IconButton(
-                          icon: const Icon(
-                            Icons.check_circle_outline,
-                            color: Colors.teal,
-                          ),
-                          tooltip: l10n.silActivateRoCTooltip,
-                          onPressed: () => _activateRosterOfCare(roc),
+              final colorScheme = Theme.of(context).colorScheme;
+              return BauhausCard(
+                padding: const EdgeInsets.all(BauhausDesign.space3),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.assignment_outlined,
+                          color: BauhausDesign.primaryBlue,
                         ),
-                      IconButton(
-                        icon: const Icon(Icons.event_available_outlined),
-                        tooltip: plannable
-                            ? l10n.silPlanWeekTooltip
-                            : !billable
-                            ? l10n.silPlanNotBillable
-                            : l10n.silPlanNoPattern,
-                        onPressed: plannable ? () => _planAndStaff(roc) : null,
-                      ),
-                      // SIL shifts through the Schedule Assignment flow so they
-                      // land in the Shift store the roster/invoice paths read.
-                      IconButton(
-                        icon: const Icon(Icons.schedule_outlined),
-                        tooltip: l10n.silAssignShiftsTooltip,
-                        onPressed: billable
-                            ? () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => AssignC2E(
-                                    silContext: {
-                                      'propertyId': roc.propertyId,
-                                      'rosterOfCareId': roc.id,
-                                    },
-                                  ),
+                        const SizedBox(width: BauhausDesign.space3),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _clientLabel(roc),
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.silRoCSubtitle(
+                                  _shortId(roc.id),
+                                  roc.status,
+                                  roc.supports.length,
+                                  roc.reviewSchedule.cadence,
                                 ),
-                              )
-                            : null,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.receipt_long_outlined),
-                        tooltip: billable
-                            ? l10n.silGenerateInvoiceTooltip
-                            : l10n.silInvoiceNotBillable,
-                        onPressed: billable && !_invoicing
-                            ? () => _showInvoiceDialog(roc)
-                            : null,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.rule_outlined),
-                        tooltip: l10n.silAmendRoCTooltip,
-                        onPressed: () => _showAmendRoCDialog(roc),
-                      ),
-                    ],
-                  ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: BauhausDesign.space3),
+                    Wrap(
+                      spacing: BauhausDesign.space2,
+                      runSpacing: BauhausDesign.space2,
+                      children: [
+                        // Milestone 4.2 Consent Gate: Activate button for drafts
+                        if (roc.status == 'draft')
+                          BauhausActionButton(
+                            text: l10n.silActivateRoCTooltip,
+                            tooltip: l10n.silActivateRoCTooltip,
+                            icon: Icons.check_circle_outline,
+                            isSmall: true,
+                            isOutlined: true,
+                            onPressed: () => _activateRosterOfCare(roc),
+                          ),
+                        BauhausActionButton(
+                          text: plannable
+                              ? l10n.silPlanWeekTooltip
+                              : !billable
+                              ? l10n.silPlanNotBillable
+                              : l10n.silPlanNoPattern,
+                          tooltip: plannable
+                              ? l10n.silPlanWeekTooltip
+                              : !billable
+                              ? l10n.silPlanNotBillable
+                              : l10n.silPlanNoPattern,
+                          icon: Icons.event_available_outlined,
+                          isSmall: true,
+                          isOutlined: true,
+                          onPressed: plannable
+                              ? () => _planAndStaff(roc)
+                              : null,
+                        ),
+                        // SIL shifts through the Schedule Assignment flow so
+                        // they land in the Shift store the roster/invoice
+                        // paths read.
+                        BauhausActionButton(
+                          text: l10n.silAssignShiftsTooltip,
+                          tooltip: l10n.silAssignShiftsTooltip,
+                          icon: Icons.schedule_outlined,
+                          isSmall: true,
+                          isOutlined: true,
+                          onPressed: billable
+                              ? () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => AssignC2E(
+                                      silContext: {
+                                        'propertyId': roc.propertyId,
+                                        'rosterOfCareId': roc.id,
+                                      },
+                                    ),
+                                  ),
+                                )
+                              : null,
+                        ),
+                        BauhausActionButton(
+                          text: billable
+                              ? l10n.silGenerateInvoiceTooltip
+                              : l10n.silInvoiceNotBillable,
+                          tooltip: billable
+                              ? l10n.silGenerateInvoiceTooltip
+                              : l10n.silInvoiceNotBillable,
+                          icon: Icons.receipt_long_outlined,
+                          isSmall: true,
+                          isOutlined: true,
+                          onPressed: billable && !_invoicing
+                              ? () => _showInvoiceDialog(roc)
+                              : null,
+                        ),
+                        BauhausActionButton(
+                          text: l10n.silAmendRoCTooltip,
+                          tooltip: l10n.silAmendRoCTooltip,
+                          icon: Icons.rule_outlined,
+                          isSmall: true,
+                          isOutlined: true,
+                          onPressed: () => _showAmendRoCDialog(roc),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               );
             },
@@ -1101,58 +1186,97 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
+        builder: (dialogContext, setState) => BauhausDialog(
+          tone: BauhausDialogTone.info,
+          icon: Icons.rule_outlined,
           title: Text(l10n.silAmendRoCTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < kept.length; i++)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      '${kept[i].supportNumber} · '
-                      '${kept[i].hoursPerWeek}h/wk',
-                    ),
-                    subtitle: Text(kept[i].supportName),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: l10n.silRemoveQuoteLine,
-                      onPressed: () => setState(() => kept.removeAt(i)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < kept.length; i++)
+                Container(
+                  margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BauhausDesign.space3,
+                    vertical: BauhausDesign.space2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(
+                      dialogContext,
+                    ).colorScheme.surfaceContainerLow,
+                    border: Border.all(
+                      color: Theme.of(dialogContext).colorScheme.outline,
+                      width: 1.5,
                     ),
                   ),
-                for (var i = 0; i < added.length; i++)
-                  _QuoteLineEditor(
-                    line: added[i],
-                    index: kept.length + i,
-                    canRemove: true,
-                    onRemove: () => setState(() => added.removeAt(i)),
-                  ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        setState(() => added.add(_QuoteLineDraft())),
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.silAddQuoteLine),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${kept[i].supportNumber} · '
+                              '${kept[i].hoursPerWeek}h/wk',
+                              style: Theme.of(dialogContext)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              kept[i].supportName,
+                              style: Theme.of(dialogContext).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      dialogContext,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      BauhausIconButton(
+                        icon: Icons.delete_outline,
+                        tooltip: l10n.silRemoveQuoteLine,
+                        isSmall: true,
+                        onPressed: () => setState(() => kept.removeAt(i)),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: noteController,
-                  decoration: InputDecoration(labelText: l10n.silAmendNote),
+              for (var i = 0; i < added.length; i++)
+                _QuoteLineEditor(
+                  line: added[i],
+                  index: kept.length + i,
+                  canRemove: true,
+                  onRemove: () => setState(() => added.removeAt(i)),
                 ),
-              ],
-            ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: BauhausActionButton(
+                  text: l10n.silAddQuoteLine,
+                  icon: Icons.add,
+                  isSmall: true,
+                  isOutlined: true,
+                  onPressed: () => setState(() => added.add(_QuoteLineDraft())),
+                ),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: noteController,
+                label: l10n.silAmendNote,
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
+            BauhausActionButton(
+              text: l10n.save,
               onPressed: () async {
                 final note = noteController.text.trim();
                 if (note.isEmpty) {
@@ -1213,7 +1337,6 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
                   }
                 }
               },
-              child: Text(l10n.save),
             ),
           ],
         ),
@@ -1243,61 +1366,113 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
-          title: Text(l10n.silInvoiceDialogTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.silBillingPeriod),
-                subtitle: Text(
-                  '${_formatDate(range.start)} → ${_formatDate(range.end)}',
-                ),
-                trailing: const Icon(Icons.date_range_outlined),
-                onTap: () async {
-                  final picked = await showBauhausDateRangePicker(
-                    context: dialogContext,
-                    initialStart: range.start,
-                    initialEnd: range.end,
-                    firstDate: DateTime(now.year - 3),
-                    lastDate: DateTime(now.year + 3),
-                  );
-                  if (picked != null) setState(() => range = picked);
-                },
+        builder: (dialogContext, setState) {
+          final theme = Theme.of(dialogContext);
+          final colorScheme = theme.colorScheme;
+          Widget pickerTile({
+            required String label,
+            required String value,
+            required IconData icon,
+            required VoidCallback onTap,
+          }) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                border: Border.all(color: colorScheme.outline, width: 2),
               ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.silDueDateOptional),
-                subtitle: Text(
-                  dueDate == null
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(BauhausDesign.space3),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                label,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                value,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(icon, color: BauhausDesign.primaryBlue),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          return BauhausDialog(
+            tone: BauhausDialogTone.primary,
+            icon: Icons.receipt_long_outlined,
+            title: Text(l10n.silInvoiceDialogTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                pickerTile(
+                  label: l10n.silBillingPeriod,
+                  value:
+                      '${_formatDate(range.start)} → ${_formatDate(range.end)}',
+                  icon: Icons.date_range_outlined,
+                  onTap: () async {
+                    final picked = await showBauhausDateRangePicker(
+                      context: dialogContext,
+                      initialStart: range.start,
+                      initialEnd: range.end,
+                      firstDate: DateTime(now.year - 3),
+                      lastDate: DateTime(now.year + 3),
+                    );
+                    if (picked != null) setState(() => range = picked);
+                  },
+                ),
+                pickerTile(
+                  label: l10n.silDueDateOptional,
+                  value: dueDate == null
                       ? l10n.silDueDateDefault
                       : _formatDate(dueDate!),
+                  icon: Icons.event_outlined,
+                  onTap: () async {
+                    final picked = await showBauhausDatePicker(
+                      context: dialogContext,
+                      initialDate: dueDate ?? range.end,
+                      firstDate: range.start,
+                      lastDate: DateTime(now.year + 5),
+                    );
+                    if (picked != null) setState(() => dueDate = picked);
+                  },
                 ),
-                trailing: const Icon(Icons.event_outlined),
-                onTap: () async {
-                  final picked = await showBauhausDatePicker(
-                    context: dialogContext,
-                    initialDate: dueDate ?? range.end,
-                    firstDate: range.start,
-                    lastDate: DateTime(now.year + 5),
-                  );
-                  if (picked != null) setState(() => dueDate = picked);
-                },
+              ],
+            ),
+            actions: [
+              BauhausActionButton(
+                text: l10n.cancel,
+                variant: BauhausActionVariant.ghost,
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+              ),
+              BauhausActionButton(
+                text: l10n.generate,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
               ),
             ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.generate),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
 
@@ -1353,31 +1528,36 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
 
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.info,
+        icon: Icons.receipt_long_outlined,
         title: Text(invoiceL10n.silInvoiceReadyTitle),
         content: Text(
           '${invoiceL10n.silInvoiceCreated(invoice.invoiceNumber)}$routeLabel$replayNote',
         ),
         actions: [
-          TextButton(
+          BauhausActionButton(
+            text: invoiceL10n.close,
+            variant: BauhausActionVariant.ghost,
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(invoiceL10n.close),
           ),
           if (invoice.invoiceId.isNotEmpty) ...[
-            OutlinedButton(
+            BauhausActionButton(
+              text: invoiceL10n.silViewAction,
+              isOutlined: true,
               onPressed: () {
                 Navigator.of(dialogContext).pop();
                 _openInvoice(invoice.invoiceId);
               },
-              child: Text(invoiceL10n.silViewAction),
             ),
-            FilledButton(
+            BauhausActionButton(
               key: const ValueKey('sil_invoice_dispatch_button'),
+              text: invoiceL10n.silDispatchAction,
+              icon: Icons.send_outlined,
               onPressed: () {
                 Navigator.of(dialogContext).pop();
                 _dispatchInvoice(invoice);
               },
-              child: Text(invoiceL10n.silDispatchAction),
             ),
           ],
         ],
@@ -1392,19 +1572,23 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.send_outlined,
         title: Text(
           dispatchL10n.silDispatchConfirmTitle(invoice.invoiceNumber),
         ),
         content: Text(dispatchL10n.silDispatchConfirmBody),
         actions: [
-          TextButton(
+          BauhausActionButton(
+            text: dispatchL10n.cancel,
+            variant: BauhausActionVariant.ghost,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dispatchL10n.cancel),
           ),
-          FilledButton(
+          BauhausActionButton(
+            text: dispatchL10n.silDispatchSend,
+            icon: Icons.send_outlined,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dispatchL10n.silDispatchSend),
           ),
         ],
       ),
@@ -1483,57 +1667,48 @@ class _ConsentBypassDialogState extends State<_ConsentBypassDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
-      title: Row(
-        children: [
-          const Icon(Icons.gavel_outlined, color: BauhausDesign.primaryRed),
-          const SizedBox(width: 8),
-          Text(l10n.silConsentRequiredTitle),
-        ],
-      ),
+    return BauhausDialog(
+      tone: BauhausDialogTone.danger,
+      icon: Icons.gavel_outlined,
+      title: Text(l10n.silConsentRequiredTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.errorMessage),
-          const SizedBox(height: 12),
+          const SizedBox(height: BauhausDesign.space3),
           Text(
             l10n.silConsentRequiredSubtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: BauhausDesign.space4),
           const Divider(),
-          const SizedBox(height: 8),
+          const SizedBox(height: BauhausDesign.space3),
           Text(
             l10n.silEmergencyBypass,
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 6),
-          TextField(
+          const SizedBox(height: BauhausDesign.space2),
+          BauhausTextField(
             controller: _controller,
-            decoration: InputDecoration(
-              hintText: l10n.silBypassReasonHint,
-              border: const OutlineInputBorder(),
-              isDense: true,
-            ),
+            hintText: l10n.silBypassReasonHint,
             maxLines: 2,
           ),
         ],
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: MaterialLocalizations.of(context).cancelButtonLabel,
+          variant: BauhausActionVariant.ghost,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: BauhausDesign.primary,
-            foregroundColor: BauhausDesign.textDark,
-          ),
+        BauhausActionButton(
+          text: l10n.silEmergencyBypass,
+          variant: BauhausActionVariant.danger,
           onPressed: () {
             final reason = _controller.text.trim();
             if (reason.isEmpty) {
@@ -1545,7 +1720,6 @@ class _ConsentBypassDialogState extends State<_ConsentBypassDialog> {
             Navigator.of(context).pop();
             widget.onBypass(reason);
           },
-          child: Text(l10n.silEmergencyBypass),
         ),
       ],
     );
@@ -1641,64 +1815,81 @@ class _QuoteLineEditorState extends State<_QuoteLineEditor> {
               ),
             ),
             if (widget.canRemove)
-              IconButton(
+              BauhausIconButton(
                 tooltip: l10n.silRemoveQuoteLine,
-                icon: const Icon(Icons.delete_outline),
+                icon: Icons.delete_outline,
+                isSmall: true,
                 onPressed: widget.onRemove,
               ),
           ],
         ),
-        TextField(
+        const SizedBox(height: BauhausDesign.space2),
+        BauhausTextField(
           controller: line.supportController,
-          decoration: InputDecoration(
-            labelText: l10n.silSupportItemNumber,
-            // Example NDIS support-item number: a data value, not prose.
-            hintText: '01_011_0107_1_1',
-          ),
+          label: l10n.silSupportItemNumber,
+          // Example NDIS support-item number: a data value, not prose.
+          hintText: '01_011_0107_1_1',
         ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: line.hoursController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: l10n.silHoursPerWeek),
+        const SizedBox(height: BauhausDesign.space3),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: BauhausTextField(
+                controller: line.hoursController,
+                label: l10n.silHoursPerWeek,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+            ),
+            const SizedBox(width: BauhausDesign.space2),
+            Expanded(
+              child: BauhausTextField(
+                controller: line.priceController,
+                label: l10n.silUnitPrice,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: line.priceController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: l10n.silUnitPrice),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: BauhausDesign.space3),
         Text(
           l10n.silWeeklyPattern,
           style: Theme.of(context).textTheme.labelLarge,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: BauhausDesign.space2),
         Wrap(
-          spacing: 6,
+          spacing: BauhausDesign.space1,
+          runSpacing: BauhausDesign.space1,
           // Day abbreviations double as the API `days` values
           // ('Mon'..'Sun'), so they stay untranslated.
           children: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
               .map(
-                (d) => FilterChip(
-                  label: Text(d),
-                  selected: line.selectedDays.contains(d),
-                  onSelected: (on) => setState(() {
-                    if (on) {
+                (d) => BauhausChip(
+                  label: d,
+                  isSmall: true,
+                  isSelected: line.selectedDays.contains(d),
+                  onTap: () => setState(() {
+                    if (!line.selectedDays.remove(d)) {
                       line.selectedDays.add(d);
-                    } else {
-                      line.selectedDays.remove(d);
                     }
                   }),
                 ),
               )
               .toList(),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: BauhausDesign.space3),
         Row(
           children: [
             Expanded(
-              child: OutlinedButton(
+              child: BauhausActionButton(
+                text: l10n.silStart(_QuoteLineDraft.fmt(line.startTime)),
+                icon: Icons.schedule_outlined,
+                isSmall: true,
+                isOutlined: true,
                 onPressed: () async {
                   final t = await showBauhausTimePicker(
                     context: context,
@@ -1706,20 +1897,15 @@ class _QuoteLineEditorState extends State<_QuoteLineEditor> {
                   );
                   if (t != null) setState(() => line.startTime = t);
                 },
-                // scaleDown + maxLines keeps both time buttons on one line so
-                // they never differ in height (Start wrapped where End didn't).
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    l10n.silStart(_QuoteLineDraft.fmt(line.startTime)),
-                    maxLines: 1,
-                  ),
-                ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: BauhausDesign.space2),
             Expanded(
-              child: OutlinedButton(
+              child: BauhausActionButton(
+                text: l10n.silEnd(_QuoteLineDraft.fmt(line.endTime)),
+                icon: Icons.schedule_outlined,
+                isSmall: true,
+                isOutlined: true,
                 onPressed: () async {
                   final t = await showBauhausTimePicker(
                     context: context,
@@ -1727,18 +1913,11 @@ class _QuoteLineEditorState extends State<_QuoteLineEditor> {
                   );
                   if (t != null) setState(() => line.endTime = t);
                 },
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    l10n.silEnd(_QuoteLineDraft.fmt(line.endTime)),
-                    maxLines: 1,
-                  ),
-                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: BauhausDesign.space3),
         const Divider(),
       ],
     );
@@ -1849,6 +2028,7 @@ class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
         BauhausSectionHeader(
           title: l10n.silRatioRulesTitle,
           subtitle: l10n.silRatioRulesDesc,
+          padding: const EdgeInsets.symmetric(horizontal: BauhausDesign.space3),
         ),
         // Own row so the action can never collide with the header text.
         Align(
@@ -2056,126 +2236,148 @@ class _RatioRuleDialogState extends State<_RatioRuleDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final canSubmit = _nameCtrl.text.trim().isNotEmpty;
-    return AlertDialog(
+    return BauhausDialog(
+      tone: BauhausDialogTone.info,
+      icon: Icons.balance_outlined,
       title: Text(
         widget.rule == null ? l10n.silRatioRuleNew : l10n.silRatioRuleEdit,
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BauhausTextField(
-              controller: _nameCtrl,
-              label: l10n.silRatioRuleName,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Text(l10n.silRatioShiftType),
-            Wrap(
-              spacing: BauhausDesign.space2,
-              children: [
-                for (final type in widget.shiftTypes)
-                  BauhausChip(
-                    label: type,
-                    isSelected: _shiftType == type,
-                    onTap: () => setState(() => _shiftType = type),
-                  ),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Row(
-              children: [
-                Expanded(
-                  child: BauhausTextField(
-                    controller: _staffCtrl,
-                    label: l10n.silRatioStaff,
-                    keyboardType: TextInputType.number,
-                  ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BauhausTextField(
+            controller: _nameCtrl,
+            label: l10n.silRatioRuleName,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Text(
+            l10n.silRatioShiftType,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: BauhausDesign.space2),
+          Wrap(
+            spacing: BauhausDesign.space2,
+            runSpacing: BauhausDesign.space2,
+            children: [
+              for (final type in widget.shiftTypes)
+                BauhausChip(
+                  label: type,
+                  isSmall: true,
+                  isSelected: _shiftType == type,
+                  onTap: () => setState(() => _shiftType = type),
                 ),
-                const SizedBox(width: BauhausDesign.space2),
-                Expanded(
-                  child: BauhausTextField(
-                    controller: _participantsCtrl,
-                    label: l10n.silRatioParticipants,
-                    keyboardType: TextInputType.number,
-                  ),
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Row(
+            children: [
+              Expanded(
+                child: BauhausTextField(
+                  controller: _staffCtrl,
+                  label: l10n.silRatioStaff,
+                  keyboardType: TextInputType.number,
                 ),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Row(
-              children: [
-                Expanded(
-                  child: BauhausTextField(
-                    controller: _minCtrl,
-                    label: l10n.silRatioMinParticipants,
-                    keyboardType: TextInputType.number,
-                  ),
+              ),
+              const SizedBox(width: BauhausDesign.space2),
+              Expanded(
+                child: BauhausTextField(
+                  controller: _participantsCtrl,
+                  label: l10n.silRatioParticipants,
+                  keyboardType: TextInputType.number,
                 ),
-                const SizedBox(width: BauhausDesign.space2),
-                Expanded(
-                  child: BauhausTextField(
-                    controller: _maxCtrl,
-                    label: l10n.silRatioMaxParticipants,
-                    keyboardType: TextInputType.number,
-                  ),
+              ),
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Row(
+            children: [
+              Expanded(
+                child: BauhausTextField(
+                  controller: _minCtrl,
+                  label: l10n.silRatioMinParticipants,
+                  keyboardType: TextInputType.number,
                 ),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Text(l10n.silRatioProperties),
-            Wrap(
-              spacing: BauhausDesign.space2,
-              children: [
-                for (final entry in widget.propertyNames.entries)
-                  BauhausChip(
-                    label: entry.value,
-                    isSelected: _propertyIds.contains(entry.key),
-                    onTap: () => setState(() {
-                      if (_propertyIds.contains(entry.key)) {
-                        _propertyIds.remove(entry.key);
-                      } else {
-                        _propertyIds.add(entry.key);
-                      }
-                    }),
-                  ),
-                if (widget.propertyNames.isEmpty) Text(l10n.silRatioAny),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Text(l10n.silRatioDesignCategories),
-            Wrap(
-              spacing: BauhausDesign.space2,
-              children: [
-                for (final category in widget.designCategories)
-                  BauhausChip(
-                    label: category,
-                    isSelected: _categories.contains(category),
-                    onTap: () => setState(() {
-                      if (_categories.contains(category)) {
-                        _categories.remove(category);
-                      } else {
-                        _categories.add(category);
-                      }
-                    }),
-                  ),
-              ],
-            ),
-            CheckboxListTile(
-              value: _isActive,
-              onChanged: (v) => setState(() => _isActive = v ?? true),
-              title: Text(l10n.silRatioActive),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: BauhausDesign.space2),
+              Expanded(
+                child: BauhausTextField(
+                  controller: _maxCtrl,
+                  label: l10n.silRatioMaxParticipants,
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Text(
+            l10n.silRatioProperties,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: BauhausDesign.space2),
+          Wrap(
+            spacing: BauhausDesign.space2,
+            runSpacing: BauhausDesign.space2,
+            children: [
+              for (final entry in widget.propertyNames.entries)
+                BauhausChip(
+                  label: entry.value,
+                  isSmall: true,
+                  isSelected: _propertyIds.contains(entry.key),
+                  onTap: () => setState(() {
+                    if (_propertyIds.contains(entry.key)) {
+                      _propertyIds.remove(entry.key);
+                    } else {
+                      _propertyIds.add(entry.key);
+                    }
+                  }),
+                ),
+              if (widget.propertyNames.isEmpty)
+                Text(
+                  l10n.silRatioAny,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Text(
+            l10n.silRatioDesignCategories,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: BauhausDesign.space2),
+          Wrap(
+            spacing: BauhausDesign.space2,
+            runSpacing: BauhausDesign.space2,
+            children: [
+              for (final category in widget.designCategories)
+                BauhausChip(
+                  label: category,
+                  isSmall: true,
+                  isSelected: _categories.contains(category),
+                  onTap: () => setState(() {
+                    if (_categories.contains(category)) {
+                      _categories.remove(category);
+                    } else {
+                      _categories.add(category);
+                    }
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          BauhausCheckboxTile(
+            value: _isActive,
+            onChanged: (v) => setState(() => _isActive = v),
+            label: l10n.silRatioActive,
+          ),
+        ],
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: l10n.cancel,
+          variant: BauhausActionVariant.ghost,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
         ),
         BauhausActionButton(
           text: l10n.save,

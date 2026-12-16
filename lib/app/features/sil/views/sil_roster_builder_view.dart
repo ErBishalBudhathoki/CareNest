@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
@@ -119,14 +120,63 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
     }
     final selected = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => SimpleDialog(
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.info,
+        icon: Icons.person_add_alt,
         title: Text(l10n.silRosterAssignWorker),
-        children: [
-          for (final e in _employees)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(dialogContext).pop(e),
-              child: Text(_employeeLabel(e)),
-            ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final e in _employees)
+              Padding(
+                padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(dialogContext).colorScheme.surface,
+                    border: Border.all(
+                      color: Theme.of(dialogContext).colorScheme.outline,
+                      width: 2,
+                    ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => Navigator.of(dialogContext).pop(e),
+                      borderRadius: BorderRadius.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(BauhausDesign.space3),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _employeeLabel(e),
+                                style: Theme.of(dialogContext)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right,
+                              color: Theme.of(
+                                dialogContext,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          BauhausActionButton(
+            text: l10n.cancel,
+            variant: BauhausActionVariant.ghost,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
         ],
       ),
     );
@@ -217,34 +267,26 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
             errStr.toLowerCase().contains('understaffed')) {
           showDialog<void>(
             context: context,
-            builder: (ctx) => AlertDialog(
-              title: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: BauhausDesign.warning,
-                  ),
-                  SizedBox(width: 8),
-                  Text(AppLocalizations.of(ctx)!.silRosterRatioBreachTitle),
-                ],
-              ),
+            builder: (ctx) => BauhausDialog(
+              tone: BauhausDialogTone.danger,
+              icon: Icons.warning_amber_rounded,
+              title: Text(AppLocalizations.of(ctx)!.silRosterRatioBreachTitle),
               content: Text(
                 AppLocalizations.of(ctx)!.silRosterRatioBreachMessage,
               ),
               actions: [
-                TextButton(
+                BauhausActionButton(
+                  text: AppLocalizations.of(ctx)!.silRosterBackToRoster,
+                  variant: BauhausActionVariant.ghost,
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(AppLocalizations.of(ctx)!.silRosterBackToRoster),
                 ),
-                TextButton(
+                BauhausActionButton(
+                  text: AppLocalizations.of(ctx)!.silRosterOverridePublish,
+                  variant: BauhausActionVariant.danger,
                   onPressed: () {
                     Navigator.of(ctx).pop();
                     _publish(forceOverride: true);
                   },
-                  child: Text(
-                    AppLocalizations.of(ctx)!.silRosterOverridePublish,
-                    style: TextStyle(color: BauhausDesign.primaryRed),
-                  ),
                 ),
               ],
             ),
@@ -372,8 +414,15 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
                     padding: const EdgeInsets.all(12),
                     children: [
                       if (roster.ratioWarnings.isNotEmpty)
-                        Card(
-                          color: Theme.of(context).colorScheme.errorContainer,
+                        BauhausCard(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.errorContainer,
+                          borderColor: Theme.of(context).colorScheme.error,
+                          padding: const EdgeInsets.all(BauhausDesign.space3),
+                          margin: const EdgeInsets.only(
+                            bottom: BauhausDesign.space3,
+                          ),
                           child: Builder(
                             builder: (context) {
                               // Text inside must pair with errorContainer
@@ -384,27 +433,24 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
                               final warnColor = Theme.of(
                                 context,
                               ).colorScheme.onErrorContainer;
-                              return Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.silRosterWarnings,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: warnColor,
-                                      ),
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.silRosterWarnings,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: warnColor,
                                     ),
-                                    const SizedBox(height: 4),
-                                    ...roster.ratioWarnings.map(
-                                      (w) => Text(
-                                        '• ${w.message}',
-                                        style: TextStyle(color: warnColor),
-                                      ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  ...roster.ratioWarnings.map(
+                                    (w) => Text(
+                                      '• ${w.message}',
+                                      style: TextStyle(color: warnColor),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               );
                             },
                           ),
@@ -436,25 +482,50 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
         ? start
         : '$start–$end';
 
-    return Card(
-      child: ListTile(
-        leading: Icon(Icons.event, color: color),
-        title: Text(entry.shiftType),
-        subtitle: Text(
-          '$timeRange · ${l10n.silRosterStaffCount(entry.assignedStaff, entry.requiredStaff)}',
-        ),
-        onTap: unassigned ? () => _assign(entry) : null,
-        trailing: unassigned
-            ? ActionChip(
-                avatar: const Icon(Icons.person_add_alt, size: 18),
-                label: Text(l10n.silRosterAssign),
-                onPressed: () => _assign(entry),
-              )
-            : Chip(
-                label: Text(entry.compliance),
-                backgroundColor: color.withValues(alpha: 0.12),
-                side: BorderSide(color: color),
-              ),
+    return BauhausCard(
+      margin: const EdgeInsets.only(bottom: BauhausDesign.space3),
+      padding: const EdgeInsets.all(BauhausDesign.space3),
+      onTap: unassigned ? () => _assign(entry) : null,
+      child: Row(
+        children: [
+          Icon(Icons.event, color: color),
+          const SizedBox(width: BauhausDesign.space3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.shiftType,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$timeRange · ${l10n.silRosterStaffCount(entry.assignedStaff, entry.requiredStaff)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: BauhausDesign.space2),
+          if (unassigned)
+            BauhausActionButton(
+              text: l10n.silRosterAssign,
+              icon: Icons.person_add_alt,
+              isSmall: true,
+              onPressed: () => _assign(entry),
+            )
+          else
+            BauhausChip(
+              label: entry.compliance,
+              isSmall: true,
+              isSelected: entry.compliance == 'ok',
+              color: color,
+            ),
+        ],
       ),
     );
   }

@@ -574,54 +574,57 @@ class _AgreementWizardDialogState
     ];
     final canSave = !_saving && _clientId != null;
 
-    return AlertDialog(
+    final colorScheme = Theme.of(context).colorScheme;
+    final headerFg = BauhausDesign.readableOnColor(colorScheme.secondary);
+
+    return BauhausDialog(
+      tone: BauhausDialogTone.info,
+      icon: Icons.description_outlined,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.silAgreementWizardTitle),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             '${_step + 1}/$_stepCount · ${stepTitles[_step]}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: headerFg,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
       ),
-      content: SizedBox(
-        width: 380,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_step == 0) _buildPartiesStep(l10n),
-              if (_step == 1) _buildSupportsStep(l10n),
-              if (_step == 2) _buildPeriodStep(l10n),
-              if (_step == 3) _buildClausesStep(l10n),
-              if (_step == 4) _buildReviewStep(l10n),
-              if (_saveError != null) ...[
-                const SizedBox(height: BauhausDesign.space3),
-                Text(
-                  _saveError!,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_step == 0) _buildPartiesStep(l10n),
+          if (_step == 1) _buildSupportsStep(l10n),
+          if (_step == 2) _buildPeriodStep(l10n),
+          if (_step == 3) _buildClausesStep(l10n),
+          if (_step == 4) _buildReviewStep(l10n),
+          if (_saveError != null) ...[
+            const SizedBox(height: BauhausDesign.space3),
+            Text(
+              _saveError!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
+            ),
+          ],
+        ],
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: l10n.cancel,
+          variant: BauhausActionVariant.ghost,
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
         ),
         if (_step > 0)
-          TextButton(
+          BauhausActionButton(
+            text: l10n.silAgreementBack,
+            isOutlined: true,
             onPressed: _saving ? null : () => _goTo(_step - 1),
-            child: Text(l10n.silAgreementBack),
           ),
         if (_step < _stepCount - 1)
           BauhausActionButton(
@@ -643,33 +646,51 @@ class _AgreementWizardDialogState
     required String value,
     required VoidCallback onPressed,
   }) {
-    final textTheme = Theme.of(context).textTheme;
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space1,
-          vertical: BauhausDesign.space2,
-        ),
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.zero,
+        border: Border.all(color: colorScheme.outline, width: 2),
+        boxShadow: const [BauhausDesign.shadowHardSm],
       ),
-      onPressed: onPressed,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.zero,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: BauhausDesign.space1,
+              vertical: BauhausDesign.space2,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  value,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ],
+            ),
           ),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.labelLarge,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -686,9 +707,9 @@ class _AgreementWizardDialogState
           ),
         ),
         const SizedBox(height: BauhausDesign.space3),
-        DropdownButtonFormField<String>(
+        BauhausDropdownField<String>(
+          label: l10n.silAgreementParticipant,
           initialValue: _clientId,
-          decoration: InputDecoration(labelText: l10n.silAgreementParticipant),
           items: withId
               .map(
                 (c) =>
@@ -932,9 +953,9 @@ class _AgreementWizardDialogState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DropdownButtonFormField<String>(
+        BauhausDropdownField<String>(
+          label: l10n.silAgreementState,
           initialValue: _stateCode,
-          decoration: InputDecoration(labelText: l10n.silAgreementState),
           items: _auStates
               .map((s) => DropdownMenuItem(value: s, child: Text(s)))
               .toList(),
@@ -1303,72 +1324,74 @@ class _AgreementDetailDialogState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
+        builder: (dialogContext, setDialogState) => BauhausDialog(
+          tone: BauhausDialogTone.info,
+          icon: Icons.upload_file_outlined,
           title: Text(l10n.silAgreementSignExternallyTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.silAgreementSignExternallyHint,
-                  style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
-                  ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.silAgreementSignExternallyHint,
+                style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(height: BauhausDesign.space3),
-                BauhausActionButton(
-                  text: pickedPath == null
-                      ? l10n.silAgreementAttachPdf
-                      : '${l10n.silAgreementPdfAttached}: $pickedName',
-                  icon: Icons.upload_file_outlined,
-                  isOutlined: true,
-                  isFullWidth: true,
-                  onPressed: () async {
-                    final result = await FilePicker.pickFiles(
-                      type: FileType.custom,
-                      allowedExtensions: ['pdf'],
-                    );
-                    final file = result?.files.single;
-                    if (file?.path != null) {
-                      setDialogState(() {
-                        pickedPath = file!.path;
-                        pickedName = file.name;
-                      });
-                    }
-                  },
-                ),
-                const SizedBox(height: BauhausDesign.space3),
-                BauhausTextField(
-                  controller: nameController,
-                  label: l10n.silAgreementSignatoryName,
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Wrap(
-                  spacing: BauhausDesign.space2,
-                  children: [
-                    for (final r in const [
-                      'participant',
-                      'guardian',
-                      'nominee',
-                      'advocate',
-                      'provider',
-                    ])
-                      BauhausChip(
-                        label: r,
-                        isSmall: true,
-                        isSelected: role == r,
-                        onTap: () => setDialogState(() => role = r),
-                      ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausActionButton(
+                text: pickedPath == null
+                    ? l10n.silAgreementAttachPdf
+                    : '${l10n.silAgreementPdfAttached}: $pickedName',
+                icon: Icons.upload_file_outlined,
+                isOutlined: true,
+                isFullWidth: true,
+                onPressed: () async {
+                  final result = await FilePicker.pickFiles(
+                    type: FileType.custom,
+                    allowedExtensions: ['pdf'],
+                  );
+                  final file = result?.files.single;
+                  if (file?.path != null) {
+                    setDialogState(() {
+                      pickedPath = file!.path;
+                      pickedName = file.name;
+                    });
+                  }
+                },
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: nameController,
+                label: l10n.silAgreementSignatoryName,
+              ),
+              const SizedBox(height: BauhausDesign.space2),
+              Wrap(
+                spacing: BauhausDesign.space2,
+                runSpacing: BauhausDesign.space2,
+                children: [
+                  for (final r in const [
+                    'participant',
+                    'guardian',
+                    'nominee',
+                    'advocate',
+                    'provider',
+                  ])
+                    BauhausChip(
+                      label: r,
+                      isSmall: true,
+                      isSelected: role == r,
+                      onTap: () => setDialogState(() => role = r),
+                    ),
+                ],
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
             ),
             BauhausActionButton(
               text: l10n.save,
@@ -1451,7 +1474,11 @@ class _AgreementDetailDialogState
         _agreement.externalSignedPdfUrl.isNotEmpty ||
         _agreement.signedPdfUrl.isNotEmpty;
 
-    return AlertDialog(
+    final headerFg = BauhausDesign.readableOnColor(colorScheme.primary);
+
+    return BauhausDialog(
+      tone: BauhausDialogTone.primary,
+      icon: Icons.description_outlined,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1459,184 +1486,182 @@ class _AgreementDetailDialogState
           Text(
             '${_agreement.agreementNumber} · ${_agreement.status}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+              color: headerFg,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
       ),
-      content: SizedBox(
-        width: 380,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_error != null) ...[
-                Text(
-                  _error!,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-              ],
-              if (calc != null) ...[
-                Text(
-                  l10n.silAgreementStepReview,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: BauhausDesign.space1),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.silAgreementWeeklyTotal,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                    Text(
-                      '\$${calc.totals.weeklyAmount.toStringAsFixed(2)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.silAgreementPeriodTotal,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                    Text(
-                      '\$${calc.totals.periodAmount.toStringAsFixed(2)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.silAgreementAnnualised,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                    Text(
-                      '\$${calc.totals.annualisedAmount.toStringAsFixed(2)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${l10n.silAgreementWeeks} · ${l10n.silAgreementYears}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                    Text(
-                      '${calc.totals.periodWeeks.toStringAsFixed(2)} · '
-                      '${calc.totals.years.toStringAsFixed(2)}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                for (final line in calc.lines)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Text(
-                      '${line.supportNumber} · '
-                      '${line.hoursPerWeek.toStringAsFixed(1)}h/wk · '
-                      '\$${line.periodAmount.toStringAsFixed(2)}'
-                      '${line.phOccurrences > 0 ? ' · PH ${line.phOccurrences}' : ''}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_error != null) ...[
+            Text(
+              _error!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
+            ),
+            const SizedBox(height: BauhausDesign.space2),
+          ],
+          if (calc != null) ...[
+            Text(
+              l10n.silAgreementStepReview,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: BauhausDesign.space1),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.silAgreementWeeklyTotal,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                if (calc.phOccurrences.isNotEmpty) ...[
-                  const SizedBox(height: BauhausDesign.space2),
-                  Text(
-                    '${l10n.silAgreementHolidayRated} (${calc.phOccurrences.length})',
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  for (final o in calc.phOccurrences)
-                    Text(
-                      '${o.date} · ${o.supportNumber} → ${o.phSupportNumber} '
-                      '(\$${o.phUnitPrice.toStringAsFixed(2)}'
-                      '${o.phFallback ? ', ${l10n.silAgreementPhFallback}' : ''})',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-                const SizedBox(height: BauhausDesign.space3),
-              ],
-              if (_agreement.sections.isNotEmpty) ...[
-                Text(
-                  l10n.silAgreementStepClauses,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: BauhausDesign.space1),
-                for (final section in _agreement.sections)
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    childrenPadding: EdgeInsets.zero,
-                    title: Text(
-                      section.title.isEmpty ? section.key : section.title,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          section.body,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                      const SizedBox(height: BauhausDesign.space2),
-                    ],
-                  ),
-                const SizedBox(height: BauhausDesign.space2),
-              ],
-              if (_agreement.history.isNotEmpty) ...[
                 Text(
-                  l10n.silAgreementHistory,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                  '\$${calc.totals.weeklyAmount.toStringAsFixed(2)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                for (final entry in _agreement.history)
-                  Text(
-                    '${entry.at?.split('T').first ?? ''} · ${entry.action}'
-                    '${entry.by.isEmpty ? '' : ' · ${entry.by}'}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
               ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.silAgreementPeriodTotal,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                Text(
+                  '\$${calc.totals.periodAmount.toStringAsFixed(2)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.silAgreementAnnualised,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                Text(
+                  '\$${calc.totals.annualisedAmount.toStringAsFixed(2)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${l10n.silAgreementWeeks} · ${l10n.silAgreementYears}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                Text(
+                  '${calc.totals.periodWeeks.toStringAsFixed(2)} · '
+                  '${calc.totals.years.toStringAsFixed(2)}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+            const SizedBox(height: BauhausDesign.space2),
+            for (final line in calc.lines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(
+                  '${line.supportNumber} · '
+                  '${line.hoursPerWeek.toStringAsFixed(1)}h/wk · '
+                  '\$${line.periodAmount.toStringAsFixed(2)}'
+                  '${line.phOccurrences > 0 ? ' · PH ${line.phOccurrences}' : ''}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            if (calc.phOccurrences.isNotEmpty) ...[
+              const SizedBox(height: BauhausDesign.space2),
+              Text(
+                '${l10n.silAgreementHolidayRated} (${calc.phOccurrences.length})',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              for (final o in calc.phOccurrences)
+                Text(
+                  '${o.date} · ${o.supportNumber} → ${o.phSupportNumber} '
+                  '(\$${o.phUnitPrice.toStringAsFixed(2)}'
+                  '${o.phFallback ? ', ${l10n.silAgreementPhFallback}' : ''})',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
             ],
-          ),
-        ),
+            const SizedBox(height: BauhausDesign.space3),
+          ],
+          if (_agreement.sections.isNotEmpty) ...[
+            Text(
+              l10n.silAgreementStepClauses,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: BauhausDesign.space1),
+            for (final section in _agreement.sections)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: Text(
+                  section.title.isEmpty ? section.key : section.title,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      section.body,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  const SizedBox(height: BauhausDesign.space2),
+                ],
+              ),
+            const SizedBox(height: BauhausDesign.space2),
+          ],
+          if (_agreement.history.isNotEmpty) ...[
+            Text(
+              l10n.silAgreementHistory,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            for (final entry in _agreement.history)
+              Text(
+                '${entry.at?.split('T').first ?? ''} · ${entry.action}'
+                '${entry.by.isEmpty ? '' : ' · ${entry.by}'}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
+        ],
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: l10n.silAgreementSharePdf,
+          isOutlined: locked,
           onPressed: _sharePdf,
-          child: Text(l10n.silAgreementSharePdf),
         ),
         if (hasPdf)
-          TextButton(
+          BauhausActionButton(
+            text: l10n.silAgreementSignedPdf,
+            isOutlined: true,
             onPressed: _openSignedPdf,
-            child: Text(l10n.silAgreementSignedPdf),
           ),
         if (!locked)
           BauhausActionButton(
@@ -1654,9 +1679,10 @@ class _AgreementDetailDialogState
             isLoading: _busy,
             onPressed: _pickAndMarkExternallySigned,
           ),
-        TextButton(
+        BauhausActionButton(
+          text: l10n.silAgreementClose,
+          variant: BauhausActionVariant.ghost,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.silAgreementClose),
         ),
       ],
     );

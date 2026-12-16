@@ -4,6 +4,7 @@ import 'package:carenest/app/features/client/models/client_model.dart';
 import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
 import 'package:carenest/app/features/sil/views/sil_dashboard_view.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -171,7 +172,7 @@ void main() {
 
       // 7. Tap "Emergency Bypass" action button
       final bypassButton = find.widgetWithText(
-        ElevatedButton,
+        BauhausActionButton,
         'Emergency Consent Bypass',
       );
       expect(bypassButton, findsOneWidget);

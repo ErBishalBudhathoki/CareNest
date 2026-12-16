@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
 import 'package:carenest/app/features/sil/views/sil_absence_sheet.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
@@ -137,11 +138,13 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Record absence'));
+    await tester.tap(
+      find.widgetWithText(BauhausActionButton, 'Record absence'),
+    );
     await tester.pumpAndSettle();
 
     // Save with the defaults (hospital, ongoing, 28 days).
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.tap(find.widgetWithText(BauhausActionButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(repo.recordedWith, hasLength(1));
@@ -159,16 +162,16 @@ void main() {
     await tester.pumpWidget(pumpSheet(repo));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(TextButton, 'End absence'));
+    await tester.tap(find.widgetWithText(BauhausActionButton, 'End absence'));
     await tester.pumpAndSettle();
 
     // Confirm in the dialog.
-    final dialog = find.byType(AlertDialog);
+    final dialog = find.byType(BauhausDialog);
     expect(dialog, findsOneWidget);
     await tester.tap(
       find.descendant(
         of: dialog,
-        matching: find.widgetWithText(FilledButton, 'End absence'),
+        matching: find.widgetWithText(BauhausActionButton, 'End absence'),
       ),
     );
     await tester.pumpAndSettle();
@@ -185,6 +188,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Could not load absences'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Retry'), findsOneWidget);
+    expect(find.widgetWithText(BauhausActionButton, 'Retry'), findsOneWidget);
   });
 }

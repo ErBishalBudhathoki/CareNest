@@ -1439,7 +1439,9 @@ class _PriceChangeConsentCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => BauhausDialog(
+        tone: consent ? BauhausDialogTone.info : BauhausDialogTone.danger,
+        icon: Icons.price_change_outlined,
         title: Text(
           consent ? l10n.priceConsentsAgree : l10n.priceConsentsDecline,
         ),
@@ -1449,16 +1451,16 @@ class _PriceChangeConsentCard extends ConsumerWidget {
               : l10n.priceConsentsConfirmDecline,
         ),
         actions: [
-          TextButton(
+          BauhausActionButton(
+            text: l10n.cancel,
+            variant: BauhausActionVariant.ghost,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
           ),
           BauhausActionButton(
             text: consent ? l10n.priceConsentsAgree : l10n.priceConsentsDecline,
             variant: consent
                 ? BauhausActionVariant.primary
                 : BauhausActionVariant.danger,
-            isSmall: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
         ],
@@ -1618,61 +1620,59 @@ class _SilAgreementsSectionState extends ConsumerState<_SilAgreementsSection> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
+        builder: (dialogContext, setState) => BauhausDialog(
+          tone: BauhausDialogTone.primary,
+          icon: Icons.draw_outlined,
           title: Text(l10n.silAgreementSignTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${agreement['agreementNumber'] ?? ''}',
-                  style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
-                  ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${agreement['agreementNumber'] ?? ''}',
+                style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: InputDecoration(labelText: l10n.silSignatoryName),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: role,
-                  decoration: InputDecoration(labelText: l10n.silSignatoryRole),
-                  items: const ['participant', 'guardian', 'nominee']
-                      .map((r) => DropdownMenuItem(value: r, child: Text(r)))
-                      .toList(),
-                  onChanged: (v) => setState(() => role = v ?? 'participant'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  decoration: InputDecoration(
-                    labelText: l10n.silTypedSignature,
-                  ),
-                  onChanged: (v) => typedSignature = v,
-                ),
-                CheckboxListTile(
-                  value: consent,
-                  onChanged: (v) => setState(() => consent = v ?? false),
-                  title: Text(l10n.silSignConsent),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: nameCtrl,
+                label: l10n.silSignatoryName,
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                label: l10n.silSignatoryRole,
+                initialValue: role,
+                items: const ['participant', 'guardian', 'nominee']
+                    .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                    .toList(),
+                onChanged: (v) => setState(() => role = v ?? 'participant'),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                label: l10n.silTypedSignature,
+                onChanged: (v) => typedSignature = v,
+              ),
+              const SizedBox(height: BauhausDesign.space2),
+              BauhausCheckboxTile(
+                value: consent,
+                onChanged: (v) => setState(() => consent = v),
+                label: l10n.silSignConsent,
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
+            BauhausActionButton(
+              text: l10n.silSignQuote,
               onPressed: consent && nameCtrl.text.trim().isNotEmpty
                   ? () => Navigator.of(dialogContext).pop(true)
                   : null,
-              child: Text(l10n.silSignQuote),
             ),
           ],
         ),
@@ -1899,65 +1899,63 @@ class _SilQuotesSectionState extends ConsumerState<_SilQuotesSection> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
+        builder: (dialogContext, setState) => BauhausDialog(
+          tone: BauhausDialogTone.primary,
+          icon: Icons.draw_outlined,
           title: Text(l10n.silSignQuoteTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final raw in ((quote['lines'] as List?) ?? const []))
-                  if (raw is Map)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        '${raw['supportNumber']} · '
-                        '${raw['supportName'] ?? ''} · '
-                        '${raw['hoursPerWeek']}h/wk',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final raw in ((quote['lines'] as List?) ?? const []))
+                if (raw is Map)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      '${raw['supportNumber']} · '
+                      '${raw['supportName'] ?? ''} · '
+                      '${raw['hoursPerWeek']}h/wk',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: InputDecoration(labelText: l10n.silSignatoryName),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: role,
-                  decoration: InputDecoration(labelText: l10n.silSignatoryRole),
-                  items: const ['participant', 'guardian', 'nominee']
-                      .map((r) => DropdownMenuItem(value: r, child: Text(r)))
-                      .toList(),
-                  onChanged: (v) => setState(() => role = v ?? 'participant'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  decoration: InputDecoration(
-                    labelText: l10n.silTypedSignature,
                   ),
-                  onChanged: (v) => typedSignature = v,
-                ),
-                CheckboxListTile(
-                  value: consent,
-                  onChanged: (v) => setState(() => consent = v ?? false),
-                  title: Text(l10n.silSignConsent),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ],
-            ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                controller: nameCtrl,
+                label: l10n.silSignatoryName,
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                label: l10n.silSignatoryRole,
+                initialValue: role,
+                items: const ['participant', 'guardian', 'nominee']
+                    .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                    .toList(),
+                onChanged: (v) => setState(() => role = v ?? 'participant'),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausTextField(
+                label: l10n.silTypedSignature,
+                onChanged: (v) => typedSignature = v,
+              ),
+              const SizedBox(height: BauhausDesign.space2),
+              BauhausCheckboxTile(
+                value: consent,
+                onChanged: (v) => setState(() => consent = v),
+                label: l10n.silSignConsent,
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
+            BauhausActionButton(
+              text: l10n.silSignQuote,
               onPressed: consent && nameCtrl.text.trim().isNotEmpty
                   ? () => Navigator.of(dialogContext).pop(true)
                   : null,
-              child: Text(l10n.silSignQuote),
             ),
           ],
         ),

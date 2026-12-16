@@ -590,12 +590,34 @@ class BauhausDesign {
         backgroundColor: surfaceWhite,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: space4,
+          vertical: space5,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.zero,
           side: border,
         ),
         titleTextStyle: textTheme.headlineSmall?.copyWith(color: textDark),
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: textDark),
+      ),
+      expansionTileTheme: ExpansionTileThemeData(
+        backgroundColor: Colors.transparent,
+        collapsedBackgroundColor: Colors.transparent,
+        textColor: textDark,
+        collapsedTextColor: textDark,
+        iconColor: textDark,
+        collapsedIconColor: textDark,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: neoInk, width: borderThin),
+        ),
+        collapsedShape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: neoInk, width: borderThin),
+        ),
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
       ),
       menuTheme: MenuThemeData(
         style: MenuStyle(
@@ -880,12 +902,34 @@ class BauhausDesign {
         backgroundColor: surfaceDark,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: space4,
+          vertical: space5,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.zero,
           side: border,
         ),
         titleTextStyle: textTheme.headlineSmall?.copyWith(color: textLight),
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: textLight),
+      ),
+      expansionTileTheme: ExpansionTileThemeData(
+        backgroundColor: Colors.transparent,
+        collapsedBackgroundColor: Colors.transparent,
+        textColor: textLight,
+        collapsedTextColor: textLight,
+        iconColor: textLight,
+        collapsedIconColor: textLight,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: textLight, width: borderThin),
+        ),
+        collapsedShape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: textLight, width: borderThin),
+        ),
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
       ),
       menuTheme: MenuThemeData(
         style: MenuStyle(

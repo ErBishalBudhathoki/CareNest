@@ -5,6 +5,7 @@ import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
 import 'package:carenest/app/features/sil/utils/roc_invoice_idempotency.dart';
 import 'package:carenest/app/features/sil/views/sil_dashboard_view.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -149,7 +150,7 @@ void main() {
       // Open the billing dialog from the active RoC card.
       await tester.tap(find.byTooltip('Generate invoice'));
       await _pumpFrames(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Generate'));
+      await tester.tap(find.widgetWithText(BauhausActionButton, 'Generate'));
       await _pumpFrames(tester);
 
       expect(repo.generateCalls, equals(1));
@@ -174,7 +175,7 @@ void main() {
 
       // Confirm the dispatch.
       expect(find.text('Dispatch invoice INV-2026-0001?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+      await tester.tap(find.widgetWithText(BauhausActionButton, 'Send'));
       await _pumpFrames(tester);
 
       expect(repo.dispatchedInvoiceId, equals('inv_sil_test_001'));

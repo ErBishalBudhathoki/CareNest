@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
@@ -1409,6 +1411,281 @@ class BauhausProgressIndicator extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ==================== DIALOG SCAFFOLD ====================
+
+/// Colour treatment for the [BauhausDialog] header band.
+enum BauhausDialogTone { primary, info, danger, neutral }
+
+/// Shared neo-brutalist dialog frame: a full-width (up to [maxWidth])
+/// zero-radius panel with a 2.5px ink border, hard offset shadow, a coloured
+/// header band, a scrollable body and a sticky action row.
+///
+/// Replaces the ad-hoc `AlertDialog` + hardcoded `SizedBox(width: ...)` boxes
+/// so every dialog in a flow has the same inset, width, typography and
+/// action alignment on phones.
+class BauhausDialog extends StatelessWidget {
+  final Widget? title;
+  final Widget? content;
+  final List<Widget> actions;
+  final double maxWidth;
+  final EdgeInsetsGeometry contentPadding;
+  final bool scrollable;
+  final BauhausDialogTone tone;
+  final IconData? icon;
+
+  const BauhausDialog({
+    super.key,
+    this.title,
+    this.content,
+    this.actions = const [],
+    this.maxWidth = 520,
+    this.contentPadding = const EdgeInsets.all(BauhausDesign.space4),
+    this.scrollable = true,
+    this.tone = BauhausDialogTone.primary,
+    this.icon,
+  });
+
+  Color _headerColor(ColorScheme colorScheme) {
+    switch (tone) {
+      case BauhausDialogTone.primary:
+        return colorScheme.primary;
+      case BauhausDialogTone.info:
+        return colorScheme.secondary;
+      case BauhausDialogTone.danger:
+        return colorScheme.error;
+      case BauhausDialogTone.neutral:
+        return colorScheme.surfaceContainerHigh;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final screen = MediaQuery.sizeOf(context);
+    final available = math.max(0.0, screen.width - BauhausDesign.space4 * 2);
+    final width = math.min(available, maxWidth);
+    final headerColor = _headerColor(colorScheme);
+    final headerForeground = BauhausDesign.readableOnColor(headerColor);
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: BauhausDesign.space4,
+        vertical: BauhausDesign.space5,
+      ),
+      child: Container(
+        width: width,
+        constraints: BoxConstraints(maxHeight: screen.height * 0.86),
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          borderRadius: BorderRadius.zero,
+          border: Border.all(
+            color: colorScheme.outline,
+            width: BauhausDesign.borderThick,
+          ),
+          boxShadow: const [BauhausDesign.shadowHardLg],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (title != null)
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  BauhausDesign.space4,
+                  BauhausDesign.space3,
+                  BauhausDesign.space4,
+                  BauhausDesign.space3,
+                ),
+                decoration: BoxDecoration(
+                  color: headerColor,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: colorScheme.outline,
+                      width: BauhausDesign.borderThick,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, color: headerForeground, size: 22),
+                      const SizedBox(width: BauhausDesign.space2),
+                    ],
+                    Expanded(
+                      child: DefaultTextStyle(
+                        style: theme.textTheme.titleMedium!.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: headerForeground,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        child: title!,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            Flexible(
+              child: scrollable
+                  ? SingleChildScrollView(
+                      padding: contentPadding,
+                      child: content,
+                    )
+                  : Padding(padding: contentPadding, child: content),
+            ),
+            if (actions.isNotEmpty)
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  BauhausDesign.space4,
+                  BauhausDesign.space3,
+                  BauhausDesign.space4,
+                  BauhausDesign.space4,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerLow,
+                  border: Border(
+                    top: BorderSide(
+                      color: colorScheme.outline,
+                      width: BauhausDesign.borderThin,
+                    ),
+                  ),
+                ),
+                child: OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  spacing: BauhausDesign.space2,
+                  overflowSpacing: BauhausDesign.space2,
+                  children: actions,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Square, themed dropdown with the label above the field, matching
+/// [BauhausTextField]'s label placement and the theme's input decoration.
+class BauhausDropdownField<T> extends StatelessWidget {
+  final String? label;
+  final T? initialValue;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+  final String? hintText;
+  final bool enabled;
+
+  const BauhausDropdownField({
+    super.key,
+    this.label,
+    this.initialValue,
+    required this.items,
+    this.onChanged,
+    this.hintText,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final input = theme.inputDecorationTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (label != null) ...[
+          Text(
+            label!,
+            style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+              color: colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: BauhausDesign.space1),
+        ],
+        DropdownButtonFormField<T>(
+          initialValue: initialValue,
+          isExpanded: true,
+          icon: Icon(Icons.expand_more, color: colorScheme.onSurface),
+          dropdownColor: colorScheme.surface,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurface,
+          ),
+          decoration: InputDecoration(
+            filled: input.filled,
+            fillColor: input.fillColor,
+            contentPadding: input.contentPadding,
+            border: input.border,
+            enabledBorder: input.enabledBorder,
+            focusedBorder: input.focusedBorder,
+            errorBorder: input.errorBorder,
+            focusedErrorBorder: input.focusedErrorBorder,
+            hintStyle: input.hintStyle,
+            errorStyle: input.errorStyle,
+            hintText: hintText,
+            enabled: enabled,
+          ),
+          items: items,
+          onChanged: enabled ? onChanged : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// Square checkbox with a tappable label on the same row, replacing
+/// `CheckboxListTile` (whose Material padding/ripple does not match Bauhaus).
+class BauhausCheckboxTile extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String label;
+  final Color? activeColor;
+
+  const BauhausCheckboxTile({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    this.activeColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final enabled = onChanged != null;
+    return InkWell(
+      onTap: enabled ? () => onChanged!(!value) : null,
+      borderRadius: BorderRadius.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space1),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            BauhausCheckbox(
+              value: value,
+              activeColor: activeColor,
+              onChanged: enabled ? (v) => onChanged!(v ?? false) : null,
+            ),
+            const SizedBox(width: BauhausDesign.space2),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -120,13 +120,14 @@ class _SilClauseLibraryDialogState
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final state = ref.watch(silClauseLibraryViewModelProvider);
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.7;
 
-    return AlertDialog(
+    return BauhausDialog(
+      tone: BauhausDialogTone.primary,
+      icon: Icons.library_books_outlined,
       title: Text(l10n.silClauseLibraryTitle),
+      scrollable: false,
       content: SizedBox(
-        width: 420,
-        height: maxHeight,
+        height: MediaQuery.sizeOf(context).height * 0.62,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -263,9 +264,10 @@ class _SilClauseLibraryDialogState
         ),
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: l10n.silAgreementClose,
+          isOutlined: true,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.silAgreementClose),
         ),
       ],
     );
@@ -329,67 +331,65 @@ class _ClauseEditorDialogState extends ConsumerState<_ClauseEditorDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    return AlertDialog(
+    return BauhausDialog(
+      tone: BauhausDialogTone.info,
+      icon: widget.clause == null ? Icons.add : Icons.edit_outlined,
       title: Text(
         widget.clause == null
             ? l10n.silClauseLibraryNew
             : l10n.silClauseLibraryEdit,
       ),
-      content: SizedBox(
-        width: 400,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              BauhausTextField(
-                controller: _titleCtrl,
-                label: l10n.silClauseLibraryTitleLabel,
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              BauhausTextField(
-                controller: _bodyCtrl,
-                label: l10n.silClauseLibraryBodyLabel,
-                maxLines: 6,
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              DropdownButtonFormField<String>(
-                initialValue: _state,
-                decoration: InputDecoration(
-                  labelText: l10n.silClauseLibraryStateLabel,
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: '',
-                    child: Text(l10n.silClauseLibraryAllStates),
-                  ),
-                  for (final s in _auStates)
-                    DropdownMenuItem(value: s, child: Text(s)),
-                ],
-                onChanged: (v) => setState(() => _state = v ?? ''),
-              ),
-              CheckboxListTile(
-                value: _active,
-                onChanged: (v) => setState(() => _active = v ?? true),
-                title: Text(l10n.silStatusActive),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-              ),
-              if (_error != null)
-                Text(
-                  _error!,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
-                ),
-            ],
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BauhausTextField(
+            controller: _titleCtrl,
+            label: l10n.silClauseLibraryTitleLabel,
           ),
-        ),
+          const SizedBox(height: BauhausDesign.space3),
+          BauhausTextField(
+            controller: _bodyCtrl,
+            label: l10n.silClauseLibraryBodyLabel,
+            maxLines: 6,
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          BauhausDropdownField<String>(
+            label: l10n.silClauseLibraryStateLabel,
+            initialValue: _state,
+            items: [
+              DropdownMenuItem(
+                value: '',
+                child: Text(l10n.silClauseLibraryAllStates),
+              ),
+              for (final s in _auStates)
+                DropdownMenuItem(value: s, child: Text(s)),
+            ],
+            onChanged: (v) => setState(() => _state = v ?? ''),
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          BauhausCheckboxTile(
+            value: _active,
+            onChanged: (v) => setState(() => _active = v),
+            label: l10n.silStatusActive,
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: BauhausDesign.space2),
+              child: Text(
+                _error!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
+              ),
+            ),
+        ],
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: l10n.cancel,
+          variant: BauhausActionVariant.ghost,
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
         ),
         BauhausActionButton(
           text: l10n.save,
@@ -414,42 +414,41 @@ class _StarterImportDialogState extends State<_StarterImportDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
+    return BauhausDialog(
+      tone: BauhausDialogTone.info,
+      icon: Icons.download_outlined,
       title: Text(l10n.silClauseLibraryImportStarter),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.silClauseLibraryImportHint,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.silClauseLibraryImportHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: BauhausDesign.space3),
-            DropdownButtonFormField<String>(
-              initialValue: _state,
-              decoration: InputDecoration(
-                labelText: l10n.silClauseLibraryStateLabel,
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          BauhausDropdownField<String>(
+            label: l10n.silClauseLibraryStateLabel,
+            initialValue: _state,
+            items: [
+              DropdownMenuItem(
+                value: '',
+                child: Text(l10n.silClauseLibraryAllStates),
               ),
-              items: [
-                DropdownMenuItem(
-                  value: '',
-                  child: Text(l10n.silClauseLibraryAllStates),
-                ),
-                for (final s in _auStates)
-                  DropdownMenuItem(value: s, child: Text(s)),
-              ],
-              onChanged: (v) => setState(() => _state = v ?? ''),
-            ),
-          ],
-        ),
+              for (final s in _auStates)
+                DropdownMenuItem(value: s, child: Text(s)),
+            ],
+            onChanged: (v) => setState(() => _state = v ?? ''),
+          ),
+        ],
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: l10n.cancel,
+          variant: BauhausActionVariant.ghost,
           onPressed: () => Navigator.of(context).pop(null),
-          child: Text(l10n.cancel),
         ),
         BauhausActionButton(
           text: l10n.silClauseLibraryImportStarter,
@@ -491,11 +490,13 @@ class _SilClauseInsertDialogState
     final state = ref.watch(silClauseLibraryViewModelProvider);
     final items = state.items.where((c) => c.isActive).toList();
 
-    return AlertDialog(
+    return BauhausDialog(
+      tone: BauhausDialogTone.primary,
+      icon: Icons.library_books_outlined,
       title: Text(l10n.silClauseLibraryInsertTitle),
+      scrollable: false,
       content: SizedBox(
-        width: 420,
-        height: MediaQuery.sizeOf(context).height * 0.6,
+        height: MediaQuery.sizeOf(context).height * 0.52,
         child: items.isEmpty
             ? BauhausEmptyState(
                 title: l10n.silClauseLibraryNoActive,
@@ -555,9 +556,10 @@ class _SilClauseInsertDialogState
               ),
       ),
       actions: [
-        TextButton(
+        BauhausActionButton(
+          text: l10n.cancel,
+          variant: BauhausActionVariant.ghost,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
         ),
       ],
     );

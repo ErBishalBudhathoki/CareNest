@@ -11,6 +11,7 @@ import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
 /// Property detail: vacancy board + occupancy management (Phase 4).
 class SILPropertyDetailView extends ConsumerStatefulWidget {
@@ -156,17 +157,15 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
 
   Widget _buildSummary(BuildContext context, SILVacancyBoard board) {
     final l10n = AppLocalizations.of(context)!;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _stat(context, l10n.silPropertyRooms, '${board.totalRooms}'),
-            _stat(context, l10n.silPropertyOccupied, '${board.occupiedCount}'),
-            _stat(context, l10n.silPropertyVacant, '${board.vacantCount}'),
-          ],
-        ),
+    return BauhausCard(
+      padding: const EdgeInsets.all(BauhausDesign.space4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _stat(context, l10n.silPropertyRooms, '${board.totalRooms}'),
+          _stat(context, l10n.silPropertyOccupied, '${board.occupiedCount}'),
+          _stat(context, l10n.silPropertyVacant, '${board.vacantCount}'),
+        ],
       ),
     );
   }
@@ -174,7 +173,12 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
   Widget _stat(BuildContext context, String label, String value) {
     return Column(
       children: [
-        Text(value, style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          value,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+        ),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
@@ -189,42 +193,67 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
           .where((o) => o.roomId == room.roomId)
           .toList();
       final occupied = occupancy.isNotEmpty;
-      return Card(
-        child: ListTile(
-          leading: Icon(
-            occupied ? Icons.bed : Icons.bed_outlined,
-            color: occupied ? Theme.of(context).colorScheme.primary : null,
-          ),
-          title: Text(room.label.isNotEmpty ? room.label : room.roomId),
-          subtitle: Text(
-            occupied
-                ? AppLocalizations.of(context)!.silPropertyOccupied
-                : AppLocalizations.of(context)!.silPropertyVacant,
-          ),
-          trailing: occupied
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
+      final l10n = AppLocalizations.of(context)!;
+      final colorScheme = Theme.of(context).colorScheme;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
+        child: BauhausCard(
+          padding: const EdgeInsets.all(BauhausDesign.space3),
+          child: Row(
+            children: [
+              Icon(
+                occupied ? Icons.bed : Icons.bed_outlined,
+                color: occupied
+                    ? BauhausDesign.primaryDeep
+                    : colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: BauhausDesign.space3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
-                      tooltip: AppLocalizations.of(context)!.silAbsencesAction,
-                      icon: const Icon(Icons.local_hospital_outlined),
-                      onPressed: () => _showAbsences(
-                        context,
-                        occupancy.first,
-                        residentLabel: room.label.isNotEmpty
-                            ? room.label
-                            : room.roomId,
+                    Text(
+                      room.label.isNotEmpty ? room.label : room.roomId,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => _endOccupancy(occupancy.first),
-                      child: Text(
-                        AppLocalizations.of(context)!.silPropertyVacate,
+                    const SizedBox(height: 2),
+                    Text(
+                      occupied
+                          ? l10n.silPropertyOccupied
+                          : l10n.silPropertyVacant,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
-                )
-              : null,
+                ),
+              ),
+              if (occupied) ...[
+                const SizedBox(width: BauhausDesign.space2),
+                BauhausIconButton(
+                  tooltip: l10n.silAbsencesAction,
+                  icon: Icons.local_hospital_outlined,
+                  isSmall: true,
+                  onPressed: () => _showAbsences(
+                    context,
+                    occupancy.first,
+                    residentLabel: room.label.isNotEmpty
+                        ? room.label
+                        : room.roomId,
+                  ),
+                ),
+                const SizedBox(width: BauhausDesign.space1),
+                BauhausActionButton(
+                  text: l10n.silPropertyVacate,
+                  isSmall: true,
+                  isOutlined: true,
+                  onPressed: () => _endOccupancy(occupancy.first),
+                ),
+              ],
+            ],
+          ),
         ),
       );
     }).toList();
@@ -285,14 +314,17 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
     final created = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => AlertDialog(
+        builder: (dialogContext, setState) => BauhausDialog(
+          tone: BauhausDialogTone.info,
+          icon: Icons.person_add_alt,
           title: Text(l10n.silPropertyCreateOccupancy),
           content: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DropdownButtonFormField<String>(
+              BauhausDropdownField<String>(
+                label: l10n.client,
                 initialValue: clientId,
-                decoration: InputDecoration(labelText: l10n.client),
                 items: _clients
                     .where((c) => c.id != null)
                     .map(
@@ -308,12 +340,10 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
                     .toList(),
                 onChanged: (v) => setState(() => clientId = v),
               ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
+              const SizedBox(height: BauhausDesign.space3),
+              BauhausDropdownField<String>(
+                label: l10n.silPropertyRoomLabel,
                 initialValue: roomId,
-                decoration: InputDecoration(
-                  labelText: l10n.silPropertyRoomLabel,
-                ),
                 items: vacantRooms
                     .map(
                       (r) => DropdownMenuItem(
@@ -327,11 +357,13 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
             ],
           ),
           actions: [
-            TextButton(
+            BauhausActionButton(
+              text: l10n.cancel,
+              variant: BauhausActionVariant.ghost,
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
+            BauhausActionButton(
+              text: l10n.silCreate,
               onPressed: () async {
                 try {
                   await _repo.createOccupancy({
@@ -349,7 +381,6 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
                   }
                 }
               },
-              child: Text(l10n.silCreate),
             ),
           ],
         ),
