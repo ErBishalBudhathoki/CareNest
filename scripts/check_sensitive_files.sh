@@ -166,18 +166,19 @@ for file in "${staged_files[@]}"; do
     continue
   fi
 
+  # Skip binary files before reading them as text: `git show` on binary
+  # content is not NUL-safe and made the sed pass below fail on macOS.
+  # `--numstat` reports binary entries as "-\t-\t<path>".
+  if git diff --cached --numstat -- "$file" 2>/dev/null | grep -q $'^-\t-\t'; then
+    continue
+  fi
+
   # Read staged content from the git index (not the working tree)
   staged_content=$(git show ":$file" 2>/dev/null) || continue
 
   # Skip if this file contains our self-marker (i.e. this script itself,
   # regardless of what it was renamed to)
   if echo "$staged_content" | grep -q "$SELF_MARKER"; then
-    continue
-  fi
-
-  # Skip binary files — git show marks them; piping through cat loses that,
-  # so we check the cached diff header instead.
-  if git diff --cached -p -- "$file" 2>/dev/null | head -1 | grep -q '^Binary'; then
     continue
   fi
 
