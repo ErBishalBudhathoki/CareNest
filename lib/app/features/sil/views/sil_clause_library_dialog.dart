@@ -25,11 +25,14 @@ Future<void> showSilClauseLibraryDialog(BuildContext context) {
 Future<SILClauseLibraryItem?> showSilClauseInsertDialog(
   BuildContext context, {
   Set<String> alreadyInsertedIds = const {},
+  Set<String> alreadyInsertedTitles = const {},
 }) {
   return showDialog<SILClauseLibraryItem>(
     context: context,
-    builder: (_) =>
-        _SilClauseInsertDialog(alreadyInsertedIds: alreadyInsertedIds),
+    builder: (_) => _SilClauseInsertDialog(
+      alreadyInsertedIds: alreadyInsertedIds,
+      alreadyInsertedTitles: alreadyInsertedTitles,
+    ),
   );
 }
 
@@ -43,6 +46,9 @@ class _SilClauseLibraryDialog extends ConsumerStatefulWidget {
 
 class _SilClauseLibraryDialogState
     extends ConsumerState<_SilClauseLibraryDialog> {
+  String? _status;
+  bool _statusIsError = false;
+
   @override
   void initState() {
     super.initState();
@@ -52,20 +58,28 @@ class _SilClauseLibraryDialogState
     });
   }
 
+  void _showStatus(String message, {bool isError = false}) {
+    if (!mounted) return;
+    setState(() {
+      _status = message;
+      _statusIsError = isError;
+    });
+  }
+
   Future<void> _openEditor({SILClauseLibraryItem? clause}) async {
     final l10n = AppLocalizations.of(context)!;
+    setState(() => _status = null);
     final saved = await showDialog<bool>(
       context: context,
       builder: (_) => _ClauseEditorDialog(clause: clause),
     );
     if (!mounted || saved != true) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.silClauseLibrarySaved)));
+    _showStatus(l10n.silClauseLibrarySaved);
   }
 
   Future<void> _importStarter() async {
     final l10n = AppLocalizations.of(context)!;
+    setState(() => _status = null);
     final state = await showDialog<String?>(
       context: context,
       builder: (_) => const _StarterImportDialog(),
@@ -76,39 +90,28 @@ class _SilClauseLibraryDialogState
         .importStarter(stateCode: state.isEmpty ? null : state);
     if (!mounted) return;
     if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ref.read(silClauseLibraryViewModelProvider).error ??
-                l10n.silClauseLibrarySaveFailed,
-          ),
-        ),
+      _showStatus(
+        ref.read(silClauseLibraryViewModelProvider).error ??
+            l10n.silClauseLibrarySaveFailed,
+        isError: true,
       );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.silClauseLibraryImportDone(result.created, result.skipped),
-        ),
-      ),
+    _showStatus(
+      l10n.silClauseLibraryImportDone(result.created, result.skipped),
     );
   }
 
   Future<void> _deactivate(SILClauseLibraryItem clause) async {
     final l10n = AppLocalizations.of(context)!;
+    setState(() => _status = null);
     final ok = await ref
         .read(silClauseLibraryViewModelProvider.notifier)
         .deactivate(clause.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? l10n.silClauseLibraryDeactivated
-              : l10n.silClauseLibrarySaveFailed,
-        ),
-      ),
+    _showStatus(
+      ok ? l10n.silClauseLibraryDeactivated : l10n.silClauseLibrarySaveFailed,
+      isError: !ok,
     );
   }
 
@@ -162,6 +165,18 @@ class _SilClauseLibraryDialogState
                 ),
               ],
             ),
+            if (_status != null) ...[
+              const SizedBox(height: BauhausDesign.space2),
+              Text(
+                _status!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: _statusIsError
+                      ? colorScheme.error
+                      : colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
             const SizedBox(height: BauhausDesign.space2),
             Expanded(
               child: state.isLoading && state.items.isEmpty
@@ -446,8 +461,12 @@ class _StarterImportDialogState extends State<_StarterImportDialog> {
 }
 
 class _SilClauseInsertDialog extends ConsumerStatefulWidget {
-  const _SilClauseInsertDialog({required this.alreadyInsertedIds});
+  const _SilClauseInsertDialog({
+    required this.alreadyInsertedIds,
+    required this.alreadyInsertedTitles,
+  });
   final Set<String> alreadyInsertedIds;
+  final Set<String> alreadyInsertedTitles;
 
   @override
   ConsumerState<_SilClauseInsertDialog> createState() =>
@@ -487,9 +506,11 @@ class _SilClauseInsertDialogState
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   final clause = items[index];
-                  final inserted = widget.alreadyInsertedIds.contains(
-                    clause.id,
-                  );
+                  final inserted =
+                      widget.alreadyInsertedIds.contains(clause.id) ||
+                      widget.alreadyInsertedTitles.contains(
+                        clause.title.trim(),
+                      );
                   return BauhausCard(
                     margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
                     padding: const EdgeInsets.all(BauhausDesign.space3),

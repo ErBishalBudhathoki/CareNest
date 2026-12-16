@@ -8635,7 +8635,7 @@ abstract class AppLocalizations {
   /// No description provided for @silTypedSignature.
   ///
   /// In en, this message translates to:
-  /// **'Type your name as signature'**
+  /// **'Type your name'**
   String get silTypedSignature;
 
   /// No description provided for @silSignConsent.
@@ -14981,7 +14981,7 @@ abstract class AppLocalizations {
   /// No description provided for @silTabRostersOfCare.
   ///
   /// In en, this message translates to:
-  /// **'Rosters of Care'**
+  /// **'Rosters'**
   String get silTabRostersOfCare;
 
   /// No description provided for @silStatusActive.
@@ -18728,6 +18728,12 @@ abstract class AppLocalizations {
   /// **'Recalculate'**
   String get silAgreementRecalc;
 
+  /// No description provided for @silAgreementReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the calculation and clauses before saving.'**
+  String get silAgreementReviewHint;
+
   /// No description provided for @silAgreementClauseState.
   ///
   /// In en, this message translates to:
@@ -18997,6 +19003,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clause library'**
   String get silClauseLibraryManage;
+
+  /// No description provided for @silAgreementNomineeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian / nominee (optional)'**
+  String get silAgreementNomineeName;
+
+  /// No description provided for @silAgreementNomineeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian or nominee name'**
+  String get silAgreementNomineeHint;
 }
 
 class _AppLocalizationsDelegate

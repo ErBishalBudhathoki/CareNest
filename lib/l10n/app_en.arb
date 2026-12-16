@@ -2298,7 +2298,7 @@
   "silSignQuoteTitle": "Sign your SIL quote",
   "silSignatoryName": "Your full name",
   "silSignatoryRole": "Signing as",
-  "silTypedSignature": "Type your name as signature",
+  "silTypedSignature": "Type your name",
   "silSignConsent": "I agree to these supports and the service agreement terms.",
   "silSignDone": "Quote signed. Your service agreement is active.",
   "silSignFailed": "Could not sign the quote. Try again.",
@@ -3962,7 +3962,7 @@
 
   "silTabProperties": "Properties",
   "silTabQuotes": "Quotes",
-  "silTabRostersOfCare": "Rosters of Care",
+  "silTabRostersOfCare": "Rosters",
   "silStatusActive": "active",
   "silStatusInactive": "inactive",
   "silCreate": "Create",
@@ -4828,6 +4828,7 @@
   "silAgreementHistory": "History",
   "silAgreementNoLines": "Add at least one support line.",
   "silAgreementRecalc": "Recalculate",
+  "silAgreementReviewHint": "Check the calculation and clauses before saving.",
   "silAgreementClauseState": "State starter set",
   "silAgreementClauseTitle": "Title",
   "silAgreementClauseBody": "Clause text",
@@ -4872,5 +4873,7 @@
   "silClauseLibrarySaved": "Clause saved.",
   "silClauseLibrarySaveFailed": "Could not save the clause.",
   "silClauseLibraryNoActive": "No active clauses in the library yet.",
-  "silClauseLibraryManage": "Clause library"
+  "silClauseLibraryManage": "Clause library",
+  "silAgreementNomineeName": "Guardian / nominee (optional)",
+  "silAgreementNomineeHint": "Guardian or nominee name"
 }

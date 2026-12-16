@@ -199,4 +199,52 @@ void main() {
     expect(find.text('After-hours contact'), findsNothing);
     expect(find.textContaining('Clause deactivated'), findsOneWidget);
   });
+
+  testWidgets('insert picker marks clauses already present as inserted', (
+    tester,
+  ) async {
+    final repo = _FakeClauseRepository();
+    SILClauseLibraryItem? picked;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          app_providers.apiMethodProvider.overrideWithValue(_FakeApiMethod()),
+          silRepositoryProvider.overrideWithValue(repo),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: BauhausActionButton(
+                  text: 'Open insert',
+                  onPressed: () async {
+                    picked = await showSilClauseInsertDialog(
+                      context,
+                      alreadyInsertedTitles: const {'After-hours contact'},
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open insert'));
+    await tester.pumpAndSettle();
+    expect(find.text('Insert a clause'), findsOneWidget);
+    expect(find.text('Clause inserted.'), findsOneWidget);
+
+    await tester.tap(find.text('After-hours contact'));
+    await tester.pumpAndSettle();
+    expect(picked, isNull);
+    expect(find.text('Insert a clause'), findsOneWidget);
+
+    await tester.tap(find.text('House rules'));
+    await tester.pumpAndSettle();
+    expect(picked?.id, 'c2');
+  });
 }

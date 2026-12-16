@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -100,6 +101,7 @@ class _SilAgreementsTabState extends ConsumerState<SilAgreementsTab> {
         BauhausSectionHeader(
           title: l10n.silAgreementsTitle,
           subtitle: l10n.silAgreementsDesc,
+          padding: const EdgeInsets.symmetric(horizontal: BauhausDesign.space3),
         ),
         Padding(
           padding: const EdgeInsets.only(
@@ -297,6 +299,7 @@ class _AgreementWizardDialogState
   DateTime _effectiveFrom = DateTime.now();
   DateTime? _effectiveTo;
   final _boardController = TextEditingController();
+  final _nomineeController = TextEditingController();
   final List<_AgreementLineDraft> _lines = [_AgreementLineDraft()];
   final List<_AgreementSectionDraft> _sections = [];
 
@@ -319,6 +322,7 @@ class _AgreementWizardDialogState
   @override
   void dispose() {
     _boardController.dispose();
+    _nomineeController.dispose();
     for (final line in _lines) {
       line.dispose();
     }
@@ -388,22 +392,64 @@ class _AgreementWizardDialogState
         if (starter.stateCode.isNotEmpty) {
           _stateCode = starter.stateCode;
         }
+        // The backend renders provider/participant/dates, but nominee comes
+        // from this wizard (optional), so fill it client-side.
+        if (_nomineeController.text.trim().isNotEmpty) {
+          for (final section in _sections) {
+            section.bodyController.text = section.bodyController.text
+                .replaceAll('{{nomineeName}}', _nomineeController.text.trim());
+          }
+        } else {
+          for (final section in _sections) {
+            section.bodyController.text = section.bodyController.text
+                .replaceAll('{{nomineeName}}', 'not applicable');
+          }
+        }
       }
     });
+  }
+
+  Future<String> _renderClausePlaceholders(String text) async {
+    final prefs = await SharedPreferences.getInstance();
+    final providerName = prefs.getString('organizationName') ?? 'the provider';
+    var participantName = 'the participant';
+    for (final c in widget.clients) {
+      if (c.id == _clientId) participantName = c.displayName;
+    }
+    final nominee = _nomineeController.text.trim();
+    return text
+        .replaceAll('{{providerName}}', providerName)
+        .replaceAll('{{participantName}}', participantName)
+        .replaceAll(
+          '{{nomineeName}}',
+          nominee.isEmpty ? 'not applicable' : nominee,
+        )
+        .replaceAll('{{effectiveFrom}}', silIsoDate(_effectiveFrom))
+        .replaceAll(
+          '{{effectiveTo}}',
+          _effectiveTo == null ? 'the end date' : silIsoDate(_effectiveTo!),
+        )
+        .replaceAll('{{paymentFrequency}}', _paymentFrequency);
   }
 
   Future<void> _insertFromLibrary() async {
     final clause = await showSilClauseInsertDialog(
       context,
       alreadyInsertedIds: _insertedClauseIds,
+      alreadyInsertedTitles: _sections
+          .map((s) => s.titleController.text.trim())
+          .where((t) => t.isNotEmpty)
+          .toSet(),
     );
     if (!mounted || clause == null) return;
+    final body = await _renderClausePlaceholders(clause.body);
+    if (!mounted) return;
     setState(() {
       _sections.add(
         _AgreementSectionDraft(
           key: clause.key,
           title: clause.title,
-          body: clause.body,
+          body: body,
         ),
       );
       _insertedClauseIds.add(clause.id);
@@ -472,6 +518,12 @@ class _AgreementWizardDialogState
             double.tryParse(_boardController.text.trim()) ?? 0,
         'paymentFrequency': _paymentFrequency,
       },
+      if (_nomineeController.text.trim().isNotEmpty)
+        'nomineeConsent': {
+          'nomineeName': _nomineeController.text.trim(),
+          'relationship': 'guardian',
+          'paceEndorsed': false,
+        },
       'lines': lines,
       if (_effectiveTo != null)
         'period': {
@@ -585,6 +637,42 @@ class _AgreementWizardDialogState
     );
   }
 
+  Widget _dateButton({
+    required String label,
+    required String value,
+    required VoidCallback onPressed,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(
+          horizontal: BauhausDesign.space1,
+          vertical: BauhausDesign.space2,
+        ),
+      ),
+      onPressed: onPressed,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall,
+          ),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.labelLarge,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPartiesStep(AppLocalizations l10n) {
     final withId = widget.clients.where((c) => c.id != null).toList();
     return Column(
@@ -612,64 +700,59 @@ class _AgreementWizardDialogState
           }),
         ),
         const SizedBox(height: BauhausDesign.space3),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () async {
-                  final picked = await showBauhausDatePicker(
-                    context: context,
-                    initialDate: _effectiveFrom,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    setState(() {
-                      _effectiveFrom = picked;
-                      _starterLoaded = false;
-                    });
-                  }
-                },
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '${l10n.silAgreementEffectiveFrom}: '
-                    '${silIsoDate(_effectiveFrom)}',
-                    maxLines: 1,
-                  ),
+        BauhausTextField(
+          controller: _nomineeController,
+          label: l10n.silAgreementNomineeName,
+          hintText: l10n.silAgreementNomineeHint,
+        ),
+        const SizedBox(height: BauhausDesign.space3),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _dateButton(
+                  label: l10n.silAgreementEffectiveFrom,
+                  value: silIsoDate(_effectiveFrom),
+                  onPressed: () async {
+                    final picked = await showBauhausDatePicker(
+                      context: context,
+                      initialDate: _effectiveFrom,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        _effectiveFrom = picked;
+                        _starterLoaded = false;
+                      });
+                    }
+                  },
                 ),
               ),
-            ),
-            const SizedBox(width: BauhausDesign.space2),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () async {
-                  final picked = await showBauhausDatePicker(
-                    context: context,
-                    initialDate: _effectiveTo ?? _effectiveFrom,
-                    firstDate: _effectiveFrom,
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    setState(() {
-                      _effectiveTo = picked;
-                      _starterLoaded = false;
-                    });
-                  }
-                },
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    _effectiveTo == null
-                        ? l10n.silAgreementEffectiveTo
-                        : '${l10n.silAgreementEffectiveTo}: '
-                              '${silIsoDate(_effectiveTo!)}',
-                    maxLines: 1,
-                  ),
+              const SizedBox(width: BauhausDesign.space2),
+              Expanded(
+                child: _dateButton(
+                  label: l10n.silAgreementEffectiveTo,
+                  value: _effectiveTo == null ? '—' : silIsoDate(_effectiveTo!),
+                  onPressed: () async {
+                    final picked = await showBauhausDatePicker(
+                      context: context,
+                      initialDate: _effectiveTo ?? _effectiveFrom,
+                      firstDate: _effectiveFrom,
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        _effectiveTo = picked;
+                        _starterLoaded = false;
+                      });
+                    }
+                  },
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (_effectiveTo != null)
           Align(
@@ -740,12 +823,6 @@ class _AgreementWizardDialogState
             onPressed: () => setState(() => _lines.add(_AgreementLineDraft())),
             icon: const Icon(Icons.add),
             label: Text(l10n.silAgreementAddLine),
-          ),
-        ),
-        Text(
-          l10n.silAgreementOneParticipantHint,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -880,64 +957,53 @@ class _AgreementWizardDialogState
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: BauhausDesign.space2),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () async {
-                  final picked = await showBauhausDatePicker(
-                    context: context,
-                    initialDate: _effectiveFrom,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    setState(() {
-                      _effectiveFrom = picked;
-                      _starterLoaded = false;
-                    });
-                  }
-                },
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '${l10n.silAgreementStartDate}: '
-                    '${silIsoDate(_effectiveFrom)}',
-                    maxLines: 1,
-                  ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _dateButton(
+                  label: l10n.silAgreementStartDate,
+                  value: silIsoDate(_effectiveFrom),
+                  onPressed: () async {
+                    final picked = await showBauhausDatePicker(
+                      context: context,
+                      initialDate: _effectiveFrom,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        _effectiveFrom = picked;
+                        _starterLoaded = false;
+                      });
+                    }
+                  },
                 ),
               ),
-            ),
-            const SizedBox(width: BauhausDesign.space2),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () async {
-                  final picked = await showBauhausDatePicker(
-                    context: context,
-                    initialDate: _effectiveTo ?? _effectiveFrom,
-                    firstDate: _effectiveFrom,
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    setState(() {
-                      _effectiveTo = picked;
-                      _starterLoaded = false;
-                    });
-                  }
-                },
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    _effectiveTo == null
-                        ? l10n.silAgreementEndDate
-                        : '${l10n.silAgreementEndDate}: '
-                              '${silIsoDate(_effectiveTo!)}',
-                    maxLines: 1,
-                  ),
+              const SizedBox(width: BauhausDesign.space2),
+              Expanded(
+                child: _dateButton(
+                  label: l10n.silAgreementEndDate,
+                  value: _effectiveTo == null ? '—' : silIsoDate(_effectiveTo!),
+                  onPressed: () async {
+                    final picked = await showBauhausDatePicker(
+                      context: context,
+                      initialDate: _effectiveTo ?? _effectiveFrom,
+                      firstDate: _effectiveFrom,
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        _effectiveTo = picked;
+                        _starterLoaded = false;
+                      });
+                    }
+                  },
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (_effectiveTo != null)
           Align(
@@ -1030,12 +1096,13 @@ class _AgreementWizardDialogState
           children: [
             Expanded(
               child: Text(
-                l10n.silAgreementClauseLibraryHint,
+                l10n.silAgreementReviewHint,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
+            const SizedBox(width: BauhausDesign.space2),
             BauhausActionButton(
               text: l10n.silAgreementRecalc,
               isSmall: true,

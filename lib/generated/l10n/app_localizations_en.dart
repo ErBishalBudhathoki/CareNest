@@ -4747,7 +4747,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silSignatoryRole => 'Signatory Role';
 
   @override
-  String get silTypedSignature => 'Type your name as signature';
+  String get silTypedSignature => 'Type your name';
 
   @override
   String get silSignConsent =>
@@ -8170,7 +8170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silTabQuotes => 'Quotes';
 
   @override
-  String get silTabRostersOfCare => 'Rosters of Care';
+  String get silTabRostersOfCare => 'Rosters';
 
   @override
   String get silStatusActive => 'active';
@@ -10265,6 +10265,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silAgreementRecalc => 'Recalculate';
 
   @override
+  String get silAgreementReviewHint =>
+      'Check the calculation and clauses before saving.';
+
+  @override
   String get silAgreementClauseState => 'State starter set';
 
   @override
@@ -10408,4 +10412,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get silClauseLibraryManage => 'Clause library';
+
+  @override
+  String get silAgreementNomineeName => 'Guardian / nominee (optional)';
+
+  @override
+  String get silAgreementNomineeHint => 'Guardian or nominee name';
 }
