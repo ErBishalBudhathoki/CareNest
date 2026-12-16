@@ -366,6 +366,7 @@ class _AgreementWizardDialogState
         .loadClauseStarter(
           stateCode: _stateCode,
           clientId: _clientId,
+          nomineeName: _nomineeController.text.trim(),
           effectiveFrom: silIsoDate(_effectiveFrom),
           effectiveTo: _effectiveTo == null ? null : silIsoDate(_effectiveTo!),
           paymentFrequency: _paymentFrequency,
@@ -704,6 +705,7 @@ class _AgreementWizardDialogState
           controller: _nomineeController,
           label: l10n.silAgreementNomineeName,
           hintText: l10n.silAgreementNomineeHint,
+          onChanged: (_) => _starterLoaded = false,
         ),
         const SizedBox(height: BauhausDesign.space3),
         IntrinsicHeight(

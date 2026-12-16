@@ -5087,6 +5087,7 @@ class ApiMethod extends ChangeNotifier {
   Future<Map<String, dynamic>> getSilAgreementClauseStarter({
     String? state,
     String? clientId,
+    String? nomineeName,
     String? effectiveFrom,
     String? effectiveTo,
     String? paymentFrequency,
@@ -5098,6 +5099,9 @@ class ApiMethod extends ChangeNotifier {
       }
       if (clientId != null && clientId.isNotEmpty) {
         params.add('clientId=${Uri.encodeQueryComponent(clientId)}');
+      }
+      if (nomineeName != null && nomineeName.isNotEmpty) {
+        params.add('nomineeName=${Uri.encodeQueryComponent(nomineeName)}');
       }
       if (effectiveFrom != null && effectiveFrom.isNotEmpty) {
         params.add('effectiveFrom=${Uri.encodeQueryComponent(effectiveFrom)}');

@@ -652,6 +652,7 @@ class SILServiceAgreementsViewModel
   Future<SILClauseStarter?> loadClauseStarter({
     String? stateCode,
     String? clientId,
+    String? nomineeName,
     String? effectiveFrom,
     String? effectiveTo,
     String? paymentFrequency,
@@ -660,6 +661,7 @@ class SILServiceAgreementsViewModel
       return await _repository.getAgreementClauseStarter(
         state: stateCode,
         clientId: clientId,
+        nomineeName: nomineeName,
         effectiveFrom: effectiveFrom,
         effectiveTo: effectiveTo,
         paymentFrequency: paymentFrequency,

@@ -126,6 +126,7 @@ class _FakeAgreementsRepository extends SILRepository {
   Map<String, dynamic>? lastCreateBody;
   Map<String, dynamic>? lastExternalSignBody;
   String? lastClauseState;
+  String? lastClauseNominee;
   Map<String, dynamic>? lastPreviewBody;
   int createCalls = 0;
   int externalSignCalls = 0;
@@ -158,11 +159,13 @@ class _FakeAgreementsRepository extends SILRepository {
   Future<SILClauseStarter> getAgreementClauseStarter({
     String? state,
     String? clientId,
+    String? nomineeName,
     String? effectiveFrom,
     String? effectiveTo,
     String? paymentFrequency,
   }) async {
     lastClauseState = state;
+    lastClauseNominee = nomineeName;
     return SILClauseStarter(
       state: 'NSW',
       stateCode: 'NSW',
@@ -398,7 +401,9 @@ void main() {
     expect(find.text('New service agreement'), findsOneWidget);
     expect(find.textContaining('1/5'), findsOneWidget);
 
-    // Step 1: Parties → Next.
+    // Step 1: Parties → Next. Enter an optional nominee; it is forwarded to
+    // the starter-clause endpoint so the Parties clause renders the name.
+    await tester.enterText(find.byType(TextFormField).first, 'Nora Lovelace');
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.textContaining('2/5'), findsOneWidget);
@@ -427,6 +432,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('4/5'), findsOneWidget);
     expect(repo.lastClauseState, 'NSW');
+    expect(repo.lastClauseNominee, 'Nora Lovelace');
     // Insert a reusable org clause from the clause library; its text is
     // snapshotted into the agreement and its id recorded as provenance.
     await tester.tap(find.text('Insert from library'));

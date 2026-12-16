@@ -520,6 +520,7 @@ class SILRepository {
   Future<SILClauseStarter> getAgreementClauseStarter({
     String? state,
     String? clientId,
+    String? nomineeName,
     String? effectiveFrom,
     String? effectiveTo,
     String? paymentFrequency,
@@ -527,6 +528,7 @@ class SILRepository {
     final response = await _apiMethod.getSilAgreementClauseStarter(
       state: state,
       clientId: clientId,
+      nomineeName: nomineeName,
       effectiveFrom: effectiveFrom,
       effectiveTo: effectiveTo,
       paymentFrequency: paymentFrequency,
