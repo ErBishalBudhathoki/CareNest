@@ -453,53 +453,69 @@ class BauhausChip extends StatelessWidget {
       }
     }
 
-    return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: _padding,
-            decoration: BauhausDesign.chipDecorationFor(
-              context,
-              selected:
-                  isSelected ||
-                  (onTap == null && variant != BauhausChipVariant.outlined),
-              color: effectiveColor,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(
-                    icon,
-                    size: 16,
-                    color:
-                        (isSelected ||
-                            (onTap == null &&
-                                variant != BauhausChipVariant.outlined))
-                        ? textColor
-                        : colorScheme.onSurface,
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                ],
-                Flexible(
-                  child: Text(
-                    _effectiveLabel,
-                    style: BauhausDesign.getTextTheme(context).labelLarge
-                        ?.copyWith(
-                          fontSize: _fontSize,
-                          color:
-                              (isSelected ||
-                                  (onTap == null &&
-                                      variant != BauhausChipVariant.outlined))
-                              ? textColor
-                              : colorScheme.onSurface,
-                        ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+    Widget chip = GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: _padding,
+        decoration: BauhausDesign.chipDecorationFor(
+          context,
+          selected:
+              isSelected ||
+              (onTap == null && variant != BauhausChipVariant.outlined),
+          color: effectiveColor,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 16,
+                color:
+                    (isSelected ||
+                        (onTap == null &&
+                            variant != BauhausChipVariant.outlined))
+                    ? textColor
+                    : colorScheme.onSurface,
+              ),
+              const SizedBox(width: BauhausDesign.space2),
+            ],
+            Flexible(
+              child: Text(
+                _effectiveLabel,
+                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                  fontSize: _fontSize,
+                  color:
+                      (isSelected ||
+                          (onTap == null &&
+                              variant != BauhausChipVariant.outlined))
+                      ? textColor
+                      : colorScheme.onSurface,
                 ),
-              ],
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-        )
+          ],
+        ),
+      ),
+    );
+
+    // Keep tappable chips as their own semantics node: without this a chip
+    // merges into an ancestor node that spans the whole dialog, so taps by
+    // label or coordinates can land on the wrong target.
+    if (onTap != null) {
+      chip = Semantics(
+        button: true,
+        enabled: true,
+        label: _effectiveLabel,
+        selected: isSelected,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: chip,
+      );
+    }
+
+    return chip
         .animate(target: isSelected ? 1 : 0)
         .scale(begin: const Offset(1, 1), end: const Offset(1.05, 1.05));
   }

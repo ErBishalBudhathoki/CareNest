@@ -207,6 +207,7 @@ class _SilAgreementsTabState extends ConsumerState<SilAgreementsTab> {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: BauhausDesign.space2),
                             BauhausChip(
                               label: active
                                   ? l10n.silStatusActive

@@ -2073,23 +2073,27 @@ class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
                                       ?.copyWith(fontWeight: FontWeight.w800),
                                 ),
                               ),
+                              const SizedBox(width: BauhausDesign.space2),
                               BauhausChip(
                                 label: rule.isActive
                                     ? l10n.silStatusActive
                                     : l10n.silStatusInactive,
                                 isSelected: rule.isActive,
                               ),
+                              const SizedBox(width: BauhausDesign.space2),
                               BauhausIconButton(
                                 icon: Icons.edit_outlined,
                                 tooltip: l10n.silRatioRuleEdit,
                                 onPressed: () => _openDialog(rule: rule),
                               ),
-                              if (rule.isActive)
+                              if (rule.isActive) ...[
+                                const SizedBox(width: BauhausDesign.space2),
                                 BauhausIconButton(
                                   icon: Icons.block_outlined,
                                   tooltip: l10n.silRatioDeactivated,
                                   onPressed: () => _deactivate(rule),
                                 ),
+                              ],
                             ],
                           ),
                           const SizedBox(height: BauhausDesign.space2),

@@ -314,3 +314,13 @@ Invoice metadata RoC link field is `metadata.silRosterOfCareId` (not
   `screenshots/sil-ui-*.png` and `screenshots/dash-ui-*.png`). Remaining: the
   ~85 `AlertDialog` call sites outside these dashboards still use stock
   Material layouts (they inherit the new global insetPadding/theme).
+- 2026-12-17 (follow-up from user review): clause-library card headers had
+  the state badge, edit and deactivate buttons touching — added 8dp gaps
+  (same for ratio-rule and agreement cards); "Show inactive" chip was far
+  shorter than its sibling buttons — now a Bauhaus action button (filled
+  when active); tappable BauhausChips merged into one dialog-wide semantics
+  node (taps by label could hit the wrong target) — chips now expose their
+  own button semantics. All 18 guide screenshots in
+  `docs/assets/sil-guide/clause-library-*.png` re-captured against the
+  current UI (new Bauhaus dialog frames), incl. a fresh end-to-end UI draft
+  `SA-MXR1OAUO-7953` sent for signature and signed by the client.

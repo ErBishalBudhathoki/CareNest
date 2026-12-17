@@ -156,11 +156,14 @@ class _SilClauseLibraryDialogState
                   isOutlined: true,
                   onPressed: _importStarter,
                 ),
-                BauhausChip(
-                  label: l10n.silClauseLibraryShowInactive,
+                BauhausActionButton(
+                  text: l10n.silClauseLibraryShowInactive,
+                  icon: state.includeInactive
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                   isSmall: true,
-                  isSelected: state.includeInactive,
-                  onTap: () => ref
+                  isOutlined: !state.includeInactive,
+                  onPressed: () => ref
                       .read(silClauseLibraryViewModelProvider.notifier)
                       .load(includeInactive: !state.includeInactive),
                 ),
@@ -214,34 +217,35 @@ class _SilClauseLibraryDialogState
                                           ),
                                     ),
                                   ),
+                                  const SizedBox(width: BauhausDesign.space2),
                                   BauhausChip(
                                     label: clause.state.isEmpty
                                         ? l10n.silClauseLibraryAllStates
                                         : clause.state,
                                     isSmall: true,
                                   ),
-                                  if (!clause.isActive)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        left: BauhausDesign.space1,
-                                      ),
-                                      child: BauhausChip(
-                                        label: l10n.silStatusInactive,
-                                        isSmall: true,
-                                      ),
+                                  if (!clause.isActive) ...[
+                                    const SizedBox(width: BauhausDesign.space2),
+                                    BauhausChip(
+                                      label: l10n.silStatusInactive,
+                                      isSmall: true,
                                     ),
+                                  ],
+                                  const SizedBox(width: BauhausDesign.space2),
                                   BauhausIconButton(
                                     icon: Icons.edit_outlined,
                                     tooltip: l10n.silClauseLibraryEdit,
                                     onPressed: () =>
                                         _openEditor(clause: clause),
                                   ),
-                                  if (clause.isActive)
+                                  if (clause.isActive) ...[
+                                    const SizedBox(width: BauhausDesign.space2),
                                     BauhausIconButton(
                                       icon: Icons.block_outlined,
                                       tooltip: l10n.silClauseLibraryDelete,
                                       onPressed: () => _deactivate(clause),
                                     ),
+                                  ],
                                 ],
                               ),
                               const SizedBox(height: BauhausDesign.space1),
@@ -542,12 +546,13 @@ class _SilClauseInsertDialogState
                             ],
                           ),
                         ),
-                        if (inserted)
+                        if (inserted) ...[
+                          const SizedBox(width: BauhausDesign.space2),
                           BauhausChip(
                             label: l10n.silClauseLibraryInserted,
                             isSmall: true,
-                          )
-                        else
+                          ),
+                        ] else
                           const Icon(Icons.add_circle_outline),
                       ],
                     ),
