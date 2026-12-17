@@ -289,6 +289,9 @@ see the frozen detail and the history trail: `created`,
 | Insert picker allowed duplicating a clause already present as a starter section | Fixed — picker marks matching titles as **Clause inserted.** |
 | Clause library save/import/deactivate feedback was a SnackBar hidden behind the modal dialog | Fixed — inline status message inside the dialog |
 | A guardian/nominee typed in the wizard was not rendered in the starter "Parties" clause (the starter request didn't pass `nomineeName`, so the backend rendered `not applicable`) | Fixed — `nomineeName` is sent to the starter endpoint and the starter reloads when the nominee changes |
+| Clause-library card header: state badge, edit and deactivate buttons sat flush against each other | Fixed — 8dp gaps between title, badges and icon buttons (same fix in the ratio-rule and agreement cards) |
+| "Show inactive" toggle was a chip far shorter than the neighbouring buttons | Fixed — it is now a Bauhaus action button (filled when active) with the same height as its siblings |
+| Tappable BauhausChips merged into a dialog-wide semantics node, so taps by label/coordinates could land on the wrong target | Fixed — chips expose their own button semantics |
 | Agreement card shows `signed` in the subtitle and an `active` chip (signed implies active) | Reported only — intentional status mapping |
 | Library list/picker shows raw `{{placeholders}}` because clauses are templates | By design — placeholders are rendered on insert |
 | 5-tab bar made "Rosters of Care" tiny | Fixed — tab label shortened to "Rosters" |
