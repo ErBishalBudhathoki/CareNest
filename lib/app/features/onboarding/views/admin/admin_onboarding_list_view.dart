@@ -61,38 +61,139 @@ class _AdminOnboardingListViewState
           ? Center(
               child: Text(AppLocalizations.of(context)!.noPendingOnboardings),
             )
-          : ListView.builder(
+          : ListView.separated(
+              padding: const EdgeInsets.all(BauhausDesign.space4),
               itemCount: state.pendingList.length,
-              itemBuilder: (context, index) {
-                final item = state.pendingList[index];
-                final user = item['user'] ?? {};
-                final name =
-                    '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'
-                        .trim();
-                final email = user['email'] ?? 'No Email';
-                final status = item['status'] ?? 'Unknown';
-
-                return ListTile(
-                  leading: CircleAvatar(
-                    child: Text(name.isNotEmpty ? name[0] : '?'),
-                  ),
-                  title: Text(name.isNotEmpty ? name : 'Unknown User'),
-                  subtitle: Text('$email\nStatus: $status'),
-                  isThreeLine: true,
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () {
-                    ref
-                        .read(adminOnboardingViewModelProvider.notifier)
-                        .selectUser(item);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AdminOnboardingDetailView(),
-                      ),
-                    );
-                  },
-                );
-              },
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: BauhausDesign.space3),
+              itemBuilder: (context, index) =>
+                  _buildOnboardingCard(context, state.pendingList[index]),
             ),
+    );
+  }
+
+  Widget _buildOnboardingCard(BuildContext context, dynamic item) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final user = (item['user'] as Map?) ?? const {};
+    final name = '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'.trim();
+    final email = user['email']?.toString() ?? 'No Email';
+    final status = item['status']?.toString() ?? 'Unknown';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border.all(color: colorScheme.outline, width: 2),
+        boxShadow: const [BauhausDesign.shadowHardSm],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            ref
+                .read(adminOnboardingViewModelProvider.notifier)
+                .selectUser(item);
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const AdminOnboardingDetailView(),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: BauhausDesign.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colorScheme.outline, width: 2),
+                  ),
+                  child: Text(
+                    name.isNotEmpty ? name[0].toUpperCase() : '?',
+                    style: BauhausDesign.getTextTheme(context).titleMedium
+                        ?.copyWith(
+                          color: BauhausDesign.textDark,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                ),
+                const SizedBox(width: BauhausDesign.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        name.isNotEmpty ? name : 'Unknown User',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: BauhausDesign.getTextTheme(context).titleMedium
+                            ?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: BauhausDesign.getTextTheme(context).bodySmall
+                            ?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(height: 6),
+                      _buildStatusBadge(context, status),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: BauhausDesign.space2),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: colorScheme.onSurface,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(BuildContext context, String status) {
+    final key = status.toLowerCase();
+    final Color fill;
+    if (key == 'completed') {
+      fill = BauhausDesign.secondary;
+    } else if (key == 'rejected') {
+      fill = BauhausDesign.error;
+    } else if (key == 'submitted' || key == 'review_pending') {
+      fill = BauhausDesign.info;
+    } else {
+      fill = BauhausDesign.warning;
+    }
+    final fg = BauhausDesign.readableOnColor(fill);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: fill,
+        border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+      ),
+      child: Text(
+        status.toUpperCase(),
+        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5,
+        ),
+      ),
     );
   }
 }
