@@ -9259,6 +9259,33 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  /// Professional payroll export for a pay period (CSV + summary + rows).
+  ///
+  /// Returns `{success, data: {csv, filename, summary, metadata, rows}}`.
+  Future<Map<String, dynamic>> exportPayrollReport({
+    required String organizationId,
+    required String startDate,
+    required String endDate,
+    String payFrequency = 'fortnightly',
+    String? payDate,
+  }) async {
+    try {
+      return await post(
+        'payroll/export-data',
+        body: {
+          'organizationId': organizationId,
+          'startDate': startDate,
+          'endDate': endDate,
+          'payFrequency': payFrequency,
+          'payDate': ?payDate,
+        },
+      );
+    } catch (e) {
+      debugPrint('Error exporting payroll report: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   /// Export payroll data to Xero/MYOB
   Future<Map<String, dynamic>> exportPayrollData({
     required Map<String, dynamic> exportData,
