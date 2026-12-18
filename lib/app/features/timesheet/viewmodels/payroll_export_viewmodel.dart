@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
@@ -203,19 +204,46 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
     }
   }
 
+  bool _pickerOpen = false;
+
+  /// True when a platform error means the user backed out of the save picker
+  /// (or tried to open a second picker while one is already active) rather
+  /// than a real failure.
+  static bool isPickerCancel(Object error) {
+    if (error is! PlatformException) return false;
+    final code = error.code.toLowerCase();
+    final message = (error.message ?? '').toLowerCase();
+    return code == 'cancel' ||
+        code == 'cancelled' ||
+        code == 'canceled' ||
+        code == 'already_active' ||
+        message.contains('cancel');
+  }
+
   /// Fetches the CSV for [record] and opens the system "Save to" picker so
   /// the user chooses where to save it (Storage Access Framework on Android,
   /// document picker on iOS). Returns the saved location, or null when the
-  /// user cancelled the picker.
+  /// user cancelled the picker. A cancel is never an error.
   Future<String?> downloadExport(PayrollExportRecord record) async {
-    final content = await _fetchContent(record.id);
-    return FilePicker.saveFile(
-      dialogTitle: 'Save payroll export',
-      fileName: content.filename,
-      type: FileType.custom,
-      allowedExtensions: const ['csv'],
-      bytes: Uint8List.fromList(utf8.encode(content.csv)),
-    );
+    if (_pickerOpen) return null;
+    _pickerOpen = true;
+    try {
+      final content = await _fetchContent(record.id);
+      try {
+        return await FilePicker.saveFile(
+          dialogTitle: 'Save payroll export',
+          fileName: content.filename,
+          type: FileType.custom,
+          allowedExtensions: const ['csv'],
+          bytes: Uint8List.fromList(utf8.encode(content.csv)),
+        );
+      } on PlatformException catch (e) {
+        if (isPickerCancel(e)) return null;
+        rethrow;
+      }
+    } finally {
+      _pickerOpen = false;
+    }
   }
 
   /// Fetches the CSV for [record] and opens the system share sheet with it.

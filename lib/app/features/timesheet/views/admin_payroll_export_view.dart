@@ -27,6 +27,8 @@ class _AdminPayrollExportViewState
   late DateTime _payDate;
   String _frequency = 'fortnightly';
   String _format = 'standard';
+  String? _downloadingId;
+  bool _actionBusy = false;
 
   @override
   void initState() {
@@ -53,12 +55,17 @@ class _AdminPayrollExportViewState
     });
   }
 
-  void _showSnack(String message, {bool isError = false}) {
+  void _showSnack(String message, {bool isError = false, bool neutral = false}) {
     if (!mounted) return;
+    debugPrint('[PAYROLL] snack: $message');
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError
+            ? BauhausDesign.error
+            : neutral
+            ? Theme.of(context).colorScheme.inverseSurface
+            : BauhausDesign.success,
       ),
     );
   }
@@ -344,27 +351,39 @@ class _AdminPayrollExportViewState
   }
 
   Future<void> _downloadExport(PayrollExportRecord record) async {
+    if (_downloadingId != null) return;
+    setState(() => _downloadingId = record.id);
     try {
       final path = await ref
           .read(payrollExportViewModelProvider.notifier)
           .downloadExport(record);
       if (path == null) {
-        _showSnack('Download cancelled');
+        _showSnack('Download cancelled', neutral: true);
       } else {
         _showSnack('Saved ${record.filename}');
       }
     } catch (e) {
-      _showSnack('Download failed: $e', isError: true);
+      if (PayrollExportViewModel.isPickerCancel(e)) {
+        _showSnack('Download cancelled', neutral: true);
+      } else {
+        _showSnack('Download failed: $e', isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _downloadingId = null);
     }
   }
 
   Future<void> _shareExport(PayrollExportRecord record) async {
+    if (_actionBusy) return;
+    setState(() => _actionBusy = true);
     try {
       await ref
           .read(payrollExportViewModelProvider.notifier)
           .shareExport(record);
     } catch (e) {
       _showSnack('Share failed: $e', isError: true);
+    } finally {
+      if (mounted) setState(() => _actionBusy = false);
     }
   }
 
@@ -400,14 +419,19 @@ class _AdminPayrollExportViewState
         ],
       ),
     );
-    if (confirmed != true) return;
-    final ok = await ref
-        .read(payrollExportViewModelProvider.notifier)
-        .deleteExport(record);
-    if (ok) {
-      _showSnack('Payroll export deleted');
-    } else {
-      _showSnack('Delete failed', isError: true);
+    if (confirmed != true || _actionBusy) return;
+    setState(() => _actionBusy = true);
+    try {
+      final ok = await ref
+          .read(payrollExportViewModelProvider.notifier)
+          .deleteExport(record);
+      if (ok) {
+        _showSnack('Payroll export deleted');
+      } else {
+        _showSnack('Delete failed', isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _actionBusy = false);
     }
   }
 
@@ -550,7 +574,10 @@ class _AdminPayrollExportViewState
                         context,
                         icon: Icons.download_rounded,
                         label: 'DOWNLOAD',
-                        onTap: () => _downloadExport(record),
+                        onTap: _downloadingId == null
+                            ? () => _downloadExport(record)
+                            : null,
+                        loading: _downloadingId == record.id,
                       ),
                     ),
                     const SizedBox(width: BauhausDesign.space2),
@@ -584,11 +611,13 @@ class _AdminPayrollExportViewState
     BuildContext context, {
     required IconData icon,
     required String label,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
     Color? color,
+    bool loading = false,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final fg = color ?? colorScheme.onSurface;
+    final enabled = onTap != null;
     return Material(
       color: colorScheme.surface,
       child: InkWell(
@@ -603,7 +632,17 @@ class _AdminPayrollExportViewState
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: label.isEmpty ? MainAxisSize.min : MainAxisSize.max,
             children: [
-              Icon(icon, size: 16, color: fg),
+              if (loading)
+                SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: fg,
+                  ),
+                )
+              else
+                Icon(icon, size: 16, color: enabled ? fg : fg.withValues(alpha: 0.4)),
               if (label.isNotEmpty) ...[
                 const SizedBox(width: 4),
                 Text(
@@ -612,7 +651,7 @@ class _AdminPayrollExportViewState
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
-                    color: fg,
+                    color: enabled ? fg : fg.withValues(alpha: 0.4),
                   ),
                 ),
               ],
