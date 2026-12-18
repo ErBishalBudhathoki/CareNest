@@ -1,0 +1,13 @@
+3D icons used by the admin Command Desk and Quick Actions.
+
+- Microsoft Fluent Emoji (3D) — https://github.com/microsoft/fluentui-emoji — MIT License,
+  Copyright (c) Microsoft Corporation. Files: receipt, sparkle, gem, brain, handshake,
+  balance-scale, busts, bust, house, speech-balloon, satellite-antenna, alarm-clock,
+  party-popper, id-card, scroll, graduation-cap, check-button, robot, inbox-tray,
+  money-bag, chart-increasing, outbox-tray, coin, automobile, people-hugging,
+  shopping-cart, crystal-ball, bar-chart, rocket, stethoscope, dollar-banknote, bank,
+  megaphone, office-building, houses, memo, cloud, bell, antenna-bars, label,
+  clipboard, pushpin, link.
+- 3dicons (CC0) — https://3dicons.co — copied from assets/icons/3D Icons:
+  calendar, clock, credit-card, file, file-text, mail, money, mic, map-pin, setting,
+  shield, tools, business, lock, flash, camera.

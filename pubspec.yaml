@@ -151,6 +151,7 @@ flutter:
     - assets/images/he_sitting_with_notebook.png
     - assets/images/she_with_phone.png
     - assets/icons/profile_placeholder.png
+    - assets/icons/command_desk_3d/
     - assets/icons/3D Icons/3dicons-flash-dynamic-color.png
     - assets/icons/3D Icons/3dicons-lock-dynamic-color.png
     - assets/icons/3D Icons/3dicons-mail-dynamic-color.png

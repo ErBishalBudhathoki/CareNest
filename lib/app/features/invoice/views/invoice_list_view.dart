@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/invoice/models/invoice_list_model.dart';
 import 'package:carenest/app/features/invoice/viewmodels/invoice_list_viewmodel.dart';
+import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
+import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
+import 'package:carenest/app/features/admin/utils/invoicing_email_gate.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
@@ -63,6 +66,45 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
     await ref
         .read(invoiceListViewModelProvider.notifier)
         .loadInvoices(widget.organizationId, invoiceType: invoiceType);
+  }
+
+  /// Gate the invoice-creation FAB on invoicing email setup — the same rule
+  /// the Command Desk enforces. Only a positive "no key" blocks; an
+  /// unreachable check lets the workflow through.
+  Future<void> _openInvoiceCreation() async {
+    await ref
+        .read(invoicingEmailSetupProvider.notifier)
+        .check(widget.userEmail);
+    if (!mounted) return;
+    final state = ref.read(invoicingEmailSetupProvider);
+    if (invoicingWorkflowsBlocked(state)) {
+      await showInvoicingEmailSetupRequiredSheet(
+        context,
+        workflowName: 'Generate Invoices',
+        email: widget.userEmail,
+        onSetUpNow: () async {
+          await openEmailSettingsFlow(context, email: widget.userEmail);
+          if (!mounted) return;
+          await ref
+              .read(invoicingEmailSetupProvider.notifier)
+              .check(widget.userEmail);
+        },
+      );
+      return;
+    }
+    if (!mounted) return;
+    // B48: Enhanced Invoice needs a pre-selected employee/client list; opened
+    // directly it had nothing to generate. Start at the same selector the
+    // Command Desk uses, which then opens it.
+    Navigator.pushNamed(
+      context,
+      Routes.employeeSelection,
+      arguments: {
+        'email': widget.userEmail,
+        'organizationId': widget.organizationId,
+        'organizationName': '',
+      },
+    );
   }
 
   @override
@@ -164,20 +206,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: () {
-                // B48: Enhanced Invoice needs a pre-selected employee/client
-                // list; opened directly it had nothing to generate. Start at the
-                // same selector the Command Desk uses, which then opens it.
-                Navigator.pushNamed(
-                  context,
-                  Routes.employeeSelection,
-                  arguments: {
-                    'email': widget.userEmail,
-                    'organizationId': widget.organizationId,
-                    'organizationName': '',
-                  },
-                );
-              },
+              onTap: _openInvoiceCreation,
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
               child: Icon(
                 Icons.add,

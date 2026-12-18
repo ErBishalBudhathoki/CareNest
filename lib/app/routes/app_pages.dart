@@ -5,6 +5,7 @@ import 'package:carenest/app/features/Appointment/views/client_appointment_detai
 import 'package:carenest/app/features/Appointment/views/select_employee_view.dart';
 import 'package:carenest/app/features/Appointment/widgets/shift_details_widget.dart';
 import 'package:carenest/app/features/admin/views/admin_dashboard_view.dart';
+import 'package:carenest/app/features/admin/command_desk/views/command_desk_view.dart';
 import 'package:carenest/app/features/admin/views/bank_details_view.dart';
 import 'package:carenest/app/features/admin/views/employee_invoice_generation_view.dart';
 import 'package:carenest/app/features/assignment_list/views/assignment_list_view.dart';
@@ -157,6 +158,8 @@ class AppPages {
     Routes.financialReporting,
     Routes.revenueForecasting,
     Routes.financialCompliance,
+    // The Command Desk launcher links to every admin surface at once.
+    Routes.commandDesk,
   };
 
   /// Wrap a route builder so a non-admin sees an access-denied page instead of
@@ -661,6 +664,16 @@ class AppPages {
           const FinancialIntelligenceDashboard(),
       Routes.financialCompliance: (context) =>
           const FinancialIntelligenceDashboard(),
+      Routes.commandDesk: (context) {
+        final args =
+            ModalRoute.of(context)?.settings.arguments as Map? ?? const {};
+        return CommandDeskView(
+          email: args['email']?.toString() ?? '',
+          organizationId: args['organizationId']?.toString(),
+          organizationName: args['organizationName']?.toString(),
+          organizationCode: args['organizationCode']?.toString(),
+        );
+      },
     };
 
     // Applied to the whole map so every entrypoint (main.dart,

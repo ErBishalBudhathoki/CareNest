@@ -129,4 +129,7 @@ abstract class Routes {
 
   // Progress-note templates admin (Phase 2)
   static const String noteTemplates = '/notes/templates';
+
+  /// Admin Command Desk launcher (replaces the dashboard's inline desk).
+  static const String commandDesk = '/command-desk';
 }

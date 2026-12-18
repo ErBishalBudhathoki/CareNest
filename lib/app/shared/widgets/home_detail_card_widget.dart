@@ -166,7 +166,11 @@ class _HomeDetailCardState extends State<HomeDetailCard>
                                 style: BauhausDesign.getTextTheme(context)
                                     .titleMedium
                                     ?.copyWith(
-                                      color: colorScheme.surface,
+                                      // The card gradients are fixed saturated
+                                      // planes, so the heading stays light in
+                                      // both themes (colorScheme.surface turns
+                                      // dark grey in dark mode).
+                                      color: BauhausDesign.surfaceWhite,
                                       letterSpacing: -0.5,
                                       height: 1.1,
                                       shadows: [
@@ -198,7 +202,9 @@ class _HomeDetailCardState extends State<HomeDetailCard>
                                 boxShadow: const [BauhausDesign.shadowHardSm],
                               ),
                               child: Material(
-                                color: colorScheme.surface.withValues(
+                                // Fixed light button on the fixed gradient
+                                // plane — theme-independent like the heading.
+                                color: BauhausDesign.surfaceWhite.withValues(
                                   alpha: 0.95,
                                 ),
                                 borderRadius: BorderRadius.circular(

@@ -1,72 +1,38 @@
 import 'dart:ui';
-import 'dart:typed_data';
 
 import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/admin/command_desk/command_desk_launcher.dart';
+import 'package:carenest/app/features/admin/command_desk/command_desk_registry.dart';
+import 'package:carenest/app/features/admin/command_desk/widgets/command_desk_tile.dart';
+import 'package:carenest/app/features/admin/models/invoicing_email_setup_state.dart';
+import 'package:carenest/app/features/admin/providers/admin_organization_provider.dart';
+import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
+import 'package:carenest/app/features/admin/setup_checklist/admin_setup_checklist.dart';
+import 'package:carenest/app/features/admin/widgets/admin_setup_checklist_card.dart';
+import 'package:carenest/app/features/admin/widgets/business_overview_sliver.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/business/views/business_list_view.dart';
 import 'package:carenest/app/features/client/views/add_client_details_view.dart';
 import 'package:carenest/app/features/client/views/client_list_view.dart';
-import 'package:carenest/app/features/holiday/views/holiday_list_view.dart';
-import 'package:carenest/app/shared/constants/values/strings/asset_strings.dart';
-import 'package:carenest/app/features/invoice/views/add_update_invoice_email_view.dart';
-import 'package:carenest/app/features/invoice/views/invoice_email_view.dart';
-import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/shared/widgets/profile_image_widget.dart';
-import 'package:carenest/app/shared/widgets/home_detail_card_widget.dart';
-import 'package:carenest/backend/api_method.dart';
-import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:carenest/app/features/employee_tracking/views/employee_tracking_view.dart';
+import 'package:carenest/app/features/expenses/views/quick_expense_capture_view.dart';
 import 'package:carenest/app/features/notifications/providers/notification_provider.dart';
 import 'package:carenest/app/features/notifications/views/notification_list_view.dart';
-import 'package:carenest/app/features/pricing/views/pricing_management_view.dart';
-import 'package:carenest/app/features/pricing/views/client_pricing_review_view.dart';
-import 'package:carenest/app/features/pricing/views/employee_pay_rate_view.dart';
-import 'package:carenest/app/features/expenses/views/expense_management_view.dart';
-import 'package:carenest/app/features/invoice/views/employee_selection_view.dart';
-import 'package:carenest/app/features/earnings/views/earnings_dashboard_view.dart';
+import 'package:carenest/app/features/settings/views/settings_view.dart';
+import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:carenest/app/shared/constants/values/strings/asset_strings.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/home_detail_card_widget.dart';
+import 'package:carenest/app/shared/widgets/profile_image_widget.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
-import 'package:carenest/app/features/settings/views/settings_view.dart';
-import 'package:carenest/app/features/security/views/api_usage_dashboard_view.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/admin/models/invoicing_email_setup_state.dart';
-import 'package:carenest/app/features/admin/widgets/bauhaus_command_center.dart';
-import 'package:carenest/app/features/admin/widgets/business_overview_sliver.dart';
-import 'package:carenest/app/features/training_compliance/views/admin_certification_audit_view.dart';
-import 'package:carenest/app/features/training_compliance/views/admin_certification_requirements_view.dart';
-import 'package:carenest/app/features/training_compliance/views/admin_training_management_view.dart';
-import 'package:carenest/app/features/training_compliance/views/admin_compliance_management_view.dart';
-import 'package:carenest/app/features/analytics/views/analytics_dashboard_view.dart';
-import 'package:carenest/app/features/admin/views/mileage/admin_mileage_dashboard.dart';
-import 'package:carenest/app/features/schedule/views/schedule_dashboard_screen.dart';
-import 'package:carenest/app/features/onboarding/views/admin/admin_onboarding_list_view.dart';
-import 'package:carenest/app/features/admin/views/admin_feedback_feed_view.dart';
-
-import 'package:carenest/app/features/timesheet/views/admin_payroll_export_view.dart';
-
-// Phase 1-10 Advanced Features
-import 'package:carenest/app/features/analytics/views/enhanced_predictive_insights_view.dart';
-import 'package:carenest/app/features/bulk_actions/views/bulk_actions_view.dart';
-import 'package:carenest/app/features/scheduling/views/auto_schedule_dashboard.dart';
-import 'package:carenest/app/features/invoice/views/invoice_ai_consent_view.dart';
-import 'package:carenest/app/features/invoice/views/invoice_ai_dashboard.dart';
-import 'package:carenest/app/features/compliance/views/compliance_automation_dashboard.dart';
-import 'package:carenest/app/features/expenses/views/smart_expense_dashboard.dart';
-import 'package:carenest/app/features/expenses/views/quick_expense_capture_view.dart';
-import 'package:carenest/app/features/payroll/views/advanced_payroll_dashboard.dart';
-import 'package:carenest/app/features/communication/views/communication_hub_dashboard.dart';
-import 'package:carenest/app/features/realtime_portal/views/realtime_portal_dashboard.dart';
-import 'package:carenest/app/features/workforce_optimization/views/workforce_optimization_dashboard.dart';
-import 'package:carenest/app/features/care_intelligence/views/care_intelligence_dashboard.dart';
-import 'package:carenest/app/features/financial_intelligence/views/financial_intelligence_dashboard.dart';
-import 'package:carenest/app/features/admin/views/payroll/payroll_adjustments_view.dart';
-import 'package:carenest/app/features/price_consent/views/price_change_consents_view.dart';
-import 'package:carenest/config/environment.dart';
 
 class AdminDashboardView extends ConsumerStatefulWidget {
   final String email;
@@ -95,8 +61,6 @@ class _AdminDashboardViewControllerState
   Map<String, dynamic> getInitialData = {};
   late final ApiMethod _apiMethod;
   final SharedPreferencesUtils _sharedPrefs = SharedPreferencesUtils();
-  InvoicingEmailSetupState _invoicingEmailSetup =
-      InvoicingEmailSetupState.unknown;
   bool _isLoading = true;
   late AnimationController _headerAnimationController;
   late AnimationController _contentAnimationController;
@@ -155,7 +119,7 @@ class _AdminDashboardViewControllerState
       ref.read(userRoleProvider.notifier).refreshRole();
 
       final data = await _apiMethod.getInitData(widget.email);
-      final emailKey = await _checkEmailKey(widget.email);
+      ref.read(invoicingEmailSetupProvider.notifier).check(widget.email);
       final organizationId = _resolveOrganizationId(data);
       if (!mounted) return;
       await ref
@@ -165,7 +129,6 @@ class _AdminDashboardViewControllerState
 
       setState(() {
         getInitialData = data;
-        _invoicingEmailSetup = emailKey;
         _isLoading = false;
       });
       ref.read(photoDataProvider.notifier).fetchPhotoData(widget.email);
@@ -213,276 +176,6 @@ class _AdminDashboardViewControllerState
     return null;
   }
 
-  /// True only when the server positively reported that no key exists.
-  ///
-  /// Deliberately not `state != configured`: a failed check must not masquerade
-  /// as missing setup, or every admin gets locked out and told to redo
-  /// configuration they already completed.
-  bool get _hasConfiguredInvoicingEmail => !_invoicingEmailSetup.requiresSetup;
-
-  Future<void> _showEmailSettingsRequiredSheet({
-    required String workflowName,
-  }) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                boxShadow: const [BauhausDesign.shadowHard],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: BauhausDesign.warning,
-                              border: Border.all(
-                                color: Theme.of(context).colorScheme.outline,
-                                width: 2,
-                              ),
-                            ),
-                            child: Text(
-                              'SETUP REQUIRED',
-                              style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 1.1,
-                                  ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: BauhausDesign.primary,
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outline,
-                              width: 2,
-                            ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
-                          ),
-                          child: Icon(
-                            Icons.email_outlined,
-                            color: Theme.of(context).colorScheme.surface,
-                            size: 26,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Complete email setup first',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            fontWeight: FontWeight.w900,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            height: 1.05,
-                          ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                          width: 2,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '$workflowName needs your organization invoicing mailbox before the workflow can send invoices and delivery updates.',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.35,
-                                ),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 10,
-                                height: 10,
-                                margin: const EdgeInsets.only(top: 4),
-                                decoration: BoxDecoration(
-                                  color: BauhausDesign.accent,
-                                  border: Border.all(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.outline,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Next step: Configuration & Finance -> Email Settings',
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                        height: 1.3,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: SizedBox(
-                            height: 52,
-                            child: ElevatedButton.icon(
-                              onPressed: () async {
-                                Navigator.of(sheetContext).pop();
-                                await _navigateToEmailSettings();
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: BauhausDesign.primary,
-                                foregroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.onInverseSurface,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
-                                  side: BorderSide(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.outline,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                              icon: Icon(Icons.settings_outlined),
-                              label: const Text(
-                                'SET UP NOW',
-                                style: TextStyle(fontWeight: FontWeight.w900),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SizedBox(
-                            height: 52,
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.of(sheetContext).pop(),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.onSurface,
-                                side: BorderSide(
-                                  color: Theme.of(context).colorScheme.outline,
-                                  width: 2,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero,
-                                ),
-                              ),
-                              child: const Text(
-                                'LATER',
-                                style: TextStyle(fontWeight: FontWeight.w900),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: BauhausDesign.success.withValues(alpha: 0.08),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(
-                        'Once configured, this workflow unlocks immediately when you return.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  /// Asks the server whether this org can invoice, without ever throwing.
-  ///
-  /// Returns [InvoicingEmailSetupState.unverified] on any failure so the caller
-  /// can tell "not configured" apart from "could not check".
-  Future<InvoicingEmailSetupState> _checkEmailKey(String email) async {
-    try {
-      final response = await _apiMethod.checkInvoicingEmailKey(email);
-      return InvoicingEmailSetupStateX.resolve(response);
-    } catch (e) {
-      debugPrint("Error checking invoicing email setup: $e");
-      return InvoicingEmailSetupState.unverified;
-    }
-  }
-
-  /// Re-runs the check and updates the gate. Safe to call from a retry button.
-  Future<void> _refreshInvoicingEmailSetup() async {
-    final state = await _checkEmailKey(widget.email);
-    if (!mounted) return;
-    setState(() => _invoicingEmailSetup = state);
-  }
-
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -527,27 +220,6 @@ class _AdminDashboardViewControllerState
     Navigator.of(context, rootNavigator: true).pushNamed(Routes.voiceAssistant);
   }
 
-  Future<void> _navigateToAddClient() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const AddClientDetails()),
-    );
-
-    if (result == true) {
-      await _refreshBusinessOverview();
-    }
-  }
-
-  Future<void> _navigateToAddBusiness() async {
-    final result = await Navigator.of(
-      context,
-      rootNavigator: true,
-    ).pushNamed(Routes.addBusinessDetails);
-    if (result == true) {
-      await _refreshBusinessOverview();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final businessStatsState = ref.watch(businessStatsProvider);
@@ -590,8 +262,10 @@ class _AdminDashboardViewControllerState
                 onTotalClientsTap: _navigateToClientList,
                 onInvoicesGeneratedTap: _navigateToInvoiceList,
               ),
+              _buildSetupChecklistSliver(),
               _buildFeaturedActionsSliver(businessStats),
               _buildQuickActionsSliver(),
+              _buildCommandDeskEntrySliver(),
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           ),
@@ -599,6 +273,359 @@ class _AdminDashboardViewControllerState
         ],
       ),
     );
+  }
+
+  String get _resolvedOrgId =>
+      _resolveOrganizationId(getInitialData) ?? widget.organizationId ?? '';
+
+  CommandDeskLaunchContext get _launchContext => CommandDeskLaunchContext(
+    email: widget.email,
+    organizationId: widget.organizationId,
+    organizationName: widget.organizationName,
+    organizationCode: widget.organizationCode,
+  );
+
+  Widget _buildFeaturedActionsSliver(Map<String, dynamic> businessStats) {
+    return SliverToBoxAdapter(
+      child: AnimatedBuilder(
+        animation: _contentAnimationController,
+        builder: (context, child) {
+          return Transform.translate(
+            offset: Offset(0, 20 * (1 - _contentAnimationController.value)),
+            child: Opacity(
+              opacity: _contentAnimationController.value,
+              child: Container(
+                // 24, not 32: the Command Desk section below uses 24 and the
+                // rest of this file favours 24, so 32 left the two sections'
+                // content on different vertical edges.
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.getStarted,
+                      style: BauhausDesign.getTextTheme(context).titleMedium
+                          ?.copyWith(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.onSurface,
+                            letterSpacing: -0.5,
+                          ),
+                    ),
+                    const SizedBox(height: BauhausDesign.space1),
+                    Text(
+                      AppLocalizations.of(context)!.getStartedDesc,
+                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                          ?.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                    const SizedBox(height: BauhausDesign.space8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child:
+                              HomeDetailCard(
+                                    buttonLabel: AppLocalizations.of(
+                                      context,
+                                    )!.addClientButton,
+                                    cardLabel: AppLocalizations.of(
+                                      context,
+                                    )!.knowYourClient,
+                                    image: Image.asset(
+                                      AssetsStrings.cardImageGirl,
+                                      fit: BoxFit.contain,
+                                    ),
+                                    gradientStartColor: BauhausDesign.secondary,
+                                    gradientEndColor: BauhausDesign.secondary,
+                                    onPressed: _navigateToAddClient,
+                                  )
+                                  .animate()
+                                  .scale(
+                                    begin: const Offset(0.9, 0.9),
+                                    curve: Curves.easeOutBack,
+                                    duration: 800.ms,
+                                  )
+                                  .fadeIn(duration: 600.ms),
+                        ),
+                        const SizedBox(width: BauhausDesign.space6),
+                        Expanded(
+                          child:
+                              HomeDetailCard(
+                                    buttonLabel: AppLocalizations.of(
+                                      context,
+                                    )!.addBusinessButton,
+                                    cardLabel: AppLocalizations.of(
+                                      context,
+                                    )!.knowYourBusiness,
+                                    image: Image.asset(
+                                      AssetsStrings.cardImageBoy,
+                                      fit: BoxFit.contain,
+                                    ),
+                                    gradientStartColor: BauhausDesign.primary,
+                                    gradientEndColor: BauhausDesign.primary,
+                                    onPressed: _navigateToAddBusiness,
+                                  )
+                                  .animate(delay: 200.ms)
+                                  .scale(
+                                    begin: const Offset(0.9, 0.9),
+                                    curve: Curves.easeOutBack,
+                                    duration: 800.ms,
+                                  )
+                                  .fadeIn(duration: 600.ms),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _navigateToAddClient() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AddClientDetails()),
+    );
+
+    if (result == true) {
+      await _refreshBusinessOverview();
+    }
+  }
+
+  Future<void> _navigateToAddBusiness() async {
+    final result = await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).pushNamed(Routes.addBusinessDetails);
+    if (result == true) {
+      await _refreshBusinessOverview();
+    }
+  }
+
+  static const List<String> _quickActionIds = [
+    'generate-invoices',
+    'invoice-list',
+    'ndis-claiming',
+    'schedule',
+    'client-list',
+    'add-client',
+    'requests-dashboard',
+    'payroll-export',
+  ];
+
+  Widget _buildQuickActionsSliver() {
+    final emailNeedsSetup = ref
+        .watch(invoicingEmailSetupProvider)
+        .requiresSetup;
+    final org = ref.watch(adminOrganizationProvider(_resolvedOrgId)).value;
+    final ndiaRegistered = org?.ndisRegistration?.isRegistered == true;
+    final byId = {for (final item in buildCommandDeskItems()) item.id: item};
+    final items = [
+      for (final id in _quickActionIds)
+        if (byId[id] != null) byId[id]!,
+    ];
+
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const BauhausSectionHeader(
+              title: 'Quick Actions',
+              subtitle: 'Your most-used workflows, one tap away.',
+            ),
+            const SizedBox(height: BauhausDesign.space4),
+            GridView.builder(
+              shrinkWrap: true,
+              primary: false,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 220,
+                mainAxisExtent: 72,
+                mainAxisSpacing: BauhausDesign.space2,
+                crossAxisSpacing: BauhausDesign.space2,
+              ),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return CommandDeskTile(
+                  item: item,
+                  variant: CommandDeskTileVariant.compact,
+                  locked: item.requiresNdisRegistration && !ndiaRegistered,
+                  emailBlocked: item.requiresInvoicingEmail && emailNeedsSetup,
+                  onTap: () => _openQuickAction(item),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openQuickAction(CommandDeskItem item) async {
+    await launchCommandDeskItem(
+      context,
+      ref,
+      item: item,
+      launchContext: _launchContext,
+      organizationId: _resolvedOrgId,
+    );
+    if (!mounted) return;
+    await _refreshBusinessOverview();
+  }
+
+  Widget _buildSetupChecklistSliver() {
+    final org = ref.watch(adminOrganizationProvider(_resolvedOrgId)).value;
+    final emailState = ref.watch(invoicingEmailSetupProvider);
+    final stats = ref.watch(businessStatsProvider).stats;
+    final totalClients = (stats['totalClients'] as num?)?.toInt() ?? 0;
+    final checklist = buildAdminSetupChecklist(
+      org: org,
+      emailState: emailState,
+      totalClients: totalClients,
+    );
+
+    if (checklist.isComplete) {
+      return const SliverToBoxAdapter(child: SizedBox(height: 14));
+    }
+    // 10px comes from the overview section above, so 14 + 10 = 24 above the
+    // card and 24 below it (Get Started has no top padding) — the same 24px
+    // section cadence used between the other dashboard sections.
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
+        child: AdminSetupChecklistCard(
+          checklist: checklist,
+          onStepTap: _openSetupStep,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openSetupStep(AdminSetupStep step) async {
+    final matches = buildCommandDeskItems()
+        .where((i) => i.id == step.itemId)
+        .toList();
+    if (matches.isEmpty) return;
+    await openCommandDeskItem(context, matches.first, _launchContext);
+    if (!mounted) return;
+    ref.invalidate(adminOrganizationProvider(_resolvedOrgId));
+    await ref.read(invoicingEmailSetupProvider.notifier).check(widget.email);
+    await _refreshBusinessOverview();
+  }
+
+  Widget _buildCommandDeskEntrySliver() {
+    final colorScheme = Theme.of(context).colorScheme;
+    final actionCount = buildCommandDeskItems().length;
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+        child: Material(
+          color: colorScheme.surface,
+          child: InkWell(
+            onTap: _openCommandDesk,
+            child: Container(
+              padding: const EdgeInsets.all(BauhausDesign.space5),
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                border: Border.all(color: colorScheme.outline, width: 2),
+                boxShadow: const [BauhausDesign.shadowHard],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: BauhausDesign.primary,
+                      border: Border.all(color: colorScheme.outline, width: 2),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.grid_view_rounded,
+                      size: 28,
+                      color: BauhausDesign.textDark,
+                    ),
+                  ),
+                  const SizedBox(width: BauhausDesign.space4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'COMMAND DESK',
+                          style: GoogleFonts.oswald(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'All $actionCount admin actions — search, recent and categories',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: colorScheme.onSurfaceVariant,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: BauhausDesign.space3),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colorScheme.onSurface,
+                      border: Border.all(
+                        color: colorScheme.onSurface,
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.arrow_outward_rounded,
+                      size: 22,
+                      color: colorScheme.surface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openCommandDesk() async {
+    HapticFeedback.selectionClick();
+    await Navigator.of(context, rootNavigator: true).pushNamed(
+      Routes.commandDesk,
+      arguments: {
+        'email': widget.email,
+        'organizationId': widget.organizationId,
+        'organizationName': widget.organizationName,
+        'organizationCode': widget.organizationCode,
+      },
+    );
+    if (!mounted) return;
+    ref.invalidate(adminOrganizationProvider(_resolvedOrgId));
+    await ref.read(invoicingEmailSetupProvider.notifier).check(widget.email);
   }
 
   Widget _buildEnhancedHeaderSliver(Map<String, dynamic> businessStats) {
@@ -1093,861 +1120,6 @@ class _AdminDashboardViewControllerState
     );
   }
 
-  Widget _buildFeaturedActionsSliver(Map<String, dynamic> businessStats) {
-    return SliverToBoxAdapter(
-      child: AnimatedBuilder(
-        animation: _contentAnimationController,
-        builder: (context, child) {
-          return Transform.translate(
-            offset: Offset(
-              0,
-              20 * (1 - _contentAnimationController.value) - 16,
-            ),
-            child: Opacity(
-              opacity: _contentAnimationController.value,
-              child: Container(
-                // 24, not 32: the Command Desk section below uses 24 and the
-                // rest of this file favours 24, so 32 left the two sections'
-                // content on different vertical edges.
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.getStarted,
-                      style: BauhausDesign.getTextTheme(context).titleMedium
-                          ?.copyWith(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            letterSpacing: -0.5,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      AppLocalizations.of(context)!.getStartedDesc,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child:
-                              HomeDetailCard(
-                                    buttonLabel: AppLocalizations.of(
-                                      context,
-                                    )!.addClientButton,
-                                    cardLabel: AppLocalizations.of(
-                                      context,
-                                    )!.knowYourClient,
-                                    image: Image.asset(
-                                      AssetsStrings.cardImageGirl,
-                                      fit: BoxFit.contain,
-                                    ),
-                                    gradientStartColor: BauhausDesign.secondary,
-                                    gradientEndColor: BauhausDesign.secondary,
-                                    onPressed: _navigateToAddClient,
-                                  )
-                                  .animate()
-                                  .scale(
-                                    begin: const Offset(0.9, 0.9),
-                                    curve: Curves.easeOutBack,
-                                    duration: 800.ms,
-                                  )
-                                  .fadeIn(duration: 600.ms),
-                        ),
-                        const SizedBox(width: BauhausDesign.space6),
-                        Expanded(
-                          child:
-                              HomeDetailCard(
-                                    buttonLabel: AppLocalizations.of(
-                                      context,
-                                    )!.addBusinessButton,
-                                    cardLabel: AppLocalizations.of(
-                                      context,
-                                    )!.knowYourBusiness,
-                                    image: Image.asset(
-                                      AssetsStrings.cardImageBoy,
-                                      fit: BoxFit.contain,
-                                    ),
-                                    gradientStartColor: BauhausDesign.primary,
-                                    gradientEndColor: BauhausDesign.primary,
-                                    onPressed: _navigateToAddBusiness,
-                                  )
-                                  .animate(delay: 200.ms)
-                                  .scale(
-                                    begin: const Offset(0.9, 0.9),
-                                    curve: Curves.easeOutBack,
-                                    duration: 800.ms,
-                                  )
-                                  .fadeIn(duration: 600.ms),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildQuickActionsSliver() {
-    final l10n = AppLocalizations.of(context)!;
-    final setupState = _invoicingEmailSetup;
-    final needsEmailSetup = setupState.requiresSetup;
-    final couldNotVerify = setupState == InvoicingEmailSetupState.unverified;
-
-    // Only a positive "no key" from the server shows SETUP. An unreachable
-    // backend shows an honest retry affordance instead, because telling an
-    // already-configured admin to redo setup is worse than saying nothing.
-    final gateSubtitle = needsEmailSetup
-        ? 'Setup required: configure invoicing email first'
-        : (couldNotVerify ? "Couldn't verify email setup — tap retry" : null);
-    final gateStatusLabel = needsEmailSetup
-        ? 'SETUP'
-        : (couldNotVerify ? 'UNVERIFIED' : null);
-    final gateStatusColor = needsEmailSetup
-        ? BauhausDesign.warning
-        : (couldNotVerify ? BauhausDesign.info : null);
-
-    String subtitleFor(String ready) => gateSubtitle ?? ready;
-
-    final categories = <CommandCategory>[
-      // Invoice Management
-      CommandCategory(
-        title: 'Invoice Operations',
-        headerIcon: Icons.receipt_long_rounded,
-        accentColor: BauhausDesign.primary,
-        setupBannerTitle: needsEmailSetup
-            ? 'Complete invoicing email setup to unlock this tab'
-            : (couldNotVerify
-                  ? "Couldn't confirm your invoicing email setup"
-                  : null),
-        setupBannerSubtitle: needsEmailSetup
-            ? 'Connect your organization mailbox once, then invoice creation, employee invoicing, and automatic delivery workflows will be ready to use.'
-            : (couldNotVerify
-                  ? "We couldn't reach the server to check whether setup is complete. Your actions still work — retry if you think setup is missing."
-                  : null),
-        setupBannerActionLabel: needsEmailSetup
-            ? 'SET UP NOW'
-            : (couldNotVerify ? 'RETRY' : null),
-        setupBannerAccent: couldNotVerify ? BauhausDesign.info : null,
-        onSetupBannerTap: needsEmailSetup
-            ? _navigateToEmailSettings
-            : (couldNotVerify ? _refreshInvoicingEmailSetup : null),
-        actions: [
-          CommandAction(
-            icon: Icon(Icons.add_circle_outline_rounded),
-            title: l10n.addClientButton,
-            subtitle: subtitleFor('Generate invoice for selected employees'),
-            color: BauhausDesign.primary,
-            onTap: _navigateToEmployeeSelection,
-            statusLabel: gateStatusLabel,
-            statusColor: gateStatusColor,
-          ),
-          CommandAction(
-            icon: Icon(Icons.person_outline_rounded),
-            title: 'Employee Invoice',
-            subtitle: subtitleFor('Individual employee invoicing'),
-            color: BauhausDesign.secondary,
-            onTap: _navigateToEmployeeInvoice,
-            statusLabel: gateStatusLabel,
-            statusColor: gateStatusColor,
-          ),
-          CommandAction(
-            icon: Icon(Icons.auto_awesome_rounded),
-            title: 'Auto Invoices',
-            subtitle: subtitleFor('Automatic invoice generation'),
-            color: BauhausDesign.accent,
-            onTap: _navigateToAutomaticInvoiceGeneration,
-            statusLabel: gateStatusLabel,
-            statusColor: gateStatusColor,
-          ),
-          CommandAction(
-            icon: Icon(Icons.dashboard_customize_rounded),
-            title: 'Enhanced Invoice',
-            subtitle: subtitleFor('Advanced invoicing features'),
-            color: BauhausDesign.success,
-            onTap: _navigateToEnhancedInvoice,
-            statusLabel: gateStatusLabel,
-            statusColor: gateStatusColor,
-          ),
-          CommandAction(
-            icon: Icon(Icons.list_alt_rounded),
-            title: 'Invoice List',
-            subtitle: 'View all generated invoices',
-            color: BauhausDesign.info,
-            onTap: _navigateToInvoiceList,
-          ),
-        ],
-      ),
-
-      // Training & Compliance
-      CommandCategory(
-        title: l10n.trainingCompliance,
-        headerIcon: Icons.school_rounded,
-        accentColor: BauhausDesign.accent,
-        actions: [
-          CommandAction(
-            icon: Icon(Icons.verified_user),
-            title: l10n.auditCertifications,
-            subtitle: l10n.auditCertificationsDesc,
-            color: BauhausDesign.warning,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdminCertificationAuditView(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.rule_folder_rounded),
-            title: 'Certification Requirements',
-            subtitle: 'Manage required employee certifications',
-            color: BauhausDesign.info,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdminCertificationRequirementsView(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.model_training_rounded),
-            title: l10n.manageTraining,
-            subtitle: l10n.manageTrainingDesc,
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdminTrainingManagementView(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.checklist_rounded),
-            title: l10n.complianceChecklists,
-            subtitle: l10n.complianceChecklistsDesc,
-            color: BauhausDesign.primary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdminComplianceManagementView(),
-              ),
-            ),
-          ),
-        ],
-      ),
-
-      // Organization Management
-      CommandCategory(
-        title: l10n.organizationManagement,
-        headerIcon: Icons.business_rounded,
-        accentColor: BauhausDesign.secondary,
-        actions: [
-          CommandAction(
-            icon: Icon(Icons.apartment_rounded),
-            title: 'Businesses',
-            subtitle: 'View businesses under your organisation',
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.of(
-              context,
-              rootNavigator: true,
-            ).pushNamed(Routes.businessList),
-          ),
-          CommandAction(
-            icon: Icon(Icons.calendar_month_rounded),
-            title: l10n.scheduleTitle,
-            subtitle: 'Manage shifts and assignments',
-            color: BauhausDesign.secondary,
-            onTap: _navigateToScheduleDashboard,
-          ),
-          CommandAction(
-            icon: Icon(Icons.assignment_ind_rounded),
-            title: l10n.requestsDashboard,
-            subtitle: l10n.requestsDashboardDesc,
-            color: BauhausDesign.warning,
-            onTap: () => Navigator.of(
-              context,
-              rootNavigator: true,
-            ).pushNamed(Routes.adminRequests),
-          ),
-          CommandAction(
-            icon: Icon(Icons.groups_rounded),
-            title: 'Client List',
-            subtitle: 'Manage clients, activation status, and setup emails',
-            color: BauhausDesign.primary,
-            onTap: _navigateToClientList,
-          ),
-          CommandAction(
-            icon: Icon(Icons.celebration_rounded),
-            title: l10n.holidayList,
-            subtitle: l10n.holidayListDesc,
-            color: BauhausDesign.accent,
-            onTap: () => _navigateToHolidayList(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.work_outline_rounded),
-            title: l10n.viewAssignments,
-            subtitle: l10n.viewAssignmentsDesc,
-            color: BauhausDesign.primary,
-            onTap: () => _navigateToAssignments(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.location_on_outlined),
-            title: l10n.employeeTracking,
-            subtitle: l10n.employeeTrackingDesc,
-            color: BauhausDesign.info,
-            onTap: () => _navigateToEmployeeTracking(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.directions_car_filled_rounded),
-            title: l10n.mileageAdmin,
-            subtitle: l10n.mileageAdminDesc,
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AdminMileageDashboard()),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.rate_review_outlined),
-            title: 'Client Feedback',
-            subtitle: 'View service ratings and comments',
-            color: BauhausDesign.accent,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AdminFeedbackFeedView()),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.person_add_alt_1_rounded),
-            title: 'Staff Onboarding',
-            subtitle: 'Review pending employee onboardings',
-            color: BauhausDesign.success,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdminOnboardingListView(),
-              ),
-            ),
-          ),
-        ],
-      ),
-
-      // Advanced Intelligence & Optimization
-      CommandCategory(
-        title: 'Intelligence & Automation',
-        headerIcon: Icons.psychology_rounded,
-        accentColor: BauhausDesign.success,
-        actions: [
-          CommandAction(
-            icon: Icon(Icons.analytics_outlined),
-            title: 'Predictive Analytics',
-            subtitle: 'Churn, demand forecasts, compliance risk',
-            color: BauhausDesign.primary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const EnhancedPredictiveInsightsView(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.playlist_add_check),
-            title: 'Bulk Actions',
-            subtitle: 'Mass approve, invoice, and assign',
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => BulkActionsView(
-                  organizationId: widget.organizationId ?? '',
-                  userEmail: widget.email,
-                ),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.calendar_today_outlined),
-            title: 'Smart Scheduling',
-            subtitle: 'AI shift matching & route optimization',
-            color: BauhausDesign.accent,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AutoScheduleDashboard(
-                  organizationId: widget.organizationId,
-                ),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.receipt_long_outlined),
-            title: 'Smart Invoicing',
-            subtitle: 'AI error detection & payment predictions',
-            color: BauhausDesign.primary,
-            onTap: () async {
-              final consented = await InvoiceAIConsentView.hasConsented();
-              if (!mounted) return;
-              if (consented) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => InvoiceAIDashboard(
-                      organizationId: widget.organizationId,
-                    ),
-                  ),
-                );
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => InvoiceAIConsentView(
-                      organizationId: widget.organizationId,
-                    ),
-                  ),
-                );
-              }
-            },
-          ),
-          CommandAction(
-            icon: Icon(Icons.verified_user_outlined),
-            title: 'Compliance Automation',
-            subtitle: 'Automated scanning and alerts',
-            color: BauhausDesign.success,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ComplianceAutomationDashboard(
-                  organizationId: widget.organizationId,
-                ),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.receipt_outlined),
-            title: 'Smart Expenses',
-            subtitle: 'Receipt scanning with AI categorization',
-            color: BauhausDesign.warning,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => SmartExpenseDashboard(
-                  organizationId: widget.organizationId,
-                ),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.document_scanner_outlined),
-            title: 'Scan Invoice',
-            subtitle: 'Quick receipt capture',
-            color: BauhausDesign.warning,
-            onTap: _openScanInvoice,
-          ),
-          CommandAction(
-            icon: Icon(Icons.payments_outlined),
-            title: 'Advanced Payroll',
-            subtitle: 'Award rates & penalty calculations',
-            color: BauhausDesign.success,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AdvancedPayrollDashboard(
-                  organizationId: widget.organizationId,
-                  userId: widget.email,
-                ),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.forum_outlined),
-            title: 'Communication Hub',
-            subtitle: 'Multi-channel messaging & broadcasts',
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => CommunicationHubDashboard(
-                  userId: widget.email,
-                  currentUserId: widget.email,
-                  organizationId: widget.organizationId,
-                ),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.keyboard_voice_outlined),
-            title: 'Voice Assistant',
-            subtitle: 'Hands-free commands for admin workflows',
-            color: BauhausDesign.info,
-            onTap: () => Navigator.pushNamed(context, Routes.voiceAssistant),
-          ),
-          CommandAction(
-            icon: Icon(Icons.real_estate_agent_outlined),
-            title: 'Real-Time Portal',
-            subtitle: 'Live insights & service confirmations',
-            color: BauhausDesign.accent,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const RealtimePortalDashboard(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.insights_rounded),
-            title: 'Workforce Optimization',
-            subtitle: 'AI planning & business intelligence',
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const WorkforceOptimizationDashboard(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.psychology_outlined),
-            title: 'Care Intelligence',
-            subtitle: 'AI risk prediction & care planning',
-            color: BauhausDesign.primary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const CareIntelligenceDashboard(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.trending_up_rounded),
-            title: 'Financial Intelligence',
-            subtitle: 'Revenue forecasting & pricing optimization',
-            color: BauhausDesign.accent,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const FinancialIntelligenceDashboard(),
-              ),
-            ),
-          ),
-        ],
-      ),
-
-      // Configuration & Finance
-      CommandCategory(
-        title: l10n.configFinance,
-        headerIcon: Icons.settings_rounded,
-        accentColor: Theme.of(context).colorScheme.outline,
-        actions: [
-          CommandAction(
-            icon: Icon(Icons.bar_chart_rounded),
-            title: l10n.workforceAnalytics,
-            subtitle: l10n.workforceAnalyticsDesc,
-            color: BauhausDesign.accent,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AnalyticsDashboardView()),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.email_outlined),
-            title: l10n.emailSettings,
-            subtitle: l10n.emailSettingsDesc,
-            color: BauhausDesign.error,
-            onTap: () => _navigateToEmailSettings(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.price_change_outlined),
-            title: l10n.pricingManagement,
-            subtitle: l10n.pricingManagementDesc,
-            color: BauhausDesign.primary,
-            onTap: () => _navigateToPricingManagement(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.attach_money_rounded),
-            title: l10n.employeePayRates,
-            subtitle: l10n.employeePayRatesDesc,
-            color: BauhausDesign.secondary,
-            onTap: () => _navigateToEmployeePayRates(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            title: l10n.earningsDashboard,
-            subtitle: l10n.earningsDashboardDesc,
-            color: BauhausDesign.success,
-            onTap: () => _navigateToEarningsDashboard(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.credit_card_rounded),
-            title: l10n.expenseManagement,
-            subtitle: l10n.expenseManagementDesc,
-            color: BauhausDesign.warning,
-            onTap: () => _navigateToExpenseManagement(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.account_balance_rounded),
-            title: l10n.bankDetails,
-            subtitle: l10n.bankDetailsDesc,
-            color: Theme.of(context).colorScheme.onSurface,
-            onTap: () => _navigateToBankDetails(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.rate_review_outlined),
-            title: l10n.clientPricingReview,
-            subtitle: l10n.clientPricingReviewDesc,
-            color: BauhausDesign.success,
-            onTap: () => _navigateToClientPricingReview(),
-          ),
-          CommandAction(
-            icon: Icon(Icons.home_work_outlined),
-            title: l10n.silManagement,
-            subtitle: l10n.silManagementDesc,
-            color: BauhausDesign.primary,
-            onTap: _navigateToSilManagement,
-          ),
-          CommandAction(
-            icon: Icon(Icons.playlist_add_check_circle_outlined),
-            title: l10n.ndisClaiming,
-            subtitle: l10n.ndisClaimingDesc,
-            color: BauhausDesign.secondary,
-            onTap: _navigateToNdisClaiming,
-          ),
-          CommandAction(
-            icon: Icon(Icons.description_outlined),
-            title: l10n.noteTemplates,
-            subtitle: l10n.noteTemplatesDesc,
-            color: BauhausDesign.warning,
-            onTap: _navigateToNoteTemplates,
-          ),
-          if (!kReleaseMode && !AppConfig.isProduction)
-            CommandAction(
-              icon: Icon(Icons.security_rounded),
-              title: l10n.apiUsageDashboard,
-              subtitle: l10n.apiUsageDashboardDesc,
-              color: BauhausDesign.primary,
-              onTap: _navigateToApiUsageDashboard,
-            ),
-          CommandAction(
-            icon: Icon(Icons.rule_rounded),
-            title: 'Price Change Consents',
-            subtitle: 'Participant agreements to price changes',
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const PriceChangeConsentsView(),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.trending_up_rounded),
-            title: 'Payroll Adjustments',
-            subtitle: 'Bulk raises, audit trail & cost benchmarks',
-            color: BauhausDesign.secondary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => PayrollAdjustmentsView(
-                  email: widget.email,
-                  organizationId: widget.organizationId,
-                  organizationName: widget.organizationName,
-                  organizationCode: widget.organizationCode,
-                ),
-              ),
-            ),
-          ),
-          CommandAction(
-            icon: Icon(Icons.download_rounded),
-            title: 'Payroll Export',
-            subtitle: 'Export timesheets for payroll',
-            color: BauhausDesign.accent,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AdminPayrollExportView(
-                  organizationId: widget.organizationId ?? '',
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ];
-
-    return SliverToBoxAdapter(
-      child: AnimatedBuilder(
-        animation: _contentAnimationController,
-        builder: (context, child) {
-          return Transform.translate(
-            offset: Offset(0, 30 * (1 - _contentAnimationController.value)),
-            child: Opacity(
-              opacity: _contentAnimationController.value,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BauhausSectionHeader(
-                      title: 'Command Desk',
-                      subtitle: 'Launch any admin workflow from one place.',
-                    ),
-                    const SizedBox(height: BauhausDesign.space6),
-                    BauhausCommandCenter(categories: categories),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _navigateToBankDetails() async {
-    await _sharedPrefs.init();
-    if (!mounted) return;
-    final userRole = _sharedPrefs.getRole();
-    if (userRole == UserRole.admin) {
-      Navigator.of(context, rootNavigator: true).pushNamed(Routes.bankDetails);
-    } else {
-      showDialog(
-        context: context,
-        builder: (context) => BauhausDialog(
-          tone: BauhausDialogTone.primary,
-          icon: Icons.lock_outline,
-          title: Text(AppLocalizations.of(context)!.adminAccessRequiredTitle),
-          content: Text(
-            AppLocalizations.of(context)!.adminAccessRequiredMessage,
-          ),
-          actions: [
-            BauhausActionButton(
-              text: AppLocalizations.of(context)!.ok,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
-      );
-    }
-  }
-
-  void _navigateToSilManagement() {
-    Navigator.of(context, rootNavigator: true).pushNamed(Routes.silDashboard);
-  }
-
-  void _navigateToNdisClaiming() {
-    Navigator.of(context, rootNavigator: true).pushNamed(Routes.claimDashboard);
-  }
-
-  void _navigateToNoteTemplates() {
-    Navigator.of(context, rootNavigator: true).pushNamed(Routes.noteTemplates);
-  }
-
-  void _navigateToEarningsDashboard() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EarningsDashboardView(
-          organizationId: widget.organizationId,
-          organizationName: widget.organizationName,
-        ),
-      ),
-    );
-  }
-
-  void _navigateToScheduleDashboard() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ScheduleDashboardScreen(
-          organizationId: widget.organizationId ?? '',
-          userEmail: widget.email,
-          isAdmin: true,
-        ),
-      ),
-    );
-  }
-
-  void _navigateToEmployeeSelection() {
-    if (_hasConfiguredInvoicingEmail) {
-      debugPrint("in employee selection");
-      Navigator.of(context, rootNavigator: true).pushNamed(
-        Routes.employeeSelection,
-        arguments: {
-          'email': widget.email,
-          'organizationId': widget.organizationId!,
-          'organizationName': widget.organizationName ?? '',
-        },
-      );
-    } else {
-      _showEmailSettingsRequiredSheet(
-        workflowName: AppLocalizations.of(context)!.addClientButton,
-      );
-    }
-  }
-
-  void _navigateToEmployeeInvoice() {
-    if (_hasConfiguredInvoicingEmail) {
-      debugPrint("in employee invoice");
-      Navigator.of(context, rootNavigator: true).pushNamed(
-        Routes.employeeInvoice,
-        arguments: {
-          'email': widget.email,
-          'organizationId': widget.organizationId!,
-          'organizationName': widget.organizationName ?? '',
-        },
-      );
-    } else {
-      _showEmailSettingsRequiredSheet(workflowName: 'Employee Invoice');
-    }
-  }
-
-  void _navigateToAutomaticInvoiceGeneration() {
-    if (_hasConfiguredInvoicingEmail) {
-      debugPrint("in automatic invoice generation");
-      Navigator.of(context, rootNavigator: true).pushNamed(
-        Routes.automaticInvoiceGeneration,
-        arguments: {
-          'email': widget.email,
-          'organizationId': widget.organizationId!,
-          'organizationName': widget.organizationName ?? '',
-          'autoMode': true,
-          'invoiceType': 'both',
-        },
-      );
-    } else {
-      _showEmailSettingsRequiredSheet(workflowName: 'Auto Invoices');
-    }
-  }
-
-  void _navigateToEnhancedInvoice() {
-    if (_hasConfiguredInvoicingEmail) {
-      debugPrint("in enhanced invoice");
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => EmployeeSelectionView(
-            email: widget.email,
-            organizationId: widget.organizationId,
-            organizationName: widget.organizationName,
-          ),
-        ),
-      );
-    } else {
-      _showEmailSettingsRequiredSheet(workflowName: 'Enhanced Invoice');
-    }
-  }
-
   Future<void> _navigateToInvoiceList() async {
     debugPrint("in invoice list");
     await Navigator.of(context).pushNamed(
@@ -1959,161 +1131,6 @@ class _AdminDashboardViewControllerState
     );
     if (!mounted) return;
     await _refreshBusinessOverview();
-  }
-
-  Future<void> _navigateToHolidayList() async {
-    debugPrint("in holiday list");
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (c) => const HolidayListView(holidays: [])),
-    );
-  }
-
-  void _navigateToAssignments() {
-    final sharedPrefs = SharedPreferencesUtils();
-    final userEmail = sharedPrefs.getString('userEmail');
-    debugPrint(
-      "Assigned client trigreed :\n\n$userEmail ${widget.email}\n\n${widget.organizationId}",
-    );
-    Navigator.of(context).pushNamed(
-      Routes.assignmentList,
-      arguments: {
-        'userEmail': widget.email,
-        'organizationId': widget.organizationId,
-        'organizationName': widget.organizationName,
-        'organizationCode': widget.organizationCode,
-      },
-    );
-  }
-
-  void _navigateToEmployeeTracking() {
-    debugPrint('🔍 DEBUG: Employee Tracking selected from Admin Dashboard');
-    debugPrint('🔍 DEBUG: User Email: ${widget.email}');
-    debugPrint('🔍 DEBUG: Organization ID: ${widget.organizationId}');
-    debugPrint('🔍 DEBUG: Organization Name: ${widget.organizationName}');
-    debugPrint('🔍 DEBUG: Navigating to EmployeeTrackingView...');
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) {
-          debugPrint('🔍 DEBUG: EmployeeTrackingView builder called');
-          return const EmployeeTrackingView();
-        },
-      ),
-    ).then((result) {
-      debugPrint(
-        '🔍 DEBUG: Returned from EmployeeTrackingView with result: $result',
-      );
-    });
-  }
-
-  Future<void> _navigateToEmailSettings() async {
-    final currentState = await _checkEmailKey(widget.email);
-    if (!mounted) return;
-    // The settings screens still take the legacy 'found'/'add'/'error'
-    // vocabulary; map across at the boundary only.
-    final currentKey = currentState.legacyKey;
-    if (currentState.requiresSetup ||
-        currentState == InvoicingEmailSetupState.unverified) {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => AddUpdateInvoicingEmailView(
-            widget.email,
-            currentKey,
-            getInitialData['organizationName'] ?? 'Organization',
-          ),
-        ),
-      );
-    } else {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (c) => InvoicingEmailView(
-            widget.email,
-            currentKey,
-            getInitialData['organizationName'],
-          ),
-        ),
-      );
-    }
-
-    if (!mounted) return;
-    await _refreshInvoicingEmailSetup();
-  }
-
-  void _navigateToPricingManagement() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => PricingManagementView(
-          adminEmail: widget.email,
-          organizationId: widget.organizationId,
-          organizationName: widget.organizationName,
-        ),
-      ),
-    );
-  }
-
-  void _navigateToEmployeePayRates() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EmployeePayRateView(
-          adminEmail: widget.email,
-          organizationId: widget.organizationId ?? '',
-        ),
-      ),
-    );
-  }
-
-  void _navigateToExpenseManagement() {
-    debugPrint(
-      '=== EXPENSE NAVIGATION DEBUG: adminEmail = ${widget.email} ===',
-    );
-    debugPrint(
-      '=== EXPENSE NAVIGATION DEBUG: organizationId = ${widget.organizationId} ===',
-    );
-    debugPrint(
-      '=== EXPENSE NAVIGATION DEBUG: organizationName = ${widget.organizationName} ===',
-    );
-    debugPrint(
-      '=== EXPENSE NAVIGATION DEBUG: organizationId is null? ${widget.organizationId == null} ===',
-    );
-    debugPrint(
-      '=== EXPENSE NAVIGATION DEBUG: organizationId is empty? ${widget.organizationId?.isEmpty ?? true} ===',
-    );
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ExpenseManagementView(
-          adminEmail: widget.email,
-          organizationId: widget.organizationId,
-          organizationName: widget.organizationName,
-        ),
-      ),
-    );
-  }
-
-  void _navigateToApiUsageDashboard() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const ApiUsageDashboardView()),
-    );
-  }
-
-  void _navigateToClientPricingReview() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ClientPricingReviewView(
-          organizationId: widget.organizationId ?? '',
-          userEmail: widget.email,
-        ),
-      ),
-    );
   }
 
   Future<void> _navigateToBusinessList() async {
