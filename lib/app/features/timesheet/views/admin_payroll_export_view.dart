@@ -55,7 +55,11 @@ class _AdminPayrollExportViewState
     });
   }
 
-  void _showSnack(String message, {bool isError = false, bool neutral = false}) {
+  void _showSnack(
+    String message, {
+    bool isError = false,
+    bool neutral = false,
+  }) {
     if (!mounted) return;
     debugPrint('[PAYROLL] snack: $message');
     ScaffoldMessenger.of(context).showSnackBar(
@@ -240,8 +244,10 @@ class _AdminPayrollExportViewState
                 height: 56,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: BauhausDesign.primary,
-                    foregroundColor: colorScheme.onPrimary,
+                    backgroundColor: BauhausDesign.info,
+                    foregroundColor: BauhausDesign.readableOnColor(
+                      BauhausDesign.info,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(
                         BauhausDesign.radiusSm,
@@ -254,7 +260,11 @@ class _AdminPayrollExportViewState
                       ? null
                       : () => _generateExport(),
                   child: state.isGenerating
-                      ? CircularProgressIndicator(color: colorScheme.onSurface)
+                      ? CircularProgressIndicator(
+                          color: BauhausDesign.readableOnColor(
+                            BauhausDesign.info,
+                          ),
+                        )
                       : Text(
                           'GENERATE PAYROLL CSV',
                           style: GoogleFonts.oswald(
@@ -440,6 +450,10 @@ class _AdminPayrollExportViewState
     final currency = NumberFormat.currency(locale: 'en_AU', symbol: '\$');
     final summary = record.summary;
     final isQuickBooks = record.format == 'quickbooks';
+    final headerColor = isQuickBooks
+        ? BauhausDesign.info
+        : BauhausDesign.secondary;
+    final headerInk = BauhausDesign.readableOnColor(headerColor);
     final created = record.createdAt == null
         ? ''
         : DateFormat('dd MMM yyyy, HH:mm').format(record.createdAt!.toLocal());
@@ -455,10 +469,13 @@ class _AdminPayrollExportViewState
         children: [
           Container(
             padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: const BoxDecoration(
-              color: BauhausDesign.primary,
+            decoration: BoxDecoration(
+              color: headerColor,
               border: Border(
-                bottom: BorderSide(color: BauhausDesign.textDark, width: 2),
+                bottom: BorderSide(
+                  color: BauhausDesign.readableOnColor(headerColor),
+                  width: 2,
+                ),
               ),
             ),
             child: Row(
@@ -471,7 +488,7 @@ class _AdminPayrollExportViewState
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
-                      color: BauhausDesign.textDark,
+                      color: headerInk,
                     ),
                   ),
                 ),
@@ -482,11 +499,8 @@ class _AdminPayrollExportViewState
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.textDark,
-                    border: Border.all(
-                      color: BauhausDesign.textDark,
-                      width: 1.5,
-                    ),
+                    color: headerInk,
+                    border: Border.all(color: headerInk, width: 1.5),
                   ),
                   child: Text(
                     isQuickBooks ? 'QUICKBOOKS' : 'STANDARD',
@@ -494,7 +508,7 @@ class _AdminPayrollExportViewState
                       fontSize: 8,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
-                      color: BauhausDesign.surfaceWhite,
+                      color: headerColor,
                     ),
                   ),
                 ),
@@ -636,13 +650,14 @@ class _AdminPayrollExportViewState
                 SizedBox(
                   width: 14,
                   height: 14,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: fg,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: fg),
                 )
               else
-                Icon(icon, size: 16, color: enabled ? fg : fg.withValues(alpha: 0.4)),
+                Icon(
+                  icon,
+                  size: 16,
+                  color: enabled ? fg : fg.withValues(alpha: 0.4),
+                ),
               if (label.isNotEmpty) ...[
                 const SizedBox(width: 4),
                 Text(
@@ -665,9 +680,12 @@ class _AdminPayrollExportViewState
   Widget _presetChip(String label, PayrollExportPreset preset) {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _preset == preset;
+    final foreground = selected
+        ? BauhausDesign.readableOnColor(BauhausDesign.info)
+        : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? BauhausDesign.primary : colorScheme.surface,
+        color: selected ? BauhausDesign.info : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
         boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
       ),
@@ -683,9 +701,7 @@ class _AdminPayrollExportViewState
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
-                color: selected
-                    ? BauhausDesign.textDark
-                    : colorScheme.onSurface,
+                color: foreground,
               ),
             ),
           ),
@@ -697,9 +713,12 @@ class _AdminPayrollExportViewState
   Widget _frequencyChip(String value, String label) {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _frequency == value;
+    final foreground = selected
+        ? BauhausDesign.readableOnColor(BauhausDesign.secondary)
+        : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? BauhausDesign.primary : colorScheme.surface,
+        color: selected ? BauhausDesign.secondary : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
         boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
       ),
@@ -716,9 +735,7 @@ class _AdminPayrollExportViewState
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
-                  color: selected
-                      ? BauhausDesign.textDark
-                      : colorScheme.onSurface,
+                  color: foreground,
                 ),
               ),
             ),
@@ -731,46 +748,56 @@ class _AdminPayrollExportViewState
   Widget _formatChip(String value, String label, String hint) {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _format == value;
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? BauhausDesign.primary : colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => setState(() => _format = value),
-          child: Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                    color: selected
-                        ? BauhausDesign.textDark
-                        : colorScheme.onSurface,
+    final foreground = selected
+        ? BauhausDesign.readableOnColor(BauhausDesign.neutral)
+        : colorScheme.onSurface;
+    // Fixed height so both format cards stay identical regardless of how
+    // many lines the hint wraps to; width is shared equally via Expanded.
+    return SizedBox(
+      height: 84,
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected ? BauhausDesign.neutral : colorScheme.surface,
+          border: Border.all(color: colorScheme.outline, width: 2),
+          boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => setState(() => _format = value),
+            child: Padding(
+              padding: const EdgeInsets.all(BauhausDesign.space3),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                      color: foreground,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hint,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w600,
-                    color: selected
-                        ? BauhausDesign.textDark.withValues(alpha: 0.78)
-                        : colorScheme.onSurfaceVariant,
+                  const SizedBox(height: 4),
+                  Text(
+                    hint,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                      color: selected
+                          ? foreground.withValues(alpha: 0.78)
+                          : colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
