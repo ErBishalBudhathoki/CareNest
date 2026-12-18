@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
@@ -105,53 +105,53 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
       int currentStep = _currentStep!;
 
       final stepConfigs = [
-        _OnboardingStageConfig(
+        const _OnboardingStageConfig(
           label: 'Personal details',
           title: 'Tell us about you',
           subtitle:
               'Add your address and emergency contact so CareNest can keep your profile complete and ready for rostering.',
-          assetPath: 'assets/ui_assets_svg/onboarding_personal.svg',
-          accentColor: colorScheme.surfaceContainerLow,
+          iconAsset: 'assets/icons/command_desk_3d/id-card.png',
+          color: BauhausDesign.info,
         ),
-        _OnboardingStageConfig(
+        const _OnboardingStageConfig(
           label: 'Bank details',
           title: 'Set up payroll details',
           subtitle:
               'Add the bank account your wages should be paid into. This only needs to be done once.',
-          assetPath: 'assets/ui_assets_svg/onboarding_bank.svg',
-          accentColor: colorScheme.surfaceContainerLow,
+          iconAsset: 'assets/icons/command_desk_3d/bank.png',
+          color: BauhausDesign.primaryDeep,
         ),
-        _OnboardingStageConfig(
+        const _OnboardingStageConfig(
           label: 'Tax details',
           title: 'Add your tax information',
           subtitle:
               'Enter your TFN and choose the tax scale that applies to you for payroll setup.',
-          assetPath: 'assets/ui_assets_svg/onboarding_tax.svg',
-          accentColor: colorScheme.surfaceContainerLow,
+          iconAsset: 'assets/icons/command_desk_3d/receipt.png',
+          color: BauhausDesign.accent,
         ),
-        _OnboardingStageConfig(
+        const _OnboardingStageConfig(
           label: 'Superannuation',
           title: 'Add your super fund details',
           subtitle:
               'Enter the super fund information CareNest needs to process your super contributions correctly.',
-          assetPath: 'assets/ui_assets_svg/onboarding_super.svg',
-          accentColor: colorScheme.surfaceContainerLow,
+          iconAsset: 'assets/icons/command_desk_3d/money-bag.png',
+          color: BauhausDesign.secondary,
         ),
-        _OnboardingStageConfig(
+        const _OnboardingStageConfig(
           label: 'Identity documents',
           title: 'Upload identity and verification documents',
           subtitle:
               'Start with your core identity and background-check documents so your profile can be reviewed.',
-          assetPath: 'assets/ui_assets_svg/onboarding_identity_docs.svg',
-          accentColor: colorScheme.surfaceContainerLow,
+          iconAsset: 'assets/icons/command_desk_3d/scroll.png',
+          color: BauhausDesign.secondaryDeep,
         ),
-        _OnboardingStageConfig(
+        const _OnboardingStageConfig(
           label: 'Documents',
           title: 'Upload training and compliance documents',
           subtitle:
               'Finish by uploading the certificates and compliance documents needed before onboarding can be submitted.',
-          assetPath: 'assets/ui_assets_svg/onboarding_final_docs.svg',
-          accentColor: colorScheme.surfaceContainerLow,
+          iconAsset: 'assets/icons/command_desk_3d/graduation-cap.png',
+          color: BauhausDesign.primary,
         ),
       ];
       final config = stepConfigs[currentStep];
@@ -167,39 +167,24 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              colorScheme.surfaceContainerLow,
-              colorScheme.surfaceContainer,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 360),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              transitionBuilder: (child, animation) {
-                final offsetAnimation = Tween<Offset>(
-                  begin: const Offset(0.08, 0),
-                  end: Offset.zero,
-                ).animate(animation);
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: offsetAnimation,
-                    child: child,
-                  ),
-                );
-              },
-              child: content,
-            ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 360),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final offsetAnimation = Tween<Offset>(
+                begin: const Offset(0.08, 0),
+                end: Offset.zero,
+              ).animate(animation);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: offsetAnimation, child: child),
+              );
+            },
+            child: content,
           ),
         ),
       ),
@@ -337,15 +322,17 @@ class _OnboardingStageConfig {
     required this.label,
     required this.title,
     required this.subtitle,
-    required this.assetPath,
-    required this.accentColor,
+    required this.iconAsset,
+    required this.color,
   });
 
   final String label;
   final String title;
   final String subtitle;
-  final String assetPath;
-  final Color accentColor;
+  final String iconAsset;
+
+  /// Bauhaus role colour for this stage's header card.
+  final Color color;
 }
 
 class _OnboardingStageFrame extends StatelessWidget {
@@ -364,92 +351,129 @@ class _OnboardingStageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = BauhausDesign.getTextTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
+    final foreground = BauhausDesign.readableOnColor(config.color);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final heroHeight = constraints.maxHeight < 740 ? 108.0 : 140.0;
-
-        return SizedBox(
-          width: double.infinity,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerLow,
-                    ),
-                    child: Text(
-                      config.label,
-                      style: theme.bodySmall?.copyWith(
-                        color: BauhausDesign.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${stepIndex + 1} / $totalSteps',
-                    style: theme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              ClipRRect(
-                child: LinearProgressIndicator(
-                  value: (stepIndex + 1) / totalSteps,
-                  minHeight: 7,
-                  backgroundColor: colorScheme.surfaceContainerHighest,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    colorScheme.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
               Container(
-                height: heroHeight,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: config.accentColor),
-                child: SvgPicture.asset(config.assetPath, fit: BoxFit.contain),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: config.color,
+                  border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+                ),
+                child: Text(
+                  config.label.toUpperCase(),
+                  style: GoogleFonts.inter(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                    color: foreground,
+                  ),
+                ),
               ),
-              const SizedBox(height: 18),
+              const Spacer(),
               Text(
-                config.title,
-                style: theme.headlineSmall?.copyWith(
-                  color: colorScheme.onSurface,
+                '${stepIndex + 1} / $totalSteps',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  height: 1.15,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                config.subtitle,
-                style: theme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Expanded(
-                child: _StageBodyViewport(
-                  scrollable: stepIndex != totalSteps - 1,
-                  child: child,
                 ),
               ),
             ],
           ),
-        );
-      },
+          const SizedBox(height: 10),
+          _buildProgressBar(),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            decoration: BoxDecoration(
+              color: config.color,
+              border: Border.all(color: BauhausDesign.textDark, width: 2),
+              boxShadow: const [BauhausDesign.shadowHardSm],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Image.asset(
+                  config.iconAsset,
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) =>
+                      const SizedBox(width: 44, height: 44),
+                ),
+                const SizedBox(width: BauhausDesign.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        config.title,
+                        style: GoogleFonts.oswald(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          height: 1.15,
+                          color: foreground,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        config.subtitle,
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: foreground.withValues(alpha: 0.82),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: _StageBodyViewport(
+              scrollable: stepIndex != totalSteps - 1,
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Rigid segmented progress bar (DESIGN.md progress matrix): teal filled
+  /// segments up to the current step, paper for the rest, ink-bounded.
+  Widget _buildProgressBar() {
+    return Row(
+      children: [
+        for (var i = 0; i < totalSteps; i++)
+          Expanded(
+            child: Container(
+              height: 10,
+              margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
+              decoration: BoxDecoration(
+                color: i <= stepIndex
+                    ? BauhausDesign.secondary
+                    : BauhausDesign.surfaceWhite,
+                border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
