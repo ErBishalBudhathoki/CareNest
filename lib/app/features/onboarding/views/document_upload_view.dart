@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/constants/bauhaus_design.dart';
 import '../../../shared/widgets/button_widget.dart';
 import '../models/employee_document.dart';
+import '../utils/document_types.dart';
 import '../providers/onboarding_providers.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
@@ -67,7 +68,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
             itemBuilder: (ctx, index) {
               final docType = widget.documentTypes[index];
               final uploadedDoc = documents.firstWhere(
-                (d) => d.type == docType,
+                (d) => d.type == onboardingDocumentTypeCode(docType),
                 orElse: () => EmployeeDocument(
                   id: '',
                   userId: '',
@@ -157,7 +158,10 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                     .toList();
                 final uploadedTypes = documents.map((d) => d.type).toSet();
                 final missingDocs = requiredDocs
-                    .where((doc) => !uploadedTypes.contains(doc))
+                    .where(
+                      (doc) =>
+                          !uploadedTypes.contains(onboardingDocumentTypeCode(doc)),
+                    )
                     .toList();
 
                 if (missingDocs.isNotEmpty) {

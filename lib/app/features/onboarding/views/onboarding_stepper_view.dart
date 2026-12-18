@@ -308,7 +308,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
               .toSet()
         : <String>{};
 
-    const firstDocumentGroup = {'Passport / ID', 'Police Check'};
+    const firstDocumentGroup = {'passport', 'police_check'};
     final firstGroupComplete = firstDocumentGroup.every(
       (doc) => uploadedTypes.contains(doc),
     );

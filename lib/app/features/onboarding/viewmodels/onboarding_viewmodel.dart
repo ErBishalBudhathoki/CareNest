@@ -3,6 +3,7 @@ import 'package:carenest/app/features/onboarding/providers/onboarding_providers.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/onboarding_record.dart';
 import '../models/employee_document.dart';
+import '../utils/document_types.dart';
 import '../repositories/onboarding_repository.dart';
 
 class OnboardingState {
@@ -80,7 +81,7 @@ class OnboardingViewModel extends Notifier<OnboardingState> {
 
       // 2. Save document metadata
       await _repository.saveDocument({
-        'type': type,
+        'type': onboardingDocumentTypeCode(type),
         'fileUrl': fileUrl,
         'expiryDate': expiryDate?.toIso8601String(),
         'documentNumber': documentNumber,
