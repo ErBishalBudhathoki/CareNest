@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/utils/debug_log.dart';
 import 'pii_url_scrubber.dart';
+import 'transport_audit.dart';
 
 class ApiMethod extends ChangeNotifier {
   static bool _hasLoggedUnsupportedAppCheck = false;
@@ -1077,6 +1078,13 @@ class ApiMethod extends ChangeNotifier {
   /// Routes a request to the CA-pinned client when it targets our backend,
   /// or a standard system-trust client otherwise (see PinnedHttpClient).
   http.Client _clientFor(Uri uri) {
+    // Debug-only transport audit: one line per outgoing request so a manual
+    // test pass can prove every call is https and (for our backend) handled
+    // by the CA-pinned client. `uri` is already PII-scrubbed by the caller.
+    assert(() {
+      debugPrint('[TRANSPORT-AUDIT] ${describeTransport(_baseUrl, uri)}');
+      return true;
+    }());
     try {
       return PinnedHttpClient.clientForBackendUrl(_baseUrl, uri);
     } catch (_) {
