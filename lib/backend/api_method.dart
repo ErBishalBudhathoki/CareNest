@@ -9268,6 +9268,7 @@ class ApiMethod extends ChangeNotifier {
     required String endDate,
     String payFrequency = 'fortnightly',
     String? payDate,
+    String format = 'standard',
   }) async {
     try {
       return await post(
@@ -9278,10 +9279,40 @@ class ApiMethod extends ChangeNotifier {
           'endDate': endDate,
           'payFrequency': payFrequency,
           'payDate': ?payDate,
+          'format': format,
         },
       );
     } catch (e) {
       debugPrint('Error exporting payroll report: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Generated payroll exports for the organisation (newest first).
+  Future<Map<String, dynamic>> listPayrollExports() async {
+    try {
+      return await get('payroll/exports');
+    } catch (e) {
+      debugPrint('Error listing payroll exports: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// CSV content + filename for a generated payroll export.
+  Future<Map<String, dynamic>> downloadPayrollExport(String id) async {
+    try {
+      return await get('payroll/exports/$id/download');
+    } catch (e) {
+      debugPrint('Error downloading payroll export: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> deletePayrollExport(String id) async {
+    try {
+      return await delete('payroll/exports/$id');
+    } catch (e) {
+      debugPrint('Error deleting payroll export: $e');
       return {'success': false, 'message': e.toString()};
     }
   }

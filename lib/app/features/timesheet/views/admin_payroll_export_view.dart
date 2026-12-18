@@ -26,6 +26,7 @@ class _AdminPayrollExportViewState
   late DateTime _endDate;
   late DateTime _payDate;
   String _frequency = 'fortnightly';
+  String _format = 'standard';
 
   @override
   void initState() {
@@ -52,35 +53,21 @@ class _AdminPayrollExportViewState
     });
   }
 
+  void _showSnack(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(payrollExportViewModelProvider);
+    final asyncState = ref.watch(payrollExportViewModelProvider);
+    final state = asyncState.value ?? const PayrollExportsState();
     final colorScheme = Theme.of(context).colorScheme;
-
-    ref.listen<AsyncValue<PayrollExportResult?>>(
-      payrollExportViewModelProvider,
-      (previous, next) {
-        if (next.hasError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(next.error.toString()),
-              backgroundColor: BauhausDesign.error,
-            ),
-          );
-        }
-        final prevLoading = previous?.isLoading ?? false;
-        if (!next.isLoading && !next.hasError && prevLoading) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                AppLocalizations.of(context)!.exportGeneratedSuccessfully,
-              ),
-              backgroundColor: BauhausDesign.success,
-            ),
-          );
-        }
-      },
-    );
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -108,150 +95,525 @@ class _AdminPayrollExportViewState
           icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Select Pay Period',
-              style: BauhausDesign.getTextTheme(context).headlineMedium,
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            Text(
-              'Choose the pay period, frequency and pay date. The export '
-              'includes SCHADS hours and penalties, allowances, gross, PAYG '
-              'tax, super, leave, YTD and anomalies.',
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
-            ),
-            const SizedBox(height: BauhausDesign.space5),
-
-            // Period presets
-            Wrap(
-              spacing: BauhausDesign.space2,
-              runSpacing: BauhausDesign.space2,
-              children: [
-                _presetChip('THIS WEEK', PayrollExportPreset.thisWeek),
-                _presetChip('LAST WEEK', PayrollExportPreset.lastWeek),
-                _presetChip(
-                  'THIS FORTNIGHT',
-                  PayrollExportPreset.thisFortnight,
-                ),
-                _presetChip(
-                  'LAST FORTNIGHT',
-                  PayrollExportPreset.lastFortnight,
-                ),
-                _presetChip('THIS MONTH', PayrollExportPreset.thisMonth),
-                _presetChip('LAST MONTH', PayrollExportPreset.lastMonth),
-                _presetChip('CUSTOM', PayrollExportPreset.custom),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space5),
-
-            // Date range card
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space5),
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                border: Border.all(color: colorScheme.outline, width: 2),
-                boxShadow: const [BauhausDesign.shadowHard],
+      body: RefreshIndicator(
+        onRefresh: () =>
+            ref.read(payrollExportViewModelProvider.notifier).reload(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(BauhausDesign.space6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Select Pay Period',
+                style: BauhausDesign.getTextTheme(context).headlineMedium,
               ),
-              child: Column(
+              const SizedBox(height: BauhausDesign.space2),
+              Text(
+                'Choose the pay period, frequency, pay date and file format. '
+                'The export includes SCHADS hours and penalties, allowances, '
+                'gross, PAYG tax, super, leave, YTD and shift anomalies.',
+                style: BauhausDesign.getTextTheme(context).bodyMedium,
+              ),
+              const SizedBox(height: BauhausDesign.space5),
+
+              Wrap(
+                spacing: BauhausDesign.space2,
+                runSpacing: BauhausDesign.space2,
                 children: [
-                  _buildDateSelector(
-                    context,
-                    label: 'START DATE',
-                    date: _startDate,
-                    onTap: () => _selectDate(context, true),
+                  _presetChip('THIS WEEK', PayrollExportPreset.thisWeek),
+                  _presetChip('LAST WEEK', PayrollExportPreset.lastWeek),
+                  _presetChip(
+                    'THIS FORTNIGHT',
+                    PayrollExportPreset.thisFortnight,
                   ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  Icon(Icons.arrow_downward, color: colorScheme.onSurface),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildDateSelector(
-                    context,
-                    label: 'END DATE',
-                    date: _endDate,
-                    onTap: () => _selectDate(context, false),
+                  _presetChip(
+                    'LAST FORTNIGHT',
+                    PayrollExportPreset.lastFortnight,
                   ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  Divider(color: colorScheme.outline, thickness: 1.5),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildDateSelector(
-                    context,
-                    label: 'PAY DATE',
-                    date: _payDate,
-                    onTap: () => _selectPayDate(context),
+                  _presetChip('THIS MONTH', PayrollExportPreset.thisMonth),
+                  _presetChip('LAST MONTH', PayrollExportPreset.lastMonth),
+                  _presetChip('CUSTOM', PayrollExportPreset.custom),
+                ],
+              ),
+              const SizedBox(height: BauhausDesign.space5),
+
+              Container(
+                padding: const EdgeInsets.all(BauhausDesign.space5),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  border: Border.all(color: colorScheme.outline, width: 2),
+                  boxShadow: const [BauhausDesign.shadowHard],
+                ),
+                child: Column(
+                  children: [
+                    _buildDateSelector(
+                      context,
+                      label: 'START DATE',
+                      date: _startDate,
+                      onTap: () => _selectDate(context, true),
+                    ),
+                    const SizedBox(height: BauhausDesign.space4),
+                    Icon(Icons.arrow_downward, color: colorScheme.onSurface),
+                    const SizedBox(height: BauhausDesign.space4),
+                    _buildDateSelector(
+                      context,
+                      label: 'END DATE',
+                      date: _endDate,
+                      onTap: () => _selectDate(context, false),
+                    ),
+                    const SizedBox(height: BauhausDesign.space4),
+                    Divider(color: colorScheme.outline, thickness: 1.5),
+                    const SizedBox(height: BauhausDesign.space4),
+                    _buildDateSelector(
+                      context,
+                      label: 'PAY DATE',
+                      date: _payDate,
+                      onTap: () => _selectPayDate(context),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: BauhausDesign.space5),
+
+              Text(
+                'PAY FREQUENCY',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: BauhausDesign.space2),
+              Row(
+                children: [
+                  Expanded(child: _frequencyChip('weekly', 'WEEKLY')),
+                  const SizedBox(width: BauhausDesign.space2),
+                  Expanded(child: _frequencyChip('fortnightly', 'FORTNIGHTLY')),
+                  const SizedBox(width: BauhausDesign.space2),
+                  Expanded(child: _frequencyChip('monthly', 'MONTHLY')),
+                ],
+              ),
+              const SizedBox(height: BauhausDesign.space5),
+
+              Text(
+                'FILE FORMAT',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: BauhausDesign.space2),
+              Row(
+                children: [
+                  Expanded(
+                    child: _formatChip(
+                      'standard',
+                      'STANDARD CSV',
+                      'Full payroll detail (47 columns)',
+                    ),
+                  ),
+                  const SizedBox(width: BauhausDesign.space2),
+                  Expanded(
+                    child: _formatChip(
+                      'quickbooks',
+                      'QUICKBOOKS CSV',
+                      'Employee · Pay Type · Hours · Rate · Amount',
+                    ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: BauhausDesign.space5),
+              const SizedBox(height: BauhausDesign.space6),
 
-            // Pay frequency
-            Text(
-              'PAY FREQUENCY',
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.6,
-                color: colorScheme.onSurface,
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: BauhausDesign.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        BauhausDesign.radiusSm,
+                      ),
+                      side: BorderSide(color: colorScheme.outline, width: 2),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: state.isGenerating
+                      ? null
+                      : () => _generateExport(),
+                  child: state.isGenerating
+                      ? CircularProgressIndicator(color: colorScheme.onSurface)
+                      : Text(
+                          'GENERATE PAYROLL CSV',
+                          style: GoogleFonts.oswald(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: BauhausDesign.space6),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'GENERATED PAYROLL',
+                      style: GoogleFonts.oswald(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (asyncState.isLoading && state.exports.isEmpty)
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                ],
+              ),
+              const SizedBox(height: BauhausDesign.space1),
+              Text(
+                'Anomalies flag shift issues (over 12h, missing break, short '
+                'turnaround) for review before paying — they never change pay.',
+                style: GoogleFonts.inter(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+              if (state.exports.isEmpty && !asyncState.isLoading)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(BauhausDesign.space5),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    border: Border.all(color: colorScheme.outline, width: 2),
+                  ),
+                  child: Text(
+                    'No payroll exports yet. Generate one above and it will '
+                    'be listed here to download or share.',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              else
+                for (final record in state.exports) ...[
+                  _buildExportCard(context, record),
+                  const SizedBox(height: BauhausDesign.space3),
+                ],
+              const SizedBox(height: BauhausDesign.space6),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _generateExport() async {
+    final ok = await ref
+        .read(payrollExportViewModelProvider.notifier)
+        .generateExport(
+          startDate: _startDate,
+          endDate: _endDate,
+          organizationId: widget.organizationId,
+          payFrequency: _frequency,
+          payDate: _payDate,
+          format: _format,
+        );
+    final error = ref.read(payrollExportViewModelProvider).value?.error;
+    if (ok) {
+      _showSnack('Payroll export generated');
+    } else if (error != null) {
+      _showSnack(error, isError: true);
+    }
+  }
+
+  Future<void> _downloadExport(PayrollExportRecord record) async {
+    try {
+      final path = await ref
+          .read(payrollExportViewModelProvider.notifier)
+          .downloadExport(record);
+      _showSnack('Saved to $path');
+    } catch (e) {
+      _showSnack('Download failed: $e', isError: true);
+    }
+  }
+
+  Future<void> _shareExport(PayrollExportRecord record) async {
+    try {
+      await ref
+          .read(payrollExportViewModelProvider.notifier)
+          .shareExport(record);
+    } catch (e) {
+      _showSnack('Share failed: $e', isError: true);
+    }
+  }
+
+  Future<void> _deleteExport(PayrollExportRecord record) async {
+    final colorScheme = Theme.of(context).colorScheme;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        title: Text(
+          'Delete payroll export?',
+          style: BauhausDesign.getTextTheme(context).titleLarge,
+        ),
+        content: Text(
+          '${record.filename} will be removed from Generated Payroll.',
+          style: BauhausDesign.getTextTheme(context).bodyMedium,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              AppLocalizations.of(context)!.cancelButton,
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              AppLocalizations.of(context)!.deleteButton,
+              style: const TextStyle(color: BauhausDesign.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final ok = await ref
+        .read(payrollExportViewModelProvider.notifier)
+        .deleteExport(record);
+    if (ok) {
+      _showSnack('Payroll export deleted');
+    } else {
+      _showSnack('Delete failed', isError: true);
+    }
+  }
+
+  Widget _buildExportCard(BuildContext context, PayrollExportRecord record) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: '\$');
+    final summary = record.summary;
+    final isQuickBooks = record.format == 'quickbooks';
+    final created = record.createdAt == null
+        ? ''
+        : DateFormat('dd MMM yyyy, HH:mm').format(record.createdAt!.toLocal());
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border.all(color: colorScheme.outline, width: 2),
+        boxShadow: const [BauhausDesign.shadowHardSm],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            decoration: const BoxDecoration(
+              color: BauhausDesign.primary,
+              border: Border(
+                bottom: BorderSide(color: BauhausDesign.textDark, width: 2),
               ),
             ),
-            const SizedBox(height: BauhausDesign.space2),
-            Row(
+            child: Row(
               children: [
-                Expanded(child: _frequencyChip('weekly', 'WEEKLY')),
+                Expanded(
+                  child: Text(
+                    record.filename,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: BauhausDesign.textDark,
+                    ),
+                  ),
+                ),
                 const SizedBox(width: BauhausDesign.space2),
-                Expanded(child: _frequencyChip('fortnightly', 'FORTNIGHTLY')),
-                const SizedBox(width: BauhausDesign.space2),
-                Expanded(child: _frequencyChip('monthly', 'MONTHLY')),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: BauhausDesign.textDark,
+                    border: Border.all(
+                      color: BauhausDesign.textDark,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Text(
+                    isQuickBooks ? 'QUICKBOOKS' : 'STANDARD',
+                    style: GoogleFonts.inter(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                      color: BauhausDesign.surfaceWhite,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: BauhausDesign.space6),
-
-            // Export button
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                    side: BorderSide(color: colorScheme.outline, width: 2),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${record.periodStart} → ${record.periodEnd} · '
+                  '${record.payFrequency} · pay ${record.payDate}',
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.onSurface,
                   ),
-                  elevation: 0,
                 ),
-                onPressed: state.isLoading
-                    ? null
-                    : () {
-                        ref
-                            .read(payrollExportViewModelProvider.notifier)
-                            .exportPayroll(
-                              startDate: _startDate,
-                              endDate: _endDate,
-                              organizationId: widget.organizationId,
-                              payFrequency: _frequency,
-                              payDate: _payDate,
-                            );
-                      },
-                child: state.isLoading
-                    ? CircularProgressIndicator(color: colorScheme.onSurface)
-                    : Text(
-                        'EXPORT CSV',
-                        style: GoogleFonts.oswald(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.0,
-                        ),
+                const SizedBox(height: 6),
+                Text(
+                  '${summary.employees} employee(s) · '
+                  'Gross ${currency.format(summary.totalGrossPay)} · '
+                  'PAYG ${currency.format(summary.totalTax)} · '
+                  'Super ${currency.format(summary.totalSuper)} · '
+                  'Net ${currency.format(summary.totalNetPay)}',
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.35,
+                  ),
+                ),
+                if (summary.anomalies > 0) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: BauhausDesign.warning,
+                      border: Border.all(
+                        color: BauhausDesign.textDark,
+                        width: 1,
                       ),
-              ),
+                    ),
+                    child: Text(
+                      '${summary.anomalies} shift anomal'
+                      '${summary.anomalies == 1 ? 'y' : 'ies'} — review '
+                      'before paying',
+                      style: GoogleFonts.inter(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: BauhausDesign.textDark,
+                      ),
+                    ),
+                  ),
+                ],
+                if (created.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Generated $created',
+                    style: GoogleFonts.inter(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: BauhausDesign.space3),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _actionButton(
+                        context,
+                        icon: Icons.download_rounded,
+                        label: 'DOWNLOAD',
+                        onTap: () => _downloadExport(record),
+                      ),
+                    ),
+                    const SizedBox(width: BauhausDesign.space2),
+                    Expanded(
+                      child: _actionButton(
+                        context,
+                        icon: Icons.share_rounded,
+                        label: 'SHARE',
+                        onTap: () => _shareExport(record),
+                      ),
+                    ),
+                    const SizedBox(width: BauhausDesign.space2),
+                    _actionButton(
+                      context,
+                      icon: Icons.delete_outline_rounded,
+                      label: '',
+                      onTap: () => _deleteExport(record),
+                      color: BauhausDesign.error,
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(height: BauhausDesign.space5),
+          ),
+        ],
+      ),
+    );
+  }
 
-            if (state.value != null) _buildSummaryCard(context, state.value!),
-          ],
+  Widget _actionButton(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final fg = color ?? colorScheme.onSurface;
+    return Material(
+      color: colorScheme.surface,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 40,
+          padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 10 : 8),
+          decoration: BoxDecoration(
+            border: Border.all(color: colorScheme.outline, width: 1.5),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: label.isEmpty ? MainAxisSize.min : MainAxisSize.max,
+            children: [
+              Icon(icon, size: 16, color: fg),
+              if (label.isNotEmpty) ...[
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: GoogleFonts.inter(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                    color: fg,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -323,114 +685,52 @@ class _AdminPayrollExportViewState
     );
   }
 
-  Widget _buildSummaryCard(BuildContext context, PayrollExportResult result) {
+  Widget _formatChip(String value, String label, String hint) {
     final colorScheme = Theme.of(context).colorScheme;
-    final summary = result.summary;
-    final currency = NumberFormat.currency(locale: 'en_AU', symbol: '\$');
-
-    Widget stat(String label, String value) {
-      return Expanded(
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            border: Border.all(color: colorScheme.outline, width: 1.5),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: GoogleFonts.inter(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: GoogleFonts.oswald(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
+    final selected = _format == value;
     return Container(
-      width: double.infinity,
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: selected ? BauhausDesign.primary : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: const BoxDecoration(
-              color: BauhausDesign.primary,
-              border: Border(
-                bottom: BorderSide(color: BauhausDesign.textDark, width: 2),
-              ),
-            ),
-            child: Text(
-              'EXPORT READY — ${summary.employees} EMPLOYEE(S)',
-              style: GoogleFonts.oswald(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-                color: BauhausDesign.textDark,
-              ),
-            ),
-          ),
-          Padding(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => setState(() => _format = value),
+          child: Padding(
             padding: const EdgeInsets.all(BauhausDesign.space3),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    stat('HOURS', summary.totalHours.toStringAsFixed(2)),
-                    const SizedBox(width: BauhausDesign.space2),
-                    stat('GROSS', currency.format(summary.totalGrossPay)),
-                    const SizedBox(width: BauhausDesign.space2),
-                    stat('PAYG TAX', currency.format(summary.totalTax)),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Row(
-                  children: [
-                    stat('SUPER', currency.format(summary.totalSuper)),
-                    const SizedBox(width: BauhausDesign.space2),
-                    stat('NET PAY', currency.format(summary.totalNetPay)),
-                    const SizedBox(width: BauhausDesign.space2),
-                    stat('ANOMALIES', '${summary.anomalies}'),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space3),
                 Text(
-                  '${summary.periodStart} → ${summary.periodEnd} · '
-                  '${summary.payFrequency} · pay date ${summary.payDate}\n'
-                  '${result.filename}',
+                  label,
                   style: GoogleFonts.inter(
                     fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                    color: selected
+                        ? BauhausDesign.textDark
+                        : colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hint,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 9,
                     fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.4,
+                    color: selected
+                        ? BauhausDesign.textDark.withValues(alpha: 0.78)
+                        : colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -511,7 +811,6 @@ class _AdminPayrollExportViewState
           if (_startDate.isAfter(_endDate)) {
             _startDate = _endDate;
           }
-          // Keep the pay date on or after the period end.
           if (_payDate.isBefore(_endDate) || _payDate == _startDate) {
             _payDate = _endDate;
           }
