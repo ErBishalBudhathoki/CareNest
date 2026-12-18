@@ -16,25 +16,24 @@ aliases:
 
 Plans, PRDs, roadmaps, phase reports, progress notes, summaries, TODOs, and implementation tracking docs.
 
-Total linked markdown files: **145**
+Total linked markdown files: **148**
 
 
 ## .kilo/node_modules/@standard-schema/spec
 
 - [[.kilo/node_modules/@standard-schema/spec/README.md]]
 
+## .perch/plans
+
+- [[.perch/plans/fix-appointment-details-infinite-loading.md]]
+
 ## root
 
 - [[APP_STORE_SUBMISSION_CHECKLIST.md]]
-- [[DEPLOYMENT_WORKFLOWS_STATUS.md]]
-- [[OBSIDIAN_PRODUCT_PLANNING_DOCS.md]]
-- [[TODO.md]]
 
 ## backend
 
 - [[backend/AUDIT_SUMMARY.md]]
-- [[backend/IMPLEMENTATION_REPORT.md]]
-- [[backend/PHASE_1_2_COMPLETE.md]]
 
 ## backend/docs/deployment
 
@@ -63,15 +62,55 @@ Total linked markdown files: **145**
 
 ## backend
 
+- [[backend/IMPLEMENTATION_REPORT.md]]
 - [[backend/next step.md]]
+- [[backend/PHASE_1_2_COMPLETE.md]]
 
 ## backend/tests/seed-data
 
 - [[backend/tests/seed-data/IMPLEMENTATION_STATUS.md]]
 
+## root
+
+- [[DEPLOYMENT_WORKFLOWS_STATUS.md]]
+
 ## docs
 
 - [[docs/ALL_PHASES_STATUS.md]]
+
+## docs/analysis
+
+- [[docs/analysis/implementation_gap_analysis.md]]
+
+## docs/architecture
+
+- [[docs/architecture/CARENEST_FEATURE_FUNCTION_MAP.md]]
+
+## docs/archive/misc
+
+- [[docs/archive/misc/open_questions.md]]
+- [[docs/archive/misc/phase1_implementation_plan.md]]
+- [[docs/archive/misc/todo.md]]
+
+## docs/archive/root_docs
+
+- [[docs/archive/root_docs/DESIGN_SYSTEM_MIGRATION_PROGRESS.md]]
+- [[docs/archive/root_docs/FEATURE_IMPLEMENTATION_SUMMARY_v2.1.md]]
+- [[docs/archive/root_docs/feature_integration_report.md]]
+- [[docs/archive/root_docs/feature_plan.md]]
+- [[docs/archive/root_docs/FLUTTER_ANALYZE_PROGRESS_SUMMARY.md]]
+- [[docs/archive/root_docs/FRONTEND_UNIT_TEST_PLAN.md]]
+- [[docs/archive/root_docs/IMPLEMENTATION_SUMMARY.md]]
+- [[docs/archive/root_docs/manual_test_plan.md]]
+- [[docs/archive/root_docs/next step.md]]
+- [[docs/archive/root_docs/old_feature_plan.md]]
+- [[docs/archive/root_docs/plan.md]]
+- [[docs/archive/root_docs/PRICE_OVERRIDE_IMPLEMENTATION_SUMMARY.md]]
+- [[docs/archive/root_docs/SETUP_SUMMARY.md]]
+- [[docs/archive/root_docs/UPGRADE_SUMMARY.md]]
+
+## docs
+
 - [[docs/BACKEND_IMPLEMENTATION_COMPLETE.md]]
 - [[docs/BAUHAUS_DESIGN_FIXES_SUMMARY.md]]
 - [[docs/BAUHAUS_FIXES_IN_PROGRESS.md]]
@@ -85,6 +124,16 @@ Total linked markdown files: **145**
 - [[docs/FEATURE_PLACEMENT_FIX_COMPLETE.md]]
 - [[docs/FEATURE_PLACEMENT_VISUAL_SUMMARY.md]]
 - [[docs/FEATURE_ROADMAP.md]]
+
+## docs/feature_specs
+
+- [[docs/feature_specs/advanced_billing.md]]
+- [[docs/feature_specs/employee_invoice_generation_spec.md]]
+- [[docs/feature_specs/mileage_tracker_integration_report.md]]
+- [[docs/feature_specs/ocr_feature.md]]
+
+## docs
+
 - [[docs/FINAL_IMPLEMENTATION_SUMMARY.md]]
 - [[docs/FINAL_STATUS_REPORT.md]]
 - [[docs/FIREBASE_AUTH_IMPLEMENTATION_COMPLETE.md]]
@@ -94,13 +143,9 @@ Total linked markdown files: **145**
 - [[docs/INTEGRATION_COMPLETE_SUMMARY.md]]
 - [[docs/INTEGRATION_IMPLEMENTATION_STATUS.md]]
 - [[docs/MIGRATION_PLAN_RIVERPOD_3.md]]
-- [[docs/PHASE_10_COMPLETE.md]]
-- [[docs/PHASE_10_FINAL_SUMMARY.md]]
-- [[docs/PHASE_10_IMPLEMENTATION.md]]
-- [[docs/PHASE_10_PART_1_BACKEND_COMPLETE.md]]
-- [[docs/PHASE_10_PART_2_REPOSITORY_COMPLETE.md]]
-- [[docs/PHASE_10_UI_INTEGRATION_SUMMARY.md]]
-- [[docs/PHASE_10_UI_INTEGRATION_VERIFIED.md]]
+- [[docs/NDIS_DEPTH_ROADMAP.md]]
+- [[docs/NDIS_SIL_INVOICING_INTEGRATION_SPEC.md]]
+- [[docs/open_questions.md]]
 - [[docs/PHASE_1_3_MVVM_COMPLIANCE_COMPLETE.md]]
 - [[docs/PHASE_1_COMPLETE_SUMMARY.md]]
 - [[docs/PHASE_1_FINAL_SUMMARY.md]]
@@ -108,6 +153,13 @@ Total linked markdown files: **145**
 - [[docs/PHASE_1_INTEGRATION_COMPLETE.md]]
 - [[docs/PHASE_1_INTEGRATION_GUIDE.md]]
 - [[docs/PHASE_1_PROGRESS.md]]
+- [[docs/PHASE_10_COMPLETE.md]]
+- [[docs/PHASE_10_FINAL_SUMMARY.md]]
+- [[docs/PHASE_10_IMPLEMENTATION.md]]
+- [[docs/PHASE_10_PART_1_BACKEND_COMPLETE.md]]
+- [[docs/PHASE_10_PART_2_REPOSITORY_COMPLETE.md]]
+- [[docs/PHASE_10_UI_INTEGRATION_SUMMARY.md]]
+- [[docs/PHASE_10_UI_INTEGRATION_VERIFIED.md]]
 - [[docs/PHASE_2_CHECKLIST.md]]
 - [[docs/PHASE_2_COMPLETE.md]]
 - [[docs/PHASE_2_FINAL_SUMMARY.md]]
@@ -155,54 +207,18 @@ Total linked markdown files: **145**
 - [[docs/PHASE_9_PART_3_REPOSITORY_COMPLETE.md]]
 - [[docs/PHASE_9_PART_4_VIEWMODELS_COMPLETE.md]]
 - [[docs/PHASE_9_PART_5_DASHBOARD_COMPLETE.md]]
-- [[docs/QUICK_REFERENCE_FEATURE_PLACEMENT.md]]
-- [[docs/SECURE_DEPLOYMENT_IMPLEMENTATION.md]]
-- [[docs/SESSION_SUMMARY_2026-02-15.md]]
-- [[docs/WHATS_NEXT.md]]
-- [[docs/WORKFLOW_MIGRATION_SUMMARY.md]]
-
-## docs/analysis
-
-- [[docs/analysis/implementation_gap_analysis.md]]
-
-## docs/archive/misc
-
-- [[docs/archive/misc/open_questions.md]]
-- [[docs/archive/misc/phase1_implementation_plan.md]]
-- [[docs/archive/misc/todo.md]]
-
-## docs/archive/root_docs
-
-- [[docs/archive/root_docs/DESIGN_SYSTEM_MIGRATION_PROGRESS.md]]
-- [[docs/archive/root_docs/FEATURE_IMPLEMENTATION_SUMMARY_v2.1.md]]
-- [[docs/archive/root_docs/FLUTTER_ANALYZE_PROGRESS_SUMMARY.md]]
-- [[docs/archive/root_docs/FRONTEND_UNIT_TEST_PLAN.md]]
-- [[docs/archive/root_docs/IMPLEMENTATION_SUMMARY.md]]
-- [[docs/archive/root_docs/PRICE_OVERRIDE_IMPLEMENTATION_SUMMARY.md]]
-- [[docs/archive/root_docs/SETUP_SUMMARY.md]]
-- [[docs/archive/root_docs/UPGRADE_SUMMARY.md]]
-- [[docs/archive/root_docs/feature_integration_report.md]]
-- [[docs/archive/root_docs/feature_plan.md]]
-- [[docs/archive/root_docs/manual_test_plan.md]]
-- [[docs/archive/root_docs/next step.md]]
-- [[docs/archive/root_docs/old_feature_plan.md]]
-- [[docs/archive/root_docs/plan.md]]
-
-## docs/feature_specs
-
-- [[docs/feature_specs/advanced_billing.md]]
-- [[docs/feature_specs/employee_invoice_generation_spec.md]]
-- [[docs/feature_specs/mileage_tracker_integration_report.md]]
-- [[docs/feature_specs/ocr_feature.md]]
-
-## docs
-
-- [[docs/open_questions.md]]
 
 ## docs/prd
 
 - [[docs/prd/client_portal.md]]
 - [[docs/prd/leave_balance_tracker_prd.md]]
+
+## docs
+
+- [[docs/QUICK_REFERENCE_FEATURE_PLACEMENT.md]]
+- [[docs/SECURE_DEPLOYMENT_IMPLEMENTATION.md]]
+- [[docs/SESSION_SUMMARY_2026-02-15.md]]
+- [[docs/SIL_MANAGEMENT_SPEC.md]]
 
 ## docs/superpowers/plans
 
@@ -215,6 +231,8 @@ Total linked markdown files: **145**
 ## docs
 
 - [[docs/todo.md]]
+- [[docs/WHATS_NEXT.md]]
+- [[docs/WORKFLOW_MIGRATION_SUMMARY.md]]
 
 ## lib/app/features/expenses
 
@@ -242,17 +260,8 @@ Total linked markdown files: **145**
 
 ## root
 
+- [[NDIS_SIL_INVOICING_INTEGRATION_SPEC.md]]
 - [[next step.md]]
-
-## screenshot-generator/node_modules/next/dist/docs/01-app/02-guides
-
-- [[screenshot-generator/node_modules/next/dist/docs/01-app/02-guides/production-checklist.md]]
-- [[screenshot-generator/node_modules/next/dist/docs/01-app/02-guides/progressive-web-apps.md]]
-
-## screenshot-generator/node_modules/next/dist/docs/01-app/03-api-reference/04-functions
-
-- [[screenshot-generator/node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-link-status.md]]
-
-## screenshot-generator/node_modules/next/dist/docs/02-pages/02-guides
-
-- [[screenshot-generator/node_modules/next/dist/docs/02-pages/02-guides/production-checklist.md]]
+- [[OBSIDIAN_PRODUCT_PLANNING_DOCS.md]]
+- [[riverpod_3_migration_plan.md]]
+- [[TODO.md]]

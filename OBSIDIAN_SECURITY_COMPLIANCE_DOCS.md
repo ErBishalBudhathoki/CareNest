@@ -16,12 +16,22 @@ aliases:
 
 Security, audit, secrets, privacy, App Store readiness, and compliance note map across app and backend.
 
-Total linked markdown files: **46**
+Total linked markdown files: **53**
 
+
+## .gemini/skills/impeccable/reference
+
+- [[.gemini/skills/impeccable/reference/audit.md]]
+- [[.gemini/skills/impeccable/reference/audit.native.md]]
 
 ## .github
 
 - [[.github/SECURITY_CONFIG.md]]
+
+## .github/skills/impeccable/reference
+
+- [[.github/skills/impeccable/reference/audit.md]]
+- [[.github/skills/impeccable/reference/audit.native.md]]
 
 ## .kilo/node_modules/msgpackr
 
@@ -32,18 +42,6 @@ Total linked markdown files: **46**
 - [[APP_STORE_READINESS.md]]
 - [[APP_STORE_REVIEW_NOTES.md]]
 - [[APP_STORE_SUBMISSION_CHECKLIST.md]]
-- [[CARENEST_PRIVACY_POLICY_DRAFT.md]]
-- [[OBSIDIAN_SECURITY_COMPLIANCE_DOCS.md]]
-- [[REPO_DIRTY_AUDIT.md]]
-- [[SECURITY.md]]
-
-## app-store-screenshots/node_modules/tslib
-
-- [[app-store-screenshots/node_modules/tslib/SECURITY.md]]
-
-## app-store-screenshots/node_modules/typescript
-
-- [[app-store-screenshots/node_modules/typescript/SECURITY.md]]
 
 ## backend/.github
 
@@ -55,6 +53,28 @@ Total linked markdown files: **46**
 - [[backend/AUDIT_SUMMARY.md]]
 - [[backend/AUDIT_TRAIL_DOCUMENTATION.md]]
 - [[backend/AUTH_MANAGEMENT_README.md]]
+
+## backend/docs/deployment
+
+- [[backend/docs/deployment/CONSOLIDATED_SECRETS_GUIDE.md]]
+- [[backend/docs/deployment/SECRETS_AND_INFISICAL.md]]
+- [[backend/docs/deployment/SECRETS_MIGRATION_PLAN.md]]
+
+## backend/docs/development
+
+- [[backend/docs/development/JWT_KEY_ROTATION_QUICKSTART.md]]
+- [[backend/docs/development/JWT_KEY_ROTATION_SUMMARY.md]]
+- [[backend/docs/development/JWT_KEY_ROTATION.md]]
+
+## backend/docs/security
+
+- [[backend/docs/security/DEPENDABOT_TRIAGE.md]]
+- [[backend/docs/security/INVOICE_SIGNATURE_SCHEME.md]]
+- [[backend/docs/security/MITM_PINNING_VERIFICATION.md]]
+- [[backend/docs/security/TRANSPORT_SECURITY.md]]
+
+## backend
+
 - [[backend/FINAL_AUDIT_REPORT.md]]
 - [[backend/INFRASTRUCTURE_SECURITY_AUDIT.md]]
 - [[backend/SECRETS_QUICKSTART.md]]
@@ -63,16 +83,21 @@ Total linked markdown files: **46**
 - [[backend/ZERO_TRUST_AUDIT.md]]
 - [[backend/ZERO_TRUST_VERIFICATION_REPORT.md]]
 
-## backend/docs/deployment
+## root
 
-- [[backend/docs/deployment/CONSOLIDATED_SECRETS_GUIDE.md]]
-- [[backend/docs/deployment/SECRETS_MIGRATION_PLAN.md]]
+- [[CARENEST_PRIVACY_POLICY_DRAFT.md]]
 
-## backend/docs/development
+## docs
 
-- [[backend/docs/development/JWT_KEY_ROTATION.md]]
-- [[backend/docs/development/JWT_KEY_ROTATION_QUICKSTART.md]]
-- [[backend/docs/development/JWT_KEY_ROTATION_SUMMARY.md]]
+- [[docs/ADMIN_SURFACE_AUTHORIZATION_AUDIT.md]]
+
+## docs/archive/root_docs
+
+- [[docs/archive/root_docs/FRONTEND_ZERO_TRUST_COMPLETE.md]]
+- [[docs/archive/root_docs/ROUTE_SECURITY_GUIDE.md]]
+- [[docs/archive/root_docs/SECURITY_AND_RELIABILITY_REPORT.md]]
+- [[docs/archive/root_docs/SECURITY_FIXES_APPLIED.md]]
+- [[docs/archive/root_docs/SECURITY.md]]
 
 ## docs
 
@@ -80,32 +105,17 @@ Total linked markdown files: **46**
 - [[docs/DEPLOYMENT_SECURITY_STATUS.md]]
 - [[docs/FEATURE_PLACEMENT_AUDIT.md]]
 - [[docs/MVVM_ARCHITECTURE_AUDIT.md]]
+- [[docs/NATIVE_UI_AUDIT_2026-11-16.md]]
 - [[docs/PHASE_1_3_MVVM_COMPLIANCE_COMPLETE.md]]
 - [[docs/SECURE_DEPLOYMENT_APPLIED.md]]
 - [[docs/SECURE_DEPLOYMENT_GUIDE.md]]
 - [[docs/SECURE_DEPLOYMENT_IMPLEMENTATION.md]]
 
-## docs/archive/root_docs
+## root
 
-- [[docs/archive/root_docs/FRONTEND_ZERO_TRUST_COMPLETE.md]]
-- [[docs/archive/root_docs/ROUTE_SECURITY_GUIDE.md]]
-- [[docs/archive/root_docs/SECURITY.md]]
-- [[docs/archive/root_docs/SECURITY_AND_RELIABILITY_REPORT.md]]
-- [[docs/archive/root_docs/SECURITY_FIXES_APPLIED.md]]
-
-## screenshot-generator/node_modules/next/dist/docs/01-app/02-guides
-
-- [[screenshot-generator/node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md]]
-- [[screenshot-generator/node_modules/next/dist/docs/01-app/02-guides/data-security.md]]
-
-## screenshot-generator/node_modules/next/dist/docs/02-pages/02-guides
-
-- [[screenshot-generator/node_modules/next/dist/docs/02-pages/02-guides/content-security-policy.md]]
-
-## screenshot-generator/node_modules/tslib
-
-- [[screenshot-generator/node_modules/tslib/SECURITY.md]]
-
-## screenshot-generator/node_modules/typescript
-
-- [[screenshot-generator/node_modules/typescript/SECURITY.md]]
+- [[FEATURES_CODE_AUDIT.md]]
+- [[OBSIDIAN_SECURITY_COMPLIANCE_DOCS.md]]
+- [[P0_SECURITY_REMEDIATION.md]]
+- [[RELEASE_READINESS_AUDIT.md]]
+- [[REPO_DIRTY_AUDIT.md]]
+- [[SECURITY.md]]

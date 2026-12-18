@@ -73,6 +73,17 @@ The `firebase_options.dart` file reads API keys from `.env` file. These keys are
 - ✅ Obfuscated release builds
 - ✅ Signed APKs/AABs for Android
 
+### Transport Encryption (app ↔ backend)
+
+- ✅ TLS 1.2/1.3 for all app ↔ backend traffic; cleartext blocked on Android (`usesCleartextTraffic=false`) and iOS (ATS strict)
+- ✅ Backend host CA-pinned to Google Trust Services roots (`lib/backend/pinned_http_client.dart`) for API calls, multipart uploads, receipt/PDF downloads and backend-hosted images
+- ✅ Release builds refuse non-local `http://` base URLs; live-tracking socket derives `wss://` from the configured base URL
+- ✅ Emails are moved out of request URLs into the `X-Pii-Segments` header (`PiiUrlScrubber` + backend `middleware/piiSegmentRestore.js`) so they never appear in access logs
+- ✅ Field-level AEAD (ChaCha20-Poly1305) for the invoicing-email password only; other payloads rely on TLS in transit
+- ✅ Guard tests: `test/security/transport_encryption_guard_test.dart`
+
+See [Admin Command Desk & Transport Encryption report](./docs/ADMIN_COMMAND_DESK_AND_TRANSPORT_ENCRYPTION.md) for the audit, fixes and verification evidence.
+
 ### Branch Protection
 
 - Main branch requires PR reviews

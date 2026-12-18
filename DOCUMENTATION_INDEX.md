@@ -6,6 +6,12 @@
 
 ---
 
+## 🆕 Recent Work
+
+- **[Admin Command Desk, Onboarding Redesign & Transport Encryption](./docs/ADMIN_COMMAND_DESK_AND_TRANSPORT_ENCRYPTION.md)** — Command Desk launcher, setup checklist, Quick Actions, employee onboarding redesign, CA-pinned PDF/images, `wss://` socket, PII out of URLs, backend dependency upgrades, and the verification evidence (tests + live transport audit).
+
+---
+
 ## 📚 Documentation Overview
 
 This index provides a guide to all documentation created for the Invoice Generation and NDIS Pricing System enhancements.

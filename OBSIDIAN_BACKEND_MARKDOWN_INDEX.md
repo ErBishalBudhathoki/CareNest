@@ -16,7 +16,7 @@ aliases:
 
 Backend-only documentation map.
 
-Total backend markdown files: **71**
+Total backend markdown files: **80**
 
 
 ## backend/.agents/rules
@@ -35,27 +35,18 @@ Total backend markdown files: **71**
 
 - [[backend/API_SECURITY.md]]
 - [[backend/ARCHITECTURE_UPGRADE_REPORT.md]]
+
+## backend/assets/brand
+
+- [[backend/assets/brand/README.md]]
+
+## backend
+
 - [[backend/AUDIT_SUMMARY.md]]
 - [[backend/AUDIT_TRAIL_DOCUMENTATION.md]]
 - [[backend/AUTH_MANAGEMENT_README.md]]
 - [[backend/DATABASE_READY.md]]
 - [[backend/DEPLOYMENT.md]]
-- [[backend/ENHANCED_DYNAMIC_PRICING_SYSTEM.md]]
-- [[backend/ENVIRONMENT_CONFIGURATION.md]]
-- [[backend/FINAL_AUDIT_REPORT.md]]
-- [[backend/FIREBASE_DEPLOYMENT_GUIDE.md]]
-- [[backend/GEMINI.md]]
-- [[backend/IMPLEMENTATION_REPORT.md]]
-- [[backend/INFRASTRUCTURE_SECURITY_AUDIT.md]]
-- [[backend/INVOICE_GENERATION_API.md]]
-- [[backend/KEEP_ALIVE_DOCUMENTATION.md]]
-- [[backend/PHASE_1_2_COMPLETE.md]]
-- [[backend/README.md]]
-- [[backend/SECRETS_QUICKSTART.md]]
-- [[backend/SECURITY.md]]
-- [[backend/USERORG_AUDIT_FIXES.md]]
-- [[backend/ZERO_TRUST_AUDIT.md]]
-- [[backend/ZERO_TRUST_VERIFICATION_REPORT.md]]
 
 ## backend/docker
 
@@ -63,9 +54,7 @@ Total backend markdown files: **71**
 
 ## backend/docs
 
-- [[backend/docs/NDIS_CATALOG_EVENT_SYNC.md]]
-- [[backend/docs/README.md]]
-- [[backend/docs/TEMPORAL_ARCHITECTURE.md]]
+- [[backend/docs/ADMIN_DEV_CONSOLE_SESSION.md]]
 
 ## backend/docs/analysis
 
@@ -73,10 +62,10 @@ Total backend markdown files: **71**
 
 ## backend/docs/api
 
-- [[backend/docs/api/CHANGELOG.md]]
-- [[backend/docs/api/README.md]]
 - [[backend/docs/api/auth.md]]
+- [[backend/docs/api/CHANGELOG.md]]
 - [[backend/docs/api/general_settings.md]]
+- [[backend/docs/api/README.md]]
 
 ## backend/docs/architecture
 
@@ -84,28 +73,30 @@ Total backend markdown files: **71**
 
 ## backend/docs/core
 
-- [[backend/docs/core/README.md]]
 - [[backend/docs/core/api_surface.md]]
 - [[backend/docs/core/backend_inventory.md]]
 - [[backend/docs/core/configuration.md]]
 - [[backend/docs/core/file_map.md]]
+- [[backend/docs/core/README.md]]
 
 ## backend/docs/deployment
 
 - [[backend/docs/deployment/CONSOLIDATED_SECRETS_GUIDE.md]]
 - [[backend/docs/deployment/REDIS_SETUP.md]]
+- [[backend/docs/deployment/SECRETS_AND_INFISICAL.md]]
 - [[backend/docs/deployment/SECRETS_MIGRATION_PLAN.md]]
 
 ## backend/docs/development
 
-- [[backend/docs/development/JWT_KEY_ROTATION.md]]
+- [[backend/docs/development/event_driven_architecture.md]]
 - [[backend/docs/development/JWT_KEY_ROTATION_QUICKSTART.md]]
 - [[backend/docs/development/JWT_KEY_ROTATION_SUMMARY.md]]
+- [[backend/docs/development/JWT_KEY_ROTATION.md]]
 - [[backend/docs/development/README.md]]
-- [[backend/docs/development/event_driven_architecture.md]]
 
 ## backend/docs
 
+- [[backend/docs/NDIS_CATALOG_EVENT_SYNC.md]]
 - [[backend/docs/open_questions.md]]
 
 ## backend/docs/operations
@@ -114,10 +105,11 @@ Total backend markdown files: **71**
 - [[backend/docs/operations/BACKEND_WORKFLOWS_OPTIMIZATION.md]]
 - [[backend/docs/operations/GITHUB_WORKFLOWS_OPTIMIZATION.md]]
 - [[backend/docs/operations/MULTI_TENANT_IMPLEMENTATION_COMPLETE.md]]
+- [[backend/docs/operations/notification_fix_report.md]]
 - [[backend/docs/operations/ORGANIZATION_SETTINGS_REDESIGN_IMPLEMENTATION.md]]
 - [[backend/docs/operations/README.md]]
-- [[backend/docs/operations/notification_fix_report.md]]
 - [[backend/docs/operations/runbooks.md]]
+- [[backend/docs/operations/temporal-runbook.md]]
 
 ## backend/docs
 
@@ -126,6 +118,21 @@ Total backend markdown files: **71**
 ## backend/docs/prd
 
 - [[backend/docs/prd/employee_onboarding.md]]
+
+## backend/docs
+
+- [[backend/docs/README.md]]
+
+## backend/docs/security
+
+- [[backend/docs/security/DEPENDABOT_TRIAGE.md]]
+- [[backend/docs/security/INVOICE_SIGNATURE_SCHEME.md]]
+- [[backend/docs/security/MITM_PINNING_VERIFICATION.md]]
+- [[backend/docs/security/TRANSPORT_SECURITY.md]]
+
+## backend/docs
+
+- [[backend/docs/TEMPORAL_ARCHITECTURE.md]]
 
 ## backend/docs/testing
 
@@ -142,6 +149,11 @@ Total backend markdown files: **71**
 ## backend
 
 - [[backend/endToEndTechDocPack.md]]
+- [[backend/ENHANCED_DYNAMIC_PRICING_SYSTEM.md]]
+- [[backend/ENVIRONMENT_CONFIGURATION.md]]
+- [[backend/FINAL_AUDIT_REPORT.md]]
+- [[backend/FIREBASE_DEPLOYMENT_GUIDE.md]]
+- [[backend/GEMINI.md]]
 
 ## backend/grafana
 
@@ -149,7 +161,18 @@ Total backend markdown files: **71**
 
 ## backend
 
+- [[backend/IMPLEMENTATION_REPORT.md]]
+
+## backend/infra/smtp-relay
+
+- [[backend/infra/smtp-relay/README.md]]
+
+## backend
+
+- [[backend/INFRASTRUCTURE_SECURITY_AUDIT.md]]
+- [[backend/INVOICE_GENERATION_API.md]]
 - [[backend/issues.md]]
+- [[backend/KEEP_ALIVE_DOCUMENTATION.md]]
 
 ## backend/migration_scripts
 
@@ -158,9 +181,19 @@ Total backend markdown files: **71**
 ## backend
 
 - [[backend/next step.md]]
+- [[backend/PHASE_1_2_COMPLETE.md]]
+- [[backend/README.md]]
+- [[backend/SECRETS_QUICKSTART.md]]
+- [[backend/SECURITY.md]]
 - [[backend/signup_flow_analysis.md]]
 
 ## backend/tests/seed-data
 
 - [[backend/tests/seed-data/IMPLEMENTATION_STATUS.md]]
 - [[backend/tests/seed-data/README.md]]
+
+## backend
+
+- [[backend/USERORG_AUDIT_FIXES.md]]
+- [[backend/ZERO_TRUST_AUDIT.md]]
+- [[backend/ZERO_TRUST_VERIFICATION_REPORT.md]]

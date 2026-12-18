@@ -16,8 +16,24 @@ aliases:
 
 Frontend/mobile note map. Includes app docs, root docs, Android docs, and shared `docs/` content outside `backend/`.
 
-Total linked markdown files: **242**
+Total linked markdown files: **262**
 
+
+## android/app/src/development
+
+- [[android/app/src/development/README.md]]
+
+## android
+
+- [[android/FASTLANE_DEPLOYMENT.md]]
+
+## android/fastlane
+
+- [[android/fastlane/README.md]]
+
+## android
+
+- [[android/VERSION_README.md]]
 
 ## root
 
@@ -26,28 +42,109 @@ Total linked markdown files: **242**
 - [[APP_STORE_SUBMISSION_CHECKLIST.md]]
 - [[CARENEST_PRIVACY_POLICY_DRAFT.md]]
 - [[CARENEST_SUPPORT_PAGE_DRAFT.md]]
-- [[DOCUMENTATION_INDEX.md]]
-- [[README.md]]
-- [[TODO.md]]
-
-## android
-
-- [[android/FASTLANE_DEPLOYMENT.md]]
-- [[android/VERSION_README.md]]
-
-## android/app/src/development
-
-- [[android/app/src/development/README.md]]
-
-## android/fastlane
-
-- [[android/fastlane/README.md]]
 
 ## docs
 
+- [[docs/ADMIN_COMMAND_DESK_AND_TRANSPORT_ENCRYPTION.md]]
+- [[docs/ADMIN_SURFACE_AUTHORIZATION_AUDIT.md]]
 - [[docs/ADVANCED_BILLING.md]]
 - [[docs/ALL_PHASES_COMPLETE.md]]
 - [[docs/ALL_PHASES_STATUS.md]]
+
+## docs/analysis
+
+- [[docs/analysis/flutter_code_analysis_report.md]]
+- [[docs/analysis/implementation_gap_analysis.md]]
+- [[docs/analysis/nodejs_backend_analysis_report.md]]
+
+## docs/api
+
+- [[docs/api/auth.md]]
+- [[docs/api/earnings.md]]
+- [[docs/api/README.md]]
+
+## docs
+
+- [[docs/app_check.md]]
+
+## docs/architecture
+
+- [[docs/architecture/CARENEST_FEATURE_FUNCTION_MAP.md]]
+
+## docs/archive/misc
+
+- [[docs/archive/misc/enhanced_appointment_details_architecture.md]]
+- [[docs/archive/misc/open_questions.md]]
+- [[docs/archive/misc/overview.md]]
+- [[docs/archive/misc/phase1_implementation_plan.md]]
+- [[docs/archive/misc/todo.md]]
+
+## docs/archive/root_docs
+
+- [[docs/archive/root_docs/ACCOUNT_REFERENCE.md]]
+- [[docs/archive/root_docs/API_DOCUMENTATION.md]]
+- [[docs/archive/root_docs/API_TUTORIALS.md]]
+- [[docs/archive/root_docs/BACKEND_REPO_SETUP.md]]
+- [[docs/archive/root_docs/BUGFIX_ALERT_DIALOG_NOT_SHOWING.md]]
+- [[docs/archive/root_docs/CHANGELOG_AND_MIGRATION.md]]
+- [[docs/archive/root_docs/COLLECTION_SEPARATION.md]]
+- [[docs/archive/root_docs/DEPLOYMENT_GUIDE.md]]
+- [[docs/archive/root_docs/DESIGN_SYSTEM_BENEFITS.md]]
+- [[docs/archive/root_docs/DESIGN_SYSTEM_INTEGRATION_GUIDE.md]]
+- [[docs/archive/root_docs/DESIGN_SYSTEM_MIGRATION_PROGRESS.md]]
+- [[docs/archive/root_docs/DOCUMENTATION_GUIDE.md]]
+- [[docs/archive/root_docs/DOCUMENTATION_INDEX.md]]
+- [[docs/archive/root_docs/endToEndTechDocPack.md]]
+- [[docs/archive/root_docs/ENHANCED_DOCS_COMPLETE.md]]
+- [[docs/archive/root_docs/FEATURE_IMPLEMENTATION_SUMMARY_v2.1.md]]
+- [[docs/archive/root_docs/feature_integration_report.md]]
+- [[docs/archive/root_docs/feature_plan.md]]
+- [[docs/archive/root_docs/FEATURES_MIGRATION_ANALYSIS.md]]
+- [[docs/archive/root_docs/FEATURES_MIGRATION_DETAILED_BREAKDOWN.md]]
+- [[docs/archive/root_docs/FINAL_COMPLETION_REPORT.md]]
+- [[docs/archive/root_docs/FINAL_SETUP_STEPS.md]]
+- [[docs/archive/root_docs/FLUTTER_ANALYZE_PROGRESS_SUMMARY.md]]
+- [[docs/archive/root_docs/FRONTEND_UNIT_TEST_PLAN.md]]
+- [[docs/archive/root_docs/FRONTEND_ZERO_TRUST_COMPLETE.md]]
+- [[docs/archive/root_docs/HOTFIX_v2.1.1.md]]
+- [[docs/archive/root_docs/HYBRID_SETUP_GUIDE.md]]
+- [[docs/archive/root_docs/IMPLEMENTATION_SUMMARY.md]]
+- [[docs/archive/root_docs/manual_test_plan.md]]
+- [[docs/archive/root_docs/MIGRATION_CODE_EXAMPLES_AND_SCRIPTS.md]]
+- [[docs/archive/root_docs/MIGRATION_LOG.md]]
+- [[docs/archive/root_docs/NDIS_PRICE_CAP_BEHAVIOR.md]]
+- [[docs/archive/root_docs/NDIS_PRICE_CAP_VALIDATION_FEATURE.md]]
+- [[docs/archive/root_docs/next step.md]]
+- [[docs/archive/root_docs/old_feature_plan.md]]
+- [[docs/archive/root_docs/payguide-2025-2026.md]]
+- [[docs/archive/root_docs/plan.md]]
+- [[docs/archive/root_docs/POSTMAN_GUIDE.md]]
+- [[docs/archive/root_docs/PRICE_OVERRIDE_IMPLEMENTATION_SUMMARY.md]]
+- [[docs/archive/root_docs/PRIORITY_1_COMPLETE.md]]
+- [[docs/archive/root_docs/QUICK_REFERENCE.md]]
+- [[docs/archive/root_docs/QUICK_START_MIGRATION.md]]
+- [[docs/archive/root_docs/QUICK_START.md]]
+- [[docs/archive/root_docs/README_DOCS.md]]
+- [[docs/archive/root_docs/README_DOCUMENTATION.md]]
+- [[docs/archive/root_docs/README_ULTIMATE.md]]
+- [[docs/archive/root_docs/Restore Missing Frontend Files.md]]
+- [[docs/archive/root_docs/ROUTE_SECURITY_GUIDE.md]]
+- [[docs/archive/root_docs/SECURITY_AND_RELIABILITY_REPORT.md]]
+- [[docs/archive/root_docs/SECURITY_FIXES_APPLIED.md]]
+- [[docs/archive/root_docs/SECURITY.md]]
+- [[docs/archive/root_docs/SETUP_GUIDE.md]]
+- [[docs/archive/root_docs/SETUP_SUMMARY.md]]
+- [[docs/archive/root_docs/signup_flow_analysis.md]]
+- [[docs/archive/root_docs/silence emulation log.md]]
+- [[docs/archive/root_docs/STARTUP_FIXES_COMPLETE.md]]
+- [[docs/archive/root_docs/SWAGGER_UI_IMPROVEMENTS.md]]
+- [[docs/archive/root_docs/TECHNICAL_ARCHITECTURE.md]]
+- [[docs/archive/root_docs/terminal log.md]]
+- [[docs/archive/root_docs/UPGRADE_GUIDE.md]]
+- [[docs/archive/root_docs/UPGRADE_SUMMARY.md]]
+
+## docs
+
 - [[docs/ARTIFACT_REGISTRY_CLEANUP_GUIDE.md]]
 - [[docs/ARTIFACT_REGISTRY_QUICK_REFERENCE.md]]
 - [[docs/BACKEND_IMPLEMENTATION_COMPLETE.md]]
@@ -58,19 +155,66 @@ Total linked markdown files: **242**
 - [[docs/BAUHAUS_DESIGN_FIXES_SUMMARY.md]]
 - [[docs/BAUHAUS_FIXES_IN_PROGRESS.md]]
 - [[docs/BULK_ACTIONS_COMPLETE.md]]
+
+## docs/cleanup
+
+- [[docs/cleanup/2026-02-11.md]]
+
+## docs
+
 - [[docs/COMPLETE_FEATURE_ARCHITECTURE_MAP.md]]
 - [[docs/CONTEXT_TRANSFER_COMPLETE.md]]
 - [[docs/CONTEXT_TRANSFER_SUMMARY.md]]
 - [[docs/CONTEXT_TRANSFER_TASK_COMPLETE.md]]
+
+## docs/core
+
+- [[docs/core/api_surface.md]]
+- [[docs/core/backend_inventory.md]]
+- [[docs/core/configuration.md]]
+- [[docs/core/file_map.md]]
+- [[docs/core/README.md]]
+
+## docs/debugging
+
+- [[docs/debugging/trading_name_issue.md]]
+
+## docs
+
 - [[docs/DEPLOYMENT_REPO_SEPARATION_GUIDE.md]]
 - [[docs/DEPLOYMENT_SECURITY_STATUS.md]]
+
+## docs/development
+
+- [[docs/development/README.md]]
+- [[docs/development/testing_enhancements.md]]
+
+## docs
+
+- [[docs/DOMAIN_MODEL.md]]
 - [[docs/EMPLOYEE_INVOICE_GENERATION_SPEC.md]]
+- [[docs/enhanced_appointment_details_architecture.md]]
 - [[docs/FEATURE_ARCHITECTURE_INDEX.md]]
 - [[docs/FEATURE_DOCUMENTATION_COMPLETE.md]]
 - [[docs/FEATURE_PLACEMENT_AUDIT.md]]
 - [[docs/FEATURE_PLACEMENT_FIX_COMPLETE.md]]
 - [[docs/FEATURE_PLACEMENT_VISUAL_SUMMARY.md]]
 - [[docs/FEATURE_ROADMAP.md]]
+
+## docs/feature_specs
+
+- [[docs/feature_specs/advanced_billing.md]]
+- [[docs/feature_specs/employee_invoice_generation_spec.md]]
+- [[docs/feature_specs/mileage_tracker_integration_report.md]]
+- [[docs/feature_specs/ocr_feature.md]]
+
+## docs/features
+
+- [[docs/features/admin_organization_settings.md]]
+- [[docs/features/persona_based_needs.md]]
+
+## docs
+
 - [[docs/FINAL_IMPLEMENTATION_SUMMARY.md]]
 - [[docs/FINAL_STATUS_REPORT.md]]
 - [[docs/FIREBASE_AUTH_COMPLETE.md]]
@@ -87,25 +231,36 @@ Total linked markdown files: **242**
 - [[docs/FORGOT_PASSWORD_FIXES.md]]
 - [[docs/FORGOT_PASSWORD_VISUAL_COMPARISON.md]]
 - [[docs/FRONTEND_API_PROVIDER_MIGRATION_HANDOFF.md]]
-- [[docs/INTEGRATIONS.md]]
 - [[docs/INTEGRATION_COMPLETE_SUMMARY.md]]
 - [[docs/INTEGRATION_CREDENTIALS_GUIDE.md]]
 - [[docs/INTEGRATION_IMPLEMENTATION_STATUS.md]]
 - [[docs/INTEGRATION_NEXT_STEPS.md]]
 - [[docs/INTEGRATION_QUICK_START.md]]
 - [[docs/INTEGRATION_UI_GUIDE.md]]
+- [[docs/INTEGRATIONS.md]]
+- [[docs/IOS_DEPLOYMENT_TARGET_GUIDE.md]]
 - [[docs/MAP_INTEGRATION_SETUP.md]]
 - [[docs/MAP_WIDGET_COMPLETE.md]]
 - [[docs/MIGRATION_PLAN_RIVERPOD_3.md]]
 - [[docs/MILEAGE_TRACKER_INTEGRATION_REPORT.md]]
 - [[docs/MVVM_ARCHITECTURE_AUDIT.md]]
-- [[docs/PHASE_10_COMPLETE.md]]
-- [[docs/PHASE_10_FINAL_SUMMARY.md]]
-- [[docs/PHASE_10_IMPLEMENTATION.md]]
-- [[docs/PHASE_10_PART_1_BACKEND_COMPLETE.md]]
-- [[docs/PHASE_10_PART_2_REPOSITORY_COMPLETE.md]]
-- [[docs/PHASE_10_UI_INTEGRATION_SUMMARY.md]]
-- [[docs/PHASE_10_UI_INTEGRATION_VERIFIED.md]]
+- [[docs/NATIVE_UI_AUDIT_2026-11-16.md]]
+- [[docs/NDIS_DEPTH_GUIDE.md]]
+- [[docs/NDIS_DEPTH_ROADMAP.md]]
+- [[docs/NDIS_DEPTH_VERIFICATION_REPORT.md]]
+- [[docs/NDIS_PRICING_DATA_PIPELINE_AND_REGIONS.md]]
+- [[docs/NDIS_SIL_EMULATOR_TEST_REPORT.md]]
+- [[docs/NDIS_SIL_INVOICING_INTEGRATION_SPEC.md]]
+- [[docs/open_questions.md]]
+
+## docs/operations
+
+- [[docs/operations/README.md]]
+- [[docs/operations/runbooks.md]]
+
+## docs
+
+- [[docs/overview.md]]
 - [[docs/PHASE_1_3_MVVM_COMPLIANCE_COMPLETE.md]]
 - [[docs/PHASE_1_COMPLETE_SUMMARY.md]]
 - [[docs/PHASE_1_FINAL_SUMMARY.md]]
@@ -113,6 +268,13 @@ Total linked markdown files: **242**
 - [[docs/PHASE_1_INTEGRATION_COMPLETE.md]]
 - [[docs/PHASE_1_INTEGRATION_GUIDE.md]]
 - [[docs/PHASE_1_PROGRESS.md]]
+- [[docs/PHASE_10_COMPLETE.md]]
+- [[docs/PHASE_10_FINAL_SUMMARY.md]]
+- [[docs/PHASE_10_IMPLEMENTATION.md]]
+- [[docs/PHASE_10_PART_1_BACKEND_COMPLETE.md]]
+- [[docs/PHASE_10_PART_2_REPOSITORY_COMPLETE.md]]
+- [[docs/PHASE_10_UI_INTEGRATION_SUMMARY.md]]
+- [[docs/PHASE_10_UI_INTEGRATION_VERIFIED.md]]
 - [[docs/PHASE_2_CHECKLIST.md]]
 - [[docs/PHASE_2_COMPLETE.md]]
 - [[docs/PHASE_2_FINAL_SUMMARY.md]]
@@ -160,162 +322,29 @@ Total linked markdown files: **242**
 - [[docs/PHASE_9_PART_3_REPOSITORY_COMPLETE.md]]
 - [[docs/PHASE_9_PART_4_VIEWMODELS_COMPLETE.md]]
 - [[docs/PHASE_9_PART_5_DASHBOARD_COMPLETE.md]]
-- [[docs/QUICK_MIGRATION_STEPS.md]]
-- [[docs/QUICK_REFERENCE_FEATURE_PLACEMENT.md]]
-- [[docs/README.md]]
-- [[docs/README_DEPLOYMENT_WORKFLOWS.md]]
-- [[docs/SECURE_DEPLOYMENT_APPLIED.md]]
-- [[docs/SECURE_DEPLOYMENT_GUIDE.md]]
-- [[docs/SECURE_DEPLOYMENT_IMPLEMENTATION.md]]
-- [[docs/SESSION_SUMMARY_2026-02-15.md]]
-- [[docs/SMART_NOTIFICATIONS_COMPLETE.md]]
-- [[docs/SYSTEM_ARCHITECTURE_VISUAL_GUIDE.md]]
-- [[docs/TESTING_PREDICTIVE_ANALYTICS.md]]
-- [[docs/WHATS_NEXT.md]]
-- [[docs/WORKFLOW_MIGRATION_SUMMARY.md]]
-
-## docs/analysis
-
-- [[docs/analysis/flutter_code_analysis_report.md]]
-- [[docs/analysis/implementation_gap_analysis.md]]
-- [[docs/analysis/nodejs_backend_analysis_report.md]]
-
-## docs/api
-
-- [[docs/api/README.md]]
-- [[docs/api/auth.md]]
-- [[docs/api/earnings.md]]
-
-## docs
-
-- [[docs/app_check.md]]
-
-## docs/archive/misc
-
-- [[docs/archive/misc/enhanced_appointment_details_architecture.md]]
-- [[docs/archive/misc/open_questions.md]]
-- [[docs/archive/misc/overview.md]]
-- [[docs/archive/misc/phase1_implementation_plan.md]]
-- [[docs/archive/misc/todo.md]]
-
-## docs/archive/root_docs
-
-- [[docs/archive/root_docs/ACCOUNT_REFERENCE.md]]
-- [[docs/archive/root_docs/API_DOCUMENTATION.md]]
-- [[docs/archive/root_docs/API_TUTORIALS.md]]
-- [[docs/archive/root_docs/BACKEND_REPO_SETUP.md]]
-- [[docs/archive/root_docs/BUGFIX_ALERT_DIALOG_NOT_SHOWING.md]]
-- [[docs/archive/root_docs/CHANGELOG_AND_MIGRATION.md]]
-- [[docs/archive/root_docs/COLLECTION_SEPARATION.md]]
-- [[docs/archive/root_docs/DEPLOYMENT_GUIDE.md]]
-- [[docs/archive/root_docs/DESIGN_SYSTEM_BENEFITS.md]]
-- [[docs/archive/root_docs/DESIGN_SYSTEM_INTEGRATION_GUIDE.md]]
-- [[docs/archive/root_docs/DESIGN_SYSTEM_MIGRATION_PROGRESS.md]]
-- [[docs/archive/root_docs/DOCUMENTATION_GUIDE.md]]
-- [[docs/archive/root_docs/DOCUMENTATION_INDEX.md]]
-- [[docs/archive/root_docs/ENHANCED_DOCS_COMPLETE.md]]
-- [[docs/archive/root_docs/FEATURES_MIGRATION_ANALYSIS.md]]
-- [[docs/archive/root_docs/FEATURES_MIGRATION_DETAILED_BREAKDOWN.md]]
-- [[docs/archive/root_docs/FEATURE_IMPLEMENTATION_SUMMARY_v2.1.md]]
-- [[docs/archive/root_docs/FINAL_COMPLETION_REPORT.md]]
-- [[docs/archive/root_docs/FINAL_SETUP_STEPS.md]]
-- [[docs/archive/root_docs/FLUTTER_ANALYZE_PROGRESS_SUMMARY.md]]
-- [[docs/archive/root_docs/FRONTEND_UNIT_TEST_PLAN.md]]
-- [[docs/archive/root_docs/FRONTEND_ZERO_TRUST_COMPLETE.md]]
-- [[docs/archive/root_docs/HOTFIX_v2.1.1.md]]
-- [[docs/archive/root_docs/HYBRID_SETUP_GUIDE.md]]
-- [[docs/archive/root_docs/IMPLEMENTATION_SUMMARY.md]]
-- [[docs/archive/root_docs/MIGRATION_CODE_EXAMPLES_AND_SCRIPTS.md]]
-- [[docs/archive/root_docs/MIGRATION_LOG.md]]
-- [[docs/archive/root_docs/NDIS_PRICE_CAP_BEHAVIOR.md]]
-- [[docs/archive/root_docs/NDIS_PRICE_CAP_VALIDATION_FEATURE.md]]
-- [[docs/archive/root_docs/POSTMAN_GUIDE.md]]
-- [[docs/archive/root_docs/PRICE_OVERRIDE_IMPLEMENTATION_SUMMARY.md]]
-- [[docs/archive/root_docs/PRIORITY_1_COMPLETE.md]]
-- [[docs/archive/root_docs/QUICK_REFERENCE.md]]
-- [[docs/archive/root_docs/QUICK_START.md]]
-- [[docs/archive/root_docs/QUICK_START_MIGRATION.md]]
-- [[docs/archive/root_docs/README_DOCS.md]]
-- [[docs/archive/root_docs/README_DOCUMENTATION.md]]
-- [[docs/archive/root_docs/README_ULTIMATE.md]]
-- [[docs/archive/root_docs/ROUTE_SECURITY_GUIDE.md]]
-- [[docs/archive/root_docs/Restore Missing Frontend Files.md]]
-- [[docs/archive/root_docs/SECURITY.md]]
-- [[docs/archive/root_docs/SECURITY_AND_RELIABILITY_REPORT.md]]
-- [[docs/archive/root_docs/SECURITY_FIXES_APPLIED.md]]
-- [[docs/archive/root_docs/SETUP_GUIDE.md]]
-- [[docs/archive/root_docs/SETUP_SUMMARY.md]]
-- [[docs/archive/root_docs/STARTUP_FIXES_COMPLETE.md]]
-- [[docs/archive/root_docs/SWAGGER_UI_IMPROVEMENTS.md]]
-- [[docs/archive/root_docs/TECHNICAL_ARCHITECTURE.md]]
-- [[docs/archive/root_docs/UPGRADE_GUIDE.md]]
-- [[docs/archive/root_docs/UPGRADE_SUMMARY.md]]
-- [[docs/archive/root_docs/endToEndTechDocPack.md]]
-- [[docs/archive/root_docs/feature_integration_report.md]]
-- [[docs/archive/root_docs/feature_plan.md]]
-- [[docs/archive/root_docs/manual_test_plan.md]]
-- [[docs/archive/root_docs/next step.md]]
-- [[docs/archive/root_docs/old_feature_plan.md]]
-- [[docs/archive/root_docs/payguide-2025-2026.md]]
-- [[docs/archive/root_docs/plan.md]]
-- [[docs/archive/root_docs/signup_flow_analysis.md]]
-- [[docs/archive/root_docs/silence emulation log.md]]
-- [[docs/archive/root_docs/terminal log.md]]
-
-## docs/cleanup
-
-- [[docs/cleanup/2026-02-11.md]]
-
-## docs/core
-
-- [[docs/core/README.md]]
-- [[docs/core/api_surface.md]]
-- [[docs/core/backend_inventory.md]]
-- [[docs/core/configuration.md]]
-- [[docs/core/file_map.md]]
-
-## docs/debugging
-
-- [[docs/debugging/trading_name_issue.md]]
-
-## docs/development
-
-- [[docs/development/README.md]]
-- [[docs/development/testing_enhancements.md]]
-
-## docs
-
-- [[docs/enhanced_appointment_details_architecture.md]]
-
-## docs/feature_specs
-
-- [[docs/feature_specs/advanced_billing.md]]
-- [[docs/feature_specs/employee_invoice_generation_spec.md]]
-- [[docs/feature_specs/mileage_tracker_integration_report.md]]
-- [[docs/feature_specs/ocr_feature.md]]
-
-## docs/features
-
-- [[docs/features/admin_organization_settings.md]]
-- [[docs/features/persona_based_needs.md]]
-
-## docs
-
-- [[docs/open_questions.md]]
-
-## docs/operations
-
-- [[docs/operations/README.md]]
-- [[docs/operations/runbooks.md]]
-
-## docs
-
-- [[docs/overview.md]]
 
 ## docs/prd
 
 - [[docs/prd/client_portal.md]]
 - [[docs/prd/leave_balance_tracker_prd.md]]
+
+## docs
+
+- [[docs/QA_TEST_DATA_AND_COVERAGE.md]]
+- [[docs/QUICK_MIGRATION_STEPS.md]]
+- [[docs/QUICK_REFERENCE_FEATURE_PLACEMENT.md]]
+- [[docs/README_DEPLOYMENT_WORKFLOWS.md]]
+- [[docs/README.md]]
+- [[docs/SECURE_DEPLOYMENT_APPLIED.md]]
+- [[docs/SECURE_DEPLOYMENT_GUIDE.md]]
+- [[docs/SECURE_DEPLOYMENT_IMPLEMENTATION.md]]
+- [[docs/SESSION_SUMMARY_2026-02-15.md]]
+- [[docs/SIL_CLAUSE_LIBRARY_GUIDE.md]]
+- [[docs/SIL_MANAGEMENT_GUIDE.md]]
+- [[docs/SIL_MANAGEMENT_SPEC.md]]
+- [[docs/SIL_SERVICE_AGREEMENT_RESEARCH.md]]
+- [[docs/SIL_SHIFT_ASSIGNMENT_GUIDE.md]]
+- [[docs/SMART_NOTIFICATIONS_COMPLETE.md]]
 
 ## docs/superpowers/plans
 
@@ -327,7 +356,17 @@ Total linked markdown files: **242**
 
 ## docs
 
+- [[docs/SYSTEM_ARCHITECTURE_VISUAL_GUIDE.md]]
 - [[docs/testing_enhancements.md]]
+- [[docs/TESTING_PREDICTIVE_ANALYTICS.md]]
+
+## docs/testing
+
+- [[docs/testing/CARENEST_E2E_MASTER_DOC.md]]
+- [[docs/testing/E2E_MULTI_ROLE_TEST.md]]
+
+## docs
+
 - [[docs/todo.md]]
 
 ## docs/tracking
@@ -338,6 +377,14 @@ Total linked markdown files: **242**
 
 - [[docs/user_guide/multi_tenant_guide.md]]
 
+## docs
+
+- [[docs/WHATS_NEXT.md]]
+- [[docs/WORKFLOW_MIGRATION_SUMMARY.md]]
+
 ## root
 
+- [[DOCUMENTATION_INDEX.md]]
+- [[README.md]]
 - [[signup_flow_analysis.md]]
+- [[TODO.md]]

@@ -15,8 +15,8 @@ aliases:
 > Open repo root as Obsidian vault. Internal hub note: [[OBSIDIAN_VAULT_HOME]].
 
 > [!tip] Vault overview
-> 950 real project markdown files indexed.
-> 71 backend markdown files indexed separately.
+> 607 real project markdown files indexed.
+> 80 backend markdown files indexed separately.
 
 ## Navigation
 

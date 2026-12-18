@@ -27,6 +27,7 @@ npm start
 ## Documentation Structure
 
 ### 📋 Core Documentation
+- **[Admin Command Desk, Onboarding Redesign & Transport Encryption](./ADMIN_COMMAND_DESK_AND_TRANSPORT_ENCRYPTION.md)** - Work + verification report: Command Desk launcher, setup checklist, Quick Actions, employee onboarding redesign, CA-pinned PDF/images, `wss://` socket, PII out of URLs, backend dependency upgrades
 - **[NDIS + SIL Invoicing Integration Spec](./NDIS_SIL_INVOICING_INTEGRATION_SPEC.md)** ⭐ - Master integration spec & gap analysis for NDIS, SIL, and Invoicing
 - **[SIL Management Specification](./SIL_MANAGEMENT_SPEC.md)** - Supported Independent Living operations, quoting, and RoC
 - **[NDIS Depth Roadmap](./NDIS_DEPTH_ROADMAP.md)** - Master roadmap for SCHADS, notes, stakeholders, and claiming
