@@ -133,7 +133,10 @@ class _AdminPayrollExportViewState
               children: [
                 _presetChip('THIS WEEK', PayrollExportPreset.thisWeek),
                 _presetChip('LAST WEEK', PayrollExportPreset.lastWeek),
-                _presetChip('THIS FORTNIGHT', PayrollExportPreset.thisFortnight),
+                _presetChip(
+                  'THIS FORTNIGHT',
+                  PayrollExportPreset.thisFortnight,
+                ),
                 _presetChip(
                   'LAST FORTNIGHT',
                   PayrollExportPreset.lastFortnight,
@@ -247,8 +250,7 @@ class _AdminPayrollExportViewState
             ),
             const SizedBox(height: BauhausDesign.space5),
 
-            if (state.value != null)
-              _buildSummaryCard(context, state.value!),
+            if (state.value != null) _buildSummaryCard(context, state.value!),
           ],
         ),
       ),
@@ -258,25 +260,28 @@ class _AdminPayrollExportViewState
   Widget _presetChip(String label, PayrollExportPreset preset) {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _preset == preset;
-    return Material(
-      color: selected ? BauhausDesign.primary : colorScheme.surface,
-      child: InkWell(
-        onTap: () => _applyPreset(preset),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
-          ),
-          child: Text(
-            label,
-            style: GoogleFonts.inter(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
-              color: selected
-                  ? BauhausDesign.textDark
-                  : colorScheme.onSurface,
+    return Container(
+      decoration: BoxDecoration(
+        color: selected ? BauhausDesign.primary : colorScheme.surface,
+        border: Border.all(color: colorScheme.outline, width: 2),
+        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _applyPreset(preset),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Text(
+              label,
+              style: GoogleFonts.inter(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+                color: selected
+                    ? BauhausDesign.textDark
+                    : colorScheme.onSurface,
+              ),
             ),
           ),
         ),
@@ -287,26 +292,30 @@ class _AdminPayrollExportViewState
   Widget _frequencyChip(String value, String label) {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _frequency == value;
-    return Material(
-      color: selected ? BauhausDesign.primary : colorScheme.surface,
-      child: InkWell(
-        onTap: () => setState(() => _frequency = value),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
-          ),
-          child: Text(
-            label,
-            style: GoogleFonts.inter(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
-              color: selected
-                  ? BauhausDesign.textDark
-                  : colorScheme.onSurface,
+    return Container(
+      decoration: BoxDecoration(
+        color: selected ? BauhausDesign.primary : colorScheme.surface,
+        border: Border.all(color: colorScheme.outline, width: 2),
+        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => setState(() => _frequency = value),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Center(
+              child: Text(
+                label,
+                style: GoogleFonts.inter(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                  color: selected
+                      ? BauhausDesign.textDark
+                      : colorScheme.onSurface,
+                ),
+              ),
             ),
           ),
         ),
