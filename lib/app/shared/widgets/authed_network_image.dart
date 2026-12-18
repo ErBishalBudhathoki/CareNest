@@ -1,8 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:http/io_client.dart';
 import 'package:carenest/config/environment.dart';
+import 'package:carenest/backend/pinned_http_client.dart';
+import 'package:http/http.dart' as http;
 import 'thumbnail_image.dart';
+import 'pinned_network_image.dart';
 
 /// `Image.network` that authenticates backend file requests.
 ///
@@ -96,18 +100,28 @@ class AuthedNetworkImage extends StatelessWidget {
   }
 
   Widget _buildImage({Map<String, String>? headers}) {
+    // Backend-hosted images go through the CA-pinned client (GTS roots
+    // only); third-party URLs keep Flutter's default system-trust client.
+    final pinned = needsAuth(url)
+        ? PinnedHttpClient.pinnedHttpClientForBackendUrl(
+            AppConfig.baseUrl,
+            Uri.parse(url),
+          )
+        : null;
+    final ImageProvider provider = pinned != null
+        ? PinnedNetworkImage(url, httpClient: pinned, headers: headers)
+        : NetworkImage(url, headers: headers);
     if (thumbnail) {
       return ThumbnailImage(
-        image: NetworkImage(url, headers: headers),
+        image: provider,
         width: width,
         height: height,
         loadingBuilder: loadingBuilder,
         errorBuilder: errorBuilder,
       );
     }
-    return Image.network(
-      url,
-      headers: headers,
+    return Image(
+      image: provider,
       width: width,
       height: height,
       fit: fit,
@@ -139,6 +153,18 @@ class _AuthedFileService extends HttpFileService {
     Map<String, String>? headers,
   }) async {
     final authed = await AuthedNetworkImage.authedHeadersFor(url);
-    return super.get(url, headers: {...?headers, ...?authed});
+    final uri = Uri.parse(url);
+    final pinned = PinnedHttpClient.pinnedHttpClientForBackendUrl(
+      AppConfig.baseUrl,
+      uri,
+    );
+    if (pinned == null) {
+      return super.get(url, headers: {...?headers, ...?authed});
+    }
+    // Backend-hosted files: same GTS-roots-only trust store as API calls.
+    final request = http.Request('GET', uri);
+    request.headers.addAll({...?headers, ...?authed});
+    final response = await IOClient(pinned).send(request);
+    return HttpGetResponse(response);
   }
 }

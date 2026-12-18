@@ -51,7 +51,27 @@ class PinnedHttpClient {
     return IOClient();
   }
 
-  static IOClient _createPinnedClient() {
+  static IOClient _createPinnedClient() => IOClient(_createPinnedHttpClient());
+
+  static HttpClient? _sharedPinnedHttpClient;
+
+  /// Raw pinned [HttpClient] for backend-host [uri] (used by `Image.network`
+  /// and cache-manager file services, which accept an `HttpClient` but not a
+  /// `package:http` client). Returns null for any other host so callers fall
+  /// back to the system-trust client.
+  ///
+  /// The instance is shared and never closed: Flutter's `NetworkImage` does
+  /// not close a caller-supplied client, and closing it would break later
+  /// image loads.
+  static HttpClient? pinnedHttpClientForBackendUrl(String baseUrl, Uri uri) {
+    final backendHost = Uri.tryParse(baseUrl)?.host.toLowerCase() ?? '';
+    if (backendHost.isEmpty || uri.host.toLowerCase() != backendHost) {
+      return null;
+    }
+    return _sharedPinnedHttpClient ??= _createPinnedHttpClient();
+  }
+
+  static HttpClient _createPinnedHttpClient() {
     final context = SecurityContext(withTrustedRoots: false);
     for (final pem in _gtsRootPems) {
       context.setTrustedCertificatesBytes(utf8.encode(pem));
@@ -63,7 +83,7 @@ class PinnedHttpClient {
       debugPrint('TLS rejected for pinned host $host:$port (${cert.subject})');
       return false;
     };
-    return IOClient(inner);
+    return inner;
   }
 
   static const List<String> _gtsRootPems = <String>[

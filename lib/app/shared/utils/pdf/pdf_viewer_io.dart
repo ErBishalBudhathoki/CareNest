@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:carenest/config/environment.dart';
+import 'package:carenest/backend/pinned_http_client.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -187,7 +188,12 @@ class _PdfViewPageState extends State<PdfViewPage> {
       // App Check token is optional for this operation.
     }
 
-    final response = await http.get(uri, headers: headers);
+    // Backend-hosted receipts go through the CA-pinned client (GTS roots
+    // only); third-party URLs fall back to the system-trust client.
+    final response = await PinnedHttpClient.clientForBackendUrl(
+      AppConfig.baseUrl,
+      uri,
+    ).get(uri, headers: headers);
     if (response.statusCode != 200) {
       throw Exception(l10n.receiptDownloadHttpError(response.statusCode));
     }

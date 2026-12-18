@@ -56,4 +56,30 @@ void main() {
       expect(identical(upper, lower), isTrue);
     });
   });
+
+  group('PinnedHttpClient.pinnedHttpClientForBackendUrl (images)', () {
+    test('returns a shared raw HttpClient for the backend host', () {
+      final first = PinnedHttpClient.pinnedHttpClientForBackendUrl(
+        baseUrl,
+        backendUri,
+      );
+      final second = PinnedHttpClient.pinnedHttpClientForBackendUrl(
+        baseUrl,
+        Uri.parse('https://API.EXAMPLE.COM/photo.png'),
+      );
+      expect(first, isNotNull);
+      expect(identical(first, second), isTrue);
+    });
+
+    test('returns null for non-backend hosts and unresolvable base URLs', () {
+      expect(
+        PinnedHttpClient.pinnedHttpClientForBackendUrl(baseUrl, otherUri),
+        isNull,
+      );
+      expect(
+        PinnedHttpClient.pinnedHttpClientForBackendUrl('', backendUri),
+        isNull,
+      );
+    });
+  });
 }

@@ -25,6 +25,7 @@ import 'package:carenest/app/features/client/models/client_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/utils/debug_log.dart';
+import 'pii_url_scrubber.dart';
 
 class ApiMethod extends ChangeNotifier {
   static bool _hasLoggedUnsupportedAppCheck = false;
@@ -1088,47 +1089,90 @@ class ApiMethod extends ChangeNotifier {
   /// Pinned-transport equivalents of `package:http` top-level functions.
   /// All ApiMethod traffic must go through these so backend requests use
   /// the GTS-roots-only trust store.
-  Future<http.Response> _get(Uri url, {Map<String, String>? headers}) =>
-      _clientFor(url).get(url, headers: headers);
+  /// Moves emails out of the URL (path/query) into the `X-Pii-Segments`
+  /// header so they never appear in access logs; the backend restores them
+  /// before routing (see [PiiUrlScrubber]).
+  ({Uri uri, Map<String, String>? headers}) _scrubPii(
+    Uri url,
+    Map<String, String>? headers,
+  ) {
+    final scrubbed = PiiUrlScrubber.scrub(url);
+    if (scrubbed.headerValue == null) return (uri: url, headers: headers);
+    return (
+      uri: scrubbed.uri,
+      headers: {...?headers, PiiUrlScrubber.headerName: scrubbed.headerValue!},
+    );
+  }
 
-  Future<http.Response> _head(Uri url, {Map<String, String>? headers}) =>
-      _clientFor(url).head(url, headers: headers);
+  Future<http.Response> _get(Uri url, {Map<String, String>? headers}) {
+    final r = _scrubPii(url, headers);
+    return _clientFor(r.uri).get(r.uri, headers: r.headers);
+  }
+
+  Future<http.Response> _head(Uri url, {Map<String, String>? headers}) {
+    final r = _scrubPii(url, headers);
+    return _clientFor(r.uri).head(r.uri, headers: r.headers);
+  }
 
   Future<http.Response> _post(
     Uri url, {
     Map<String, String>? headers,
     Object? body,
     Encoding? encoding,
-  }) => _clientFor(
-    url,
-  ).post(url, headers: headers, body: body, encoding: encoding);
+  }) {
+    final r = _scrubPii(url, headers);
+    return _clientFor(r.uri).post(
+      r.uri,
+      headers: r.headers,
+      body: body,
+      encoding: encoding,
+    );
+  }
 
   Future<http.Response> _put(
     Uri url, {
     Map<String, String>? headers,
     Object? body,
     Encoding? encoding,
-  }) => _clientFor(
-    url,
-  ).put(url, headers: headers, body: body, encoding: encoding);
+  }) {
+    final r = _scrubPii(url, headers);
+    return _clientFor(r.uri).put(
+      r.uri,
+      headers: r.headers,
+      body: body,
+      encoding: encoding,
+    );
+  }
 
   Future<http.Response> _patch(
     Uri url, {
     Map<String, String>? headers,
     Object? body,
     Encoding? encoding,
-  }) => _clientFor(
-    url,
-  ).patch(url, headers: headers, body: body, encoding: encoding);
+  }) {
+    final r = _scrubPii(url, headers);
+    return _clientFor(r.uri).patch(
+      r.uri,
+      headers: r.headers,
+      body: body,
+      encoding: encoding,
+    );
+  }
 
   Future<http.Response> _delete(
     Uri url, {
     Map<String, String>? headers,
     Object? body,
     Encoding? encoding,
-  }) => _clientFor(
-    url,
-  ).delete(url, headers: headers, body: body, encoding: encoding);
+  }) {
+    final r = _scrubPii(url, headers);
+    return _clientFor(r.uri).delete(
+      r.uri,
+      headers: r.headers,
+      body: body,
+      encoding: encoding,
+    );
+  }
 
   Future<http.StreamedResponse> _send(http.BaseRequest request) =>
       _clientFor(request.url).send(request);

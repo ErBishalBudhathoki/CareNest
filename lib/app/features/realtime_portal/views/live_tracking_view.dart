@@ -1,4 +1,5 @@
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/config/environment.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/realtime_tracking_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/services/websocket_service.dart';
 import 'package:flutter/foundation.dart';
@@ -17,7 +18,24 @@ class LiveTrackingView extends ConsumerStatefulWidget {
 }
 
 class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
-  static const String _developmentSocketUrl = 'http://localhost:3000';
+  /// Socket endpoint derived from the configured backend base URL
+  /// (https → wss), so realtime traffic uses the same encrypted host as the
+  /// API — never a hardcoded plaintext localhost URL.
+  static String _socketUrl() {
+    try {
+      final base = Uri.parse(AppConfig.baseUrl);
+      return base
+          .replace(
+            scheme: base.scheme == 'https' ? 'wss' : 'ws',
+            path: '',
+            query: null,
+            fragment: null,
+          )
+          .toString();
+    } catch (_) {
+      return '';
+    }
+  }
 
   GoogleMapController? _mapController;
   final WebSocketService _wsService = WebSocketService();
@@ -29,12 +47,14 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
     if (kReleaseMode) {
       return;
     }
-    _initializeWebSocket();
+    final socketUrl = _socketUrl();
+    if (socketUrl.isEmpty) return;
+    _initializeWebSocket(socketUrl);
   }
 
-  void _initializeWebSocket() {
+  void _initializeWebSocket(String socketUrl) {
     _wsService.connect(
-      serverUrl: _developmentSocketUrl,
+      serverUrl: socketUrl,
       userId: 'client-123',
       userType: 'client',
       token: 'auth-token',
