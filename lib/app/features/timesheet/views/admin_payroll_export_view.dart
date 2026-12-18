@@ -348,7 +348,11 @@ class _AdminPayrollExportViewState
       final path = await ref
           .read(payrollExportViewModelProvider.notifier)
           .downloadExport(record);
-      _showSnack('Saved to $path');
+      if (path == null) {
+        _showSnack('Download cancelled');
+      } else {
+        _showSnack('Saved ${record.filename}');
+      }
     } catch (e) {
       _showSnack('Download failed: $e', isError: true);
     }

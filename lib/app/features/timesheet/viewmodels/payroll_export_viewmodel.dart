@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
@@ -200,15 +203,19 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
     }
   }
 
-  /// Fetches the CSV for [record] and saves it in the device's downloads
-  /// folder. Returns the saved file path.
-  Future<String> downloadExport(PayrollExportRecord record) async {
+  /// Fetches the CSV for [record] and opens the system "Save to" picker so
+  /// the user chooses where to save it (Storage Access Framework on Android,
+  /// document picker on iOS). Returns the saved location, or null when the
+  /// user cancelled the picker.
+  Future<String?> downloadExport(PayrollExportRecord record) async {
     final content = await _fetchContent(record.id);
-    final dir = await _downloadDirectory();
-    await dir.create(recursive: true);
-    final file = File('${dir.path}/${record.filename}');
-    await file.writeAsString(content.csv);
-    return file.path;
+    return FilePicker.saveFile(
+      dialogTitle: 'Save payroll export',
+      fileName: content.filename,
+      type: FileType.custom,
+      allowedExtensions: const ['csv'],
+      bytes: Uint8List.fromList(utf8.encode(content.csv)),
+    );
   }
 
   /// Fetches the CSV for [record] and opens the system share sheet with it.
@@ -262,14 +269,4 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
     );
   }
 
-  Future<Directory> _downloadDirectory() async {
-    if (Platform.isAndroid) {
-      final external = await getExternalStorageDirectory();
-      if (external != null) {
-        return Directory('${external.path}/Carenest Payroll');
-      }
-    }
-    final documents = await getApplicationDocumentsDirectory();
-    return Directory('${documents.path}/Carenest Payroll');
-  }
 }
