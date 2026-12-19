@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -185,6 +187,59 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
     );
   }
 
+  static bool _isPickerCancel(Object error) {
+    if (error is! PlatformException) return false;
+    final code = error.code.toLowerCase();
+    final message = (error.message ?? '').toLowerCase();
+    return code == 'cancel' ||
+        code == 'cancelled' ||
+        code == 'canceled' ||
+        code == 'already_active' ||
+        message.contains('cancel');
+  }
+
+  Future<void> _saveCsv(String csv) async {
+    if (csv.trim().isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('There is no CSV content to save.')),
+        );
+      }
+      return;
+    }
+    try {
+      final path = await FilePicker.saveFile(
+        dialogTitle: 'Save claim batch CSV',
+        fileName:
+            'claim_batch_${DateTime.now().millisecondsSinceEpoch}.csv',
+        type: FileType.custom,
+        allowedExtensions: const ['csv'],
+        bytes: Uint8List.fromList(utf8.encode(csv)),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            path == null
+                ? 'Save cancelled'
+                : 'Claim batch CSV saved',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isPickerCancel(e)
+                ? 'Save cancelled'
+                : 'Could not save CSV: $e',
+          ),
+        ),
+      );
+    }
+  }
+
   Widget _buildCsvActions(BuildContext context, String csv) {
     return Card(
       child: ListTile(
@@ -209,6 +264,11 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
                   );
                 }
               },
+            ),
+            IconButton(
+              tooltip: 'Save CSV',
+              icon: const Icon(Icons.download_rounded),
+              onPressed: () => _saveCsv(csv),
             ),
             IconButton(
               tooltip: 'View CSV',

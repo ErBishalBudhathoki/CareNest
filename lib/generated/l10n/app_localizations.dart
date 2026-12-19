@@ -16892,6 +16892,12 @@ abstract class AppLocalizations {
   /// **'Unknown error'**
   String get silDispatchError;
 
+  /// No description provided for @silDispatchEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {number} was recorded as sent, but the email could not be delivered: {message}'**
+  String silDispatchEmailFailed(Object number, Object message);
+
   /// No description provided for @silAbsencesAction.
   ///
   /// In en, this message translates to:

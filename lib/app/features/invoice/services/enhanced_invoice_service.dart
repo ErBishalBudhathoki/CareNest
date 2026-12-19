@@ -3231,9 +3231,14 @@ class EnhancedInvoiceService {
         );
       }
 
-      // Get invoice details from the first invoice
-      final invoiceNumber = _invoices[0]['invoiceNumber'] ?? '';
-      final endDate = _invoices[0]['endDate'] ?? '';
+      // Match the PDF to its own invoice so multi-invoice runs use the
+      // right invoice number/date for each email (fall back to the first).
+      final selectedInvoice = _invoices.firstWhere(
+        (invoice) => invoice['pdfPath']?.toString() == pdfPath,
+        orElse: () => _invoices.first,
+      );
+      final invoiceNumber = selectedInvoice['invoiceNumber'] ?? '';
+      final endDate = selectedInvoice['endDate'] ?? '';
 
       // Create invoice name list
       final List<String> invoiceName = [];
@@ -4355,6 +4360,9 @@ class EnhancedInvoiceService {
       for (int i = 0; i < invoices.length; i++) {
         final invoice = invoices[i];
         final pdfPath = i < pdfPaths.length ? pdfPaths[i] : null;
+        if (pdfPath != null && pdfPath.isNotEmpty) {
+          _invoices[i]['pdfPath'] = pdfPath;
+        }
 
         // Extract provider details from employee data
         final employeeDetails =
@@ -4935,6 +4943,14 @@ class EnhancedInvoiceService {
         showTax: showTaxFlag,
         taxRate: resolvedTaxRate,
       );
+      for (var k = 0; k < savedInvoiceIndexes.length; k++) {
+        if (k < updatedPdfPaths.length) {
+          final invoiceIdx = savedInvoiceIndexes[k];
+          if (invoiceIdx >= 0 && invoiceIdx < _invoices.length) {
+            _invoices[invoiceIdx]['pdfPath'] = updatedPdfPaths[k];
+          }
+        }
+      }
       debugPrint(
         'Successfully regenerated ${updatedPdfPaths.length} PDFs with backend invoice numbers',
       );

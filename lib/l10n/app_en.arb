@@ -4437,6 +4437,13 @@
     }
   },
   "silDispatchError": "Unknown error",
+  "silDispatchEmailFailed": "Invoice {number} was recorded as sent, but the email could not be delivered: {message}",
+  "@silDispatchEmailFailed": {
+    "placeholders": {
+      "number": {},
+      "message": {}
+    }
+  },
   "silAbsencesAction": "Absences",
   "silAbsencesTitle": "SIL absences",
   "silAbsenceRecorded": "Absence recorded",

@@ -54,6 +54,7 @@ class _AutomaticInvoiceGenerationViewState
   bool _validatePrices = true;
   bool _allowPriceCapOverride = false;
   bool _includeDetailedPricingInfo = true;
+  final Set<String> _sendingPdfPaths = {};
 
   bool _useSelectedEmployees =
       false; // false => All employees, true => Selected employees only
@@ -1019,6 +1020,10 @@ class _AutomaticInvoiceGenerationViewState
             Icons.description,
           ),
           const SizedBox(height: BauhausDesign.space4),
+          if (state.skippedEmployees.isNotEmpty) ...[
+            _buildSkippedEmployeesNotice(state.skippedEmployees),
+            const SizedBox(height: BauhausDesign.space4),
+          ],
           if (state.generatedPdfPaths.isNotEmpty) ...[
             _buildGeneratedPdfsSection(state.generatedPdfPaths),
             const SizedBox(height: BauhausDesign.space4),
@@ -1701,6 +1706,58 @@ class _AutomaticInvoiceGenerationViewState
     }
   }
 
+  Widget _buildSkippedEmployeesNotice(List<Map<String, String>> skipped) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(BauhausDesign.space3),
+      decoration: BoxDecoration(
+        color: BauhausDesign.warning.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
+        border: Border.all(color: BauhausDesign.warning, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.warning_amber_rounded,
+                size: 18,
+                color: BauhausDesign.warning,
+              ),
+              const SizedBox(width: BauhausDesign.space2),
+              Expanded(
+                child: Text(
+                  '${skipped.length} employee${skipped.length == 1 ? '' : 's'} skipped',
+                  style: BauhausDesign.getTextTheme(context).labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ...skipped.take(10).map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(
+                '• ${(item['name'] ?? '').isNotEmpty ? item['name'] : item['email']}: ${item['reason'] ?? 'skipped'}',
+                style: BauhausDesign.getTextTheme(context).labelSmall
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ),
+          if (skipped.length > 10)
+            Text(
+              '…and ${skipped.length - 10} more',
+              style: BauhausDesign.getTextTheme(context).labelSmall
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGeneratedPdfsSection(List<String> generatedPdfs) {
     return BauhausCard(
       child: Column(
@@ -1839,7 +1896,9 @@ class _AutomaticInvoiceGenerationViewState
                                   const SizedBox(width: 8.0),
                                   _buildActionButton(
                                     icon: Icons.send_rounded,
-                                    onPressed: () => _sendInvoices(pdfPath),
+                                    onPressed: _sendingPdfPaths.contains(pdfPath)
+                                        ? null
+                                        : () => _sendInvoices(pdfPath),
                                     tooltip: AppLocalizations.of(
                                       context,
                                     )!.sendInvoiceTooltip,
@@ -1971,18 +2030,48 @@ class _AutomaticInvoiceGenerationViewState
     }
   }
 
-  void _sendInvoices(String pdfPath) {
-    final sendInvoiceService = SendInvoiceService();
-    sendInvoiceService.sendInvoice({
-      'pdfPath': pdfPath,
-      'organizationName': widget.organizationName ?? 'Organization',
-      'email': widget.email ?? '',
-    });
+  Future<void> _sendInvoices(String pdfPath) async {
+    if (_sendingPdfPaths.contains(pdfPath)) return;
+    final l10n = AppLocalizations.of(context)!;
+    final state = ref.read(automaticInvoiceViewModelProvider);
+    final index = state.generatedPdfPaths.indexOf(pdfPath);
+    final invoiceData = index >= 0 && index < state.invoices.length
+        ? state.invoices[index]
+        : const <String, dynamic>{};
+    final invoiceNumber = (invoiceData['invoiceNumber'] ?? '').toString();
+    final clientName = (invoiceData['clientName'] ?? '').toString();
+    final userEmail = widget.email ?? '';
+
+    setState(() => _sendingPdfPaths.add(pdfPath));
+    try {
+      final service = SendInvoiceService(
+        apiMethod: ref.read(app_providers.apiMethodProvider),
+      );
+      final outcome = await service.sendInvoice(
+        pdfPath: pdfPath,
+        recipientEmail: userEmail,
+        userEmail: userEmail,
+        invoiceNumber: invoiceNumber,
+        clientName: clientName,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            outcome.success
+                ? l10n.invoicesSentSuccess
+                : l10n.errorSendingInvoices(outcome.error ?? l10n.invoicesSentError),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _sendingPdfPaths.remove(pdfPath));
+    }
   }
 
   Widget _buildActionButton({
     required IconData icon,
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
     required String tooltip,
   }) {
     return BauhausIconButton(

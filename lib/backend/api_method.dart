@@ -5560,6 +5560,22 @@ class ApiMethod extends ChangeNotifier {
     String invoicingEmailAppPassword,
   ) async {
     try {
+      final cleanEmail = invoicingEmail.trim();
+      final cleanPassword = invoicingEmailAppPassword.trim();
+      final cleanUserEmail = userEmail.trim().toLowerCase();
+      if (cleanEmail.isEmpty || !cleanEmail.contains('@')) {
+        return {
+          'success': false,
+          'message': 'Please enter a valid email address.',
+        };
+      }
+      if (cleanPassword.isEmpty) {
+        return {
+          'success': false,
+          'message': 'Please enter the email app password.',
+        };
+      }
+
       await EncryptDecrypt.generateEncryptionKey();
       final generatedKey = await EncryptDecrypt.getSecureEncryptionKey();
 
@@ -5571,7 +5587,7 @@ class ApiMethod extends ChangeNotifier {
       }
 
       final encryptedPassword = await EncryptDecrypt.encryptPassword(
-        invoicingEmailAppPassword,
+        cleanPassword,
         generatedKey,
       );
       debugPrint('Posting invoicing email details to backend');
@@ -5589,9 +5605,9 @@ class ApiMethod extends ChangeNotifier {
         Uri.parse('${_baseUrl}addUpdateInvoicingEmailDetail'),
         headers: headers,
         body: {
-          'userEmail': userEmail,
+          'userEmail': cleanUserEmail,
           'invoicingBusinessName': invoicingBusinessName,
-          'email': invoicingEmail,
+          'email': cleanEmail,
           'encryptedPassword': encryptedPassword,
         },
       );
@@ -5603,15 +5619,27 @@ class ApiMethod extends ChangeNotifier {
       final lowerMessage = backendMessage.toLowerCase();
       final alreadyExists = lowerMessage.contains('already');
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      Future<Map<String, dynamic>> saveKey() async {
         final keyResponse = await _post(
           Uri.parse('${_baseUrl}invoicingEmailDetailKey'),
           headers: headers,
-          body: {'userEmail': userEmail, 'invoicingBusinessKey': generatedKey},
+          body: {
+            'userEmail': cleanUserEmail,
+            'invoicingBusinessKey': generatedKey,
+          },
         );
         debugPrint("Key save resp: ${keyResponse.statusCode}");
         debugPrint("Key save body: ${keyResponse.body}");
-
+        final keySaved =
+            keyResponse.statusCode == 200 || keyResponse.statusCode == 201;
+        if (!keySaved) {
+          return {
+            'success': false,
+            'reason': 'key_save_failed',
+            'message':
+                'Email details were saved but the encryption key could not be stored. Please try again.',
+          };
+        }
         return {
           'success': true,
           'message': backendMessage.isNotEmpty
@@ -5620,15 +5648,30 @@ class ApiMethod extends ChangeNotifier {
         };
       }
 
-      if (response.statusCode == 400 ||
-          response.statusCode == 409 ||
-          alreadyExists) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return saveKey();
+      }
+
+      // A previous attempt may have saved the details but failed before the
+      // key was stored. Saving the key still completes the configuration.
+      if (response.statusCode == 409 || alreadyExists) {
+        final keyResult = await saveKey();
+        if (keyResult['success'] == true) return keyResult;
         return {
           'success': false,
           'reason': 'already_exists',
           'message': backendMessage.isNotEmpty
               ? backendMessage
               : 'Invoicing email details already added',
+        };
+      }
+
+      if (response.statusCode == 400) {
+        return {
+          'success': false,
+          'message': backendMessage.isNotEmpty
+              ? backendMessage
+              : 'Invalid invoicing email details',
         };
       }
 

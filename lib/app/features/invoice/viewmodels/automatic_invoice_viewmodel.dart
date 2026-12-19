@@ -134,6 +134,7 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
       );
 
       final List<Map<String, dynamic>> selectedEmployeesAndClients = [];
+      final List<Map<String, String>> skippedEmployees = [];
       int processedEmployees = 0;
       int assignmentLookups = 0;
       int assignmentAuthFailures = 0;
@@ -185,6 +186,12 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
               assignmentsResponse['message']?.toString() ?? '',
             ),
           );
+          skippedEmployees.add({
+            'name': '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'.trim(),
+            'email': employeeEmail,
+            'reason':
+                'Could not load assignments: ${assignmentsResponse['message']?.toString() ?? 'unknown error'}',
+          });
           continue;
         }
 
@@ -192,6 +199,11 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
             assignmentsResponse['assignments'] ?? [];
         if (assignments.isEmpty) {
           debugPrint(l10n.noAssignmentsFoundLog(employeeEmail));
+          skippedEmployees.add({
+            'name': '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'.trim(),
+            'email': employeeEmail,
+            'reason': 'No client assignments found',
+          });
           continue;
         }
 
@@ -221,6 +233,13 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
         }
 
         // Add employee-client pair if there are clients
+        if (employeeClients.isEmpty) {
+          skippedEmployees.add({
+            'name': '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'.trim(),
+            'email': employeeEmail,
+            'reason': 'No assigned clients matched the selected clients',
+          });
+        }
         if (employeeClients.isNotEmpty) {
           selectedEmployeesAndClients.add({
             'employee': {
@@ -259,6 +278,7 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
         totalEmployees: filteredEmployeesData.length,
         totalClients: filteredClientsData.length,
         validPairs: selectedEmployeesAndClients.length,
+        skippedEmployees: skippedEmployees,
       );
 
       // Step 4: Generate invoices
@@ -309,6 +329,15 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
 
         allPdfPaths.addAll(pdfPaths);
         allInvoices.addAll(_invoiceService.invoices);
+      }
+
+      if (allPdfPaths.isEmpty) {
+        final providerError = ref.read(invoiceGenerationErrorProvider);
+        throw Exception(
+          providerError != null && providerError.trim().isNotEmpty
+              ? providerError
+              : 'No invoices were generated. Check that employees have worked times and assignments for the selected period.',
+        );
       }
 
       // Step 5: Complete
@@ -465,6 +494,7 @@ class AutomaticInvoiceState {
   late final int validPairs;
   late final List<String> generatedPdfPaths;
   final List<Map<String, dynamic>> invoices;
+  final List<Map<String, String>> skippedEmployees;
   late final bool isCompleted;
 
   AutomaticInvoiceState({
@@ -478,6 +508,7 @@ class AutomaticInvoiceState {
     this.validPairs = 0,
     this.generatedPdfPaths = const [],
     this.invoices = const [],
+    this.skippedEmployees = const [],
     this.isCompleted = false,
   });
 
@@ -492,6 +523,7 @@ class AutomaticInvoiceState {
     int? validPairs,
     List<String>? generatedPdfPaths,
     List<Map<String, dynamic>>? invoices,
+    List<Map<String, String>>? skippedEmployees,
     bool? isCompleted,
   }) {
     return AutomaticInvoiceState(
@@ -505,6 +537,7 @@ class AutomaticInvoiceState {
       validPairs: validPairs ?? this.validPairs,
       generatedPdfPaths: generatedPdfPaths ?? this.generatedPdfPaths,
       invoices: invoices ?? this.invoices,
+      skippedEmployees: skippedEmployees ?? this.skippedEmployees,
       isCompleted: isCompleted ?? this.isCompleted,
     );
   }

@@ -1,5 +1,4 @@
 import 'package:carenest/app/features/invoice/viewmodels/update_invoice_email_viewmodel.dart';
-import 'package:carenest/app/shared/widgets/alert_dialog_widget.dart';
 import 'package:carenest/app/shared/widgets/popup_client_details.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/foundation.dart';
@@ -44,6 +43,7 @@ class _AddUpdateInvoicingEmailViewState
   final ValueNotifier<bool> _passwordVisibilityNotifier = ValueNotifier<bool>(
     true,
   ); // Default to hidden
+  bool _submitting = false;
 
   @override
   void initState() {
@@ -260,7 +260,7 @@ class _AddUpdateInvoicingEmailViewState
                             ),
                           ),
                           validator: (value) {
-                            if ((value ?? '').isEmpty) {
+                            if ((value ?? '').trim().isEmpty) {
                               return 'Please enter email app password';
                             }
                             return null;
@@ -313,7 +313,7 @@ class _AddUpdateInvoicingEmailViewState
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: _submitForm,
+                    onTap: _submitting ? null : _submitForm,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: BauhausDesign.space6,
@@ -328,16 +328,30 @@ class _AddUpdateInvoicingEmailViewState
                         ),
                         boxShadow: const [BauhausDesign.shadowHardSm],
                       ),
-                      child: Text(
-                        'Add Email Details',
-                        textAlign: TextAlign.center,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onPrimary,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.4,
+                      child: _submitting
+                          ? Center(
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Theme.of(context).colorScheme.onPrimary,
+                                ),
+                              ),
+                            )
+                          : Text(
+                              'Add Email Details',
+                              textAlign: TextAlign.center,
+                              style: BauhausDesign.getTextTheme(context)
+                                  .labelLarge
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.4,
+                                  ),
                             ),
-                      ),
                     ),
                   ),
                 ),
@@ -414,30 +428,42 @@ class _AddUpdateInvoicingEmailViewState
   }
 
   Future<void> _submitForm() async {
+    if (_submitting) return;
     if (!_formKey.currentState!.validate()) return;
-
-    showAlertDialog(context);
-    await Future.delayed(const Duration(seconds: 3));
-    if (!mounted) return;
-
-    final result = await _addInvoicingEmailDetails(widget.email);
+    setState(() => _submitting = true);
+    Map<String, dynamic> result;
+    try {
+      result = await _addInvoicingEmailDetails(widget.email);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
     if (!mounted) return;
 
     final isSuccess = result['success'] == true;
     final detailsMessage = (result['message'] ?? '').toString().trim();
 
-    Navigator.pop(_scaffoldKey.currentContext!);
-    Navigator.of(_scaffoldKey.currentContext!, rootNavigator: true).pop();
+    if (isSuccess) {
+      final context = _scaffoldKey.currentContext!;
+      Navigator.of(context, rootNavigator: true).pop();
+      popUpClientDetails(
+        context,
+        'Success',
+        'Invoicing email',
+        detailMessage: detailsMessage.isNotEmpty
+            ? detailsMessage
+            : 'Invoicing email details added successfully',
+      );
+      return;
+    }
 
+    // Keep the form open on failure so the user can correct and retry.
     popUpClientDetails(
       _scaffoldKey.currentContext!,
-      isSuccess ? "Success" : "Error",
-      "Invoicing email",
+      'Error',
+      'Invoicing email',
       detailMessage: detailsMessage.isNotEmpty
           ? detailsMessage
-          : (isSuccess
-                ? 'Invoicing email details added successfully'
-                : 'Failed to add invoicing email details'),
+          : 'Failed to add invoicing email details',
     );
   }
 

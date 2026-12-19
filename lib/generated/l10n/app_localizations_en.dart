@@ -9216,6 +9216,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silDispatchError => 'Unknown error';
 
   @override
+  String silDispatchEmailFailed(Object number, Object message) {
+    return 'Invoice $number was recorded as sent, but the email could not be delivered: $message';
+  }
+
+  @override
   String get silAbsencesAction => 'Absences';
 
   @override

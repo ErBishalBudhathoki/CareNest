@@ -17,12 +17,21 @@ class InvoiceEmailService {
     String genKey,
   ) async {
     final apiMethod = _apiMethod;
-    await apiMethod.getEmailDetailToSendEmail(email);
+    // Verify Email Settings (Gmail + app password) are configured before
+    // uploading the PDF; the backend delivers through that mailbox.
+    final detail = await apiMethod.getEmailDetailToSendEmail(email);
+    final detailError = detail['Error']?.toString();
+    if (detailError != null && detailError.isNotEmpty) {
+      debugPrint('Email Settings check failed: $detailError');
+      return detailError == 'No user found'
+          ? 'Email Settings are not configured for this organisation.'
+          : detailError;
+    }
 
     final File pdfFile = File(pdfPath);
     if (!pdfFile.existsSync()) {
       debugPrint('Invoice PDF not found at $pdfPath');
-      return 'Error';
+      return 'Invoice PDF file was not found.';
     }
 
     final List<int> pdfBytes = await pdfFile.readAsBytes();

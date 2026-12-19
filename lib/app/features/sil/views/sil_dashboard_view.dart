@@ -1610,6 +1610,23 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
       );
       return;
     }
+    final emailSent = result['emailSent'];
+    final emailError = result['emailError']?.toString().trim() ?? '';
+    if (emailSent == false) {
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: BauhausDesign.warning,
+          content: Text(
+            dispatchL10n.silDispatchEmailFailed(
+              invoice.invoiceNumber,
+              emailError.isNotEmpty ? emailError : dispatchL10n.silDispatchError,
+            ),
+            style: const TextStyle(color: BauhausDesign.textDark),
+          ),
+        ),
+      );
+      return;
+    }
     messenger.showSnackBar(
       SnackBar(
         content: Text(dispatchL10n.silDispatchSuccess(invoice.invoiceNumber)),
