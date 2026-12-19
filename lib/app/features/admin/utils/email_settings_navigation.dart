@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/admin/models/invoicing_email_setup_state.dart';
+import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
 import 'package:carenest/app/features/invoice/views/add_update_invoice_email_view.dart';
 import 'package:carenest/app/features/invoice/views/invoice_email_view.dart';
 
@@ -38,4 +39,12 @@ Future<void> openEmailSettingsFlow(
           : InvoicingEmailView(email, legacyKey, organizationName),
     ),
   );
+  // Refresh the shared gate state so Command Desk / dashboard chips reflect a
+  // mailbox that was just added or updated.
+  try {
+    final container = ProviderScope.containerOf(context, listen: false);
+    await container.read(invoicingEmailSetupProvider.notifier).check(email);
+  } catch (_) {
+    // Provider scope unavailable (e.g. disposed route); next check refreshes.
+  }
 }

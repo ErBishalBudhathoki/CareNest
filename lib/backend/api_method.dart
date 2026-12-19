@@ -5561,7 +5561,12 @@ class ApiMethod extends ChangeNotifier {
   ) async {
     try {
       final cleanEmail = invoicingEmail.trim();
-      final cleanPassword = invoicingEmailAppPassword.trim();
+      // Gmail app passwords are shown in 4-letter groups ("abcd efgh ijkl
+      // mnop"); SMTP expects the 16 characters without whitespace.
+      final cleanPassword = invoicingEmailAppPassword.replaceAll(
+        RegExp(r'\s+'),
+        '',
+      );
       final cleanUserEmail = userEmail.trim().toLowerCase();
       if (cleanEmail.isEmpty || !cleanEmail.contains('@')) {
         return {

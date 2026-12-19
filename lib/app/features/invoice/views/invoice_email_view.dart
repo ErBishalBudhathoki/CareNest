@@ -8,6 +8,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
 import 'add_update_invoice_email_view.dart';
 
 class InvoicingEmailView extends ConsumerStatefulWidget {
@@ -29,11 +30,24 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
   var initialData = {};
   late final ApiMethod apiMethod;
   final passwordVisibleNotifier = ValueNotifier<bool>(true);
+  late Future<Object> _detailsFuture;
 
   @override
   void initState() {
     super.initState();
     apiMethod = ref.read(app_providers.apiMethodProvider);
+    _detailsFuture = getInvoicingEmailDetails(widget.email);
+  }
+
+  /// Re-fetches Email Settings so the screen reflects changes saved on the
+  /// update form (previously it kept showing the stale FutureBuilder result
+  /// until the screen was closed and reopened).
+  void _refreshDetails() {
+    if (!mounted) return;
+    setState(() {
+      _detailsFuture = getInvoicingEmailDetails(widget.email);
+    });
+    ref.read(invoicingEmailSetupProvider.notifier).check(widget.email);
   }
 
   Future<Object> getInvoicingEmailDetails(String email) async {
@@ -94,7 +108,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
         width: double.infinity,
         padding: EdgeInsets.all(24.0),
         child: FutureBuilder(
-          future: getInvoicingEmailDetails(widget.email),
+          future: _detailsFuture,
           builder: (BuildContext context, AsyncSnapshot<Object> snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return _buildLoadingState();
@@ -265,8 +279,8 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () {
-            Navigator.push(
+          onTap: () async {
+            await Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => AddUpdateInvoicingEmailView(
@@ -276,6 +290,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                 ),
               ),
             );
+            _refreshDetails();
           },
           child: Container(
             padding: const EdgeInsets.symmetric(
