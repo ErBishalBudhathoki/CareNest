@@ -9317,6 +9317,97 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  /// Client invoice period run: preview (persist=false) or generate NDIS
+  /// time-band + SIL invoices for a billing period.
+  Future<Map<String, dynamic>> generateClientPeriodInvoices({
+    required String organizationId,
+    required String from,
+    required String to,
+    List<String>? clientEmails,
+    bool persist = true,
+    bool allowBlockedItems = false,
+    String? overrideReason,
+  }) async {
+    try {
+      return await post(
+        'invoice/period-generate',
+        body: {
+          'organizationId': organizationId,
+          'from': from,
+          'to': to,
+          'clientEmails': ?clientEmails,
+          'persist': persist,
+          'allowBlockedItems': allowBlockedItems,
+          'overrideReason': ?overrideReason,
+        },
+      );
+    } catch (e) {
+      debugPrint('Error generating client period invoices: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Generate persisted payslips for a pay period.
+  Future<Map<String, dynamic>> generatePayslipRecords({
+    required String organizationId,
+    required String startDate,
+    required String endDate,
+    String payFrequency = 'fortnightly',
+    String? payDate,
+    List<String>? employeeEmails,
+  }) async {
+    try {
+      return await post(
+        'payroll/payslips/generate',
+        body: {
+          'organizationId': organizationId,
+          'startDate': startDate,
+          'endDate': endDate,
+          'payFrequency': payFrequency,
+          'payDate': ?payDate,
+          'employeeEmails': ?employeeEmails,
+        },
+      );
+    } catch (e) {
+      debugPrint('Error generating payslips: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// List payslips (admins: organisation; employees: own only).
+  Future<Map<String, dynamic>> listPayslipRecords({
+    String? employeeEmail,
+    String? employeeId,
+    String? from,
+    String? to,
+  }) async {
+    try {
+      final params = <String, String>{
+        'employeeEmail': ?employeeEmail,
+        'employeeId': ?employeeId,
+        'from': ?from,
+        'to': ?to,
+      };
+      final query = params.isEmpty
+          ? ''
+          : '?${Uri(queryParameters: params).query}';
+      return await get('payroll/payslips$query');
+    } catch (e) {
+      debugPrint('Error listing payslips: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Get a single payslip by id (admin or owning employee).
+  Future<Map<String, dynamic>> getPayslipRecord(String id) async {
+    try {
+      return await get('payroll/payslips/$id');
+    } catch (e) {
+      debugPrint('Error getting payslip: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   /// Export payroll data to Xero/MYOB
   Future<Map<String, dynamic>> exportPayrollData({
     required Map<String, dynamic> exportData,

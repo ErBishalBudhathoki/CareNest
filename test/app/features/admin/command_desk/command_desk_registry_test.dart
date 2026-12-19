@@ -70,6 +70,7 @@ void main() {
         'employee-invoice',
         'auto-invoices',
         'enhanced-invoice',
+        'client-invoice-run',
       });
     });
 

@@ -19,6 +19,8 @@ import 'package:carenest/app/features/expenses/views/smart_expense_dashboard.dar
 import 'package:carenest/app/features/holiday/views/holiday_list_view.dart';
 import 'package:carenest/app/features/invoice/views/invoice_ai_consent_view.dart';
 import 'package:carenest/app/features/invoice/views/invoice_ai_dashboard.dart';
+import 'package:carenest/app/features/invoice/views/client_invoice_run_view.dart';
+import 'package:carenest/app/features/payroll/views/payslips_view.dart';
 import 'package:carenest/app/features/onboarding/views/admin/admin_onboarding_list_view.dart';
 import 'package:carenest/app/features/organization/views/organization_details_view.dart';
 import 'package:carenest/app/features/payroll/views/advanced_payroll_dashboard.dart';
@@ -213,6 +215,24 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       destination: const CommandDeskDestination.route(
         Routes.invoiceList,
         args: _invoiceListArgs,
+      ),
+    ),
+    CommandDeskItem(
+      id: 'client-invoice-run',
+      title: 'Client Invoice Run',
+      subtitle: 'Time-band NDIS & SIL invoices for a billing period',
+      icon: Icons.auto_graph_rounded,
+      domain: CommandDeskDomain.invoicingClaims,
+      requiresInvoicingEmail: true,
+      keywords: const [
+        'period',
+        'billing',
+        'sil',
+        'time band',
+        'public holiday',
+      ],
+      destination: CommandDeskDestination.screen(
+        (ctx) => ClientInvoiceRunView(organizationId: ctx.organizationId ?? ''),
       ),
     ),
     CommandDeskItem(
@@ -504,6 +524,17 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       destination: CommandDeskDestination.screen(
         (ctx) =>
             AdminPayrollExportView(organizationId: ctx.organizationId ?? ''),
+      ),
+    ),
+    CommandDeskItem(
+      id: 'payslips',
+      title: 'Payslips',
+      subtitle: 'Generate, view and download employee payslips',
+      icon: Icons.receipt_long_rounded,
+      domain: CommandDeskDomain.peoplePayroll,
+      keywords: const ['pay slip', 'payslip', 'pdf', 'wages', 'schads'],
+      destination: CommandDeskDestination.screen(
+        (ctx) => PayslipsView(organizationId: ctx.organizationId ?? ''),
       ),
     ),
     CommandDeskItem(

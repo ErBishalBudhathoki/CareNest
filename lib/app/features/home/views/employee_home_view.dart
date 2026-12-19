@@ -25,6 +25,7 @@ import 'package:carenest/app/services/geofence/geofence_provider.dart';
 import 'package:carenest/app/services/geofence/geofence_service.dart';
 import 'package:carenest/app/features/requests/views/shift_exchange_view.dart';
 import 'package:carenest/app/features/earnings/views/earnings_dashboard_view.dart';
+import 'package:carenest/app/features/payroll/views/payslips_view.dart';
 import 'package:carenest/app/features/leave/views/leave_tracker_view.dart';
 import 'package:carenest/app/features/training_compliance/views/training_compliance_hub_view.dart';
 import 'package:carenest/app/features/mileage/views/mileage_tracker_view.dart';
@@ -785,6 +786,30 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
                                 builder: (context) => EarningsDashboardView(
                                   organizationId: widget.organizationId,
                                   organizationName: widget.organizationName,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        // My Payslips Action
+                        BauhausActionCard(
+                          title: 'My Payslips',
+                          description:
+                              'View, download and share your issued payslips.',
+                          icon: Icons.receipt_long_rounded,
+                          baseColor: BauhausDesign.info,
+                          actionLabel: 'VIEW PAYSLIPS',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PayslipsView(
+                                  organizationId: widget.organizationId ?? '',
+                                  isAdmin: false,
+                                  employeeEmail: widget.email,
                                 ),
                               ),
                             );
