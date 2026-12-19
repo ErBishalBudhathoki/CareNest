@@ -261,8 +261,20 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
     final batchLabel = batch.id.length > 8
         ? batch.id.substring(batch.id.length - 8)
         : batch.id;
+    String fmtPeriodDate(String? raw) {
+      if (raw == null || raw.isEmpty) return '';
+      final parsed = DateTime.tryParse(raw);
+      if (parsed == null) return raw;
+      final d = parsed.toUtc();
+      final m = d.month.toString().padLeft(2, '0');
+      final day = d.day.toString().padLeft(2, '0');
+      return '${d.year}-$m-$day';
+    }
+
+    final periodFrom = fmtPeriodDate(batch.period?.from);
+    final periodTo = fmtPeriodDate(batch.period?.to);
     final periodText =
-        '${batch.period?.from ?? ''}${(batch.period?.from ?? '').isNotEmpty && (batch.period?.to ?? '').isNotEmpty ? ' to ' : ''}${batch.period?.to ?? ''}';
+        '$periodFrom${periodFrom.isNotEmpty && periodTo.isNotEmpty ? ' to ' : ''}$periodTo';
     final fileName = 'claim_batch_$batchLabel.csv';
     final bytes = utf8.encode(csv);
     final adminEmail = ref.read(app_providers.userEmailProvider) ?? '';
