@@ -26,6 +26,7 @@ class SendInvoiceService {
     required String userEmail,
     String invoiceNumber = '',
     String clientName = '',
+    String? documentId,
   }) async {
     try {
       if (pdfPath.trim().isEmpty) {
@@ -76,6 +77,25 @@ class SendInvoiceService {
                 ? 'Invoice for ${clientName.trim()}'
                 : 'Invoice');
 
+      final docId = (documentId ?? '').trim();
+      if (docId.isNotEmpty) {
+        final result = await _apiMethod.sendDocument(
+          type: 'invoice',
+          documentId: docId,
+          recipientEmail: to,
+          subject: subject,
+          pdfBase64: base64Encode(bytes),
+          fileName: fileName,
+        );
+        if (result['success'] == true) {
+          return const SendInvoiceOutcome.success();
+        }
+        return SendInvoiceOutcome.failure(
+          result['error']?.toString() ??
+              result['message']?.toString() ??
+              'Failed to send invoice email.',
+        );
+      }
       final result = await _apiMethod.sendInvoiceEmail(
         userEmail: userEmail,
         recipientEmail: to,

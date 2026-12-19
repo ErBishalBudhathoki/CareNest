@@ -3,10 +3,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import 'package:carenest/app/core/providers/app_providers.dart'
+    as app_providers;
 import 'package:carenest/app/features/claiming/models/claim_import_result.dart';
 import 'package:carenest/app/features/claiming/models/claim_models.dart';
 import 'package:carenest/app/features/claiming/viewmodels/claim_viewmodel.dart';
+import 'package:carenest/app/features/documents/services/document_send_service.dart';
+import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
@@ -240,6 +245,58 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
     }
   }
 
+  Future<void> _sendCsv(String csv) async {
+    final state = ref.read(claimViewModelProvider);
+    final batch = state.activeBatch;
+    if (batch == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Generate a claim batch before sending the CSV.'),
+          ),
+        );
+      }
+      return;
+    }
+    final batchLabel = batch.id.length > 8
+        ? batch.id.substring(batch.id.length - 8)
+        : batch.id;
+    final periodText =
+        '${batch.period?.from ?? ''}${(batch.period?.from ?? '').isNotEmpty && (batch.period?.to ?? '').isNotEmpty ? ' to ' : ''}${batch.period?.to ?? ''}';
+    final fileName = 'claim_batch_$batchLabel.csv';
+    final bytes = utf8.encode(csv);
+    final adminEmail = ref.read(app_providers.userEmailProvider) ?? '';
+    final api = ref.read(app_providers.apiMethodProvider);
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+    await showSendDocumentSheet(
+      context,
+      documentTitle: 'NDIS claim batch $batchLabel',
+      contextSummary:
+          '${periodText.isNotEmpty ? '$periodText · ' : ''}'
+          '${batch.totals.lines} lines · ${currency.format(batch.totals.amount)}',
+      attachmentName: fileName,
+      attachmentSizeBytes: bytes.length,
+      defaultRecipient: adminEmail,
+      adminEmail: adminEmail,
+      sendLabel: 'SEND CLAIM CSV',
+      onSend: (recipient, note) => DocumentSendService(api).send(
+        type: 'claim_batch',
+        documentId: batch.id,
+        recipientEmail: recipient,
+        message: note,
+        csvContent: csv,
+        fileName: fileName,
+      ),
+      onSent: () {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Claim CSV sent')),
+          );
+        }
+      },
+    );
+  }
+
   Widget _buildCsvActions(BuildContext context, String csv) {
     return Card(
       child: ListTile(
@@ -269,6 +326,11 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
               tooltip: 'Save CSV',
               icon: const Icon(Icons.download_rounded),
               onPressed: () => _saveCsv(csv),
+            ),
+            IconButton(
+              tooltip: 'Send CSV',
+              icon: const Icon(Icons.send_rounded),
+              onPressed: () => _sendCsv(csv),
             ),
             IconButton(
               tooltip: 'View CSV',

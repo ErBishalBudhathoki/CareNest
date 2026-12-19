@@ -246,6 +246,11 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
     }
   }
 
+  /// Fetches the stored CSV content for [record] (used for emailing).
+  Future<({String csv, String filename, String format})> fetchExportContent(
+    PayrollExportRecord record,
+  ) => _fetchContent(record.id);
+
   /// Fetches the CSV for [record] and opens the system share sheet with it.
   Future<void> shareExport(PayrollExportRecord record) async {
     final content = await _fetchContent(record.id);

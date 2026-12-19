@@ -4,12 +4,12 @@ import 'package:carenest/config/environment.dart';
 import 'package:carenest/backend/pinned_http_client.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:carenest/app/features/invoice/services/download_service.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:open_file/open_file.dart';
@@ -337,54 +337,84 @@ class _PdfViewPageState extends State<PdfViewPage> {
     }
   }
 
+  static bool _isPickerCancel(Object error) {
+    if (error is! PlatformException) return false;
+    final code = error.code.toLowerCase();
+    final message = (error.message ?? '').toLowerCase();
+    return code == 'cancel' ||
+        code == 'cancelled' ||
+        code == 'canceled' ||
+        code == 'already_active' ||
+        message.contains('cancel');
+  }
+
   Future<void> _handleDownload() async {
     if (_isDownloading) return;
 
     setState(() => _isDownloading = true);
+    final l10n = AppLocalizations.of(context)!;
     try {
-      if (Platform.isIOS) {
-        final box = context.findRenderObject() as RenderBox?;
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile(widget.pdfPath)],
-            subject: AppLocalizations.of(context)!.invoicePdfTitle,
-            sharePositionOrigin: box != null
-                ? box.localToGlobal(Offset.zero) & box.size
-                : null,
-          ),
-        );
-
+      final file = File(widget.pdfPath);
+      if (!file.existsSync()) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context)!.pdfReadySaveToFiles),
-              backgroundColor: Theme.of(context).colorScheme.secondary,
+              content: Text(l10n.pdfSaveError('File not found')),
+              backgroundColor: Theme.of(context).colorScheme.error,
             ),
           );
         }
         return;
       }
-
-      final downloadService = DownloadService();
-      final zipPath = await downloadService.downloadFiles([widget.pdfPath]);
-      if (zipPath.isNotEmpty && mounted) {
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.pdfSaveError('The PDF file is empty')),
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+          );
+        }
+        return;
+      }
+      final fileName = widget.pdfPath.split('/').last;
+      final savedPath = await FilePicker.saveFile(
+        dialogTitle: 'Save PDF',
+        fileName: fileName,
+        type: FileType.custom,
+        allowedExtensions: const ['pdf'],
+        bytes: bytes,
+      );
+      if (!mounted) return;
+      if (savedPath == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Save cancelled')),
+        );
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.pdfSavedSuccessfully),
+            content: Text(l10n.pdfSavedSuccessfully),
             backgroundColor: Theme.of(context).colorScheme.secondary,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.pdfSaveError(e.toString()),
+        if (_isPickerCancel(e)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Save cancelled')),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context)!.pdfSaveError(e.toString()),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.error,
             ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+          );
+        }
       }
     } finally {
       if (mounted) {

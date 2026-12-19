@@ -5877,6 +5877,54 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  /// Unified document email delivery through the organisation's Gmail mailbox.
+  ///
+  /// Returns `{success, data: {sentTo, fileName, messageId, duplicate, ...}}`
+  /// or `{success: false, errorCode, error}`.
+  Future<Map<String, dynamic>> sendDocument({
+    required String type,
+    String? documentId,
+    String? recipientEmail,
+    String? recipientName,
+    String? subject,
+    String? message,
+    String? fileName,
+    String? pdfBase64,
+    String? csvContent,
+    String? contentBase64,
+    Map<String, dynamic>? meta,
+    String? intro,
+    List<List<String>>? rows,
+  }) async {
+    try {
+      return await post(
+        'documents/send',
+        body: {
+          'type': type,
+          'documentId': ?documentId,
+          'recipientEmail': ?recipientEmail,
+          'recipientName': ?recipientName,
+          'subject': ?subject,
+          'message': ?message,
+          'fileName': ?fileName,
+          'pdfBase64': ?pdfBase64,
+          'csvContent': ?csvContent,
+          'contentBase64': ?contentBase64,
+          'meta': ?meta,
+          'intro': ?intro,
+          'rows': ?rows,
+        },
+      );
+    } catch (e) {
+      debugPrint('Error sending document: $e');
+      return {
+        'success': false,
+        'errorCode': 'NETWORK_ERROR',
+        'error': 'Could not reach the server: $e',
+      };
+    }
+  }
+
   Future<Map<String, dynamic>> sendInvoiceEmail({
     required String userEmail,
     required String recipientEmail,

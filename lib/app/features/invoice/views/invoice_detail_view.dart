@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/invoice/models/invoice_list_model.dart';
 import 'package:carenest/app/features/invoice/viewmodels/invoice_detail_viewmodel.dart';
 import 'package:carenest/app/features/invoice/services/invoice_share_service.dart';
+import 'package:carenest/app/features/documents/helpers/invoice_send_helper.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
@@ -500,6 +501,32 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
             ),
           ),
           const SizedBox(height: BauhausDesign.space3),
+          SizedBox(
+            width: double.infinity,
+            child: BauhausActionButton(
+              onPressed: () => sendInvoiceDocument(
+                context,
+                ref,
+                invoice: invoice,
+                organizationId: widget.organizationId,
+                onSent: () {
+                  if (mounted) {
+                    ref
+                        .read(invoiceDetailViewModelProvider.notifier)
+                        .loadInvoiceDetails(
+                          widget.invoiceId,
+                          widget.organizationId,
+                        );
+                  }
+                },
+              ),
+              icon: Icons.send_rounded,
+              text: 'SEND INVOICE',
+              variant: BauhausActionVariant.secondary,
+              isFullWidth: true,
+            ),
+          ),
+          const SizedBox(height: BauhausDesign.space3),
           Row(
             children: [
               Expanded(
@@ -595,6 +622,23 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
     );
 
     if (!mounted) return;
+
+    if (shareMethod == ShareMethod.email) {
+      await sendInvoiceDocument(
+        context,
+        ref,
+        invoice: invoice,
+        organizationId: widget.organizationId,
+        onSent: () {
+          if (mounted) {
+            ref
+                .read(invoiceDetailViewModelProvider.notifier)
+                .loadInvoiceDetails(widget.invoiceId, widget.organizationId);
+          }
+        },
+      );
+      return;
+    }
 
     if (shareMethod != null) {
       final invoiceService = ref.read(invoiceManagementServiceProvider);

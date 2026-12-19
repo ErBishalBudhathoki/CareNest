@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:file_picker/file_picker.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:carenest/app/features/timesheet/models/timesheet_model.dart';
 import 'package:carenest/app/features/timesheet/viewmodels/timesheet_viewmodel.dart';
 import 'package:carenest/app/features/timesheet/views/timesheet_history_view.dart';
@@ -175,23 +178,7 @@ class _TimesheetViewState extends ConsumerState<TimesheetView> {
           tooltip: AppLocalizations.of(context)!.historyTitle,
         ),
         IconButton(
-          onPressed: () async {
-            final viewModel = ref.read(
-              timesheetViewModelProvider(email).notifier,
-            );
-            final path = await viewModel.exportTimesheet();
-            if (!context.mounted) return;
-            final l10n = AppLocalizations.of(context)!;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  path == null
-                      ? l10n.timesheetExportFailed
-                      : l10n.timesheetExportSuccess(path),
-                ),
-              ),
-            );
-          },
+          onPressed: () => _exportTimesheet(context, email),
           icon: Icon(
             Icons.file_download_outlined,
             color: Theme.of(context).colorScheme.onPrimary,
@@ -200,6 +187,85 @@ class _TimesheetViewState extends ConsumerState<TimesheetView> {
         ),
       ],
     );
+  }
+
+  Future<void> _exportTimesheet(BuildContext context, String email) async {
+    final viewModel = ref.read(timesheetViewModelProvider(email).notifier);
+    final path = await viewModel.exportTimesheet();
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    if (path == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.timesheetExportFailed)),
+      );
+      return;
+    }
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.download_rounded),
+              title: const Text('Save PDF'),
+              onTap: () => Navigator.of(sheetContext).pop('save'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.share_rounded),
+              title: const Text('Share PDF'),
+              onTap: () => Navigator.of(sheetContext).pop('share'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted || action == null) return;
+    try {
+      if (action == 'share') {
+        await SharePlus.instance.share(
+          ShareParams(files: [XFile(path)], subject: 'Timesheet'),
+        );
+        return;
+      }
+      final file = File(path);
+      if (!file.existsSync()) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.timesheetExportFailed)),
+        );
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      final savedPath = await FilePicker.saveFile(
+        dialogTitle: 'Save timesheet PDF',
+        fileName: path.split('/').last,
+        type: FileType.custom,
+        allowedExtensions: const ['pdf'],
+        bytes: bytes,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            savedPath == null ? 'Save cancelled' : 'Timesheet PDF saved',
+          ),
+        ),
+      );
+    } on PlatformException catch (e) {
+      if (!context.mounted) return;
+      final cancelled = e.code.toLowerCase().contains('cancel') ||
+          (e.message ?? '').toLowerCase().contains('cancel');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(cancelled ? 'Save cancelled' : l10n.timesheetExportFailed),
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.timesheetExportFailed)),
+      );
+    }
   }
 }
 

@@ -136,15 +136,6 @@ class InvoiceShareService {
     required String subject,
   }) async {
     try {
-      // Check storage permission
-      final storagePermission = await _checkStoragePermission();
-      if (!storagePermission) {
-        return {
-          'success': false,
-          'message': 'Storage permission required to share PDF',
-        };
-      }
-
       // Use the same robust local-lookup/regeneration flow as "View Invoice".
       final pdfResult = await generatePdfForViewing(invoice, organizationId);
       if (pdfResult['success'] != true || pdfResult['pdfPath'] == null) {

@@ -14,8 +14,44 @@ class _FakeApiMethod extends Mock implements ApiMethod {
   };
   Map<String, dynamic> sendResponse = {'Success': true, 'messageId': ''};
   Map<String, dynamic>? lastSendArgs;
+  Map<String, dynamic>? lastDocumentArgs;
   int detailCalls = 0;
   int sendCalls = 0;
+
+  @override
+  Future<Map<String, dynamic>> sendDocument({
+    required String type,
+    String? documentId,
+    String? recipientEmail,
+    String? recipientName,
+    String? subject,
+    String? message,
+    String? fileName,
+    String? pdfBase64,
+    String? csvContent,
+    String? contentBase64,
+    Map<String, dynamic>? meta,
+    String? intro,
+    List<List<String>>? rows,
+  }) async {
+    sendCalls++;
+    lastDocumentArgs = {
+      'type': type,
+      'documentId': documentId,
+      'recipientEmail': recipientEmail,
+      'subject': subject,
+      'fileName': fileName,
+      'pdfBase64': pdfBase64,
+    };
+    return {
+      'success': true,
+      'data': {
+        'sentTo': recipientEmail,
+        'fileName': fileName,
+        'duplicate': false,
+      },
+    };
+  }
 
   @override
   Future<Map<String, dynamic>> getEmailDetailToSendEmail(
@@ -85,6 +121,23 @@ void main() {
         'fileName': 'invoice_INV-1001.pdf',
         'invoiceText': 'Please find the attached invoice.',
       });
+    });
+
+    test('uses the unified document endpoint when the invoice id is known', () async {
+      final api = _FakeApiMethod();
+      final service = SendInvoiceService(apiMethod: api);
+      final outcome = await service.sendInvoice(
+        pdfPath: pdfFile.path,
+        recipientEmail: 'client@example.com',
+        userEmail: 'admin@example.com',
+        invoiceNumber: 'INV-1001',
+        documentId: 'inv-123',
+      );
+      expect(outcome.success, isTrue);
+      expect(api.lastDocumentArgs?['type'], 'invoice');
+      expect(api.lastDocumentArgs?['documentId'], 'inv-123');
+      expect(api.lastDocumentArgs?['recipientEmail'], 'client@example.com');
+      expect(api.lastDocumentArgs?['fileName'], 'invoice_INV-1001.pdf');
     });
 
     test('fails fast when Email Settings are not configured', () async {

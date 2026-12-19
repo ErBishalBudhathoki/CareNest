@@ -1,6 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/core/providers/app_providers.dart'
+    as app_providers;
+import 'package:carenest/app/features/documents/services/document_send_service.dart';
+import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,6 +34,7 @@ class _AdminPayrollExportViewState
   String _frequency = 'fortnightly';
   String _format = 'standard';
   String? _downloadingId;
+  String? _sendingId;
   bool _actionBusy = false;
 
   @override
@@ -397,6 +404,50 @@ class _AdminPayrollExportViewState
     }
   }
 
+  Future<void> _sendExport(PayrollExportRecord record) async {
+    if (_sendingId != null) return;
+    setState(() => _sendingId = record.id);
+    try {
+      final content = await ref
+          .read(payrollExportViewModelProvider.notifier)
+          .fetchExportContent(record);
+      if (!mounted) return;
+      final bytes = utf8.encode(content.csv);
+      final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+      final adminEmail = ref.read(app_providers.userEmailProvider) ?? '';
+      final api = ref.read(app_providers.apiMethodProvider);
+      await showSendDocumentSheet(
+        context,
+        documentTitle:
+            'Payroll export ${record.periodStart} to ${record.periodEnd}',
+        contextSummary:
+            '${record.summary.employees} employees · '
+            'Gross ${currency.format(record.summary.totalGrossPay)} · '
+            '${record.format.toUpperCase()}',
+        attachmentName: content.filename,
+        attachmentSizeBytes: bytes.length,
+        defaultRecipient: adminEmail,
+        adminEmail: adminEmail,
+        sendLabel: 'SEND PAYROLL CSV',
+        onSend: (recipient, note) => DocumentSendService(api).send(
+          type: 'payroll_export',
+          documentId: record.id,
+          recipientEmail: recipient,
+          message: note,
+          csvContent: content.csv,
+          fileName: content.filename,
+        ),
+        onSent: () => _showSnack('Payroll export sent'),
+      );
+    } catch (e) {
+      if (mounted) {
+        _showSnack('Could not prepare the payroll export: $e', isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _sendingId = null);
+    }
+  }
+
   Future<void> _deleteExport(PayrollExportRecord record) async {
     final colorScheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
@@ -601,6 +652,18 @@ class _AdminPayrollExportViewState
                         icon: Icons.share_rounded,
                         label: 'SHARE',
                         onTap: () => _shareExport(record),
+                      ),
+                    ),
+                    const SizedBox(width: BauhausDesign.space2),
+                    Expanded(
+                      child: _actionButton(
+                        context,
+                        icon: Icons.send_rounded,
+                        label: 'SEND',
+                        onTap: _sendingId == null
+                            ? () => _sendExport(record)
+                            : null,
+                        loading: _sendingId == record.id,
                       ),
                     ),
                     const SizedBox(width: BauhausDesign.space2),

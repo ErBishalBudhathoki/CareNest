@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
@@ -11,7 +14,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../viewmodels/client_invoice_viewmodel.dart';
 import '../models/client_portal_models.dart';
@@ -1122,31 +1124,60 @@ class _ClientInvoiceDetailViewState
     }
 
     try {
-      final box = context.findRenderObject() as RenderBox?;
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(pdfResult['pdfPath'].toString())],
-          subject: 'Invoice ${invoice.invoiceNumber}',
-          text: 'Invoice ${invoice.invoiceNumber} PDF',
-          sharePositionOrigin: box != null
-              ? box.localToGlobal(Offset.zero) & box.size
-              : null,
-        ),
+      final file = File(pdfResult['pdfPath'].toString());
+      if (!await file.exists()) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Invoice PDF file was not found on this device.'),
+            backgroundColor: BauhausDesign.error,
+          ),
+        );
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Invoice PDF file is empty.'),
+            backgroundColor: BauhausDesign.error,
+          ),
+        );
+        return;
+      }
+      final savedPath = await FilePicker.saveFile(
+        dialogTitle: 'Save invoice PDF',
+        fileName: 'invoice_${invoice.invoiceNumber}.pdf',
+        type: FileType.custom,
+        allowedExtensions: const ['pdf'],
+        bytes: bytes,
       );
 
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)!.pdfReadyChooseDownloads),
-          backgroundColor: BauhausDesign.success,
+          content: Text(
+            savedPath == null
+                ? 'Save cancelled'
+                : AppLocalizations.of(context)!.pdfSavedSuccessfully,
+          ),
+          backgroundColor: savedPath == null
+              ? Theme.of(context).colorScheme.inverseSurface
+              : BauhausDesign.success,
         ),
       );
     } catch (e) {
       if (!context.mounted) return;
+      final isCancel = e is PlatformException &&
+          (e.code.toLowerCase().contains('cancel') ||
+              (e.message ?? '').toLowerCase().contains('cancel'));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error downloading PDF: $e'),
-          backgroundColor: BauhausDesign.error,
+          content: Text(isCancel ? 'Save cancelled' : 'Error downloading PDF: $e'),
+          backgroundColor: isCancel
+              ? Theme.of(context).colorScheme.inverseSurface
+              : BauhausDesign.error,
         ),
       );
     }

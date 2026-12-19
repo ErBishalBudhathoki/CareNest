@@ -119,4 +119,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Download cancelled'), findsOneWidget);
   });
+
+  testWidgets('admin detail sheet offers Send to employee with prefilled email', (
+    tester,
+  ) async {
+    final fake = _FakePayslipsViewModel();
+    await _pump(tester, fake);
+    await tester.tap(find.text('Grace Hopper'));
+    await tester.pumpAndSettle();
+    expect(find.text('SEND TO EMPLOYEE'), findsOneWidget);
+    await tester.tap(find.text('SEND TO EMPLOYEE'));
+    await tester.pumpAndSettle();
+    expect(find.text('SEND DOCUMENT'), findsOneWidget);
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('send-document-recipient')),
+    );
+    expect(field.controller?.text, 'grace@example.com');
+  });
+
+  testWidgets('employee detail sheet hides Send to employee', (tester) async {
+    final fake = _FakePayslipsViewModel();
+    await _pump(tester, fake, isAdmin: false);
+    await tester.tap(find.text('Grace Hopper'));
+    await tester.pumpAndSettle();
+    expect(find.text('SEND TO EMPLOYEE'), findsNothing);
+  });
 }

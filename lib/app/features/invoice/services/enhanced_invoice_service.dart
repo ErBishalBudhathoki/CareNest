@@ -3239,6 +3239,20 @@ class EnhancedInvoiceService {
       );
       final invoiceNumber = selectedInvoice['invoiceNumber'] ?? '';
       final endDate = selectedInvoice['endDate'] ?? '';
+      final billTo = selectedInvoice['billTo'];
+      final billToEmail = billTo is Map
+          ? (billTo['email']?.toString() ?? '').trim()
+          : '';
+      final fallbackEmail =
+          (selectedInvoice['clientEmail'] ??
+                  selectedInvoice['employeeEmail'] ??
+                  '')
+              .toString()
+              .trim();
+      final recipientEmail = billToEmail.isNotEmpty
+          ? billToEmail
+          : fallbackEmail;
+      final documentId = selectedInvoice['invoiceId']?.toString() ?? '';
 
       // Create invoice name list
       final List<String> invoiceName = [];
@@ -3254,6 +3268,8 @@ class EnhancedInvoiceService {
         invoiceNumber,
         email,
         genKey,
+        documentId: documentId,
+        recipientEmail: recipientEmail.isNotEmpty ? recipientEmail : null,
       );
 
       if (emailResult == "Success") {
@@ -4752,6 +4768,10 @@ class EnhancedInvoiceService {
           // regenerated PDF can embed a "Pay online" URL.
           final backendInvoiceId =
               response['data']?['invoiceId']?.toString() ?? '';
+          if (backendInvoiceId.isNotEmpty) {
+            _invoices[i]['invoiceId'] = backendInvoiceId;
+            invoice['invoiceId'] = backendInvoiceId;
+          }
           final paymentLinkUrl =
               response['data']?['paymentLinkUrl']?.toString() ?? '';
           final paymentLinkReason = response['data']?['paymentLinkReason']

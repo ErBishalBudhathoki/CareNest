@@ -120,6 +120,9 @@ class PayslipsViewModel extends AsyncNotifier<PayslipsState> {
         message.contains('cancel');
   }
 
+  /// Renders the payslip PDF (used for saving, sharing and emailing).
+  Future<PayslipPdf> renderPdf(Payslip payslip) => _pdfService.generate(payslip);
+
   /// Renders the payslip PDF and opens the system "Save to" picker. Returns
   /// the saved location, or null when the user cancelled (never an error).
   Future<String?> downloadPdf(Payslip payslip) async {

@@ -2063,6 +2063,7 @@ class _AutomaticInvoiceGenerationViewState
         userEmail: userEmail,
         invoiceNumber: invoiceNumber,
         clientName: clientName,
+        documentId: invoiceData['invoiceId']?.toString(),
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

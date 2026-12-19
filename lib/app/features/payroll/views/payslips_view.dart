@@ -3,9 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/core/providers/app_providers.dart' as app_providers;
+import 'package:carenest/app/features/documents/services/document_send_service.dart';
+import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/timesheet/utils/payroll_export_period.dart';
 import '../models/payslip_models.dart';
+import '../services/payslip_pdf_service.dart';
 import '../viewmodels/payslips_viewmodel.dart';
 
 /// Admin payslip generation + list, or the employee's own payslips list
@@ -14,12 +18,14 @@ class PayslipsView extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;
   final String? employeeEmail;
+  final String? adminEmail;
 
   const PayslipsView({
     super.key,
     required this.organizationId,
     this.isAdmin = true,
     this.employeeEmail,
+    this.adminEmail,
   });
 
   @override
@@ -571,6 +577,7 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
         payslip: payslip,
         onDownload: () => _downloadPdf(payslip),
         onShare: () => _sharePdf(payslip),
+        onSend: widget.isAdmin ? () => _sendPayslip(payslip) : null,
       ),
     );
   }
@@ -598,6 +605,51 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
     }
   }
 
+  Future<void> _sendPayslip(Payslip payslip) async {
+    if (payslip.id.isEmpty) {
+      _showSnack('This payslip has not been saved yet.', isError: true);
+      return;
+    }
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+    final PayslipPdf pdf;
+    try {
+      pdf = await ref
+          .read(payslipsViewModelProvider.notifier)
+          .renderPdf(payslip);
+    } catch (e) {
+      _showSnack('Could not prepare the payslip PDF: $e', isError: true);
+      return;
+    }
+    if (!mounted) return;
+    final adminEmail = (widget.adminEmail ?? '').trim().isNotEmpty
+        ? widget.adminEmail!.trim()
+        : (ref.read(app_providers.userEmailProvider) ?? '');
+    final api = ref.read(app_providers.apiMethodProvider);
+    final employeeLabel = payslip.employeeName.isNotEmpty
+        ? payslip.employeeName
+        : payslip.employeeEmail;
+    await showSendDocumentSheet(
+      context,
+      documentTitle: 'Payslip ${payslip.periodLabel}',
+      contextSummary:
+          '$employeeLabel · Net ${currency.format(payslip.netPay)} · pay date ${payslip.payDate}',
+      attachmentName: pdf.filename,
+      attachmentSizeBytes: pdf.bytes.length,
+      defaultRecipient: payslip.employeeEmail,
+      adminEmail: adminEmail,
+      sendLabel: 'SEND TO EMPLOYEE',
+      onSend: (recipient, note) => DocumentSendService(api).send(
+        type: 'payslip',
+        documentId: payslip.id,
+        recipientEmail: recipient,
+        message: note,
+        bytes: pdf.bytes,
+        fileName: pdf.filename,
+      ),
+      onSent: () => _showSnack('Payslip sent'),
+    );
+  }
+
   Future<void> _sharePdf(Payslip payslip) async {
     if (_actionBusy) return;
     setState(() => _actionBusy = true);
@@ -615,11 +667,13 @@ class _PayslipDetailSheet extends StatelessWidget {
   final Payslip payslip;
   final VoidCallback onDownload;
   final VoidCallback onShare;
+  final VoidCallback? onSend;
 
   const _PayslipDetailSheet({
     required this.payslip,
     required this.onDownload,
     required this.onShare,
+    this.onSend,
   });
 
   @override
@@ -732,6 +786,16 @@ class _PayslipDetailSheet extends StatelessWidget {
                 ),
             ],
             const SizedBox(height: BauhausDesign.space5),
+            if (onSend != null) ...[
+              _sheetButton(
+                context,
+                icon: Icons.send_rounded,
+                label: 'SEND TO EMPLOYEE',
+                onTap: onSend!,
+                color: BauhausDesign.primary,
+              ),
+              const SizedBox(height: BauhausDesign.space3),
+            ],
             Row(
               children: [
                 Expanded(

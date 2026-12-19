@@ -534,7 +534,7 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       domain: CommandDeskDomain.peoplePayroll,
       keywords: const ['pay slip', 'payslip', 'pdf', 'wages', 'schads'],
       destination: CommandDeskDestination.screen(
-        (ctx) => PayslipsView(organizationId: ctx.organizationId ?? ''),
+        (ctx) => PayslipsView(organizationId: ctx.organizationId ?? '', adminEmail: ctx.email),
       ),
     ),
     CommandDeskItem(

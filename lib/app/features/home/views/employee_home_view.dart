@@ -810,6 +810,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
                                   organizationId: widget.organizationId ?? '',
                                   isAdmin: false,
                                   employeeEmail: widget.email,
+                                  adminEmail: widget.email,
                                 ),
                               ),
                             );

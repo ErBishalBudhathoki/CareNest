@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/invoice/models/invoice_list_model.dart';
 import 'package:carenest/app/features/invoice/viewmodels/invoice_list_viewmodel.dart';
+import 'package:carenest/app/features/invoice/services/invoice_share_service.dart';
+import 'package:carenest/app/features/documents/helpers/invoice_send_helper.dart';
+import 'package:carenest/app/core/providers/app_providers.dart' as app_providers;
 import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
 import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
 import 'package:carenest/app/features/admin/utils/invoicing_email_gate.dart';
@@ -446,6 +449,22 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                     const SizedBox(width: BauhausDesign.space2),
                   ],
                   BauhausActionButton(
+                    onPressed: isOnline
+                        ? () => sendInvoiceDocument(
+                            context,
+                            ref,
+                            invoice: invoice,
+                            organizationId: widget.organizationId,
+                            adminEmail: widget.userEmail,
+                          )
+                        : null,
+                    icon: Icons.send_rounded,
+                    tooltip: 'Send invoice',
+                    variant: BauhausActionVariant.ghost,
+                    isSmall: true,
+                  ),
+                  const SizedBox(width: BauhausDesign.space2),
+                  BauhausActionButton(
                     onPressed: isOnline ? () => _shareInvoice(invoice) : null,
                     icon: Icons.share,
                     tooltip: l10n.share,
@@ -661,15 +680,36 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
     );
   }
 
-  void _shareInvoice(InvoiceListModel invoice) {
+  Future<void> _shareInvoice(InvoiceListModel invoice) async {
     final l10n = AppLocalizations.of(context)!;
     if ((ref.read(isOnlineProvider).value ?? true) == false) {
       _showOfflineBlocked(l10n);
       return;
     }
-    ref
-        .read(invoiceListViewModelProvider.notifier)
-        .shareInvoice(invoice.id, widget.organizationId);
+    final messenger = ScaffoldMessenger.of(context);
+    final shareService = InvoiceShareService(
+      ref.read(invoiceManagementServiceProvider),
+      apiMethod: ref.read(app_providers.apiMethodProvider),
+    );
+    final result = await shareService.shareInvoice(
+      invoice: invoice,
+      organizationId: widget.organizationId,
+      method: ShareMethod.link,
+    );
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result['message']?.toString() ??
+              (result['success'] == true
+                  ? 'Invoice link ready to share'
+                  : 'Failed to share invoice'),
+        ),
+        backgroundColor: result['success'] == true
+            ? BauhausDesign.success
+            : BauhausDesign.error,
+      ),
+    );
   }
 
   void _deleteInvoice(InvoiceListModel invoice, AppLocalizations l10n) {
