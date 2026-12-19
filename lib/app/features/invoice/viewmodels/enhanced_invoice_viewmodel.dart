@@ -64,6 +64,9 @@ class EnhancedInvoiceViewModel extends Notifier<EnhancedInvoiceState> {
         generatedPdfPaths: const [],
       );
       ref.read(generatedInvoicePathsProvider.notifier).state = const [];
+      // Clear any previous run's error so a stale message never survives a
+      // successful retry.
+      ref.read(invoiceGenerationErrorProvider.notifier).state = '';
       final l10n = AppLocalizations.of(context)!;
       // Validate date range if provided
       if (startDate != null && endDate != null) {

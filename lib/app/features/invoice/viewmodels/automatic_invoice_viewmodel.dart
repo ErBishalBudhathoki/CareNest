@@ -43,6 +43,7 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
     try {
       final l10n = AppLocalizations.of(context)!;
       // Update state to loading
+      ref.read(invoiceGenerationErrorProvider.notifier).state = '';
       state = state.copyWith(
         isLoading: true,
         errorMessage: '',
