@@ -8,7 +8,7 @@
         "rule": "overused-font",
         "value": "arial",
         "createdAt": "2026-12-19T16:17:15.210Z",
-        "reason": "user confirmed: transactional email HTML template in services/documentSendService.js uses a system-safe Arial/Helvetica stack because email clients do not reliably load webfonts; not an app UI surface."
+        "reason": "user confirmed: transactional email HTML template in services/documentEmailTemplates.js uses a system-safe Arial/Helvetica stack because email clients do not reliably load webfonts; not an app UI surface."
       }
     ]
   }
