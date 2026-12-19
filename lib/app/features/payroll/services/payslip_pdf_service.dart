@@ -54,10 +54,12 @@ class PayslipPdfService {
             [
               (label: 'PAYG withholding', detail: '', amount: payslip.paygTax),
               (
-                label: 'Superannuation guarantee',
+                label: 'Superannuation guarantee (SG)',
                 detail: payslip.superFund.isNotEmpty
-                    ? '${payslip.superFund}${payslip.superMemberNumber.isNotEmpty ? ' - ${payslip.superMemberNumber}' : ''}'
-                    : '',
+                    ? '${payslip.superFund}${payslip.superMemberNumber.isNotEmpty ? ' · Member ${payslip.superMemberNumber}' : ''}'
+                    : (payslip.superMemberNumber.isNotEmpty
+                        ? 'Member ${payslip.superMemberNumber}'
+                        : ''),
                 amount: payslip.superannuation,
               ),
             ],
@@ -78,6 +80,12 @@ class PayslipPdfService {
           pw.SizedBox(height: 12),
           _sectionTitle('LEAVE'),
           _leaveTable(payslip),
+          pw.SizedBox(height: 4),
+          pw.Text(
+            'Hours. Taken = approved leave in this pay period. '
+            'Accrued = this pay period accrual. Balance = available leave balance.',
+            style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700),
+          ),
           if (payslip.anomalies.isNotEmpty) ...[
             pw.SizedBox(height: 12),
             _sectionTitle('SHIFT NOTES'),
@@ -264,7 +272,12 @@ class PayslipPdfService {
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.grey200),
           children: [
-            for (final heading in ['Type', 'Taken', 'Accrued', 'Balance'])
+            for (final heading in [
+              'Type',
+              'Taken',
+              'Accrued (period)',
+              'Balance (available)',
+            ])
               pw.Padding(
                 padding: const pw.EdgeInsets.all(5),
                 child: pw.Text(

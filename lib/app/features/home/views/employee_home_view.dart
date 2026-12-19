@@ -26,6 +26,7 @@ import 'package:carenest/app/services/geofence/geofence_service.dart';
 import 'package:carenest/app/features/requests/views/shift_exchange_view.dart';
 import 'package:carenest/app/features/earnings/views/earnings_dashboard_view.dart';
 import 'package:carenest/app/features/payroll/views/payslips_view.dart';
+import 'package:carenest/app/features/settings/views/superannuation_settings_view.dart';
 import 'package:carenest/app/features/leave/views/leave_tracker_view.dart';
 import 'package:carenest/app/features/training_compliance/views/training_compliance_hub_view.dart';
 import 'package:carenest/app/features/mileage/views/mileage_tracker_view.dart';
@@ -821,6 +822,27 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
 
                         // --- PERSONAL SETTINGS ---
                         BauhausSectionHeader(title: 'Personal Settings'),
+                        const SizedBox(height: 16),
+
+                        // Superannuation Details
+                        BauhausActionCard(
+                          title: 'Superannuation',
+                          description:
+                              'View or update your super fund and member number used on payslips',
+                          icon: Icons.savings_outlined,
+                          baseColor: BauhausDesign.info,
+                          actionLabel: 'Manage',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const SuperannuationSettingsView(),
+                              ),
+                            );
+                          },
+                        ),
+
                         const SizedBox(height: 16),
 
                         // Notification Settings

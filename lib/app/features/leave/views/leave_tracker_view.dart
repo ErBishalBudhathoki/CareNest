@@ -103,7 +103,8 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
                     const SizedBox(height: BauhausDesign.space3),
                     _buildBalanceCard(
                       'Personal / Sick Leave',
-                      balances?.personalLeave ?? 0.0,
+                      (balances?.personalLeave ?? 0.0) +
+                          (balances?.sickLeave ?? 0.0),
                       Icons.healing_outlined,
                       BauhausDesign.accent,
                     ),

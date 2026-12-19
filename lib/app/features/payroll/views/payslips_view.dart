@@ -723,7 +723,7 @@ class _PayslipDetailSheet extends StatelessWidget {
             _summaryRow(context, 'PAYG tax', currency.format(payslip.paygTax)),
             _summaryRow(
               context,
-              'Superannuation${payslip.superFund.isNotEmpty ? ' (${payslip.superFund})' : ''}',
+              'Superannuation${payslip.superFund.isNotEmpty || payslip.superMemberNumber.isNotEmpty ? ' (${[payslip.superFund, if (payslip.superMemberNumber.isNotEmpty) 'Member ${payslip.superMemberNumber}'].where((p) => p.isNotEmpty).join(' · ')})' : ''}',
               currency.format(payslip.superannuation),
             ),
             _summaryRow(
@@ -760,14 +760,14 @@ class _PayslipDetailSheet extends StatelessWidget {
             _detailRow(
               context,
               'Annual leave',
-              'balance ${payslip.annualLeaveBalance.toStringAsFixed(2)}',
-              'accrued ${payslip.annualLeaveAccrued.toStringAsFixed(2)}',
+              'taken ${payslip.annualLeaveTaken.toStringAsFixed(2)} · accrued ${payslip.annualLeaveAccrued.toStringAsFixed(2)}',
+              'balance ${payslip.annualLeaveBalance.toStringAsFixed(2)} h',
             ),
             _detailRow(
               context,
               'Personal leave',
-              'balance ${payslip.personalLeaveBalance.toStringAsFixed(2)}',
-              'accrued ${payslip.personalLeaveAccrued.toStringAsFixed(2)}',
+              'taken ${payslip.personalLeaveTaken.toStringAsFixed(2)} · accrued ${payslip.personalLeaveAccrued.toStringAsFixed(2)}',
+              'balance ${payslip.personalLeaveBalance.toStringAsFixed(2)} h',
             ),
             if (payslip.anomalies.isNotEmpty) ...[
               const SizedBox(height: BauhausDesign.space4),

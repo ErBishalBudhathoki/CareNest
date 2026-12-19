@@ -5882,6 +5882,29 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  /// Current employee's onboarding status (raw), including the saved
+  /// superannuation step details.
+  Future<Map<String, dynamic>> getSuperannuationDetails() async {
+    try {
+      return await get('api/onboarding/status');
+    } catch (e) {
+      debugPrint('Error loading superannuation details: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Update the employee's superannuation details after onboarding.
+  Future<Map<String, dynamic>> updateSuperannuationDetails(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await put('api/onboarding/step/superannuation', body: data);
+    } catch (e) {
+      debugPrint('Error updating superannuation details: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   /// Unified document email delivery through the organisation's Gmail mailbox.
   ///
   /// Returns `{success, data: {sentTo, fileName, messageId, duplicate, ...}}`
