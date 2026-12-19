@@ -70,7 +70,9 @@ class _AddUpdateInvoicingEmailViewState
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(
-          'Add Invoicing Email Details',
+          widget.appPassword == 'found'
+              ? 'Update Invoicing Email Details'
+              : 'Add Invoicing Email Details',
           style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
@@ -340,7 +342,9 @@ class _AddUpdateInvoicingEmailViewState
                               ),
                             )
                           : Text(
-                              'Add Email Details',
+                              widget.appPassword == 'found'
+                                  ? 'Update Email Details'
+                                  : 'Add Email Details',
                               textAlign: TextAlign.center,
                               style: BauhausDesign.getTextTheme(context)
                                   .labelLarge

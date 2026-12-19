@@ -2041,6 +2041,16 @@ class _AutomaticInvoiceGenerationViewState
     final invoiceNumber = (invoiceData['invoiceNumber'] ?? '').toString();
     final clientName = (invoiceData['clientName'] ?? '').toString();
     final userEmail = widget.email ?? '';
+    final billTo = invoiceData['billTo'] is Map
+        ? Map<String, dynamic>.from(invoiceData['billTo'] as Map)
+        : const <String, dynamic>{};
+    final recipientEmail =
+        (billTo['email'] ??
+                invoiceData['clientEmail'] ??
+                invoiceData['employeeEmail'] ??
+                userEmail)
+            .toString()
+            .trim();
 
     setState(() => _sendingPdfPaths.add(pdfPath));
     try {
@@ -2049,7 +2059,7 @@ class _AutomaticInvoiceGenerationViewState
       );
       final outcome = await service.sendInvoice(
         pdfPath: pdfPath,
-        recipientEmail: userEmail,
+        recipientEmail: recipientEmail.isNotEmpty ? recipientEmail : userEmail,
         userEmail: userEmail,
         invoiceNumber: invoiceNumber,
         clientName: clientName,

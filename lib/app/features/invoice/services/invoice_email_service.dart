@@ -37,12 +37,21 @@ class InvoiceEmailService {
     final List<int> pdfBytes = await pdfFile.readAsBytes();
     final String pdfBase64 = base64Encode(pdfBytes);
 
+    final cleanNumber = invoiceNumber.trim();
+    final safeNumber = cleanNumber.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
+    final clientName = invoiceName.isNotEmpty ? invoiceName.first.trim() : '';
+    final subject = cleanNumber.isNotEmpty
+        ? 'Invoice: $cleanNumber'
+        : (clientName.isNotEmpty ? 'Invoice for $clientName' : 'Invoice');
+    final fileName = safeNumber.isEmpty
+        ? 'invoice.pdf'
+        : 'invoice_$safeNumber.pdf';
     final result = await apiMethod.sendInvoiceEmail(
       userEmail: email,
       recipientEmail: email,
-      subject: 'Invoice: $invoiceNumber',
+      subject: subject,
       pdfBase64: pdfBase64,
-      fileName: 'invoice_$invoiceNumber.pdf',
+      fileName: fileName,
       invoiceText: 'Please find the attached invoice.',
     );
 

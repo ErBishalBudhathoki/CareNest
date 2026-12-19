@@ -25,6 +25,7 @@ import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/invoice/utils/price_override_matching.dart';
 import 'package:carenest/app/features/invoice/models/ndis_matcher.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
@@ -354,22 +355,16 @@ class _EnhancedInvoiceGenerationViewState
         missingItems.addAll(supportItemNumbers);
       }
 
-      // If user has set price overrides locally, consider those items as satisfied.
+      // If user has set price overrides locally, consider those items as
+      // satisfied. Override keys are
+      // '<assignment|email>_<itemNumber>_<date>_<startTime>' and item numbers
+      // themselves contain underscores, so match by token boundary rather than
+      // splitting on '_'.
       if (_priceOverrides.isNotEmpty && missingItems.isNotEmpty) {
-        final overriddenItemNumbers = <String>{};
-        _priceOverrides.forEach((id, payload) {
-          try {
-            final overridePrice =
-                (payload['unitPrice'] as num?)?.toDouble() ?? 0.0;
-            if (overridePrice > 0) {
-              final parts = id.split('_');
-              if (parts.length >= 2) {
-                final itemNum = parts[1];
-                if (itemNum.isNotEmpty) overriddenItemNumbers.add(itemNum);
-              }
-            }
-          } catch (_) {}
-        });
+        final overriddenItemNumbers = overriddenItemNumbersFor(
+          supportItemNumbers,
+          _priceOverrides,
+        );
         if (overriddenItemNumbers.isNotEmpty) {
           missingItems.removeWhere(
             (item) => overriddenItemNumbers.contains(item),
@@ -3279,6 +3274,11 @@ class _EnhancedInvoiceGenerationViewState
         setState(() {
           _priceOverrides = result;
         });
+
+        // Overrides satisfy the missing-rate gate immediately (no manual
+        // Re-check tap required).
+        await _preflightRateCheck(preserveExisting: true);
+        if (!mounted) return;
 
         // Show confirmation message
         if (mounted) {

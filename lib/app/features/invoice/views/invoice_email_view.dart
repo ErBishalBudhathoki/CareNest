@@ -259,7 +259,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
     );
   }
 
-  Widget _buildModernAddButton(String organisationName) {
+  Widget _buildModernAddButton(String organisationName, {String label = 'ADD EMAIL DETAILS'}) {
     return SizedBox(
       width: double.infinity,
       child: Material(
@@ -292,7 +292,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
               boxShadow: const [BauhausDesign.shadowHardSm],
             ),
             child: Text(
-              'ADD EMAIL DETAILS',
+              label,
               textAlign: TextAlign.center,
               style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.surface,
@@ -455,6 +455,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
           // Action Button
           _buildModernAddButton(
             businessName.isNotEmpty ? businessName : 'Organization',
+            label: 'UPDATE EMAIL DETAILS',
           ),
         ],
       ),
