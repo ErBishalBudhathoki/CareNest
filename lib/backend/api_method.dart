@@ -9940,6 +9940,275 @@ class ApiMethod extends ChangeNotifier {
   }
 
   // ============================================================================
+  // Smart Scheduling API Methods
+  // ============================================================================
+
+  Future<Map<String, dynamic>> getAutoScheduleDemand({
+    required String from,
+    required String to,
+    bool includeSil = true,
+    bool includeNonSil = true,
+  }) async {
+    try {
+      final query = Uri(
+        queryParameters: {
+          'from': from,
+          'to': to,
+          'includeSil': includeSil.toString(),
+          'includeNonSil': includeNonSil.toString(),
+        },
+      ).query;
+      return await get('auto-schedule/demand?$query', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error getting auto-schedule demand: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> createAutoScheduleDraft({
+    required String from,
+    required String to,
+    Map<String, dynamic>? options,
+  }) async {
+    try {
+      return await post(
+        'auto-schedule/drafts',
+        body: {'from': from, 'to': to, 'options': options ?? const {}},
+      );
+    } catch (e) {
+      debugPrint('Error creating auto-schedule draft: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> listAutoScheduleDrafts({String? status}) async {
+    try {
+      final query = status != null
+          ? '?status=${Uri.encodeQueryComponent(status)}'
+          : '';
+      return await get('auto-schedule/drafts$query', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error listing auto-schedule drafts: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> getAutoScheduleDraft(String draftId) async {
+    try {
+      return await get('auto-schedule/drafts/$draftId', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error getting auto-schedule draft: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> getAutoScheduleSlotCandidates({
+    required String draftId,
+    required String slotId,
+    int limit = 5,
+  }) async {
+    try {
+      return await get(
+        'auto-schedule/drafts/$draftId/slots/$slotId/candidates?limit=$limit',
+        forceRefresh: true,
+      );
+    } catch (e) {
+      debugPrint('Error getting slot candidates: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> updateAutoScheduleSlot({
+    required String draftId,
+    required String slotId,
+    String? employeeEmail,
+  }) async {
+    try {
+      return await put(
+        'auto-schedule/drafts/$draftId/slots/$slotId',
+        body: {'employeeEmail': employeeEmail},
+      );
+    } catch (e) {
+      debugPrint('Error updating draft slot: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> approveAutoScheduleDraft({
+    required String draftId,
+    List<String>? slotIds,
+  }) async {
+    try {
+      return await post(
+        'auto-schedule/drafts/$draftId/approve',
+        body: {if (slotIds != null && slotIds.isNotEmpty) 'slotIds': slotIds},
+      );
+    } catch (e) {
+      debugPrint('Error approving draft: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> discardAutoScheduleDraft(String draftId) async {
+    try {
+      return await post('auto-schedule/drafts/$draftId/discard', body: const {});
+    } catch (e) {
+      debugPrint('Error discarding draft: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  // ---- Client service expectations (patterns) ----
+
+  Future<Map<String, dynamic>> getClientServicePatterns({
+    required String clientId,
+    bool includeInactive = false,
+  }) async {
+    try {
+      final query =
+          '?clientId=${Uri.encodeQueryComponent(clientId)}'
+          '${includeInactive ? '&includeInactive=true' : ''}';
+      return await get('service-patterns$query', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error getting service patterns: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> createClientServicePattern(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await post('service-patterns', body: data);
+    } catch (e) {
+      debugPrint('Error creating service pattern: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> updateClientServicePattern(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await put('service-patterns/$id', body: data);
+    } catch (e) {
+      debugPrint('Error updating service pattern: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> deleteClientServicePattern(String id) async {
+    try {
+      return await delete('service-patterns/$id');
+    } catch (e) {
+      debugPrint('Error deleting service pattern: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  // ---- Employee availability ----
+
+  Future<Map<String, dynamic>> getMyAvailability() async {
+    try {
+      return await get('availability/me', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error getting availability: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> updateMyAvailability(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await put('availability/me', body: data);
+    } catch (e) {
+      debugPrint('Error saving availability: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> getEmployeeAvailability(String userId) async {
+    try {
+      return await get('availability/$userId', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error getting employee availability: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> updateEmployeeAvailability(
+    String userId,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await put('availability/$userId', body: data);
+    } catch (e) {
+      debugPrint('Error saving employee availability: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> listEmployeeAvailability() async {
+    try {
+      return await get('availability', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error listing availability: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  // ---- Service agreements (general) ----
+
+  Future<Map<String, dynamic>> getServiceAgreements({String? clientId}) async {
+    try {
+      final query = clientId != null
+          ? '?clientId=${Uri.encodeQueryComponent(clientId)}'
+          : '';
+      return await get('service-agreements$query', forceRefresh: true);
+    } catch (e) {
+      debugPrint('Error getting service agreements: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> createServiceAgreement(
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await post('service-agreements', body: data);
+    } catch (e) {
+      debugPrint('Error creating service agreement: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> updateServiceAgreement(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await put('service-agreements/$id', body: data);
+    } catch (e) {
+      debugPrint('Error updating service agreement: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  Future<Map<String, dynamic>> signServiceAgreement(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await post('service-agreements/$id/sign', body: data);
+    } catch (e) {
+      debugPrint('Error signing service agreement: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  // ============================================================================
   // Workforce Optimization API Methods
   // ============================================================================
 

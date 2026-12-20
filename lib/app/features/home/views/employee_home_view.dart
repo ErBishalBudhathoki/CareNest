@@ -27,6 +27,7 @@ import 'package:carenest/app/features/requests/views/shift_exchange_view.dart';
 import 'package:carenest/app/features/earnings/views/earnings_dashboard_view.dart';
 import 'package:carenest/app/features/payroll/views/payslips_view.dart';
 import 'package:carenest/app/features/settings/views/superannuation_settings_view.dart';
+import 'package:carenest/app/features/availability/views/employee_availability_view.dart';
 import 'package:carenest/app/features/leave/views/leave_tracker_view.dart';
 import 'package:carenest/app/features/training_compliance/views/training_compliance_hub_view.dart';
 import 'package:carenest/app/features/mileage/views/mileage_tracker_view.dart';
@@ -822,6 +823,27 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
 
                         // --- PERSONAL SETTINGS ---
                         BauhausSectionHeader(title: 'Personal Settings'),
+                        const SizedBox(height: 16),
+
+                        // My Availability (Smart Scheduling)
+                        BauhausActionCard(
+                          title: 'My Availability',
+                          description:
+                              'Set the days and hours you can work so Smart Scheduling can roster you',
+                          icon: Icons.event_available_outlined,
+                          baseColor: BauhausDesign.secondary,
+                          actionLabel: 'Manage',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const EmployeeAvailabilityView(),
+                              ),
+                            );
+                          },
+                        ),
+
                         const SizedBox(height: 16),
 
                         // Superannuation Details

@@ -22,6 +22,8 @@ import 'package:carenest/app/features/invoice/views/invoice_ai_dashboard.dart';
 import 'package:carenest/app/features/invoice/views/client_invoice_run_view.dart';
 import 'package:carenest/app/features/payroll/views/payslips_view.dart';
 import 'package:carenest/app/features/settings/views/admin_superannuation_view.dart';
+import 'package:carenest/app/features/availability/views/employee_availability_view.dart';
+import 'package:carenest/app/features/client/views/client_service_patterns_view.dart';
 import 'package:carenest/app/features/onboarding/views/admin/admin_onboarding_list_view.dart';
 import 'package:carenest/app/features/organization/views/organization_details_view.dart';
 import 'package:carenest/app/features/payroll/views/advanced_payroll_dashboard.dart';
@@ -314,6 +316,19 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       ),
     ),
     CommandDeskItem(
+      id: 'service-expectations',
+      title: 'Service Expectations',
+      subtitle: 'Recurring services clients expect to be scheduled',
+      icon: Icons.event_repeat_rounded,
+      domain: CommandDeskDomain.careClients,
+      keywords: const ['schedule', 'pattern', 'roster', 'agreement'],
+      destination: CommandDeskDestination.screen(
+        (ctx) => ServiceExpectationsPickerView(
+          organizationId: ctx.organizationId ?? '',
+        ),
+      ),
+    ),
+    CommandDeskItem(
       id: 'realtime-portal',
       title: 'Real-Time Portal',
       subtitle: 'Live insights & service confirmations',
@@ -536,6 +551,19 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       keywords: const ['pay slip', 'payslip', 'pdf', 'wages', 'schads'],
       destination: CommandDeskDestination.screen(
         (ctx) => PayslipsView(organizationId: ctx.organizationId ?? '', adminEmail: ctx.email),
+      ),
+    ),
+    CommandDeskItem(
+      id: 'employee-availability',
+      title: 'Employee Availability',
+      subtitle: 'Weekly availability windows and date exceptions',
+      icon: Icons.event_available_rounded,
+      domain: CommandDeskDomain.peoplePayroll,
+      keywords: const ['schedule', 'roster', 'availability', 'hours'],
+      destination: CommandDeskDestination.screen(
+        (ctx) => AdminAvailabilityListView(
+          organizationId: ctx.organizationId ?? '',
+        ),
       ),
     ),
     CommandDeskItem(
