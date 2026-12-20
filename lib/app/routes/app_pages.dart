@@ -69,7 +69,6 @@ import 'package:carenest/app/features/training_compliance/views/training_complia
 import 'package:carenest/app/features/payroll/views/advanced_payroll_dashboard.dart';
 import 'package:carenest/app/features/communication/views/communication_hub_dashboard.dart';
 import 'package:carenest/app/features/scheduling/views/auto_schedule_dashboard.dart';
-import 'package:carenest/app/features/scheduling/views/shift_matching_view.dart';
 import 'package:carenest/app/features/compliance/views/compliance_automation_dashboard.dart';
 import 'package:carenest/app/features/expenses/views/smart_expense_dashboard.dart';
 import 'package:carenest/app/features/notifications/views/notification_settings_view.dart';
@@ -616,7 +615,6 @@ class AppPages {
       Routes.advancedPayroll: (context) => const AdvancedPayrollDashboard(),
       Routes.communicationHub: (context) => const CommunicationHubDashboard(),
       Routes.autoSchedule: (context) => const AutoScheduleDashboard(),
-      Routes.shiftMatching: (context) => const ShiftMatchingView(),
       Routes.complianceAutomation: (context) =>
           const ComplianceAutomationDashboard(),
       Routes.smartExpense: (context) => const SmartExpenseDashboard(),

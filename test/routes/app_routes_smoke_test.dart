@@ -75,7 +75,6 @@ void main() {
     Routes.financialIntelligence,
     Routes.notificationSettings,
     Routes.bulkActions,
-    Routes.shiftMatching,
     Routes.autoSchedule,
     Routes.complianceAutomation,
     Routes.smartExpense,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/utils/org_time_zone.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
 import 'package:carenest/app/core/providers/app_providers.dart'
@@ -50,15 +51,15 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
 
   String get _weekIso => _weekStarting.toIso8601String().split('T').first;
 
-  /// Format an ISO-8601 instant (stored in UTC) as a local `HH:MM` clock.
-  ///
-  /// Slicing the raw ISO string showed the UTC clock, so a 09:00 AEDT shift
-  /// read as "22:00".
-  static String _localHm(String? iso) {
+  String _orgTimeZoneName = kDefaultAustralianTimeZone;
+
+  /// Format an ISO-8601 instant (stored in UTC) as the organisation's state
+  /// wall-clock `HH:MM` (a 09:00 NSW shift reads 09:00, not 22:00 UTC).
+  String _localHm(String? iso) {
     if (iso == null || iso.isEmpty) return '';
     final parsed = DateTime.tryParse(iso);
     if (parsed == null) return '';
-    final local = parsed.toLocal();
+    final local = toOrgTime(parsed, _orgTimeZoneName);
     final h = local.hour.toString().padLeft(2, '0');
     final m = local.minute.toString().padLeft(2, '0');
     return '$h:$m';
@@ -78,7 +79,20 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
         _load();
       }
       _loadEmployees();
+      _loadOrgTimeZone();
     });
+  }
+
+  Future<void> _loadOrgTimeZone() async {
+    final orgId = ref.read(app_providers.organizationIdProvider) ?? '';
+    if (orgId.isEmpty) return;
+    try {
+      final zone = await ref.read(orgTimeZoneProvider(orgId).future);
+      if (!mounted || zone.isEmpty) return;
+      setState(() => _orgTimeZoneName = zone);
+    } catch (_) {
+      // Keep the default zone.
+    }
   }
 
   Future<void> _loadEmployees() async {

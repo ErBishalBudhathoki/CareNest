@@ -6,6 +6,7 @@
 import 'package:carenest/app/features/schedule/models/shift_model.dart';
 import 'package:carenest/app/features/schedule/widgets/smart_assign_dialog.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/utils/org_time_zone.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/backend/api_method.dart';
@@ -49,6 +50,9 @@ class _ScheduleDashboardScreenState
   String _selectedFilter = 'all'; // all, pending, approved, completed
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+  String _orgTimeZone = kDefaultAustralianTimeZone;
+
+  DateTime _orgTime(DateTime instant) => toOrgTime(instant, _orgTimeZone);
 
   @override
   void initState() {
@@ -70,6 +74,15 @@ class _ScheduleDashboardScreenState
     });
 
     try {
+      try {
+        final zoneName = await ref.read(
+          orgTimeZoneProvider(widget.organizationId).future,
+        );
+        if (zoneName.isNotEmpty) _orgTimeZone = zoneName;
+      } catch (_) {
+        // Keep the default zone if the organisation state cannot be loaded.
+      }
+
       // Get shifts for the current week
       final startOfWeek = _selectedDate.subtract(
         Duration(days: _selectedDate.weekday - 1),
@@ -112,6 +125,7 @@ class _ScheduleDashboardScreenState
       context: context,
       builder: (context) => _CreateShiftDialog(
         organizationId: widget.organizationId,
+        timeZoneName: _orgTimeZone,
         onCreated: () {
           Navigator.of(context).pop();
           _loadShifts();
@@ -472,7 +486,7 @@ class _ScheduleDashboardScreenState
     // Group shifts by date
     final groupedShifts = <String, List<ShiftModel>>{};
     for (final shift in visibleShifts) {
-      final dateKey = DateFormat('yyyy-MM-dd').format(shift.startTime);
+      final dateKey = DateFormat('yyyy-MM-dd').format(_orgTime(shift.startTime));
       groupedShifts.putIfAbsent(dateKey, () => []).add(shift);
     }
 
@@ -519,7 +533,7 @@ class _ScheduleDashboardScreenState
   Widget _buildDateHeader(DateTime date) {
     final isToday =
         DateFormat('yyyy-MM-dd').format(date) ==
-        DateFormat('yyyy-MM-dd').format(DateTime.now());
+        DateFormat('yyyy-MM-dd').format(toOrgTime(DateTime.now(), _orgTimeZone));
 
     return Row(
       children: [
@@ -594,7 +608,7 @@ class _ScheduleDashboardScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      timeFormat.format(shift.startTime),
+                      timeFormat.format(_orgTime(shift.startTime)),
                       style: BauhausDesign.getTextTheme(context).titleMedium
                           ?.copyWith(
                             color: BauhausDesign.primary,
@@ -602,7 +616,7 @@ class _ScheduleDashboardScreenState
                           ),
                     ),
                     Text(
-                      timeFormat.format(shift.endTime),
+                      timeFormat.format(_orgTime(shift.endTime)),
                       style: BauhausDesign.getTextTheme(context).bodySmall
                           ?.copyWith(
                             color: BauhausDesign.accent,
@@ -809,7 +823,7 @@ class _ScheduleDashboardScreenState
             children: [
               Text(
                 '${shift.clientName ?? shift.clientEmail ?? l10n.participantFallback} · '
-                '${DateFormat('d MMM, h:mm a').format(shift.startTime)}',
+                '${DateFormat('d MMM, h:mm a').format(_orgTime(shift.startTime))}',
               ),
               SizedBox(height: 12),
               DropdownButtonFormField<String>(
@@ -981,8 +995,8 @@ class _ScheduleDashboardScreenState
     final repo = ref.read(mileageRepositoryProvider);
     List<Trip> trips = const [];
     try {
-      final start = shift.startTime.subtract(const Duration(days: 1));
-      final end = shift.endTime.add(const Duration(days: 1));
+      final start = _orgTime(shift.startTime).subtract(const Duration(days: 1));
+      final end = _orgTime(shift.endTime).add(const Duration(days: 1));
       trips = await repo.getTrips(
         shift.employeeId!,
         startDate: DateFormat('yyyy-MM-dd').format(start),
@@ -1298,10 +1312,12 @@ class _ScheduleDashboardScreenState
 /// Create Shift Dialog with Bauhaus styling
 class _CreateShiftDialog extends ConsumerStatefulWidget {
   final String organizationId;
+  final String timeZoneName;
   final VoidCallback onCreated;
 
   const _CreateShiftDialog({
     required this.organizationId,
+    this.timeZoneName = kDefaultAustralianTimeZone,
     required this.onCreated,
   });
 
@@ -1454,13 +1470,18 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
       return;
     }
 
+    // The picked date/time is the organisation's state wall clock; send the
+    // matching UTC instant so the shift is stored at the right moment.
+    final startUtc = orgWallClockToUtc(startDateTime, widget.timeZoneName);
+    final endUtc = orgWallClockToUtc(normalizedEndDateTime, widget.timeZoneName);
+
     setState(() => _isLoading = true);
 
     final Map<String, dynamic> shiftData = {
       'organizationId': widget.organizationId,
       'clientEmail': _selectedClientEmail,
-      'startTime': startDateTime.toIso8601String(),
-      'endTime': normalizedEndDateTime.toIso8601String(),
+      'startTime': startUtc.toIso8601String(),
+      'endTime': endUtc.toIso8601String(),
       'notes': _notesController.text.trim(),
       'status': _selectedEmployeeEmail != null ? 'approved' : 'pending',
       // Milestone 4.3: Irregular SIL / Crisis Logging fields

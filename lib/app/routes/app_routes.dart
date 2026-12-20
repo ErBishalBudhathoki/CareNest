@@ -49,7 +49,6 @@ abstract class Routes {
   static const String bulkActions = '/bulk-actions';
 
   // Phase 2 Routes
-  static const String shiftMatching = '/scheduling/shift-matching';
   static const String autoSchedule = '/scheduling/auto-schedule';
   static const String invoiceAI = '/invoice/ai-dashboard';
 
