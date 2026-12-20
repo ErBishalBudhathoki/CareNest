@@ -171,12 +171,11 @@ class MessagingViewModel extends Notifier<MessagingState> {
         userId: userId,
       );
 
-      // Calculate total unread count
+      // Total unread for the requesting user only (not every participant).
       int totalUnread = 0;
       for (final conv in conversations) {
-        if (conv.unreadCount != null) {
-          totalUnread += conv.unreadCount!.values.fold(0, (a, b) => a + b);
-        }
+        totalUnread +=
+            conv.unreadForUser ?? conv.unreadCount?[userId] ?? 0;
       }
 
       state = state.copyWith(
@@ -187,6 +186,28 @@ class MessagingViewModel extends Notifier<MessagingState> {
     } catch (e) {
       debugPrint('Error getting conversations: $e');
       state = state.copyWith(isLoading: false, error: e.toString());
+    }
+  }
+
+  /// Mark the conversation read for the current user and clear its unread
+  /// badge locally.
+  Future<void> markConversationRead({required String conversationId}) async {
+    try {
+      await _repository.markConversationRead(conversationId: conversationId);
+      final updatedConversations = state.conversations.map((conv) {
+        if (conv.id != conversationId) return conv;
+        return conv.copyWith(unreadForUser: 0);
+      }).toList();
+      final cleared = state.conversations
+          .where((c) => c.id == conversationId)
+          .fold<int>(0, (sum, c) => sum + (c.unreadForUser ?? 0));
+      final nextUnread = (state.unreadCount - cleared).clamp(0, 1 << 31);
+      state = state.copyWith(
+        conversations: updatedConversations,
+        unreadCount: nextUnread,
+      );
+    } catch (e) {
+      debugPrint('Error marking conversation read: $e');
     }
   }
 

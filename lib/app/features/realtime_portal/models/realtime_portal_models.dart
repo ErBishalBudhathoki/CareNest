@@ -186,6 +186,9 @@ abstract class MessageThread with _$MessageThread {
 
     /// Resolved human-readable name for the client in this conversation.
     String? clientName,
+
+    /// Unread messages in this conversation for the requesting user.
+    int? unreadForUser,
   }) = _MessageThread;
 
   factory MessageThread.fromJson(Map<String, dynamic> json) =>

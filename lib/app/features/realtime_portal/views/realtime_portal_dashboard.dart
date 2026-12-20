@@ -2,7 +2,6 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/client/providers/client_provider.dart';
-import 'package:carenest/app/features/employee_tracking/views/employee_tracking_view.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/family_access_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/messaging_viewmodel.dart';
@@ -11,11 +10,11 @@ import 'package:carenest/app/features/realtime_portal/viewmodels/service_confirm
 import 'package:carenest/app/features/realtime_portal/views/admin_family_management_view.dart';
 import 'package:carenest/app/features/realtime_portal/views/appointment_timeline_view.dart';
 import 'package:carenest/app/features/realtime_portal/views/admin_service_confirmations_view.dart';
+import 'package:carenest/app/features/realtime_portal/views/live_tracking_view.dart';
 import 'package:carenest/app/features/realtime_portal/views/messaging_audit_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -152,17 +151,22 @@ class _RealtimePortalDashboardState
         _activeClientName = selectedClient.displayName;
       }
 
+      final isAdmin = _userRole == UserRole.admin;
       final preloadTasks = <Future<void>>[
         ref
             .read(serviceConfirmationViewModelProvider.notifier)
             .getChecklistTemplate(serviceType: 'home_care'),
       ];
 
-      if (_userIdentifier != null && _userIdentifier!.isNotEmpty) {
+      // Admins audit the selected client's conversations (the backend
+      // provisions them from that client's assignments); other roles load
+      // their own threads.
+      final conversationUserId = isAdmin ? _activeClientId : _userIdentifier;
+      if (conversationUserId != null && conversationUserId.isNotEmpty) {
         preloadTasks.add(
           ref
               .read(messagingViewModelProvider.notifier)
-              .getUserConversations(userId: _userIdentifier!),
+              .getUserConversations(userId: conversationUserId),
         );
       }
 
@@ -179,19 +183,43 @@ class _RealtimePortalDashboardState
 
       await Future.wait(preloadTasks);
 
+      // Resolve the appointment whose live location / confirmation is shown:
+      // the first linked conversation, else today's first appointment for the
+      // selected client.
+      String? appointmentId;
       final conversations = ref.read(messagingViewModelProvider).conversations;
-      if (conversations.isNotEmpty) {
-        final appointmentId = conversations.first.appointmentId;
-        if (appointmentId.isNotEmpty) {
-          await Future.wait([
-            ref
-                .read(realtimeTrackingViewModelProvider.notifier)
-                .getLiveTracking(appointmentId: appointmentId),
-            ref
-                .read(serviceConfirmationViewModelProvider.notifier)
-                .getConfirmation(appointmentId: appointmentId),
-          ]);
+      if (conversations.isNotEmpty &&
+          conversations.first.appointmentId.isNotEmpty) {
+        appointmentId = conversations.first.appointmentId;
+      }
+      if (appointmentId == null && _activeClientId != null) {
+        try {
+          final dashboard = await apiMethod.getClientDashboard(
+            clientId: _activeClientId!,
+          );
+          final today = dashboard['data']?['todayAppointments'];
+          if (dashboard['success'] == true &&
+              today is List &&
+              today.isNotEmpty) {
+            final first = today.first;
+            if (first is Map && first['appointmentId'] != null) {
+              appointmentId = first['appointmentId'].toString();
+            }
+          }
+        } catch (e) {
+          debugPrint('Error resolving active appointment: $e');
         }
+      }
+
+      if (appointmentId != null && appointmentId.isNotEmpty) {
+        await Future.wait([
+          ref
+              .read(realtimeTrackingViewModelProvider.notifier)
+              .getLiveTracking(appointmentId: appointmentId),
+          ref
+              .read(serviceConfirmationViewModelProvider.notifier)
+              .getConfirmation(appointmentId: appointmentId),
+        ]);
       }
     } finally {
       _isFetching = false;
@@ -1274,14 +1302,25 @@ class _RealtimePortalDashboardState
     try {
       final isAdmin = _userRole == UserRole.admin;
 
+      if (route == Routes.liveTracking) {
+        final appointmentId =
+            ref.read(realtimeTrackingViewModelProvider).activeAppointmentId ??
+            ref
+                .read(messagingViewModelProvider)
+                .conversations
+                .where((c) => c.appointmentId.isNotEmpty)
+                .map((c) => c.appointmentId)
+                .firstOrNull;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => LiveTrackingView(appointmentId: appointmentId),
+          ),
+        );
+        return;
+      }
+
       if (isAdmin) {
-        if (route == Routes.liveTracking) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const EmployeeTrackingView()),
-          );
-          return;
-        }
         if (route == Routes.secureMessaging) {
           if (_activeClientId == null || _activeClientId!.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -1502,19 +1541,18 @@ class _RealtimePortalDashboardState
         : null;
 
     return [
-      if (!kReleaseMode)
-        _PortalModuleTileData(
-          module: _modules[0],
-          status: trackingState.liveLocation != null
-              ? 'Session active'
-              : 'No active session',
-          detail: trackingState.liveLocation != null
-              ? 'Updated ${_formatRelative(trackingState.liveLocation?.timestamp)}'
-              : 'Awaiting worker location updates.',
-          badgeColor: trackingState.liveLocation != null
-              ? BauhausDesign.success
-              : BauhausDesign.warning,
-        ),
+      _PortalModuleTileData(
+        module: _modules[0],
+        status: trackingState.liveLocation != null
+            ? 'Session active'
+            : 'No active session',
+        detail: trackingState.liveLocation != null
+            ? 'Updated ${_formatRelative(trackingState.liveLocation?.timestamp)}'
+            : 'Awaiting worker location updates.',
+        badgeColor: trackingState.liveLocation != null
+            ? BauhausDesign.success
+            : BauhausDesign.warning,
+      ),
       _PortalModuleTileData(
         module: _modules[1],
         status: trackingState.appointmentStatus != null

@@ -14,6 +14,7 @@ class RealtimeTrackingState {
   late final List<GeofenceEvent> geofenceEvents;
   late final AppointmentStatus? appointmentStatus;
   late final bool isTracking;
+  late final String? activeAppointmentId;
 
   RealtimeTrackingState({
     this.isLoading = false,
@@ -23,6 +24,7 @@ class RealtimeTrackingState {
     this.geofenceEvents = const [],
     this.appointmentStatus,
     this.isTracking = false,
+    this.activeAppointmentId,
   });
 
   RealtimeTrackingState copyWith({
@@ -33,6 +35,7 @@ class RealtimeTrackingState {
     List<GeofenceEvent>? geofenceEvents,
     Object? appointmentStatus = _realtimeTrackingNoChange,
     bool? isTracking,
+    Object? activeAppointmentId = _realtimeTrackingNoChange,
   }) {
     return RealtimeTrackingState(
       isLoading: isLoading ?? this.isLoading,
@@ -50,6 +53,10 @@ class RealtimeTrackingState {
           ? this.appointmentStatus
           : appointmentStatus as AppointmentStatus?,
       isTracking: isTracking ?? this.isTracking,
+      activeAppointmentId:
+          identical(activeAppointmentId, _realtimeTrackingNoChange)
+          ? this.activeAppointmentId
+          : activeAppointmentId as String?,
     );
   }
 }
@@ -144,9 +151,17 @@ class RealtimeTrackingViewModel extends Notifier<RealtimeTrackingState> {
     }
   }
 
-  /// Get live tracking data
-  Future<void> getLiveTracking({required String appointmentId}) async {
-    state = state.copyWith(isLoading: true, error: null);
+  /// Get live tracking data.
+  ///
+  /// Pass [silent] for polling refreshes so the screen does not flash a
+  /// loading state every poll interval.
+  Future<void> getLiveTracking({
+    required String appointmentId,
+    bool silent = false,
+  }) async {
+    if (!silent) {
+      state = state.copyWith(isLoading: true, error: null);
+    }
 
     try {
       final location = await _repository.getLiveTracking(
@@ -154,14 +169,18 @@ class RealtimeTrackingViewModel extends Notifier<RealtimeTrackingState> {
       );
 
       state = state.copyWith(
-        isLoading: false,
+        isLoading: silent ? state.isLoading : false,
         error: null,
         liveLocation: location,
         isTracking: location != null,
+        activeAppointmentId: appointmentId,
       );
     } catch (e) {
       debugPrint('Error getting live tracking: $e');
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(
+        isLoading: silent ? state.isLoading : false,
+        error: silent ? state.error : e.toString(),
+      );
     }
   }
 

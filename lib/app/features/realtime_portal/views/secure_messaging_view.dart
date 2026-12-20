@@ -173,6 +173,9 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           .getMessages(conversationId: selected.id);
       final refreshedState = ref.read(messagingViewModelProvider);
       _resetSeenMessagesForConversation(selected.id, refreshedState.messages);
+      await ref
+          .read(messagingViewModelProvider.notifier)
+          .markConversationRead(conversationId: selected.id);
       _startMessagePolling();
       _scrollToBottom();
     } else {
@@ -195,6 +198,9 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
         .getMessages(conversationId: conversation.id, silent: true);
     final refreshedState = ref.read(messagingViewModelProvider);
     _resetSeenMessagesForConversation(conversation.id, refreshedState.messages);
+    await ref
+        .read(messagingViewModelProvider.notifier)
+        .markConversationRead(conversationId: conversation.id);
     _startMessagePolling();
     _scrollToBottom();
   }
@@ -359,10 +365,21 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           .getMessages(conversationId: conversationId, silent: true);
 
       final refreshed = ref.read(messagingViewModelProvider);
+      final currentUserId = _effectiveUserId;
+      final hadNewIncoming = refreshed.messages.any(
+        (m) =>
+            !_seenMessageIds.contains(m.id.trim()) &&
+            (currentUserId == null || m.senderId != currentUserId),
+      );
       await _notifyIncomingMessages(
         conversation: conversation,
         messages: refreshed.messages,
       );
+      if (hadNewIncoming) {
+        await ref
+            .read(messagingViewModelProvider.notifier)
+            .markConversationRead(conversationId: conversationId);
+      }
     } finally {
       _pollInFlight = false;
     }

@@ -63,6 +63,10 @@ class ServiceConfirmationViewModel extends Notifier<ServiceConfirmationState> {
   RealtimePortalRepository get _repository =>
       RealtimePortalRepository(ref.read(apiMethodProvider));
 
+  /// Latest checklist template, restored when an appointment has no saved
+  /// confirmation yet (so loading confirmation does not wipe the template).
+  List<ChecklistItem> _templateChecklist = const [];
+
   @override
   ServiceConfirmationState build() {
     // Subscribe so state rebuilds if dependencies change; the repository
@@ -157,7 +161,7 @@ class ServiceConfirmationViewModel extends Notifier<ServiceConfirmationState> {
           isLoading: false,
           error: null,
           clearConfirmation: true,
-          checklist: const [],
+          checklist: _templateChecklist,
           incidents: const [],
         );
       }
@@ -176,6 +180,7 @@ class ServiceConfirmationViewModel extends Notifier<ServiceConfirmationState> {
         serviceType: serviceType,
       );
 
+      _templateChecklist = checklist;
       state = state.copyWith(isLoading: false, checklist: checklist);
     } catch (e) {
       debugPrint('Error getting checklist template: $e');
@@ -252,6 +257,7 @@ class ServiceConfirmationViewModel extends Notifier<ServiceConfirmationState> {
 
   /// Reset state
   void reset() {
+    _templateChecklist = const [];
     state = ServiceConfirmationState();
   }
 }

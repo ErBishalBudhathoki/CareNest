@@ -145,6 +145,7 @@ class AppPages {
     Routes.adminRequests,
     Routes.adminFamilyManagement,
     Routes.messagingAudit,
+    Routes.realtimePortal,
     Routes.silDashboard,
     Routes.silPropertyDetail,
     Routes.silRoster,

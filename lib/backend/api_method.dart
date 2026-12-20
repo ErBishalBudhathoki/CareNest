@@ -9778,6 +9778,16 @@ class ApiMethod extends ChangeNotifier {
     return await get('realtime-portal/conversations/user/$userId');
   }
 
+  /// Mark a conversation as read for the authenticated user
+  Future<Map<String, dynamic>> markRealtimeConversationRead({
+    required String conversationId,
+  }) async {
+    return await post(
+      'realtime-portal/conversations/$conversationId/read',
+      body: const {},
+    );
+  }
+
   /// Save digital signature
   Future<Map<String, dynamic>> saveDigitalSignature({
     required String appointmentId,

@@ -2862,7 +2862,8 @@ mixin _$MessageThread {
  String get id; String get appointmentId; String get clientId; String get workerId; String get organizationId; List<String> get participants; DateTime get createdAt; String? get lastMessage; DateTime? get lastMessageAt; Map<String, int>? get unreadCount;/// Resolved human-readable name for the worker in this conversation.
 /// Populated by the backend when listing conversations.
  String? get workerName;/// Resolved human-readable name for the client in this conversation.
- String? get clientName;
+ String? get clientName;/// Unread messages in this conversation for the requesting user.
+ int? get unreadForUser;
 /// Create a copy of MessageThread
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2875,16 +2876,16 @@ $MessageThreadCopyWith<MessageThread> get copyWith => _$MessageThreadCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessageThread&&(identical(other.id, id) || other.id == id)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.workerId, workerId) || other.workerId == workerId)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&const DeepCollectionEquality().equals(other.participants, participants)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastMessage, lastMessage) || other.lastMessage == lastMessage)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&const DeepCollectionEquality().equals(other.unreadCount, unreadCount)&&(identical(other.workerName, workerName) || other.workerName == workerName)&&(identical(other.clientName, clientName) || other.clientName == clientName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessageThread&&(identical(other.id, id) || other.id == id)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.workerId, workerId) || other.workerId == workerId)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&const DeepCollectionEquality().equals(other.participants, participants)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastMessage, lastMessage) || other.lastMessage == lastMessage)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&const DeepCollectionEquality().equals(other.unreadCount, unreadCount)&&(identical(other.workerName, workerName) || other.workerName == workerName)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.unreadForUser, unreadForUser) || other.unreadForUser == unreadForUser));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,appointmentId,clientId,workerId,organizationId,const DeepCollectionEquality().hash(participants),createdAt,lastMessage,lastMessageAt,const DeepCollectionEquality().hash(unreadCount),workerName,clientName);
+int get hashCode => Object.hash(runtimeType,id,appointmentId,clientId,workerId,organizationId,const DeepCollectionEquality().hash(participants),createdAt,lastMessage,lastMessageAt,const DeepCollectionEquality().hash(unreadCount),workerName,clientName,unreadForUser);
 
 @override
 String toString() {
-  return 'MessageThread(id: $id, appointmentId: $appointmentId, clientId: $clientId, workerId: $workerId, organizationId: $organizationId, participants: $participants, createdAt: $createdAt, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, unreadCount: $unreadCount, workerName: $workerName, clientName: $clientName)';
+  return 'MessageThread(id: $id, appointmentId: $appointmentId, clientId: $clientId, workerId: $workerId, organizationId: $organizationId, participants: $participants, createdAt: $createdAt, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, unreadCount: $unreadCount, workerName: $workerName, clientName: $clientName, unreadForUser: $unreadForUser)';
 }
 
 
@@ -2895,7 +2896,7 @@ abstract mixin class $MessageThreadCopyWith<$Res>  {
   factory $MessageThreadCopyWith(MessageThread value, $Res Function(MessageThread) _then) = _$MessageThreadCopyWithImpl;
 @useResult
 $Res call({
- String id, String appointmentId, String clientId, String workerId, String organizationId, List<String> participants, DateTime createdAt, String? lastMessage, DateTime? lastMessageAt, Map<String, int>? unreadCount, String? workerName, String? clientName
+ String id, String appointmentId, String clientId, String workerId, String organizationId, List<String> participants, DateTime createdAt, String? lastMessage, DateTime? lastMessageAt, Map<String, int>? unreadCount, String? workerName, String? clientName, int? unreadForUser
 });
 
 
@@ -2912,7 +2913,7 @@ class _$MessageThreadCopyWithImpl<$Res>
 
 /// Create a copy of MessageThread
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? appointmentId = null,Object? clientId = null,Object? workerId = null,Object? organizationId = null,Object? participants = null,Object? createdAt = null,Object? lastMessage = freezed,Object? lastMessageAt = freezed,Object? unreadCount = freezed,Object? workerName = freezed,Object? clientName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? appointmentId = null,Object? clientId = null,Object? workerId = null,Object? organizationId = null,Object? participants = null,Object? createdAt = null,Object? lastMessage = freezed,Object? lastMessageAt = freezed,Object? unreadCount = freezed,Object? workerName = freezed,Object? clientName = freezed,Object? unreadForUser = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,appointmentId: null == appointmentId ? _self.appointmentId : appointmentId // ignore: cast_nullable_to_non_nullable
@@ -2926,7 +2927,8 @@ as String?,lastMessageAt: freezed == lastMessageAt ? _self.lastMessageAt : lastM
 as DateTime?,unreadCount: freezed == unreadCount ? _self.unreadCount : unreadCount // ignore: cast_nullable_to_non_nullable
 as Map<String, int>?,workerName: freezed == workerName ? _self.workerName : workerName // ignore: cast_nullable_to_non_nullable
 as String?,clientName: freezed == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unreadForUser: freezed == unreadForUser ? _self.unreadForUser : unreadForUser // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -3011,10 +3013,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String appointmentId,  String clientId,  String workerId,  String organizationId,  List<String> participants,  DateTime createdAt,  String? lastMessage,  DateTime? lastMessageAt,  Map<String, int>? unreadCount,  String? workerName,  String? clientName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String appointmentId,  String clientId,  String workerId,  String organizationId,  List<String> participants,  DateTime createdAt,  String? lastMessage,  DateTime? lastMessageAt,  Map<String, int>? unreadCount,  String? workerName,  String? clientName,  int? unreadForUser)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MessageThread() when $default != null:
-return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that.organizationId,_that.participants,_that.createdAt,_that.lastMessage,_that.lastMessageAt,_that.unreadCount,_that.workerName,_that.clientName);case _:
+return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that.organizationId,_that.participants,_that.createdAt,_that.lastMessage,_that.lastMessageAt,_that.unreadCount,_that.workerName,_that.clientName,_that.unreadForUser);case _:
   return orElse();
 
 }
@@ -3032,10 +3034,10 @@ return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String appointmentId,  String clientId,  String workerId,  String organizationId,  List<String> participants,  DateTime createdAt,  String? lastMessage,  DateTime? lastMessageAt,  Map<String, int>? unreadCount,  String? workerName,  String? clientName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String appointmentId,  String clientId,  String workerId,  String organizationId,  List<String> participants,  DateTime createdAt,  String? lastMessage,  DateTime? lastMessageAt,  Map<String, int>? unreadCount,  String? workerName,  String? clientName,  int? unreadForUser)  $default,) {final _that = this;
 switch (_that) {
 case _MessageThread():
-return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that.organizationId,_that.participants,_that.createdAt,_that.lastMessage,_that.lastMessageAt,_that.unreadCount,_that.workerName,_that.clientName);case _:
+return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that.organizationId,_that.participants,_that.createdAt,_that.lastMessage,_that.lastMessageAt,_that.unreadCount,_that.workerName,_that.clientName,_that.unreadForUser);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3052,10 +3054,10 @@ return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String appointmentId,  String clientId,  String workerId,  String organizationId,  List<String> participants,  DateTime createdAt,  String? lastMessage,  DateTime? lastMessageAt,  Map<String, int>? unreadCount,  String? workerName,  String? clientName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String appointmentId,  String clientId,  String workerId,  String organizationId,  List<String> participants,  DateTime createdAt,  String? lastMessage,  DateTime? lastMessageAt,  Map<String, int>? unreadCount,  String? workerName,  String? clientName,  int? unreadForUser)?  $default,) {final _that = this;
 switch (_that) {
 case _MessageThread() when $default != null:
-return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that.organizationId,_that.participants,_that.createdAt,_that.lastMessage,_that.lastMessageAt,_that.unreadCount,_that.workerName,_that.clientName);case _:
+return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that.organizationId,_that.participants,_that.createdAt,_that.lastMessage,_that.lastMessageAt,_that.unreadCount,_that.workerName,_that.clientName,_that.unreadForUser);case _:
   return null;
 
 }
@@ -3067,7 +3069,7 @@ return $default(_that.id,_that.appointmentId,_that.clientId,_that.workerId,_that
 @JsonSerializable()
 
 class _MessageThread implements MessageThread {
-  const _MessageThread({required this.id, required this.appointmentId, required this.clientId, required this.workerId, required this.organizationId, required final  List<String> participants, required this.createdAt, this.lastMessage, this.lastMessageAt, final  Map<String, int>? unreadCount, this.workerName, this.clientName}): _participants = participants,_unreadCount = unreadCount;
+  const _MessageThread({required this.id, required this.appointmentId, required this.clientId, required this.workerId, required this.organizationId, required final  List<String> participants, required this.createdAt, this.lastMessage, this.lastMessageAt, final  Map<String, int>? unreadCount, this.workerName, this.clientName, this.unreadForUser}): _participants = participants,_unreadCount = unreadCount;
   factory _MessageThread.fromJson(Map<String, dynamic> json) => _$MessageThreadFromJson(json);
 
 @override final  String id;
@@ -3099,6 +3101,8 @@ class _MessageThread implements MessageThread {
 @override final  String? workerName;
 /// Resolved human-readable name for the client in this conversation.
 @override final  String? clientName;
+/// Unread messages in this conversation for the requesting user.
+@override final  int? unreadForUser;
 
 /// Create a copy of MessageThread
 /// with the given fields replaced by the non-null parameter values.
@@ -3113,16 +3117,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessageThread&&(identical(other.id, id) || other.id == id)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.workerId, workerId) || other.workerId == workerId)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&const DeepCollectionEquality().equals(other._participants, _participants)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastMessage, lastMessage) || other.lastMessage == lastMessage)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&const DeepCollectionEquality().equals(other._unreadCount, _unreadCount)&&(identical(other.workerName, workerName) || other.workerName == workerName)&&(identical(other.clientName, clientName) || other.clientName == clientName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessageThread&&(identical(other.id, id) || other.id == id)&&(identical(other.appointmentId, appointmentId) || other.appointmentId == appointmentId)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.workerId, workerId) || other.workerId == workerId)&&(identical(other.organizationId, organizationId) || other.organizationId == organizationId)&&const DeepCollectionEquality().equals(other._participants, _participants)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastMessage, lastMessage) || other.lastMessage == lastMessage)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&const DeepCollectionEquality().equals(other._unreadCount, _unreadCount)&&(identical(other.workerName, workerName) || other.workerName == workerName)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.unreadForUser, unreadForUser) || other.unreadForUser == unreadForUser));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,appointmentId,clientId,workerId,organizationId,const DeepCollectionEquality().hash(_participants),createdAt,lastMessage,lastMessageAt,const DeepCollectionEquality().hash(_unreadCount),workerName,clientName);
+int get hashCode => Object.hash(runtimeType,id,appointmentId,clientId,workerId,organizationId,const DeepCollectionEquality().hash(_participants),createdAt,lastMessage,lastMessageAt,const DeepCollectionEquality().hash(_unreadCount),workerName,clientName,unreadForUser);
 
 @override
 String toString() {
-  return 'MessageThread(id: $id, appointmentId: $appointmentId, clientId: $clientId, workerId: $workerId, organizationId: $organizationId, participants: $participants, createdAt: $createdAt, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, unreadCount: $unreadCount, workerName: $workerName, clientName: $clientName)';
+  return 'MessageThread(id: $id, appointmentId: $appointmentId, clientId: $clientId, workerId: $workerId, organizationId: $organizationId, participants: $participants, createdAt: $createdAt, lastMessage: $lastMessage, lastMessageAt: $lastMessageAt, unreadCount: $unreadCount, workerName: $workerName, clientName: $clientName, unreadForUser: $unreadForUser)';
 }
 
 
@@ -3133,7 +3137,7 @@ abstract mixin class _$MessageThreadCopyWith<$Res> implements $MessageThreadCopy
   factory _$MessageThreadCopyWith(_MessageThread value, $Res Function(_MessageThread) _then) = __$MessageThreadCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String appointmentId, String clientId, String workerId, String organizationId, List<String> participants, DateTime createdAt, String? lastMessage, DateTime? lastMessageAt, Map<String, int>? unreadCount, String? workerName, String? clientName
+ String id, String appointmentId, String clientId, String workerId, String organizationId, List<String> participants, DateTime createdAt, String? lastMessage, DateTime? lastMessageAt, Map<String, int>? unreadCount, String? workerName, String? clientName, int? unreadForUser
 });
 
 
@@ -3150,7 +3154,7 @@ class __$MessageThreadCopyWithImpl<$Res>
 
 /// Create a copy of MessageThread
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? appointmentId = null,Object? clientId = null,Object? workerId = null,Object? organizationId = null,Object? participants = null,Object? createdAt = null,Object? lastMessage = freezed,Object? lastMessageAt = freezed,Object? unreadCount = freezed,Object? workerName = freezed,Object? clientName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? appointmentId = null,Object? clientId = null,Object? workerId = null,Object? organizationId = null,Object? participants = null,Object? createdAt = null,Object? lastMessage = freezed,Object? lastMessageAt = freezed,Object? unreadCount = freezed,Object? workerName = freezed,Object? clientName = freezed,Object? unreadForUser = freezed,}) {
   return _then(_MessageThread(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,appointmentId: null == appointmentId ? _self.appointmentId : appointmentId // ignore: cast_nullable_to_non_nullable
@@ -3164,7 +3168,8 @@ as String?,lastMessageAt: freezed == lastMessageAt ? _self.lastMessageAt : lastM
 as DateTime?,unreadCount: freezed == unreadCount ? _self._unreadCount : unreadCount // ignore: cast_nullable_to_non_nullable
 as Map<String, int>?,workerName: freezed == workerName ? _self.workerName : workerName // ignore: cast_nullable_to_non_nullable
 as String?,clientName: freezed == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,unreadForUser: freezed == unreadForUser ? _self.unreadForUser : unreadForUser // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

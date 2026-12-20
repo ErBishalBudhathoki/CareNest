@@ -254,6 +254,7 @@ _MessageThread _$MessageThreadFromJson(Map<String, dynamic> json) =>
       ),
       workerName: json['workerName'] as String?,
       clientName: json['clientName'] as String?,
+      unreadForUser: (json['unreadForUser'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$MessageThreadToJson(_MessageThread instance) =>
@@ -270,6 +271,7 @@ Map<String, dynamic> _$MessageThreadToJson(_MessageThread instance) =>
       'unreadCount': instance.unreadCount,
       'workerName': instance.workerName,
       'clientName': instance.clientName,
+      'unreadForUser': instance.unreadForUser,
     };
 
 _MessageAttachment _$MessageAttachmentFromJson(Map<String, dynamic> json) =>

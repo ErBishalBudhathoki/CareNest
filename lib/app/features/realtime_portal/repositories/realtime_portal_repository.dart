@@ -31,6 +31,20 @@ class RealtimePortalRepository {
     return map;
   }
 
+  Map<String, dynamic> _normalizeSignature(Map<String, dynamic> input) {
+    final map = Map<String, dynamic>.from(input);
+    map['id'] = (map['id'] ?? map['_id'] ?? '').toString();
+    map['timestamp'] = _toIsoString(map['timestamp']);
+    return map;
+  }
+
+  Map<String, dynamic> _normalizeConfirmation(Map<String, dynamic> input) {
+    final map = Map<String, dynamic>.from(input);
+    map['id'] = (map['id'] ?? map['_id'] ?? '').toString();
+    map['timestamp'] = _toIsoString(map['timestamp']);
+    return map;
+  }
+
   Map<String, dynamic> _normalizeConversation(Map<String, dynamic> input) {
     final map = Map<String, dynamic>.from(input);
     map['id'] = (map['id'] ?? map['_id'] ?? '').toString();
@@ -185,18 +199,42 @@ class RealtimePortalRepository {
     }
   }
 
-  /// Get live tracking data
+  /// Get live tracking data.
+  ///
+  /// The backend returns `{appointmentId, workerId, status, tracking,
+  /// currentLocation: {latitude, longitude, accuracy, timestamp}, distance,
+  /// eta}`; older/flat payloads carry those fields at the top level. Both are
+  /// normalised into [LiveLocation]. Returns null when no session is active or
+  /// the worker has not sent a GPS point yet.
   Future<LiveLocation?> getLiveTracking({required String appointmentId}) async {
     try {
       final response = await _apiMethod.getLiveTracking(
         appointmentId: appointmentId,
       );
 
-      if (response['success'] == true && response['data'] != null) {
-        return LiveLocation.fromJson(response['data']);
-      }
-
-      return null;
+      final data = response['data'];
+      if (response['success'] != true || data is! Map) return null;
+      final map = Map<String, dynamic>.from(data);
+      final nested = map['currentLocation'] is Map
+          ? Map<String, dynamic>.from(map['currentLocation'] as Map)
+          : null;
+      final lat = map['latitude'] ?? nested?['latitude'];
+      final lng = map['longitude'] ?? nested?['longitude'];
+      if (lat == null || lng == null) return null;
+      final timestamp =
+          map['timestamp'] ?? nested?['timestamp'] ?? map['lastUpdate'];
+      return LiveLocation.fromJson({
+        'appointmentId': (map['appointmentId'] ?? appointmentId).toString(),
+        'workerId': (map['workerId'] ?? '').toString(),
+        'latitude': (lat as num).toDouble(),
+        'longitude': (lng as num).toDouble(),
+        'accuracy': ((map['accuracy'] ?? nested?['accuracy'] ?? 0) as num)
+            .toDouble(),
+        'timestamp': _toIsoString(timestamp),
+        'distance': map['distance'],
+        'eta': map['eta'],
+        'status': map['status'],
+      });
     } catch (e) {
       throw Exception('Error getting live tracking: $e');
     }
@@ -326,6 +364,16 @@ class RealtimePortalRepository {
     }
   }
 
+  /// Mark a conversation as read for the authenticated user.
+  Future<void> markConversationRead({required String conversationId}) async {
+    final response = await _apiMethod.markRealtimeConversationRead(
+      conversationId: conversationId,
+    );
+    if (response['success'] != true) {
+      throw Exception(response['message'] ?? 'Failed to mark conversation read');
+    }
+  }
+
   // ============================================================================
   // Digital Signature Methods
   // ============================================================================
@@ -344,7 +392,11 @@ class RealtimePortalRepository {
       );
 
       if (response['success'] == true && response['data'] != null) {
-        return DigitalSignature.fromJson(response['data']);
+        return DigitalSignature.fromJson(
+          _normalizeSignature(
+            Map<String, dynamic>.from(response['data'] as Map),
+          ),
+        );
       }
 
       throw Exception(response['message'] ?? 'Failed to save signature');
@@ -379,7 +431,11 @@ class RealtimePortalRepository {
       );
 
       if (response['success'] == true && response['data'] != null) {
-        return ServiceConfirmation.fromJson(response['data']);
+        return ServiceConfirmation.fromJson(
+          _normalizeConfirmation(
+            Map<String, dynamic>.from(response['data'] as Map),
+          ),
+        );
       }
 
       throw Exception(response['message'] ?? 'Failed to submit confirmation');
@@ -398,7 +454,11 @@ class RealtimePortalRepository {
       );
 
       if (response['success'] == true && response['data'] != null) {
-        return ServiceConfirmation.fromJson(response['data']);
+        return ServiceConfirmation.fromJson(
+          _normalizeConfirmation(
+            Map<String, dynamic>.from(response['data'] as Map),
+          ),
+        );
       }
 
       return null;

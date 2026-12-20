@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:carenest/app/core/services/navigation_service.dart';
 import 'package:carenest/app/shared/utils/navigation_helper.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import '../../notes/views/add_notes_view.dart';
+import 'package:carenest/app/features/realtime_portal/services/location_publisher.dart';
 import 'package:carenest/app/features/Appointment/widgets/shift_selection_dialog.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -323,6 +325,16 @@ class _ClientAndAppointmentDetailsState
         debugPrint(
           "Timer started successfully for ${widget.userEmail} - ${widget.clientEmail}",
         );
+        final tracking = _resolveActiveTrackingAppointment();
+        if (tracking != null) {
+          unawaited(
+            WorkerLocationPublisher.instance.start(
+              api: apiMethod,
+              appointmentId: tracking,
+              workerId: widget.userEmail,
+            ),
+          );
+        }
         return true;
       } else {
         debugPrint("Failed to start timer - another timer is running");
@@ -358,7 +370,43 @@ class _ClientAndAppointmentDetailsState
       debugPrint("Error stopping server timer: $e");
     } finally {
       await timerService.stopTimer();
+      await WorkerLocationPublisher.instance.stop(api: apiMethod);
     }
+  }
+
+  /// Appointment id of the shift being clocked into, matching the ids used by
+  /// the realtime portal (schedule item `_id`, else `<assignmentId>_<index>`).
+  String? _resolveActiveTrackingAppointment() {
+    final data = clientAndAppointmentData['data'];
+    if (data is! Map) return null;
+    dynamic assigned = data['assignedClient'];
+    if (assigned is List) {
+      assigned = assigned.firstWhere(
+        (c) => c is Map && c['clientEmail'] == widget.clientEmail,
+        orElse: () => null,
+      );
+    }
+    if (assigned is! Map) return null;
+
+    final assignmentId = (assigned['_id'] ?? assigned['id'] ?? '').toString();
+    final schedule = assigned['schedule'];
+    if (schedule is List && schedule.isNotEmpty) {
+      final now = DateTime.now();
+      final today =
+          '${now.year.toString().padLeft(4, '0')}-'
+          '${now.month.toString().padLeft(2, '0')}-'
+          '${now.day.toString().padLeft(2, '0')}';
+      var index = schedule.indexWhere(
+        (item) => item is Map && item['date']?.toString() == today,
+      );
+      if (index < 0) index = 0;
+      final item = schedule[index];
+      final scheduleId = item is Map ? (item['_id'] ?? '').toString() : '';
+      if (scheduleId.isNotEmpty) return scheduleId;
+      if (assignmentId.isNotEmpty) return '${assignmentId}_$index';
+      return null;
+    }
+    return assignmentId.isNotEmpty ? assignmentId : null;
   }
 
   void _showTimerConflictDialog(

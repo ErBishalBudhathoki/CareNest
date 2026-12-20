@@ -1,149 +1,104 @@
+import 'dart:async';
+
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/config/environment.dart';
+import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/realtime_tracking_viewmodel.dart';
-import 'package:carenest/app/features/realtime_portal/services/websocket_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-/// Live Tracking View
-/// Real-time worker location tracking with map
+/// Live Insights — worker location for the active shift.
+///
+/// Location updates are published by the worker's device to
+/// `POST /realtime-portal/tracking/update`; this screen polls
+/// `GET /realtime-portal/tracking/live/:appointmentId` every 10 seconds.
 class LiveTrackingView extends ConsumerStatefulWidget {
-  const LiveTrackingView({super.key});
+  final String? appointmentId;
+
+  const LiveTrackingView({super.key, this.appointmentId});
 
   @override
   ConsumerState<LiveTrackingView> createState() => _LiveTrackingViewState();
 }
 
 class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
-  /// Socket endpoint derived from the configured backend base URL
-  /// (https → wss), so realtime traffic uses the same encrypted host as the
-  /// API — never a hardcoded plaintext localhost URL.
-  static String _socketUrl() {
-    try {
-      final base = Uri.parse(AppConfig.baseUrl);
-      return base
-          .replace(
-            scheme: base.scheme == 'https' ? 'wss' : 'ws',
-            path: '',
-            query: null,
-            fragment: null,
-          )
-          .toString();
-    } catch (_) {
-      return '';
-    }
-  }
+  static const Duration _pollInterval = Duration(seconds: 10);
 
   GoogleMapController? _mapController;
-  final WebSocketService _wsService = WebSocketService();
   Set<Marker> _markers = {};
+  Timer? _pollTimer;
+  String? _appointmentId;
+  LatLng? _lastMapped;
 
   @override
   void initState() {
     super.initState();
-    if (kReleaseMode) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
+  }
+
+  void _bootstrap() {
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    final fromArgs = args?['appointmentId'] as String?;
+    final state = ref.read(realtimeTrackingViewModelProvider);
+    _appointmentId = (widget.appointmentId != null &&
+            widget.appointmentId!.isNotEmpty)
+        ? widget.appointmentId
+        : ((fromArgs != null && fromArgs.isNotEmpty)
+              ? fromArgs
+              : state.activeAppointmentId);
+
+    _applyLocation(state.liveLocation);
+
+    if (_appointmentId != null && _appointmentId!.isNotEmpty) {
+      _refresh(silent: state.liveLocation != null);
+      _pollTimer = Timer.periodic(
+        _pollInterval,
+        (_) => _refresh(silent: true),
+      );
+    }
+  }
+
+  Future<void> _refresh({required bool silent}) async {
+    final appointmentId = _appointmentId;
+    if (appointmentId == null || appointmentId.isEmpty) return;
+    await ref
+        .read(realtimeTrackingViewModelProvider.notifier)
+        .getLiveTracking(appointmentId: appointmentId, silent: silent);
+    if (!mounted) return;
+    _applyLocation(ref.read(realtimeTrackingViewModelProvider).liveLocation);
+  }
+
+  void _applyLocation(LiveLocation? location) {
+    if (location == null) {
+      if (_markers.isNotEmpty) {
+        setState(() {
+          _markers = {};
+          _lastMapped = null;
+        });
+      }
       return;
     }
-    final socketUrl = _socketUrl();
-    if (socketUrl.isEmpty) return;
-    _initializeWebSocket(socketUrl);
-  }
-
-  void _initializeWebSocket(String socketUrl) {
-    _wsService.connect(
-      serverUrl: socketUrl,
-      userId: 'client-123',
-      userType: 'client',
-      token: 'auth-token',
-    );
-
-    _wsService.onLocationUpdate = (location) {
-      ref
-          .read(realtimeTrackingViewModelProvider.notifier)
-          .handleLocationUpdate(location);
-      _updateMarker(location.latitude, location.longitude);
-    };
-
-    _wsService.onGeofenceEvent = (event) {
-      ref
-          .read(realtimeTrackingViewModelProvider.notifier)
-          .handleGeofenceEvent(event);
-      _showGeofenceAlert(event.event);
-    };
-  }
-
-  void _updateMarker(double lat, double lng) {
+    final position = LatLng(location.latitude, location.longitude);
+    if (_lastMapped == position && _markers.isNotEmpty) return;
+    _lastMapped = position;
     setState(() {
       _markers = {
         Marker(
           markerId: const MarkerId('worker'),
-          position: LatLng(lat, lng),
+          position: position,
           icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
           infoWindow: const InfoWindow(title: 'Worker Location'),
         ),
       };
     });
-
-    // Animate camera to new position
-    _mapController?.animateCamera(CameraUpdate.newLatLng(LatLng(lat, lng)));
-  }
-
-  void _showGeofenceAlert(String event) {
-    String message = '';
-    IconData icon = Icons.info;
-    Color color = Theme.of(context).colorScheme.primary;
-
-    switch (event) {
-      case 'approaching':
-        message = 'Worker is approaching your location';
-        icon = Icons.directions_walk;
-        color = BauhausDesign.error;
-        break;
-      case 'arrived':
-        message = 'Worker has arrived at your location';
-        icon = Icons.check_circle;
-        color = BauhausDesign.success;
-        break;
-      case 'departed':
-        message = 'Worker has left your location';
-        icon = Icons.exit_to_app;
-        color = BauhausDesign.error;
-        break;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(icon, color: Theme.of(context).colorScheme.onInverseSurface),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Location Update',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Text(message),
-                ],
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: color,
-        duration: const Duration(seconds: 3),
-      ),
-    );
+    _mapController?.animateCamera(CameraUpdate.newLatLng(position));
   }
 
   @override
   void dispose() {
-    _wsService.dispose();
+    _pollTimer?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
@@ -151,95 +106,10 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-
-    if (kReleaseMode) {
-      return Scaffold(
-        backgroundColor: colorScheme.surface,
-        appBar: AppBar(
-          backgroundColor: BauhausDesign.primary,
-          foregroundColor: colorScheme.onPrimary,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-          elevation: 0,
-          shape: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
-            ),
-          ),
-          centerTitle: true,
-          title: Text(
-            'Live Insights',
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
-              color: colorScheme.onPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.inverseSurface.withValues(alpha: 0.08),
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.location_off_rounded,
-                    color: Theme.of(context).colorScheme.primary,
-                    size: 48,
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    'Live insights are not available in this App Store build.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'The production socket endpoint is not enabled yet, so this screen is hidden from reviewers and users until it is fully configured.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.5,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     final state = ref.watch(realtimeTrackingViewModelProvider);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         backgroundColor: BauhausDesign.primary,
         foregroundColor: colorScheme.onPrimary,
@@ -266,6 +136,11 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
+          IconButton(
+            icon: Icon(Icons.refresh_rounded, color: colorScheme.onPrimary),
+            tooltip: 'Refresh',
+            onPressed: () => _refresh(silent: false),
+          ),
           if (state.isTracking)
             Container(
               margin: const EdgeInsets.only(right: 16),
@@ -296,11 +171,14 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
                 Expanded(
                   flex: 2,
                   child: GoogleMap(
-                    initialCameraPosition: const CameraPosition(
-                      target: LatLng(
-                        37.7749,
-                        -122.4194,
-                      ), // Default: San Francisco
+                    initialCameraPosition: CameraPosition(
+                      target:
+                          state.liveLocation != null
+                              ? LatLng(
+                                  state.liveLocation!.latitude,
+                                  state.liveLocation!.longitude,
+                                )
+                              : const LatLng(-33.8688, 151.2093),
                       zoom: 14,
                     ),
                     markers: _markers,
@@ -335,7 +213,7 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
                     ),
                     child: state.liveLocation != null
                         ? _buildLocationInfo(state)
-                        : _buildNoTracking(),
+                        : _buildNoTracking(state),
                   ),
                 ),
               ],
@@ -431,7 +309,9 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
     );
   }
 
-  Widget _buildNoTracking() {
+  Widget _buildNoTracking(RealtimeTrackingState state) {
+    final hasAppointment =
+        _appointmentId != null && _appointmentId!.isNotEmpty;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -439,9 +319,7 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
           Icon(
             Icons.location_off,
             size: 64,
-            color: Theme.of(context)
-                .colorScheme
-                .onSurfaceVariant, // Theme.of(context).colorScheme.onSurfaceVariant
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           SizedBox(height: 16),
           Text(
@@ -454,12 +332,14 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
           ),
           SizedBox(height: 8),
           Text(
-            'Insights will start when worker begins journey',
+            !hasAppointment
+                ? 'Select a client with a scheduled shift to see live insights.'
+                : (state.error != null
+                      ? 'Could not load live insights: ${state.error}'
+                      : 'Insights will start when the worker begins the journey.'),
             style: TextStyle(
               fontSize: 14,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurfaceVariant, // Theme.of(context).colorScheme.onSurfaceVariant
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             textAlign: TextAlign.center,
           ),
