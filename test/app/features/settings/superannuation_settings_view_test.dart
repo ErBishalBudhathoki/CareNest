@@ -66,6 +66,11 @@ void main() {
 
     expect(find.text('Example Super Fund'), findsOneWidget);
     expect(find.text('PERM9988'), findsOneWidget);
+    expect(find.text('Fund Name *'), findsOneWidget);
+    expect(find.text('Fund ABN *'), findsOneWidget);
+    expect(find.text('USI *'), findsOneWidget);
+    expect(find.text('Member / Account Number *'), findsOneWidget);
+    expect(find.text('Full Name (as on fund record) *'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key('super-member-number')),
@@ -96,6 +101,11 @@ void main() {
     await tester.tap(find.text('SMSF'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('super-smsf-esa')), findsOneWidget);
+    expect(find.text('SMSF Name *'), findsOneWidget);
+    expect(find.text('SMSF ABN *'), findsOneWidget);
+    expect(find.text('ESA (Electronic Service Address) *'), findsOneWidget);
+    expect(find.text('BSB *'), findsOneWidget);
+    expect(find.text('Account Number *'), findsOneWidget);
 
     // SMSF-specific fields are empty -> validation blocks the save.
     await tester.tap(find.text('SAVE SUPERANNUATION DETAILS'));

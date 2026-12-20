@@ -324,7 +324,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-fund-name'),
       controller: _fundNameCtrl,
-      label: 'Fund Name',
+      label: 'Fund Name *',
       hintText: 'Any super fund name',
       validator: _required,
     ),
@@ -332,7 +332,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-fund-abn'),
       controller: _fundAbnCtrl,
-      label: 'Fund ABN',
+      label: 'Fund ABN *',
       hintText: '12 345 678 901',
       keyboardType: TextInputType.number,
       inputFormatters: [
@@ -345,7 +345,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-usi'),
       controller: _usiCtrl,
-      label: 'USI',
+      label: 'USI *',
       hintText: 'Usually ABN + 3 digits',
       validator: _validateUsi,
     ),
@@ -353,7 +353,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-member-number'),
       controller: _memberNumberCtrl,
-      label: 'Member / Account Number',
+      label: 'Member / Account Number *',
       hintText: 'Your fund member number',
       validator: _validateMemberNumber,
     ),
@@ -361,7 +361,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-employee-name'),
       controller: _employeeNameCtrl,
-      label: 'Full Name (as on fund record)',
+      label: 'Full Name (as on fund record) *',
       hintText: 'Must match your fund record',
       validator: _required,
     ),
@@ -371,7 +371,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-fund-name'),
       controller: _fundNameCtrl,
-      label: 'SMSF Name',
+      label: 'SMSF Name *',
       hintText: 'e.g. Smith Family Super Fund',
       validator: _required,
     ),
@@ -379,7 +379,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-fund-abn'),
       controller: _fundAbnCtrl,
-      label: 'SMSF ABN',
+      label: 'SMSF ABN *',
       hintText: '12 345 678 901',
       keyboardType: TextInputType.number,
       inputFormatters: [
@@ -392,7 +392,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-smsf-esa'),
       controller: _smsfEsaCtrl,
-      label: 'ESA (Electronic Service Address)',
+      label: 'ESA (Electronic Service Address) *',
       hintText: 'Alphanumeric, no spaces',
       validator: _validateEsa,
     ),
@@ -400,7 +400,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-smsf-bsb'),
       controller: _smsfBsbCtrl,
-      label: 'BSB',
+      label: 'BSB *',
       hintText: 'XXX-XXX',
       keyboardType: TextInputType.number,
       inputFormatters: [
@@ -413,7 +413,7 @@ class _SuperannuationDetailsFormState
     BauhausTextField(
       key: const Key('super-smsf-account'),
       controller: _smsfAccountCtrl,
-      label: 'Account Number',
+      label: 'Account Number *',
       hintText: 'Up to 9 digits',
       keyboardType: TextInputType.number,
       inputFormatters: [
