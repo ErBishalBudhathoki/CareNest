@@ -21,6 +21,7 @@ import 'package:carenest/app/features/invoice/views/invoice_ai_consent_view.dart
 import 'package:carenest/app/features/invoice/views/invoice_ai_dashboard.dart';
 import 'package:carenest/app/features/invoice/views/client_invoice_run_view.dart';
 import 'package:carenest/app/features/payroll/views/payslips_view.dart';
+import 'package:carenest/app/features/settings/views/admin_superannuation_view.dart';
 import 'package:carenest/app/features/onboarding/views/admin/admin_onboarding_list_view.dart';
 import 'package:carenest/app/features/organization/views/organization_details_view.dart';
 import 'package:carenest/app/features/payroll/views/advanced_payroll_dashboard.dart';
@@ -535,6 +536,20 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       keywords: const ['pay slip', 'payslip', 'pdf', 'wages', 'schads'],
       destination: CommandDeskDestination.screen(
         (ctx) => PayslipsView(organizationId: ctx.organizationId ?? '', adminEmail: ctx.email),
+      ),
+    ),
+    CommandDeskItem(
+      id: 'superannuation-admin',
+      title: 'Superannuation',
+      subtitle: 'View and update super fund details per employee',
+      icon: Icons.savings_rounded,
+      domain: CommandDeskDomain.peoplePayroll,
+      keywords: const ['super', 'fund', 'member number', 'smsf', 'payslip'],
+      destination: CommandDeskDestination.screen(
+        (ctx) => AdminSuperannuationView(
+          organizationId: ctx.organizationId ?? '',
+          adminEmail: ctx.email,
+        ),
       ),
     ),
     CommandDeskItem(

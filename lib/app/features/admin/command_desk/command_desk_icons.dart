@@ -40,6 +40,7 @@ const Map<String, String> commandDesk3dIcons = {
   'payroll-adjustments': 'assets/icons/command_desk_3d/chart-increasing.png',
   'payroll-export': 'assets/icons/command_desk_3d/outbox-tray.png',
   'payslips': 'assets/icons/command_desk_3d/file-text.png',
+  'superannuation-admin': 'assets/icons/command_desk_3d/bank.png',
   'employee-pay-rates': 'assets/icons/command_desk_3d/coin.png',
   'earnings': 'assets/icons/command_desk_3d/money.png',
   'mileage': 'assets/icons/command_desk_3d/automobile.png',

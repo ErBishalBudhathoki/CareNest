@@ -13,7 +13,7 @@ class _FakeApiMethod extends Mock implements ApiMethod {
   Map<String, dynamic> superStep = {
     'status': 'completed',
     'fundType': 'apra',
-    'fundName': 'Rest Super',
+    'fundName': 'Example Super Fund',
     'fundAbn': '51824753556',
     'usi': 'STA0100AU',
     'memberNumber': 'PERM9988',
@@ -64,7 +64,7 @@ void main() {
     final api = _FakeApiMethod();
     await _pump(tester, api);
 
-    expect(find.text('Rest Super'), findsOneWidget);
+    expect(find.text('Example Super Fund'), findsOneWidget);
     expect(find.text('PERM9988'), findsOneWidget);
 
     await tester.enterText(
@@ -77,7 +77,7 @@ void main() {
 
     expect(api.lastUpdate, isNotNull);
     expect(api.lastUpdate!['fundType'], 'apra');
-    expect(api.lastUpdate!['fundName'], 'Rest Super');
+    expect(api.lastUpdate!['fundName'], 'Example Super Fund');
     expect(api.lastUpdate!['fundAbn'], '51824753556');
     expect(api.lastUpdate!['usi'], 'STA0100AU');
     expect(api.lastUpdate!['memberNumber'], 'NEWMEM123');

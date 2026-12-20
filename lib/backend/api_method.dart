@@ -5905,6 +5905,32 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  /// Admin: read an employee's superannuation details (org-scoped).
+  Future<Map<String, dynamic>> getEmployeeSuperannuation(String userId) async {
+    try {
+      return await get('api/onboarding/admin/superannuation/$userId');
+    } catch (e) {
+      debugPrint('Error loading employee superannuation: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  /// Admin: update an employee's superannuation details (org-scoped).
+  Future<Map<String, dynamic>> updateEmployeeSuperannuation(
+    String userId,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      return await put(
+        'api/onboarding/admin/superannuation/$userId',
+        body: data,
+      );
+    } catch (e) {
+      debugPrint('Error updating employee superannuation: $e');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
   /// Unified document email delivery through the organisation's Gmail mailbox.
   ///
   /// Returns `{success, data: {sentTo, fileName, messageId, duplicate, ...}}`
