@@ -33,36 +33,29 @@ class InvoiceAIConsentView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = BauhausDesign.getTextTheme(context);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         title: Text(
           'AI CONSENT',
           style: textTheme.titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+        shape: Border(bottom: BorderSide(color: colorScheme.outline, width: 2)),
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
+          icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
         ),
       ),
       body: SingleChildScrollView(
@@ -71,29 +64,39 @@ class InvoiceAIConsentView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
+              key: const Key('ai-consent-card'),
               width: double.infinity,
               padding: const EdgeInsets.all(BauhausDesign.space4),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.onPrimary,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 2,
-                ),
+                color: colorScheme.surface,
+                border: Border.all(color: colorScheme.outline, width: 2),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
+                boxShadow: const [
+                  BoxShadow(color: BauhausDesign.neoInk, offset: Offset(4, 4)),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.shield_outlined,
-                    color: BauhausDesign.primary,
-                    size: 32,
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      border: Border.all(color: colorScheme.outline, width: 2),
+                    ),
+                    child: Icon(
+                      Icons.shield_outlined,
+                      color: colorScheme.onPrimary,
+                      size: 30,
+                    ),
                   ),
                   const SizedBox(height: BauhausDesign.space3),
                   Text(
                     'AI-Powered Invoicing uses Google Gemini',
                     style: textTheme.titleLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -105,7 +108,7 @@ class InvoiceAIConsentView extends ConsumerWidget {
                     'Gemini model through our secure server (Google Cloud '
                     'Vertex AI).',
                     style: textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: BauhausDesign.space3),
@@ -114,7 +117,7 @@ class InvoiceAIConsentView extends ConsumerWidget {
                     'information is only used to provide the AI features you '
                     'request.',
                     style: textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: colorScheme.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -123,7 +126,10 @@ class InvoiceAIConsentView extends ConsumerWidget {
                     width: double.infinity,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: BauhausDesign.primary,
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
+                        side: BorderSide(color: colorScheme.outline, width: 2),
+                        shape: const RoundedRectangleBorder(),
                         padding: const EdgeInsets.symmetric(
                           vertical: BauhausDesign.space3,
                         ),
@@ -132,7 +138,7 @@ class InvoiceAIConsentView extends ConsumerWidget {
                       child: Text(
                         'I AGREE - ENABLE AI FEATURES',
                         style: textTheme.labelLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimary,
+                          color: colorScheme.onPrimary,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.1,
                         ),
@@ -144,13 +150,10 @@ class InvoiceAIConsentView extends ConsumerWidget {
                     width: double.infinity,
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(
-                          context,
-                        ).colorScheme.onSurface,
-                        side: BorderSide(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 2,
-                        ),
+                        foregroundColor: colorScheme.onSurface,
+                        backgroundColor: colorScheme.surface,
+                        side: BorderSide(color: colorScheme.outline, width: 2),
+                        shape: const RoundedRectangleBorder(),
                         padding: const EdgeInsets.symmetric(
                           vertical: BauhausDesign.space3,
                         ),
@@ -159,7 +162,7 @@ class InvoiceAIConsentView extends ConsumerWidget {
                       child: Text(
                         'NOT NOW',
                         style: textTheme.labelLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
+                          color: colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 1.1,
                         ),
