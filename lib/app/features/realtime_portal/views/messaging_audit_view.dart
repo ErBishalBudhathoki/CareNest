@@ -1,5 +1,6 @@
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
+import 'package:carenest/app/features/realtime_portal/utils/client_identity.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/messaging_viewmodel.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
@@ -75,12 +76,14 @@ final orgEmployeesProvider = FutureProvider.family
 class MessagingAuditView extends ConsumerStatefulWidget {
   final String? clientId;
   final String? clientName;
+  final String? clientEmail;
   final String? appointmentId;
 
   const MessagingAuditView({
     super.key,
     this.clientId,
     this.clientName,
+    this.clientEmail,
     this.appointmentId,
   });
 
@@ -91,6 +94,7 @@ class MessagingAuditView extends ConsumerStatefulWidget {
 class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
   String? _resolvedClientId;
   String? _resolvedClientName;
+  String? _resolvedClientEmail;
 
   @override
   void didChangeDependencies() {
@@ -102,6 +106,8 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
           widget.clientId ?? args?['clientId'] as String? ?? 'client_123';
       _resolvedClientName =
           widget.clientName ?? args?['clientName'] as String? ?? 'Client';
+      _resolvedClientEmail =
+          widget.clientEmail ?? args?['clientEmail'] as String?;
     }
   }
 
@@ -240,7 +246,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
           ),
           SizedBox(height: 4),
           Text(
-            'Client ID: ${_resolvedClientId ?? 'client_123'}',
+            'Client: ${resolveClientIdentifier(ref, clientId: _resolvedClientId, clientEmail: _resolvedClientEmail, fallbackName: _resolvedClientName)}',
             style: GoogleFonts.shareTechMono(
               fontSize: 11,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -286,7 +292,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
             ? thread.workerName!
             : employeesMap[thread.workerId] ??
                   employeesMap[thread.workerId.toLowerCase()] ??
-                  'Worker ${_shortId(thread.workerId)}';
+                  'Worker';
 
         return Container(
           decoration: BoxDecoration(
@@ -395,7 +401,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
         ? active.workerName!
         : employeesMap[active.workerId] ??
               employeesMap[active.workerId.toLowerCase()] ??
-              'Worker ${_shortId(active.workerId)}';
+              'Worker';
 
     return Column(
       children: [
@@ -556,10 +562,5 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
         ),
       ],
     );
-  }
-
-  String _shortId(String value) {
-    if (value.length <= 8) return value;
-    return value.substring(value.length - 8);
   }
 }

@@ -250,16 +250,11 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
     if (isWorkerPerspective) {
       return conversation.clientName?.isNotEmpty == true
           ? conversation.clientName!
-          : 'Client ${_shortId(conversation.clientId)}';
+          : 'Client';
     }
     return conversation.workerName?.isNotEmpty == true
         ? conversation.workerName!
-        : 'Worker ${_shortId(conversation.workerId)}';
-  }
-
-  String _shortId(String value) {
-    if (value.length <= 8) return value;
-    return value.substring(value.length - 8);
+        : 'Worker';
   }
 
   String _sanitizePreview(String? value) {

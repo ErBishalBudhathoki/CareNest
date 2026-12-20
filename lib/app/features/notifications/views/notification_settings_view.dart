@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/core/providers/app_providers.dart' as app_providers;
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
@@ -7,6 +8,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../models/notification_preferences.dart';
 import '../viewmodels/notification_preferences_viewmodel.dart';
+import 'package:carenest/app/features/realtime_portal/services/location_publisher.dart';
 
 /// OS-level notification permission status for the rationale banner.
 final _notificationPermissionProvider = FutureProvider<PermissionStatus>((
@@ -444,6 +446,24 @@ class NotificationSettingsView extends ConsumerWidget {
       padding: const EdgeInsets.all(BauhausDesign.space4),
       child: Column(
         children: [
+          _buildToggleRow(
+            context: context,
+            title: 'Share Live Location',
+            subtitle: 'Let your organisation see your location while on shift',
+            value: preferences.locationSharingEnabled,
+            icon: Icons.my_location_rounded,
+            variant: BauhausSwitchVariant.primary,
+            onChanged: (value) {
+              ref
+                  .read(notificationPreferencesViewModelProvider.notifier)
+                  .updateLocationSharingEnabled(value);
+              if (value) {
+                final api = ref.read(app_providers.apiMethodProvider);
+                WorkerLocationPublisher.instance.resume(api: api);
+              }
+            },
+          ),
+          const SizedBox(height: BauhausDesign.space3),
           _buildToggleRow(
             context: context,
             title: 'Geofence Notifications',

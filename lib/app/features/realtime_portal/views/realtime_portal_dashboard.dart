@@ -33,6 +33,7 @@ class _RealtimePortalDashboardState
   String? _loadedOrgId;
   String? _activeClientId;
   String? _activeClientName;
+  String? _activeClientEmail;
   String? _userIdentifier;
   String? _userName;
   UserRole? _userRole;
@@ -142,6 +143,7 @@ class _RealtimePortalDashboardState
       if (clients.isEmpty) {
         _activeClientId = null;
         _activeClientName = null;
+        _activeClientEmail = null;
       } else {
         final selectedClient = clients.firstWhere(
           (client) => client.id == _activeClientId,
@@ -149,6 +151,7 @@ class _RealtimePortalDashboardState
         );
         _activeClientId = selectedClient.id;
         _activeClientName = selectedClient.displayName;
+        _activeClientEmail = selectedClient.clientEmail;
       }
 
       final isAdmin = _userRole == UserRole.admin;
@@ -510,7 +513,7 @@ class _RealtimePortalDashboardState
           if (isAdmin && _loadedOrgId != null) ...[
             SizedBox(height: BauhausDesign.space2),
             Text(
-              'Organization Context: $_loadedOrgId • ${clientState.clients.length} clients fetched',
+              'Organization context loaded • ${clientState.clients.length} clients fetched',
               style: textTheme.bodySmall?.copyWith(
                 color: Theme.of(
                   context,
@@ -678,6 +681,7 @@ class _RealtimePortalDashboardState
                             setState(() {
                               _activeClientId = client.id;
                               _activeClientName = client.displayName;
+                              _activeClientEmail = client.clientEmail;
                             });
                             Navigator.pop(context);
                             if (_loadedOrgId != null) {
@@ -1339,6 +1343,7 @@ class _RealtimePortalDashboardState
               builder: (_) => MessagingAuditView(
                 clientId: _activeClientId!,
                 clientName: _activeClientName ?? 'Client',
+                clientEmail: _activeClientEmail,
               ),
             ),
           );
@@ -1362,6 +1367,7 @@ class _RealtimePortalDashboardState
               builder: (_) => AppointmentTimelineView(
                 clientId: _activeClientId!,
                 clientName: _activeClientName ?? 'Client',
+                clientEmail: _activeClientEmail,
               ),
             ),
           );
@@ -1395,6 +1401,7 @@ class _RealtimePortalDashboardState
               builder: (_) => AdminServiceConfirmationsView(
                 clientId: _activeClientId!,
                 clientName: _activeClientName ?? 'Client',
+                clientEmail: _activeClientEmail,
               ),
             ),
           );
@@ -1407,7 +1414,11 @@ class _RealtimePortalDashboardState
         Navigator.pushNamed(
           context,
           route,
-          arguments: {'clientId': _activeClientId},
+          arguments: {
+            'clientId': _activeClientId,
+            'clientName': _activeClientName,
+            'clientEmail': _activeClientEmail,
+          },
         );
         return;
       }
@@ -1420,6 +1431,7 @@ class _RealtimePortalDashboardState
             builder: (_) => AppointmentTimelineView(
               clientId: _activeClientId,
               clientName: _activeClientName,
+              clientEmail: _activeClientEmail,
             ),
           ),
         );

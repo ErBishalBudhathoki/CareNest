@@ -100,6 +100,18 @@ class SharedPreferencesUtils {
     } catch (_) {}
   }
 
+  static const String _kLocationSharingKey = 'share_location_during_shifts';
+
+  /// Worker preference: publish GPS to the realtime portal while on shift.
+  /// Defaults to enabled when the user has never changed the setting.
+  bool getLocationSharingEnabled() {
+    return _sharedPreferences?.getBool(_kLocationSharingKey) ?? true;
+  }
+
+  Future<void> setLocationSharingEnabled(bool enabled) async {
+    await _sharedPreferences?.setBool(_kLocationSharingKey, enabled);
+  }
+
   Future<void> setString(String key, String value) async {
     await _sharedPreferences?.setString(key, value);
   }

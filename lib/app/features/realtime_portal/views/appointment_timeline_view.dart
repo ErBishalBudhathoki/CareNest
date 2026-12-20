@@ -1,6 +1,7 @@
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/client_portal/models/client_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/views/admin_service_confirmations_view.dart';
+import 'package:carenest/app/features/realtime_portal/utils/client_identity.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
@@ -106,8 +107,14 @@ final timelineAppointmentsProvider = FutureProvider.family
 class AppointmentTimelineView extends ConsumerWidget {
   final String? clientId;
   final String? clientName;
+  final String? clientEmail;
 
-  const AppointmentTimelineView({super.key, this.clientId, this.clientName});
+  const AppointmentTimelineView({
+    super.key,
+    this.clientId,
+    this.clientName,
+    this.clientEmail,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -117,6 +124,8 @@ class AppointmentTimelineView extends ConsumerWidget {
         clientId ?? args?['clientId'] as String? ?? 'client_123';
     final resolvedClientName =
         clientName ?? args?['clientName'] as String? ?? 'Client';
+    final resolvedClientEmail =
+        clientEmail ?? args?['clientEmail'] as String?;
 
     final timelineState = ref.watch(
       timelineAppointmentsProvider(resolvedClientId),
@@ -176,8 +185,10 @@ class AppointmentTimelineView extends ConsumerWidget {
           // Client context strip
           _buildClientContextStrip(
             context,
+            ref,
             resolvedClientName,
             resolvedClientId,
+            resolvedClientEmail,
           ),
 
           Expanded(
@@ -237,9 +248,17 @@ class AppointmentTimelineView extends ConsumerWidget {
 
   Widget _buildClientContextStrip(
     BuildContext context,
+    WidgetRef ref,
     String resolvedClientName,
     String resolvedClientId,
+    String? resolvedClientEmail,
   ) {
+    final clientIdentifier = resolveClientIdentifier(
+      ref,
+      clientId: resolvedClientId,
+      clientEmail: resolvedClientEmail,
+      fallbackName: resolvedClientName,
+    );
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -276,7 +295,7 @@ class AppointmentTimelineView extends ConsumerWidget {
           ),
           SizedBox(height: 4),
           Text(
-            'Client ID: $resolvedClientId',
+            'Client: $clientIdentifier',
             style: GoogleFonts.shareTechMono(
               fontSize: 11,
               color: Theme.of(context).colorScheme.onSurfaceVariant,

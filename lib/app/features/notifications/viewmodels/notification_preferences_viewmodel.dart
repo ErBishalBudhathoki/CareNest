@@ -106,6 +106,9 @@ class NotificationPreferencesViewModel
         state = AsyncData(preferences);
         _hasUnsavedChanges = false;
         _saveError = null;
+        await _sharedPrefs.setLocationSharingEnabled(
+          preferences.locationSharingEnabled,
+        );
         return state.value!;
       }
 
@@ -192,6 +195,23 @@ class NotificationPreferencesViewModel
     state = AsyncData(updatedPrefs);
     _hasUnsavedChanges = true;
     _saveError = null;
+  }
+
+  Future<void> updateLocationSharingEnabled(bool enabled) async {
+    final currentPrefs = state.value;
+    if (currentPrefs == null) return;
+
+    final updatedPrefs = currentPrefs.copyWith(
+      locationSharingEnabled: enabled,
+      lastUpdated: DateTime.now(),
+    );
+
+    state = AsyncData(updatedPrefs);
+    _hasUnsavedChanges = true;
+    _saveError = null;
+    // Cache immediately so the location publisher honours the choice even
+    // before the preferences are saved to the backend.
+    await _sharedPrefs.setLocationSharingEnabled(enabled);
   }
 
   Future<void> updateGeofenceEnabled(bool enabled) async {
@@ -317,6 +337,9 @@ class NotificationPreferencesViewModel
       }
 
       state = AsyncData(preferences.copyWith(userId: resolvedIdentifier));
+      await _sharedPrefs.setLocationSharingEnabled(
+        preferences.locationSharingEnabled,
+      );
       _hasUnsavedChanges = false;
       _lastSavedAt = DateTime.now();
       _saveError = null;

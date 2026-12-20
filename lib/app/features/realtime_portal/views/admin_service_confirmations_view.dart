@@ -1,6 +1,7 @@
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/client_portal/models/client_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
+import 'package:carenest/app/features/realtime_portal/utils/client_identity.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
@@ -37,11 +38,13 @@ final serviceConfirmationDetailsProvider = FutureProvider.family
 class AdminServiceConfirmationsView extends ConsumerWidget {
   final String clientId;
   final String clientName;
+  final String? clientEmail;
 
   const AdminServiceConfirmationsView({
     super.key,
     required this.clientId,
     required this.clientName,
+    this.clientEmail,
   });
 
   @override
@@ -97,7 +100,7 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Context strip
-          _buildClientContextStrip(context),
+          _buildClientContextStrip(context, ref),
 
           Expanded(
             child: historyState.when(
@@ -152,7 +155,7 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
     );
   }
 
-  Widget _buildClientContextStrip(BuildContext context) {
+  Widget _buildClientContextStrip(BuildContext context, WidgetRef ref) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -189,7 +192,7 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
           ),
           SizedBox(height: 4),
           Text(
-            'Client ID: $clientId',
+            'Client: ${resolveClientIdentifier(ref, clientId: clientId, clientEmail: clientEmail, fallbackName: clientName)}',
             style: GoogleFonts.shareTechMono(
               fontSize: 11,
               color: Theme.of(context).colorScheme.onSurfaceVariant,

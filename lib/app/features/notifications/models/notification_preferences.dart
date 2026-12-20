@@ -31,6 +31,7 @@ abstract class NotificationPreferences with _$NotificationPreferences {
     required QuietHours quietHours,
     @Default(true) bool smartTimingEnabled,
     @Default(true) bool geofenceEnabled,
+    @Default(true) bool locationSharingEnabled,
     @Default(5.0) double geofenceRadiusKm,
     @Default(true) bool soundEnabled,
     @Default(true) bool vibrationEnabled,

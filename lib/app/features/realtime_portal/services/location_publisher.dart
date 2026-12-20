@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -16,12 +17,25 @@ class WorkerLocationPublisher {
   Timer? _timer;
   String? _appointmentId;
   String? _workerId;
+  String? _lastAppointmentId;
+  String? _lastWorkerId;
   bool _publishing = false;
 
   bool get isPublishing => _timer != null;
 
   /// Start (or switch) publishing for [appointmentId]. Safe to call again with
   /// the same ids.
+  Future<bool> _sharingEnabled() async {
+    try {
+      final prefs = SharedPreferencesUtils();
+      await prefs.init();
+      return prefs.getLocationSharingEnabled();
+    } catch (e) {
+      debugPrint('WorkerLocationPublisher: settings read failed: $e');
+      return true;
+    }
+  }
+
   Future<void> start({
     required ApiMethod api,
     required String appointmentId,
@@ -34,6 +48,13 @@ class WorkerLocationPublisher {
       return;
     }
     await stop(api: api);
+    // Remember the shift so enabling sharing mid-shift can resume publishing.
+    _lastAppointmentId = appointmentId;
+    _lastWorkerId = workerId;
+    if (!await _sharingEnabled()) {
+      debugPrint('WorkerLocationPublisher: location sharing disabled');
+      return;
+    }
     _appointmentId = appointmentId;
     _workerId = workerId;
 
@@ -62,6 +83,10 @@ class WorkerLocationPublisher {
 
     _publishing = true;
     try {
+      if (!await _sharingEnabled()) {
+        await stop(api: api);
+        return;
+      }
       final permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
@@ -85,6 +110,16 @@ class WorkerLocationPublisher {
     } finally {
       _publishing = false;
     }
+  }
+
+  /// Resume publishing for the last shift if sharing was turned back on
+  /// mid-shift.
+  Future<void> resume({required ApiMethod api}) async {
+    if (_timer != null) return;
+    final appointmentId = _lastAppointmentId;
+    final workerId = _lastWorkerId;
+    if (appointmentId == null || workerId == null) return;
+    await start(api: api, appointmentId: appointmentId, workerId: workerId);
   }
 
   /// Stop publishing and close the tracking session.

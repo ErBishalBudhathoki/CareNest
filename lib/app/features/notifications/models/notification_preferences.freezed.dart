@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NotificationPreferences {
 
- String get userId; Map<NotificationCategory, bool> get categoryEnabled; Map<NotificationCategory, List<NotificationChannel>> get categoryChannels; QuietHours get quietHours; bool get smartTimingEnabled; bool get geofenceEnabled; double get geofenceRadiusKm; bool get soundEnabled; bool get vibrationEnabled; bool get badgeEnabled; DateTime? get lastUpdated;
+ String get userId; Map<NotificationCategory, bool> get categoryEnabled; Map<NotificationCategory, List<NotificationChannel>> get categoryChannels; QuietHours get quietHours; bool get smartTimingEnabled; bool get geofenceEnabled; bool get locationSharingEnabled; double get geofenceRadiusKm; bool get soundEnabled; bool get vibrationEnabled; bool get badgeEnabled; DateTime? get lastUpdated;
 /// Create a copy of NotificationPreferences
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $NotificationPreferencesCopyWith<NotificationPreferences> get copyWith => _$Noti
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPreferences&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other.categoryEnabled, categoryEnabled)&&const DeepCollectionEquality().equals(other.categoryChannels, categoryChannels)&&(identical(other.quietHours, quietHours) || other.quietHours == quietHours)&&(identical(other.smartTimingEnabled, smartTimingEnabled) || other.smartTimingEnabled == smartTimingEnabled)&&(identical(other.geofenceEnabled, geofenceEnabled) || other.geofenceEnabled == geofenceEnabled)&&(identical(other.geofenceRadiusKm, geofenceRadiusKm) || other.geofenceRadiusKm == geofenceRadiusKm)&&(identical(other.soundEnabled, soundEnabled) || other.soundEnabled == soundEnabled)&&(identical(other.vibrationEnabled, vibrationEnabled) || other.vibrationEnabled == vibrationEnabled)&&(identical(other.badgeEnabled, badgeEnabled) || other.badgeEnabled == badgeEnabled)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationPreferences&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other.categoryEnabled, categoryEnabled)&&const DeepCollectionEquality().equals(other.categoryChannels, categoryChannels)&&(identical(other.quietHours, quietHours) || other.quietHours == quietHours)&&(identical(other.smartTimingEnabled, smartTimingEnabled) || other.smartTimingEnabled == smartTimingEnabled)&&(identical(other.geofenceEnabled, geofenceEnabled) || other.geofenceEnabled == geofenceEnabled)&&(identical(other.locationSharingEnabled, locationSharingEnabled) || other.locationSharingEnabled == locationSharingEnabled)&&(identical(other.geofenceRadiusKm, geofenceRadiusKm) || other.geofenceRadiusKm == geofenceRadiusKm)&&(identical(other.soundEnabled, soundEnabled) || other.soundEnabled == soundEnabled)&&(identical(other.vibrationEnabled, vibrationEnabled) || other.vibrationEnabled == vibrationEnabled)&&(identical(other.badgeEnabled, badgeEnabled) || other.badgeEnabled == badgeEnabled)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(categoryEnabled),const DeepCollectionEquality().hash(categoryChannels),quietHours,smartTimingEnabled,geofenceEnabled,geofenceRadiusKm,soundEnabled,vibrationEnabled,badgeEnabled,lastUpdated);
+int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(categoryEnabled),const DeepCollectionEquality().hash(categoryChannels),quietHours,smartTimingEnabled,geofenceEnabled,locationSharingEnabled,geofenceRadiusKm,soundEnabled,vibrationEnabled,badgeEnabled,lastUpdated);
 
 @override
 String toString() {
-  return 'NotificationPreferences(userId: $userId, categoryEnabled: $categoryEnabled, categoryChannels: $categoryChannels, quietHours: $quietHours, smartTimingEnabled: $smartTimingEnabled, geofenceEnabled: $geofenceEnabled, geofenceRadiusKm: $geofenceRadiusKm, soundEnabled: $soundEnabled, vibrationEnabled: $vibrationEnabled, badgeEnabled: $badgeEnabled, lastUpdated: $lastUpdated)';
+  return 'NotificationPreferences(userId: $userId, categoryEnabled: $categoryEnabled, categoryChannels: $categoryChannels, quietHours: $quietHours, smartTimingEnabled: $smartTimingEnabled, geofenceEnabled: $geofenceEnabled, locationSharingEnabled: $locationSharingEnabled, geofenceRadiusKm: $geofenceRadiusKm, soundEnabled: $soundEnabled, vibrationEnabled: $vibrationEnabled, badgeEnabled: $badgeEnabled, lastUpdated: $lastUpdated)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $NotificationPreferencesCopyWith<$Res>  {
   factory $NotificationPreferencesCopyWith(NotificationPreferences value, $Res Function(NotificationPreferences) _then) = _$NotificationPreferencesCopyWithImpl;
 @useResult
 $Res call({
- String userId, Map<NotificationCategory, bool> categoryEnabled, Map<NotificationCategory, List<NotificationChannel>> categoryChannels, QuietHours quietHours, bool smartTimingEnabled, bool geofenceEnabled, double geofenceRadiusKm, bool soundEnabled, bool vibrationEnabled, bool badgeEnabled, DateTime? lastUpdated
+ String userId, Map<NotificationCategory, bool> categoryEnabled, Map<NotificationCategory, List<NotificationChannel>> categoryChannels, QuietHours quietHours, bool smartTimingEnabled, bool geofenceEnabled, bool locationSharingEnabled, double geofenceRadiusKm, bool soundEnabled, bool vibrationEnabled, bool badgeEnabled, DateTime? lastUpdated
 });
 
 
@@ -65,7 +65,7 @@ class _$NotificationPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of NotificationPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? categoryEnabled = null,Object? categoryChannels = null,Object? quietHours = null,Object? smartTimingEnabled = null,Object? geofenceEnabled = null,Object? geofenceRadiusKm = null,Object? soundEnabled = null,Object? vibrationEnabled = null,Object? badgeEnabled = null,Object? lastUpdated = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? userId = null,Object? categoryEnabled = null,Object? categoryChannels = null,Object? quietHours = null,Object? smartTimingEnabled = null,Object? geofenceEnabled = null,Object? locationSharingEnabled = null,Object? geofenceRadiusKm = null,Object? soundEnabled = null,Object? vibrationEnabled = null,Object? badgeEnabled = null,Object? lastUpdated = freezed,}) {
   return _then(_self.copyWith(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,categoryEnabled: null == categoryEnabled ? _self.categoryEnabled : categoryEnabled // ignore: cast_nullable_to_non_nullable
@@ -73,6 +73,7 @@ as Map<NotificationCategory, bool>,categoryChannels: null == categoryChannels ? 
 as Map<NotificationCategory, List<NotificationChannel>>,quietHours: null == quietHours ? _self.quietHours : quietHours // ignore: cast_nullable_to_non_nullable
 as QuietHours,smartTimingEnabled: null == smartTimingEnabled ? _self.smartTimingEnabled : smartTimingEnabled // ignore: cast_nullable_to_non_nullable
 as bool,geofenceEnabled: null == geofenceEnabled ? _self.geofenceEnabled : geofenceEnabled // ignore: cast_nullable_to_non_nullable
+as bool,locationSharingEnabled: null == locationSharingEnabled ? _self.locationSharingEnabled : locationSharingEnabled // ignore: cast_nullable_to_non_nullable
 as bool,geofenceRadiusKm: null == geofenceRadiusKm ? _self.geofenceRadiusKm : geofenceRadiusKm // ignore: cast_nullable_to_non_nullable
 as double,soundEnabled: null == soundEnabled ? _self.soundEnabled : soundEnabled // ignore: cast_nullable_to_non_nullable
 as bool,vibrationEnabled: null == vibrationEnabled ? _self.vibrationEnabled : vibrationEnabled // ignore: cast_nullable_to_non_nullable
@@ -172,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  Map<NotificationCategory, bool> categoryEnabled,  Map<NotificationCategory, List<NotificationChannel>> categoryChannels,  QuietHours quietHours,  bool smartTimingEnabled,  bool geofenceEnabled,  double geofenceRadiusKm,  bool soundEnabled,  bool vibrationEnabled,  bool badgeEnabled,  DateTime? lastUpdated)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String userId,  Map<NotificationCategory, bool> categoryEnabled,  Map<NotificationCategory, List<NotificationChannel>> categoryChannels,  QuietHours quietHours,  bool smartTimingEnabled,  bool geofenceEnabled,  bool locationSharingEnabled,  double geofenceRadiusKm,  bool soundEnabled,  bool vibrationEnabled,  bool badgeEnabled,  DateTime? lastUpdated)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationPreferences() when $default != null:
-return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.quietHours,_that.smartTimingEnabled,_that.geofenceEnabled,_that.geofenceRadiusKm,_that.soundEnabled,_that.vibrationEnabled,_that.badgeEnabled,_that.lastUpdated);case _:
+return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.quietHours,_that.smartTimingEnabled,_that.geofenceEnabled,_that.locationSharingEnabled,_that.geofenceRadiusKm,_that.soundEnabled,_that.vibrationEnabled,_that.badgeEnabled,_that.lastUpdated);case _:
   return orElse();
 
 }
@@ -193,10 +194,10 @@ return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  Map<NotificationCategory, bool> categoryEnabled,  Map<NotificationCategory, List<NotificationChannel>> categoryChannels,  QuietHours quietHours,  bool smartTimingEnabled,  bool geofenceEnabled,  double geofenceRadiusKm,  bool soundEnabled,  bool vibrationEnabled,  bool badgeEnabled,  DateTime? lastUpdated)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String userId,  Map<NotificationCategory, bool> categoryEnabled,  Map<NotificationCategory, List<NotificationChannel>> categoryChannels,  QuietHours quietHours,  bool smartTimingEnabled,  bool geofenceEnabled,  bool locationSharingEnabled,  double geofenceRadiusKm,  bool soundEnabled,  bool vibrationEnabled,  bool badgeEnabled,  DateTime? lastUpdated)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationPreferences():
-return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.quietHours,_that.smartTimingEnabled,_that.geofenceEnabled,_that.geofenceRadiusKm,_that.soundEnabled,_that.vibrationEnabled,_that.badgeEnabled,_that.lastUpdated);case _:
+return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.quietHours,_that.smartTimingEnabled,_that.geofenceEnabled,_that.locationSharingEnabled,_that.geofenceRadiusKm,_that.soundEnabled,_that.vibrationEnabled,_that.badgeEnabled,_that.lastUpdated);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +214,10 @@ return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  Map<NotificationCategory, bool> categoryEnabled,  Map<NotificationCategory, List<NotificationChannel>> categoryChannels,  QuietHours quietHours,  bool smartTimingEnabled,  bool geofenceEnabled,  double geofenceRadiusKm,  bool soundEnabled,  bool vibrationEnabled,  bool badgeEnabled,  DateTime? lastUpdated)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String userId,  Map<NotificationCategory, bool> categoryEnabled,  Map<NotificationCategory, List<NotificationChannel>> categoryChannels,  QuietHours quietHours,  bool smartTimingEnabled,  bool geofenceEnabled,  bool locationSharingEnabled,  double geofenceRadiusKm,  bool soundEnabled,  bool vibrationEnabled,  bool badgeEnabled,  DateTime? lastUpdated)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationPreferences() when $default != null:
-return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.quietHours,_that.smartTimingEnabled,_that.geofenceEnabled,_that.geofenceRadiusKm,_that.soundEnabled,_that.vibrationEnabled,_that.badgeEnabled,_that.lastUpdated);case _:
+return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.quietHours,_that.smartTimingEnabled,_that.geofenceEnabled,_that.locationSharingEnabled,_that.geofenceRadiusKm,_that.soundEnabled,_that.vibrationEnabled,_that.badgeEnabled,_that.lastUpdated);case _:
   return null;
 
 }
@@ -228,7 +229,7 @@ return $default(_that.userId,_that.categoryEnabled,_that.categoryChannels,_that.
 @JsonSerializable()
 
 class _NotificationPreferences implements NotificationPreferences {
-  const _NotificationPreferences({required this.userId, required final  Map<NotificationCategory, bool> categoryEnabled, required final  Map<NotificationCategory, List<NotificationChannel>> categoryChannels, required this.quietHours, this.smartTimingEnabled = true, this.geofenceEnabled = true, this.geofenceRadiusKm = 5.0, this.soundEnabled = true, this.vibrationEnabled = true, this.badgeEnabled = true, this.lastUpdated}): _categoryEnabled = categoryEnabled,_categoryChannels = categoryChannels;
+  const _NotificationPreferences({required this.userId, required final  Map<NotificationCategory, bool> categoryEnabled, required final  Map<NotificationCategory, List<NotificationChannel>> categoryChannels, required this.quietHours, this.smartTimingEnabled = true, this.geofenceEnabled = true, this.locationSharingEnabled = true, this.geofenceRadiusKm = 5.0, this.soundEnabled = true, this.vibrationEnabled = true, this.badgeEnabled = true, this.lastUpdated}): _categoryEnabled = categoryEnabled,_categoryChannels = categoryChannels;
   factory _NotificationPreferences.fromJson(Map<String, dynamic> json) => _$NotificationPreferencesFromJson(json);
 
 @override final  String userId;
@@ -249,6 +250,7 @@ class _NotificationPreferences implements NotificationPreferences {
 @override final  QuietHours quietHours;
 @override@JsonKey() final  bool smartTimingEnabled;
 @override@JsonKey() final  bool geofenceEnabled;
+@override@JsonKey() final  bool locationSharingEnabled;
 @override@JsonKey() final  double geofenceRadiusKm;
 @override@JsonKey() final  bool soundEnabled;
 @override@JsonKey() final  bool vibrationEnabled;
@@ -268,16 +270,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPreferences&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other._categoryEnabled, _categoryEnabled)&&const DeepCollectionEquality().equals(other._categoryChannels, _categoryChannels)&&(identical(other.quietHours, quietHours) || other.quietHours == quietHours)&&(identical(other.smartTimingEnabled, smartTimingEnabled) || other.smartTimingEnabled == smartTimingEnabled)&&(identical(other.geofenceEnabled, geofenceEnabled) || other.geofenceEnabled == geofenceEnabled)&&(identical(other.geofenceRadiusKm, geofenceRadiusKm) || other.geofenceRadiusKm == geofenceRadiusKm)&&(identical(other.soundEnabled, soundEnabled) || other.soundEnabled == soundEnabled)&&(identical(other.vibrationEnabled, vibrationEnabled) || other.vibrationEnabled == vibrationEnabled)&&(identical(other.badgeEnabled, badgeEnabled) || other.badgeEnabled == badgeEnabled)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationPreferences&&(identical(other.userId, userId) || other.userId == userId)&&const DeepCollectionEquality().equals(other._categoryEnabled, _categoryEnabled)&&const DeepCollectionEquality().equals(other._categoryChannels, _categoryChannels)&&(identical(other.quietHours, quietHours) || other.quietHours == quietHours)&&(identical(other.smartTimingEnabled, smartTimingEnabled) || other.smartTimingEnabled == smartTimingEnabled)&&(identical(other.geofenceEnabled, geofenceEnabled) || other.geofenceEnabled == geofenceEnabled)&&(identical(other.locationSharingEnabled, locationSharingEnabled) || other.locationSharingEnabled == locationSharingEnabled)&&(identical(other.geofenceRadiusKm, geofenceRadiusKm) || other.geofenceRadiusKm == geofenceRadiusKm)&&(identical(other.soundEnabled, soundEnabled) || other.soundEnabled == soundEnabled)&&(identical(other.vibrationEnabled, vibrationEnabled) || other.vibrationEnabled == vibrationEnabled)&&(identical(other.badgeEnabled, badgeEnabled) || other.badgeEnabled == badgeEnabled)&&(identical(other.lastUpdated, lastUpdated) || other.lastUpdated == lastUpdated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(_categoryEnabled),const DeepCollectionEquality().hash(_categoryChannels),quietHours,smartTimingEnabled,geofenceEnabled,geofenceRadiusKm,soundEnabled,vibrationEnabled,badgeEnabled,lastUpdated);
+int get hashCode => Object.hash(runtimeType,userId,const DeepCollectionEquality().hash(_categoryEnabled),const DeepCollectionEquality().hash(_categoryChannels),quietHours,smartTimingEnabled,geofenceEnabled,locationSharingEnabled,geofenceRadiusKm,soundEnabled,vibrationEnabled,badgeEnabled,lastUpdated);
 
 @override
 String toString() {
-  return 'NotificationPreferences(userId: $userId, categoryEnabled: $categoryEnabled, categoryChannels: $categoryChannels, quietHours: $quietHours, smartTimingEnabled: $smartTimingEnabled, geofenceEnabled: $geofenceEnabled, geofenceRadiusKm: $geofenceRadiusKm, soundEnabled: $soundEnabled, vibrationEnabled: $vibrationEnabled, badgeEnabled: $badgeEnabled, lastUpdated: $lastUpdated)';
+  return 'NotificationPreferences(userId: $userId, categoryEnabled: $categoryEnabled, categoryChannels: $categoryChannels, quietHours: $quietHours, smartTimingEnabled: $smartTimingEnabled, geofenceEnabled: $geofenceEnabled, locationSharingEnabled: $locationSharingEnabled, geofenceRadiusKm: $geofenceRadiusKm, soundEnabled: $soundEnabled, vibrationEnabled: $vibrationEnabled, badgeEnabled: $badgeEnabled, lastUpdated: $lastUpdated)';
 }
 
 
@@ -288,7 +290,7 @@ abstract mixin class _$NotificationPreferencesCopyWith<$Res> implements $Notific
   factory _$NotificationPreferencesCopyWith(_NotificationPreferences value, $Res Function(_NotificationPreferences) _then) = __$NotificationPreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- String userId, Map<NotificationCategory, bool> categoryEnabled, Map<NotificationCategory, List<NotificationChannel>> categoryChannels, QuietHours quietHours, bool smartTimingEnabled, bool geofenceEnabled, double geofenceRadiusKm, bool soundEnabled, bool vibrationEnabled, bool badgeEnabled, DateTime? lastUpdated
+ String userId, Map<NotificationCategory, bool> categoryEnabled, Map<NotificationCategory, List<NotificationChannel>> categoryChannels, QuietHours quietHours, bool smartTimingEnabled, bool geofenceEnabled, bool locationSharingEnabled, double geofenceRadiusKm, bool soundEnabled, bool vibrationEnabled, bool badgeEnabled, DateTime? lastUpdated
 });
 
 
@@ -305,7 +307,7 @@ class __$NotificationPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of NotificationPreferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? categoryEnabled = null,Object? categoryChannels = null,Object? quietHours = null,Object? smartTimingEnabled = null,Object? geofenceEnabled = null,Object? geofenceRadiusKm = null,Object? soundEnabled = null,Object? vibrationEnabled = null,Object? badgeEnabled = null,Object? lastUpdated = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? categoryEnabled = null,Object? categoryChannels = null,Object? quietHours = null,Object? smartTimingEnabled = null,Object? geofenceEnabled = null,Object? locationSharingEnabled = null,Object? geofenceRadiusKm = null,Object? soundEnabled = null,Object? vibrationEnabled = null,Object? badgeEnabled = null,Object? lastUpdated = freezed,}) {
   return _then(_NotificationPreferences(
 userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,categoryEnabled: null == categoryEnabled ? _self._categoryEnabled : categoryEnabled // ignore: cast_nullable_to_non_nullable
@@ -313,6 +315,7 @@ as Map<NotificationCategory, bool>,categoryChannels: null == categoryChannels ? 
 as Map<NotificationCategory, List<NotificationChannel>>,quietHours: null == quietHours ? _self.quietHours : quietHours // ignore: cast_nullable_to_non_nullable
 as QuietHours,smartTimingEnabled: null == smartTimingEnabled ? _self.smartTimingEnabled : smartTimingEnabled // ignore: cast_nullable_to_non_nullable
 as bool,geofenceEnabled: null == geofenceEnabled ? _self.geofenceEnabled : geofenceEnabled // ignore: cast_nullable_to_non_nullable
+as bool,locationSharingEnabled: null == locationSharingEnabled ? _self.locationSharingEnabled : locationSharingEnabled // ignore: cast_nullable_to_non_nullable
 as bool,geofenceRadiusKm: null == geofenceRadiusKm ? _self.geofenceRadiusKm : geofenceRadiusKm // ignore: cast_nullable_to_non_nullable
 as double,soundEnabled: null == soundEnabled ? _self.soundEnabled : soundEnabled // ignore: cast_nullable_to_non_nullable
 as bool,vibrationEnabled: null == vibrationEnabled ? _self.vibrationEnabled : vibrationEnabled // ignore: cast_nullable_to_non_nullable

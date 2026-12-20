@@ -97,6 +97,21 @@ class _ClientAndAppointmentDetailsState
                 : null;
           });
           _startAnimations();
+          // If the shift timer was restored after an app restart, resume
+          // publishing live location for the realtime portal.
+          if (timerModel.isRunning &&
+              timerModel.getTimerClientEmail() == widget.clientEmail) {
+            final tracking = _resolveActiveTrackingAppointment();
+            if (tracking != null) {
+              unawaited(
+                WorkerLocationPublisher.instance.start(
+                  api: apiMethod,
+                  appointmentId: tracking,
+                  workerId: widget.userEmail,
+                ),
+              );
+            }
+          }
         })
         .catchError((Object error, StackTrace stack) {
           // Never leave the screen on the loading spinner: fall back to the
@@ -396,9 +411,32 @@ class _ClientAndAppointmentDetailsState
           '${now.year.toString().padLeft(4, '0')}-'
           '${now.month.toString().padLeft(2, '0')}-'
           '${now.day.toString().padLeft(2, '0')}';
-      var index = schedule.indexWhere(
-        (item) => item is Map && item['date']?.toString() == today,
-      );
+      final nowMinutes = now.hour * 60 + now.minute;
+
+      // Prefer today's slot whose window covers now (local wall clock); fall
+      // back to the first slot dated today, then the first slot.
+      var index = -1;
+      for (var i = 0; i < schedule.length; i++) {
+        final item = schedule[i];
+        if (item is! Map || item['date']?.toString() != today) continue;
+        final start = _parseMinutesOfDay(item['startTime']);
+        final end = _parseMinutesOfDay(item['endTime']);
+        if (start == null || end == null) continue;
+        final endAdjusted = end <= start ? end + 24 * 60 : end;
+        final nowAdjusted =
+            nowMinutes < start && endAdjusted > 24 * 60
+                ? nowMinutes + 24 * 60
+                : nowMinutes;
+        if (nowAdjusted >= start && nowAdjusted <= endAdjusted) {
+          index = i;
+          break;
+        }
+      }
+      if (index < 0) {
+        index = schedule.indexWhere(
+          (item) => item is Map && item['date']?.toString() == today,
+        );
+      }
       if (index < 0) index = 0;
       final item = schedule[index];
       final scheduleId = item is Map ? (item['_id'] ?? '').toString() : '';
@@ -407,6 +445,19 @@ class _ClientAndAppointmentDetailsState
       return null;
     }
     return assignmentId.isNotEmpty ? assignmentId : null;
+  }
+
+  int? _parseMinutesOfDay(dynamic value) {
+    final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(
+      (value ?? '').toString().trim(),
+    );
+    if (match == null) return null;
+    final hours = int.tryParse(match.group(1)!);
+    final minutes = int.tryParse(match.group(2)!);
+    if (hours == null || minutes == null || hours > 23 || minutes > 59) {
+      return null;
+    }
+    return hours * 60 + minutes;
   }
 
   void _showTimerConflictDialog(
