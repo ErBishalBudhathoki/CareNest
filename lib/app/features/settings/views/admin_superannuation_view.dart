@@ -196,124 +196,149 @@ class _AdminSuperannuationViewState
         email.toLowerCase() == widget.adminEmail.toLowerCase();
     final name = _displayName(employee);
     final role = (employee['role'] ?? '').toString();
+    final roleLower = role.toLowerCase();
+    final isAdminRole = roleLower == 'admin' || roleLower == 'owner';
+    final accent = isAdminRole ? BauhausDesign.info : BauhausDesign.secondary;
+    final accentInk = BauhausDesign.readableOnColor(accent);
     final userId = (employee['_id'] ?? employee['id'] ?? '').toString();
 
-    return Material(
-      color: colorScheme.surface,
-      child: InkWell(
-        onTap: () async {
-          if (userId.isEmpty) return;
-          await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AdminEmployeeSuperannuationView(
-                userId: userId,
-                employeeName: name,
-                employeeEmail: email,
-              ),
-            ),
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: const [BauhausDesign.shadowHardSm],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: BauhausDesign.secondary,
-                  border: Border.all(color: colorScheme.outline, width: 1.5),
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border.all(color: colorScheme.outline, width: 2),
+        boxShadow: const [BauhausDesign.shadowHardSm],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () async {
+            if (userId.isEmpty) return;
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AdminEmployeeSuperannuationView(
+                  userId: userId,
+                  employeeName: name,
+                  employeeEmail: email,
                 ),
-                child: Text(
-                  name.isNotEmpty ? name[0].toUpperCase() : 'E',
-                  style: GoogleFonts.oswald(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: BauhausDesign.readableOnColor(BauhausDesign.secondary),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    border: Border.all(
+                      color: colorScheme.outline,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Text(
+                    name.isNotEmpty ? name[0].toUpperCase() : 'E',
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: accentInk,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                        if (isSelf) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: BauhausDesign.info,
-                              border: Border.all(
-                                color: colorScheme.outline,
-                                width: 1,
+                const SizedBox(width: BauhausDesign.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: colorScheme.onSurface,
                               ),
                             ),
-                            child: Text(
-                              'YOU',
-                              style: GoogleFonts.inter(
-                                fontSize: 8,
-                                fontWeight: FontWeight.w800,
-                                color: BauhausDesign.readableOnColor(
-                                  BauhausDesign.info,
+                          ),
+                          if (isSelf) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: BauhausDesign.info,
+                                border: Border.all(
+                                  color: colorScheme.outline,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                'YOU',
+                                style: GoogleFonts.inter(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.4,
+                                  color: BauhausDesign.readableOnColor(
+                                    BauhausDesign.info,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      email,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurfaceVariant,
                       ),
-                    ),
-                    if (role.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
-                        role.toUpperCase(),
+                        email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      if (role.isNotEmpty) ...[
+                        const SizedBox(height: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: accent,
+                            border: Border.all(
+                              color: colorScheme.outline,
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            role.toUpperCase(),
+                            style: GoogleFonts.inter(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                              color: accentInk,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: colorScheme.onSurface),
-            ],
+                const SizedBox(width: BauhausDesign.space2),
+                Icon(Icons.chevron_right_rounded, color: colorScheme.onSurface),
+              ],
+            ),
           ),
         ),
       ),

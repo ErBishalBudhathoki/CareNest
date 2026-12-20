@@ -1,6 +1,7 @@
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/settings/views/admin_superannuation_view.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -89,7 +90,11 @@ class _FakeApiMethod extends Mock implements ApiMethod {
   }
 }
 
-Future<void> _pumpList(WidgetTester tester, _FakeApiMethod api) async {
+Future<void> _pumpList(
+  WidgetTester tester,
+  _FakeApiMethod api, {
+  ThemeData? theme,
+}) async {
   tester.view.physicalSize = const Size(900, 2600);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -97,6 +102,7 @@ Future<void> _pumpList(WidgetTester tester, _FakeApiMethod api) async {
     ProviderScope(
       overrides: [app_providers.apiMethodProvider.overrideWithValue(api)],
       child: MaterialApp(
+        theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
@@ -191,4 +197,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Example Super Fund'), findsOneWidget);
   });
+
+  for (final entry in {
+    'light': BauhausDesign.lightTheme,
+    'dark': BauhausDesign.darkTheme,
+  }.entries) {
+    testWidgets('employee card uses themed surface and readable ink (${entry.key})', (
+      tester,
+    ) async {
+      final api = _FakeApiMethod();
+      final theme = entry.value;
+      await _pumpList(tester, api, theme: theme);
+
+      // The card container must paint the themed surface (a decoration with
+      // only a hard shadow and no colour paints the black shadow over the
+      // whole card, hiding the dark ink in light mode).
+      final card = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.text('Pat Perm'),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Container &&
+                    w.decoration is BoxDecoration &&
+                    (w.decoration as BoxDecoration).boxShadow != null,
+              ),
+            )
+            .first,
+      );
+      final decoration = card.decoration as BoxDecoration;
+      expect(decoration.color, theme.colorScheme.surface);
+
+      final name = tester.widget<Text>(find.text('Pat Perm'));
+      expect(name.style?.color, theme.colorScheme.onSurface);
+      final email = tester.widget<Text>(find.text('pat@example.com'));
+      expect(email.style?.color, theme.colorScheme.onSurfaceVariant);
+
+      // Text must contrast with the painted card surface.
+      final bgLum = theme.colorScheme.surface.computeLuminance();
+      final fgLum = name.style!.color!.computeLuminance();
+      final ratio = (bgLum > fgLum ? (bgLum + 0.05) / (fgLum + 0.05) : (fgLum + 0.05) / (bgLum + 0.05));
+      expect(ratio, greaterThan(4.5));
+    });
+  }
 }
