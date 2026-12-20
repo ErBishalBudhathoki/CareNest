@@ -371,10 +371,10 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
     CommandDeskItem(
       id: 'smart-scheduling',
       title: 'Smart Scheduling',
-      subtitle: 'AI shift matching & route optimization',
+      subtitle: 'Auto-schedule from client expectations & availability',
       icon: Icons.calendar_today_outlined,
       domain: CommandDeskDomain.rosteringShifts,
-      keywords: const ['roster', 'ai', 'shifts'],
+      keywords: const ['roster', 'auto', 'shifts', 'availability'],
       destination: CommandDeskDestination.screen(
         (ctx) => AutoScheduleDashboard(organizationId: ctx.organizationId),
       ),

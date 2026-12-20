@@ -308,28 +308,26 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
 
         const SizedBox(height: BauhausDesign.space4),
 
-        Row(
-          children: [
-            Expanded(
-              child: BauhausActionButton(
-                text: 'CHECK DEMAND',
-                icon: Icons.fact_check_outlined,
-                variant: BauhausActionVariant.ghost,
-                isOutlined: true,
-                isLoading: state.isLoading,
-                onPressed: state.isLoading ? null : _previewDemand,
-              ),
-            ),
-            const SizedBox(width: BauhausDesign.space3),
-            Expanded(
-              child: BauhausActionButton(
-                text: 'GENERATE DRAFT',
-                icon: Icons.auto_awesome,
-                isLoading: state.isGenerating,
-                onPressed: state.isGenerating ? null : _generateDraft,
-              ),
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: BauhausActionButton(
+            text: 'GENERATE DRAFT',
+            icon: Icons.auto_awesome,
+            isLoading: state.isGenerating,
+            onPressed: state.isGenerating ? null : _generateDraft,
+          ),
+        ),
+        const SizedBox(height: BauhausDesign.space2),
+        SizedBox(
+          width: double.infinity,
+          child: BauhausActionButton(
+            text: 'CHECK DEMAND',
+            icon: Icons.fact_check_outlined,
+            variant: BauhausActionVariant.ghost,
+            isOutlined: true,
+            isLoading: state.isLoading,
+            onPressed: state.isLoading ? null : _previewDemand,
+          ),
         ),
 
         if (state.error != null) ...[
