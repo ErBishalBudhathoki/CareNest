@@ -89,10 +89,21 @@ class _ScheduleDashboardScreenState
       );
       final endOfWeek = startOfWeek.add(const Duration(days: 7));
 
+      // Week bounds are the organisation's state wall clock (Mon 00:00 →
+      // next Mon 00:00), sent as UTC instants so shifts near midnight are not
+      // dropped or shown on the wrong day.
+      final weekStartUtc = orgWallClockToUtc(
+        DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day),
+        _orgTimeZone,
+      );
+      final weekEndUtc = orgWallClockToUtc(
+        DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day + 7),
+        _orgTimeZone,
+      );
       final response = await _api.getScheduleShifts(
         organizationId: widget.organizationId,
-        startDate: startOfWeek,
-        endDate: endOfWeek,
+        startDate: weekStartUtc,
+        endDate: weekEndUtc,
         status: _selectedFilter == 'all' ? null : _selectedFilter,
       );
 

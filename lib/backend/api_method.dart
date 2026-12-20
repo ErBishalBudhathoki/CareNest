@@ -8238,8 +8238,8 @@ class ApiMethod extends ChangeNotifier {
   }) async {
     try {
       final queryParams = <String, String>{
-        if (startDate != null) 'startDate': startDate.toIso8601String(),
-        if (endDate != null) 'endDate': endDate.toIso8601String(),
+        if (startDate != null) 'startDate': startDate.toUtc().toIso8601String(),
+        if (endDate != null) 'endDate': endDate.toUtc().toIso8601String(),
         'status': ?status,
         'employeeEmail': ?employeeEmail,
         'clientEmail': ?clientEmail,
