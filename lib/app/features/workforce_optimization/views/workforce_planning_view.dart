@@ -676,7 +676,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
       'roi',
       'feasibility',
     ], rows);
-    final path = await WorkforceExportHelper.shareTextFile(
+    final result = await WorkforceExportHelper.saveTextFile(
       filename:
           'workforce-scenarios-${WorkforceExportHelper.fileTimestamp()}.csv',
       content: csv,
@@ -684,7 +684,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(path == null ? 'Export failed' : 'Scenarios exported'),
+        content: Text(result.cancelled ? 'Export cancelled' : result.saved ? 'Scenarios exported' : 'Export failed'),
       ),
     );
   }

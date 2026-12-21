@@ -561,7 +561,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
       'value',
       'detail',
     ], rows);
-    final path = await WorkforceExportHelper.shareTextFile(
+    final result = await WorkforceExportHelper.saveTextFile(
       filename:
           'quality-assurance-${WorkforceExportHelper.fileTimestamp()}.csv',
       content: csv,
@@ -570,7 +570,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          path == null ? 'Export failed' : 'Quality report exported',
+          result.cancelled ? 'Export cancelled' : result.saved ? 'Quality report exported' : 'Export failed',
         ),
       ),
     );

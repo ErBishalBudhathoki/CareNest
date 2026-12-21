@@ -1,10 +1,10 @@
-import 'dart:io';
+import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/features/expenses/views/widgets/expense_dashboard_tab.dart';
@@ -31,8 +31,27 @@ class ExpenseReportsTab extends ConsumerStatefulWidget {
 
 class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
   bool _exporting = false;
+  bool _pickerOpen = false;
 
+  /// True when the platform error means the user backed out of the save
+  /// picker (or a second picker was opened while one is already active).
+  static bool _isPickerCancel(Object error) {
+    if (error is! PlatformException) return false;
+    final code = error.code.toLowerCase();
+    final message = (error.message ?? '').toLowerCase();
+    return code == 'cancel' ||
+        code == 'cancelled' ||
+        code == 'canceled' ||
+        code == 'already_active' ||
+        message.contains('cancel');
+  }
+
+  /// Fetches the CSV for the selected period and opens the system "Save to"
+  /// picker (Storage Access Framework on Android, document picker on iOS) so
+  /// the user chooses where to save it. Cancelling the picker is not an error.
   Future<void> _exportCsv() async {
+    if (_pickerOpen || _exporting) return;
+    _pickerOpen = true;
     setState(() => _exporting = true);
     try {
       final (start, end) = widget.period.range();
@@ -50,19 +69,39 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
         if (mounted) _snack('No expenses to export for this period', isError: true);
         return;
       }
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/$filename');
-      await file.writeAsString(csv);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'text/csv')],
-          subject: 'Expense report ($rows rows)',
-        ),
-      );
-      if (mounted) _snack('Exported $rows expense${rows == 1 ? '' : 's'} to $filename');
+      String? savedPath;
+      try {
+        savedPath = await FilePicker.saveFile(
+          dialogTitle: 'Save expense report',
+          fileName: filename,
+          type: FileType.custom,
+          allowedExtensions: const ['csv'],
+          bytes: Uint8List.fromList(utf8.encode(csv)),
+        );
+      } on PlatformException catch (e) {
+        if (_isPickerCancel(e)) {
+          if (mounted) _snack('Save cancelled');
+          return;
+        }
+        rethrow;
+      }
+      if (!mounted) return;
+      if (savedPath == null) {
+        _snack('Save cancelled');
+      } else {
+        _snack('Saved $rows expense${rows == 1 ? '' : 's'} to $savedPath');
+      }
+    } on PlatformException catch (e) {
+      if (mounted) {
+        _snack(
+          _isPickerCancel(e) ? 'Save cancelled' : 'Export failed: ${e.message ?? e.code}',
+          isError: !_isPickerCancel(e),
+        );
+      }
     } catch (e) {
       if (mounted) _snack('Export failed: $e', isError: true);
     } finally {
+      _pickerOpen = false;
       if (mounted) setState(() => _exporting = false);
     }
   }

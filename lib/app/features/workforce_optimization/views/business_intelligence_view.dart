@@ -707,14 +707,14 @@ class _BusinessIntelligenceViewState
       'lower',
       'upper',
     ], rows);
-    final path = await WorkforceExportHelper.shareTextFile(
+    final result = await WorkforceExportHelper.saveTextFile(
       filename: 'revenue-forecast-${WorkforceExportHelper.fileTimestamp()}.csv',
       content: csv,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(path == null ? 'Export failed' : 'Forecast exported'),
+        content: Text(result.cancelled ? 'Export cancelled' : result.saved ? 'Forecast exported' : 'Export failed'),
       ),
     );
   }

@@ -579,7 +579,7 @@ class _PerformanceAnalyticsViewState
       'completion_rate',
       'avg_rating',
     ], rows);
-    final path = await WorkforceExportHelper.shareTextFile(
+    final result = await WorkforceExportHelper.saveTextFile(
       filename:
           'performance-analytics-${WorkforceExportHelper.fileTimestamp()}.csv',
       content: csv,
@@ -588,7 +588,7 @@ class _PerformanceAnalyticsViewState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          path == null ? 'Export failed' : 'Performance report exported',
+          result.cancelled ? 'Export cancelled' : result.saved ? 'Performance report exported' : 'Export failed',
         ),
       ),
     );

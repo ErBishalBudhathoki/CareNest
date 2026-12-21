@@ -499,15 +499,15 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
     );
   }
 
-  /// Builds the report locally in the selected format and shares it.
-  /// Scheduled delivery needs a backend scheduler, so only manual
-  /// generation is offered here.
+  /// Builds the report locally in the selected format and opens the system
+  /// "Save to" picker. Scheduled delivery needs a backend scheduler, so only
+  /// manual generation is offered here.
   Future<void> _generateReport() async {
     final stamp = WorkforceExportHelper.fileTimestamp();
     final period = _selectedPeriod;
     final generatedAt = DateTime.now().toIso8601String();
     try {
-      String? path;
+      ExportSaveResult? result;
       if (_selectedFormat == 'JSON') {
         final content = jsonEncode({
           'generatedAt': generatedAt,
@@ -515,7 +515,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
           'template': _selectedTemplate,
           'metrics': _selectedMetrics,
         });
-        path = await WorkforceExportHelper.shareTextFile(
+        result = await WorkforceExportHelper.saveTextFile(
           filename: 'workforce-report-$stamp.json',
           content: content,
         );
@@ -538,7 +538,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
             ),
           ),
         );
-        path = await WorkforceExportHelper.shareBytes(
+        result = await WorkforceExportHelper.saveBytes(
           filename: 'workforce-report-$stamp.pdf',
           bytes: await doc.save(),
         );
@@ -548,7 +548,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
           'period',
           'generated_at',
         ], _selectedMetrics.map((m) => [m, period, generatedAt]).toList());
-        path = await WorkforceExportHelper.shareTextFile(
+        result = await WorkforceExportHelper.saveTextFile(
           filename: 'workforce-report-$stamp.csv',
           content: csv,
         );
@@ -557,7 +557,13 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            path == null ? 'Report export failed' : 'Report shared',
+            result == null
+                ? 'Export failed'
+                : result.cancelled
+                    ? 'Export cancelled'
+                    : result.saved
+                        ? 'Report saved'
+                        : 'Export failed',
           ),
         ),
       );

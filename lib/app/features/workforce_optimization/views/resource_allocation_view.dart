@@ -483,7 +483,7 @@ class _ResourceAllocationViewState
       'score',
       'cost',
     ], rows);
-    final path = await WorkforceExportHelper.shareTextFile(
+    final result = await WorkforceExportHelper.saveTextFile(
       filename:
           'resource-allocation-${WorkforceExportHelper.fileTimestamp()}.csv',
       content: csv,
@@ -491,7 +491,7 @@ class _ResourceAllocationViewState
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(path == null ? 'Export failed' : 'Allocations exported'),
+        content: Text(result.cancelled ? 'Export cancelled' : result.saved ? 'Allocations exported' : 'Export failed'),
       ),
     );
   }
