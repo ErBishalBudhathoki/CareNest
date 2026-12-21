@@ -478,10 +478,16 @@ class OfflineOutbox {
           queuedAt: item.createdAt,
         );
       default:
+        // Drop null optional fields: the API validators treat null as a value
+        // (e.g. clientId must be a MongoId), which rejected valid payloads.
+        final body = item.body == null
+            ? null
+            : (Map<String, dynamic>.from(item.body!)
+                ..removeWhere((_, value) => value == null));
         return api.replayOffline(
           method: item.method,
           endpoint: item.endpoint,
-          body: item.body,
+          body: body,
           idempotencyKey: item.idempotencyKey,
           queuedAt: item.createdAt,
         );

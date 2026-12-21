@@ -246,6 +246,25 @@ void main() {
         reason: 'every retry reuses the same idempotency key');
   });
 
+  test('null optional fields are stripped from replayed bodies', () async {
+    await outbox.enqueue(
+      kind: 'trip',
+      label: 'Mileage trip',
+      endpoint: 'api/trips',
+      body: {
+        'startLocation': 'Office',
+        'endLocation': 'Home',
+        'distance': 12.5,
+        'clientId': null,
+      },
+      idempotencyKey: 'null-key',
+    );
+    await outbox.sync();
+    final body = api.calls.single.body!;
+    expect(body.containsKey('clientId'), isFalse);
+    expect(body['distance'], 12.5);
+  });
+
   test('discard removes an item and retry resets a failed one', () async {
     api.handler = (call) async =>
         const OfflineReplayResult(statusCode: 400, success: false, message: 'nope');

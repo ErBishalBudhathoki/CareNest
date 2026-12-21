@@ -163,18 +163,26 @@ class MileageRepository {
   /// replayed automatically once connectivity returns.
   Future<bool> saveTrip(Map<String, dynamic> tripData) async {
     lastSaveQueuedOffline = false;
+    // The backend rejects a null clientId (isMongoId) — omit empty optional
+    // fields instead of sending null.
+    final payload = Map<String, dynamic>.from(tripData)
+      ..removeWhere(
+        (key, value) =>
+            value == null ||
+            (key == 'clientId' && value.toString().trim().isEmpty),
+      );
     try {
-      final response = await _apiMethod.post('api/trips', body: tripData);
+      final response = await _apiMethod.post('api/trips', body: payload);
       final ok = response['success'] == true || response['status'] == 201;
       if (!ok &&
           (_isNetworkText(response['message']?.toString()) ||
               await _isOffline())) {
-        return _queueTripOffline(tripData);
+        return _queueTripOffline(payload);
       }
       return ok;
     } catch (e) {
       if (_isNetworkText(e.toString()) || await _isOffline()) {
-        return _queueTripOffline(tripData);
+        return _queueTripOffline(payload);
       }
       debugPrint('Error saving trip: $e');
       return false;
