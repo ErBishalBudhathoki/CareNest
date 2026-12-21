@@ -394,7 +394,8 @@ class OfflineOutbox {
     if (report.synced > 0) {
       await OfflineCache.setLastSync(DateTime.now());
     }
-    if (report.remaining == 0) {
+    final pendingLeft = (await list()).where((i) => i.status != 'failed').length;
+    if (pendingLeft == 0) {
       _retryTimer?.cancel();
       _retryTimer = null;
       _retryAttempt = 0;
