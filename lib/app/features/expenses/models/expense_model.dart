@@ -59,6 +59,11 @@ class ExpenseModel {
   final String? recurringFrequency; // 'daily', 'weekly', 'monthly', 'yearly'
   final String organizationId;
   final String? clientId; // Optional client attachment for expense allocation
+  final String? subcategory;
+  final bool isReimbursable;
+  final String? approvalNotes;
+  final String? supportItemName;
+  final String? supportItemNumber;
 
   ExpenseModel({
     required this.id,
@@ -81,6 +86,11 @@ class ExpenseModel {
     this.recurringFrequency,
     required this.organizationId,
     this.clientId,
+    this.subcategory,
+    this.isReimbursable = true,
+    this.approvalNotes,
+    this.supportItemName,
+    this.supportItemNumber,
   });
 
   factory ExpenseModel.fromJson(Map<String, dynamic> json) {
@@ -144,6 +154,13 @@ class ExpenseModel {
       recurringFrequency: json['recurringFrequency'] as String?,
       organizationId: organizationId,
       clientId: json['clientId']?.toString(),
+      subcategory: json['subcategory']?.toString(),
+      isReimbursable: json['isReimbursable'] is bool
+          ? json['isReimbursable'] as bool
+          : true,
+      approvalNotes: json['approvalNotes']?.toString(),
+      supportItemName: json['supportItemName']?.toString(),
+      supportItemNumber: json['supportItemNumber']?.toString(),
     );
     return expense;
   }
@@ -189,6 +206,11 @@ class ExpenseModel {
       'recurringFrequency': recurringFrequency,
       'organizationId': organizationId,
       'clientId': clientId,
+      'subcategory': subcategory,
+      'isReimbursable': isReimbursable,
+      'approvalNotes': approvalNotes,
+      'supportItemName': supportItemName,
+      'supportItemNumber': supportItemNumber,
     };
   }
 
@@ -213,6 +235,11 @@ class ExpenseModel {
     String? recurringFrequency,
     String? organizationId,
     String? clientId,
+    String? subcategory,
+    bool? isReimbursable,
+    String? approvalNotes,
+    String? supportItemName,
+    String? supportItemNumber,
   }) {
     return ExpenseModel(
       id: id ?? this.id,
@@ -235,6 +262,11 @@ class ExpenseModel {
       recurringFrequency: recurringFrequency ?? this.recurringFrequency,
       organizationId: organizationId ?? this.organizationId,
       clientId: clientId ?? this.clientId,
+      subcategory: subcategory ?? this.subcategory,
+      isReimbursable: isReimbursable ?? this.isReimbursable,
+      approvalNotes: approvalNotes ?? this.approvalNotes,
+      supportItemName: supportItemName ?? this.supportItemName,
+      supportItemNumber: supportItemNumber ?? this.supportItemNumber,
     );
   }
 }

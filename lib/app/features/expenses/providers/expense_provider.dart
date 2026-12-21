@@ -1,27 +1,93 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/expenses/models/expense_model.dart';
+import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
 import 'package:carenest/app/features/expenses/data/expense_repository.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 
-// State class for expense management
+/// State class for expense management.
 class ExpenseState {
-  late final List<ExpenseModel> expenses;
-  late final bool isLoading;
-  late final String? error;
+  final List<ExpenseModel> expenses;
+  final bool isLoading;
+  final String? error;
 
-  ExpenseState({required this.expenses, required this.isLoading, this.error});
+  // Dashboard analytics (server-side, role scoped).
+  final ExpenseAnalytics? analytics;
+  final bool analyticsLoading;
+  final String? analyticsError;
+
+  // List paging + filters.
+  final int page;
+  final int totalRecords;
+  final bool hasNextPage;
+  final bool loadingMore;
+  final String statusFilter;
+  final String categoryFilter;
+  final String searchQuery;
+
+  // Recurring templates.
+  final List<RecurringTemplate> recurringTemplates;
+  final RecurringStats? recurringStats;
+  final bool recurringLoading;
+
+  ExpenseState({
+    required this.expenses,
+    required this.isLoading,
+    this.error,
+    this.analytics,
+    this.analyticsLoading = false,
+    this.analyticsError,
+    this.page = 1,
+    this.totalRecords = 0,
+    this.hasNextPage = false,
+    this.loadingMore = false,
+    this.statusFilter = 'all',
+    this.categoryFilter = 'all',
+    this.searchQuery = '',
+    this.recurringTemplates = const [],
+    this.recurringStats,
+    this.recurringLoading = false,
+  });
 
   ExpenseState copyWith({
     List<ExpenseModel>? expenses,
     bool? isLoading,
     String? error,
+    ExpenseAnalytics? analytics,
+    bool? analyticsLoading,
+    String? analyticsError,
+    int? page,
+    int? totalRecords,
+    bool? hasNextPage,
+    bool? loadingMore,
+    String? statusFilter,
+    String? categoryFilter,
+    String? searchQuery,
+    List<RecurringTemplate>? recurringTemplates,
+    RecurringStats? recurringStats,
+    bool? recurringLoading,
+    bool clearError = false,
+    bool clearAnalyticsError = false,
   }) {
     return ExpenseState(
       expenses: expenses ?? this.expenses,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: clearError ? null : (error ?? this.error),
+      analytics: analytics ?? this.analytics,
+      analyticsLoading: analyticsLoading ?? this.analyticsLoading,
+      analyticsError: clearAnalyticsError
+          ? null
+          : (analyticsError ?? this.analyticsError),
+      page: page ?? this.page,
+      totalRecords: totalRecords ?? this.totalRecords,
+      hasNextPage: hasNextPage ?? this.hasNextPage,
+      loadingMore: loadingMore ?? this.loadingMore,
+      statusFilter: statusFilter ?? this.statusFilter,
+      categoryFilter: categoryFilter ?? this.categoryFilter,
+      searchQuery: searchQuery ?? this.searchQuery,
+      recurringTemplates: recurringTemplates ?? this.recurringTemplates,
+      recurringStats: recurringStats ?? this.recurringStats,
+      recurringLoading: recurringLoading ?? this.recurringLoading,
     );
   }
 }
@@ -39,15 +105,27 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
     return ExpenseState(expenses: [], isLoading: false);
   }
 
-  // Fetch expenses for an organization
+  String? _normalizeFilter(String? value) =>
+      (value == null || value.isEmpty || value == 'all') ? null : value;
+
+  /// Fetch the first page of expenses for an organization.
   Future<void> fetchExpenses(String organizationId) async {
     try {
-      state = state.copyWith(isLoading: true, error: null);
-
-      final expenses = await _repository.getOrganizationExpenses(
+      state = state.copyWith(isLoading: true, clearError: true);
+      final page = await _repository.getExpensesPage(
         organizationId,
+        page: 1,
+        status: _normalizeFilter(state.statusFilter),
+        category: _normalizeFilter(state.categoryFilter),
+        search: state.searchQuery,
       );
-      state = state.copyWith(expenses: expenses, isLoading: false);
+      state = state.copyWith(
+        expenses: page.items.cast<ExpenseModel>(),
+        isLoading: false,
+        page: page.currentPage,
+        totalRecords: page.totalRecords,
+        hasNextPage: page.hasNext,
+      );
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -56,30 +134,94 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
     }
   }
 
+  /// Load the next page and append it to the current list.
+  Future<void> loadMore(String organizationId) async {
+    if (state.loadingMore || !state.hasNextPage) return;
+    try {
+      state = state.copyWith(loadingMore: true);
+      final page = await _repository.getExpensesPage(
+        organizationId,
+        page: state.page + 1,
+        status: _normalizeFilter(state.statusFilter),
+        category: _normalizeFilter(state.categoryFilter),
+        search: state.searchQuery,
+      );
+      state = state.copyWith(
+        expenses: [...state.expenses, ...page.items.cast<ExpenseModel>()],
+        loadingMore: false,
+        page: page.currentPage,
+        totalRecords: page.totalRecords,
+        hasNextPage: page.hasNext,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        loadingMore: false,
+        error: 'Failed to load more expenses: ${e.toString()}',
+      );
+    }
+  }
+
+  /// Update the list filters and reload the first page.
+  Future<void> applyFilters(
+    String organizationId, {
+    String? status,
+    String? category,
+    String? search,
+  }) async {
+    state = state.copyWith(
+      statusFilter: status ?? state.statusFilter,
+      categoryFilter: category ?? state.categoryFilter,
+      searchQuery: search ?? state.searchQuery,
+    );
+    await fetchExpenses(organizationId);
+  }
+
+  /// Load the server-side dashboard analytics for a period.
+  Future<void> fetchAnalytics(
+    String organizationId, {
+    DateTime? startDate,
+    DateTime? endDate,
+    int trendMonths = 6,
+  }) async {
+    try {
+      state = state.copyWith(analyticsLoading: true, clearAnalyticsError: true);
+      final analytics = await _repository.getExpenseAnalytics(
+        organizationId,
+        startDate: startDate,
+        endDate: endDate,
+        trendMonths: trendMonths,
+      );
+      state = state.copyWith(analytics: analytics, analyticsLoading: false);
+    } catch (e) {
+      state = state.copyWith(
+        analyticsLoading: false,
+        analyticsError: 'Failed to load analytics: ${e.toString()}',
+      );
+    }
+  }
+
+  /// Dashboard refresh: analytics + first page of expenses.
+  Future<void> loadDashboard(
+    String organizationId, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    await Future.wait([
+      fetchAnalytics(organizationId, startDate: startDate, endDate: endDate),
+      fetchExpenses(organizationId),
+    ]);
+  }
+
   // Add a new expense
   Future<void> addExpense(ExpenseModel expense) async {
     try {
-      debugPrint('=== EXPENSE PROVIDER DEBUG: Starting addExpense ===');
-      debugPrint(
-        '=== EXPENSE PROVIDER DEBUG: Current expenses count: ${state.expenses.length} ===',
-      );
-
-      state = state.copyWith(isLoading: true, error: null);
-
+      state = state.copyWith(isLoading: true, clearError: true);
       final createdExpense = await _repository.createExpense(expense);
-      debugPrint(
-        '=== EXPENSE PROVIDER DEBUG: Created expense with ID: ${createdExpense.id} ===',
+      state = state.copyWith(
+        expenses: [createdExpense, ...state.expenses],
+        isLoading: false,
       );
-
-      final updatedExpenses = [...state.expenses, createdExpense];
-      debugPrint(
-        '=== EXPENSE PROVIDER DEBUG: Updated expenses count: ${updatedExpenses.length} ===',
-      );
-
-      state = state.copyWith(expenses: updatedExpenses, isLoading: false);
-      debugPrint('=== EXPENSE PROVIDER DEBUG: State updated successfully ===');
     } catch (e) {
-      debugPrint('=== EXPENSE PROVIDER DEBUG: Error in addExpense: $e ===');
       state = state.copyWith(
         isLoading: false,
         error: 'Failed to add expense: ${e.toString()}',
@@ -91,16 +233,12 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
   // Update an existing expense
   Future<void> updateExpense(ExpenseModel updatedExpense) async {
     try {
-      state = state.copyWith(isLoading: true, error: null);
-
+      state = state.copyWith(isLoading: true, clearError: true);
       final result = await _repository.updateExpense(updatedExpense);
       final updatedExpenses = state.expenses.map((expense) {
-        if (expense.id == result.id) {
-          return result;
-        }
+        if (expense.id == result.id) return result;
         return expense;
       }).toList();
-
       state = state.copyWith(expenses: updatedExpenses, isLoading: false);
     } catch (e) {
       state = state.copyWith(
@@ -113,13 +251,11 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
   // Delete an expense
   Future<void> deleteExpense(String expenseId) async {
     try {
-      state = state.copyWith(isLoading: true, error: null);
-
+      state = state.copyWith(isLoading: true, clearError: true);
       await _repository.deleteExpense(expenseId);
       final updatedExpenses = state.expenses
           .where((expense) => expense.id != expenseId)
           .toList();
-
       state = state.copyWith(expenses: updatedExpenses, isLoading: false);
     } catch (e) {
       state = state.copyWith(
@@ -132,14 +268,12 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
   // Approve an expense
   Future<void> approveExpense(String expenseId, String approverEmail) async {
     try {
-      state = state.copyWith(isLoading: true, error: null);
-
+      state = state.copyWith(isLoading: true, clearError: true);
       final success = await _repository.approveExpense(
         expenseId,
         approverEmail,
       );
       if (success) {
-        // Update the expense status locally
         final updatedExpenses = state.expenses.map((expense) {
           if (expense.id == expenseId) {
             return expense.copyWith(
@@ -169,11 +303,9 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
   // Reject an expense
   Future<void> rejectExpense(String expenseId, String approverEmail) async {
     try {
-      state = state.copyWith(isLoading: true, error: null);
-
+      state = state.copyWith(isLoading: true, clearError: true);
       final success = await _repository.rejectExpense(expenseId, approverEmail);
       if (success) {
-        // Update the expense status locally
         final updatedExpenses = state.expenses.map((expense) {
           if (expense.id == expenseId) {
             return expense.copyWith(
@@ -212,28 +344,71 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
     }
   }
 
-  // Get recurring expenses
-  Future<void> fetchRecurringExpenses(String organizationId) async {
+  /// Load recurring templates + stats for the Recurring tab.
+  Future<void> fetchRecurring(String organizationId) async {
     try {
-      state = state.copyWith(isLoading: true, error: null);
-
-      final recurringExpenses = await _repository.getRecurringExpenses(
-        organizationId,
+      state = state.copyWith(recurringLoading: true);
+      final results = await Future.wait([
+        _repository.getRecurringTemplates(organizationId),
+        _repository.getRecurringStats(organizationId),
+      ]);
+      state = state.copyWith(
+        recurringTemplates: results[0] as List<RecurringTemplate>,
+        recurringStats: results[1] as RecurringStats,
+        recurringLoading: false,
       );
-      // Filter the current state to only include non-recurring expenses
-      final nonRecurringExpenses = state.expenses
-          .where((e) => !e.isRecurring)
-          .toList();
-
-      // Combine non-recurring expenses with the fetched recurring expenses
-      final allExpenses = [...nonRecurringExpenses, ...recurringExpenses];
-      state = state.copyWith(expenses: allExpenses, isLoading: false);
     } catch (e) {
       state = state.copyWith(
-        isLoading: false,
+        recurringLoading: false,
         error: 'Failed to fetch recurring expenses: ${e.toString()}',
       );
     }
+  }
+
+  Future<bool> createRecurringTemplate(Map<String, dynamic> payload) async {
+    try {
+      final template = await _repository.createRecurringTemplate(payload);
+      state = state.copyWith(
+        recurringTemplates: [...state.recurringTemplates, template],
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> cancelRecurringTemplate(String templateId) async {
+    try {
+      final ok = await _repository.cancelRecurringTemplate(templateId);
+      if (ok) {
+        state = state.copyWith(
+          recurringTemplates: state.recurringTemplates
+              .where((t) => t.id != templateId)
+              .toList(),
+        );
+      }
+      return ok;
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+      return false;
+    }
+  }
+
+  Future<Map<String, dynamic>> processRecurringExpenses(
+    String organizationId,
+  ) async {
+    try {
+      return await _repository.processRecurringExpenses(organizationId);
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+      return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  // Legacy helper kept for callers that still pull recurring into the list.
+  Future<void> fetchRecurringExpenses(String organizationId) async {
+    await fetchRecurring(organizationId);
   }
 }
 

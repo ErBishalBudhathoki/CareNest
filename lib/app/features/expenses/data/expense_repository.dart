@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/features/expenses/models/expense_model.dart';
+import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
 import '../../../core/services/file_upload_service.dart';
 
 class ExpenseRepository {
@@ -11,34 +12,193 @@ class ExpenseRepository {
     _fileUploadService = FileUploadService(api: _apiMethod);
   }
 
-  /// Fetches all expenses for an organization
+  /// Fetches all expenses for an organization (first page).
   Future<List<ExpenseModel>> getOrganizationExpenses(
     String organizationId,
   ) async {
-    try {
-      final response = await _apiMethod.get(
-        'expenses/organization/$organizationId',
-      );
-      // Backend returns statusCode: 200 and data field containing expenses
-      if (response['statusCode'] == 200 && response['data'] != null) {
-        final List<dynamic> expensesJson = response['data'];
-        // Debug each expense record
-        for (int i = 0; i < expensesJson.length; i++) {}
+    final page = await getExpensesPage(organizationId);
+    return page.items.cast<ExpenseModel>();
+  }
 
-        final expenses = expensesJson.map((json) {
-          try {
-            final expense = ExpenseModel.fromJson(json);
-            return expense;
-          } catch (e) {
-            rethrow;
-          }
-        }).toList();
-        return expenses;
-      } else {
-        throw Exception(response['message'] ?? 'Failed to fetch expenses');
+  /// Fetches one page of expenses with optional filters.
+  Future<ExpensePage> getExpensesPage(
+    String organizationId, {
+    int page = 1,
+    int limit = 50,
+    String? status,
+    String? category,
+    String? search,
+    DateTime? startDate,
+    DateTime? endDate,
+    bool? hasReceipt,
+  }) async {
+    try {
+      final params = <String, String>{
+        'page': '$page',
+        'limit': '$limit',
+      };
+      if (status != null && status.isNotEmpty) params['approvalStatus'] = status;
+      if (category != null && category.isNotEmpty) params['category'] = category;
+      if (search != null && search.trim().isNotEmpty) {
+        params['search'] = search.trim();
       }
+      if (startDate != null) params['startDate'] = startDate.toIso8601String();
+      if (endDate != null) params['endDate'] = endDate.toIso8601String();
+      if (hasReceipt != null) params['hasReceipt'] = hasReceipt.toString();
+
+      final query = params.entries
+          .map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
+          .join('&');
+      final response = await _apiMethod.get(
+        'expenses/organization/$organizationId?$query',
+      );
+      if (response['statusCode'] == 200 && response['data'] != null) {
+        final List<dynamic> expensesJson = response['data'] as List<dynamic>;
+        final items = expensesJson.map((json) {
+          return ExpenseModel.fromJson(Map<String, dynamic>.from(json as Map));
+        }).toList();
+        final pagination = response['pagination'] is Map
+            ? Map<String, dynamic>.from(response['pagination'] as Map)
+            : const <String, dynamic>{};
+        return ExpensePage(
+          items: items,
+          summary: response['summary'] is Map
+              ? Map<String, dynamic>.from(response['summary'] as Map)
+              : const <String, dynamic>{},
+          currentPage: (pagination['currentPage'] as num?)?.toInt() ?? page,
+          totalPages: (pagination['totalPages'] as num?)?.toInt() ?? 1,
+          totalRecords: (pagination['totalRecords'] as num?)?.toInt() ?? items.length,
+          hasNext: pagination['hasNext'] == true,
+        );
+      }
+      throw Exception(response['message'] ?? 'Failed to fetch expenses');
     } catch (e) {
       throw Exception('Error fetching expenses: $e');
+    }
+  }
+
+  /// Server-side dashboard analytics (role scoping is enforced by the backend).
+  Future<ExpenseAnalytics> getExpenseAnalytics(
+    String organizationId, {
+    DateTime? startDate,
+    DateTime? endDate,
+    int trendMonths = 6,
+  }) async {
+    try {
+      final params = <String, String>{'trendMonths': '$trendMonths'};
+      if (startDate != null) params['startDate'] = startDate.toIso8601String();
+      if (endDate != null) params['endDate'] = endDate.toIso8601String();
+      final query = params.entries
+          .map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
+          .join('&');
+      final response = await _apiMethod.get(
+        'expenses/analytics/$organizationId?$query',
+      );
+      if (response['success'] == true && response['data'] is Map) {
+        return ExpenseAnalytics.fromJson(
+          Map<String, dynamic>.from(response['data'] as Map),
+        );
+      }
+      throw Exception(response['message'] ?? 'Failed to fetch expense analytics');
+    } catch (e) {
+      throw Exception('Error fetching expense analytics: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>> exportExpensesCsv(
+    String organizationId, {
+    String? status,
+    String? category,
+    String? search,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    try {
+      final params = <String, String>{};
+      if (status != null && status.isNotEmpty) params['approvalStatus'] = status;
+      if (category != null && category.isNotEmpty) params['category'] = category;
+      if (search != null && search.trim().isNotEmpty) params['search'] = search.trim();
+      if (startDate != null) params['startDate'] = startDate.toIso8601String();
+      if (endDate != null) params['endDate'] = endDate.toIso8601String();
+      final query = params.isEmpty
+          ? ''
+          : '?${params.entries.map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
+      final response = await _apiMethod.get('expenses/export/$organizationId$query');
+      if (response['success'] == true) {
+        return response;
+      }
+      throw Exception(response['message'] ?? 'Failed to export expenses');
+    } catch (e) {
+      throw Exception('Error exporting expenses: $e');
+    }
+  }
+
+  /// Recurring expense templates.
+  Future<List<RecurringTemplate>> getRecurringTemplates(String organizationId) async {
+    try {
+      final response = await _apiMethod.get(
+        'recurring-expenses/templates/$organizationId',
+      );
+      if (response['statusCode'] == 200 && response['data'] is List) {
+        return (response['data'] as List)
+            .whereType<Map>()
+            .map((e) => RecurringTemplate.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      }
+      if (response['statusCode'] == 404) return [];
+      throw Exception(response['message'] ?? 'Failed to fetch recurring expenses');
+    } catch (e) {
+      throw Exception('Error fetching recurring expenses: $e');
+    }
+  }
+
+  Future<RecurringStats> getRecurringStats(String organizationId) async {
+    try {
+      final response = await _apiMethod.get(
+        'recurring-expenses/stats/$organizationId',
+      );
+      if (response['success'] == true && response['statistics'] is Map) {
+        return RecurringStats.fromJson(
+          Map<String, dynamic>.from(response['statistics'] as Map),
+        );
+      }
+      return const RecurringStats();
+    } catch (e) {
+      throw Exception('Error fetching recurring expense stats: $e');
+    }
+  }
+
+  Future<RecurringTemplate> createRecurringTemplate(Map<String, dynamic> payload) async {
+    try {
+      final response = await _apiMethod.post('recurring-expenses/templates', body: payload);
+      final dynamic data = response['data'] ?? response['template'];
+      if (response['success'] == true && data is Map) {
+        return RecurringTemplate.fromJson(Map<String, dynamic>.from(data));
+      }
+      throw Exception(response['error'] ?? response['message'] ?? 'Failed to create recurring expense');
+    } catch (e) {
+      throw Exception('Error creating recurring expense: $e');
+    }
+  }
+
+  Future<bool> cancelRecurringTemplate(String templateId) async {
+    try {
+      final response = await _apiMethod.delete('recurring-expenses/templates/$templateId');
+      return response['success'] == true || response['statusCode'] == 200;
+    } catch (e) {
+      throw Exception('Error cancelling recurring expense: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>> processRecurringExpenses(String organizationId) async {
+    try {
+      final response = await _apiMethod.post(
+        'recurring-expenses/process',
+        body: {'organizationId': organizationId},
+      );
+      return response;
+    } catch (e) {
+      throw Exception('Error processing recurring expenses: $e');
     }
   }
 
