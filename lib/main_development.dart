@@ -3,6 +3,8 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/core/providers/theme_providers.dart';
 import 'package:carenest/app/services/notificationservice/fcm_background_handler.dart';
 import 'package:carenest/app/core/services/timer_service.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 import 'package:carenest/app/shared/utils/logging.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/firebase_options.dart';
@@ -86,11 +88,19 @@ void main() async {
   await _initializeTimerService();
   setupLogger();
   runApp(const ProviderScope(child: MyApp()));
+  _startOfflineOutbox();
   WidgetsBinding.instance.addPostFrameCallback((_) {
     _processPendingInitialDeepLink();
     // Root/jailbreak warning (warn-only, no-ops on healthy devices).
     DeviceSecurity.runStartupCheck();
   });
+}
+
+/// Starts the offline outbox: replays queued actions (clock in/out, worked
+/// time, progress notes, expenses, mileage trips) one at a time on app start
+/// and whenever connectivity returns.
+void _startOfflineOutbox() {
+  OfflineOutbox.instance.init(ApiMethod());
 }
 
 // _requestPermissions removed

@@ -9149,7 +9149,9 @@ class ApiMethod extends ChangeNotifier {
     }
 
     try {
-      var response = await send(forceAuthRefresh: false);
+      var response = await send(
+        forceAuthRefresh: false,
+      ).timeout(const Duration(seconds: 30));
       response = await _retryWithFreshToken(
         response,
         () => send(forceAuthRefresh: true),

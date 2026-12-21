@@ -130,6 +130,14 @@ class OfflineOutbox {
   final StreamController<bool> _syncingController =
       StreamController<bool>.broadcast();
   Timer? _immediateSyncTimer;
+  Timer? _retryTimer;
+  int _retryAttempt = 0;
+  static const List<Duration> _retryDelays = [
+    Duration(seconds: 10),
+    Duration(seconds: 30),
+    Duration(minutes: 1),
+    Duration(minutes: 2),
+  ];
 
   Stream<void> get changes => _changes.stream;
   Stream<bool> get syncingStream => _syncingController.stream;
@@ -160,6 +168,9 @@ class OfflineOutbox {
     _connectivitySub?.cancel();
     _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
       if (results.any((r) => r != ConnectivityResult.none)) {
+        _retryAttempt = 0;
+        _retryTimer?.cancel();
+        _retryTimer = null;
         unawaited(sync());
       }
     });
@@ -287,9 +298,15 @@ class OfflineOutbox {
 
   Future<OfflineSyncReport> sync({bool includeFailed = false}) async {
     final report = OfflineSyncReport();
-    if (_syncing) return report;
+    if (_syncing) {
+      debugPrint('OfflineOutbox: sync already in progress — skipping trigger');
+      return report;
+    }
     final api = _api;
-    if (api == null) return report;
+    if (api == null) {
+      debugPrint('OfflineOutbox: sync skipped — outbox not initialised');
+      return report;
+    }
     Box<String> box;
     try {
       box = await _ensureBox();
@@ -300,6 +317,7 @@ class OfflineOutbox {
     if (!await isOnline()) {
       report.stoppedOffline = true;
       report.remaining = box.length;
+      _scheduleRetry();
       return report;
     }
 
@@ -376,8 +394,34 @@ class OfflineOutbox {
     if (report.synced > 0) {
       await OfflineCache.setLastSync(DateTime.now());
     }
+    if (report.remaining == 0) {
+      _retryTimer?.cancel();
+      _retryTimer = null;
+      _retryAttempt = 0;
+    } else if (report.stoppedOffline ||
+        report.lastError != null ||
+        report.failed == 0) {
+      // Connectivity dropped or the server was briefly unavailable: retry with
+      // backoff instead of waiting for another connectivity event.
+      _scheduleRetry();
+    }
     debugPrint('🏁 OfflineOutbox: $report');
     return report;
+  }
+
+  void _scheduleRetry() {
+    if (!autoSyncEnabled) return;
+    if (_retryTimer?.isActive ?? false) return;
+    final delay = _retryDelays[
+        _retryAttempt.clamp(0, _retryDelays.length - 1)];
+    _retryAttempt++;
+    debugPrint(
+      'OfflineOutbox: retry scheduled in ${delay.inSeconds}s (attempt $_retryAttempt)',
+    );
+    _retryTimer = Timer(delay, () {
+      _retryTimer = null;
+      unawaited(sync());
+    });
   }
 
   Future<OfflineReplayResult> _replay(ApiMethod api, OfflineOutboxItem item) async {

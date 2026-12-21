@@ -115,7 +115,11 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
       parts.add('sync paused: ${report.lastError}');
     }
     setState(() {
-      _syncMessage = parts.isEmpty ? 'Everything is up to date' : parts.join(' · ');
+      _syncMessage = parts.isNotEmpty
+          ? parts.join(' · ')
+          : _outbox.isSyncing
+              ? 'Sync already in progress…'
+              : 'Everything is up to date';
     });
     await _loadData();
   }
