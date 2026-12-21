@@ -8,7 +8,8 @@ import 'package:carenest/backend/api_method.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 import 'package:carenest/app/core/services/timer_service.dart';
-import 'package:carenest/app/core/services/offline/worked_time_queue_service.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
+import 'package:carenest/app/core/services/offline/offline_cache.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:carenest/app/core/services/navigation_service.dart';
 import 'package:carenest/app/shared/utils/navigation_helper.dart';
@@ -250,13 +251,54 @@ class _ClientAndAppointmentDetailsState
     }
   }
 
+  /// True when the shift details on screen came from the offline cache.
+  bool _loadedAppointmentDataFromCache = false;
+
+  static bool _isNetworkErrorMessage(String? message) {
+    final text = (message ?? '').toLowerCase();
+    return text.contains('socketexception') ||
+        text.contains('timeoutexception') ||
+        text.contains('failed host lookup') ||
+        text.contains('network is unreachable') ||
+        text.contains('clientexception') ||
+        text.contains('connection');
+  }
+
   Future<dynamic> getAppointmentData() async {
-    clientAndAppointmentData =
-        (await apiMethod.getClientAndAppointmentData(
+    final cacheKey = OfflineCache.appointmentDetailsKey(
+      widget.userEmail,
+      widget.clientEmail,
+    );
+    final fresh =
+        await apiMethod.getClientAndAppointmentData(
               widget.userEmail,
               widget.clientEmail,
-            ))
+            )
             as Map;
+    final freshDetails = fresh['data']?['clientDetails'];
+    final freshOk =
+        fresh['success'] == true &&
+        freshDetails is List &&
+        freshDetails.isNotEmpty;
+    if (freshOk) {
+      _loadedAppointmentDataFromCache = false;
+      clientAndAppointmentData = fresh;
+      await OfflineCache.writeJson(
+        cacheKey,
+        Map<String, dynamic>.from(fresh),
+      );
+    } else {
+      // Offline / network failure: fall back to the last cached shift details
+      // so the worker can still see the client and end the shift.
+      final cached = await OfflineCache.readJson(cacheKey);
+      if (cached != null && cached.data['data']?['clientDetails'] is List) {
+        _loadedAppointmentDataFromCache = true;
+        clientAndAppointmentData = cached.data;
+      } else {
+        _loadedAppointmentDataFromCache = false;
+        clientAndAppointmentData = fresh;
+      }
+    }
 
     // The API returns an empty clientDetails list on 404/error. Indexing it
     // blindly threw a RangeError inside initState, which left the spinner
@@ -324,11 +366,35 @@ class _ClientAndAppointmentDetailsState
       await sharedPrefs.init();
       final organizationId = sharedPrefs.getString('organizationId');
 
-      await apiMethod.startTimer(
-        userEmail: widget.userEmail,
-        clientEmail: widget.clientEmail,
-        organizationId: organizationId,
-      );
+      var queuedClockInOffline = false;
+      try {
+        final startResponse = await apiMethod.startTimer(
+          userEmail: widget.userEmail,
+          clientEmail: widget.clientEmail,
+          organizationId: organizationId,
+        );
+        if (startResponse['success'] != true &&
+            _isNetworkErrorMessage(startResponse['message']?.toString())) {
+          throw Exception(startResponse['message']?.toString() ?? 'network');
+        }
+      } catch (e) {
+        final connectivity = await Connectivity().checkConnectivity();
+        final offline = !connectivity.any(
+          (result) => result != ConnectivityResult.none,
+        );
+        if (!offline && !_isNetworkErrorMessage(e.toString())) rethrow;
+        queuedClockInOffline = true;
+        await OfflineOutbox.instance.enqueue(
+          kind: 'clock_in',
+          label: 'Clock in — ${widget.clientEmail}',
+          endpoint: 'active-timers/start',
+          body: {
+            'userEmail': widget.userEmail,
+            'clientEmail': widget.clientEmail,
+            'organizationId': ?organizationId,
+          },
+        );
+      }
 
       // Start the surface-persistent timer
       final success = await timerService.startTimer(
@@ -340,6 +406,15 @@ class _ClientAndAppointmentDetailsState
         debugPrint(
           "Timer started successfully for ${widget.userEmail} - ${widget.clientEmail}",
         );
+        if (queuedClockInOffline && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Clocked in offline — this will sync when you are back online',
+              ),
+            ),
+          );
+        }
         final tracking = _resolveActiveTrackingAppointment();
         if (tracking != null) {
           unawaited(
@@ -362,11 +437,12 @@ class _ClientAndAppointmentDetailsState
   }
 
   Future<void> _stopTimer(TimerService timerService) async {
+    String? organizationId;
     try {
       // Get organizationId from SharedPreferences
       final sharedPrefs = SharedPreferencesUtils();
       await sharedPrefs.init();
-      final organizationId = sharedPrefs.getString('organizationId');
+      organizationId = sharedPrefs.getString('organizationId');
 
       await apiMethod.stopTimer(
         userEmail: widget.userEmail,
@@ -383,6 +459,22 @@ class _ClientAndAppointmentDetailsState
       // when offline. Always stop the local clock so the worker does not keep
       // accruing time (and accidentally save the shift twice) after ending it.
       debugPrint("Error stopping server timer: $e");
+      final connectivity = await Connectivity().checkConnectivity();
+      final offline = !connectivity.any(
+        (result) => result != ConnectivityResult.none,
+      );
+      if (offline || _isNetworkErrorMessage(e.toString())) {
+        await OfflineOutbox.instance.enqueue(
+          kind: 'clock_out',
+          label: 'Clock out — ${widget.clientEmail}',
+          endpoint: 'active-timers/stop',
+          body: {
+            'userEmail': widget.userEmail,
+            'organizationId': ?organizationId,
+            'persistWorkedTime': false,
+          },
+        );
+      }
     } finally {
       await timerService.stopTimer();
       await WorkerLocationPublisher.instance.stop(api: apiMethod);
@@ -767,22 +859,11 @@ class _ClientAndAppointmentDetailsState
             text.contains('failed host lookup') ||
             text.contains('network is unreachable');
         if (pendingSave != null && (offline || networkFailure)) {
-          await WorkedTimeQueueService.instance.enqueue(
-            userEmail: pendingSave['userEmail'] as String,
-            clientEmail: pendingSave['clientEmail'] as String,
-            workedTime: pendingSave['workedTime'] as String,
-            shiftIndex: pendingSave['shiftIndex'] as int,
-            shiftDate: pendingSave['shiftDate'] as String?,
-            shiftStartTime: pendingSave['shiftStartTime'] as String?,
-            shiftEndTime: pendingSave['shiftEndTime'] as String?,
-            shiftBreak: pendingSave['shiftBreak'],
-            clientRequestId: pendingSave['clientRequestId'] as String?,
-            // Milestone 3.3 offline disturbance persistence
-            shiftType: pendingSave['shiftType'] as String?,
-            disturbances: (pendingSave['disturbances'] as List?)
-                ?.cast<Map<String, dynamic>>(),
-            convertedToActiveNight:
-                pendingSave['convertedToActiveNight'] as bool?,
+          await OfflineOutbox.instance.enqueue(
+            kind: 'worked_time',
+            label: 'Worked time — ${pendingSave['clientEmail']}',
+            args: Map<String, dynamic>.from(pendingSave),
+            idempotencyKey: pendingSave['clientRequestId'] as String?,
           );
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(

@@ -4,6 +4,8 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import '../models/trip_model.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 
 final mileageRepositoryProvider = Provider<MileageRepository>((ref) {
   return MileageRepository(ref.read(app_providers.apiMethodProvider));
@@ -123,13 +125,57 @@ class MileageRepository {
     }
   }
 
-  /// Saves a new trip.
+  /// True when the last [saveTrip] was queued offline instead of sent.
+  bool lastSaveQueuedOffline = false;
+
+  static bool _isNetworkText(String? message) {
+    final text = (message ?? '').toLowerCase();
+    return text.contains('socketexception') ||
+        text.contains('timeoutexception') ||
+        text.contains('failed host lookup') ||
+        text.contains('network is unreachable') ||
+        text.contains('clientexception') ||
+        text.contains('connection');
+  }
+
+  Future<bool> _isOffline() async {
+    try {
+      final connectivity = await Connectivity().checkConnectivity();
+      return !connectivity.any((r) => r != ConnectivityResult.none);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _queueTripOffline(Map<String, dynamic> tripData) async {
+    await OfflineOutbox.instance.enqueue(
+      kind: 'trip',
+      label:
+          'Mileage trip — ${tripData['startLocation'] ?? ''} → ${tripData['endLocation'] ?? ''}',
+      endpoint: 'api/trips',
+      body: tripData,
+    );
+    lastSaveQueuedOffline = true;
+    return true;
+  }
+
+  /// Saves a new trip. When offline, the trip is queued in the outbox and
+  /// replayed automatically once connectivity returns.
   Future<bool> saveTrip(Map<String, dynamic> tripData) async {
+    lastSaveQueuedOffline = false;
     try {
       final response = await _apiMethod.post('api/trips', body: tripData);
-      return response != null &&
-          (response['success'] == true || response['status'] == 201);
+      final ok = response['success'] == true || response['status'] == 201;
+      if (!ok &&
+          (_isNetworkText(response['message']?.toString()) ||
+              await _isOffline())) {
+        return _queueTripOffline(tripData);
+      }
+      return ok;
     } catch (e) {
+      if (_isNetworkText(e.toString()) || await _isOffline()) {
+        return _queueTripOffline(tripData);
+      }
       debugPrint('Error saving trip: $e');
       return false;
     }

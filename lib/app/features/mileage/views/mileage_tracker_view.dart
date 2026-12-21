@@ -190,16 +190,21 @@ class MileageTrackerView extends ConsumerWidget {
           if (context.mounted) {
             if (success) {
               Navigator.pop(context);
+              final queuedOffline = notifier.lastTripQueuedOffline;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Trip saved successfully!',
+                    queuedOffline
+                        ? 'Trip saved offline — it will sync when you are back online'
+                        : 'Trip saved successfully!',
                     style: BauhausDesign.getTextTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSecondary,
                         ),
                   ),
-                  backgroundColor: BauhausDesign.success,
+                  backgroundColor: queuedOffline
+                      ? BauhausDesign.warning
+                      : BauhausDesign.success,
                 ),
               );
             }

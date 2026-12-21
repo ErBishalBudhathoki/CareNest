@@ -287,6 +287,8 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
         } else {
           // Add new expense
           await ref.read(expenseProvider.notifier).addExpense(expense);
+          final queuedOffline =
+              ref.read(expenseProvider).lastAddQueuedOffline;
           if (mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
@@ -294,11 +296,17 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                 content: Row(
                   children: [
                     Icon(
-                      Icons.check_circle,
+                      queuedOffline ? Icons.cloud_off : Icons.check_circle,
                       color: Theme.of(context).colorScheme.surface,
                     ),
                     SizedBox(width: 8),
-                    Text(l10n.expenseSubmitSuccess),
+                    Expanded(
+                      child: Text(
+                        queuedOffline
+                            ? 'Expense saved offline — it will sync when you are back online'
+                            : l10n.expenseSubmitSuccess,
+                      ),
+                    ),
                   ],
                 ),
                 backgroundColor: BauhausDesign.success,

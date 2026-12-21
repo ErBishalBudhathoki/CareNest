@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 import 'package:carenest/app/features/expenses/models/expense_model.dart';
 import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
 import '../../../core/services/file_upload_service.dart';
@@ -202,8 +204,78 @@ class ExpenseRepository {
     }
   }
 
-  /// Creates a new expense
+  /// Creates a new expense. When the device is offline (or the network call
+  /// fails) the expense — with its receipt files — is queued in the offline
+  /// outbox and replayed automatically when connectivity returns. The returned
+  /// model then carries an `offline-` id until it syncs.
   Future<ExpenseModel> createExpense(ExpenseModel expense) async {
+    try {
+      return await _createExpenseOnline(expense);
+    } catch (e) {
+      if (!await _isOfflineOrNetworkError(e)) rethrow;
+      return _queueExpenseOffline(expense);
+    }
+  }
+
+  Future<bool> _isOfflineOrNetworkError(Object error) async {
+    final text = error.toString().toLowerCase();
+    final networkFailure =
+        text.contains('socketexception') ||
+        text.contains('timeoutexception') ||
+        text.contains('failed host lookup') ||
+        text.contains('network is unreachable') ||
+        text.contains('clientexception') ||
+        text.contains('connection');
+    try {
+      final connectivity = await Connectivity().checkConnectivity();
+      final offline = !connectivity.any((r) => r != ConnectivityResult.none);
+      return offline || networkFailure;
+    } catch (_) {
+      return networkFailure;
+    }
+  }
+
+  Future<ExpenseModel> _queueExpenseOffline(ExpenseModel expense) async {
+    final localFiles = <String>[];
+    for (final path in expense.receiptFiles ?? const <String>[]) {
+      if (!path.startsWith('http://') && !path.startsWith('https://')) {
+        localFiles.add(path);
+      }
+    }
+    final single = expense.receiptUrl;
+    if (single != null &&
+        single.isNotEmpty &&
+        !single.startsWith('http://') &&
+        !single.startsWith('https://') &&
+        !localFiles.contains(single)) {
+      localFiles.add(single);
+    }
+    final requestBody = <String, dynamic>{
+      'organizationId': expense.organizationId,
+      'expenseDate': expense.date.toIso8601String(),
+      'amount': expense.amount,
+      'description': expense.title,
+      'category': expense.category,
+      'userEmail': expense.submittedBy,
+      'fileDescription': expense.fileDescription,
+      'photoDescription': expense.photoDescription,
+      'notes': expense.description,
+      'requiresApproval': expense.status == 'pending',
+      'isReimbursable': expense.isReimbursable,
+      if (expense.clientId != null && expense.clientId!.isNotEmpty)
+        'clientId': expense.clientId,
+    };
+    final item = await OfflineOutbox.instance.enqueue(
+      kind: 'expense',
+      label: 'Expense — ${expense.title}',
+      endpoint: 'expenses/create',
+      body: requestBody,
+      files: localFiles,
+    );
+    return expense.copyWith(id: 'offline-${item.id}');
+  }
+
+  Future<ExpenseModel> _createExpenseOnline(ExpenseModel expense) async {
     try {
       List<String>? uploadedReceiptFiles;
       List<String>? uploadedReceiptPhotos;
@@ -232,7 +304,7 @@ class ExpenseRepository {
                 }
               } catch (e) {
                 throw Exception(
-                  'Failed to upload file: ${filePath.split('/').last}. Please try again.',
+                  'Failed to upload file: ${filePath.split('/').last}. Please try again. ($e)',
                 );
               }
             } else {
@@ -366,7 +438,7 @@ class ExpenseRepository {
                 }
               } catch (e) {
                 throw Exception(
-                  'Failed to upload file: ${filePath.split('/').last}. Please try again.',
+                  'Failed to upload file: ${filePath.split('/').last}. Please try again. ($e)',
                 );
               }
             } else {

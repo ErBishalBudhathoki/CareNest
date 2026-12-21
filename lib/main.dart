@@ -29,9 +29,8 @@ import 'package:carenest/app/shared/constants/themes/app_themes.dart';
 import 'package:carenest/app/features/auth/utils/deep_link_handler.dart';
 import 'package:carenest/app/shared/constants/values/strings/app_strings.dart';
 import 'package:carenest/app/shared/widgets/notification_handler_widget.dart';
-import 'package:carenest/app/core/services/offline/worked_time_queue_service.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 import 'package:carenest/backend/api_method.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:carenest/config/environment.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
@@ -109,22 +108,18 @@ void main() async {
   await _initializeTimerService();
   setupLogger();
   runApp(const ProviderScope(child: MyApp()));
-  _startWorkedTimeQueue();
+  _startOfflineOutbox();
   WidgetsBinding.instance.addPostFrameCallback((_) {
     _processPendingInitialDeepLink();
   });
 }
 
-/// Replay end-of-shift worked-time saves captured while the device was offline,
-/// and retry whenever connectivity returns.
-void _startWorkedTimeQueue() {
+/// Starts the offline outbox: replays queued actions (clock in/out, worked
+/// time, progress notes, expenses, mileage trips) one at a time on app start
+/// and whenever connectivity returns.
+void _startOfflineOutbox() {
   final api = ApiMethod();
-  WorkedTimeQueueService.instance.flush(api);
-  Connectivity().onConnectivityChanged.listen((results) {
-    if (results.any((result) => result != ConnectivityResult.none)) {
-      WorkedTimeQueueService.instance.flush(api);
-    }
-  });
+  OfflineOutbox.instance.init(api);
 }
 
 // _requestPermissions removed - handled in app flow

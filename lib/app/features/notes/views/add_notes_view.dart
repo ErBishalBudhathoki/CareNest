@@ -7,6 +7,8 @@ import 'package:carenest/backend/api_method.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 import 'package:carenest/app/features/notes/providers/note_templates_provider.dart';
 import 'package:carenest/app/features/notes/widgets/structured_note_composer.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -297,6 +299,40 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
     );
   }
 
+  /// Queues a progress note when the save failed because the device is
+  /// offline (or the network is unreachable). Returns true when queued.
+  Future<bool> _queueNoteOfflineIfNeeded(
+    String? errorMessage,
+    Map<String, dynamic> body,
+  ) async {
+    final text = (errorMessage ?? '').toLowerCase();
+    final networkFailure =
+        text.contains('socketexception') ||
+        text.contains('timeoutexception') ||
+        text.contains('failed host lookup') ||
+        text.contains('network is unreachable') ||
+        text.contains('network error') ||
+        text.contains('clientexception');
+    bool offline = false;
+    try {
+      final connectivity = await Connectivity().checkConnectivity();
+      offline = !connectivity.any((r) => r != ConnectivityResult.none);
+    } catch (_) {}
+    if (!offline && !networkFailure) return false;
+    await OfflineOutbox.instance.enqueue(
+      kind: 'progress_note',
+      label: 'Progress note — ${widget.clientEmail}',
+      endpoint: 'notes',
+      body: body,
+    );
+    if (mounted) {
+      _showSnackBar('Note saved offline — it will sync when you are back online');
+      await Future.delayed(const Duration(milliseconds: 600));
+      if (mounted) Navigator.of(context).pop(true);
+    }
+    return true;
+  }
+
   void _saveNotes() async {
     if (_notesController.text.trim().isEmpty) {
       _showSnackBar('Please enter some notes before saving', isError: true);
@@ -307,11 +343,12 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
       _isSaving = true;
     });
 
+    final notes = _notesController.text.trim();
     try {
       final response = await apiMethod.uploadNotes(
         widget.userEmail,
         widget.clientEmail,
-        _notesController.text.trim(),
+        notes,
       );
 
       if (!mounted) return;
@@ -322,10 +359,26 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
         if (mounted) {
           Navigator.of(context).pop(true);
         }
+      } else if (await _queueNoteOfflineIfNeeded(
+        response.message,
+        {
+          'userEmail': widget.userEmail,
+          'clientEmail': widget.clientEmail,
+          'notes': notes,
+        },
+      )) {
+        return;
       } else {
         _showSnackBar(response.message, isError: true);
       }
     } catch (error) {
+      if (await _queueNoteOfflineIfNeeded(error.toString(), {
+        'userEmail': widget.userEmail,
+        'clientEmail': widget.clientEmail,
+        'notes': notes,
+      })) {
+        return;
+      }
       _showSnackBar('An error occurred while saving notes', isError: true);
     } finally {
       if (mounted) {
@@ -408,6 +461,13 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
     }
 
     setState(() => _isSaving = true);
+    final structuredBody = {
+      'userEmail': widget.userEmail,
+      'clientEmail': widget.clientEmail,
+      'noteType': 'structured',
+      'templateId': templateId,
+      'structuredData': data,
+    };
     try {
       final response = await apiMethod.uploadStructuredNote(
         userEmail: widget.userEmail,
@@ -423,10 +483,18 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
         if (mounted) {
           Navigator.of(context).pop(true);
         }
+      } else if (await _queueNoteOfflineIfNeeded(
+        response.message,
+        structuredBody,
+      )) {
+        return;
       } else {
         _showSnackBar(response.message, isError: true);
       }
     } catch (error) {
+      if (await _queueNoteOfflineIfNeeded(error.toString(), structuredBody)) {
+        return;
+      }
       _showSnackBar('An error occurred while saving the note', isError: true);
     } finally {
       if (mounted) {

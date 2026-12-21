@@ -25,6 +25,10 @@ class ExpenseState {
   final String categoryFilter;
   final String searchQuery;
 
+  /// True when the last added expense was queued offline (id starts with
+  /// `offline-`) and will sync later.
+  final bool lastAddQueuedOffline;
+
   // Recurring templates.
   final List<RecurringTemplate> recurringTemplates;
   final RecurringStats? recurringStats;
@@ -44,6 +48,7 @@ class ExpenseState {
     this.statusFilter = 'all',
     this.categoryFilter = 'all',
     this.searchQuery = '',
+    this.lastAddQueuedOffline = false,
     this.recurringTemplates = const [],
     this.recurringStats,
     this.recurringLoading = false,
@@ -63,6 +68,7 @@ class ExpenseState {
     String? statusFilter,
     String? categoryFilter,
     String? searchQuery,
+    bool? lastAddQueuedOffline,
     List<RecurringTemplate>? recurringTemplates,
     RecurringStats? recurringStats,
     bool? recurringLoading,
@@ -85,6 +91,7 @@ class ExpenseState {
       statusFilter: statusFilter ?? this.statusFilter,
       categoryFilter: categoryFilter ?? this.categoryFilter,
       searchQuery: searchQuery ?? this.searchQuery,
+      lastAddQueuedOffline: lastAddQueuedOffline ?? this.lastAddQueuedOffline,
       recurringTemplates: recurringTemplates ?? this.recurringTemplates,
       recurringStats: recurringStats ?? this.recurringStats,
       recurringLoading: recurringLoading ?? this.recurringLoading,
@@ -220,6 +227,7 @@ class ExpenseNotifier extends Notifier<ExpenseState> {
       state = state.copyWith(
         expenses: [createdExpense, ...state.expenses],
         isLoading: false,
+        lastAddQueuedOffline: createdExpense.id.startsWith('offline-'),
       );
     } catch (e) {
       state = state.copyWith(

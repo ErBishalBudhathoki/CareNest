@@ -2151,36 +2151,20 @@ class ApiMethod extends ChangeNotifier {
         includeAppCheck: true,
       );
 
-      final normalizedDate = _normalizeShiftDateForValidation(shiftDate);
-      final normalizedStartTime = _normalizeShiftTimeForValidation(
-        shiftStartTime,
+      final body = buildWorkedTimePayload(
+        userEmail: userEmail,
+        clientEmail: clientEmail,
+        workedTime: workedTime,
+        shiftIndex: shiftIndex,
+        shiftDate: shiftDate,
+        shiftStartTime: shiftStartTime,
+        shiftEndTime: shiftEndTime,
+        shiftBreak: shiftBreak,
+        clientRequestId: clientRequestId,
+        shiftType: shiftType,
+        disturbances: disturbances,
+        convertedToActiveNight: convertedToActiveNight,
       );
-      final normalizedEndTime = _normalizeShiftTimeForValidation(shiftEndTime);
-      final breakDuration = _parseBreakDurationToMinutes(shiftBreak);
-
-      if (normalizedDate == null ||
-          normalizedStartTime == null ||
-          normalizedEndTime == null) {
-        throw Exception(
-          'Selected shift details are invalid. Please select the exact shift and try again.',
-        );
-      }
-
-      final body = {
-        'userEmail': userEmail,
-        'clientEmail': clientEmail,
-        'timeList': workedTime,
-        'shiftIndex': shiftIndex,
-        'date': normalizedDate,
-        'startTime': normalizedStartTime,
-        'endTime': normalizedEndTime,
-        'breakDuration': ?breakDuration,
-        'clientRequestId': ?clientRequestId,
-        // Milestone 3.3 disturbance tracking
-        'shiftType': ?shiftType,
-        'disturbances': ?disturbances,
-        'convertedToActiveNight': ?convertedToActiveNight,
-      };
 
       debugPrint('Request body: ${json.encode(body)}');
 
@@ -9075,6 +9059,193 @@ class ApiMethod extends ChangeNotifier {
     }
   }
 
+  // --- Offline replay (queued actions) ---
+
+  /// Builds the normalised POST body for `setWorkedTime`. Shared by the live
+  /// save and the offline replay so both send identical payloads.
+  Map<String, dynamic> buildWorkedTimePayload({
+    required String userEmail,
+    required String clientEmail,
+    required String workedTime,
+    required int shiftIndex,
+    String? shiftDate,
+    String? shiftStartTime,
+    String? shiftEndTime,
+    dynamic shiftBreak,
+    String? clientRequestId,
+    String? shiftType,
+    List<Map<String, dynamic>>? disturbances,
+    bool? convertedToActiveNight,
+  }) {
+    final normalizedDate = _normalizeShiftDateForValidation(shiftDate);
+    final normalizedStartTime = _normalizeShiftTimeForValidation(
+      shiftStartTime,
+    );
+    final normalizedEndTime = _normalizeShiftTimeForValidation(shiftEndTime);
+    final breakDuration = _parseBreakDurationToMinutes(shiftBreak);
+
+    if (normalizedDate == null ||
+        normalizedStartTime == null ||
+        normalizedEndTime == null) {
+      throw Exception(
+        'Selected shift details are invalid. Please select the exact shift and try again.',
+      );
+    }
+
+    return {
+      'userEmail': userEmail,
+      'clientEmail': clientEmail,
+      'timeList': workedTime,
+      'shiftIndex': shiftIndex,
+      'date': normalizedDate,
+      'startTime': normalizedStartTime,
+      'endTime': normalizedEndTime,
+      'breakDuration': ?breakDuration,
+      'clientRequestId': ?clientRequestId,
+      'shiftType': ?shiftType,
+      'disturbances': ?disturbances,
+      'convertedToActiveNight': ?convertedToActiveNight,
+    };
+  }
+
+  /// Replays one queued offline action through its normal endpoint.
+  ///
+  /// Adds `X-Offline-Replay: 1` (so the backend counts it against the dedicated
+  /// replay allowance instead of the interactive write limiters) and
+  /// `X-Idempotency-Key` (so a retried replay never duplicates the record).
+  Future<OfflineReplayResult> replayOffline({
+    required String method,
+    required String endpoint,
+    Map<String, dynamic>? body,
+    required String idempotencyKey,
+    DateTime? queuedAt,
+  }) async {
+    final uri = _buildUri(endpoint);
+    Future<http.Response> send({required bool forceAuthRefresh}) async {
+      final headers = await _buildJsonHeaders(
+        includeAuth: true,
+        includeAppCheck: true,
+        forceAuthRefresh: forceAuthRefresh,
+        extra: {
+          'X-Offline-Replay': '1',
+          'X-Idempotency-Key': idempotencyKey,
+          if (queuedAt != null)
+            'X-Offline-Queued-At': queuedAt.toUtc().toIso8601String(),
+        },
+      );
+      final payload = body != null ? json.encode(body) : null;
+      switch (method.toUpperCase()) {
+        case 'POST':
+          return _post(uri, headers: headers, body: payload);
+        case 'PUT':
+          return _put(uri, headers: headers, body: payload);
+        case 'PATCH':
+          return _patch(uri, headers: headers, body: payload);
+        case 'DELETE':
+          return _delete(uri, headers: headers, body: payload);
+        default:
+          return _get(uri, headers: headers);
+      }
+    }
+
+    try {
+      var response = await send(forceAuthRefresh: false);
+      response = await _retryWithFreshToken(
+        response,
+        () => send(forceAuthRefresh: true),
+      );
+      Map<String, dynamic> parsed;
+      try {
+        final decoded = response.body.isNotEmpty
+            ? json.decode(response.body)
+            : <String, dynamic>{};
+        parsed = decoded is Map
+            ? Map<String, dynamic>.from(decoded)
+            : {'data': decoded};
+      } catch (_) {
+        parsed = {'raw': response.body};
+      }
+      final retryAfter = int.tryParse(
+        response.headers['retry-after'] ?? response.headers['Retry-After'] ?? '',
+      );
+      final okStatus = response.statusCode >= 200 && response.statusCode < 300;
+      final success = okStatus && parsed['success'] != false;
+      return OfflineReplayResult(
+        statusCode: response.statusCode,
+        success: success,
+        message: parsed['message']?.toString(),
+        body: parsed,
+        retryAfterSeconds: retryAfter,
+        networkError: false,
+      );
+    } on SocketException catch (e) {
+      return OfflineReplayResult.networkError(e.message);
+    } on TimeoutException catch (e) {
+      return OfflineReplayResult.networkError(e.message ?? 'Request timed out');
+    } on http.ClientException catch (e) {
+      return OfflineReplayResult.networkError(e.message);
+    } catch (e) {
+      final text = e.toString().toLowerCase();
+      final network =
+          text.contains('socket') ||
+          text.contains('timeout') ||
+          text.contains('failed host lookup') ||
+          text.contains('network is unreachable') ||
+          text.contains('connection');
+      if (network) return OfflineReplayResult.networkError(e.toString());
+      return OfflineReplayResult(
+        statusCode: 0,
+        success: false,
+        message: e.toString(),
+        networkError: false,
+      );
+    }
+  }
+
+  /// Replays a queued end-of-shift worked-time save (with sleepover
+  /// disturbances) using the same normalisation as [setWorkedTime].
+  Future<OfflineReplayResult> replayWorkedTime(
+    Map<String, dynamic> args, {
+    required String idempotencyKey,
+  }) async {
+    final Map<String, dynamic> payload;
+    try {
+      payload = buildWorkedTimePayload(
+        userEmail: args['userEmail']?.toString() ?? '',
+        clientEmail: args['clientEmail']?.toString() ?? '',
+        workedTime: args['workedTime']?.toString() ?? '00:00:00',
+        shiftIndex: (args['shiftIndex'] as num?)?.toInt() ?? 0,
+        shiftDate: args['shiftDate']?.toString(),
+        shiftStartTime: args['shiftStartTime']?.toString(),
+        shiftEndTime: args['shiftEndTime']?.toString(),
+        shiftBreak: args['shiftBreak'],
+        clientRequestId: args['clientRequestId']?.toString() ?? idempotencyKey,
+        shiftType: args['shiftType']?.toString(),
+        disturbances: args['disturbances'] is List
+            ? (args['disturbances'] as List)
+                  .whereType<Map>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList()
+            : null,
+        convertedToActiveNight: args['convertedToActiveNight'] as bool?,
+      );
+    } catch (e) {
+      // Invalid shift details will never succeed — report as permanent (400).
+      return OfflineReplayResult(
+        statusCode: 400,
+        success: false,
+        message: e.toString(),
+        networkError: false,
+      );
+    }
+    return replayOffline(
+      method: 'POST',
+      endpoint: 'setWorkedTime',
+      body: payload,
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
   // --- Offline Sync ---
 
   /// Queue offline data for later sync
@@ -11194,4 +11365,40 @@ class ApiMethod extends ChangeNotifier {
       };
     }
   }
+}
+
+/// Outcome of one offline replay request.
+class OfflineReplayResult {
+  final int statusCode;
+  final bool success;
+  final String? message;
+  final Map<String, dynamic> body;
+  final int? retryAfterSeconds;
+  final bool networkError;
+
+  const OfflineReplayResult({
+    required this.statusCode,
+    required this.success,
+    this.message,
+    this.body = const {},
+    this.retryAfterSeconds,
+    this.networkError = false,
+  });
+
+  factory OfflineReplayResult.networkError(String message) =>
+      OfflineReplayResult(
+        statusCode: 0,
+        success: false,
+        message: message,
+        networkError: true,
+      );
+
+  /// 4xx (other than 408/409/429) will never succeed on retry.
+  bool get permanentFailure =>
+      !networkError &&
+      statusCode >= 400 &&
+      statusCode < 500 &&
+      statusCode != 408 &&
+      statusCode != 409 &&
+      statusCode != 429;
 }

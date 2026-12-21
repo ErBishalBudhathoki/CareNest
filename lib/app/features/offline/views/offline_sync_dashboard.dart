@@ -3,390 +3,610 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:carenest/app/core/services/sync/sync_manager.dart';
+
+import 'package:carenest/app/core/services/offline/offline_cache.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/shared/widgets/button_widget.dart';
 
+/// Offline Mode: shows what is queued on this device while the worker had poor
+/// or no connectivity, and syncs it one action at a time when back online.
 class OfflineSyncDashboard extends StatefulWidget {
   final String? userId;
+  final OfflineOutbox? outbox;
 
-  const OfflineSyncDashboard({super.key, this.userId});
+  const OfflineSyncDashboard({super.key, this.userId, this.outbox});
 
   @override
   State<OfflineSyncDashboard> createState() => _OfflineSyncDashboardState();
 }
 
 class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
-  final SyncManager _sync = SyncManager.instance;
+  OfflineOutbox get _outbox => widget.outbox ?? OfflineOutbox.instance;
 
   bool _isOnline = true;
   bool _isSyncing = false;
   bool _isLoading = true;
-  List<SyncQueueItem> _queue = [];
-  String _lastSync = '';
+  List<OfflineOutboxItem> _items = [];
+  DateTime? _lastSync;
+  String? _syncMessage;
+  StreamSubscription<void>? _changesSub;
+  StreamSubscription<bool>? _syncingSub;
   StreamSubscription<List<ConnectivityResult>>? _connectSub;
-  StreamSubscription<bool>? _syncSub;
 
   @override
   void initState() {
     super.initState();
     _checkConnectivity();
-    _connectSub = Connectivity().onConnectivityChanged.listen((results) {
-      if (!mounted) return;
-      setState(() {
-        _isOnline = results.any((r) => r != ConnectivityResult.none);
+    try {
+      _connectSub = Connectivity().onConnectivityChanged.listen((results) {
+        if (!mounted) return;
+        setState(() {
+          _isOnline = results.any((r) => r != ConnectivityResult.none);
+        });
       });
-    });
-    _syncSub = _sync.isSyncingStream.listen((syncing) {
+    } catch (_) {
+      // Connectivity stream unavailable (e.g. tests) — keep the last state.
+    }
+    _changesSub = _outbox.changes.listen((_) => _loadData());
+    _syncingSub = _outbox.syncingStream.listen((syncing) {
       if (!mounted) return;
       setState(() => _isSyncing = syncing);
       if (!syncing) _loadData();
     });
+    _isSyncing = _outbox.isSyncing;
     _loadData();
   }
 
   @override
   void dispose() {
+    _changesSub?.cancel();
+    _syncingSub?.cancel();
     _connectSub?.cancel();
-    _syncSub?.cancel();
     super.dispose();
   }
 
   Future<void> _checkConnectivity() async {
-    final results = await Connectivity().checkConnectivity();
-    if (!mounted) return;
-    setState(() {
-      _isOnline = results.any((r) => r != ConnectivityResult.none);
-    });
+    try {
+      final results = await Connectivity().checkConnectivity();
+      if (!mounted) return;
+      setState(() {
+        _isOnline = results.any((r) => r != ConnectivityResult.none);
+      });
+    } catch (_) {
+      // Platform channel unavailable — assume online.
+    }
   }
 
   Future<void> _loadData() async {
-    final queue = await _sync.getQueue();
+    final items = await _outbox.list();
+    final lastSync = await OfflineCache.lastSync();
     if (!mounted) return;
     setState(() {
-      _queue = queue;
+      _items = items;
+      _lastSync = lastSync;
       _isLoading = false;
-      _lastSync = _formatLastSync();
     });
   }
 
-  String _formatLastSync() {
-    if (_queue.isEmpty && _lastSync.isEmpty) return 'Never';
-    if (_lastSync.isNotEmpty) return _lastSync;
-    return 'Just now';
+  String _formatTime(DateTime? when) {
+    if (when == null) return 'Never';
+    final now = DateTime.now();
+    final sameDay =
+        now.year == when.year && now.month == when.month && now.day == when.day;
+    String two(int v) => v.toString().padLeft(2, '0');
+    final time = '${two(when.hour)}:${two(when.minute)}';
+    if (sameDay) return 'Today $time';
+    return '${two(when.day)}/${two(when.month)} $time';
   }
 
   Future<void> _syncNow() async {
-    if (!_isOnline || _queue.isEmpty) return;
-    await _sync.processQueue();
-    setState(() => _lastSync = 'Just now');
+    setState(() {
+      _syncMessage = null;
+    });
+    final report = await _outbox.sync(includeFailed: true);
+    if (!mounted) return;
+    final parts = <String>[];
+    if (report.synced > 0) parts.add('${report.synced} synced');
+    if (report.failed > 0) parts.add('${report.failed} need attention');
+    if (report.stoppedOffline) {
+      parts.add('still offline — will retry automatically');
+    } else if (report.lastError != null && report.synced == 0 && report.failed == 0) {
+      parts.add('sync paused: ${report.lastError}');
+    }
+    setState(() {
+      _syncMessage = parts.isEmpty ? 'Everything is up to date' : parts.join(' · ');
+    });
+    await _loadData();
+  }
+
+  Future<void> _retry(OfflineOutboxItem item) async {
+    await _outbox.retry(item.id);
+    await _loadData();
+  }
+
+  Future<void> _discard(OfflineOutboxItem item) async {
+    await _outbox.discard(item.id);
     await _loadData();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = BauhausDesign.getTextTheme(context);
+    final scheme = Theme.of(context).colorScheme;
+    final pendingCount = _items.where((i) => i.status != 'failed').length;
+    final failedCount = _items.where((i) => i.status == 'failed').length;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: scheme.surface,
       appBar: AppBar(
         title: Text(
-          _isOnline ? 'SYNC STATUS' : 'OFFLINE MODE',
+          _isOnline ? 'OFFLINE MODE · SYNC STATUS' : 'OFFLINE MODE',
           style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
+            color: scheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
         backgroundColor: BauhausDesign.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        foregroundColor: scheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+        shape: Border(bottom: BorderSide(color: scheme.outline, width: 2)),
         leading: Navigator.canPop(context)
             ? IconButton(
-                icon: Icon(
-                  Icons.arrow_back,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  size: 24,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
+                icon: Icon(Icons.arrow_back, color: scheme.onPrimary, size: 24),
+                onPressed: () => Navigator.pop(context),
               )
             : null,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              color: Theme.of(context).colorScheme.surface,
-              padding: const EdgeInsets.fromLTRB(
-                BauhausDesign.space4,
-                BauhausDesign.space3,
-                BauhausDesign.space2,
-                BauhausDesign.space3,
-              ),
-              child: Row(
+      body: _isLoading
+          ? const Center(child: BauhausLoadingState())
+          : RefreshIndicator(
+              onRefresh: _loadData,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 children: [
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: Text(
-                      _isOnline ? 'SYNC STATUS' : 'OFFLINE MODE',
-                      style: theme.headlineLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
+                  _buildStatusCard(
+                    context,
+                    pendingCount: pendingCount,
+                    failedCount: failedCount,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSyncButton(context, pendingCount + failedCount),
+                  if (_syncMessage != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      _syncMessage!,
+                      style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: BauhausDesign.space2,
-                      vertical: BauhausDesign.space1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _isOnline
-                          ? BauhausDesign.success
-                          : BauhausDesign.warning,
-                    ),
-                    child: Text(
-                      _isOnline ? 'ONLINE' : 'OFFLINE',
-                      style: theme.labelSmall?.copyWith(
-                        color: _isOnline
-                            ? Theme.of(context).colorScheme.surface
-                            : Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  ],
+                  const SizedBox(height: 20),
+                  Text(
+                    'PENDING ON THIS DEVICE',
+                    style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: scheme.onSurface,
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  if (_items.isEmpty)
+                    _buildEmptyQueue(context)
+                  else
+                    ..._items.map((item) => _buildQueueItem(context, item)),
+                  const SizedBox(height: 20),
+                  _buildInfoCard(context),
                 ],
               ),
             ),
-            Container(height: 2, color: BauhausDesign.neoInk),
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: BauhausLoadingState())
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.all(BauhausDesign.space4),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _StatusBar(
-                            isOnline: _isOnline,
-                            queueCount: _queue.length,
-                            lastSync: _lastSync,
-                          ),
-                          const SizedBox(height: BauhausDesign.space6),
-                          BauhausSectionHeader(title: 'PENDING CHANGES'),
-                          const SizedBox(height: BauhausDesign.space3),
-                          if (_queue.isEmpty)
-                            _EmptyState(isOnline: _isOnline)
-                          else
-                            ..._queue.map(_buildQueueItem),
-                          const SizedBox(height: BauhausDesign.space6),
-                          if (_queue.isNotEmpty)
-                            ButtonWidget(
-                              buttonText: _isSyncing
-                                  ? 'SYNCING...'
-                                  : 'SYNC NOW',
-                              isLoading: _isSyncing,
-                              onPressed: (_isOnline && !_isSyncing)
-                                  ? _syncNow
-                                  : null,
-                            ),
-                        ],
-                      ),
-                    ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
-  Widget _buildQueueItem(SyncQueueItem item) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: BauhausCard(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: BauhausDesign.warning.withValues(alpha: 0.1),
-                border: Border.all(color: BauhausDesign.warning, width: 2),
-              ),
-              child: const Icon(
-                Icons.pending_outlined,
-                size: 20,
-                color: BauhausDesign.warning,
-              ),
-            ),
-            const SizedBox(width: BauhausDesign.space3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.endpoint,
-                    style: BauhausDesign.getTextTheme(context).labelLarge
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: BauhausDesign.space0_5),
-                  Text(
-                    '${item.method.toUpperCase()} · '
-                    '${_timeAgo(item.timestamp)}',
-                    style: BauhausDesign.getTextTheme(context).bodySmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: BauhausDesign.warning.withValues(alpha: 0.1),
-                border: Border.all(color: BauhausDesign.warning, width: 1.5),
-              ),
-              child: Text(
-                'PENDING',
-                style: BauhausDesign.neoMonoStyle(
-                  context,
-                  color: BauhausDesign.warning,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _timeAgo(DateTime dt) {
-    final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
-}
-
-class _StatusBar extends StatelessWidget {
-  final bool isOnline;
-  final int queueCount;
-  final String lastSync;
-
-  const _StatusBar({
-    required this.isOnline,
-    required this.queueCount,
-    required this.lastSync,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildStatusCard(
+    BuildContext context, {
+    required int pendingCount,
+    required int failedCount,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final statusColor = _isOnline ? BauhausDesign.success : BauhausDesign.warning;
     return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isOnline
-            ? BauhausDesign.success.withValues(alpha: 0.06)
-            : BauhausDesign.warning.withValues(alpha: 0.08),
-        border: Border.all(
-          color: isOnline ? BauhausDesign.success : BauhausDesign.warning,
-          width: 2,
+        color: scheme.surface,
+        border: Border.all(color: scheme.outline, width: 2),
+        boxShadow: [
+          BoxShadow(color: scheme.outline.withValues(alpha: 0.35), offset: const Offset(4, 4)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: statusColor,
+                  border: Border.all(color: scheme.outline, width: 2),
+                ),
+                child: Icon(
+                  _isOnline ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+                  color: scheme.onPrimary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _isOnline ? 'ONLINE' : 'OFFLINE',
+                      style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      _isOnline
+                          ? 'Connected — queued actions sync automatically'
+                          : 'No connection — logging still works and is saved on this device',
+                      style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _StatPill(
+                  label: 'Queued',
+                  value: '$pendingCount',
+                  color: BauhausDesign.info,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatPill(
+                  label: 'Needs attention',
+                  value: '$failedCount',
+                  color: failedCount > 0 ? BauhausDesign.error : BauhausDesign.success,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatPill(
+                  label: 'Last sync',
+                  value: _formatTime(_lastSync),
+                  color: BauhausDesign.secondary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSyncButton(BuildContext context, int count) {
+    final scheme = Theme.of(context).colorScheme;
+    final enabled = _isOnline && count > 0 && !_isSyncing;
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: BauhausDesign.primary,
+          foregroundColor: scheme.onPrimary,
+          disabledBackgroundColor: scheme.surfaceContainerHighest,
+          disabledForegroundColor: scheme.onSurfaceVariant,
+          shape: const RoundedRectangleBorder(),
+          side: BorderSide(color: scheme.outline, width: 2),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+        ),
+        onPressed: enabled ? _syncNow : null,
+        icon: _isSyncing
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
+              )
+            : Icon(Icons.sync, color: enabled ? scheme.onPrimary : scheme.onSurfaceVariant),
+        label: Text(
+          _isSyncing
+              ? 'SYNCING…'
+              : !_isOnline
+                  ? 'WAITING FOR CONNECTION'
+                  : count == 0
+                      ? 'ALL SYNCED'
+                      : 'SYNC NOW ($count)',
+          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+            color: enabled ? scheme.onPrimary : scheme.onSurfaceVariant,
+          ),
         ),
       ),
-      child: Row(
+    );
+  }
+
+  Widget _buildEmptyQueue(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border.all(color: scheme.outline, width: 2),
+      ),
+      child: Column(
         children: [
-          Icon(
-            isOnline ? Icons.wifi : Icons.wifi_off,
-            size: 28,
-            color: isOnline ? BauhausDesign.success : BauhausDesign.warning,
+          Icon(Icons.cloud_done_outlined, size: 36, color: scheme.onSurfaceVariant),
+          const SizedBox(height: 8),
+          Text(
+            'Nothing waiting to sync',
+            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: scheme.onSurface,
+            ),
           ),
-          const SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isOnline ? 'Connected' : 'No Connection',
-                  style: BauhausDesign.getTextTheme(context).labelLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                Text(
-                  queueCount == 0
-                      ? 'All changes synced · Last sync $lastSync'
-                      : '$queueCount pending change${queueCount == 1 ? '' : 's'} · '
-                            'Last sync $lastSync',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
+          const SizedBox(height: 4),
+          Text(
+            'All your changes have been synced.',
+            textAlign: TextAlign.center,
+            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class _EmptyState extends StatelessWidget {
-  final bool isOnline;
-  const _EmptyState({required this.isOnline});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space8),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              isOnline ? Icons.check_circle_outline : Icons.cloud_off,
-              size: 48,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Text(
-              isOnline ? 'Nothing pending' : 'No offline data yet',
-              style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+  Widget _buildQueueItem(BuildContext context, OfflineOutboxItem item) {
+    final scheme = Theme.of(context).colorScheme;
+    final failed = item.status == 'failed';
+    final statusColor = failed ? BauhausDesign.error : BauhausDesign.info;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border.all(color: scheme.outline, width: 2),
+        boxShadow: [
+          BoxShadow(color: scheme.outline.withValues(alpha: 0.25), offset: const Offset(3, 3)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.16),
+                  border: Border.all(color: scheme.outline, width: 1.5),
+                ),
+                child: Icon(_kindIcon(item.kind), size: 18, color: statusColor),
               ),
-            ),
-            const SizedBox(height: BauhausDesign.space1),
-            Text(
-              isOnline
-                  ? 'All your changes have been synced.'
-                  : 'Work done offline will appear here '
-                        'to sync when back online.',
-              textAlign: TextAlign.center,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.label,
+                      style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${_kindLabel(item.kind)} · ${_formatTime(item.createdAt)}',
+                      style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: statusColor,
+                  border: Border.all(color: scheme.outline, width: 1),
+                ),
+                child: Text(
+                  failed ? 'FAILED' : 'QUEUED',
+                  style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    color: scheme.onPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (failed && (item.lastError ?? '').isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: BauhausDesign.error.withValues(alpha: 0.1),
+                border: Border.all(color: BauhausDesign.error, width: 1),
+              ),
+              child: Text(
+                item.lastError!,
+                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                  color: scheme.onSurface,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
-        ),
+          if (failed || item.files.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (failed)
+                  TextButton.icon(
+                    onPressed: _isSyncing ? null : () => _retry(item),
+                    icon: Icon(Icons.refresh, size: 16, color: scheme.onSurface),
+                    label: Text(
+                      'Retry',
+                      style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                TextButton.icon(
+                  onPressed: _isSyncing ? null : () => _discard(item),
+                  icon: Icon(Icons.delete_outline, size: 16, color: BauhausDesign.error),
+                  label: Text(
+                    'Discard',
+                    style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                      color: BauhausDesign.error,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: BauhausDesign.primary.withValues(alpha: 0.14),
+        border: Border.all(color: scheme.outline, width: 2),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, size: 18, color: scheme.onSurface),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Clock in and out, worked time (with sleepover disturbances), progress notes, '
+              'expenses with receipts, and mileage trips are saved on this device when you have '
+              'poor reception. They sync one at a time, in order, when you are back online — and '
+              'each action is only applied once even if the connection drops mid-sync.',
+              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                color: scheme.onSurface,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _kindIcon(String kind) {
+    switch (kind) {
+      case 'worked_time':
+        return Icons.timer_outlined;
+      case 'clock_in':
+        return Icons.login_rounded;
+      case 'clock_out':
+        return Icons.logout_rounded;
+      case 'progress_note':
+        return Icons.edit_note_rounded;
+      case 'expense':
+        return Icons.receipt_long_outlined;
+      case 'trip':
+        return Icons.route_outlined;
+      default:
+        return Icons.cloud_upload_outlined;
+    }
+  }
+
+  String _kindLabel(String kind) {
+    switch (kind) {
+      case 'worked_time':
+        return 'Worked time';
+      case 'clock_in':
+        return 'Clock in';
+      case 'clock_out':
+        return 'Clock out';
+      case 'progress_note':
+        return 'Progress note';
+      case 'expense':
+        return 'Expense';
+      case 'trip':
+        return 'Mileage trip';
+      default:
+        return 'Action';
+    }
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _StatPill({required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        border: Border.all(color: scheme.outline, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(width: 18, height: 5, color: color),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: BauhausDesign.getTextTheme(context).titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: scheme.onSurface,
+              ),
+            ),
+          ),
+          Text(
+            label,
+            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontSize: 9,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

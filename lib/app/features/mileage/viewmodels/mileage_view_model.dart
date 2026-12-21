@@ -58,6 +58,9 @@ final mileageViewModelProvider =
     NotifierProvider<MileageViewModel, MileageViewState>(MileageViewModel.new);
 
 class MileageViewModel extends Notifier<MileageViewState> {
+  /// True when the last saved trip was queued offline (synced later).
+  bool lastTripQueuedOffline = false;
+
   // NOTE: never cache providers in `late final` fields here — build() can
   // re-run on the same notifier instance and reassigning a late final
   // throws LateInitializationError (B36/B37: crash when reopening Mileage).
@@ -209,6 +212,7 @@ class MileageViewModel extends Notifier<MileageViewState> {
       };
 
       final success = await _repository.saveTrip(tripData);
+      lastTripQueuedOffline = _repository.lastSaveQueuedOffline;
 
       if (success) {
         startLocationController.clear();
