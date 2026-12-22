@@ -3,6 +3,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -600,11 +601,25 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
                   LengthLimitingTextInputFormatter(3),
                 ],
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _highIntensity,
-                onChanged: (v) => setState(() => _highIntensity = v),
-                title: const Text('High intensity support'),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'High intensity support',
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  BauhausSwitch(
+                    value: _highIntensity,
+                    onChanged: (v) => setState(() => _highIntensity = v),
+                    semanticLabel: 'High intensity support',
+                  ),
+                ],
               ),
               Text(
                 'FREQUENCY',

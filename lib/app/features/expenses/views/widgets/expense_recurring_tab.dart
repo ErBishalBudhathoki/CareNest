@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 
 /// Recurring expense templates: stats, due processing and template management.
 class ExpenseRecurringTab extends ConsumerStatefulWidget {
@@ -156,16 +157,24 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                       ),
                     ],
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Requires approval',
-                      style: BauhausDesign.getTextTheme(dialogContext).bodyMedium?.copyWith(
-                        color: scheme.onSurface,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Requires approval',
+                          style: BauhausDesign.getTextTheme(dialogContext).bodyMedium?.copyWith(
+                            color: scheme.onSurface,
+                          ),
+                        ),
                       ),
-                    ),
-                    value: requiresApproval,
-                    onChanged: (v) => setDialogState(() => requiresApproval = v),
+                      const SizedBox(width: 8),
+                      BauhausSwitch(
+                        value: requiresApproval,
+                        onChanged: (v) =>
+                            setDialogState(() => requiresApproval = v),
+                        semanticLabel: 'Requires approval',
+                      ),
+                    ],
                   ),
                 ],
               ),

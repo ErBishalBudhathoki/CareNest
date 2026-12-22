@@ -4,6 +4,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/Appointment/views/select_employee_view.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/home/views/employee_home_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/admin/views/admin_dashboard_view.dart';
 
 import 'package:carenest/app/features/settings/views/settings_view.dart';
@@ -186,6 +187,7 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
         organizationId: widget.organizationId,
         organizationName: widget.organizationName,
         organizationCode: widget.organizationCode,
+        onOpenSettings: () => _selectTab(1),
       );
     }
   }
@@ -231,7 +233,91 @@ class _BottomNavBarWidgetState extends ConsumerState<BottomNavBarWidget> {
     );
   }
 
+  void _selectTab(int index) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _selectedIndex = index;
+      _visitedTabs.add(index);
+    });
+  }
+
+  /// Employee shell uses the "Dark Kinetic Terminal" dock (matches the
+  /// employee dashboard theme): dark panel, lime active tab, mono uppercase.
+  Widget _buildTerminalDock(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final items = <(int, IconData, String)>[
+      (0, Icons.home_outlined, l10n.homeTitle.toUpperCase()),
+      (1, Icons.settings_outlined, l10n.settings.toUpperCase()),
+    ];
+    return Container(
+      decoration: const BoxDecoration(
+        color: TerminalTheme.panel,
+        border: Border(top: BorderSide(color: TerminalTheme.line, width: 1.5)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: items.map((entry) {
+            final (index, icon, label) = entry;
+            final selected = _selectedIndex == index;
+            return Expanded(
+              child: Semantics(
+                button: true,
+                selected: selected,
+                label: label,
+                excludeSemantics: true,
+                onTap: () => _selectTab(index),
+                child: InkWell(
+                  onTap: () => _selectTab(index),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    color: selected ? TerminalTheme.lime : TerminalTheme.panel,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14,
+                      horizontal: 6,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icon,
+                          size: 18,
+                          color: selected
+                              ? TerminalTheme.bg
+                              : TerminalTheme.text,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              style: TerminalTheme.mono(
+                                size: 11,
+                                color: selected
+                                    ? TerminalTheme.bg
+                                    : TerminalTheme.text,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBottomBar(BuildContext context) {
+    if (widget.role == UserRole.employee) {
+      return _buildTerminalDock(context);
+    }
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(

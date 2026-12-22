@@ -3,6 +3,7 @@ import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -490,9 +491,10 @@ class _EmployeeAvailabilityViewState
                   color: ex.available ? BauhausDesign.success : BauhausDesign.error,
                 ),
               ),
-              Switch(
+              BauhausSwitch(
                 value: ex.available,
                 onChanged: (v) => setState(() => ex.available = v),
+                semanticLabel: 'Available on ${ex.date}',
               ),
               IconButton(
                 tooltip: 'Remove exception',
