@@ -9,13 +9,13 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-class ChangePasswordView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _ChangePasswordViewBody extends ConsumerStatefulWidget {
   final String? resetEmail;
   final String? resetOtp;
   final String? firebaseOobCode;
 
-  const ChangePasswordView({
-    super.key,
+  const _ChangePasswordViewBody({
     this.resetEmail,
     this.resetOtp,
     this.firebaseOobCode,
@@ -31,10 +31,10 @@ class ChangePasswordView extends ConsumerStatefulWidget {
   bool get isResetFlow => isOtpResetFlow || isFirebaseResetFlow;
 
   @override
-  ConsumerState<ChangePasswordView> createState() => _ChangePasswordViewState();
+  ConsumerState<_ChangePasswordViewBody> createState() => _ChangePasswordViewState();
 }
 
-class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
+class _ChangePasswordViewState extends ConsumerState<_ChangePasswordViewBody> {
   ColorScheme get _colorScheme => Theme.of(context).colorScheme;
 
   final _formKey = GlobalKey<FormState>();
@@ -120,7 +120,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
           content: Text(
             AppLocalizations.of(context)!.pleaseSatisfyAllPasswordRequirements,
           ),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
       return;
@@ -169,7 +169,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.passwordUpdatedSuccess),
-            backgroundColor: BauhausDesign.success,
+            backgroundColor: TerminalTheme.success,
           ),
         );
 
@@ -194,7 +194,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
               content: Text(
                 response['message']?.toString() ?? l10n.somethingWentWrong,
               ),
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
             ),
           );
         }
@@ -209,7 +209,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                 fallback: AppLocalizations.of(context)!.somethingWentWrong,
               ),
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -243,7 +243,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
             : null,
         title: Text(
           pageTitle.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: _colorScheme.onSecondary,
             letterSpacing: 1.0,
             fontWeight: FontWeight.w900,
@@ -275,7 +275,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                   const SizedBox(height: BauhausDesign.space4),
                   _buildSectionCard(
                     title: l10n.passwordDetailsSection.toUpperCase(),
-                    accentColor: BauhausDesign.primary,
+                    accentColor: TerminalTheme.primary,
                     children: [
                       if (!widget.isResetFlow) ...[
                         BauhausTextField(
@@ -364,7 +364,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                   const SizedBox(height: BauhausDesign.space4),
                   _buildSectionCard(
                     title: l10n.passwordRulesSection.toUpperCase(),
-                    accentColor: BauhausDesign.secondary,
+                    accentColor: TerminalTheme.secondary,
                     children: [
                       ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _newController,
@@ -431,7 +431,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: BauhausDesign.secondary,
+        color: TerminalTheme.secondary,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
         border: Border.all(color: _colorScheme.outline, width: 2),
         boxShadow: const [BauhausDesign.shadowHard],
@@ -455,7 +455,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.security_rounded,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     size: 24,
                   ),
                 ),
@@ -466,7 +466,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                     children: [
                       Text(
                         title.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).titleLarge
+                        style: TerminalTheme.textTheme(context).titleLarge
                             ?.copyWith(
                               color: _colorScheme.onSecondary,
                               fontWeight: FontWeight.w900,
@@ -476,7 +476,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         subtitle,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: _colorScheme.onSecondary.withValues(
                                 alpha: 0.92,
@@ -503,8 +503,8 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
             ),
             child: Text(
               AppLocalizations.of(context)!.securePasswordUpdate.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
-                color: BauhausDesign.secondary,
+              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
+                color: TerminalTheme.secondary,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.0,
               ),
@@ -546,7 +546,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
               children: [
                 Text(
                   title,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         letterSpacing: 1.0,
                         fontWeight: FontWeight.w900,
@@ -588,13 +588,33 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
           Expanded(
             child: Text(
               text,
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ChangePasswordView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ChangePasswordView extends StatelessWidget {
+  final String? resetEmail;
+  final String? resetOtp;
+  final String? firebaseOobCode;
+
+  const ChangePasswordView({super.key, this.resetEmail, this.resetOtp, this.firebaseOobCode});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ChangePasswordViewBody(resetEmail: resetEmail, resetOtp: resetOtp, firebaseOobCode: firebaseOobCode),
     );
   }
 }

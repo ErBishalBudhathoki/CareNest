@@ -7,8 +7,9 @@ import 'package:carenest/app/features/training_compliance/views/training_modules
 import 'package:carenest/app/features/training_compliance/views/compliance_checklist_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-class TrainingComplianceHubView extends ConsumerWidget {
-  const TrainingComplianceHubView({super.key});
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _TrainingComplianceHubViewBody extends ConsumerWidget {
+  const _TrainingComplianceHubViewBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -16,7 +17,7 @@ class TrainingComplianceHubView extends ConsumerWidget {
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -35,7 +36,7 @@ class TrainingComplianceHubView extends ConsumerWidget {
         ),
         title: Text(
           AppLocalizations.of(context)!.trainingComplianceTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -49,7 +50,7 @@ class TrainingComplianceHubView extends ConsumerWidget {
             title: AppLocalizations.of(context)!.certificationsTitle,
             subtitle: AppLocalizations.of(context)!.certificationsSubtitle,
             icon: Icons.card_membership,
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const CertificationsView()),
@@ -61,7 +62,7 @@ class TrainingComplianceHubView extends ConsumerWidget {
             title: AppLocalizations.of(context)!.trainingModulesTitle,
             subtitle: AppLocalizations.of(context)!.trainingModulesSubtitle,
             icon: Icons.school,
-            color: BauhausDesign.secondary,
+            color: TerminalTheme.secondary,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const TrainingModulesView()),
@@ -75,7 +76,7 @@ class TrainingComplianceHubView extends ConsumerWidget {
               context,
             )!.complianceChecklistsSubtitle,
             icon: Icons.checklist,
-            color: BauhausDesign.accent,
+            color: TerminalTheme.accent,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -132,7 +133,7 @@ class TrainingComplianceHubView extends ConsumerWidget {
                           children: [
                             Text(
                               title.toUpperCase(),
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelLarge
                                   ?.copyWith(
                                     color: Theme.of(
@@ -144,7 +145,7 @@ class TrainingComplianceHubView extends ConsumerWidget {
                             const SizedBox(height: BauhausDesign.space1),
                             Text(
                               subtitle,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodySmall
                                   ?.copyWith(
                                     color: Theme.of(
@@ -168,6 +169,24 @@ class TrainingComplianceHubView extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [TrainingComplianceHubView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class TrainingComplianceHubView extends StatelessWidget {
+
+
+  const TrainingComplianceHubView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _TrainingComplianceHubViewBody(),
     );
   }
 }

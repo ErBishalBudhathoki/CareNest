@@ -10,6 +10,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'file_types.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Enhanced file attachment widget that supports multiple file types
 /// including images, PDFs, and Word documents with file size limits
 class EnhancedFileAttachmentWidget extends StatefulWidget {
@@ -131,7 +132,7 @@ class _EnhancedFileAttachmentWidgetState
           children: [
             Text(
               'Select File Source',
-              style: BauhausDesign.getTextTheme(context).headlineMedium,
+              style: TerminalTheme.textTheme(context).headlineMedium,
             ),
             const SizedBox(height: 20.0),
             Row(
@@ -183,14 +184,14 @@ class _EnhancedFileAttachmentWidgetState
           Container(
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
-              color: BauhausDesign.primary.withValues(alpha: 0.1),
+              color: TerminalTheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(color: BauhausDesign.primary),
+              border: Border.all(color: TerminalTheme.primary),
             ),
-            child: Icon(icon, size: 32, color: BauhausDesign.primary),
+            child: Icon(icon, size: 32, color: TerminalTheme.primary),
           ),
           const SizedBox(height: 8.0),
-          Text(label, style: BauhausDesign.getTextTheme(context).labelLarge),
+          Text(label, style: TerminalTheme.textTheme(context).labelLarge),
         ],
       ),
     );
@@ -273,7 +274,7 @@ class _EnhancedFileAttachmentWidgetState
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Crop Receipt',
-            toolbarColor: BauhausDesign.primary,
+            toolbarColor: TerminalTheme.primary,
             toolbarWidgetColor: Theme.of(context).colorScheme.surface,
             initAspectRatio: CropAspectRatioPreset.original,
             lockAspectRatio: false,
@@ -342,7 +343,7 @@ class _EnhancedFileAttachmentWidgetState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         ),
@@ -370,17 +371,17 @@ class _EnhancedFileAttachmentWidgetState
         // Header
         Row(
           children: [
-            Icon(Icons.attach_file, color: BauhausDesign.primary, size: 20),
+            Icon(Icons.attach_file, color: TerminalTheme.primary, size: 20),
             const SizedBox(width: 8.0),
             Text(
               'Receipt Attachments',
-              style: BauhausDesign.getTextTheme(context).headlineSmall
-                  ?.copyWith(color: BauhausDesign.primary, fontSize: 18),
+              style: TerminalTheme.textTheme(context).headlineSmall
+                  ?.copyWith(color: TerminalTheme.primary, fontSize: 18),
             ),
             const Spacer(),
             Text(
               '${_selectedFiles.length}/${widget.maxFiles}',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -392,22 +393,22 @@ class _EnhancedFileAttachmentWidgetState
         Container(
           padding: const EdgeInsets.all(8.0),
           decoration: BoxDecoration(
-            color: BauhausDesign.info.withValues(alpha: 0.1),
+            color: TerminalTheme.info.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
-              color: BauhausDesign.info.withValues(alpha: 0.1),
+              color: TerminalTheme.info.withValues(alpha: 0.1),
             ),
           ),
           child: Row(
             children: [
-              Icon(Icons.info_outline, size: 16, color: BauhausDesign.info),
+              Icon(Icons.info_outline, size: 16, color: TerminalTheme.info),
               const SizedBox(width: 8.0),
               Expanded(
                 child: Text(
                   'Supported: Images, PDF, Word docs. Max ${widget.maxFileSizeMB}MB per file.',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
-                  ).labelSmall?.copyWith(color: BauhausDesign.info),
+                  ).labelSmall?.copyWith(color: TerminalTheme.info),
                 ),
               ),
             ],
@@ -420,7 +421,7 @@ class _EnhancedFileAttachmentWidgetState
           Container(
             padding: const EdgeInsets.all(12.0),
             decoration: BoxDecoration(
-              color: BauhausDesign.surfaceOffWhite,
+              color: TerminalTheme.surfaceOffWhite,
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
               border: Border.all(
                 color: Theme.of(context).colorScheme.onSurface,
@@ -481,7 +482,7 @@ class _EnhancedFileAttachmentWidgetState
                               child: Container(
                                 padding: const EdgeInsets.all(4.0),
                                 decoration: BoxDecoration(
-                                  color: BauhausDesign.error,
+                                  color: TerminalTheme.error,
                                 ),
                                 child: Icon(
                                   Icons.close,
@@ -599,17 +600,17 @@ class _EnhancedFileAttachmentWidgetState
   /// Build file icon widget for non-image files
   Widget _buildFileIcon(File file) {
     return Container(
-      color: BauhausDesign.surfaceOffWhite,
+      color: TerminalTheme.surfaceOffWhite,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(_getFileIcon(file.path), size: 32, color: BauhausDesign.primary),
+          Icon(_getFileIcon(file.path), size: 32, color: TerminalTheme.primary),
           const SizedBox(height: 4.0),
           Text(
             path.extension(file.path).toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               fontWeight: FontWeight.bold,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
             ),
           ),
         ],

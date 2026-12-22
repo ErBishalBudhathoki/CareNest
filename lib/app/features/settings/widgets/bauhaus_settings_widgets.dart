@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/profile_image_widget.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 Color _foregroundFor(Color background, ColorScheme colorScheme) {
-  if (background == BauhausDesign.error) return colorScheme.onError;
-  if (background == BauhausDesign.secondary) {
+  if (background == TerminalTheme.error) return colorScheme.onError;
+  if (background == TerminalTheme.secondary) {
     return colorScheme.onSecondary;
   }
   return colorScheme.onPrimary;
@@ -28,7 +29,7 @@ class BauhausSettingsHeader extends StatelessWidget {
         BauhausDesign.space4,
       ),
       decoration: BoxDecoration(
-        color: BauhausDesign.secondary, // Royal Indigo background
+        color: TerminalTheme.secondary, // Royal Indigo background
         border: Border(
           bottom: BorderSide(
             color: Theme.of(context).colorScheme.outline,
@@ -41,7 +42,7 @@ class BauhausSettingsHeader extends StatelessWidget {
         children: [
           Text(
             title.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSecondary,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.0,
@@ -113,7 +114,7 @@ class BauhausProfileCard extends StatelessWidget {
             child: Text(
               userEmail,
               textAlign: TextAlign.left,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0.2,
@@ -131,14 +132,14 @@ class BauhausProfileCard extends StatelessWidget {
             decoration: BoxDecoration(
               color:
                   (isEmailVerified
-                          ? BauhausDesign.success
-                          : BauhausDesign.warning)
+                          ? TerminalTheme.success
+                          : TerminalTheme.warning)
                       .withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               border: Border.all(
                 color: isEmailVerified
-                    ? BauhausDesign.success
-                    : BauhausDesign.warning,
+                    ? TerminalTheme.success
+                    : TerminalTheme.warning,
                 width: 1.5,
               ),
             ),
@@ -151,19 +152,19 @@ class BauhausProfileCard extends StatelessWidget {
                       : Icons.warning_amber_rounded,
                   size: 14,
                   color: isEmailVerified
-                      ? BauhausDesign.success
-                      : BauhausDesign.warning,
+                      ? TerminalTheme.success
+                      : TerminalTheme.warning,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   isEmailVerified ? 'EMAIL VERIFIED' : 'EMAIL NOT VERIFIED',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                         color: isEmailVerified
-                            ? BauhausDesign.success
-                            : BauhausDesign.warning,
+                            ? TerminalTheme.success
+                            : TerminalTheme.warning,
                       ),
                 ),
               ],
@@ -188,7 +189,7 @@ class BauhausProfileCard extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Hello,',
-                  style: BauhausDesign.getTextTheme(context).displayLarge
+                  style: TerminalTheme.textTheme(context).displayLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 56,
@@ -205,7 +206,7 @@ class BauhausProfileCard extends StatelessWidget {
                   _primaryName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).displayLarge
+                  style: TerminalTheme.textTheme(context).displayLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 72,
@@ -219,7 +220,7 @@ class BauhausProfileCard extends StatelessWidget {
                 width: 64,
                 height: 6,
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
                 ),
               ),
@@ -298,11 +299,11 @@ class BauhausSectionTitle extends StatelessWidget {
       ),
       child: Text(
         title.toUpperCase(),
-        style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
           fontWeight: FontWeight.w900,
           letterSpacing: 1.0,
           color: isDangerZone
-              ? BauhausDesign.error
+              ? TerminalTheme.error
               : Theme.of(context).colorScheme.onSurface,
         ),
       ),
@@ -376,7 +377,7 @@ class BauhausSettingsTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: BauhausDesign.getTextTheme(context).titleSmall
+                        style: TerminalTheme.textTheme(context).titleSmall
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -386,7 +387,7 @@ class BauhausSettingsTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -434,7 +435,7 @@ class BauhausSettingsSwitchTile extends StatelessWidget {
     required this.value,
     required this.onChanged,
     required this.iconColor,
-    this.activeColor = BauhausDesign.primary,
+    this.activeColor = TerminalTheme.primary,
   });
 
   void _toggle() {
@@ -491,7 +492,7 @@ class BauhausSettingsSwitchTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: BauhausDesign.getTextTheme(context).titleSmall
+                        style: TerminalTheme.textTheme(context).titleSmall
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -501,7 +502,7 @@ class BauhausSettingsSwitchTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,

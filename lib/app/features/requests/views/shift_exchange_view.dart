@@ -13,14 +13,15 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/app/core/utils/Services/launch_map_status.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-class ShiftExchangeView extends ConsumerStatefulWidget {
-  const ShiftExchangeView({super.key});
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _ShiftExchangeViewBody extends ConsumerStatefulWidget {
+  const _ShiftExchangeViewBody();
 
   @override
-  ConsumerState<ShiftExchangeView> createState() => _ShiftExchangeViewState();
+  ConsumerState<_ShiftExchangeViewBody> createState() => _ShiftExchangeViewState();
 }
 
-class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
+class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late final ApiMethod _apiMethod;
@@ -102,7 +103,7 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
             children: [
               Text(
                 'SHIFT DETAILS',
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
@@ -214,7 +215,7 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
         ),
         title: Text(
           'Shift Exchange',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
@@ -237,9 +238,9 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
               unselectedLabelColor: Theme.of(
                 context,
               ).colorScheme.onPrimary.withValues(alpha: 0.65),
-              indicatorColor: BauhausDesign.accent,
+              indicatorColor: TerminalTheme.accent,
               indicatorWeight: 3,
-              labelStyle: BauhausDesign.getTextTheme(
+              labelStyle: TerminalTheme.textTheme(
                 context,
               ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
               tabs: const [
@@ -252,11 +253,11 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
       ),
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : RefreshIndicator(
               onRefresh: _loadData,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               child: TabBarView(
                 controller: _tabController,
                 children: [
@@ -299,7 +300,7 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                  color: TerminalTheme.secondary.withValues(alpha: 0.1),
                   border: Border(
                     bottom: BorderSide(
                       color: Theme.of(
@@ -313,7 +314,7 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
                   children: [
                     Text(
                       _formatDate(details['date']),
-                      style: BauhausDesign.getTextTheme(context).titleMedium
+                      style: TerminalTheme.textTheme(context).titleMedium
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -343,7 +344,7 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
                       const SizedBox(height: BauhausDesign.space2),
                       Text(
                         'Reason: ${details['reason']}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               fontStyle: FontStyle.italic,
                               color: Theme.of(
@@ -393,7 +394,7 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
                             const SizedBox(width: 8),
                             Text(
                               'STATUS: ${shift['status']?.toString().toUpperCase() ?? 'PENDING'}',
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelLarge
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
@@ -420,7 +421,7 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
         const SizedBox(width: BauhausDesign.space3),
         Text(
           text,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
@@ -445,14 +446,14 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
   Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'declined':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       case 'claimed':
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       case 'pending':
       default:
-        return BauhausDesign.accent;
+        return TerminalTheme.accent;
     }
   }
 
@@ -460,13 +461,13 @@ class _ShiftExchangeViewState extends ConsumerState<ShiftExchangeView>
     Color color;
     switch (urgency.toLowerCase()) {
       case 'high':
-        color = BauhausDesign.error;
+        color = TerminalTheme.error;
         break;
       case 'low':
-        color = BauhausDesign.success;
+        color = TerminalTheme.success;
         break;
       default:
-        color = BauhausDesign.secondary;
+        color = TerminalTheme.secondary;
     }
 
     return BauhausChip(
@@ -609,14 +610,14 @@ class _ShiftDetailsDialogContentState
             children: [
               Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               Text(
                 value,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).bodyMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
@@ -677,7 +678,7 @@ class _ShiftDetailsDialogContentState
                     children: [
                       Text(
                         'Location',
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: Theme.of(
@@ -687,7 +688,7 @@ class _ShiftDetailsDialogContentState
                       ),
                       Text(
                         _address!,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                       ),
@@ -716,7 +717,7 @@ class _ShiftDetailsDialogContentState
                               const SizedBox(width: 4),
                               Text(
                                 'OPEN MAP',
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .labelSmall
                                     ?.copyWith(
                                       fontWeight: FontWeight.bold,
@@ -747,7 +748,7 @@ class _ShiftDetailsDialogContentState
           const SizedBox(height: BauhausDesign.space4),
           Text(
             'Do you want to claim this shift?',
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontStyle: FontStyle.italic,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -769,7 +770,7 @@ class _ShiftDetailsDialogContentState
           success: true,
           title: 'Success',
           message: 'Launched Apple Maps',
-          surfaceColor: BauhausDesign.success,
+          surfaceColor: TerminalTheme.success,
         );
       } else if (await canLaunchUrl(Uri.parse('comgooglemaps://?q=$query'))) {
         await launchUrl(Uri.parse('comgooglemaps://?q=$query'));
@@ -777,7 +778,7 @@ class _ShiftDetailsDialogContentState
           success: true,
           title: 'Success',
           message: 'Launched Google Maps',
-          surfaceColor: BauhausDesign.success,
+          surfaceColor: TerminalTheme.success,
         );
       }
     } else if (Platform.isAndroid) {
@@ -787,7 +788,7 @@ class _ShiftDetailsDialogContentState
           success: true,
           title: 'Success',
           message: 'Launched Google Maps',
-          surfaceColor: BauhausDesign.success,
+          surfaceColor: TerminalTheme.success,
         );
       }
     }
@@ -795,7 +796,25 @@ class _ShiftDetailsDialogContentState
       success: false,
       title: 'Error',
       message: 'Could not launch map',
-      surfaceColor: BauhausDesign.error,
+      surfaceColor: TerminalTheme.error,
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ShiftExchangeView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ShiftExchangeView extends StatelessWidget {
+
+
+  const ShiftExchangeView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ShiftExchangeViewBody(),
     );
   }
 }

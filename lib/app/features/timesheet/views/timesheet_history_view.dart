@@ -10,6 +10,7 @@ import 'package:carenest/app/features/timesheet/models/timesheet_model.dart';
 import 'package:carenest/app/features/timesheet/repositories/timesheet_repository.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 // Simple provider for history, fetching last 365 days
 final timesheetHistoryProvider = FutureProvider.autoDispose
     .family<List<TimesheetEntry>, String>((ref, email) async {
@@ -30,10 +31,10 @@ final timesheetHistoryProvider = FutureProvider.autoDispose
       return result;
     });
 
-class TimesheetHistoryView extends ConsumerWidget {
+class _TimesheetHistoryViewBody extends ConsumerWidget {
   final String email;
 
-  const TimesheetHistoryView({super.key, required this.email});
+  const _TimesheetHistoryViewBody({required this.email});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,7 +48,7 @@ class TimesheetHistoryView extends ConsumerWidget {
           debugPrint('TIMESHEET_HISTORY: Refreshing...');
           return ref.refresh(timesheetHistoryProvider(email).future);
         },
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         child: historyAsync.when(
           data: (entries) {
             // Group entries by week
@@ -122,13 +123,13 @@ class TimesheetHistoryView extends ConsumerWidget {
     return AppBar(
       title: Text(
         AppLocalizations.of(context)!.historyTitle,
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -190,7 +191,7 @@ class TimesheetHistoryView extends ConsumerWidget {
               vertical: BauhausDesign.space1,
             ),
             decoration: BoxDecoration(
-              color: BauhausDesign.accent, // Yellow accent
+              color: TerminalTheme.accent, // Yellow accent
               border: Border.all(
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
@@ -294,7 +295,7 @@ class TimesheetHistoryView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Left color-blocked indicator strip
-            Container(width: 6, color: BauhausDesign.secondary),
+            Container(width: 6, color: TerminalTheme.secondary),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -366,7 +367,7 @@ class TimesheetHistoryView extends ConsumerWidget {
                             vertical: 6.0,
                           ),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.accent, // Yellow accent
+                            color: TerminalTheme.accent, // Yellow accent
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -490,7 +491,7 @@ class TimesheetHistoryView extends ConsumerWidget {
             fontSize: 9,
             fontWeight: FontWeight.w800,
             color: hasWork
-                ? BauhausDesign.secondary
+                ? TerminalTheme.secondary
                 : Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 0.5,
           ),
@@ -502,7 +503,7 @@ class TimesheetHistoryView extends ConsumerWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: hasWork
-                ? BauhausDesign.secondary
+                ? TerminalTheme.secondary
                 : Theme.of(context).colorScheme.surface,
             border: Border.all(
               color: hasWork
@@ -581,7 +582,7 @@ class TimesheetHistoryView extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Container(width: 4, height: 24, color: BauhausDesign.accent),
+          Container(width: 4, height: 24, color: TerminalTheme.accent),
           const SizedBox(width: BauhausDesign.space2),
           Expanded(
             child: Column(
@@ -608,7 +609,7 @@ class TimesheetHistoryView extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         '$startTime - $endTime',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -644,6 +645,24 @@ class TimesheetHistoryView extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [TimesheetHistoryView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class TimesheetHistoryView extends StatelessWidget {
+  final String email;
+
+  const TimesheetHistoryView({super.key, required this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _TimesheetHistoryViewBody(email: email),
     );
   }
 }

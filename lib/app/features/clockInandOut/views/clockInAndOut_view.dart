@@ -8,16 +8,17 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:intl/intl.dart';
 
-class ClockInAndOutView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _ClockInAndOutViewBody extends ConsumerStatefulWidget {
   final String email;
 
-  const ClockInAndOutView({super.key, required this.email});
+  const _ClockInAndOutViewBody({required this.email});
 
   @override
-  ConsumerState<ClockInAndOutView> createState() => _ClockInAndOutViewState();
+  ConsumerState<_ClockInAndOutViewBody> createState() => _ClockInAndOutViewState();
 }
 
-class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
+class _ClockInAndOutViewState extends ConsumerState<_ClockInAndOutViewBody> {
   late final PageController _pageController;
   int _currentDayOffset = 0;
 
@@ -104,7 +105,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
             children: [
               Text(
                 'TOTAL TODAY',
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 2.0,
                 ),
@@ -116,10 +117,10 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
                   loading: () => '--',
                   error: (_, _) => '--',
                 ),
-                style: BauhausDesign.getTextTheme(context).displayLarge
+                style: TerminalTheme.textTheme(context).displayLarge
                     ?.copyWith(
                       fontWeight: FontWeight.w900,
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       fontSize: 64,
                       height: 1.0,
                     ),
@@ -127,7 +128,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
               const SizedBox(height: BauhausDesign.space1),
               Text(
                 'HOURS WORKED',
-                style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                   fontWeight: FontWeight.w900,
                   color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 20,
@@ -164,7 +165,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
           const SizedBox(width: BauhausDesign.space4),
           Text(
             DateFormat('EEE dd/MM').format(_selectedDate).toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               fontWeight: FontWeight.w900,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -263,13 +264,13 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
       switch (statusCode.toLowerCase()) {
         case 'active':
         case 'in_progress':
-          return BauhausDesign.primary;
+          return TerminalTheme.primary;
         case 'completed':
-          return BauhausDesign.success;
+          return TerminalTheme.success;
         case 'cancelled':
           return Theme.of(context).colorScheme.onSurfaceVariant;
         default:
-          return BauhausDesign.warning;
+          return TerminalTheme.warning;
       }
     }();
 
@@ -299,7 +300,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
         children: [
           Text(
             '$startTime — $endTime',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               fontWeight: FontWeight.w900,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -307,14 +308,14 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
           const SizedBox(height: BauhausDesign.space1),
           Text(
             '$employeeName · ${duration}h · ${breakMin}m break',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
             'Client: $clientName',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -348,7 +349,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
                 vertical: BauhausDesign.space4,
               ),
               decoration: BoxDecoration(
-                color: BauhausDesign.accent,
+                color: TerminalTheme.accent,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: BauhausDesign.borderThick,
@@ -366,7 +367,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
                   const SizedBox(height: BauhausDesign.space2),
                   Text(
                     'REQUESTS',
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(
                           fontWeight: FontWeight.w900,
                           color: Theme.of(context).colorScheme.onSurface,
@@ -390,7 +391,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
                 vertical: BauhausDesign.space4,
               ),
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: BauhausDesign.borderThick,
@@ -408,7 +409,7 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
                   const SizedBox(height: BauhausDesign.space2),
                   Text(
                     'TIMESHEET',
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(
                           fontWeight: FontWeight.w900,
                           color: Theme.of(context).colorScheme.onSecondary,
@@ -420,6 +421,24 @@ class _ClockInAndOutViewState extends ConsumerState<ClockInAndOutView> {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ClockInAndOutView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ClockInAndOutView extends StatelessWidget {
+  final String email;
+
+  const ClockInAndOutView({super.key, required this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ClockInAndOutViewBody(email: email),
     );
   }
 }

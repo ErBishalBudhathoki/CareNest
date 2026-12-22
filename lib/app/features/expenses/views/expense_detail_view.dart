@@ -10,14 +10,14 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-class ExpenseDetailView extends ConsumerWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _ExpenseDetailViewBody extends ConsumerWidget {
   final ExpenseModel expense;
   final String adminEmail;
   final String organizationId;
   final String? organizationName;
 
-  const ExpenseDetailView({
-    super.key,
+  const _ExpenseDetailViewBody({
     required this.expense,
     required this.adminEmail,
     required this.organizationId,
@@ -35,13 +35,13 @@ class ExpenseDetailView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           l10n.expensesDetailsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -93,7 +93,7 @@ class ExpenseDetailView extends ConsumerWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(l10n.expenseApprovedSnack),
-                      backgroundColor: BauhausDesign.success,
+                      backgroundColor: TerminalTheme.success,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
@@ -115,7 +115,7 @@ class ExpenseDetailView extends ConsumerWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(l10n.expenseRejectedSnack),
-                      backgroundColor: BauhausDesign.error,
+                      backgroundColor: TerminalTheme.error,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
@@ -137,7 +137,7 @@ class ExpenseDetailView extends ConsumerWidget {
                   value: 'approve',
                   child: Row(
                     children: [
-                      Icon(Icons.check_circle, color: BauhausDesign.success),
+                      Icon(Icons.check_circle, color: TerminalTheme.success),
                       SizedBox(width: 8),
                       Text(l10n.approveAction),
                     ],
@@ -148,7 +148,7 @@ class ExpenseDetailView extends ConsumerWidget {
                   value: 'reject',
                   child: Row(
                     children: [
-                      Icon(Icons.cancel, color: BauhausDesign.error),
+                      Icon(Icons.cancel, color: TerminalTheme.error),
                       SizedBox(width: 8),
                       Text(l10n.rejectAction),
                     ],
@@ -158,7 +158,7 @@ class ExpenseDetailView extends ConsumerWidget {
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete, color: BauhausDesign.error),
+                    Icon(Icons.delete, color: TerminalTheme.error),
                     SizedBox(width: 8),
                     Text(l10n.deleteAction),
                   ],
@@ -190,7 +190,7 @@ class ExpenseDetailView extends ConsumerWidget {
                       children: [
                         Text(
                           expense.title,
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).headlineMedium,
                           maxLines: 2,
@@ -201,9 +201,9 @@ class ExpenseDetailView extends ConsumerWidget {
                           alignment: Alignment.centerRight,
                           child: Text(
                             currencyFormat.format(expense.amount),
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .headlineMedium
-                                ?.copyWith(color: BauhausDesign.primary),
+                                ?.copyWith(color: TerminalTheme.primary),
                           ),
                         ),
                       ],
@@ -243,12 +243,12 @@ class ExpenseDetailView extends ConsumerWidget {
                         expense.description!.isNotEmpty) ...[
                       Text(
                         l10n.expenseDescriptionLabel,
-                        style: BauhausDesign.getTextTheme(context).labelLarge,
+                        style: TerminalTheme.textTheme(context).labelLarge,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         expense.description!,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium,
+                        style: TerminalTheme.textTheme(context).bodyMedium,
                       ),
                       const SizedBox(height: 16),
                     ],
@@ -257,7 +257,7 @@ class ExpenseDetailView extends ConsumerWidget {
                     if (_hasReceiptFiles()) ...[
                       Text(
                         l10n.attachedFilesLabel,
-                        style: BauhausDesign.getTextTheme(context).labelLarge,
+                        style: TerminalTheme.textTheme(context).labelLarge,
                       ),
                       const SizedBox(height: 8),
                       EnhancedFileViewerWidget(
@@ -367,7 +367,7 @@ class ExpenseDetailView extends ConsumerWidget {
       children: [
         Text(
           '$label: ',
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -375,7 +375,7 @@ class ExpenseDetailView extends ConsumerWidget {
         Expanded(
           child: Text(
             value,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
         ),
       ],
@@ -391,11 +391,11 @@ class ExpenseDetailView extends ConsumerWidget {
           backgroundColor: Theme.of(context).colorScheme.surface,
           title: Text(
             l10n.deleteExpenseTitle,
-            style: BauhausDesign.getTextTheme(context).headlineMedium,
+            style: TerminalTheme.textTheme(context).headlineMedium,
           ),
           content: Text(
             l10n.deleteExpenseMessage,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           actions: [
             BauhausActionButton(
@@ -413,7 +413,7 @@ class ExpenseDetailView extends ConsumerWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(l10n.expenseDeletedSnack),
-                      backgroundColor: BauhausDesign.error,
+                      backgroundColor: TerminalTheme.error,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
@@ -434,6 +434,27 @@ class ExpenseDetailView extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ExpenseDetailView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ExpenseDetailView extends StatelessWidget {
+  final ExpenseModel expense;
+  final String adminEmail;
+  final String organizationId;
+  final String? organizationName;
+
+  const ExpenseDetailView({super.key, required this.expense, required this.adminEmail, required this.organizationId, this.organizationName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ExpenseDetailViewBody(expense: expense, adminEmail: adminEmail, organizationId: organizationId, organizationName: organizationName),
     );
   }
 }

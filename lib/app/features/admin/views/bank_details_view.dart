@@ -8,16 +8,17 @@ import '../../../shared/widgets/confirmation_alert_dialog_widget.dart';
 import '../viewmodels/bank_details_viewmodel.dart';
 import '../models/bank_details_state.dart';
 
-class BankDetailsView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _BankDetailsViewBody extends ConsumerStatefulWidget {
   final BankDetailsScope scope;
 
-  const BankDetailsView({super.key, this.scope = BankDetailsScope.personal});
+  const _BankDetailsViewBody({this.scope = BankDetailsScope.personal});
 
   @override
-  ConsumerState<BankDetailsView> createState() => _BankDetailsViewState();
+  ConsumerState<_BankDetailsViewBody> createState() => _BankDetailsViewState();
 }
 
-class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
+class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
   late final TextEditingController bankNameController;
   late final TextEditingController accountNameController;
   late final TextEditingController bsbController;
@@ -86,14 +87,14 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
       appBar: AppBar(
         title: Text(
           'BANK DETAILS',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
             letterSpacing: 1.2,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -184,7 +185,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
             children: [
               Expanded(
                 child: Container(
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: BauhausDesign.space5,
                     vertical: BauhausDesign.space5,
@@ -193,7 +194,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                     _isOrganizationScope
                         ? 'SET PAYOUT ACCOUNT'
                         : 'SET MY BANK ACCOUNT',
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.surface,
                           fontWeight: FontWeight.w900,
@@ -205,7 +206,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
               Container(
                 width: 76,
                 height: 76,
-                color: BauhausDesign.accent,
+                color: TerminalTheme.accent,
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.account_balance,
@@ -224,7 +225,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
               _isOrganizationScope
                   ? 'This organization account appears on invoices and is used for payout exports.'
                   : 'This personal account is used for your payroll and reimbursement payouts.',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
                 height: 1.45,
@@ -260,7 +261,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
             ),
             child: Text(
               'ACCOUNT INPUTS',
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.surface,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.0,
@@ -278,7 +279,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                   label: 'Bank Name',
                   hint: 'e.g., Commonwealth Bank',
                   icon: Icons.account_balance_outlined,
-                  labelColor: BauhausDesign.accent,
+                  labelColor: TerminalTheme.accent,
                 ),
                 const SizedBox(height: BauhausDesign.space5),
                 _buildFieldBlock(
@@ -287,7 +288,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                   label: 'Account Name',
                   hint: 'Full name as shown on account',
                   icon: Icons.person_outline,
-                  labelColor: BauhausDesign.secondary,
+                  labelColor: TerminalTheme.secondary,
                   darkLabel: true,
                 ),
                 const SizedBox(height: BauhausDesign.space5),
@@ -303,7 +304,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                     LengthLimitingTextInputFormatter(6),
                     _BSBFormatter(),
                   ],
-                  labelColor: BauhausDesign.primary,
+                  labelColor: TerminalTheme.primary,
                   darkLabel: true,
                 ),
                 const SizedBox(height: BauhausDesign.space5),
@@ -382,7 +383,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                 children: [
                   Expanded(
                     child: Container(
-                      color: BauhausDesign.accent,
+                      color: TerminalTheme.accent,
                       padding: const EdgeInsets.symmetric(
                         horizontal: BauhausDesign.space4,
                         vertical: BauhausDesign.space3,
@@ -391,7 +392,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                         _isOrganizationScope
                             ? 'LIVE ORG SUMMARY'
                             : 'LIVE PERSONAL SUMMARY',
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w900,
@@ -407,7 +408,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                     ),
                     child: Text(
                       '$completed/4',
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.surface,
                             fontWeight: FontWeight.w900,
@@ -473,7 +474,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
               Container(
                 width: 36,
                 height: 36,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.lock_outline,
@@ -486,7 +487,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                 child: Text(
                   'Credentials are encrypted before transmission and stored securely. '
                   'Only masked account details are shown in this UI.',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -530,7 +531,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
           ),
           child: Text(
             label.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: darkLabel
                   ? Theme.of(context).colorScheme.surface
                   : Theme.of(context).colorScheme.onSurface,
@@ -553,13 +554,13 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
             controller: controller,
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: BauhausDesign.getTextTheme(context).bodyMedium
+              hintStyle: TerminalTheme.textTheme(context).bodyMedium
                   ?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -619,7 +620,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
             ),
             child: Text(
               label,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w900,
               ),
@@ -633,7 +634,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
               ),
               child: Text(
                 value,
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
@@ -671,7 +672,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
               children: [
                 Text(
                   'REQUIREMENTS',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -683,7 +684,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
                   '• BSB: exactly 6 digits (XXX-XXX format is auto-applied)\n'
                   '• Account: 6 to 10 digits\n'
                   '• Check details carefully—wrong info delays payouts.',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -702,19 +703,19 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.1),
-        border: Border.all(color: BauhausDesign.error, width: 2),
+        color: TerminalTheme.error.withValues(alpha: 0.1),
+        border: Border.all(color: TerminalTheme.error, width: 2),
       ),
       padding: const EdgeInsets.all(BauhausDesign.space3),
       child: Row(
         children: [
-          Icon(Icons.error_outline, color: BauhausDesign.error),
+          Icon(Icons.error_outline, color: TerminalTheme.error),
           const SizedBox(width: BauhausDesign.space2),
           Expanded(
             child: Text(
               message,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
-                color: BauhausDesign.error,
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
+                color: TerminalTheme.error,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -742,7 +743,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
               '$displayBank\nAccount: $maskedAcc\nBSB: $displayBsb\n\nProceed to save these details?',
           confirmText: 'Save',
           cancelText: 'Cancel',
-          confirmColor: BauhausDesign.primary,
+          confirmColor: TerminalTheme.primary,
           confirmAction: () {
             Navigator.of(dialogContext).pop();
             _handleSaveWithAlerts(context);
@@ -772,7 +773,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
         title: 'Save failed',
         message:
             '${currentState.errorMessage}\nYour changes are saved locally.',
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
       );
     } else {
       final maskedAcc = _maskAccountNumber(currentState.accountNumber);
@@ -788,7 +789,7 @@ class _BankDetailsViewState extends ConsumerState<BankDetailsView> {
             ? 'Organization bank details saved'
             : 'Bank details saved',
         message: '$displayBank • Account $maskedAcc • BSB $displayBsb',
-        backgroundColor: BauhausDesign.success,
+        backgroundColor: TerminalTheme.success,
       );
     }
   }
@@ -821,6 +822,24 @@ class _BSBFormatter extends TextInputFormatter {
     return TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [BankDetailsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class BankDetailsView extends StatelessWidget {
+  final BankDetailsScope scope;
+
+  const BankDetailsView({super.key, this.scope = BankDetailsScope.personal});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _BankDetailsViewBody(scope: scope),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/constants/bauhaus_design.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class TrackerCard extends StatelessWidget {
   final bool isTracking;
   final DateTime? trackingStartTime;
@@ -22,7 +23,7 @@ class TrackerCard extends StatelessWidget {
         children: [
           Text(
             'Active Tracker',
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -53,7 +54,7 @@ class TrackerCard extends StatelessWidget {
     Widget buildTimerText(String value) {
       return Text(
         value,
-        style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
           fontWeight: FontWeight.bold,
           color: Theme.of(context).colorScheme.onSurface,
         ),
@@ -65,10 +66,10 @@ class TrackerCard extends StatelessWidget {
       children: [
         Text(
           isTracking ? 'INSIGHTS...' : 'READY',
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: isTracking
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

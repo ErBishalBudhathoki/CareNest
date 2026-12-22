@@ -10,6 +10,7 @@ import '../models/notification_preferences.dart';
 import '../viewmodels/notification_preferences_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/services/location_publisher.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// OS-level notification permission status for the rationale banner.
 final _notificationPermissionProvider = FutureProvider<PermissionStatus>((
   ref,
@@ -17,8 +18,8 @@ final _notificationPermissionProvider = FutureProvider<PermissionStatus>((
   return Permission.notification.status;
 });
 
-class NotificationSettingsView extends ConsumerWidget {
-  const NotificationSettingsView({super.key});
+class _NotificationSettingsViewBody extends ConsumerWidget {
+  const _NotificationSettingsViewBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,13 +35,13 @@ class NotificationSettingsView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           'Notification Settings',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -113,8 +114,8 @@ class NotificationSettingsView extends ConsumerWidget {
                                       'Failed to save notification settings.'),
                           ),
                           backgroundColor: success
-                              ? BauhausDesign.success
-                              : BauhausDesign.error,
+                              ? TerminalTheme.success
+                              : TerminalTheme.error,
                         ),
                       );
                     },
@@ -196,7 +197,7 @@ class NotificationSettingsView extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         l10n.notificationsDisabledTitle,
-                        style: BauhausDesign.getTextTheme(context).titleMedium
+                        style: TerminalTheme.textTheme(context).titleMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -208,7 +209,7 @@ class NotificationSettingsView extends ConsumerWidget {
                 const SizedBox(height: BauhausDesign.space2),
                 Text(
                   l10n.notificationsDisabledMessage,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -246,7 +247,7 @@ class NotificationSettingsView extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
       child: Text(
         title,
-        style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
           fontWeight: FontWeight.w700,
           color: Theme.of(context).colorScheme.onSurface,
         ),
@@ -284,7 +285,7 @@ class NotificationSettingsView extends ConsumerWidget {
                     _buildIconBadge(
                       icon: _getCategoryIcon(category),
                       color: isEnabled
-                          ? BauhausDesign.secondary
+                          ? TerminalTheme.secondary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: BauhausDesign.space3),
@@ -294,7 +295,7 @@ class NotificationSettingsView extends ConsumerWidget {
                         children: [
                           Text(
                             _getCategoryName(category),
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   fontWeight: FontWeight.w700,
@@ -310,7 +311,7 @@ class NotificationSettingsView extends ConsumerWidget {
                                     context,
                                   )!.channelsEnabled(channels.length)
                                 : 'Disabled',
-                            style: BauhausDesign.getTextTheme(context).bodySmall
+                            style: TerminalTheme.textTheme(context).bodySmall
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
@@ -344,7 +345,7 @@ class NotificationSettingsView extends ConsumerWidget {
                   const SizedBox(height: BauhausDesign.space3),
                   Text(
                     'Delivery Channels',
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
@@ -495,13 +496,13 @@ class NotificationSettingsView extends ConsumerWidget {
                     children: [
                       _buildIconBadge(
                         icon: Icons.radar_outlined,
-                        color: BauhausDesign.secondary,
+                        color: TerminalTheme.secondary,
                       ),
                       const SizedBox(width: BauhausDesign.space3),
                       Expanded(
                         child: Text(
                           'Geofence Radius',
-                          style: BauhausDesign.getTextTheme(context).labelLarge
+                          style: TerminalTheme.textTheme(context).labelLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -510,7 +511,7 @@ class NotificationSettingsView extends ConsumerWidget {
                       ),
                       Text(
                         '${preferences.geofenceRadiusKm.toStringAsFixed(1)} km',
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -659,7 +660,7 @@ class NotificationSettingsView extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildIconBadge(icon: icon, color: BauhausDesign.secondary),
+          _buildIconBadge(icon: icon, color: TerminalTheme.secondary),
           const SizedBox(width: BauhausDesign.space3),
           Expanded(
             child: Column(
@@ -667,7 +668,7 @@ class NotificationSettingsView extends ConsumerWidget {
               children: [
                 Text(
                   title,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -677,7 +678,7 @@ class NotificationSettingsView extends ConsumerWidget {
                   const SizedBox(height: BauhausDesign.space1),
                   Text(
                     subtitle,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -718,12 +719,12 @@ class NotificationSettingsView extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            _buildIconBadge(icon: icon, color: BauhausDesign.primary),
+            _buildIconBadge(icon: icon, color: TerminalTheme.primary),
             const SizedBox(width: BauhausDesign.space3),
             Expanded(
               child: Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
@@ -731,7 +732,7 @@ class NotificationSettingsView extends ConsumerWidget {
             ),
             Text(
               value,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -762,7 +763,7 @@ class NotificationSettingsView extends ConsumerWidget {
           Expanded(
             child: Text(
               label,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
@@ -843,5 +844,23 @@ class NotificationSettingsView extends ConsumerWidget {
       case NotificationChannel.email:
         return 'Email';
     }
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [NotificationSettingsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class NotificationSettingsView extends StatelessWidget {
+
+
+  const NotificationSettingsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _NotificationSettingsViewBody(),
+    );
   }
 }

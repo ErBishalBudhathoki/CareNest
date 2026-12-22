@@ -8,15 +8,16 @@ import 'package:carenest/app/features/training_compliance/models/training_module
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class TrainingModulesView extends ConsumerStatefulWidget {
-  const TrainingModulesView({super.key});
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _TrainingModulesViewBody extends ConsumerStatefulWidget {
+  const _TrainingModulesViewBody();
 
   @override
-  ConsumerState<TrainingModulesView> createState() =>
+  ConsumerState<_TrainingModulesViewBody> createState() =>
       _TrainingModulesViewState();
 }
 
-class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
+class _TrainingModulesViewState extends ConsumerState<_TrainingModulesViewBody> {
   @override
   void initState() {
     super.initState();
@@ -35,11 +36,11 @@ class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
         centerTitle: true,
         title: Text(
           AppLocalizations.of(context)!.trainingModulesTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -59,13 +60,13 @@ class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : state.modules.isEmpty
           ? Center(
               child: Text(
                 AppLocalizations.of(context)!.noTrainingModulesMessage,
-                style: BauhausDesign.getTextTheme(context).bodyLarge,
+                style: TerminalTheme.textTheme(context).bodyLarge,
               ),
             )
           : ListView.separated(
@@ -96,13 +97,13 @@ class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
               Expanded(
                 child: Text(
                   module.title,
-                  style: BauhausDesign.getTextTheme(context).titleMedium,
+                  style: TerminalTheme.textTheme(context).titleMedium,
                 ),
               ),
               if (isCompleted)
                 const Icon(
                   Icons.check_circle,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   size: 24,
                 ),
             ],
@@ -110,7 +111,7 @@ class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
           const SizedBox(height: BauhausDesign.space2),
           Text(
             module.description,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -127,15 +128,15 @@ class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
               const SizedBox(width: 4),
               Text(
                 '${module.durationMinutes} min',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
               const Spacer(),
               if (module.userProgress != null && !isCompleted)
                 Text(
                   '$progress% Completed',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
-                  ).labelLarge?.copyWith(color: BauhausDesign.primary),
+                  ).labelLarge?.copyWith(color: TerminalTheme.primary),
                 ),
             ],
           ),
@@ -149,8 +150,8 @@ class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
                         ? AppLocalizations.of(context)!.continueButton
                         : AppLocalizations.of(context)!.startButton),
               backgroundColor: isCompleted
-                  ? BauhausDesign.secondary
-                  : BauhausDesign.primary,
+                  ? TerminalTheme.secondary
+                  : TerminalTheme.primary,
               onPressed: () {
                 // Navigate to detail/player view
                 Navigator.push(
@@ -168,10 +169,10 @@ class _TrainingModulesViewState extends ConsumerState<TrainingModulesView> {
   }
 }
 
-class TrainingDetailView extends ConsumerWidget {
+class _TrainingDetailViewBody extends ConsumerWidget {
   final TrainingModule module;
 
-  const TrainingDetailView({super.key, required this.module});
+  const _TrainingDetailViewBody({required this.module});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -181,11 +182,11 @@ class TrainingDetailView extends ConsumerWidget {
         centerTitle: true,
         title: Text(
           module.title,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -210,7 +211,7 @@ class TrainingDetailView extends ConsumerWidget {
           children: [
             Text(
               module.description,
-              style: BauhausDesign.getTextTheme(context).bodyLarge,
+              style: TerminalTheme.textTheme(context).bodyLarge,
             ),
             const SizedBox(height: BauhausDesign.space4),
             // Placeholder for content player (Video/Text)
@@ -239,13 +240,13 @@ class TrainingDetailView extends ConsumerWidget {
             const SizedBox(height: BauhausDesign.space4),
             Text(
               AppLocalizations.of(context)!.contentLabel(module.contentType),
-              style: BauhausDesign.getTextTheme(context).titleMedium,
+              style: TerminalTheme.textTheme(context).titleMedium,
             ),
             if (module.contentText != null) ...[
               const SizedBox(height: BauhausDesign.space2),
               Text(
                 module.contentText!,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ],
             if (module.contentUrl != null) ...[
@@ -259,9 +260,9 @@ class TrainingDetailView extends ConsumerWidget {
                 },
                 child: Text(
                   AppLocalizations.of(context)!.linkLabel(module.contentUrl!),
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
-                        color: BauhausDesign.secondary,
+                        color: TerminalTheme.secondary,
                         decoration: TextDecoration.underline,
                       ),
                 ),
@@ -284,6 +285,43 @@ class TrainingDetailView extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [TrainingModulesView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class TrainingModulesView extends StatelessWidget {
+
+
+  const TrainingModulesView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _TrainingModulesViewBody(),
+    );
+  }
+}
+
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [TrainingDetailView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class TrainingDetailView extends StatelessWidget {
+  final TrainingModule module;
+
+  const TrainingDetailView({super.key, required this.module});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _TrainingDetailViewBody(module: module),
     );
   }
 }

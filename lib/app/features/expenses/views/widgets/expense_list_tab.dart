@@ -6,8 +6,8 @@ import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/expenses/models/expense_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Filterable, paginated expense list backed by the server-side filters.
 class ExpenseListTab extends ConsumerStatefulWidget {
   final String organizationId;
@@ -82,12 +82,12 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Search description, support item or notes…',
-                  hintStyle: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                  hintStyle: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                   prefixIcon: Icon(Icons.search, color: scheme.onSurfaceVariant),
@@ -120,12 +120,12 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                           decoration: BoxDecoration(
-                            color: selected ? BauhausDesign.primary : scheme.surface,
+                            color: selected ? TerminalTheme.primary : scheme.surface,
                             border: Border.all(color: scheme.outline, width: 2),
                           ),
                           child: Text(
                             s == 'all' ? 'All' : s[0].toUpperCase() + s.substring(1),
-                            style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                            style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
                             ),
@@ -144,12 +144,12 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                       initialValue: selectedCategory,
                       isExpanded: true,
                       dropdownColor: scheme.surface,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                      style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                         color: scheme.onSurface,
                       ),
                       decoration: InputDecoration(
                         labelText: 'Category',
-                        labelStyle: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                        labelStyle: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
                         filled: true,
@@ -186,7 +186,7 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                     ),
                     child: Text(
                       '${state.totalRecords} total',
-                      style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -199,7 +199,7 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
         ),
         Expanded(
           child: state.isLoading && expenses.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: BauhausDesign.primary))
+              ? const Center(child: CircularProgressIndicator(color: TerminalTheme.primary))
               : expenses.isEmpty
                   ? Center(
                       child: Padding(
@@ -213,7 +213,7 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                               state.statusFilter == 'all' && state.searchQuery.isEmpty
                                   ? 'No expenses yet'
                                   : 'No expenses match these filters',
-                              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: scheme.onSurface,
                               ),
@@ -224,14 +224,14 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                                   ? 'Add your first expense to get started.'
                                   : 'Try a different status, category or search.',
                               textAlign: TextAlign.center,
-                              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 16),
                             FilledButton.icon(
                               style: FilledButton.styleFrom(
-                                backgroundColor: BauhausDesign.primary,
+                                backgroundColor: TerminalTheme.primary,
                                 foregroundColor: scheme.onPrimary,
                                 shape: const RoundedRectangleBorder(),
                               ),
@@ -314,9 +314,9 @@ class _ExpenseListCard extends StatelessWidget {
         (expense.receiptFiles?.isNotEmpty ?? false) ||
         (expense.receiptPhotos?.isNotEmpty ?? false);
     final statusColor = switch (expense.status.toLowerCase()) {
-      'approved' => BauhausDesign.success,
-      'rejected' => BauhausDesign.error,
-      _ => BauhausDesign.warning,
+      'approved' => TerminalTheme.success,
+      'rejected' => TerminalTheme.error,
+      _ => TerminalTheme.warning,
     };
 
     return Material(
@@ -341,7 +341,7 @@ class _ExpenseListCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       expense.title,
-                      style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurface,
                       ),
@@ -352,7 +352,7 @@ class _ExpenseListCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     currency.format(expense.amount),
-                    style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                    style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: scheme.onSurface,
                     ),
@@ -367,7 +367,7 @@ class _ExpenseListCard extends StatelessWidget {
                   Flexible(
                     child: Text(
                       expense.category,
-                      style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                       maxLines: 1,
@@ -379,7 +379,7 @@ class _ExpenseListCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     dateFormat.format(expense.date),
-                    style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -396,7 +396,7 @@ class _ExpenseListCard extends StatelessWidget {
                     ),
                     child: Text(
                       expense.status.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
                         color: scheme.onPrimary,
@@ -408,7 +408,7 @@ class _ExpenseListCard extends StatelessWidget {
                     Icon(Icons.attach_file, size: 14, color: scheme.onSurfaceVariant),
                     Text(
                       'Receipt',
-                      style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
                       ),
@@ -419,7 +419,7 @@ class _ExpenseListCard extends StatelessWidget {
                     Icon(Icons.repeat, size: 14, color: scheme.onSurfaceVariant),
                     Text(
                       'Recurring',
-                      style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
                       ),
@@ -430,7 +430,7 @@ class _ExpenseListCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         expense.submittedBy,
-                        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
                         maxLines: 1,

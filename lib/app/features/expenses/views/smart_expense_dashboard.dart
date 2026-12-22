@@ -9,23 +9,23 @@ import 'package:carenest/app/features/expenses/models/expense_analytics_model.da
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/features/expenses/views/quick_expense_capture_view.dart';
 import 'package:carenest/app/features/mileage/views/mileage_tracker_view.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Smart expense tools: real receipt capture, AI categorisation, policy check
 /// and mileage — with live stats from the expense analytics endpoint.
-class SmartExpenseDashboard extends ConsumerStatefulWidget {
+class _SmartExpenseDashboardBody extends ConsumerStatefulWidget {
   final String? organizationId;
 
-  const SmartExpenseDashboard({super.key, this.organizationId});
+  const _SmartExpenseDashboardBody({this.organizationId});
 
   @override
-  ConsumerState<SmartExpenseDashboard> createState() =>
+  ConsumerState<_SmartExpenseDashboardBody> createState() =>
       _SmartExpenseDashboardState();
 }
 
-class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
+class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBody> {
   bool _isLoading = true;
   String? _error;
   ExpenseAnalytics? _analytics;
@@ -69,7 +69,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }
@@ -90,13 +90,13 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
       appBar: AppBar(
         title: Text(
           'SMART EXPENSE MANAGEMENT',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: scheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: scheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -119,17 +119,17 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.error.withValues(alpha: 0.12),
-                          border: Border.all(color: BauhausDesign.error, width: 2),
+                          color: TerminalTheme.error.withValues(alpha: 0.12),
+                          border: Border.all(color: TerminalTheme.error, width: 2),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline, color: BauhausDesign.error, size: 18),
+                            const Icon(Icons.error_outline, color: TerminalTheme.error, size: 18),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Could not load expense stats: $_error',
-                                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                                   color: scheme.onSurface,
                                 ),
                                 maxLines: 3,
@@ -153,25 +153,25 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                             label: 'With receipts',
                             value: '${s.withReceiptsCount}',
                             icon: Icons.receipt_long_outlined,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                           _ExpenseStatItem(
                             label: 'Categorised',
                             value: '$categorised',
                             icon: Icons.auto_awesome_outlined,
-                            color: BauhausDesign.secondary,
+                            color: TerminalTheme.secondary,
                           ),
                           _ExpenseStatItem(
                             label: 'Missing receipts',
                             value: '${s.missingReceiptsCount}',
                             icon: Icons.warning_amber_outlined,
-                            color: BauhausDesign.warning,
+                            color: TerminalTheme.warning,
                           ),
                           _ExpenseStatItem(
                             label: 'Total expenses',
                             value: currency.format(s.totalAmount),
                             icon: Icons.attach_money_outlined,
-                            color: BauhausDesign.success,
+                            color: TerminalTheme.success,
                           ),
                         ];
                         return Wrap(
@@ -200,7 +200,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                       title: 'Scan Receipt',
                       description: 'Capture a receipt — OCR reads merchant, date and total',
                       icon: Icons.camera_alt_outlined,
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       onTap: _scanReceipt,
                     ),
                     const SizedBox(height: 16),
@@ -208,7 +208,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                       title: 'Categorize Expense',
                       description: 'AI suggests the expense category from merchant and items',
                       icon: Icons.category_outlined,
-                      color: BauhausDesign.secondary,
+                      color: TerminalTheme.secondary,
                       onTap: _categorizeExpense,
                     ),
                     const SizedBox(height: 16),
@@ -216,7 +216,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                       title: 'Policy Check',
                       description: 'Validate amount, receipt and age against policy',
                       icon: Icons.policy_outlined,
-                      color: BauhausDesign.warning,
+                      color: TerminalTheme.warning,
                       onTap: _checkPolicy,
                     ),
                     const SizedBox(height: 16),
@@ -224,7 +224,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                       title: 'Calculate Mileage',
                       description: 'Log trips and reimbursable kilometres',
                       icon: Icons.route_outlined,
-                      color: BauhausDesign.success,
+                      color: TerminalTheme.success,
                       onTap: _calculateMileage,
                     ),
                   ],
@@ -253,7 +253,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                 Expanded(
                   child: Text(
                     label.toUpperCase(),
-                    style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w700,
                     ),
@@ -270,7 +270,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
               alignment: Alignment.centerLeft,
               child: Text(
                 value,
-                style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
                   color: scheme.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
@@ -312,7 +312,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                 children: [
                   Text(
                     title.toUpperCase(),
-                    style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                    style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: scheme.onSurface,
                     ),
@@ -322,7 +322,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
                   const SizedBox(height: 4),
                   Text(
                     description,
-                    style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                     maxLines: 2,
@@ -373,7 +373,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
           shape: const RoundedRectangleBorder(),
           title: Text(
             'Categorize expense',
-            style: BauhausDesign.getTextTheme(dialogContext).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(dialogContext).titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
               color: scheme.onSurface,
             ),
@@ -403,7 +403,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
             FilledButton(
               key: const Key('categorize-run'),
               style: FilledButton.styleFrom(
-                backgroundColor: BauhausDesign.primary,
+                backgroundColor: TerminalTheme.primary,
                 foregroundColor: scheme.onPrimary,
                 shape: const RoundedRectangleBorder(),
               ),
@@ -455,7 +455,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
             shape: const RoundedRectangleBorder(),
             title: Text(
               'Policy check',
-              style: BauhausDesign.getTextTheme(dialogContext).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(dialogContext).titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: scheme.onSurface,
               ),
@@ -490,7 +490,7 @@ class _SmartExpenseDashboardState extends ConsumerState<SmartExpenseDashboard> {
               FilledButton(
                 key: const Key('policy-run'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: scheme.onPrimary,
                   shape: const RoundedRectangleBorder(),
                 ),
@@ -552,4 +552,22 @@ class _ExpenseStatItem {
     required this.icon,
     required this.color,
   });
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [SmartExpenseDashboard] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class SmartExpenseDashboard extends StatelessWidget {
+  final String? organizationId;
+
+  const SmartExpenseDashboard({super.key, this.organizationId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _SmartExpenseDashboardBody(organizationId: organizationId),
+    );
+  }
 }

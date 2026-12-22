@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/bauhaus_design.dart';
 import '../viewmodels/mileage_view_model.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class ManualEntryForm extends StatelessWidget {
   final MileageViewState state;
   final MileageViewModel notifier;
@@ -23,7 +24,7 @@ class ManualEntryForm extends StatelessWidget {
         children: [
           Text(
             'Manual Entry',
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -69,7 +70,7 @@ class ManualEntryForm extends StatelessWidget {
       children: [
         Text(
           'With Client?',
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
@@ -92,7 +93,7 @@ class ManualEntryForm extends StatelessWidget {
         if (clients.isEmpty)
           Text(
             'No assigned clients found for this account.',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           )
@@ -110,7 +111,7 @@ class ManualEntryForm extends StatelessWidget {
                 value: client['id'],
                 child: Text(
                   client['name'] ?? client['id'] ?? 'Unknown Client',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium,
+                  style: TerminalTheme.textTheme(context).bodyMedium,
                 ),
               );
             }).toList(),

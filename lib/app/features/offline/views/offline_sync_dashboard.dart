@@ -6,22 +6,22 @@ import 'package:flutter/services.dart';
 
 import 'package:carenest/app/core/services/offline/offline_cache.dart';
 import 'package:carenest/app/core/services/offline/offline_outbox.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Offline Mode: shows what is queued on this device while the worker had poor
 /// or no connectivity, and syncs it one action at a time when back online.
-class OfflineSyncDashboard extends StatefulWidget {
+class _OfflineSyncDashboardBody extends StatefulWidget {
   final String? userId;
   final OfflineOutbox? outbox;
 
-  const OfflineSyncDashboard({super.key, this.userId, this.outbox});
+  const _OfflineSyncDashboardBody({this.userId, this.outbox});
 
   @override
-  State<OfflineSyncDashboard> createState() => _OfflineSyncDashboardState();
+  State<_OfflineSyncDashboardBody> createState() => _OfflineSyncDashboardState();
 }
 
-class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
+class _OfflineSyncDashboardState extends State<_OfflineSyncDashboardBody> {
   OfflineOutbox get _outbox => widget.outbox ?? OfflineOutbox.instance;
 
   bool _isOnline = true;
@@ -145,13 +145,13 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
       appBar: AppBar(
         title: Text(
           _isOnline ? 'OFFLINE MODE · SYNC STATUS' : 'OFFLINE MODE',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: scheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: scheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -183,7 +183,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                     const SizedBox(height: 10),
                     Text(
                       _syncMessage!,
-                      style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -191,7 +191,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                   const SizedBox(height: 20),
                   Text(
                     'PENDING ON THIS DEVICE',
-                    style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                    style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.6,
                       color: scheme.onSurface,
@@ -216,7 +216,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
     required int failedCount,
   }) {
     final scheme = Theme.of(context).colorScheme;
-    final statusColor = _isOnline ? BauhausDesign.success : BauhausDesign.warning;
+    final statusColor = _isOnline ? TerminalTheme.success : TerminalTheme.warning;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -252,7 +252,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                   children: [
                     Text(
                       _isOnline ? 'ONLINE' : 'OFFLINE',
-                      style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                      style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: scheme.onSurface,
                       ),
@@ -261,7 +261,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                       _isOnline
                           ? 'Connected — queued actions sync automatically'
                           : 'No connection — logging still works and is saved on this device',
-                      style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -277,7 +277,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                 child: _StatPill(
                   label: 'Queued',
                   value: '$pendingCount',
-                  color: BauhausDesign.info,
+                  color: TerminalTheme.info,
                 ),
               ),
               const SizedBox(width: 8),
@@ -285,7 +285,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                 child: _StatPill(
                   label: 'Needs attention',
                   value: '$failedCount',
-                  color: failedCount > 0 ? BauhausDesign.error : BauhausDesign.success,
+                  color: failedCount > 0 ? TerminalTheme.error : TerminalTheme.success,
                 ),
               ),
               const SizedBox(width: 8),
@@ -293,7 +293,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                 child: _StatPill(
                   label: 'Last sync',
                   value: _formatTime(_lastSync),
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                 ),
               ),
             ],
@@ -310,7 +310,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
       width: double.infinity,
       child: FilledButton.icon(
         style: FilledButton.styleFrom(
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           foregroundColor: scheme.onPrimary,
           disabledBackgroundColor: scheme.surfaceContainerHighest,
           disabledForegroundColor: scheme.onSurfaceVariant,
@@ -334,7 +334,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                   : count == 0
                       ? 'ALL SYNCED'
                       : 'SYNC NOW ($count)',
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
             color: enabled ? scheme.onPrimary : scheme.onSurfaceVariant,
@@ -358,7 +358,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
           const SizedBox(height: 8),
           Text(
             'Nothing waiting to sync',
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
               color: scheme.onSurface,
             ),
@@ -367,7 +367,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
           Text(
             'All your changes have been synced.',
             textAlign: TextAlign.center,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
           ),
@@ -379,7 +379,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
   Widget _buildQueueItem(BuildContext context, OfflineOutboxItem item) {
     final scheme = Theme.of(context).colorScheme;
     final failed = item.status == 'failed';
-    final statusColor = failed ? BauhausDesign.error : BauhausDesign.info;
+    final statusColor = failed ? TerminalTheme.error : TerminalTheme.info;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -412,7 +412,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                   children: [
                     Text(
                       item.label,
-                      style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurface,
                       ),
@@ -422,7 +422,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                     const SizedBox(height: 2),
                     Text(
                       '${_kindLabel(item.kind)} · ${_formatTime(item.createdAt)}',
-                      style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -437,7 +437,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                 ),
                 child: Text(
                   failed ? 'FAILED' : 'QUEUED',
-                  style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     color: scheme.onPrimary,
@@ -452,12 +452,12 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
               width: double.infinity,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: BauhausDesign.error.withValues(alpha: 0.1),
-                border: Border.all(color: BauhausDesign.error, width: 1),
+                color: TerminalTheme.error.withValues(alpha: 0.1),
+                border: Border.all(color: TerminalTheme.error, width: 1),
               ),
               child: Text(
                 item.lastError!,
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: scheme.onSurface,
                 ),
                 maxLines: 3,
@@ -476,7 +476,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                     icon: Icon(Icons.refresh, size: 16, color: scheme.onSurface),
                     label: Text(
                       'Retry',
-                      style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                         color: scheme.onSurface,
                         fontWeight: FontWeight.w700,
                       ),
@@ -484,11 +484,11 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
                   ),
                 TextButton.icon(
                   onPressed: _isSyncing ? null : () => _discard(item),
-                  icon: Icon(Icons.delete_outline, size: 16, color: BauhausDesign.error),
+                  icon: Icon(Icons.delete_outline, size: 16, color: TerminalTheme.error),
                   label: Text(
                     'Discard',
-                    style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
-                      color: BauhausDesign.error,
+                    style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
+                      color: TerminalTheme.error,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -506,7 +506,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: BauhausDesign.primary.withValues(alpha: 0.14),
+        color: TerminalTheme.primary.withValues(alpha: 0.14),
         border: Border.all(color: scheme.outline, width: 2),
       ),
       child: Row(
@@ -520,7 +520,7 @@ class _OfflineSyncDashboardState extends State<OfflineSyncDashboard> {
               'expenses with receipts, and mileage trips are saved on this device when you have '
               'poor reception. They sync one at a time, in order, when you are back online — and '
               'each action is only applied once even if the connection drops mid-sync.',
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: scheme.onSurface,
                 height: 1.4,
               ),
@@ -595,7 +595,7 @@ class _StatPill extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: BauhausDesign.getTextTheme(context).titleSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).titleSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: scheme.onSurface,
               ),
@@ -603,7 +603,7 @@ class _StatPill extends StatelessWidget {
           ),
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: scheme.onSurfaceVariant,
               fontSize: 9,
             ),
@@ -612,6 +612,25 @@ class _StatPill extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [OfflineSyncDashboard] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class OfflineSyncDashboard extends StatelessWidget {
+  final String? userId;
+  final OfflineOutbox? outbox;
+
+  const OfflineSyncDashboard({super.key, this.userId, this.outbox});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _OfflineSyncDashboardBody(userId: userId, outbox: outbox),
     );
   }
 }

@@ -15,7 +15,8 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
-class AddExpenseView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _AddExpenseViewBody extends ConsumerStatefulWidget {
   final String adminEmail;
   final String organizationId;
   final String? organizationName;
@@ -28,8 +29,7 @@ class AddExpenseView extends ConsumerStatefulWidget {
   final DateTime? initialDate;
   final String? initialDescription;
 
-  const AddExpenseView({
-    super.key,
+  const _AddExpenseViewBody({
     required this.adminEmail,
     required this.organizationId,
     this.organizationName,
@@ -43,10 +43,10 @@ class AddExpenseView extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<AddExpenseView> createState() => _AddExpenseViewState();
+  ConsumerState<_AddExpenseViewBody> createState() => _AddExpenseViewState();
 }
 
-class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
+class _AddExpenseViewState extends ConsumerState<_AddExpenseViewBody> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
@@ -210,7 +210,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                     Text(l10n.expenseUploadProgress(_receiptFiles.length)),
                   ],
                 ),
-                backgroundColor: BauhausDesign.info,
+                backgroundColor: TerminalTheme.info,
                 duration: const Duration(
                   seconds: 30,
                 ), // Longer duration for uploads
@@ -275,7 +275,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                     Text(l10n.expenseUpdateSuccess),
                   ],
                 ),
-                backgroundColor: BauhausDesign.success,
+                backgroundColor: TerminalTheme.success,
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -309,7 +309,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                     ),
                   ],
                 ),
-                backgroundColor: BauhausDesign.success,
+                backgroundColor: TerminalTheme.success,
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -345,7 +345,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                   Expanded(child: Text(errorMessage)),
                 ],
               ),
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -378,13 +378,13 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
           widget.expenseToEdit != null
               ? l10n.editExpenseTitle
               : l10n.addExpenseTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -412,9 +412,9 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                 children: [
                   Text(
                     l10n.expenseDetailsTitle,
-                    style: BauhausDesign.getTextTheme(context).headlineMedium
+                    style: TerminalTheme.textTheme(context).headlineMedium
                         ?.copyWith(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           fontWeight: FontWeight.bold,
                         ),
                   ),
@@ -440,7 +440,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                       padding: const EdgeInsets.all(12.0),
                       child: Text(
                         '\$ ',
-                        style: BauhausDesign.getTextTheme(context).bodyMedium,
+                        style: TerminalTheme.textTheme(context).bodyMedium,
                       ),
                     ),
                     validator: (value) {
@@ -456,7 +456,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                   const SizedBox(height: 16.0),
                   DropdownButtonFormField<String>(
                     initialValue: _selectedCategory,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                     dropdownColor: Theme.of(context).colorScheme.surface,
                     decoration:
                         BauhausDesign.inputDecoration(
@@ -494,24 +494,24 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                         return Container(
                           padding: const EdgeInsets.all(12.0),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.error.withValues(alpha: 0.1),
+                            color: TerminalTheme.error.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(
                               BauhausDesign.radiusMd,
                             ),
                             border: Border.all(
-                              color: BauhausDesign.error.withValues(alpha: 0.2),
+                              color: TerminalTheme.error.withValues(alpha: 0.2),
                             ),
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.error, color: BauhausDesign.error),
+                              Icon(Icons.error, color: TerminalTheme.error),
                               const SizedBox(width: 8.0),
                               Expanded(
                                 child: Text(
                                   l10n.expenseClientError(error.toString()),
-                                  style: BauhausDesign.getTextTheme(context)
+                                  style: TerminalTheme.textTheme(context)
                                       .bodyMedium
-                                      ?.copyWith(color: BauhausDesign.error),
+                                      ?.copyWith(color: TerminalTheme.error),
                                 ),
                               ),
                             ],
@@ -521,7 +521,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
 
                       return DropdownButtonFormField<Patient>(
                         initialValue: _selectedClient,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium,
+                        style: TerminalTheme.textTheme(context).bodyMedium,
                         dropdownColor: Theme.of(context).colorScheme.surface,
                         decoration:
                             BauhausDesign.inputDecoration(
@@ -541,14 +541,14 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: BauhausDesign.primary,
+                                        color: TerminalTheme.primary,
                                       ),
                                     )
                                   : null,
                             ),
                         hint: Text(
                           l10n.expenseClientHint,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -621,14 +621,14 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                             children: [
                               Text(
                                 l10n.expenseRecurringLabel,
-                                style: BauhausDesign.getTextTheme(
+                                style: TerminalTheme.textTheme(
                                   context,
                                 ).labelLarge,
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 l10n.expenseRecurringSubtitle,
-                                style: BauhausDesign.getTextTheme(
+                                style: TerminalTheme.textTheme(
                                   context,
                                 ).bodySmall,
                               ),
@@ -648,7 +648,7 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
                     const SizedBox(height: 8.0),
                     DropdownButtonFormField<String>(
                       initialValue: _recurringFrequency,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                       dropdownColor: Theme.of(context).colorScheme.surface,
                       decoration:
                           BauhausDesign.inputDecoration(
@@ -713,6 +713,33 @@ class _AddExpenseViewState extends ConsumerState<AddExpenseView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [AddExpenseView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class AddExpenseView extends StatelessWidget {
+  final String adminEmail;
+  final String organizationId;
+  final String? organizationName;
+  final String? initialCategory;
+  final ExpenseModel? expenseToEdit;
+  final List<String>? initialReceiptFilePaths;
+  final String? initialTitle;
+  final double? initialAmount;
+  final DateTime? initialDate;
+  final String? initialDescription;
+
+  const AddExpenseView({super.key, required this.adminEmail, required this.organizationId, this.organizationName, this.initialCategory, this.expenseToEdit, this.initialReceiptFilePaths, this.initialTitle, this.initialAmount, this.initialDate, this.initialDescription});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _AddExpenseViewBody(adminEmail: adminEmail, organizationId: organizationId, organizationName: organizationName, initialCategory: initialCategory, expenseToEdit: expenseToEdit, initialReceiptFilePaths: initialReceiptFilePaths, initialTitle: initialTitle, initialAmount: initialAmount, initialDate: initialDate, initialDescription: initialDescription),
     );
   }
 }

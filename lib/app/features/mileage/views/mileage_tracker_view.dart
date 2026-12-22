@@ -9,14 +9,15 @@ import '../widgets/manual_entry_form.dart';
 import '../widgets/tracker_card.dart';
 import '../widgets/trip_list_item.dart';
 
-class MileageTrackerView extends ConsumerWidget {
-  const MileageTrackerView({super.key});
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _MileageTrackerViewBody extends ConsumerWidget {
+  const _MileageTrackerViewBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mileageViewModelProvider);
     final notifier = ref.read(mileageViewModelProvider.notifier);
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     // Show error snackbar if error exists
     ref.listen<String?>(mileageViewModelProvider.select((s) => s.error), (
@@ -32,7 +33,7 @@ class MileageTrackerView extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.onError,
               ),
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -50,7 +51,7 @@ class MileageTrackerView extends ConsumerWidget {
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -76,7 +77,7 @@ class MileageTrackerView extends ConsumerWidget {
                 horizontal: BauhausDesign.space4,
               ),
               decoration: BoxDecoration(
-                color: BauhausDesign.accent,
+                color: TerminalTheme.accent,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
@@ -197,14 +198,14 @@ class MileageTrackerView extends ConsumerWidget {
                     queuedOffline
                         ? 'Trip saved offline — it will sync when you are back online'
                         : 'Trip saved successfully!',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSecondary,
                         ),
                   ),
                   backgroundColor: queuedOffline
-                      ? BauhausDesign.warning
-                      : BauhausDesign.success,
+                      ? TerminalTheme.warning
+                      : TerminalTheme.success,
                 ),
               );
             }
@@ -248,13 +249,13 @@ class _EndTripDialogState extends State<_EndTripDialog> {
           children: [
             Text(
               'Trip Complete',
-              style: BauhausDesign.getTextTheme(context).headlineSmall
+              style: TerminalTheme.textTheme(context).headlineSmall
                   ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
             ),
             const SizedBox(height: BauhausDesign.space4),
             Text(
               'Total Distance: ${widget.distance.toStringAsFixed(2)} km',
-              style: BauhausDesign.getTextTheme(context).titleMedium,
+              style: TerminalTheme.textTheme(context).titleMedium,
             ),
             const SizedBox(height: BauhausDesign.space6),
 
@@ -263,7 +264,7 @@ class _EndTripDialogState extends State<_EndTripDialog> {
               children: [
                 Text(
                   'With Client?',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
@@ -281,7 +282,7 @@ class _EndTripDialogState extends State<_EndTripDialog> {
               if (widget.clients.isEmpty)
                 Text(
                   'No assigned clients found for this account.',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -300,7 +301,7 @@ class _EndTripDialogState extends State<_EndTripDialog> {
                           value: client['id'],
                           child: Text(
                             client['name'] ?? client['id'] ?? 'Unknown Client',
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodyMedium,
                           ),
@@ -322,6 +323,24 @@ class _EndTripDialogState extends State<_EndTripDialog> {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [MileageTrackerView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class MileageTrackerView extends StatelessWidget {
+
+
+  const MileageTrackerView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _MileageTrackerViewBody(),
     );
   }
 }

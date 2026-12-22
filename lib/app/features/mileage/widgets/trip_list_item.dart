@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/bauhaus_design.dart';
 import '../models/trip_model.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class TripListItem extends StatelessWidget {
   final Trip trip;
   final String? clientName;
@@ -27,7 +28,7 @@ class TripListItem extends StatelessWidget {
                 children: [
                   Text(
                     _getClientName(),
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onSurface,
@@ -36,7 +37,7 @@ class TripListItem extends StatelessWidget {
                   const SizedBox(height: BauhausDesign.space1),
                   Text(
                     trip.date.toString().split(' ')[0], // Or use DateFormat
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -62,7 +63,7 @@ class TripListItem extends StatelessWidget {
               ),
               child: Text(
                 '${trip.distance.toStringAsFixed(1)} km',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
@@ -99,15 +100,15 @@ class TripListItem extends StatelessWidget {
 
     switch (variant) {
       case BauhausChipVariant.success:
-        color = BauhausDesign.success;
+        color = TerminalTheme.success;
         icon = Icons.check;
         break;
       case BauhausChipVariant.error:
-        color = BauhausDesign.error;
+        color = TerminalTheme.error;
         icon = Icons.close;
         break;
       case BauhausChipVariant.warning:
-        color = BauhausDesign.warning;
+        color = TerminalTheme.warning;
         icon = Icons.access_time;
         break;
       default:

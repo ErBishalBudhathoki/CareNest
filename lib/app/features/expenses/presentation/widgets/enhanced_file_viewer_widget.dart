@@ -6,7 +6,6 @@ import 'package:path/path.dart' as path;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carenest/app/shared/widgets/authed_network_image.dart';
 import 'package:carenest/app/shared/widgets/thumbnail_image.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/config/environment.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -16,6 +15,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'file_types.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Enhanced file viewer widget that supports multiple file types
 /// including images, PDFs, and Word documents with proper error handling
 class EnhancedFileViewerWidget extends ConsumerWidget {
@@ -938,7 +938,7 @@ class _FullScreenImageViewer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -956,7 +956,7 @@ class _FullScreenImageViewer extends StatelessWidget {
         ),
         title: Text(
           path.basename(imagePath),
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),

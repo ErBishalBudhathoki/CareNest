@@ -7,21 +7,22 @@ import 'package:carenest/app/features/settings/widgets/superannuation_details_fo
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Employee-facing view/update of superannuation details after onboarding.
 ///
 /// The details come from the employee's onboarding record (captured at the
 /// Superannuation step) and are what payslips print under Superannuation
 /// guarantee. Saving updates the same onboarding record.
-class SuperannuationSettingsView extends ConsumerStatefulWidget {
-  const SuperannuationSettingsView({super.key});
+class _SuperannuationSettingsViewBody extends ConsumerStatefulWidget {
+  const _SuperannuationSettingsViewBody();
 
   @override
-  ConsumerState<SuperannuationSettingsView> createState() =>
+  ConsumerState<_SuperannuationSettingsViewBody> createState() =>
       _SuperannuationSettingsViewState();
 }
 
 class _SuperannuationSettingsViewState
-    extends ConsumerState<SuperannuationSettingsView> {
+    extends ConsumerState<_SuperannuationSettingsViewBody> {
   bool _loading = true;
   String? _loadError;
   Map<String, dynamic> _superStep = const {};
@@ -64,14 +65,14 @@ class _SuperannuationSettingsViewState
       appBar: AppBar(
         title: Text(
           'SUPERANNUATION',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -95,7 +96,7 @@ class _SuperannuationSettingsViewState
                     Text(
                       _loadError!,
                       textAlign: TextAlign.center,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                     const SizedBox(height: BauhausDesign.space4),
                     BauhausActionButton(
@@ -114,13 +115,13 @@ class _SuperannuationSettingsViewState
                 children: [
                   Text(
                     'Superannuation details',
-                    style: BauhausDesign.getTextTheme(context).headlineMedium,
+                    style: TerminalTheme.textTheme(context).headlineMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space2),
                   Text(
                     'These details appear on your payslips under Superannuation guarantee. '
                     'Update them whenever you change funds.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space4),
                   SuperannuationDetailsForm(
@@ -131,6 +132,24 @@ class _SuperannuationSettingsViewState
                 ],
               ),
             ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [SuperannuationSettingsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class SuperannuationSettingsView extends StatelessWidget {
+
+
+  const SuperannuationSettingsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _SuperannuationSettingsViewBody(),
     );
   }
 }

@@ -29,8 +29,9 @@ import 'package:carenest/app/shared/widgets/confirmation_alert_dialog_widget.dar
 import 'package:carenest/app/features/settings/widgets/bauhaus_settings_widgets.dart';
 import 'package:carenest/config/environment.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Modernized Settings View using Bauhaus Design System
-class SettingsView extends ConsumerStatefulWidget {
+class _SettingsViewBody extends ConsumerStatefulWidget {
   final String? organizationId;
   final String? organizationName;
   final String? organizationCode;
@@ -44,8 +45,7 @@ class SettingsView extends ConsumerStatefulWidget {
   /// Used to determine which mode-switch buttons to show.
   final UserRole? currentDashboardRole;
 
-  const SettingsView({
-    super.key,
+  const _SettingsViewBody({
     this.organizationId,
     this.organizationName,
     this.organizationCode,
@@ -58,10 +58,10 @@ class SettingsView extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<SettingsView> createState() => _SettingsViewState();
+  ConsumerState<_SettingsViewBody> createState() => _SettingsViewState();
 }
 
-class _SettingsViewState extends ConsumerState<SettingsView> {
+class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
   final FirebaseAuthService _firebaseAuthService = FirebaseAuthService();
 
   // App version info
@@ -127,7 +127,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           SnackBar(
             content: Text(AppLocalizations.of(context)!.restrictedOwnerOnly),
             behavior: SnackBarBehavior.floating,
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -183,14 +183,14 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                 ),
               ),
               const SizedBox(width: BauhausDesign.space3),
               Expanded(
                 child: Text(
                   AppLocalizations.of(context)!.loadingDashboard,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -251,7 +251,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         title: AppLocalizations.of(context)!.logoutConfirmTitle,
         content: AppLocalizations.of(context)!.logoutConfirmMessage,
         confirmText: AppLocalizations.of(context)!.logoutButton,
-        confirmColor: BauhausDesign.error,
+        confirmColor: TerminalTheme.error,
         confirmAction: () async {
           Navigator.pop(dialogContext);
           await _performLogout();
@@ -267,7 +267,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         title: AppLocalizations.of(context)!.deleteAccountConfirmTitle,
         content: AppLocalizations.of(context)!.deleteAccountConfirmMessage,
         confirmText: AppLocalizations.of(context)!.deleteButton,
-        confirmColor: BauhausDesign.error,
+        confirmColor: TerminalTheme.error,
         confirmAction: () async {
           Navigator.pop(dialogContext);
           await _deleteAccount();
@@ -319,7 +319,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
         SnackBar(
           content: Text(AppLocalizations.of(context)!.somethingWentWrong),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return false;
@@ -395,7 +395,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                         items: [
                           _buildSettingsItem(
                             icon: Icons.lock_outline,
-                            color: BauhausDesign.success,
+                            color: TerminalTheme.success,
                             title: AppLocalizations.of(context)!.changePassword,
                             subtitle: AppLocalizations.of(
                               context,
@@ -415,8 +415,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 ? Icons.verified_user_outlined
                                 : Icons.mark_email_unread_outlined,
                             color: _isEmailVerified
-                                ? BauhausDesign.success
-                                : BauhausDesign.warning,
+                                ? TerminalTheme.success
+                                : TerminalTheme.warning,
                             title: _isEmailVerified
                                 ? 'Email verified'
                                 : 'Verify email',
@@ -435,7 +435,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           items: [
                             _buildSettingsItem(
                               icon: Icons.groups_outlined,
-                              color: BauhausDesign.info,
+                              color: TerminalTheme.info,
                               title: AppLocalizations.of(
                                 context,
                               )!.teamDashboardTitle,
@@ -458,7 +458,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                         items: [
                           _buildSettingsItem(
                             icon: Icons.business_center_outlined,
-                            color: BauhausDesign.secondary,
+                            color: TerminalTheme.secondary,
                             title: AppLocalizations.of(
                               context,
                             )!.organizationDetails,
@@ -486,7 +486,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                         items: [
                           _buildSettingsItem(
                             icon: Icons.notifications_outlined,
-                            color: BauhausDesign.warning,
+                            color: TerminalTheme.warning,
                             title: AppLocalizations.of(
                               context,
                             )!.notificationsTitle,
@@ -505,7 +505,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.event_outlined,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                             title: AppLocalizations.of(
                               context,
                             )!.dateFormatTitle,
@@ -524,7 +524,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.palette_outlined,
-                            color: BauhausDesign.info,
+                            color: TerminalTheme.info,
                             title: AppLocalizations.of(context)!.themeTitle,
                             subtitle: AppLocalizations.of(
                               context,
@@ -541,7 +541,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.feedback_outlined,
-                            color: BauhausDesign.accent,
+                            color: TerminalTheme.accent,
                             title:
                                 AppLocalizations.of(context)?.feedbackTitle ??
                                 'Submit Feedback',
@@ -574,7 +574,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 UserRole.employee)
                               _buildSettingsItem(
                                 icon: Icons.badge_outlined,
-                                color: BauhausDesign.secondary,
+                                color: TerminalTheme.secondary,
                                 title: AppLocalizations.of(
                                   context,
                                 )!.employeeOptionTitle,
@@ -588,7 +588,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 UserRole.employee)
                               _buildSettingsItem(
                                 icon: Icons.admin_panel_settings_outlined,
-                                color: BauhausDesign.primary,
+                                color: TerminalTheme.primary,
                                 title: AppLocalizations.of(
                                   context,
                                 )!.adminDashboard,
@@ -600,7 +600,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                             if (showSecurityDashboard)
                               _buildSettingsItem(
                                 icon: Icons.shield_outlined,
-                                color: BauhausDesign.success,
+                                color: TerminalTheme.success,
                                 title: AppLocalizations.of(
                                   context,
                                 )!.securityDashboard,
@@ -621,7 +621,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                 (widget.organizationName ?? '').isNotEmpty)
                               _buildSettingsItem(
                                 icon: Icons.trending_up_outlined,
-                                color: BauhausDesign.secondary,
+                                color: TerminalTheme.secondary,
                                 title: AppLocalizations.of(
                                   context,
                                 )!.pricingAnalytics,
@@ -646,7 +646,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                               ),
                             _buildSettingsItem(
                               icon: Icons.payments_outlined,
-                              color: BauhausDesign.success,
+                              color: TerminalTheme.success,
                               title: 'Payment Settings',
                               subtitle: 'Stripe payouts and app subscription',
                               onTap: () {
@@ -667,7 +667,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                         items: [
                           _buildSettingsItem(
                             icon: Icons.logout,
-                            color: BauhausDesign.error,
+                            color: TerminalTheme.error,
                             title: AppLocalizations.of(context)!.logoutButton,
                             subtitle: AppLocalizations.of(
                               context,
@@ -676,7 +676,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.delete_forever_outlined,
-                            color: BauhausDesign.error,
+                            color: TerminalTheme.error,
                             title: AppLocalizations.of(context)!.deleteAccount,
                             subtitle: AppLocalizations.of(
                               context,
@@ -701,7 +701,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                                     : '${AppLocalizations.of(context)!.versionLabel} $_version')
                               : AppLocalizations.of(context)!.versionLabel,
                           textAlign: TextAlign.center,
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -774,7 +774,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           child: _buildQuickActionButton(
             icon: Icons.business_center_outlined,
             label: 'ORG',
-            color: BauhausDesign.secondary,
+            color: TerminalTheme.secondary,
             onTap: () {
               Navigator.push(
                 context,
@@ -795,7 +795,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           child: _buildQuickActionButton(
             icon: Icons.lock_outline,
             label: 'PASSWORD',
-            color: BauhausDesign.success,
+            color: TerminalTheme.success,
             onTap: () {
               Navigator.push(
                 context,
@@ -811,7 +811,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
           child: _buildQuickActionButton(
             icon: Icons.logout,
             label: 'LOGOUT',
-            color: BauhausDesign.error,
+            color: TerminalTheme.error,
             onTap: _showLogoutConfirmation,
           ),
         ),
@@ -826,9 +826,9 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
     required VoidCallback onTap,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    final foregroundColor = color == BauhausDesign.error
+    final foregroundColor = color == TerminalTheme.error
         ? colorScheme.onError
-        : color == BauhausDesign.secondary
+        : color == TerminalTheme.secondary
         ? colorScheme.onSecondary
         : colorScheme.onPrimary;
 
@@ -854,7 +854,7 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
             const SizedBox(height: 6),
             Text(
               label,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: foregroundColor,
                 letterSpacing: 0.6,
               ),
@@ -1057,8 +1057,34 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [SettingsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class SettingsView extends StatelessWidget {
+  final String? organizationId;
+  final String? organizationName;
+  final String? organizationCode;
+  final String userEmail;
+  final String userName;
+  final Uint8List? photoData;
+  final String? imageUrl;
+  final VoidCallback? onPhotoUpdated;
+  final UserRole? currentDashboardRole;
+
+  const SettingsView({super.key, this.organizationId, this.organizationName, this.organizationCode, required this.userEmail, required this.userName, this.photoData, this.imageUrl, this.onPhotoUpdated, this.currentDashboardRole});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _SettingsViewBody(organizationId: organizationId, organizationName: organizationName, organizationCode: organizationCode, userEmail: userEmail, userName: userName, photoData: photoData, imageUrl: imageUrl, onPhotoUpdated: onPhotoUpdated, currentDashboardRole: currentDashboardRole),
     );
   }
 }

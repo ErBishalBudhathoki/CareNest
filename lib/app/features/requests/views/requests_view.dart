@@ -15,16 +15,17 @@ import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
-class RequestsView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _RequestsViewBody extends ConsumerStatefulWidget {
   final String? email;
 
-  const RequestsView({super.key, this.email});
+  const _RequestsViewBody({this.email});
 
   @override
-  ConsumerState<RequestsView> createState() => _RequestsViewState();
+  ConsumerState<_RequestsViewBody> createState() => _RequestsViewState();
 }
 
-class _RequestsViewState extends ConsumerState<RequestsView> {
+class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
   DateTimeRange? _selectedDateRange;
   String _searchQuery = '';
   String _statusFilter = 'all';
@@ -67,7 +68,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
             const SizedBox(height: BauhausDesign.space4),
             Text(
               AppLocalizations.of(context)!.createRequest,
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
@@ -81,7 +82,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                       context,
                     )!.shiftRequestSubtitle,
                     icon: Icons.calendar_month,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     onTap: () {
                       Navigator.pop(context);
                       showModalBottomSheet(
@@ -106,7 +107,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                       context,
                     )!.timeOffRequestSubtitle,
                     icon: Icons.beach_access,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     onTap: () {
                       Navigator.pop(context);
                       showModalBottomSheet(
@@ -130,7 +131,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
               title: AppLocalizations.of(context)!.requestTypeShiftExchange,
               subtitle: AppLocalizations.of(context)!.shiftExchangeSubtitle,
               icon: Icons.swap_horiz,
-              color: BauhausDesign.accent,
+              color: TerminalTheme.accent,
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
@@ -164,7 +165,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
             child: RefreshIndicator(
               onRefresh: () =>
                   ref.read(requestsViewModelProvider.notifier).refresh(),
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
@@ -294,7 +295,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                 title: AppLocalizations.of(context)!.statusPending,
                 value: pending.toString(),
                 icon: Icons.hourglass_empty,
-                iconColor: BauhausDesign.warning,
+                iconColor: TerminalTheme.warning,
                 // No trend data available yet, skipping
               ),
             ),
@@ -304,7 +305,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                 title: AppLocalizations.of(context)!.statusApproved,
                 value: approved.toString(),
                 icon: Icons.check_circle_outline,
-                iconColor: BauhausDesign.success,
+                iconColor: TerminalTheme.success,
               ),
             ),
             const SizedBox(width: BauhausDesign.space3),
@@ -313,7 +314,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                 title: AppLocalizations.of(context)!.statusRejected,
                 value: rejected.toString(),
                 icon: Icons.cancel_outlined,
-                iconColor: BauhausDesign.error,
+                iconColor: TerminalTheme.error,
               ),
             ),
           ],
@@ -338,17 +339,17 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
         width: double.infinity,
         padding: const EdgeInsets.all(BauhausDesign.space3),
         decoration: BoxDecoration(
-          color: BauhausDesign.error.withValues(alpha: 0.08),
-          border: Border.all(color: BauhausDesign.error, width: 1.5),
+          color: TerminalTheme.error.withValues(alpha: 0.08),
+          border: Border.all(color: TerminalTheme.error, width: 1.5),
         ),
         child: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: BauhausDesign.error),
+            const Icon(Icons.warning_amber_rounded, color: TerminalTheme.error),
             const SizedBox(width: BauhausDesign.space2),
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.errorLoadingRequests,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -420,7 +421,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
         ),
         child: Text(
           label.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: selected
                 ? Theme.of(context).colorScheme.onInverseSurface
                 : Theme.of(context).colorScheme.onSurface,
@@ -565,19 +566,19 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
 
     switch (request.status.name.toLowerCase()) {
       case 'approved':
-        statusColor = BauhausDesign.success;
-        statusBgColor = BauhausDesign.success.withValues(alpha: 0.1);
+        statusColor = TerminalTheme.success;
+        statusBgColor = TerminalTheme.success.withValues(alpha: 0.1);
         statusIcon = Icons.check_circle;
         break;
       case 'rejected':
       case 'declined':
-        statusColor = BauhausDesign.error;
-        statusBgColor = BauhausDesign.error.withValues(alpha: 0.1);
+        statusColor = TerminalTheme.error;
+        statusBgColor = TerminalTheme.error.withValues(alpha: 0.1);
         statusIcon = Icons.cancel;
         break;
       default:
-        statusColor = BauhausDesign.warning;
-        statusBgColor = BauhausDesign.warning.withValues(alpha: 0.1);
+        statusColor = TerminalTheme.warning;
+        statusBgColor = TerminalTheme.warning.withValues(alpha: 0.1);
         statusIcon = Icons.hourglass_empty;
     }
 
@@ -632,11 +633,11 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space2),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.primary.withValues(alpha: 0.1),
+                      color: TerminalTheme.primary.withValues(alpha: 0.1),
                     ),
                     child: Icon(
                       typeIcon,
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       size: 20,
                     ),
                   ),
@@ -646,13 +647,13 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                     children: [
                       Text(
                         request.type,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       Text(
                         DateFormat('dd/MM/yyyy').format(startDate),
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -679,7 +680,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
                     const SizedBox(width: BauhausDesign.space1),
                     Text(
                       request.status.name.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: statusColor,
                             fontWeight: FontWeight.bold,
@@ -701,7 +702,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 '${DateFormat('h:mm a').format(startDate)} - ${DateFormat('h:mm a').format(endDate)}',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
               const Spacer(),
               Icon(
@@ -712,7 +713,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 '${endDate.difference(startDate).inHours}h ${endDate.difference(startDate).inMinutes.remainder(60)}m',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ],
           ),
@@ -727,7 +728,7 @@ class _RequestsViewState extends ConsumerState<RequestsView> {
               ),
               child: Text(
                 request.note!,
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   fontStyle: FontStyle.italic,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -775,7 +776,7 @@ class RequestsAppBar extends StatelessWidget {
     return SliverAppBar(
       pinned: true,
       toolbarHeight: BauhausDesign.appBarCompactHeight,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -797,7 +798,7 @@ class RequestsAppBar extends StatelessWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
           color: colorScheme.onPrimary,
         ),
@@ -821,6 +822,24 @@ class RequestsAppBar extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [RequestsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class RequestsView extends StatelessWidget {
+  final String? email;
+
+  const RequestsView({super.key, this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _RequestsViewBody(email: email),
     );
   }
 }

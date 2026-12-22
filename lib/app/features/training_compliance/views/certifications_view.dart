@@ -13,14 +13,15 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
-class CertificationsView extends ConsumerStatefulWidget {
-  const CertificationsView({super.key});
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _CertificationsViewBody extends ConsumerStatefulWidget {
+  const _CertificationsViewBody();
 
   @override
-  ConsumerState<CertificationsView> createState() => _CertificationsViewState();
+  ConsumerState<_CertificationsViewBody> createState() => _CertificationsViewState();
 }
 
-class _CertificationsViewState extends ConsumerState<CertificationsView> {
+class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
   @override
   void initState() {
     super.initState();
@@ -48,12 +49,12 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
         centerTitle: true,
         title: Text(
           AppLocalizations.of(context)!.certificationsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
         ),
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -73,7 +74,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : ListView(
               padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -95,7 +96,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                         Text(
                           AppLocalizations.of(context)!.noCertificationsMessage,
                           textAlign: TextAlign.center,
-                          style: BauhausDesign.getTextTheme(context).bodyLarge,
+                          style: TerminalTheme.textTheme(context).bodyLarge,
                         ),
                         const SizedBox(height: BauhausDesign.space4),
                         BauhausActionButton(
@@ -124,7 +125,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                                 Expanded(
                                   child: Text(
                                     cert.name,
-                                    style: BauhausDesign.getTextTheme(context)
+                                    style: TerminalTheme.textTheme(context)
                                         .titleLarge
                                         ?.copyWith(
                                           color: Theme.of(
@@ -142,7 +143,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                               AppLocalizations.of(
                                 context,
                               )!.issuerLabel(cert.issuer),
-                              style: BauhausDesign.getTextTheme(
+                              style: TerminalTheme.textTheme(
                                 context,
                               ).bodyMedium,
                             ),
@@ -152,7 +153,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                                   'dd MMM yyyy',
                                 ).format(cert.expiryDate),
                               ),
-                              style: BauhausDesign.getTextTheme(
+                              style: TerminalTheme.textTheme(
                                 context,
                               ).bodyMedium,
                             ),
@@ -161,7 +162,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                               const SizedBox(height: BauhausDesign.space2),
                               Text(
                                 'Certification No: ${cert.certificationNumber}',
-                                style: BauhausDesign.getTextTheme(
+                                style: TerminalTheme.textTheme(
                                   context,
                                 ).bodyMedium,
                               ),
@@ -173,7 +174,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                                 AppLocalizations.of(
                                   context,
                                 )!.notesDetailLabel(cert.notes!),
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(
                                       fontStyle: FontStyle.italic,
@@ -217,7 +218,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                                     AppLocalizations.of(context)!.delete,
                                   ),
                                   style: TextButton.styleFrom(
-                                    foregroundColor: BauhausDesign.error,
+                                    foregroundColor: TerminalTheme.error,
                                   ),
                                 ),
                               ],
@@ -243,19 +244,19 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
     Color color;
     switch (status.toLowerCase()) {
       case 'missing':
-        color = BauhausDesign.error;
+        color = TerminalTheme.error;
         break;
       case 'approved':
-        color = BauhausDesign.success;
+        color = TerminalTheme.success;
         break;
       case 'rejected':
-        color = BauhausDesign.error;
+        color = TerminalTheme.error;
         break;
       case 'expired':
         color = Theme.of(context).colorScheme.outline;
         break;
       default:
-        color = BauhausDesign.warning;
+        color = TerminalTheme.warning;
     }
 
     return Container(
@@ -273,7 +274,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
       ),
       child: Text(
         status.toUpperCase(),
-        style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
           color: Theme.of(context).colorScheme.surface,
           fontSize: 10,
         ),
@@ -306,7 +307,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
       children: [
         Text(
           'Required Certifications',
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -328,7 +329,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                       Expanded(
                         child: Text(
                           requirement.name,
-                          style: BauhausDesign.getTextTheme(context).titleMedium
+                          style: TerminalTheme.textTheme(context).titleMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w800,
@@ -345,7 +346,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                     const SizedBox(height: BauhausDesign.space2),
                     Text(
                       requirement.description,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                   ],
                   if (cert != null &&
@@ -354,7 +355,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                     const SizedBox(height: BauhausDesign.space2),
                     Text(
                       'Certification No: ${cert.certificationNumber}',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                   ],
                   const SizedBox(height: BauhausDesign.space3),
@@ -372,7 +373,7 @@ class _CertificationsViewState extends ConsumerState<CertificationsView> {
                       else
                         Text(
                           statusLabel,
-                          style: BauhausDesign.getTextTheme(context).labelLarge
+                          style: TerminalTheme.textTheme(context).labelLarge
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -499,7 +500,7 @@ class _EditCertificationDialogState
             children: [
               Text(
                 'Update Certification',
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
@@ -563,7 +564,7 @@ class _EditCertificationDialogState
                         _expiryDate == null
                             ? AppLocalizations.of(context)!.selectExpiryDate
                             : DateFormat('dd/MM/yyyy').format(_expiryDate!),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium,
+                        style: TerminalTheme.textTheme(context).bodyMedium,
                       ),
                     ],
                   ),
@@ -683,7 +684,7 @@ class _UploadCertificationDialogState
               children: [
                 Text(
                   AppLocalizations.of(context)!.uploadCertificationTitle,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -780,7 +781,7 @@ class _UploadCertificationDialogState
                           _expiryDate == null
                               ? AppLocalizations.of(context)!.selectExpiryDate
                               : DateFormat('dd/MM/yyyy').format(_expiryDate!),
-                          style: BauhausDesign.getTextTheme(context).bodyMedium,
+                          style: TerminalTheme.textTheme(context).bodyMedium,
                         ),
                       ],
                     ),
@@ -803,7 +804,7 @@ class _UploadCertificationDialogState
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
                       color: _selectedFile != null
-                          ? BauhausDesign.primary.withValues(alpha: 0.1)
+                          ? TerminalTheme.primary.withValues(alpha: 0.1)
                           : Theme.of(context).colorScheme.surface,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
@@ -818,7 +819,7 @@ class _UploadCertificationDialogState
                             _selectedFile == null
                                 ? AppLocalizations.of(context)!.selectFile
                                 : _selectedFile!.path.split('/').last,
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodyMedium,
                             overflow: TextOverflow.ellipsis,
@@ -902,6 +903,24 @@ class _UploadCertificationDialogState
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [CertificationsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class CertificationsView extends StatelessWidget {
+
+
+  const CertificationsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _CertificationsViewBody(),
     );
   }
 }

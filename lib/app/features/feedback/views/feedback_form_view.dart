@@ -9,25 +9,25 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:carenest/config/environment.dart';
 import 'dart:io';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// In-app feedback form for users to submit issues.
 /// Attaches device context and sends to Crashlytics.
-class FeedbackFormView extends StatefulWidget {
+class _FeedbackFormViewBody extends StatefulWidget {
   final String? userEmail;
   final String? initialTitle;
   final String? initialDescription;
 
-  const FeedbackFormView({
-    super.key,
+  const _FeedbackFormViewBody({
     this.userEmail,
     this.initialTitle,
     this.initialDescription,
   });
 
   @override
-  State<FeedbackFormView> createState() => _FeedbackFormViewState();
+  State<_FeedbackFormViewBody> createState() => _FeedbackFormViewState();
 }
 
-class _FeedbackFormViewState extends State<FeedbackFormView> {
+class _FeedbackFormViewState extends State<_FeedbackFormViewBody> {
   ColorScheme get _colorScheme => Theme.of(context).colorScheme;
 
   final _formKey = GlobalKey<FormState>();
@@ -119,7 +119,7 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
               AppLocalizations.of(context)?.feedbackError ??
                   'Failed to submit feedback. Please try again.',
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -135,13 +135,13 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
       appBar: AppBar(
         title: Text(
           l10n?.feedbackTitle ?? 'Submit Feedback',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -175,19 +175,19 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space5),
               decoration: BoxDecoration(
-                color: BauhausDesign.success.withValues(alpha: 0.1),
-                border: Border.all(color: BauhausDesign.success, width: 2),
+                color: TerminalTheme.success.withValues(alpha: 0.1),
+                border: Border.all(color: TerminalTheme.success, width: 2),
               ),
               child: Icon(
                 Icons.check_rounded,
                 size: 64,
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
               ),
             ),
             const SizedBox(height: BauhausDesign.space5),
             Text(
               l10n?.feedbackSuccess ?? 'Thank you for your feedback!',
-              style: BauhausDesign.getTextTheme(context).headlineSmall
+              style: TerminalTheme.textTheme(context).headlineSmall
                   ?.copyWith(
                     color: _colorScheme.onSurface,
                     fontWeight: FontWeight.bold,
@@ -198,7 +198,7 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
             Text(
               l10n?.feedbackSuccessMessage ??
                   'Your feedback helps us improve CareNest.',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).bodyLarge?.copyWith(color: _colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
@@ -243,7 +243,7 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
             Text(
               l10n?.feedbackSubtitle ??
                   'Describe the issue or share your suggestions',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).bodyLarge?.copyWith(color: _colorScheme.onSurfaceVariant),
             ),
@@ -252,7 +252,7 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
             // Title Field
             Text(
               l10n?.feedbackTitleLabel ?? 'Issue Title',
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: _colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
@@ -276,7 +276,7 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   borderSide: BorderSide(
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     width: 2,
                   ),
                 ),
@@ -293,7 +293,7 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
             // Description Field
             Text(
               l10n?.feedbackDescriptionLabel ?? 'Description',
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: _colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
@@ -319,7 +319,7 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   borderSide: BorderSide(
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     width: 2,
                   ),
                 ),
@@ -338,15 +338,15 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space3),
               decoration: BoxDecoration(
-                color: BauhausDesign.accent.withValues(alpha: 0.1),
+                color: TerminalTheme.accent.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(color: BauhausDesign.accent),
+                border: Border.all(color: TerminalTheme.accent),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.info_outline,
-                    color: BauhausDesign.accent,
+                    color: TerminalTheme.accent,
                     size: 20,
                   ),
                   const SizedBox(width: BauhausDesign.space2),
@@ -354,9 +354,9 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
                     child: Text(
                       l10n?.feedbackInfoNote ??
                           'Device info will be included to help us debug.',
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
-                      ).bodySmall?.copyWith(color: BauhausDesign.accent),
+                      ).bodySmall?.copyWith(color: TerminalTheme.accent),
                     ),
                   ),
                 ],
@@ -428,6 +428,26 @@ class _FeedbackFormViewState extends State<FeedbackFormView> {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [FeedbackFormView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class FeedbackFormView extends StatelessWidget {
+  final String? userEmail;
+  final String? initialTitle;
+  final String? initialDescription;
+
+  const FeedbackFormView({super.key, this.userEmail, this.initialTitle, this.initialDescription});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _FeedbackFormViewBody(userEmail: userEmail, initialTitle: initialTitle, initialDescription: initialDescription),
     );
   }
 }

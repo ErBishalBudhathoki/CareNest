@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 const _dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const _uiDayOrder = [1, 2, 3, 4, 5, 6, 0];
 
@@ -51,19 +52,19 @@ TimeOfDay _parseTime(String value) {
 /// Weekly availability + exceptions + max weekly hours.
 /// With [userId] null the signed-in employee edits their own availability
 /// (`/availability/me`); admins pass a userId to view/override an employee.
-class EmployeeAvailabilityView extends ConsumerStatefulWidget {
+class _EmployeeAvailabilityViewBody extends ConsumerStatefulWidget {
   final String? userId;
   final String? employeeName;
 
-  const EmployeeAvailabilityView({super.key, this.userId, this.employeeName});
+  const _EmployeeAvailabilityViewBody({this.userId, this.employeeName});
 
   @override
-  ConsumerState<EmployeeAvailabilityView> createState() =>
+  ConsumerState<_EmployeeAvailabilityViewBody> createState() =>
       _EmployeeAvailabilityViewState();
 }
 
 class _EmployeeAvailabilityViewState
-    extends ConsumerState<EmployeeAvailabilityView> {
+    extends ConsumerState<_EmployeeAvailabilityViewBody> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -182,7 +183,7 @@ class _EmployeeAvailabilityViewState
               ? 'Availability saved'
               : (_error ?? 'Could not save availability'),
         ),
-        backgroundColor: ok ? BauhausDesign.success : BauhausDesign.error,
+        backgroundColor: ok ? TerminalTheme.success : TerminalTheme.error,
       ),
     );
   }
@@ -256,14 +257,14 @@ class _EmployeeAvailabilityViewState
       appBar: AppBar(
         title: Text(
           title,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -282,7 +283,7 @@ class _EmployeeAvailabilityViewState
               children: [
                 Text(
                   'Tell Smart Scheduling when you can work.',
-                  style: BauhausDesign.getTextTheme(context).headlineMedium,
+                  style: TerminalTheme.textTheme(context).headlineMedium,
                 ),
                 const SizedBox(height: BauhausDesign.space2),
                 Text(
@@ -290,14 +291,14 @@ class _EmployeeAvailabilityViewState
                   'set you can be scheduled any time (leave, existing shifts and '
                   'weekly hours still apply). Use date exceptions for one-off '
                   'changes.',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium,
+                  style: TerminalTheme.textTheme(context).bodyMedium,
                 ),
                 const SizedBox(height: BauhausDesign.space4),
                 if (_error != null) ...[
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.error.withValues(alpha: 0.15),
+                      color: TerminalTheme.error.withValues(alpha: 0.15),
                       border: Border.all(color: colorScheme.outline, width: 1.5),
                     ),
                     child: Text(
@@ -351,7 +352,7 @@ class _EmployeeAvailabilityViewState
                 if (_exceptions.isEmpty)
                   Text(
                     'No exceptions. Add a date to block it or set special hours.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   ),
                 for (final ex in _exceptions)
                   Padding(
@@ -488,7 +489,7 @@ class _EmployeeAvailabilityViewState
                 style: GoogleFonts.inter(
                   fontSize: 9,
                   fontWeight: FontWeight.w800,
-                  color: ex.available ? BauhausDesign.success : BauhausDesign.error,
+                  color: ex.available ? TerminalTheme.success : TerminalTheme.error,
                 ),
               ),
               BauhausSwitch(
@@ -550,18 +551,18 @@ class _EmployeeAvailabilityViewState
 }
 
 /// Admin: pick an employee to view/override their availability.
-class AdminAvailabilityListView extends ConsumerStatefulWidget {
+class _AdminAvailabilityListViewBody extends ConsumerStatefulWidget {
   final String organizationId;
 
-  const AdminAvailabilityListView({super.key, required this.organizationId});
+  const _AdminAvailabilityListViewBody({required this.organizationId});
 
   @override
-  ConsumerState<AdminAvailabilityListView> createState() =>
+  ConsumerState<_AdminAvailabilityListViewBody> createState() =>
       _AdminAvailabilityListViewState();
 }
 
 class _AdminAvailabilityListViewState
-    extends ConsumerState<AdminAvailabilityListView> {
+    extends ConsumerState<_AdminAvailabilityListViewBody> {
   final TextEditingController _searchController = TextEditingController();
   List<Map<String, dynamic>> _employees = const [];
   bool _loading = true;
@@ -625,14 +626,14 @@ class _AdminAvailabilityListViewState
       appBar: AppBar(
         title: Text(
           'EMPLOYEE AVAILABILITY',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -664,7 +665,7 @@ class _AdminAvailabilityListViewState
               children: [
                 Text(
                   'View or override an employee\'s availability',
-                  style: BauhausDesign.getTextTheme(context).headlineMedium,
+                  style: TerminalTheme.textTheme(context).headlineMedium,
                 ),
                 const SizedBox(height: BauhausDesign.space3),
                 TextField(
@@ -681,7 +682,7 @@ class _AdminAvailabilityListViewState
                 if (filtered.isEmpty)
                   Text(
                     'No employees match this search.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   )
                 else
                   for (final e in filtered)
@@ -737,6 +738,44 @@ class _AdminAvailabilityListViewState
                     ),
               ],
             ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [EmployeeAvailabilityView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class EmployeeAvailabilityView extends StatelessWidget {
+  final String? userId;
+  final String? employeeName;
+
+  const EmployeeAvailabilityView({super.key, this.userId, this.employeeName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _EmployeeAvailabilityViewBody(userId: userId, employeeName: employeeName),
+    );
+  }
+}
+
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [AdminAvailabilityListView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class AdminAvailabilityListView extends StatelessWidget {
+  final String organizationId;
+
+  const AdminAvailabilityListView({super.key, required this.organizationId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _AdminAvailabilityListViewBody(organizationId: organizationId),
     );
   }
 }

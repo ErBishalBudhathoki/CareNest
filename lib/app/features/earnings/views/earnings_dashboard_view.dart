@@ -14,6 +14,7 @@ import 'package:carenest/app/features/earnings/services/employee_invoice_service
 import 'package:carenest/app/features/auth/providers/user_provider.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Colours for the period toggle's track and one of its halves.
 ///
 /// The track was `onPrimary`, which is #1a1a1a in light mode, while the
@@ -46,12 +47,11 @@ final earningsChartHighlightProvider =
       EarningsChartHighlightNotifier.new,
     );
 
-class EarningsDashboardView extends ConsumerWidget {
+class _EarningsDashboardViewBody extends ConsumerWidget {
   final String? organizationId;
   final String? organizationName;
 
-  const EarningsDashboardView({
-    super.key,
+  const _EarningsDashboardViewBody({
     this.organizationId,
     this.organizationName,
   });
@@ -68,7 +68,7 @@ class EarningsDashboardView extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -83,7 +83,7 @@ class EarningsDashboardView extends ConsumerWidget {
         centerTitle: true,
         title: Text(
           l10n?.earningsDashboardTitle ?? 'Earnings Dashboard',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
@@ -200,7 +200,7 @@ class EarningsDashboardView extends ConsumerWidget {
                               ? (l10n?.earningsHistoryThisWeek ?? 'This week')
                               : (l10n?.earningsHistoryThisMonth ??
                                     'This month'),
-                          style: BauhausDesign.getTextTheme(context)
+                          style: TerminalTheme.textTheme(context)
                               .headlineSmall
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -335,7 +335,7 @@ class EarningsDashboardView extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Text(
                       rangeLabel.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).headlineMedium
+                      style: TerminalTheme.textTheme(context).headlineMedium
                           ?.copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -371,7 +371,7 @@ class EarningsDashboardView extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Text(
           label,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).titleMedium?.copyWith(color: colors.label),
         ),
@@ -426,7 +426,7 @@ class EarningsDashboardView extends ConsumerWidget {
       children: [
         Text(
           AppLocalizations.of(context)!.taxFrequencyLabel,
-          style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
@@ -467,7 +467,7 @@ class EarningsDashboardView extends ConsumerWidget {
                       value: f,
                       child: Text(
                         label(f).toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -498,7 +498,7 @@ class EarningsDashboardView extends ConsumerWidget {
         children: [
           Text(
             title.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.outline,
@@ -516,17 +516,17 @@ class EarningsDashboardView extends ConsumerWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         currencyFormat.format(summary.totalEarnings),
-                        style: BauhausDesign.getTextTheme(context).displayLarge
+                        style: TerminalTheme.textTheme(context).displayLarge
                             ?.copyWith(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
-                              color: BauhausDesign.success,
+                              color: TerminalTheme.success,
                             ),
                       ),
                     ),
                     Text(
                       AppLocalizations.of(context)!.totalEarningsTitle,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
@@ -544,7 +544,7 @@ class EarningsDashboardView extends ConsumerWidget {
                       alignment: Alignment.centerRight,
                       child: Text(
                         '${summary.totalHours.toStringAsFixed(1)} ${AppLocalizations.of(context)!.hoursAbbrev}',
-                        style: BauhausDesign.getTextTheme(context).displaySmall
+                        style: TerminalTheme.textTheme(context).displaySmall
                             ?.copyWith(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
@@ -554,7 +554,7 @@ class EarningsDashboardView extends ConsumerWidget {
                     ),
                     Text(
                       AppLocalizations.of(context)!.totalHoursTitle,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
@@ -578,7 +578,7 @@ class EarningsDashboardView extends ConsumerWidget {
                     currencyFormat.format(summary.payRate),
                     summary.payType == 'Hourly' ? 'HR' : 'YR',
                   ),
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -590,7 +590,7 @@ class EarningsDashboardView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
@@ -603,7 +603,7 @@ class EarningsDashboardView extends ConsumerWidget {
                 ),
                 child: Text(
                   AppLocalizations.of(context)!.activeCaps,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -634,12 +634,12 @@ class EarningsDashboardView extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.trending_up, color: BauhausDesign.secondary),
+              const Icon(Icons.trending_up, color: TerminalTheme.secondary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   AppLocalizations.of(context)!.projectedPayUpcoming,
-                  style: BauhausDesign.getTextTheme(context).headlineMedium
+                  style: TerminalTheme.textTheme(context).headlineMedium
                       ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -652,18 +652,18 @@ class EarningsDashboardView extends ConsumerWidget {
             children: [
               Text(
                 currencyFormat.format(projection.projectedEarnings),
-                style: BauhausDesign.getTextTheme(context).displayMedium
+                style: TerminalTheme.textTheme(context).displayMedium
                     ?.copyWith(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: BauhausDesign.secondary,
+                      color: TerminalTheme.secondary,
                     ),
               ),
               const SizedBox(width: 12),
               Flexible(
                 child: Text(
                   '${projection.projectedHours.toStringAsFixed(1)} ${AppLocalizations.of(context)!.hoursAbbrev} ${AppLocalizations.of(context)!.scheduledSuffix}',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         fontWeight: FontWeight.w500,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -678,7 +678,7 @@ class EarningsDashboardView extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.upcomingShifts,
-              style: BauhausDesign.getTextTheme(context).headlineMedium
+              style: TerminalTheme.textTheme(context).headlineMedium
                   ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -694,14 +694,14 @@ class EarningsDashboardView extends ConsumerWidget {
                           DateFormat(
                             'MMM dd',
                           ).format(DateTime.parse(item.date)),
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
                         ),
                         Text(
                           '${item.hours} ${AppLocalizations.of(context)!.hoursAbbrev}',
-                          style: BauhausDesign.getTextTheme(context).labelLarge
+                          style: TerminalTheme.textTheme(context).labelLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -726,7 +726,7 @@ class EarningsDashboardView extends ConsumerWidget {
       return Center(
         child: Text(
           AppLocalizations.of(context)!.noDataForChart,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -794,7 +794,7 @@ class EarningsDashboardView extends ConsumerWidget {
                             );
                             return Text(
                               DateFormat('dd').format(date),
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelSmall
                                   ?.copyWith(
                                     color: colorScheme.onInverseSurface
@@ -897,7 +897,7 @@ class EarningsDashboardView extends ConsumerWidget {
               children: [
                 Text(
                   'EXPENSES',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: colorScheme.onInverseSurface.withValues(
                           alpha: 0.7,
@@ -908,7 +908,7 @@ class EarningsDashboardView extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Text(
                   'AUD ${displayValue.toStringAsFixed(0)}',
-                  style: BauhausDesign.getTextTheme(context).headlineSmall
+                  style: TerminalTheme.textTheme(context).headlineSmall
                       ?.copyWith(
                         color: colorScheme.onInverseSurface,
                         fontWeight: FontWeight.bold,
@@ -945,7 +945,7 @@ class EarningsDashboardView extends ConsumerWidget {
                         DateFormat(
                           'EEE, MMM d',
                         ).format(DateTime.parse(item.date)).toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -954,15 +954,15 @@ class EarningsDashboardView extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Text(
                       '${item.hours.toStringAsFixed(1)}${AppLocalizations.of(context)!.hoursAbbrev.toUpperCase()}',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                     const SizedBox(width: 12),
                     Text(
                       currencyFormat.format(item.earnings),
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: BauhausDesign.success,
+                            color: TerminalTheme.success,
                           ),
                     ),
                   ],
@@ -1002,7 +1002,7 @@ class EarningsDashboardView extends ConsumerWidget {
         children: [
           Text(
             AppLocalizations.of(context)!.payHistoryTitle,
-            style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
@@ -1020,7 +1020,7 @@ class EarningsDashboardView extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           labelForItem(item),
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.w500,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -1030,7 +1030,7 @@ class EarningsDashboardView extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Text(
                         '${item.hours.toStringAsFixed(1)}H',
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -1038,7 +1038,7 @@ class EarningsDashboardView extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Text(
                         currencyFormat.format(item.earnings),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -1087,7 +1087,7 @@ class EarningsDashboardView extends ConsumerWidget {
             AppLocalizations.of(
               context,
             )!.taxEstimatorTitle(frequencyLabel.toUpperCase()),
-            style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -1095,7 +1095,7 @@ class EarningsDashboardView extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             AppLocalizations.of(context)!.taxEstimatorSubtitle,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -1114,7 +1114,7 @@ class EarningsDashboardView extends ConsumerWidget {
             AppLocalizations.of(context)!.estimatedTax,
             estimated['tax']!,
             currencyFormat,
-            color: BauhausDesign.error,
+            color: TerminalTheme.error,
           ),
           Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
           _buildTaxRow(
@@ -1122,7 +1122,7 @@ class EarningsDashboardView extends ConsumerWidget {
             AppLocalizations.of(context)!.netPay,
             estimated['net']!,
             currencyFormat,
-            color: BauhausDesign.success,
+            color: TerminalTheme.success,
             isBold: true,
           ),
         ],
@@ -1145,13 +1145,13 @@ class EarningsDashboardView extends ConsumerWidget {
         children: [
           Text(
             label.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
             ),
           ),
           Text(
             format.format(value),
-            style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
               color: color ?? Theme.of(context).colorScheme.onSurface,
             ),
@@ -1171,4 +1171,23 @@ class _Range {
   final DateTime end;
 
   const _Range({required this.start, required this.end});
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [EarningsDashboardView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class EarningsDashboardView extends StatelessWidget {
+  final String? organizationId;
+  final String? organizationName;
+
+  const EarningsDashboardView({super.key, this.organizationId, this.organizationName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _EarningsDashboardViewBody(organizationId: organizationId, organizationName: organizationName),
+    );
+  }
 }

@@ -8,16 +8,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:intl/intl.dart';
 
-class LeaveRequestForm extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _LeaveRequestFormBody extends ConsumerStatefulWidget {
   final String userEmail;
 
-  const LeaveRequestForm({super.key, required this.userEmail});
+  const _LeaveRequestFormBody({required this.userEmail});
 
   @override
-  ConsumerState<LeaveRequestForm> createState() => _LeaveRequestFormState();
+  ConsumerState<_LeaveRequestFormBody> createState() => _LeaveRequestFormState();
 }
 
-class _LeaveRequestFormState extends ConsumerState<LeaveRequestForm> {
+class _LeaveRequestFormState extends ConsumerState<_LeaveRequestFormBody> {
   final _formKey = GlobalKey<FormState>();
 
   String? _selectedLeaveType;
@@ -115,13 +116,13 @@ class _LeaveRequestFormState extends ConsumerState<LeaveRequestForm> {
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.newRequestTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -162,7 +163,7 @@ class _LeaveRequestFormState extends ConsumerState<LeaveRequestForm> {
                     value: type,
                     child: Text(
                       type,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                   );
                 }).toList(),
@@ -213,7 +214,7 @@ class _LeaveRequestFormState extends ConsumerState<LeaveRequestForm> {
                         _selectedDateRange == null
                             ? AppLocalizations.of(context)!.selectDateRangeLabel
                             : "${DateFormat('dd/MM/yyyy').format(_selectedDateRange!.start)} - ${DateFormat('dd/MM/yyyy').format(_selectedDateRange!.end)}",
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: _selectedDateRange == null
                                   ? Theme.of(
@@ -276,9 +277,27 @@ class _LeaveRequestFormState extends ConsumerState<LeaveRequestForm> {
   Widget _buildLabel(String label) {
     return Text(
       label,
-      style: BauhausDesign.getTextTheme(
+      style: TerminalTheme.textTheme(
         context,
       ).labelMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [LeaveRequestForm] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class LeaveRequestForm extends StatelessWidget {
+  final String userEmail;
+
+  const LeaveRequestForm({super.key, required this.userEmail});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _LeaveRequestFormBody(userEmail: userEmail),
     );
   }
 }

@@ -8,8 +8,8 @@ import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/features/expenses/views/widgets/expense_dashboard_tab.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Reports tab: period analytics, category split, trend and CSV export.
 class ExpenseReportsTab extends ConsumerStatefulWidget {
   final String organizationId;
@@ -111,7 +111,7 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }
@@ -124,7 +124,7 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
     final currency = NumberFormat.currency(symbol: '\$');
 
     if (state.analyticsLoading && analytics == null) {
-      return const Center(child: CircularProgressIndicator(color: BauhausDesign.primary));
+      return const Center(child: CircularProgressIndicator(color: TerminalTheme.primary));
     }
 
     final summary = analytics?.summary;
@@ -152,7 +152,7 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
                 const SizedBox(height: 10),
                 Text(
                   'No expense data for this period',
-                  style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                  style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: scheme.onSurface,
                   ),
@@ -161,7 +161,7 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
                 Text(
                   'Pick a wider period or add expenses to generate reports.',
                   textAlign: TextAlign.center,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -177,12 +177,12 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
                 spacing: gap,
                 runSpacing: gap,
                 children: [
-                  _ReportTile(width: w, label: 'Total expenses', value: '$count', accent: BauhausDesign.info),
-                  _ReportTile(width: w, label: 'Total amount', value: currency.format(total), accent: BauhausDesign.success),
-                  _ReportTile(width: w, label: 'Approved', value: '${summary!.approvedCount} · ${currency.format(summary.approvedAmount)}', accent: BauhausDesign.success),
-                  _ReportTile(width: w, label: 'Pending', value: '${summary.pendingCount} · ${currency.format(summary.pendingAmount)}', accent: BauhausDesign.warning),
-                  _ReportTile(width: w, label: 'Rejected', value: '${summary.rejectedCount} · ${currency.format(summary.rejectedAmount)}', accent: BauhausDesign.error),
-                  _ReportTile(width: w, label: 'Average', value: currency.format(summary.averageAmount), accent: BauhausDesign.primary),
+                  _ReportTile(width: w, label: 'Total expenses', value: '$count', accent: TerminalTheme.info),
+                  _ReportTile(width: w, label: 'Total amount', value: currency.format(total), accent: TerminalTheme.success),
+                  _ReportTile(width: w, label: 'Approved', value: '${summary!.approvedCount} · ${currency.format(summary.approvedAmount)}', accent: TerminalTheme.success),
+                  _ReportTile(width: w, label: 'Pending', value: '${summary.pendingCount} · ${currency.format(summary.pendingAmount)}', accent: TerminalTheme.warning),
+                  _ReportTile(width: w, label: 'Rejected', value: '${summary.rejectedCount} · ${currency.format(summary.rejectedAmount)}', accent: TerminalTheme.error),
+                  _ReportTile(width: w, label: 'Average', value: currency.format(summary.averageAmount), accent: TerminalTheme.primary),
                 ],
               );
             },
@@ -201,7 +201,7 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
             child: FilledButton.icon(
               key: const Key('expense-export-csv'),
               style: FilledButton.styleFrom(
-                backgroundColor: BauhausDesign.primary,
+                backgroundColor: TerminalTheme.primary,
                 foregroundColor: scheme.onPrimary,
                 shape: const RoundedRectangleBorder(),
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -216,7 +216,7 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
                   : Icon(Icons.download, color: scheme.onPrimary),
               label: Text(
                 'Export report (CSV)',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: scheme.onPrimary,
                   fontWeight: FontWeight.w800,
                 ),
@@ -226,7 +226,7 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
           const SizedBox(height: 8),
           Text(
             'Exports the expenses in the selected period with category, client, status and receipt columns.',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
           ),
@@ -268,7 +268,7 @@ class _ReportTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: scheme.onSurfaceVariant,
               letterSpacing: 0.4,
@@ -280,7 +280,7 @@ class _ReportTile extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: scheme.onSurface,
               ),

@@ -6,13 +6,14 @@ import 'package:carenest/app/shared/widgets/app_bar_widget.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Screen to configure the user's preferred date format for parsing ambiguous numeric dates.
 ///
 /// Provides two options:
 /// - Month/Day/Year (US)
 /// - Day/Month/Year
-class DateFormatSettingsView extends ConsumerWidget {
-  const DateFormatSettingsView({super.key});
+class _DateFormatSettingsViewBody extends ConsumerWidget {
+  const _DateFormatSettingsViewBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +33,7 @@ class DateFormatSettingsView extends ConsumerWidget {
       ),
       body: vm.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : Padding(
               padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -47,22 +48,22 @@ class DateFormatSettingsView extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(BauhausDesign.space3),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.primary.withValues(alpha: 0.1),
+                            color: TerminalTheme.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(
                               BauhausDesign.radiusMd,
                             ),
-                            border: Border.all(color: BauhausDesign.primary),
+                            border: Border.all(color: TerminalTheme.primary),
                           ),
                           child: Icon(
                             Icons.event_outlined,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                         ),
                         const SizedBox(width: BauhausDesign.space4),
                         Expanded(
                           child: Text(
                             AppLocalizations.of(context)!.dateFormatInfoMessage,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -78,7 +79,7 @@ class DateFormatSettingsView extends ConsumerWidget {
                   const SizedBox(height: BauhausDesign.space6),
                   Text(
                     AppLocalizations.of(context)!.formatOptions,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
@@ -111,9 +112,9 @@ class DateFormatSettingsView extends ConsumerWidget {
                     const SizedBox(height: BauhausDesign.space4),
                     Text(
                       vm.errorMessage!,
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
-                      ).bodySmall?.copyWith(color: BauhausDesign.error),
+                      ).bodySmall?.copyWith(color: TerminalTheme.error),
                     ),
                   ],
                   const Spacer(),
@@ -149,7 +150,7 @@ class DateFormatSettingsView extends ConsumerWidget {
                                             context,
                                           )!.dateFormatSaved,
                                           style:
-                                              BauhausDesign.getTextTheme(
+                                              TerminalTheme.textTheme(
                                                 context,
                                               ).bodyMedium?.copyWith(
                                                 color: Theme.of(
@@ -159,7 +160,7 @@ class DateFormatSettingsView extends ConsumerWidget {
                                         ),
                                       ],
                                     ),
-                                    backgroundColor: BauhausDesign.success,
+                                    backgroundColor: TerminalTheme.success,
                                     behavior: SnackBarBehavior.floating,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(
@@ -206,7 +207,7 @@ class DateFormatSettingsView extends ConsumerWidget {
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
           border: Border.all(
             color: isSelected
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
             width: isSelected ? 2 : 1.5,
           ),
@@ -218,14 +219,14 @@ class DateFormatSettingsView extends ConsumerWidget {
               padding: const EdgeInsets.all(BauhausDesign.space2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? BauhausDesign.primary.withValues(alpha: 0.1)
+                    ? TerminalTheme.primary.withValues(alpha: 0.1)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               ),
               child: Icon(
                 icon,
                 color: isSelected
-                    ? BauhausDesign.primary
+                    ? TerminalTheme.primary
                     : Theme.of(context).colorScheme.onSurfaceVariant,
                 size: 24,
               ),
@@ -237,7 +238,7 @@ class DateFormatSettingsView extends ConsumerWidget {
                 children: [
                   Text(
                     title,
-                    style: BauhausDesign.getTextTheme(context).titleSmall
+                    style: TerminalTheme.textTheme(context).titleSmall
                         ?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: isSelected
@@ -248,7 +249,7 @@ class DateFormatSettingsView extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -262,7 +263,7 @@ class DateFormatSettingsView extends ConsumerWidget {
                 height: 24,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                 ),
                 child: Icon(
                   Icons.check,
@@ -273,6 +274,24 @@ class DateFormatSettingsView extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [DateFormatSettingsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class DateFormatSettingsView extends StatelessWidget {
+
+
+  const DateFormatSettingsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _DateFormatSettingsViewBody(),
     );
   }
 }

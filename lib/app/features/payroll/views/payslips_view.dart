@@ -12,16 +12,16 @@ import '../models/payslip_models.dart';
 import '../services/payslip_pdf_service.dart';
 import '../viewmodels/payslips_viewmodel.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Admin payslip generation + list, or the employee's own payslips list
 /// (`isAdmin: false`). Payslips are persisted records rendered as PDF.
-class PayslipsView extends ConsumerStatefulWidget {
+class _PayslipsViewBody extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;
   final String? employeeEmail;
   final String? adminEmail;
 
-  const PayslipsView({
-    super.key,
+  const _PayslipsViewBody({
     required this.organizationId,
     this.isAdmin = true,
     this.employeeEmail,
@@ -29,10 +29,10 @@ class PayslipsView extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<PayslipsView> createState() => _PayslipsViewState();
+  ConsumerState<_PayslipsViewBody> createState() => _PayslipsViewState();
 }
 
-class _PayslipsViewState extends ConsumerState<PayslipsView> {
+class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
   PayrollExportPreset _preset = PayrollExportPreset.thisFortnight;
   late DateTime _startDate;
   late DateTime _endDate;
@@ -72,10 +72,10 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
       SnackBar(
         content: Text(message),
         backgroundColor: isError
-            ? BauhausDesign.error
+            ? TerminalTheme.error
             : neutral
             ? Theme.of(context).colorScheme.inverseSurface
-            : BauhausDesign.success,
+            : TerminalTheme.success,
       ),
     );
   }
@@ -91,14 +91,14 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
       appBar: AppBar(
         title: Text(
           widget.isAdmin ? 'PAYSLIPS' : 'MY PAYSLIPS',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -179,13 +179,13 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
     return [
       Text(
         'Select Pay Period',
-        style: BauhausDesign.getTextTheme(context).headlineMedium,
+        style: TerminalTheme.textTheme(context).headlineMedium,
       ),
       const SizedBox(height: BauhausDesign.space2),
       Text(
         'Payslips use the SCHADS engine: ordinary and penalty hours, '
         'allowances, PAYG withholding, superannuation, leave and YTD.',
-        style: BauhausDesign.getTextTheme(context).bodyMedium,
+        style: TerminalTheme.textTheme(context).bodyMedium,
       ),
       const SizedBox(height: BauhausDesign.space5),
       Wrap(
@@ -249,8 +249,8 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
         height: 56,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: BauhausDesign.info,
-            foregroundColor: BauhausDesign.readableOnColor(BauhausDesign.info),
+            backgroundColor: TerminalTheme.info,
+            foregroundColor: BauhausDesign.readableOnColor(TerminalTheme.info),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               side: BorderSide(color: colorScheme.outline, width: 2),
@@ -260,7 +260,7 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
           onPressed: state.isGenerating ? null : _generate,
           child: state.isGenerating
               ? CircularProgressIndicator(
-                  color: BauhausDesign.readableOnColor(BauhausDesign.info),
+                  color: BauhausDesign.readableOnColor(TerminalTheme.info),
                 )
               : Text(
                   'GENERATE PAYSLIPS',
@@ -384,11 +384,11 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _preset == preset;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.info)
+        ? BauhausDesign.readableOnColor(TerminalTheme.info)
         : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? BauhausDesign.info : colorScheme.surface,
+        color: selected ? TerminalTheme.info : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
         boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
       ),
@@ -417,11 +417,11 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _frequency == value;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.secondary)
+        ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
         : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? BauhausDesign.secondary : colorScheme.surface,
+        color: selected ? TerminalTheme.secondary : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
       ),
       child: Material(
@@ -451,7 +451,7 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
     final colorScheme = Theme.of(context).colorScheme;
     final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
     final isIssued = payslip.status == 'issued';
-    final badgeColor = isIssued ? BauhausDesign.success : BauhausDesign.warning;
+    final badgeColor = isIssued ? TerminalTheme.success : TerminalTheme.warning;
     final badgeInk = BauhausDesign.readableOnColor(badgeColor);
     final name = payslip.employeeName;
 
@@ -471,10 +471,10 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   border: Border(
                     bottom: BorderSide(
-                      color: BauhausDesign.readableOnColor(BauhausDesign.secondary),
+                      color: BauhausDesign.readableOnColor(TerminalTheme.secondary),
                       width: 2,
                     ),
                   ),
@@ -489,7 +489,7 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: BauhausDesign.readableOnColor(BauhausDesign.secondary),
+                          color: BauhausDesign.readableOnColor(TerminalTheme.secondary),
                         ),
                       ),
                     ),
@@ -544,8 +544,8 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.warning,
-                          border: Border.all(color: BauhausDesign.textDark, width: 1),
+                          color: TerminalTheme.warning,
+                          border: Border.all(color: TerminalTheme.textDark, width: 1),
                         ),
                         child: Text(
                           '${payslip.anomalies.length} shift note'
@@ -553,7 +553,7 @@ class _PayslipsViewState extends ConsumerState<PayslipsView> {
                           style: GoogleFonts.inter(
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
-                            color: BauhausDesign.textDark,
+                            color: TerminalTheme.textDark,
                           ),
                         ),
                       ),
@@ -792,7 +792,7 @@ class _PayslipDetailSheet extends StatelessWidget {
                 icon: Icons.send_rounded,
                 label: 'SEND TO EMPLOYEE',
                 onTap: onSend!,
-                color: BauhausDesign.primary,
+                color: TerminalTheme.primary,
               ),
               const SizedBox(height: BauhausDesign.space3),
             ],
@@ -804,7 +804,7 @@ class _PayslipDetailSheet extends StatelessWidget {
                     icon: Icons.download_rounded,
                     label: 'DOWNLOAD PDF',
                     onTap: onDownload,
-                    color: BauhausDesign.info,
+                    color: TerminalTheme.info,
                   ),
                 ),
                 const SizedBox(width: BauhausDesign.space3),
@@ -814,7 +814,7 @@ class _PayslipDetailSheet extends StatelessWidget {
                     icon: Icons.share_rounded,
                     label: 'SHARE PDF',
                     onTap: onShare,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                   ),
                 ),
               ],
@@ -965,6 +965,27 @@ class _PayslipDetailSheet extends StatelessWidget {
           letterSpacing: 0.5,
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [PayslipsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class PayslipsView extends StatelessWidget {
+  final String organizationId;
+  final bool isAdmin;
+  final String? employeeEmail;
+  final String? adminEmail;
+
+  const PayslipsView({super.key, required this.organizationId, this.isAdmin = true, this.employeeEmail, this.adminEmail});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _PayslipsViewBody(organizationId: organizationId, isAdmin: isAdmin, employeeEmail: employeeEmail, adminEmail: adminEmail),
     );
   }
 }

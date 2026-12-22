@@ -16,16 +16,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-class TimesheetView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _TimesheetViewBody extends ConsumerStatefulWidget {
   final String email;
 
-  const TimesheetView({super.key, required this.email});
+  const _TimesheetViewBody({required this.email});
 
   @override
-  ConsumerState<TimesheetView> createState() => _TimesheetViewState();
+  ConsumerState<_TimesheetViewBody> createState() => _TimesheetViewState();
 }
 
-class _TimesheetViewState extends ConsumerState<TimesheetView> {
+class _TimesheetViewState extends ConsumerState<_TimesheetViewBody> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -139,13 +140,13 @@ class _TimesheetViewState extends ConsumerState<TimesheetView> {
     return AppBar(
       title: Text(
         AppLocalizations.of(context)!.timesheetTitle,
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -316,7 +317,7 @@ class _WeekRangeHeader extends StatelessWidget {
               child: Text(
                 '${DateFormat('dd/MM', AppLocalizations.of(context)!.localeName).format(weekStart)} – ${DateFormat('dd/MM/yyyy', AppLocalizations.of(context)!.localeName).format(weekEnd)}'
                     .toUpperCase(),
-                style: BauhausDesign.getTextTheme(context).titleMedium
+                style: TerminalTheme.textTheme(context).titleMedium
                     ?.copyWith(
                       fontWeight: FontWeight.w900,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -373,7 +374,7 @@ class _TimesheetDataBody extends StatelessWidget {
 
     return RefreshIndicator(
       onRefresh: onRefresh,
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -396,7 +397,7 @@ class _TimesheetDataBody extends StatelessWidget {
                   Container(
                     width: 4,
                     height: 20,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                   ),
                   const SizedBox(width: BauhausDesign.space2),
                   Text(
@@ -453,7 +454,7 @@ class _HeroSummaryCard extends StatelessWidget {
           child: _SummaryPanel(
             label: AppLocalizations.of(context)!.regularLabel.toUpperCase(),
             value: _formatHoursMinutes(totals.regularSeconds),
-            accentColor: BauhausDesign.secondary,
+            accentColor: TerminalTheme.secondary,
           ),
         ),
         const SizedBox(width: BauhausDesign.space3),
@@ -462,7 +463,7 @@ class _HeroSummaryCard extends StatelessWidget {
           child: _SummaryPanel(
             label: AppLocalizations.of(context)!.otLabel.toUpperCase(),
             value: _formatHoursMinutes(totals.overtimeSeconds),
-            accentColor: BauhausDesign.primary,
+            accentColor: TerminalTheme.primary,
           ),
         ),
         const SizedBox(width: BauhausDesign.space3),
@@ -555,7 +556,7 @@ class _TotalPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: BauhausDesign.accent,
+        color: TerminalTheme.accent,
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
           width: 2,
@@ -565,7 +566,7 @@ class _TotalPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(height: 4, color: BauhausDesign.accent),
+          Container(height: 4, color: TerminalTheme.accent),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: BauhausDesign.space3,
@@ -600,7 +601,7 @@ class _TotalPanel extends StatelessWidget {
                     style: GoogleFonts.inter(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -678,8 +679,8 @@ class _WeeklyProgressBar extends StatelessWidget {
               widthFactor: fraction,
               child: Container(
                 color: fraction >= 1.0
-                    ? BauhausDesign.success
-                    : BauhausDesign.secondary,
+                    ? TerminalTheme.success
+                    : TerminalTheme.secondary,
               ),
             ),
           ),
@@ -730,9 +731,9 @@ class _DayCard extends StatelessWidget {
             Container(
               width: 5,
               color: isToday
-                  ? BauhausDesign.primary
+                  ? TerminalTheme.primary
                   : (hasWork
-                        ? BauhausDesign.secondary
+                        ? TerminalTheme.secondary
                         : Theme.of(
                             context,
                           ).colorScheme.outline.withValues(alpha: 0.2)),
@@ -755,7 +756,7 @@ class _DayCard extends StatelessWidget {
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
                       color: isToday
-                          ? BauhausDesign.primary
+                          ? TerminalTheme.primary
                           : Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -768,7 +769,7 @@ class _DayCard extends StatelessWidget {
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       color: isToday
-                          ? BauhausDesign.primary
+                          ? TerminalTheme.primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                       letterSpacing: 1.0,
                     ),
@@ -828,12 +829,12 @@ class _DayCard extends StatelessWidget {
             children: [
               Flexible(
                 flex: (regularFraction * 100).round().clamp(0, 100),
-                child: Container(color: BauhausDesign.secondary),
+                child: Container(color: TerminalTheme.secondary),
               ),
               if (overtimeFraction > 0)
                 Flexible(
                   flex: (overtimeFraction * 100).round().clamp(0, 100),
-                  child: Container(color: BauhausDesign.primary),
+                  child: Container(color: TerminalTheme.primary),
                 ),
               Flexible(
                 flex: math.max(
@@ -854,13 +855,13 @@ class _DayCard extends StatelessWidget {
             _TimeChip(
               label: 'REG',
               value: _formatHoursMinutes(summary.regularSeconds),
-              color: BauhausDesign.secondary,
+              color: TerminalTheme.secondary,
             ),
             const SizedBox(width: BauhausDesign.space2),
             _TimeChip(
               label: 'OT',
               value: _formatHoursMinutes(summary.overtimeSeconds),
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
             ),
             const Spacer(),
             Container(
@@ -869,7 +870,7 @@ class _DayCard extends StatelessWidget {
                 vertical: 2,
               ),
               decoration: BoxDecoration(
-                color: BauhausDesign.accent,
+                color: TerminalTheme.accent,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 1.5,
@@ -1091,7 +1092,7 @@ class _HistoryBanner extends StatelessWidget {
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.accent,
+                  color: TerminalTheme.accent,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                     width: 1.5,
@@ -1261,4 +1262,22 @@ String _formatTimeStr(String? rawTime, [String? locale]) {
 
   // If parsing fails, return the trimmed raw string
   return trimmed;
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [TimesheetView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class TimesheetView extends StatelessWidget {
+  final String email;
+
+  const TimesheetView({super.key, required this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _TimesheetViewBody(email: email),
+    );
+  }
 }

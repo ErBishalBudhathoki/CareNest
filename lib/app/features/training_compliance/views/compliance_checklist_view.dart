@@ -7,16 +7,17 @@ import 'package:carenest/app/features/training_compliance/providers/training_com
 import 'package:carenest/app/features/training_compliance/models/compliance_checklist.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-class ComplianceChecklistView extends ConsumerStatefulWidget {
-  const ComplianceChecklistView({super.key});
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _ComplianceChecklistViewBody extends ConsumerStatefulWidget {
+  const _ComplianceChecklistViewBody();
 
   @override
-  ConsumerState<ComplianceChecklistView> createState() =>
+  ConsumerState<_ComplianceChecklistViewBody> createState() =>
       _ComplianceChecklistViewState();
 }
 
 class _ComplianceChecklistViewState
-    extends ConsumerState<ComplianceChecklistView> {
+    extends ConsumerState<_ComplianceChecklistViewBody> {
   @override
   void initState() {
     super.initState();
@@ -35,11 +36,11 @@ class _ComplianceChecklistViewState
         centerTitle: true,
         title: Text(
           AppLocalizations.of(context)!.complianceChecklistsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -59,13 +60,13 @@ class _ComplianceChecklistViewState
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : state.checklists.isEmpty
           ? Center(
               child: Text(
                 AppLocalizations.of(context)!.noChecklistsMessage,
-                style: BauhausDesign.getTextTheme(context).bodyLarge,
+                style: TerminalTheme.textTheme(context).bodyLarge,
               ),
             )
           : ListView.separated(
@@ -99,13 +100,13 @@ class _ComplianceChecklistViewState
               Expanded(
                 child: Text(
                   checklist.title,
-                  style: BauhausDesign.getTextTheme(context).titleMedium,
+                  style: TerminalTheme.textTheme(context).titleMedium,
                 ),
               ),
               if (isCompleted)
                 const Icon(
                   Icons.verified,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   size: 24,
                 ),
             ],
@@ -113,7 +114,7 @@ class _ComplianceChecklistViewState
           const SizedBox(height: BauhausDesign.space2),
           Text(
             checklist.description,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           const SizedBox(height: BauhausDesign.space3),
           LinearProgressIndicator(
@@ -122,7 +123,7 @@ class _ComplianceChecklistViewState
               context,
             ).colorScheme.outline.withValues(alpha: 0.1),
             valueColor: AlwaysStoppedAnimation<Color>(
-              isCompleted ? BauhausDesign.success : BauhausDesign.accent,
+              isCompleted ? TerminalTheme.success : TerminalTheme.accent,
             ),
             minHeight: 8,
             borderRadius: BorderRadius.zero,
@@ -135,8 +136,8 @@ class _ComplianceChecklistViewState
                   ? AppLocalizations.of(context)!.viewButton
                   : AppLocalizations.of(context)!.startChecklistButton,
               backgroundColor: isCompleted
-                  ? BauhausDesign.secondary
-                  : BauhausDesign.primary,
+                  ? TerminalTheme.secondary
+                  : TerminalTheme.primary,
               onPressed: () {
                 Navigator.push(
                   context,
@@ -153,17 +154,17 @@ class _ComplianceChecklistViewState
   }
 }
 
-class ChecklistDetailView extends ConsumerStatefulWidget {
+class _ChecklistDetailViewBody extends ConsumerStatefulWidget {
   final ComplianceChecklist checklist;
 
-  const ChecklistDetailView({super.key, required this.checklist});
+  const _ChecklistDetailViewBody({required this.checklist});
 
   @override
-  ConsumerState<ChecklistDetailView> createState() =>
+  ConsumerState<_ChecklistDetailViewBody> createState() =>
       _ChecklistDetailViewState();
 }
 
-class _ChecklistDetailViewState extends ConsumerState<ChecklistDetailView> {
+class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailViewBody> {
   late Map<String, bool> _itemsStatus;
 
   @override
@@ -186,11 +187,11 @@ class _ChecklistDetailViewState extends ConsumerState<ChecklistDetailView> {
         centerTitle: true,
         title: Text(
           widget.checklist.title,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -237,7 +238,7 @@ class _ChecklistDetailViewState extends ConsumerState<ChecklistDetailView> {
                     children: [
                       BauhausCheckbox(
                         value: isChecked,
-                        activeColor: BauhausDesign.success,
+                        activeColor: TerminalTheme.success,
                         onChanged: (val) {
                           setState(() {
                             _itemsStatus[itemId] = val ?? false;
@@ -248,7 +249,7 @@ class _ChecklistDetailViewState extends ConsumerState<ChecklistDetailView> {
                       Expanded(
                         child: Text(
                           item.text,
-                          style: BauhausDesign.getTextTheme(context).bodyLarge,
+                          style: TerminalTheme.textTheme(context).bodyLarge,
                         ),
                       ),
                     ],
@@ -294,6 +295,43 @@ class _ChecklistDetailViewState extends ConsumerState<ChecklistDetailView> {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ComplianceChecklistView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ComplianceChecklistView extends StatelessWidget {
+
+
+  const ComplianceChecklistView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ComplianceChecklistViewBody(),
+    );
+  }
+}
+
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ChecklistDetailView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ChecklistDetailView extends StatelessWidget {
+  final ComplianceChecklist checklist;
+
+  const ChecklistDetailView({super.key, required this.checklist});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ChecklistDetailViewBody(checklist: checklist),
     );
   }
 }

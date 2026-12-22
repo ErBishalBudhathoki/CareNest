@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/theme_providers.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-class ThemeSettingsView extends ConsumerWidget {
-  const ThemeSettingsView({super.key});
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _ThemeSettingsViewBody extends ConsumerWidget {
+  const _ThemeSettingsViewBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,13 +19,13 @@ class ThemeSettingsView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.themeAppBarTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -58,7 +58,7 @@ class ThemeSettingsView extends ConsumerWidget {
                 borderRadius: BorderRadius.zero,
                 border: Border.all(color: colorScheme.outline, width: 2.5),
                 boxShadow: const [
-                  BoxShadow(color: BauhausDesign.neoInk, offset: Offset(4, 4)),
+                  BoxShadow(color: TerminalTheme.neoInk, offset: Offset(4, 4)),
                 ],
               ),
               child: Row(
@@ -157,7 +157,7 @@ class ThemeSettingsView extends ConsumerWidget {
           ),
           boxShadow: isSelected
               ? const [
-                  BoxShadow(color: BauhausDesign.neoInk, offset: Offset(4, 4)),
+                  BoxShadow(color: TerminalTheme.neoInk, offset: Offset(4, 4)),
                 ]
               : const [],
         ),
@@ -208,6 +208,24 @@ class ThemeSettingsView extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ThemeSettingsView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ThemeSettingsView extends StatelessWidget {
+
+
+  const ThemeSettingsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ThemeSettingsViewBody(),
     );
   }
 }

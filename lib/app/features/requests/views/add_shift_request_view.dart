@@ -8,6 +8,7 @@ import 'package:carenest/app/features/requests/viewmodels/config_viewmodel.dart'
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class AddShiftRequestView extends ConsumerStatefulWidget {
   final String email;
 
@@ -68,18 +69,18 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.success.withValues(alpha: 0.1),
+                  color: TerminalTheme.success.withValues(alpha: 0.1),
                 ),
                 child: Icon(
                   Icons.check_circle,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   size: 48,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 AppLocalizations.of(context)!.requestSent,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -87,7 +88,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
               Text(
                 AppLocalizations.of(context)!.requestSentMessage,
                 textAlign: TextAlign.center,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -243,7 +244,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
             children: [
               Text(
                 AppLocalizations.of(context)!.addShift,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -260,7 +261,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
           // Job Section
           Text(
             AppLocalizations.of(context)!.jobLabel,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -297,7 +298,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
                         value: role.title,
                         child: Text(
                           role.title,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium,
+                          style: TerminalTheme.textTheme(context).bodyMedium,
                         ),
                       );
                     }).toList(),
@@ -320,7 +321,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
             children: [
               Text(
                 AppLocalizations.of(context)!.startsLabel,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -351,17 +352,17 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
                         vertical: BauhausDesign.space2,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary.withValues(alpha: 0.1),
+                        color: TerminalTheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(
                           BauhausDesign.radiusSm,
                         ),
                         border: Border.all(
-                          color: BauhausDesign.primary.withValues(alpha: 0.3),
+                          color: TerminalTheme.primary.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
                         DateFormat('dd/MM/yyyy').format(selectedDate),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
@@ -387,17 +388,17 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
                         vertical: BauhausDesign.space2,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary.withValues(alpha: 0.1),
+                        color: TerminalTheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(
                           BauhausDesign.radiusSm,
                         ),
                         border: Border.all(
-                          color: BauhausDesign.primary.withValues(alpha: 0.3),
+                          color: TerminalTheme.primary.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
                         startTime.format(context),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
@@ -417,7 +418,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
             children: [
               Text(
                 AppLocalizations.of(context)!.endsLabel,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -441,19 +442,19 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
                         vertical: BauhausDesign.space2,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary.withValues(alpha: 0.1),
+                        color: TerminalTheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(
                           BauhausDesign.radiusSm,
                         ),
                         border: Border.all(
-                          color: BauhausDesign.primary.withValues(alpha: 0.3),
+                          color: TerminalTheme.primary.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
                         DateFormat(
                           'MMMM dd yyyy',
                         ).format(endDate ?? selectedDate),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
@@ -479,17 +480,17 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
                         vertical: BauhausDesign.space2,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary.withValues(alpha: 0.1),
+                        color: TerminalTheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(
                           BauhausDesign.radiusSm,
                         ),
                         border: Border.all(
-                          color: BauhausDesign.primary.withValues(alpha: 0.3),
+                          color: TerminalTheme.primary.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Text(
                         endTime.format(context),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
@@ -517,13 +518,13 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
               children: [
                 Text(
                   AppLocalizations.of(context)!.totalHours,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 Text(
                   totalHoursStr,
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -550,7 +551,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
                 ),
                 label: Text(
                   AppLocalizations.of(context)!.addNote,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -572,7 +573,7 @@ class _AddShiftRequestViewState extends ConsumerState<AddShiftRequestView> {
           // Info Text
           Text(
             AppLocalizations.of(context)!.requestApprovalInfo,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontStyle: FontStyle.italic,
             ),

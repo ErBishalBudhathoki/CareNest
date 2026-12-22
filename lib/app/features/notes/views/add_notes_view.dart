@@ -16,24 +16,24 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../../../shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 // import 'package:persistent_bottom_nav_bar_v2/persistent-tab-view.dart';
 
-class AddNotesView extends ConsumerStatefulWidget {
+class _AddNotesViewBody extends ConsumerStatefulWidget {
   final String userEmail;
   final String clientEmail;
   final Map<String, dynamic>? clientDetails;
-  const AddNotesView({
-    super.key,
+  const _AddNotesViewBody({
     required this.userEmail,
     required this.clientEmail,
     this.clientDetails,
   });
 
   @override
-  ConsumerState<AddNotesView> createState() => _AddNotesViewState();
+  ConsumerState<_AddNotesViewBody> createState() => _AddNotesViewState();
 }
 
-class _AddNotesViewState extends ConsumerState<AddNotesView> {
+class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
   late final TextEditingController _notesController = TextEditingController();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>(
     debugLabel: 'add_notes_scaffold_key',
@@ -121,13 +121,13 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
       appBar: AppBar(
         title: Text(
           'Add Notes',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -180,12 +180,12 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
                         textAlignVertical: TextAlignVertical.top,
                         controller: _notesController,
                         enableInteractiveSelection: true,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).bodyMedium?.copyWith(color: textColor),
                         decoration: InputDecoration(
                           hintText: 'Add notes...',
-                          hintStyle: BauhausDesign.getTextTheme(
+                          hintStyle: TerminalTheme.textTheme(
                             context,
                           ).bodyMedium?.copyWith(color: hintColor),
                           border: InputBorder.none,
@@ -214,7 +214,7 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
                         : _speechEnabled
                         ? 'Tap to start listening'
                         : 'Speech not available',
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: (!_isInitialized || !_speechEnabled)
                               ? Theme.of(context).colorScheme.onSurfaceVariant
@@ -239,7 +239,7 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
                               ? Theme.of(
                                   context,
                                 ).colorScheme.outline.withValues(alpha: 0.3)
-                              : BauhausDesign.primary,
+                              : TerminalTheme.primary,
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusMd,
                           ),
@@ -288,13 +288,13 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
       SnackBar(
         content: Text(
           message,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: isError
                 ? Theme.of(context).colorScheme.onError
                 : Theme.of(context).colorScheme.onSecondary,
           ),
         ),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }
@@ -397,7 +397,7 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
         children: [
           Text(
             _selectedTemplate?['name']?.toString() ?? 'Template',
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -501,5 +501,25 @@ class _AddNotesViewState extends ConsumerState<AddNotesView> {
         setState(() => _isSaving = false);
       }
     }
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [AddNotesView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class AddNotesView extends StatelessWidget {
+  final String userEmail;
+  final String clientEmail;
+  final Map<String, dynamic>? clientDetails;
+
+  const AddNotesView({super.key, required this.userEmail, required this.clientEmail, this.clientDetails});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _AddNotesViewBody(userEmail: userEmail, clientEmail: clientEmail, clientDetails: clientDetails),
+    );
   }
 }

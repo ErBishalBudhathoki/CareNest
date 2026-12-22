@@ -15,23 +15,23 @@ import 'package:carenest/app/features/ocr/models/ocr_result.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
-class QuickExpenseCaptureView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _QuickExpenseCaptureViewBody extends ConsumerStatefulWidget {
   final String adminEmail;
   final String organizationId;
 
-  const QuickExpenseCaptureView({
-    super.key,
+  const _QuickExpenseCaptureViewBody({
     required this.adminEmail,
     required this.organizationId,
   });
 
   @override
-  ConsumerState<QuickExpenseCaptureView> createState() =>
+  ConsumerState<_QuickExpenseCaptureViewBody> createState() =>
       _QuickExpenseCaptureViewState();
 }
 
 class _QuickExpenseCaptureViewState
-    extends ConsumerState<QuickExpenseCaptureView> {
+    extends ConsumerState<_QuickExpenseCaptureViewBody> {
   bool _isCapturing = true;
   bool _isProcessing = false;
   XFile? _capturedImage;
@@ -52,13 +52,13 @@ class _QuickExpenseCaptureViewState
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.quickCaptureTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -401,7 +401,7 @@ class _QuickExpenseCaptureViewState
       context: context,
       isScrollControlled: true,
       backgroundColor:
-          BauhausDesign.primary, // Standardized: Bauhaus primary (amber/yellow)
+          TerminalTheme.primary, // Standardized: Bauhaus primary (amber/yellow)
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       builder: (ctx) {
         return SafeArea(
@@ -495,7 +495,7 @@ class _QuickExpenseCaptureViewState
       context: context,
       isScrollControlled: true,
       backgroundColor:
-          BauhausDesign.primary, // Standardized: Bauhaus primary (amber/yellow)
+          TerminalTheme.primary, // Standardized: Bauhaus primary (amber/yellow)
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       builder: (ctx) {
         return SafeArea(
@@ -927,4 +927,23 @@ class _AmountCandidate {
   final int score;
 
   _AmountCandidate(this.value, this.score);
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [QuickExpenseCaptureView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class QuickExpenseCaptureView extends StatelessWidget {
+  final String adminEmail;
+  final String organizationId;
+
+  const QuickExpenseCaptureView({super.key, required this.adminEmail, required this.organizationId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _QuickExpenseCaptureViewBody(adminEmail: adminEmail, organizationId: organizationId),
+    );
+  }
 }

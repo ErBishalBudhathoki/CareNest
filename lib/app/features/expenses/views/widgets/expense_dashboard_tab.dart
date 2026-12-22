@@ -8,6 +8,7 @@ import 'package:carenest/app/features/expenses/models/expense_analytics_model.da
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Reporting window for the dashboard.
 enum ExpensePeriod { thisMonth, last30Days, thisQuarter, thisYear }
 
@@ -78,7 +79,7 @@ class ExpenseDashboardTab extends ConsumerWidget {
 
     if (loading) {
       return const Center(
-        child: CircularProgressIndicator(color: BauhausDesign.primary),
+        child: CircularProgressIndicator(color: TerminalTheme.primary),
       );
     }
 
@@ -204,7 +205,7 @@ class _SectionTitle extends StatelessWidget {
             children: [
               Text(
                 title.toUpperCase(),
-                style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.6,
                   color: scheme.onSurface,
@@ -214,7 +215,7 @@ class _SectionTitle extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle!,
-                  style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                  style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -248,12 +249,12 @@ class ExpensePeriodSelector extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: selected ? BauhausDesign.primary : scheme.surface,
+                  color: selected ? TerminalTheme.primary : scheme.surface,
                   border: Border.all(color: scheme.outline, width: 2),
                 ),
                 child: Text(
                   p.label,
-                  style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: selected
                         ? scheme.onPrimary
@@ -280,17 +281,17 @@ class _NoticeBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.12),
-        border: Border.all(color: BauhausDesign.error, width: 2),
+        color: TerminalTheme.error.withValues(alpha: 0.12),
+        border: Border.all(color: TerminalTheme.error, width: 2),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: BauhausDesign.error, size: 18),
+          const Icon(Icons.error_outline, color: TerminalTheme.error, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: scheme.onSurface,
               ),
               maxLines: 3,
@@ -325,7 +326,7 @@ class _EmptyDashboard extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               border: Border.all(color: scheme.outline, width: 2),
             ),
             child: Icon(Icons.receipt_long_outlined, color: scheme.onPrimary, size: 28),
@@ -333,7 +334,7 @@ class _EmptyDashboard extends StatelessWidget {
           const SizedBox(height: BauhausDesign.space4),
           Text(
             'No expenses in this period',
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
               color: scheme.onSurface,
             ),
@@ -343,7 +344,7 @@ class _EmptyDashboard extends StatelessWidget {
             isAdmin
                 ? 'Add an expense or pick a wider period to see organisation spend, approvals and trends.'
                 : 'Log an expense with its receipt — cab fares, supplies, parking — and track its approval and reimbursement here.',
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
           ),
@@ -352,7 +353,7 @@ class _EmptyDashboard extends StatelessWidget {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: BauhausDesign.primary,
+                backgroundColor: TerminalTheme.primary,
                 foregroundColor: scheme.onPrimary,
                 shape: const RoundedRectangleBorder(),
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -361,7 +362,7 @@ class _EmptyDashboard extends StatelessWidget {
               icon: const Icon(Icons.add),
               label: Text(
                 'Add expense',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: scheme.onPrimary,
                   fontWeight: FontWeight.w800,
                 ),
@@ -389,42 +390,42 @@ class _KpiGrid extends StatelessWidget {
         value: currency.format(s.totalAmount),
         caption: '${s.totalCount} expense${s.totalCount == 1 ? '' : 's'}',
         icon: Icons.account_balance_wallet_outlined,
-        accent: BauhausDesign.info,
+        accent: TerminalTheme.info,
       ),
       _KpiData(
         label: 'Pending approval',
         value: currency.format(s.pendingAmount),
         caption: '${s.pendingCount} waiting',
         icon: Icons.hourglass_bottom_rounded,
-        accent: BauhausDesign.warning,
+        accent: TerminalTheme.warning,
       ),
       _KpiData(
         label: 'Approved',
         value: currency.format(s.approvedAmount),
         caption: '${s.approvedCount} approved',
         icon: Icons.check_circle_outline,
-        accent: BauhausDesign.success,
+        accent: TerminalTheme.success,
       ),
       _KpiData(
         label: 'Rejected',
         value: currency.format(s.rejectedAmount),
         caption: '${s.rejectedCount} rejected',
         icon: Icons.cancel_outlined,
-        accent: BauhausDesign.error,
+        accent: TerminalTheme.error,
       ),
       _KpiData(
         label: 'Reimbursable',
         value: currency.format(s.reimbursableAmount),
         caption: 'to be paid back',
         icon: Icons.payments_outlined,
-        accent: BauhausDesign.secondary,
+        accent: TerminalTheme.secondary,
       ),
       _KpiData(
         label: 'Average expense',
         value: currency.format(s.averageAmount),
         caption: 'per expense',
         icon: Icons.analytics_outlined,
-        accent: BauhausDesign.primary,
+        accent: TerminalTheme.primary,
       ),
     ];
 
@@ -467,8 +468,8 @@ class _KpiTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isYellow = data.accent == BauhausDesign.primary;
-    final onAccent = isYellow ? BauhausDesign.textDark : scheme.onPrimary;
+    final isYellow = data.accent == TerminalTheme.primary;
+    final onAccent = isYellow ? TerminalTheme.textDark : scheme.onPrimary;
     return _BauhausPanel(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -490,7 +491,7 @@ class _KpiTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   data.label,
-                  style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurfaceVariant,
                     letterSpacing: 0.4,
@@ -507,7 +508,7 @@ class _KpiTile extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               data.value,
-              style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: scheme.onSurface,
               ),
@@ -516,7 +517,7 @@ class _KpiTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             data.caption,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
             maxLines: 1,
@@ -566,7 +567,7 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: BauhausDesign.warning.withValues(alpha: 0.16),
+                color: TerminalTheme.warning.withValues(alpha: 0.16),
                 border: Border.all(color: scheme.outline, width: 1.5),
               ),
               child: Column(
@@ -574,7 +575,7 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                 children: [
                   Text(
                     'Oldest waiting',
-                    style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -589,7 +590,7 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                           children: [
                             Text(
                               oldest.description,
-                              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: scheme.onSurface,
                               ),
@@ -600,7 +601,7 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                             Text(
                               '${oldest.submittedBy}'
                               '${oldest.expenseDate != null ? ' · ${dateFormat.format(oldest.expenseDate!)}' : ''}',
-                              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
                               maxLines: 1,
@@ -612,7 +613,7 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         currency.format(oldest.amount),
-                        style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                        style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: scheme.onSurface,
                         ),
@@ -626,7 +627,7 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                         child: _MiniActionButton(
                           label: 'Approve',
                           icon: Icons.check,
-                          color: BauhausDesign.success,
+                          color: TerminalTheme.success,
                           onTap: () => onApprove(
                             ExpenseModel(
                               id: oldest.id,
@@ -648,7 +649,7 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                         child: _MiniActionButton(
                           label: 'Reject',
                           icon: Icons.close,
-                          color: BauhausDesign.error,
+                          color: TerminalTheme.error,
                           onTap: () => onReject(
                             ExpenseModel(
                               id: oldest.id,
@@ -709,7 +710,7 @@ class _MiniActionButton extends StatelessWidget {
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: scheme.onPrimary,
                 ),
@@ -750,7 +751,7 @@ class ExpenseSpendTrendCard extends StatelessWidget {
               child: Center(
                 child: Text(
                   'No spend recorded in the last 6 months',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -789,7 +790,7 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                           if (value == 0) return const SizedBox.shrink();
                           return Text(
                             _compactCurrency(value),
-                            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                               fontSize: 9,
                             ),
@@ -808,7 +809,7 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
                               monthFmt.format(trend[i].date),
-                              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -839,7 +840,7 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                             toY: trend[i].amount,
                             width: 18,
                             color: i == trend.length - 1
-                                ? BauhausDesign.primary
+                                ? TerminalTheme.primary
                                 : scheme.primary.withValues(alpha: 0.55),
                             borderSide: BorderSide(color: scheme.outline, width: 1.5),
                             borderRadius: BorderRadius.zero,
@@ -899,7 +900,7 @@ class ExpenseCategoryBreakdownCard extends StatelessWidget {
           if (categories.isEmpty)
             Text(
               'No categorised expenses yet',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             )
@@ -919,7 +920,7 @@ class ExpenseCategoryBreakdownCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             c.category,
-                            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: scheme.onSurface,
                             ),
@@ -930,7 +931,7 @@ class ExpenseCategoryBreakdownCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           '${currency.format(c.amount)} · ${pct.format(share)}',
-                          style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
                             fontWeight: FontWeight.w700,
                           ),
@@ -955,7 +956,7 @@ class ExpenseCategoryBreakdownCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       '${c.count} expense${c.count == 1 ? '' : 's'}',
-                      style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -1004,7 +1005,7 @@ class _InsightsCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Receipt coverage',
-                  style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurface,
                   ),
@@ -1012,7 +1013,7 @@ class _InsightsCard extends StatelessWidget {
               ),
               Text(
                 '${s.withReceiptsCount}/$receiptsTotal · ${pct.format(coverage)}',
-                style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -1029,15 +1030,15 @@ class _InsightsCard extends StatelessWidget {
             child: FractionallySizedBox(
               alignment: Alignment.centerLeft,
               widthFactor: coverage.clamp(0.0, 1.0),
-              child: Container(color: BauhausDesign.success),
+              child: Container(color: TerminalTheme.success),
             ),
           ),
           if (s.missingReceiptsCount > 0) ...[
             const SizedBox(height: 6),
             Text(
               '${s.missingReceiptsCount} expense${s.missingReceiptsCount == 1 ? '' : 's'} missing a receipt',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-                color: BauhausDesign.error,
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                color: TerminalTheme.error,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1053,7 +1054,7 @@ class _InsightsCard extends StatelessWidget {
                   analytics.recurring.active > 0
                       ? '${analytics.recurring.active} active recurring · ${currency.format(analytics.recurring.monthlyAmount)}/mo'
                       : 'No active recurring expenses',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                     color: scheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1067,7 +1068,7 @@ class _InsightsCard extends StatelessWidget {
             const SizedBox(height: BauhausDesign.space4),
             Text(
               'Top submitters',
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
               ),
@@ -1081,7 +1082,7 @@ class _InsightsCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         t.email,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                           color: scheme.onSurface,
                         ),
                         maxLines: 1,
@@ -1091,7 +1092,7 @@ class _InsightsCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       '${currency.format(t.amount)} · ${t.count}',
-                      style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -1105,7 +1106,7 @@ class _InsightsCard extends StatelessWidget {
             const SizedBox(height: BauhausDesign.space2),
             Text(
               'By client',
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
               ),
@@ -1119,7 +1120,7 @@ class _InsightsCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         c.clientName,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                           color: scheme.onSurface,
                         ),
                         maxLines: 1,
@@ -1129,7 +1130,7 @@ class _InsightsCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       '${currency.format(c.amount)} · ${c.count}',
-                      style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+                      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -1147,7 +1148,7 @@ class _InsightsCard extends StatelessWidget {
               icon: Icon(Icons.bar_chart_outlined, color: scheme.onSurface, size: 18),
               label: Text(
                 'Open reports',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: scheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1184,7 +1185,7 @@ class _QuickActionsCard extends StatelessWidget {
             title: 'Add expense',
             subtitle: 'Log a receipt, cab fare or supplies',
             icon: Icons.add_circle_outline,
-            color: BauhausDesign.success,
+            color: TerminalTheme.success,
             onTap: onOpenAdd,
           ),
           if (isAdmin) ...[
@@ -1193,7 +1194,7 @@ class _QuickActionsCard extends StatelessWidget {
               title: 'Approvals',
               subtitle: 'Review pending expense claims',
               icon: Icons.approval_outlined,
-              color: BauhausDesign.warning,
+              color: TerminalTheme.warning,
               onTap: onOpenApprovals,
             ),
           ],
@@ -1202,7 +1203,7 @@ class _QuickActionsCard extends StatelessWidget {
             title: 'Reports',
             subtitle: 'Category split, trend and CSV export',
             icon: Icons.bar_chart_outlined,
-            color: BauhausDesign.info,
+            color: TerminalTheme.info,
             onTap: onOpenReports,
           ),
         ],
@@ -1228,7 +1229,7 @@ class _QuickActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isYellow = color == BauhausDesign.warning || color == BauhausDesign.primary;
+    final isYellow = color == TerminalTheme.warning || color == TerminalTheme.primary;
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -1247,7 +1248,7 @@ class _QuickActionRow extends StatelessWidget {
                 color: color,
                 border: Border.all(color: scheme.outline, width: 1.5),
               ),
-              child: Icon(icon, color: isYellow ? BauhausDesign.textDark : scheme.onPrimary, size: 20),
+              child: Icon(icon, color: isYellow ? TerminalTheme.textDark : scheme.onPrimary, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1256,7 +1257,7 @@ class _QuickActionRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                    style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurface,
                     ),
@@ -1265,7 +1266,7 @@ class _QuickActionRow extends StatelessWidget {
                   ),
                   Text(
                     subtitle,
-                    style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                     maxLines: 1,
@@ -1311,7 +1312,7 @@ class _RecentExpensesSection extends StatelessWidget {
             Flexible(
               child: Text(
                 'Recent Expenses',
-                style: BauhausDesign.getTextTheme(context).headlineSmall,
+                style: TerminalTheme.textTheme(context).headlineSmall,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
@@ -1324,7 +1325,7 @@ class _RecentExpensesSection extends StatelessWidget {
                 icon: Icon(Icons.list, size: 18, color: scheme.onSurface),
                 label: Text(
                   'View all',
-                  style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                     color: scheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1338,7 +1339,7 @@ class _RecentExpensesSection extends StatelessWidget {
           _BauhausPanel(
             child: Text(
               'No expenses yet',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),
@@ -1376,9 +1377,9 @@ class _RecentExpenseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final statusColor = switch (expense.status.toLowerCase()) {
-      'approved' => BauhausDesign.success,
-      'rejected' => BauhausDesign.error,
-      _ => BauhausDesign.warning,
+      'approved' => TerminalTheme.success,
+      'rejected' => TerminalTheme.error,
+      _ => TerminalTheme.warning,
     };
     return InkWell(
       onTap: onTap,
@@ -1392,7 +1393,7 @@ class _RecentExpenseRow extends StatelessWidget {
                 children: [
                   Text(
                     expense.title,
-                    style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                    style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurface,
                     ),
@@ -1402,7 +1403,7 @@ class _RecentExpenseRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '${expense.category} • ${dateFormat.format(expense.date)}',
-                    style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                     maxLines: 1,
@@ -1417,7 +1418,7 @@ class _RecentExpenseRow extends StatelessWidget {
               children: [
                 Text(
                   currency.format(expense.amount),
-                  style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: scheme.onSurface,
                   ),
@@ -1431,7 +1432,7 @@ class _RecentExpenseRow extends StatelessWidget {
                   ),
                   child: Text(
                     expense.status.toUpperCase(),
-                    style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                       fontSize: 9,
                       fontWeight: FontWeight.w800,
                       color: scheme.onPrimary,

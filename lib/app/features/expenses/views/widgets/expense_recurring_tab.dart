@@ -4,9 +4,9 @@ import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Recurring expense templates: stats, due processing and template management.
 class ExpenseRecurringTab extends ConsumerStatefulWidget {
   final String organizationId;
@@ -64,7 +64,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor:
-            result['success'] == true ? BauhausDesign.success : BauhausDesign.error,
+            result['success'] == true ? TerminalTheme.success : TerminalTheme.error,
       ),
     );
     await ref.read(expenseNotifier).fetchRecurring(widget.organizationId);
@@ -88,7 +88,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
             shape: const RoundedRectangleBorder(),
             title: Text(
               'New recurring expense',
-              style: BauhausDesign.getTextTheme(dialogContext).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(dialogContext).titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: scheme.onSurface,
               ),
@@ -138,7 +138,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                       Expanded(
                         child: Text(
                           'Start: ${DateFormat('dd/MM/yyyy').format(startDate)}',
-                          style: BauhausDesign.getTextTheme(dialogContext).bodyMedium?.copyWith(
+                          style: TerminalTheme.textTheme(dialogContext).bodyMedium?.copyWith(
                             color: scheme.onSurface,
                           ),
                         ),
@@ -162,7 +162,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                       Expanded(
                         child: Text(
                           'Requires approval',
-                          style: BauhausDesign.getTextTheme(dialogContext).bodyMedium?.copyWith(
+                          style: TerminalTheme.textTheme(dialogContext).bodyMedium?.copyWith(
                             color: scheme.onSurface,
                           ),
                         ),
@@ -187,7 +187,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
               FilledButton(
                 key: const Key('recurring-save'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: scheme.onPrimary,
                   shape: const RoundedRectangleBorder(),
                 ),
@@ -234,7 +234,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
     final stats = state.recurringStats ?? const RecurringStats();
 
     if (state.recurringLoading && templates.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: BauhausDesign.primary));
+      return const Center(child: CircularProgressIndicator(color: TerminalTheme.primary));
     }
 
     return RefreshIndicator(
@@ -247,7 +247,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
               Expanded(
                 child: Text(
                   'Recurring expenses',
-                  style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+                  style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: scheme.onSurface,
                   ),
@@ -268,7 +268,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                   label: 'Active',
                   value: '${stats.active}',
                   caption: stats.paused > 0 ? '${stats.paused} paused' : 'templates',
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                 ),
               ),
               const SizedBox(width: 10),
@@ -277,7 +277,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                   label: 'Monthly',
                   value: currency.format(stats.monthlyEquivalent),
                   caption: 'equivalent',
-                  color: BauhausDesign.info,
+                  color: TerminalTheme.info,
                 ),
               ),
             ],
@@ -290,7 +290,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                   label: 'Next run',
                   value: stats.nextRunDate != null ? dateFormat.format(stats.nextRunDate!) : '—',
                   caption: 'upcoming',
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                 ),
               ),
               const SizedBox(width: 10),
@@ -299,7 +299,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                   label: 'Total',
                   value: '${stats.total}',
                   caption: 'templates',
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                 ),
               ),
             ],
@@ -310,7 +310,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
               width: double.infinity,
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: scheme.onPrimary,
                   shape: const RoundedRectangleBorder(),
                   padding: const EdgeInsets.symmetric(vertical: 13),
@@ -325,7 +325,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                     : Icon(Icons.play_arrow_rounded, color: scheme.onPrimary),
                 label: Text(
                   'Process due now',
-                  style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                     color: scheme.onPrimary,
                     fontWeight: FontWeight.w800,
                   ),
@@ -347,7 +347,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                   const SizedBox(height: 10),
                   Text(
                     'No recurring expenses',
-                    style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                    style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: scheme.onSurface,
                     ),
@@ -356,7 +356,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                   Text(
                     'Set up rent, subscriptions or insurance once and they will be logged automatically.',
                     textAlign: TextAlign.center,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                    style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -434,7 +434,7 @@ class _StatBox extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: scheme.onSurface,
               ),
@@ -442,7 +442,7 @@ class _StatBox extends StatelessWidget {
           ),
           Text(
             caption,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
           ),
@@ -454,7 +454,7 @@ class _StatBox extends StatelessWidget {
 
 TextStyle BauhausLabel(BuildContext context) {
   final scheme = Theme.of(context).colorScheme;
-  return BauhausDesign.getTextTheme(context).labelSmall!.copyWith(
+  return TerminalTheme.textTheme(context).labelSmall!.copyWith(
     fontWeight: FontWeight.w700,
     color: scheme.onSurfaceVariant,
     letterSpacing: 0.4,
@@ -479,9 +479,9 @@ class _RecurringCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final statusColor = switch (template.status) {
-      'active' => BauhausDesign.success,
-      'paused' => BauhausDesign.warning,
-      _ => BauhausDesign.error,
+      'active' => TerminalTheme.success,
+      'paused' => TerminalTheme.warning,
+      _ => TerminalTheme.error,
     };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -501,7 +501,7 @@ class _RecurringCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   template.description,
-                  style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurface,
                   ),
@@ -512,7 +512,7 @@ class _RecurringCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 currency.format(template.amount),
-                style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: scheme.onSurface,
                 ),
@@ -541,7 +541,7 @@ class _RecurringCard extends StatelessWidget {
                   template.nextRunDate != null
                       ? 'Next run ${dateFormat.format(template.nextRunDate!)}'
                       : 'No upcoming run',
-                  style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                  style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -550,7 +550,7 @@ class _RecurringCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     template.submittedBy,
-                    style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                     maxLines: 1,
@@ -565,11 +565,11 @@ class _RecurringCard extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: onCancel,
-                icon: Icon(Icons.cancel_outlined, size: 16, color: BauhausDesign.error),
+                icon: Icon(Icons.cancel_outlined, size: 16, color: TerminalTheme.error),
                 label: Text(
                   'Cancel template',
-                  style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
-                    color: BauhausDesign.error,
+                  style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
+                    color: TerminalTheme.error,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -599,7 +599,7 @@ class _Chip extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           fontWeight: FontWeight.w700,
           color: color ?? scheme.onSurfaceVariant,
         ),

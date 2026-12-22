@@ -17,24 +17,24 @@ import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-class ExpenseManagementView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _ExpenseManagementViewBody extends ConsumerStatefulWidget {
   final String adminEmail;
   final String? organizationId;
   final String? organizationName;
 
-  const ExpenseManagementView({
-    super.key,
+  const _ExpenseManagementViewBody({
     required this.adminEmail,
     this.organizationId,
     this.organizationName,
   });
 
   @override
-  ConsumerState<ExpenseManagementView> createState() =>
+  ConsumerState<_ExpenseManagementViewBody> createState() =>
       _ExpenseManagementViewState();
 }
 
-class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
+class _ExpenseManagementViewState extends ConsumerState<_ExpenseManagementViewBody>
     with TickerProviderStateMixin {
   late TabController _tabController;
   bool _isLoadingExpenses = false;
@@ -207,7 +207,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
     return Container(
       height: 60,
       decoration: BoxDecoration(
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         border: Border(bottom: BorderSide(color: scheme.onSurface, width: 2)),
       ),
       child: Row(
@@ -223,7 +223,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
                 color: scheme.onPrimary,
                 fontWeight: FontWeight.w800,
                 fontSize: 22,
@@ -244,7 +244,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
     final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: BauhausDesign.secondary,
+        color: TerminalTheme.secondary,
         border: Border(bottom: BorderSide(color: scheme.onSurface, width: 2)),
       ),
       child: TabBar(
@@ -252,14 +252,14 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
         isScrollable: true,
         labelColor: scheme.onSecondary,
         unselectedLabelColor: scheme.onSecondary.withValues(alpha: 0.75),
-        labelStyle: BauhausDesign.getTextTheme(
+        labelStyle: TerminalTheme.textTheme(
           context,
         ).labelLarge?.copyWith(fontWeight: FontWeight.w900),
-        unselectedLabelStyle: BauhausDesign.getTextTheme(
+        unselectedLabelStyle: TerminalTheme.textTheme(
           context,
         ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
         indicatorSize: TabBarIndicatorSize.tab,
-        indicator: BoxDecoration(color: BauhausDesign.accent),
+        indicator: BoxDecoration(color: TerminalTheme.accent),
         indicatorPadding: EdgeInsets.zero,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         labelPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -412,7 +412,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.primary.withValues(alpha: 0.1),
+                    color: TerminalTheme.primary.withValues(alpha: 0.1),
                     border: Border.all(
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
@@ -420,18 +420,18 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
                   child: Icon(
                     Icons.add_circle_outline_rounded,
                     size: 64,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                   ),
                 ),
                 const SizedBox(height: 16.0),
                 Text(
                   'Add Expense',
-                  style: BauhausDesign.getTextTheme(context).headlineMedium,
+                  style: TerminalTheme.textTheme(context).headlineMedium,
                 ),
                 const SizedBox(height: 8.0),
                 Text(
                   'Create a new expense entry with details, receipts, and optional recurring settings.',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -443,7 +443,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
           const SizedBox(height: 20.0),
           Text(
             'Quick Categories',
-            style: BauhausDesign.getTextTheme(context).headlineMedium,
+            style: TerminalTheme.textTheme(context).headlineMedium,
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -484,12 +484,12 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: BauhausDesign.info),
+                Icon(Icons.info_outline, color: TerminalTheme.info),
                 const SizedBox(width: 12.0),
                 Expanded(
                   child: Text(
                     'Pro tip: Attaching a receipt speeds up approvals and reduces back-and-forth.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -515,7 +515,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
 
     if (isLoading) {
       return const Center(
-        child: CircularProgressIndicator(color: BauhausDesign.primary),
+        child: CircularProgressIndicator(color: TerminalTheme.primary),
       );
     }
 
@@ -535,7 +535,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
         children: [
           Text(
             'Pending Approvals',
-            style: BauhausDesign.getTextTheme(context).headlineMedium,
+            style: TerminalTheme.textTheme(context).headlineMedium,
           ),
           const SizedBox(height: 8),
           Expanded(
@@ -576,21 +576,21 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
               _buildTag(
                 label: 'PENDING APPROVAL',
                 icon: Icons.schedule,
-                background: BauhausDesign.warning.withValues(alpha: 0.2),
+                background: TerminalTheme.warning.withValues(alpha: 0.2),
                 textColor: scheme.onSurface,
               ),
               Text(
                 currencyFormat.format(expense.amount),
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
-                ).headlineMedium?.copyWith(color: BauhausDesign.success),
+                ).headlineMedium?.copyWith(color: TerminalTheme.success),
               ),
             ],
           ),
           const SizedBox(height: 16.0),
           Text(
             expense.title,
-            style: BauhausDesign.getTextTheme(context).headlineMedium,
+            style: TerminalTheme.textTheme(context).headlineMedium,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -617,7 +617,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
               ),
               child: Text(
                 expense.description!,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
                 maxLines: 2,
@@ -633,7 +633,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
               Expanded(
                 child: Text(
                   'Submitted by ${expense.submittedBy}',
-                  style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                  style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -643,7 +643,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
               const SizedBox(width: 4.0),
               Text(
                 dateFormat.format(expense.createdAt),
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -776,7 +776,7 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
           ],
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: resolvedTextColor,
               fontWeight: FontWeight.w800,
             ),
@@ -805,11 +805,11 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.local_offer_outlined, size: 14, color: BauhausDesign.primary),
+              Icon(Icons.local_offer_outlined, size: 14, color: TerminalTheme.primary),
               const SizedBox(width: 6),
               Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: scheme.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
@@ -839,9 +839,29 @@ class _ExpenseManagementViewState extends ConsumerState<ExpenseManagementView>
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ExpenseManagementView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ExpenseManagementView extends StatelessWidget {
+  final String adminEmail;
+  final String? organizationId;
+  final String? organizationName;
+
+  const ExpenseManagementView({super.key, required this.adminEmail, this.organizationId, this.organizationName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ExpenseManagementViewBody(adminEmail: adminEmail, organizationId: organizationId, organizationName: organizationName),
     );
   }
 }

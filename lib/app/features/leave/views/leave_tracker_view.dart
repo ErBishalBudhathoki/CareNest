@@ -12,16 +12,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
-class LeaveTrackerView extends ConsumerStatefulWidget {
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+class _LeaveTrackerViewBody extends ConsumerStatefulWidget {
   final String userEmail;
 
-  const LeaveTrackerView({super.key, required this.userEmail});
+  const _LeaveTrackerViewBody({required this.userEmail});
 
   @override
-  ConsumerState<LeaveTrackerView> createState() => _LeaveTrackerViewState();
+  ConsumerState<_LeaveTrackerViewBody> createState() => _LeaveTrackerViewState();
 }
 
-class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
+class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
   DateTime _forecastTargetDate = DateTime.now().add(const Duration(days: 30));
 
   @override
@@ -51,13 +52,13 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
       appBar: AppBar(
         title: Text(
           l10n.leaveTracker,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -81,7 +82,7 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
         onRefresh: ref
             .read(leaveViewModelProvider(widget.userEmail).notifier)
             .refresh,
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(BauhausDesign.space6),
@@ -98,7 +99,7 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
                       'Annual Leave',
                       balances?.annualLeave ?? 0.0,
                       Icons.beach_access_outlined,
-                      BauhausDesign.secondary,
+                      TerminalTheme.secondary,
                     ),
                     const SizedBox(height: BauhausDesign.space3),
                     _buildBalanceCard(
@@ -106,14 +107,14 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
                       (balances?.personalLeave ?? 0.0) +
                           (balances?.sickLeave ?? 0.0),
                       Icons.healing_outlined,
-                      BauhausDesign.accent,
+                      TerminalTheme.accent,
                     ),
                     const SizedBox(height: BauhausDesign.space3),
                     _buildBalanceCard(
                       'Long Service Leave',
                       balances?.longServiceLeave ?? 0.0,
                       Icons.workspace_premium_outlined,
-                      BauhausDesign.error,
+                      TerminalTheme.error,
                     ),
                   ],
                 ),
@@ -218,12 +219,12 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
       padding: const EdgeInsets.only(left: BauhausDesign.space2),
       decoration: const BoxDecoration(
         border: Border(
-          left: BorderSide(color: BauhausDesign.primary, width: 4),
+          left: BorderSide(color: TerminalTheme.primary, width: 4),
         ),
       ),
       child: Text(
         title.toUpperCase(),
-        style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w900,
           letterSpacing: 1.2,
@@ -496,7 +497,7 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
               ),
               error: (e, _) => Text(
                 'Error loading forecast',
-                style: const TextStyle(color: BauhausDesign.error),
+                style: const TextStyle(color: TerminalTheme.error),
               ),
             ),
           ),
@@ -542,11 +543,11 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
     final isPending = req.status == 'Pending';
 
     final Color statusColor = isApproved
-        ? BauhausDesign.success
+        ? TerminalTheme.success
         : isRejected
-        ? BauhausDesign.error
+        ? TerminalTheme.error
         : isPending
-        ? BauhausDesign.warning
+        ? TerminalTheme.warning
         : Theme.of(context).colorScheme.outline;
 
     final String statusLabel = req.status.toUpperCase();
@@ -701,15 +702,33 @@ class _LeaveTrackerViewState extends ConsumerState<LeaveTrackerView> {
       padding: const EdgeInsets.all(BauhausDesign.space4),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: BauhausDesign.error, width: 2),
+        border: Border.all(color: TerminalTheme.error, width: 2),
       ),
       child: Text(
         message,
         style: const TextStyle(
-          color: BauhausDesign.error,
+          color: TerminalTheme.error,
           fontWeight: FontWeight.w600,
         ),
       ),
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [LeaveTrackerView] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class LeaveTrackerView extends StatelessWidget {
+  final String userEmail;
+
+  const LeaveTrackerView({super.key, required this.userEmail});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _LeaveTrackerViewBody(userEmail: userEmail),
     );
   }
 }

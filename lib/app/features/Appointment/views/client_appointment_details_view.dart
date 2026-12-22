@@ -20,27 +20,27 @@ import 'package:carenest/app/features/Appointment/widgets/shift_selection_dialog
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 const int kTimerDurationInSeconds = 8 * 60 * 60; // 8 hours
 
-class ClientAndAppointmentDetails extends ConsumerStatefulWidget {
+class _ClientAndAppointmentDetailsBody extends ConsumerStatefulWidget {
   final String userEmail;
   final String clientEmail;
   final PersistentTabController? controller;
 
-  const ClientAndAppointmentDetails({
-    super.key,
+  const _ClientAndAppointmentDetailsBody({
     required this.userEmail,
     required this.clientEmail,
     this.controller,
   });
 
   @override
-  ConsumerState<ClientAndAppointmentDetails> createState() =>
+  ConsumerState<_ClientAndAppointmentDetailsBody> createState() =>
       _ClientAndAppointmentDetailsState();
 }
 
 class _ClientAndAppointmentDetailsState
-    extends ConsumerState<ClientAndAppointmentDetails>
+    extends ConsumerState<_ClientAndAppointmentDetailsBody>
     with TickerProviderStateMixin {
   late final PersistentTabController controller;
   late final ApiMethod apiMethod;
@@ -580,7 +580,7 @@ class _ClientAndAppointmentDetailsState
                   style: GoogleFonts.oswald(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -962,7 +962,7 @@ class _ClientAndAppointmentDetailsState
                   style: GoogleFonts.oswald(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -984,7 +984,7 @@ class _ClientAndAppointmentDetailsState
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: BauhausDesign.success,
+                          color: TerminalTheme.success,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
@@ -1015,7 +1015,7 @@ class _ClientAndAppointmentDetailsState
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: BauhausDesign.accent,
+                          color: TerminalTheme.accent,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
@@ -1110,7 +1110,7 @@ class _ClientAndAppointmentDetailsState
                   style: GoogleFonts.oswald(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -1129,7 +1129,7 @@ class _ClientAndAppointmentDetailsState
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: BauhausDesign.success,
+                          color: TerminalTheme.success,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
@@ -1225,7 +1225,7 @@ class _ClientAndAppointmentDetailsState
                   style: GoogleFonts.oswald(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -1243,7 +1243,7 @@ class _ClientAndAppointmentDetailsState
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.accent,
+                    color: TerminalTheme.accent,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outline,
                       width: 1.5,
@@ -1275,7 +1275,7 @@ class _ClientAndAppointmentDetailsState
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: BauhausDesign.success,
+                          color: TerminalTheme.success,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
@@ -1392,7 +1392,7 @@ class _ClientAndAppointmentDetailsState
           return AlertDialog(
             backgroundColor: Theme.of(context).colorScheme.surface,
             shape: const RoundedRectangleBorder(
-              side: BorderSide(color: BauhausDesign.neutral, width: 2),
+              side: BorderSide(color: TerminalTheme.neutral, width: 2),
             ),
             title: Text(
               l10n.sleepoverCheckTitle,
@@ -1422,11 +1422,11 @@ class _ClientAndAppointmentDetailsState
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             backgroundColor: !hadDisturbance
-                                ? BauhausDesign.primary.withValues(alpha: 0.15)
+                                ? TerminalTheme.primary.withValues(alpha: 0.15)
                                 : null,
                             side: BorderSide(
                               color: !hadDisturbance
-                                  ? BauhausDesign.primary
+                                  ? TerminalTheme.primary
                                   : Theme.of(context).colorScheme.outline,
                               width: 1.5,
                             ),
@@ -1441,11 +1441,11 @@ class _ClientAndAppointmentDetailsState
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             backgroundColor: hadDisturbance
-                                ? BauhausDesign.warning.withValues(alpha: 0.2)
+                                ? TerminalTheme.warning.withValues(alpha: 0.2)
                                 : null,
                             side: BorderSide(
                               color: hadDisturbance
-                                  ? BauhausDesign.warning
+                                  ? TerminalTheme.warning
                                   : Theme.of(context).colorScheme.outline,
                               width: 1.5,
                             ),
@@ -1487,14 +1487,14 @@ class _ClientAndAppointmentDetailsState
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.warning.withValues(alpha: 0.15),
-                          border: Border.all(color: BauhausDesign.warning),
+                          color: TerminalTheme.warning.withValues(alpha: 0.15),
+                          border: Border.all(color: TerminalTheme.warning),
                         ),
                         child: Row(
                           children: [
                             const Icon(
                               Icons.warning_amber_rounded,
-                              color: BauhausDesign.warning,
+                              color: TerminalTheme.warning,
                               size: 20,
                             ),
                             const SizedBox(width: 8),
@@ -1590,7 +1590,7 @@ class _ClientAndAppointmentDetailsState
         builder: (context, setDialogState) => AlertDialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
           shape: const RoundedRectangleBorder(
-            side: BorderSide(color: BauhausDesign.neutral, width: 2),
+            side: BorderSide(color: TerminalTheme.neutral, width: 2),
           ),
           title: Text(
             l10n.cancelAndBill,
@@ -1820,7 +1820,7 @@ class _ClientAndAppointmentDetailsState
                   const SizedBox(height: BauhausDesign.space2),
                   Text(
                     error!,
-                    style: const TextStyle(color: BauhausDesign.error),
+                    style: const TextStyle(color: TerminalTheme.error),
                   ),
                 ],
                 const SizedBox(height: BauhausDesign.space5),
@@ -1862,7 +1862,7 @@ class _ClientAndAppointmentDetailsState
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
@@ -2004,7 +2004,7 @@ class _ClientAndAppointmentDetailsState
             decoration: BoxDecoration(
               color: isPast
                   ? Theme.of(context).colorScheme.surfaceContainer
-                  : BauhausDesign.accent,
+                  : TerminalTheme.accent,
               border: Border.all(
                 color: isPast
                     ? Theme.of(context).colorScheme.onSurfaceVariant
@@ -2036,7 +2036,7 @@ class _ClientAndAppointmentDetailsState
               decoration: BoxDecoration(
                 color: isPast
                     ? Theme.of(context).colorScheme.surfaceContainer
-                    : BauhausDesign.warning,
+                    : TerminalTheme.warning,
                 border: Border.all(
                   color: isPast
                       ? Theme.of(context).colorScheme.onSurfaceVariant
@@ -2092,7 +2092,7 @@ class _ClientAndAppointmentDetailsState
               boxShadow: const [BauhausDesign.shadowHard],
             ),
             child: const CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(BauhausDesign.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
               strokeWidth: 4,
             ),
           ),
@@ -2120,7 +2120,7 @@ class _ClientAndAppointmentDetailsState
     rows.add(
       TableRow(
         decoration: BoxDecoration(
-          color: BauhausDesign.primary.withValues(alpha: 0.1),
+          color: TerminalTheme.primary.withValues(alpha: 0.1),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(BauhausDesign.radiusSm),
             topRight: Radius.circular(BauhausDesign.radiusSm),
@@ -2278,13 +2278,13 @@ class _ClientAndAppointmentDetailsState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary.withValues(alpha: 0.1),
-                  border: Border.all(color: BauhausDesign.primary, width: 2),
+                  color: TerminalTheme.primary.withValues(alpha: 0.1),
+                  border: Border.all(color: TerminalTheme.primary, width: 2),
                 ),
                 child: const Icon(
                   Icons.error_outline,
                   size: 48,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
@@ -2328,13 +2328,13 @@ class _ClientAndAppointmentDetailsState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary.withValues(alpha: 0.1),
-                  border: Border.all(color: BauhausDesign.primary, width: 2),
+                  color: TerminalTheme.primary.withValues(alpha: 0.1),
+                  border: Border.all(color: TerminalTheme.primary, width: 2),
                 ),
                 child: const Icon(
                   Icons.error_outline,
                   size: 48,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
@@ -2471,7 +2471,7 @@ class _ClientAndAppointmentDetailsState
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.secondary,
+                      color: TerminalTheme.secondary,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
                         width: 2,
@@ -2500,7 +2500,7 @@ class _ClientAndAppointmentDetailsState
                         const SizedBox(height: BauhausDesign.space1),
                         Text(
                           'Important client needs',
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -2678,7 +2678,7 @@ class _ClientAndAppointmentDetailsState
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space3),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outline,
                       width: 2,
@@ -2706,7 +2706,7 @@ class _ClientAndAppointmentDetailsState
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       'Previous shifts logged',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -2745,20 +2745,20 @@ class _ClientAndAppointmentDetailsState
                   padding: const EdgeInsets.all(BauhausDesign.space1),
                   decoration: BoxDecoration(
                     color: isAttended
-                        ? BauhausDesign.success.withValues(alpha: 0.1)
-                        : BauhausDesign.error.withValues(alpha: 0.1),
+                        ? TerminalTheme.success.withValues(alpha: 0.1)
+                        : TerminalTheme.error.withValues(alpha: 0.1),
                     border: Border.all(
                       color: isAttended
-                          ? BauhausDesign.success
-                          : BauhausDesign.error,
+                          ? TerminalTheme.success
+                          : TerminalTheme.error,
                       width: 1.5,
                     ),
                   ),
                   child: Icon(
                     isAttended ? Icons.check : Icons.close,
                     color: isAttended
-                        ? BauhausDesign.success
-                        : BauhausDesign.error,
+                        ? TerminalTheme.success
+                        : TerminalTheme.error,
                     size: 16,
                   ),
                 ),
@@ -2775,7 +2775,7 @@ class _ClientAndAppointmentDetailsState
                   style: GoogleFonts.robotoMono(
                     color: isAttended
                         ? Theme.of(context).colorScheme.onSurfaceVariant
-                        : BauhausDesign.error,
+                        : TerminalTheme.error,
                     fontSize: 12,
                     fontWeight: isAttended
                         ? FontWeight.normal
@@ -2805,7 +2805,7 @@ class _ClientAndAppointmentDetailsState
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
                         width: 2,
@@ -2834,7 +2834,7 @@ class _ClientAndAppointmentDetailsState
                         const SizedBox(height: BauhausDesign.space1),
                         Text(
                           'Personal details and contact information',
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -2896,7 +2896,7 @@ class _ClientAndAppointmentDetailsState
       width: double.infinity,
       height: 48,
       decoration: BoxDecoration(
-        color: BauhausDesign.accent,
+        color: TerminalTheme.accent,
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
           width: 2,
@@ -3011,7 +3011,7 @@ class _ClientAndAppointmentDetailsState
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space3),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.accent,
+                    color: TerminalTheme.accent,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outline,
                       width: 2,
@@ -3039,7 +3039,7 @@ class _ClientAndAppointmentDetailsState
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       'Appointment dates and times',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -3142,7 +3142,7 @@ class _ClientAndAppointmentDetailsState
                         fontSize: 38,
                         fontWeight: FontWeight.bold,
                         color: isRunning
-                            ? BauhausDesign.success
+                            ? TerminalTheme.success
                             : Theme.of(context).colorScheme.onSurface,
                         letterSpacing: 1.5,
                       ),
@@ -3160,8 +3160,8 @@ class _ClientAndAppointmentDetailsState
               child: Container(
                 decoration: BoxDecoration(
                   color: isRunning
-                      ? BauhausDesign.primary
-                      : BauhausDesign.success,
+                      ? TerminalTheme.primary
+                      : TerminalTheme.success,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                     width: 2,
@@ -3251,7 +3251,7 @@ class _ClientAndAppointmentDetailsState
           height: 56,
           margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
           decoration: BoxDecoration(
-            color: BauhausDesign.accent,
+            color: TerminalTheme.accent,
             border: Border.all(
               color: Theme.of(context).colorScheme.outline,
               width: 2,
@@ -3300,7 +3300,7 @@ class _ClientAndAppointmentDetailsState
           width: double.infinity,
           height: 56,
           decoration: BoxDecoration(
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             border: Border.all(
               color: Theme.of(context).colorScheme.outline,
               width: 2,
@@ -3365,13 +3365,13 @@ class _ClientAndAppointmentDetailsState
           appBar: AppBar(
             title: Text(
               'CLIENT DETAILS',
-              style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onPrimary,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.5,
               ),
             ),
-            backgroundColor: BauhausDesign.primary,
+            backgroundColor: TerminalTheme.primary,
             foregroundColor: Theme.of(context).colorScheme.onPrimary,
             systemOverlayStyle: SystemUiOverlayStyle.light,
             scrolledUnderElevation: 0,
@@ -3397,6 +3397,26 @@ class _ClientAndAppointmentDetailsState
               : _buildProgressIndicator(),
         );
       },
+    );
+  }
+}
+
+
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [ClientAndAppointmentDetails] so the screen and anything it opens (dialogs, sheets) render in
+/// the terminal palette.
+class ClientAndAppointmentDetails extends StatelessWidget {
+  final String userEmail;
+  final String clientEmail;
+  final PersistentTabController? controller;
+
+  const ClientAndAppointmentDetails({super.key, required this.userEmail, required this.clientEmail, this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.themeData,
+      child: _ClientAndAppointmentDetailsBody(userEmail: userEmail, clientEmail: clientEmail, controller: controller),
     );
   }
 }

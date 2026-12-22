@@ -8,6 +8,7 @@ import 'package:carenest/app/features/requests/viewmodels/config_viewmodel.dart'
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class AddTimeOffRequestView extends ConsumerStatefulWidget {
   final String email;
 
@@ -46,18 +47,18 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.success.withValues(alpha: 0.1),
+                  color: TerminalTheme.success.withValues(alpha: 0.1),
                 ),
                 child: Icon(
                   Icons.check_circle,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   size: 48,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 AppLocalizations.of(context)!.requestSent,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -65,7 +66,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
               Text(
                 AppLocalizations.of(context)!.requestSentMessage,
                 textAlign: TextAlign.center,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -173,7 +174,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
             children: [
               Text(
                 AppLocalizations.of(context)!.requestTypeTimeOff,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -190,7 +191,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
           // Type Section
           Text(
             AppLocalizations.of(context)!.leaveTypeLabel,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -226,7 +227,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
                         value: type.name,
                         child: Text(
                           type.name,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium,
+                          style: TerminalTheme.textTheme(context).bodyMedium,
                         ),
                       );
                     }).toList(),
@@ -253,7 +254,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
                   children: [
                     Text(
                       AppLocalizations.of(context)!.fromLabel,
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
                       ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
                     ),
@@ -283,17 +284,17 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
                           vertical: BauhausDesign.space2,
                         ),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary.withValues(alpha: 0.1),
+                          color: TerminalTheme.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
                           ),
                           border: Border.all(
-                            color: BauhausDesign.primary.withValues(alpha: 0.3),
+                            color: TerminalTheme.primary.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Text(
                           DateFormat('dd/MM/yyyy').format(startDate),
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.bold,
@@ -311,7 +312,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
                   children: [
                     Text(
                       AppLocalizations.of(context)!.toLabel,
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
                       ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
                     ),
@@ -336,17 +337,17 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
                           vertical: BauhausDesign.space2,
                         ),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary.withValues(alpha: 0.1),
+                          color: TerminalTheme.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
                           ),
                           border: Border.all(
-                            color: BauhausDesign.primary.withValues(alpha: 0.3),
+                            color: TerminalTheme.primary.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Text(
                           DateFormat('dd/MM/yyyy').format(endDate),
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.bold,
@@ -377,7 +378,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
                 ),
                 label: Text(
                   'Add a note',
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -399,7 +400,7 @@ class _AddTimeOffRequestViewState extends ConsumerState<AddTimeOffRequestView> {
           // Info Text
           Text(
             "All requests will be sent for a manager's approval",
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontStyle: FontStyle.italic,
             ),
