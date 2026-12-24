@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/features/timesheet/utils/payroll_export_period.dart';
 import '../models/client_invoice_run_models.dart';
 import '../viewmodels/client_invoice_run_viewmodel.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Client invoice run: splits worked times into NDIS time bands, resolves the
 /// band-specific support item and NDIS cap, applies registration pricing
@@ -61,10 +63,10 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
       SnackBar(
         content: Text(message),
         backgroundColor: isError
-            ? BauhausDesign.error
+            ? TerminalTheme.error
             : neutral
             ? Theme.of(context).colorScheme.inverseSurface
-            : BauhausDesign.success,
+            : TerminalTheme.success,
       ),
     );
   }
@@ -135,14 +137,14 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
       appBar: AppBar(
         title: Text(
           'CLIENT INVOICE RUN',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -161,7 +163,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
           children: [
             Text(
               'Select Billing Period',
-              style: BauhausDesign.getTextTheme(context).headlineMedium,
+              style: TerminalTheme.textTheme(context).headlineMedium,
             ),
             const SizedBox(height: BauhausDesign.space2),
             Text(
@@ -169,7 +171,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
               'evening, night, Saturday, Sunday, public holiday) with breaks '
               'deducted, priced against band-specific support items and NDIS '
               'caps. SIL clients are billed from their roster of care.',
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
             const SizedBox(height: BauhausDesign.space5),
             Wrap(
@@ -236,14 +238,12 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                           ),
                         ),
                       ),
-                      Switch(
+                      BauhausSwitch(
                         value: _allowBlockedItems,
-                        activeThumbColor: BauhausDesign.readableOnColor(
-                          BauhausDesign.warning,
-                        ),
-                        activeTrackColor: BauhausDesign.warning,
                         onChanged: (value) =>
                             setState(() => _allowBlockedItems = value),
+                        semanticLabel:
+                            'Allow blocked items with unregistered provider override',
                       ),
                     ],
                   ),
@@ -309,9 +309,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                     height: 52,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: BauhausDesign.info,
+                        backgroundColor: TerminalTheme.info,
                         foregroundColor: BauhausDesign.readableOnColor(
-                          BauhausDesign.info,
+                          TerminalTheme.info,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -330,7 +330,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                       child: state.isLoading
                           ? CircularProgressIndicator(
                               color: BauhausDesign.readableOnColor(
-                                BauhausDesign.info,
+                                TerminalTheme.info,
                               ),
                             )
                           : Text(
@@ -371,8 +371,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
             padding: const EdgeInsets.all(BauhausDesign.space3),
             margin: const EdgeInsets.only(bottom: BauhausDesign.space3),
             decoration: BoxDecoration(
-              color: BauhausDesign.warning,
-              border: Border.all(color: BauhausDesign.textDark, width: 2),
+              color: TerminalTheme.warning,
+              border: Border.all(color: TerminalTheme.textDark, width: 2),
             ),
             child: Text(
               'PREVIEW ONLY - nothing has been saved. Tap GENERATE INVOICES '
@@ -380,7 +380,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
               style: GoogleFonts.inter(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
-                color: BauhausDesign.textDark,
+                color: TerminalTheme.textDark,
               ),
             ),
           ),
@@ -415,8 +415,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                     ),
                     decoration: BoxDecoration(
                       color: result.isRegistered
-                          ? BauhausDesign.success
-                          : BauhausDesign.warning,
+                          ? TerminalTheme.success
+                          : TerminalTheme.warning,
                       border: Border.all(color: colorScheme.outline, width: 1),
                     ),
                     child: Text(
@@ -428,8 +428,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                         fontWeight: FontWeight.w800,
                         color: BauhausDesign.readableOnColor(
                           result.isRegistered
-                              ? BauhausDesign.success
-                              : BauhausDesign.warning,
+                              ? TerminalTheme.success
+                              : TerminalTheme.warning,
                         ),
                       ),
                     ),
@@ -508,8 +508,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
   ) {
     final colorScheme = Theme.of(context).colorScheme;
     final color = warning.isBlocking
-        ? BauhausDesign.warning
-        : BauhausDesign.info;
+        ? TerminalTheme.warning
+        : TerminalTheme.info;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
@@ -559,10 +559,10 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
     final colorScheme = Theme.of(context).colorScheme;
     final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
     final statusColor = switch (invoice.status) {
-      'generated' => BauhausDesign.success,
-      'existing' => BauhausDesign.info,
-      'failed' => BauhausDesign.error,
-      _ => BauhausDesign.warning,
+      'generated' => TerminalTheme.success,
+      'existing' => TerminalTheme.info,
+      'failed' => TerminalTheme.error,
+      _ => TerminalTheme.warning,
     };
     final statusInk = BauhausDesign.readableOnColor(statusColor);
     final kindLabel = invoice.kind == 'sil' ? 'SIL' : 'NDIS';
@@ -649,7 +649,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: BauhausDesign.error,
+                        color: TerminalTheme.error,
                       ),
                     ),
                   ),
@@ -778,11 +778,11 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _preset == preset;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.info)
+        ? BauhausDesign.readableOnColor(TerminalTheme.info)
         : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? BauhausDesign.info : colorScheme.surface,
+        color: selected ? TerminalTheme.info : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
         boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
       ),

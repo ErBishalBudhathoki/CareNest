@@ -1,198 +1,229 @@
 ---
-name: Neo-Industrial Ledger
-colors:
-  surface: '#FFF9E6'
-  surface-dim: '#E5D4AF'
-  surface-bright: '#FFFCF5'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#FBF4DE'
-  surface-container: '#F5E9CE'
-  surface-container-high: '#EFE0C2'
-  surface-container-highest: '#E8D8B5'
-  on-surface: '#1A1A1A'
-  on-surface-variant: '#3D3728'
-  inverse-surface: '#313030'
-  inverse-on-surface: '#f3f0ef'
-  outline: '#1A1A1A'
-  outline-variant: '#d3c5ab'
-  surface-tint: '#785a00'
-  primary: '#785a00'
-  on-primary: '#ffffff'
-  primary-container: '#ffc300'
-  on-primary-container: '#6d5200'
-  inverse-primary: '#f8be00'
-  secondary: '#006876'
-  on-secondary: '#ffffff'
-  secondary-container: '#92edff'
-  on-secondary-container: '#006d7b'
-  tertiary: '#bb152c'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#ffbbb9'
-  on-tertiary-container: '#af0425'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#ffdf9a'
-  primary-fixed-dim: '#f8be00'
-  on-primary-fixed: '#251a00'
-  on-primary-fixed-variant: '#5a4300'
-  secondary-fixed: '#9eefff'
-  secondary-fixed-dim: '#77d4e5'
-  on-secondary-fixed: '#001f24'
-  on-secondary-fixed-variant: '#004e59'
-  tertiary-fixed: '#ffdad8'
-  tertiary-fixed-dim: '#ffb3b1'
-  on-tertiary-fixed: '#410007'
-  on-tertiary-fixed-variant: '#92001c'
-  background: '#FFF9E6'
-  on-background: '#1c1b1b'
-  surface-variant: '#F8EED6'
-  outline-solid: '#000000'
-  action-blue: '#1D4ED8'
-  action-blue-hover: '#1E40AF'
-typography:
-  display:
-    fontFamily: Bricolage Grotesque
-    fontSize: 56px
-    fontWeight: '800'
-    lineHeight: 60px
-    letterSpacing: -0.04em
-  display-mobile:
-    fontFamily: Bricolage Grotesque
-    fontSize: 36px
-    fontWeight: '800'
-    lineHeight: 40px
-    letterSpacing: -0.03em
-  headline-lg:
-    fontFamily: Bricolage Grotesque
-    fontSize: 40px
-    fontWeight: '700'
-    lineHeight: 44px
-    letterSpacing: -0.03em
-  headline-lg-mobile:
-    fontFamily: Bricolage Grotesque
-    fontSize: 28px
-    fontWeight: '700'
-    lineHeight: 32px
-    letterSpacing: -0.02em
-  headline-md:
-    fontFamily: Bricolage Grotesque
-    fontSize: 28px
-    fontWeight: '700'
-    lineHeight: 32px
-    letterSpacing: -0.02em
-  headline-sm:
-    fontFamily: Bricolage Grotesque
-    fontSize: 20px
-    fontWeight: '700'
-    lineHeight: 24px
-    letterSpacing: -0.01em
-  body-lg:
-    fontFamily: Space Mono
-    fontSize: 16px
-    fontWeight: '400'
-    lineHeight: 24px
-    letterSpacing: -0.01em
-  body-md:
-    fontFamily: Space Mono
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: 20px
-    letterSpacing: 0em
-  body-sm:
-    fontFamily: Space Mono
-    fontSize: 12px
-    fontWeight: '400'
-    lineHeight: 16px
-    letterSpacing: 0em
-  label-lg:
-    fontFamily: Space Mono
-    fontSize: 13px
-    fontWeight: '700'
-    lineHeight: 16px
-    letterSpacing: 0.06em
-  label-sm:
-    fontFamily: Space Mono
-    fontSize: 11px
-    fontWeight: '700'
-    lineHeight: 14px
-    letterSpacing: 0.08em
-spacing:
-  gutter: 1rem
-  gutter-desktop: 1.5rem
-  margin: 1rem
-  margin-desktop: 2rem
-  space-xs: 0.25rem
-  space-sm: 0.5rem
-  space-md: 1rem
-  space-lg: 1.5rem
-  space-xl: 2.5rem
+name: "Dark Kinetic Terminal"
+description: "Sharp-edged obsidian hardware terminal design system with acid-lime telemetry accents, electric cobalt, safety orange, and tactile 0px modular panels."
 ---
 
-## Brand & Style
-Neo-Industrial Ledger embodies a high-utility, neo-brutalist financial audit interface designed for engineers, financial operators, and forensic accountants. The aesthetic prioritizes absolute legibility, rapid data processing, and tactile feedback.
+# Design System Specification
 
-**This is the CareNest Bauhaus system.** Every surface in the app — screens, dialogs, sheets, nav — is Bauhaus neo-brutalism. There is exactly one design language. Legacy Material defaults (rounded switches, pill chips, soft blurred shadows, the old grey/purple `AppColors` palette) are defects to fix, not style choices to keep.
+## Overview
+
+Dark Kinetic Terminal reimagines the **Onboard Care Co** portal (employee, admin,
+client and family surfaces) as a high-precision, sharp-edged (`0px` radius) mobile
+hardware command deck. It pairs deep obsidian and gunmetal panels with acid-lime
+telemetry highlights, electric cobalt payroll blocks, and safety-orange action
+triggers.
+
+This document is the single source of truth for the app's look. The retired Bauhaus
+"Neo-Industrial Ledger" parchment system is superseded; its shared widget library
+survives as the component set (restyled, see *Component Library*).
 
 Key design attributes:
-- **Design Movement:** Bauhaus neo-brutalism fused with industrial terminal instrumentation.
-- **Visual Rhythm:** Heavy solid stroke borders (`2px` to `2.5px`), offset hard-drop shadows with zero blur, and distinct technical status indicators.
-- **Atmosphere:** Rigorous, dense, tactile, and unapologetically engineered, evoking specialized hardware monitors and retro-futuristic financial matrix tools.
+- **Design Movement:** hardware terminal instrumentation, mechanical and dense.
+- **Visual Rhythm:** crisp `1px`/`2px` borders and surface value stepping instead of shadows.
+- **Atmosphere:** rigorous night-shift legibility, telemetry labels, live status.
 
 ## Colors
-The palette utilizes an architectural parchment base (`#FFF9E6` to `#FFFCF5`) anchored by pure structural pitch black (`#000000` / `#1A1A1A`) for borders and typography.
 
-Palette Roles:
-- **Primary (`#FFC300`):** High-visibility hazard yellow used for active states, tab headers, and primary identifier tags.
-- **Secondary (`#028090`):** Muted industrial teal/cyan used for verified states, approvals, and positive metrics.
-- **Tertiary (`#E63946`):** Vibrant warning crimson for rejections, expense drains, and audit alerts.
-- **Action Blue (`#1D4ED8`):** Direct actionable triggers (e.g., voucher entry, transaction commitments) and reimbursement indicators.
-- **Surface Hierarchy:** Layering is achieved via parchment tints ranging from container tones (`#F8EED6`, `#F5E9CE`) to elevated card surfaces (`#FFFCF5`).
+High-contrast dark surfaces (`#0E0E0E` / `#171717`) eliminate glare during night
+shifts while **Acid Lime** (`#CCFF00`), **Electric Cobalt** (`#2550EB`) and
+**Safety Orange** (`#FF4D00`) signal live status, financial summaries and urgent
+shift actions. **Error Red** (`#FF4D4D`) is reserved for destructive/failed states.
+
+```yaml
+colors:
+  term-bg: "#0E0E0E"
+  term-panel: "#171717"
+  term-card: "#1F1F1F"
+  term-line: "#333333"
+  term-lime: "#CCFF00"
+  term-cobalt: "#2550EB"
+  term-orange: "#FF4D00"
+  term-red: "#FF4D4D"
+  term-text: "#F2F2F2"
+  term-muted: "#A3A3A3"
+  dark:
+    primary: "#CCFF00"
+    on-primary: "#0E0E0E"
+    secondary: "#2550EB"
+    on-secondary: "#FFFFFF"
+    tertiary: "#FF4D00"
+    on-tertiary: "#0E0E0E"
+    error: "#FF4D4D"
+    on-error: "#0E0E0E"
+    background: "#0E0E0E"
+    on-background: "#F2F2F2"
+    surface: "#171717"
+    surface-container: "#1F1F1F"
+    on-surface: "#F2F2F2"
+    on-surface-variant: "#A3A3A3"
+    outline: "#333333"
+  light:
+    primary: "#CCFF00"
+    on-primary: "#111111"
+    secondary: "#2550EB"
+    on-secondary: "#FFFFFF"
+    tertiary: "#FF4D00"
+    on-tertiary: "#111111"
+    error: "#FF4D4D"
+    on-error: "#FFFFFF"
+    background: "#F5F5F3"
+    on-background: "#111111"
+    surface: "#FFFFFF"
+    surface-container: "#EBEBE8"
+    on-surface: "#111111"
+    on-surface-variant: "#5C5C58"
+    outline: "#D8D8D4"
+```
 
 ## Typography
-The system enforces a dual-typeface typographic contrast:
-- **Display & Headlines:** Set in `Bricolage Grotesque` (700/800 weights). Characterized by compressed, aggressive geometry and tight tracking, ideal for financial sums, critical statuses, and section designations. Always styled in uppercase for titles.
-- **Body & Labels:** Set in `Space Mono`. Used for all tabular data, IDs, status chips, code identifiers, and body copy. Monospaced tabular alignment guarantees predictable decimal and character columns across all screen sizes.
+
+**Archivo** delivers bold, condensed geometric authority for headers and shift
+titles, while **JetBrains Mono** anchors live timers, shift codes, telemetry labels
+and financial figures with crisp tabular alignment.
+
+```yaml
+typography:
+  display-lg:
+    fontFamily: "Archivo"
+    fontSize: 36px
+    fontWeight: 800
+    lineHeight: 40px
+    letterSpacing: -0.5px
+  display-lg-mobile:
+    fontFamily: "Archivo"
+    fontSize: 24px
+    fontWeight: 800
+    lineHeight: 28px
+    letterSpacing: -0.3px
+  headline-lg:
+    fontFamily: "Archivo"
+    fontSize: 20px
+    fontWeight: 700
+    lineHeight: 24px
+  headline-md:
+    fontFamily: "Archivo"
+    fontSize: 16px
+    fontWeight: 700
+    lineHeight: 20px
+  body-md:
+    fontFamily: "Archivo"
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 20px
+  body-sm:
+    fontFamily: "Archivo"
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 18px
+  mono-lg:
+    fontFamily: "JetBrains Mono"
+    fontSize: 24px
+    fontWeight: 700
+    lineHeight: 28px
+  mono-sm:
+    fontFamily: "JetBrains Mono"
+    fontSize: 12px
+    fontWeight: 700
+    lineHeight: 16px
+  mono-xs:
+    fontFamily: "JetBrains Mono"
+    fontSize: 12px
+    fontWeight: 700
+    lineHeight: 14px
+    letterSpacing: 0.6px
+```
+
+**Implemented scale:** `TerminalTheme.textTheme` maps these roles onto Flutter's
+`TextTheme` (displayLarge…labelSmall) at the sizes the shipped employee screens
+were verified with (hero `displayLarge` 56/800, `headlineLarge` 40/700,
+`titleLarge` 20/700, `bodyMedium` 14 mono, `labelSmall` 11 mono +0.88 tracking).
+Role names above are the spec vocabulary; the Flutter roles are the implementation.
 
 ## Layout & Spacing
-A fluid 4-column layout is used on mobile, expanding to an 8-column layout on tablet and a 12-column layout on desktop.
 
-Layout Rules:
-- **Margins & Gutters:** Base mobile canvas margin is fixed at `1rem` (`16px`). Vertical gaps between sections maintain a consistent `space-lg` (`1.5rem`) cadence.
-- **Rhythm:** Dense internal component padding uses `space-xs` (`4px`) and `space-sm` (`8px`) to maximize data density while preserving distinct structural boundaries.
-- **Fixed Infrastructure:** The top app bar (`h-16`) and rigid bottom nav (`h-16`) remain pinned with `z-50` elevation, offset by matching top and bottom padding (`pt-16`, `pb-24`) to prevent content overlap.
+A strict `0px` sharp-edged modular grid built for `390px` mobile viewports with
+`14px` outer gutters and `8px`–`12px` inter-module gaps.
+
+```yaml
+spacing:
+  gutter-xs: 4px
+  gutter-sm: 8px
+  gutter-md: 12px
+  gutter-lg: 16px
+  gutter-xl: 24px
+```
+
+`BauhausDesign.spaceXs`…`spaceXl` remain the spacing constants (unchanged values);
+only colour/typography tokens moved to `TerminalTheme`.
 
 ## Elevation & Depth
-Depth is created strictly through physical neo-brutalist hard offsets rather than soft ambient blur shadows.
 
-Key conventions:
-- **Structural Outlines:** All interactive and elevated containers feature a mandatory `2px` or `2.5px` solid `#000000` border.
-- **Hard Cast Shadows:** Cards, interactive action buttons, and segmented headers use directional drop shadows with zero blur:
-  - Base Cards & Sections: `shadow-[4px_4px_0px_#000000]`
-  - Medium Buttons & Nav Segments: `shadow-[3px_3px_0px_#000000]`
-  - Small Controls & Badges: `shadow-[2px_2px_0px_#000000]`
-  - Fixed Bars: Directional top or bottom shadow strokes (`shadow-[0_2px_0px_#000000]` / `shadow-[0_-2px_0px_#000000]`).
-- **Tactile Depression:** On active states (`:active`), clickable elements translate positively (`translate-x-[2px] translate-y-[2px]`) while collapsing their shadow to `none`, simulating a tactile mechanical switch.
+Zero soft shadows. Hierarchy is conveyed via crisp `1px` and `2px` sharp borders
+(`#333333` for standard modules, `#CCFF00` for active telemetry) and surface value
+stepping (`#0E0E0E` → `#171717` → `#1F1F1F`). Legacy `BauhausDesign.shadowHard*`
+offset shadows are visually inert on dark surfaces and are being removed as screens
+are converted.
 
 ## Shapes
-Geometry is strictly sharp (`roundedness: 0`). 
 
-- Corners are unrounded (`0px`) across all cards, badges, buttons, progress tracks, and layout segments to reinforce the technical blueprint aesthetic.
-- **Exception — avatars and profile images are circular.** Human identity is the one element that reads as an illustration of a person rather than a machined surface, so profile photos, user avatars and their circular clipping (`BoxShape.circle`, `ClipOval`) are intentional. This is the only rounded element in the component set.
-  - Scope: `ProfileImageWidget` (defaults to `BoxShape.circle`), `CircleAvatar`, and the circular clipping helper in `circular_profile_image_widget.dart`.
-  - A circular avatar may still carry the standard `2px` brightness-aware structural border and hard offset shadow, so it stays consistent with the surrounding hard-edged set.
-  - This exception does **not** extend to containers, tiles, or surfaces that merely hold an avatar: the card, tile or list row around an avatar stays square.
-- The only other permissible circular geometry (`rounded-full`) is reserved for minute functional terminal indicators (e.g., live-feed pulse LEDs and active segment indicators).
-- Pill and stadium shapes are **never** acceptable, including on interactive controls such as switches and toggles. Use `BauhausSwitch`, which has a square track and square thumb.
-- `BauhausDesign.radiusXs`, `radiusSm`, `radiusMd`, `radiusLg`, `radiusXl`, `radiusFull` and `radiusPill` are all `0.0`. Writing `BorderRadius.circular(BauhausDesign.radiusMd)` therefore renders sharp despite looking rounded at the call site; only a non-zero **literal** radius is a violation.
-- `cardTheme`, `chipTheme` and `dialogTheme` already force `BorderRadius.zero`, so bare `Card(` and `Chip(` are sharp by inheritance. Material widgets that are *not* themed that way — notably `Switch` and `Switch.adaptive` — must be replaced with their Bauhaus equivalent.
+Strictly `0px` sharp edges across every container, button, badge, input and toggle.
 
-## Component Library (Bauhaus)
+```yaml
+rounded:
+  sm: 0px
+  DEFAULT: 0px
+  md: 0px
+  lg: 0px
+  xl: 0px
+  full: 0px
+```
 
-Use the shared Bauhaus widgets instead of their Material equivalents. Material
-controls that are **not** themed to zero radius (`Switch`, `Checkbox`, `Slider`,
-`Radio`) render rounded geometry and must never be used directly.
+Carried-over exceptions (unchanged from the Bauhaus rules):
+- **Avatars / profile images are circular** (`ProfileImageWidget`, `CircleAvatar`,
+  `circular_profile_image_widget.dart`). Containers around them stay square.
+- Minute functional indicators only (live-feed pulse LEDs, active segment dots).
+- Pills/stadiums are never acceptable; switches use `BauhausSwitch` (square track).
+
+## Motion & Micro-interaction
+
+Mechanical, immediate, hardware-like transitions: staggered upward module reveals
+(`320ms cubic-bezier(0.2, 0, 0, 1)`), `2px` downward key depression on tap (`80ms`),
+blinking status LEDs, and smooth segmented progress fills.
+
+```yaml
+motion:
+  key-press:
+    duration: 80ms
+    delay: 0ms
+    timingFunction: ease-out
+  hud-enter:
+    duration: 320ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+```
+
+Implemented as `TerminalTheme.keyPress`, `TerminalTheme.hudEnter`,
+`TerminalTheme.hudCurve` and `TerminalTheme.ledBlink`.
+
+## Voice & Content Strategy
+
+- **Telemetry First**: uppercase monospace micro-labels
+  (`MON 21 DEC • SHIFT READY`, `ID: 2048`), direct action verbs
+  (`CLOCK IN`, `MANAGE →`, `EXECUTE`).
+
+## Do's and Don'ts
+
+- **Do**: keep every corner strictly `0px` (`rounded-none`).
+- **Do**: take foreground colours from `Theme.of(context).colorScheme` so light
+  mode stays readable; reserve lime for fills and active telemetry.
+- **Don't**: use rounded pills, soft drop shadows, or light-mode backgrounds in the
+  dark (default) mode. The light variant keeps the same language on light surfaces.
+
+## Component Library
+
+The shared Bauhaus widget library remains the component set — every widget reads
+`Theme.of(context).colorScheme`, so swapping the app theme restyles all of them.
+Material controls that are not themed to zero radius must never be used directly.
 
 | Need | Use | Never use |
 |---|---|---|
@@ -210,25 +241,26 @@ controls that are **not** themed to zero radius (`Switch`, `Checkbox`, `Slider`,
 | Stat tile | `BauhausStatCard` | rounded metric cards |
 
 Enforcement rules:
-- **No legacy palettes.** `AppColors` (the retired Tailwind grey / purple / blue set) must not be used. Use `BauhausDesign.*` tokens or `Theme.of(context).colorScheme`.
-- **No `Colors.grey`.** Muted text is `colorScheme.onSurfaceVariant`; subtle borders are `colorScheme.outlineVariant`; structural borders use `BauhausDesign.neoInk` on light surfaces and a light ink on dark surfaces.
-- **No blurred shadows.** Depth is a hard offset (`BauhausDesign.shadowHard*`), never `blurRadius > 0`.
-- **No rounded geometry** except the documented avatar / indicator exceptions in *Shapes* — this includes the FAB, which is a square block, never a `CircleBorder`.
+- **No legacy palettes.** `AppColors` (retired grey/purple/blue set) must not be
+  used; neither should raw `BauhausDesign.<colour>` literals on converted screens —
+  use `TerminalTheme.*` tokens or `colorScheme`.
+- **No `Colors.grey`.** Muted text is `colorScheme.onSurfaceVariant`; subtle borders
+  are `colorScheme.outlineVariant`.
+- **No blurred shadows.** Depth is border + surface stepping, never `blurRadius > 0`.
+- **No rounded geometry** except the documented avatar / indicator exceptions —
+  including the FAB, which is a square block.
 
-## Components
+## Implementation
 
-### Buttons
-- **Action Button:** Full-width or inline, `h-11`, solid background (`#1D4ED8` or `#FFC300`), text in `#FFFFFF` or `#000000`, `2.5px` solid `#000000` border, `shadow-[3px_3px_0px_#000000]`. Transitions via active transform (`translate-x-[3px] translate-y-[3px]` and `shadow-none`).
-- **Icon Utility Button:** Square `w-10 h-10`, centered Material Symbol (`20px`), `2.5px` border with `shadow-[2px_2px_0px_#000000]`.
-
-### Cards & Modules
-- **Ledger Card:** Background `#FFFCF5` enclosed by a `2.5px` black border and `4px 4px 0px #000000` shadow. Often includes a contrasting header strip (e.g., yellow `#FFC300`) with a bottom separator border.
-- **Metric Micro-Card:** Compact 2x2 grid tiles featuring a top status bar, icon block with `2px` black border, bold monospaced value, and divider line for secondary metadata.
-
-### Segmented Controls & Navigation
-- **Strip Tabs:** Grid-bound full-width strip with `2.5px` outer border, `2px` column dividers. Inactive tabs use `#F8EED6`; active tabs use inverted black (`#000000`) with primary yellow (`#FFC300`) text and accent dot.
-- **Bottom Matrix Nav:** `h-16` bar with equal tab distribution. Active item highlighted with `#FFC300` background, flanking vertical `2.5px` black borders, and heavy label typography.
-
-### Data Bars & Chips
-- **Progress Matrix:** Rigid stacked progress bar with high-contrast color segments (`#028090` and `#E63946`), bounded by `2.5px` black border and inner vertical divider lines.
-- **Status Badges / Chips:** Sharp rectangular tags with `1px` or `1.5px` solid black borders, monospaced text, and semantic background fills (e.g., `#028090` for SETTLED, `#FFC300` for ID tags).
+- `lib/app/features/home/widgets/terminal_theme.dart` — `TerminalTheme` tokens,
+  `themeData` (dark), `lightThemeData` (light variant), `ambient(context)`,
+  `textTheme(context)` / `textThemeFrom(scheme)`, `neoMonoStyle`, motion constants.
+- `lib/app/shared/constants/themes/app_themes.dart` — `AppTheme.lightTheme` /
+  `darkTheme` delegate to `TerminalTheme.lightThemeData` / `themeData`; this is what
+  makes the design app-wide through `theme_providers.dart`.
+- Employee screens additionally wrap themselves in `TerminalTheme.ambient(context)`
+  so they follow the theme mode like every other screen.
+- Rollout tracking: `docs/ui/terminal_rollout.md` (checkboxes per screen, generated
+  from the admin / employee / client / family flow maps).
+- `test/app/shared/constants/design_shape_rules_test.dart` enforces the 0px /
+  no-pill rules in CI.

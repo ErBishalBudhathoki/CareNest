@@ -5,6 +5,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../../providers/onboarding_providers.dart';
 import 'admin_onboarding_detail_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminOnboardingListView extends ConsumerStatefulWidget {
   const AdminOnboardingListView({super.key});
@@ -34,13 +35,13 @@ class _AdminOnboardingListViewState
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.pendingOnboardings,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -108,15 +109,14 @@ class _AdminOnboardingListViewState
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.primary,
-                    shape: BoxShape.circle,
+                    color: TerminalTheme.primary,
                     border: Border.all(color: colorScheme.outline, width: 2),
                   ),
                   child: Text(
                     name.isNotEmpty ? name[0].toUpperCase() : '?',
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
-                          color: BauhausDesign.textDark,
+                          color: TerminalTheme.textDark,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
@@ -131,7 +131,7 @@ class _AdminOnboardingListViewState
                         name.isNotEmpty ? name : 'Unknown User',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: BauhausDesign.getTextTheme(context).titleMedium
+                        style: TerminalTheme.textTheme(context).titleMedium
                             ?.copyWith(
                               color: colorScheme.onSurface,
                               fontWeight: FontWeight.w800,
@@ -142,7 +142,7 @@ class _AdminOnboardingListViewState
                         email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
@@ -171,24 +171,24 @@ class _AdminOnboardingListViewState
     final key = status.toLowerCase();
     final Color fill;
     if (key == 'completed') {
-      fill = BauhausDesign.secondary;
+      fill = TerminalTheme.secondary;
     } else if (key == 'rejected') {
-      fill = BauhausDesign.error;
+      fill = TerminalTheme.error;
     } else if (key == 'submitted' || key == 'review_pending') {
-      fill = BauhausDesign.info;
+      fill = TerminalTheme.info;
     } else {
-      fill = BauhausDesign.warning;
+      fill = TerminalTheme.warning;
     }
     final fg = BauhausDesign.readableOnColor(fill);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: fill,
-        border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+        border: Border.all(color: TerminalTheme.textDark, width: 1.5),
       ),
       child: Text(
         status.toUpperCase(),
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: fg,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.5,
