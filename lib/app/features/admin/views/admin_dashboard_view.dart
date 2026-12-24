@@ -1135,7 +1135,10 @@ class _Emblem extends StatelessWidget {
                       // Avatar exception (DESIGN.md): the emblem frame is the
                       // square terminal module from the Stitch design, but the
                       // profile photo inside stays circular.
-                      shape: BoxShape.circle,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: TerminalTheme.bg,
+                      ),
                       clipBehavior: Clip.antiAlias,
                       child: Image.memory(photoData!, fit: BoxFit.cover),
                     ),
