@@ -1128,7 +1128,18 @@ class _Emblem extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: photoData == null
                 ? Icon(Icons.person_outline, size: 30, color: scheme.onSurface)
-                : Image.memory(photoData!, fit: BoxFit.cover),
+                : Center(
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      // Avatar exception (DESIGN.md): the emblem frame is the
+                      // square terminal module from the Stitch design, but the
+                      // profile photo inside stays circular.
+                      shape: BoxShape.circle,
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.memory(photoData!, fit: BoxFit.cover),
+                    ),
+                  ),
           ),
           Positioned(
             right: -3,

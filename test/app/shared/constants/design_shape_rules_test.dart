@@ -66,7 +66,10 @@ const _imageDisplayWidgets = <String>{
 /// same files are deliberately square and are not counted.
 const _expectedImageCircles = <String, int>{
   'lib/app/shared/utils/image_utils.dart': 2,
-  'lib/app/features/admin/views/admin_dashboard_view.dart': 2,
+  // Rebuilt on the Stitch "Admin Dashboard (Dark Kinetic Terminal)" design:
+  // the header emblem is a square terminal frame, so only the profile photo
+  // inside it keeps the circular avatar clip (1 circle instead of 2).
+  'lib/app/features/admin/views/admin_dashboard_view.dart': 1,
   'lib/app/features/employee_tracking/widgets/employee_status_card.dart': 2,
   'lib/app/features/organization/views/organization_edit_view.dart': 1,
   'lib/app/features/organization/views/organization_details_view.dart': 3,
