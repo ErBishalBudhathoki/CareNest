@@ -33,6 +33,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminDashboardView extends ConsumerStatefulWidget {
   final String email;
@@ -182,12 +183,12 @@ class _AdminDashboardViewControllerState
       SnackBar(
         content: Text(
           message,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             fontWeight: FontWeight.w500,
             color: Theme.of(context).colorScheme.surface,
           ),
         ),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
@@ -238,11 +239,11 @@ class _AdminDashboardViewControllerState
       backgroundColor: Theme.of(context).colorScheme.surface,
       floatingActionButton: FloatingActionButton(
         onPressed: _openVoiceAssistant,
-        backgroundColor: BauhausDesign.primary,
-        foregroundColor: BauhausDesign.textDark,
+        backgroundColor: TerminalTheme.primary,
+        foregroundColor: TerminalTheme.textDark,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.zero,
-          side: BorderSide(color: BauhausDesign.neoInk, width: 2.5),
+          side: BorderSide(color: TerminalTheme.neoInk, width: 2.5),
         ),
         clipBehavior: Clip.antiAlias,
         tooltip: 'Voice Assistant',
@@ -304,7 +305,7 @@ class _AdminDashboardViewControllerState
                   children: [
                     Text(
                       AppLocalizations.of(context)!.getStarted,
-                      style: BauhausDesign.getTextTheme(context).titleMedium
+                      style: TerminalTheme.textTheme(context).titleMedium
                           ?.copyWith(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
@@ -315,7 +316,7 @@ class _AdminDashboardViewControllerState
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       AppLocalizations.of(context)!.getStartedDesc,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -339,8 +340,8 @@ class _AdminDashboardViewControllerState
                                       AssetsStrings.cardImageGirl,
                                       fit: BoxFit.contain,
                                     ),
-                                    gradientStartColor: BauhausDesign.secondary,
-                                    gradientEndColor: BauhausDesign.secondary,
+                                    gradientStartColor: TerminalTheme.secondary,
+                                    gradientEndColor: TerminalTheme.secondary,
                                     onPressed: _navigateToAddClient,
                                   )
                                   .animate()
@@ -365,8 +366,8 @@ class _AdminDashboardViewControllerState
                                       AssetsStrings.cardImageBoy,
                                       fit: BoxFit.contain,
                                     ),
-                                    gradientStartColor: BauhausDesign.primary,
-                                    gradientEndColor: BauhausDesign.primary,
+                                    gradientStartColor: TerminalTheme.primary,
+                                    gradientEndColor: TerminalTheme.primary,
                                     onPressed: _navigateToAddBusiness,
                                   )
                                   .animate(delay: 200.ms)
@@ -548,14 +549,14 @@ class _AdminDashboardViewControllerState
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       border: Border.all(color: colorScheme.outline, width: 2),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       Icons.grid_view_rounded,
                       size: 28,
-                      color: BauhausDesign.textDark,
+                      color: TerminalTheme.textDark,
                     ),
                   ),
                   const SizedBox(width: BauhausDesign.space4),
@@ -647,12 +648,12 @@ class _AdminDashboardViewControllerState
       pinned: false,
       floating: false,
       elevation: 0,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       automaticallyImplyLeading: false,
       flexibleSpace: FlexibleSpaceBar(
         background: Container(
           decoration: BoxDecoration(
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             border: Border(
               bottom: BorderSide(
                 color: Theme.of(context).colorScheme.outline,
@@ -685,7 +686,7 @@ class _AdminDashboardViewControllerState
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: BauhausDesign.textDark,
+                                      color: TerminalTheme.textDark,
                                       width: 2,
                                     ),
                                     boxShadow: const [BauhausDesign.shadowHard],
@@ -694,7 +695,7 @@ class _AdminDashboardViewControllerState
                                     padding: const EdgeInsets.all(0),
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: BauhausDesign.surfaceWhite,
+                                      color: TerminalTheme.surfaceWhite,
                                     ),
                                     child: AdminProfileImage(
                                       email: widget.email,
@@ -731,7 +732,7 @@ class _AdminDashboardViewControllerState
                                                   child: Text(
                                                     _getCurrentGreeting(),
                                                     style:
-                                                        BauhausDesign.getTextTheme(
+                                                        TerminalTheme.textTheme(
                                                           context,
                                                         ).bodyMedium?.copyWith(
                                                           color: BauhausDesign
@@ -951,11 +952,11 @@ class _AdminDashboardViewControllerState
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style:
-                                                  BauhausDesign.getTextTheme(
+                                                  TerminalTheme.textTheme(
                                                     context,
                                                   ).headlineMedium?.copyWith(
                                                     color:
-                                                        BauhausDesign.textDark,
+                                                        TerminalTheme.textDark,
                                                     fontWeight: FontWeight.w700,
                                                     letterSpacing: -0.5,
                                                     height: 1.1,
@@ -1057,7 +1058,7 @@ class _AdminDashboardViewControllerState
                                       width: 10,
                                       height: 10,
                                       decoration: BoxDecoration(
-                                        color: BauhausDesign.success,
+                                        color: TerminalTheme.success,
                                         shape: BoxShape.rectangle,
                                         border: Border.all(
                                           color: Theme.of(
@@ -1070,7 +1071,7 @@ class _AdminDashboardViewControllerState
                                     const SizedBox(width: BauhausDesign.space2),
                                     Text(
                                       AppLocalizations.of(context)!.adminActive,
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .labelSmall
                                           ?.copyWith(
                                             color: Theme.of(
@@ -1085,7 +1086,7 @@ class _AdminDashboardViewControllerState
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: BauhausDesign.accent,
+                                  color: TerminalTheme.accent,
                                   borderRadius: BorderRadius.circular(
                                     BauhausDesign.radiusMd,
                                   ),
@@ -1100,7 +1101,7 @@ class _AdminDashboardViewControllerState
                                 child: Icon(
                                   Icons.add_rounded,
                                   color: BauhausDesign.readableOnColor(
-                                    BauhausDesign.accent,
+                                    TerminalTheme.accent,
                                   ),
                                   size: 20,
                                 ),
@@ -1197,7 +1198,7 @@ class _AdminDashboardViewControllerState
                         child: Icon(
                           Icons.dashboard_rounded,
                           color: BauhausDesign.readableOnColor(
-                            BauhausDesign.secondary,
+                            TerminalTheme.secondary,
                           ),
                           size: 12,
                         ),
@@ -1205,7 +1206,7 @@ class _AdminDashboardViewControllerState
                       const SizedBox(width: 6),
                       Text(
                         'Admin Dashboard',
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1245,7 +1246,7 @@ Widget _buildQuickStat(
 ) {
   // This badge sits on the fixed yellow header plane, so its colours must stay
   // theme-independent: tinted ink on yellow, never colorScheme.surface.
-  const ink = BauhausDesign.textDark;
+  const ink = TerminalTheme.textDark;
 
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1261,7 +1262,7 @@ Widget _buildQuickStat(
         const SizedBox(width: 6),
         Text(
           value,
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: ink,
             fontWeight: FontWeight.w700,
             fontSize: 14,
@@ -1270,7 +1271,7 @@ Widget _buildQuickStat(
         const SizedBox(width: 4),
         Text(
           label,
-          style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+          style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
             color: ink.withValues(alpha: 0.85),
             fontSize: 12,
             fontWeight: FontWeight.w500,

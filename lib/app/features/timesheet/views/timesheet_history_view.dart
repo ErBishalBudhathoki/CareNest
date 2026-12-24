@@ -10,8 +10,8 @@ import 'package:carenest/app/features/timesheet/models/timesheet_model.dart';
 import 'package:carenest/app/features/timesheet/repositories/timesheet_repository.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 // Simple provider for history, fetching last 365 days
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 final timesheetHistoryProvider = FutureProvider.autoDispose
     .family<List<TimesheetEntry>, String>((ref, email) async {
       final repository = ref.read(timesheetRepositoryProvider);
@@ -661,7 +661,7 @@ class TimesheetHistoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _TimesheetHistoryViewBody(email: email),
     );
   }

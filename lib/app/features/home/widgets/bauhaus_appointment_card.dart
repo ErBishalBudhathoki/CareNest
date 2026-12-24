@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausAppointmentCard extends ConsumerWidget {
   final Map<String, dynamic> appointment;
@@ -105,7 +106,7 @@ class BauhausAppointmentCard extends ConsumerWidget {
                       ),
                       child: Text(
                         date.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: colorScheme.onPrimary,
@@ -146,7 +147,7 @@ class BauhausAppointmentCard extends ConsumerWidget {
                   clientName.isNotEmpty
                       ? clientName.toUpperCase()
                       : 'UNKNOWN CLIENT',
-                  style: BauhausDesign.getTextTheme(context).headlineMedium
+                  style: TerminalTheme.textTheme(context).headlineMedium
                       ?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onSurface,
@@ -166,7 +167,7 @@ class BauhausAppointmentCard extends ConsumerWidget {
                     const SizedBox(width: BauhausDesign.space2),
                     Text(
                       time,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: colorScheme.onSurface,
@@ -221,7 +222,7 @@ class BauhausAppointmentCard extends ConsumerWidget {
       ),
       child: Text(
         badgeText,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           fontWeight: FontWeight.w800,
           color: badgeColor == colorScheme.primary
               ? colorScheme.onPrimary

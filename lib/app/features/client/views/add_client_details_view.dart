@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AddClientDetails extends ConsumerStatefulWidget {
   const AddClientDetails({super.key});
@@ -65,8 +66,8 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
 
   Color _contentColorOn(BuildContext context, Color background) {
     final colorScheme = Theme.of(context).colorScheme;
-    if (background == BauhausDesign.error) return colorScheme.onError;
-    if (background == BauhausDesign.secondary) {
+    if (background == TerminalTheme.error) return colorScheme.onError;
+    if (background == TerminalTheme.secondary) {
       return colorScheme.onSecondary;
     }
     return colorScheme.onPrimary;
@@ -88,7 +89,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -102,7 +103,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
         ),
         title: Text(
           l10n.addClient.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
             letterSpacing: 1.0,
@@ -152,7 +153,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
     AppLocalizations l10n, {
     required bool isCompact,
   }) {
-    const heroColor = BauhausDesign.primary;
+    const heroColor = TerminalTheme.primary;
     final foreground = _contentColorOn(context, heroColor);
 
     return Container(
@@ -203,7 +204,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
                     children: [
                       Text(
                         l10n.newClientTitle.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).titleLarge
+                        style: TerminalTheme.textTheme(context).titleLarge
                             ?.copyWith(
                               color: foreground,
                               fontWeight: FontWeight.w900,
@@ -215,7 +216,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         l10n.addClientDesc,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: foreground.withValues(alpha: 0.92),
                             ),
@@ -247,8 +248,8 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
             ),
             child: Text(
               'ENTER CLIENT DETAILS',
-              style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
-                color: BauhausDesign.primary,
+              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
+                color: TerminalTheme.primary,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.0,
               ),
@@ -327,7 +328,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.8,
@@ -361,7 +362,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
       context,
       title: l10n.personalInfoSection,
       icon: Icons.person_outline_rounded,
-      accentColor: BauhausDesign.primary,
+      accentColor: TerminalTheme.primary,
       isCompact: isCompact,
       children: [
         BauhausTextField(
@@ -400,7 +401,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
       context,
       title: l10n.contactInformation,
       icon: Icons.contact_mail_outlined,
-      accentColor: BauhausDesign.secondary,
+      accentColor: TerminalTheme.secondary,
       isCompact: isCompact,
       children: [
         BauhausTextField(
@@ -445,7 +446,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
       context,
       title: l10n.addressInformation,
       icon: Icons.location_on_outlined,
-      accentColor: BauhausDesign.accent,
+      accentColor: TerminalTheme.accent,
       isCompact: isCompact,
       children: [
         BauhausTextField(
@@ -551,12 +552,12 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
       context,
       title: l10n.clientBusinessLinkSection,
       icon: Icons.business_outlined,
-      accentColor: BauhausDesign.info,
+      accentColor: TerminalTheme.info,
       isCompact: isCompact,
       children: [
         Text(
           l10n.clientBusinessLinkLabel.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
           ),
@@ -572,7 +573,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
         const SizedBox(height: BauhausDesign.space1),
         Text(
           l10n.clientBusinessLinkHint,
-          style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+          style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -581,7 +582,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
         ),
         Text(
           'NDIS',
-          style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
           ),
@@ -599,7 +600,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
         ),
         Text(
           'FUNDING TYPE',
-          style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
           ),
@@ -691,13 +692,13 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
           backgroundColor: Theme.of(context).colorScheme.surface,
           title: Text(
             l10n.addClient.toUpperCase(),
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               dialogContext,
             ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           content: Text(
             l10n.confirmAddClient,
-            style: BauhausDesign.getTextTheme(dialogContext).bodyMedium,
+            style: TerminalTheme.textTheme(dialogContext).bodyMedium,
           ),
           actions: [
             BauhausActionButton(
@@ -769,7 +770,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
         messenger.showSnackBar(
           SnackBar(
             content: Text(l10n.clientAddedSuccess),
-            backgroundColor: BauhausDesign.success,
+            backgroundColor: TerminalTheme.success,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -783,7 +784,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
             content: Text(
               response['message']?.toString() ?? l10n.clientAddFailed,
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -799,7 +800,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.errorGenericMessage),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),

@@ -17,6 +17,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum _ClientDeleteMode { cancel, soft, force }
 
@@ -110,7 +111,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.sessionDataMissing),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return null;
@@ -146,13 +147,13 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     required String message,
     required IconData icon,
     required String confirmText,
-    Color headerColor = BauhausDesign.primary,
+    Color headerColor = TerminalTheme.primary,
     BauhausActionVariant confirmVariant = BauhausActionVariant.primary,
   }) async {
     final colorScheme = Theme.of(context).colorScheme;
-    final headerForeground = headerColor == BauhausDesign.error
+    final headerForeground = headerColor == TerminalTheme.error
         ? colorScheme.onError
-        : headerColor == BauhausDesign.secondary
+        : headerColor == TerminalTheme.secondary
         ? colorScheme.onSecondary
         : colorScheme.onPrimary;
 
@@ -201,7 +202,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                       Expanded(
                         child: Text(
                           title.toUpperCase(),
-                          style: BauhausDesign.getTextTheme(dialogContext)
+                          style: TerminalTheme.textTheme(dialogContext)
                               .titleMedium
                               ?.copyWith(
                                 color: headerForeground,
@@ -217,7 +218,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                   padding: const EdgeInsets.all(BauhausDesign.space4),
                   child: Text(
                     message,
-                    style: BauhausDesign.getTextTheme(dialogContext).bodyMedium
+                    style: TerminalTheme.textTheme(dialogContext).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -293,7 +294,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                     vertical: BauhausDesign.space3,
                   ),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.error,
+                    color: TerminalTheme.error,
                     border: Border(
                       bottom: BorderSide(
                         color: Theme.of(context).colorScheme.outline,
@@ -312,7 +313,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                       Expanded(
                         child: Text(
                           'DELETE CLIENT'.toUpperCase(),
-                          style: BauhausDesign.getTextTheme(dialogContext)
+                          style: TerminalTheme.textTheme(dialogContext)
                               .titleMedium
                               ?.copyWith(
                                 color: Theme.of(
@@ -330,7 +331,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                   padding: const EdgeInsets.all(BauhausDesign.space4),
                   child: Text(
                     'Choose delete type for ${client.displayName}.\n\nDelete: hides client and deactivates access for 90 days.\nForce Delete: permanently removes client data.',
-                    style: BauhausDesign.getTextTheme(dialogContext).bodyMedium,
+                    style: TerminalTheme.textTheme(dialogContext).bodyMedium,
                   ),
                 ),
                 Padding(
@@ -401,7 +402,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                 ? 'Cannot update this deleted client because ID is missing.'
                 : 'Cannot edit this client because ID is missing.',
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -435,9 +436,9 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
         ? AppLocalizations.of(context)!.updateRestoreClientTitle
         : AppLocalizations.of(context)!.editClient;
     final dialogColor = restoreAfterSave
-        ? BauhausDesign.warning
-        : BauhausDesign.secondary;
-    final dialogForeground = dialogColor == BauhausDesign.secondary
+        ? TerminalTheme.warning
+        : TerminalTheme.secondary;
+    final dialogForeground = dialogColor == TerminalTheme.secondary
         ? Theme.of(context).colorScheme.onSecondary
         : Theme.of(context).colorScheme.onPrimary;
     final saveButtonText = restoreAfterSave
@@ -500,7 +501,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                           Expanded(
                             child: Text(
                               dialogTitle,
-                              style: BauhausDesign.getTextTheme(dialogContext)
+                              style: TerminalTheme.textTheme(dialogContext)
                                   .titleMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -587,7 +588,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                 child: Text(
                                   'BUSINESS INFORMATION',
                                   style:
-                                      BauhausDesign.getTextTheme(
+                                      TerminalTheme.textTheme(
                                         dialogContext,
                                       ).labelMedium?.copyWith(
                                         color: Theme.of(
@@ -626,7 +627,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                 child: Text(
                                   'NDIS',
                                   style:
-                                      BauhausDesign.getTextTheme(
+                                      TerminalTheme.textTheme(
                                         dialogContext,
                                       ).labelMedium?.copyWith(
                                         color: Theme.of(
@@ -797,7 +798,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                           SnackBar(
                                             content: Text(message),
                                             backgroundColor:
-                                                BauhausDesign.success,
+                                                TerminalTheme.success,
                                           ),
                                         );
                                         if (restoreAfterSave) {
@@ -832,7 +833,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                                     ),
                                             ),
                                             backgroundColor:
-                                                BauhausDesign.error,
+                                                TerminalTheme.error,
                                           ),
                                         );
                                       } finally {
@@ -978,7 +979,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                         horizontal: BauhausDesign.space4,
                         vertical: BauhausDesign.space3,
                       ),
-                      color: BauhausDesign.warning,
+                      color: TerminalTheme.warning,
                       child: Row(
                         children: [
                           const Icon(
@@ -990,7 +991,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                             child: Text(
                               l10n?.ndisPlanTitle(client.displayName) ??
                                   'NDIS Plan',
-                              style: BauhausDesign.getTextTheme(dialogContext)
+                              style: TerminalTheme.textTheme(dialogContext)
                                   .titleMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.w900,
@@ -1012,7 +1013,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                               Text(
                                 l10n?.ndisPlanDescription ??
                                     'The plan period and budget gate NDIA-managed invoices.',
-                                style: BauhausDesign.getTextTheme(
+                                style: TerminalTheme.textTheme(
                                   dialogContext,
                                 ).bodySmall,
                               ),
@@ -1084,7 +1085,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                     child: Text(
                                       l10n?.planCategoryBudgets ??
                                           'Category budgets (optional)',
-                                      style: BauhausDesign.getTextTheme(
+                                      style: TerminalTheme.textTheme(
                                         dialogContext,
                                       ).titleSmall,
                                     ),
@@ -1359,8 +1360,8 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                                             ),
                                             backgroundColor:
                                                 uploadWarning == null
-                                                ? BauhausDesign.success
-                                                : BauhausDesign.warning,
+                                                ? TerminalTheme.success
+                                                : TerminalTheme.warning,
                                           ),
                                         );
                                       } else {
@@ -1404,7 +1405,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           content: Text(
             AppLocalizations.of(context)!.cannotDeleteClientMissingId,
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -1433,7 +1434,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       await _loadClients();
@@ -1444,7 +1445,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           content: Text(
             AppLocalizations.of(context)!.clientDeleteFailed(e.toString()),
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     }
@@ -1465,7 +1466,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           content: Text(
             AppLocalizations.of(context)!.cannotRestoreClientMissingId,
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -1477,7 +1478,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
         context,
       )!.restoreClientMessage(client.displayName),
       icon: Icons.restore_from_trash_outlined,
-      headerColor: BauhausDesign.warning,
+      headerColor: TerminalTheme.warning,
       confirmText: AppLocalizations.of(context)!.restoreClientAction,
       confirmVariant: BauhausActionVariant.warning,
     );
@@ -1502,7 +1503,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       setState(() => _selectedListMode = _ClientListMode.active);
@@ -1514,7 +1515,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           content: Text(
             AppLocalizations.of(context)!.clientRestoreFailed(e.toString()),
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     }
@@ -1538,7 +1539,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(minutes: 1),
-          backgroundColor: BauhausDesign.secondary,
+          backgroundColor: TerminalTheme.secondary,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -1557,7 +1558,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
               Expanded(
                 child: Text(
                   'Sending activation email to $email...',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).bodyMedium?.copyWith(color: foregroundColor),
                 ),
@@ -1575,8 +1576,8 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final backgroundColor = isError
-        ? BauhausDesign.error
-        : BauhausDesign.success;
+        ? TerminalTheme.error
+        : TerminalTheme.success;
     final foregroundColor = isError
         ? Theme.of(context).colorScheme.onError
         : Theme.of(context).colorScheme.onSecondary;
@@ -1598,7 +1599,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
               Expanded(
                 child: Text(
                   message,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).bodyMedium?.copyWith(color: foregroundColor),
                 ),
@@ -1617,13 +1618,13 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
 
     if (client.isActivated) {
       label = 'Activated';
-      backgroundColor = BauhausDesign.success.withValues(alpha: 0.14);
-      foregroundColor = BauhausDesign.success;
+      backgroundColor = TerminalTheme.success.withValues(alpha: 0.14);
+      foregroundColor = TerminalTheme.success;
       icon = Icons.verified_rounded;
     } else if (client.activationPending == true) {
       label = 'Pending';
-      backgroundColor = BauhausDesign.warning.withValues(alpha: 0.14);
-      foregroundColor = BauhausDesign.warning;
+      backgroundColor = TerminalTheme.warning.withValues(alpha: 0.14);
+      foregroundColor = TerminalTheme.warning;
       icon = Icons.schedule_rounded;
     } else {
       label = 'Not Activated';
@@ -1645,7 +1646,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           const SizedBox(width: 6),
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: foregroundColor,
               fontWeight: FontWeight.w700,
             ),
@@ -1665,7 +1666,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           ? 'This will resend the account setup email to ${client.clientEmail}.\n\nStatus stays Pending until the client sets a password using the link.'
           : 'This will send an account setup email to ${client.clientEmail}.',
       icon: Icons.lock_open_rounded,
-      headerColor: BauhausDesign.secondary,
+      headerColor: TerminalTheme.secondary,
       confirmText: 'Activate',
       confirmVariant: BauhausActionVariant.primary,
     );
@@ -1715,7 +1716,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       message:
           'This will mark ${client.displayName} as activated immediately without requiring client login.',
       icon: Icons.admin_panel_settings_outlined,
-      headerColor: BauhausDesign.warning,
+      headerColor: TerminalTheme.warning,
       confirmText: 'Mark Activated',
       confirmVariant: BauhausActionVariant.warning,
     );
@@ -1797,7 +1798,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -1812,7 +1813,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
         ),
         title: Text(
           l10n.clients,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
@@ -1920,12 +1921,12 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                 Container(
                   padding: EdgeInsets.all(BauhausDesign.space3),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                    color: TerminalTheme.secondary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                   ),
                   child: Icon(
                     Icons.person,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     size: 24,
                   ),
                 ),
@@ -1939,7 +1940,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                           Expanded(
                             child: Text(
                               client.displayName,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .titleMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
@@ -1956,7 +1957,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                       SizedBox(height: BauhausDesign.space1),
                       Text(
                         client.clientEmail,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -2154,7 +2155,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
         Expanded(
           child: Text(
             text,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
             maxLines: 1,
@@ -2175,7 +2176,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
               context,
             )!.clientIdMissingUnableToOpenFamilyAccess,
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -2199,7 +2200,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
           content: Text(
             AppLocalizations.of(context)!.clientIdMissingUnableToOpenCareTeam,
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;

@@ -28,6 +28,7 @@ import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.
 import 'package:carenest/app/features/invoice/utils/price_override_matching.dart';
 import 'package:carenest/app/features/invoice/models/ndis_matcher.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Enhanced Invoice Generation View
 /// Task 5.6: Update invoice service with enhanced pricing integration
@@ -532,40 +533,40 @@ class _EnhancedInvoiceGenerationViewState
     final defaultBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
       borderSide: const BorderSide(
-        color: BauhausDesign.neoInk,
+        color: TerminalTheme.neoInk,
         width: BauhausDesign.neoInnerBorderWidth,
       ),
     );
     final focusedBorder = defaultBorder.copyWith(
       borderSide: const BorderSide(
-        color: BauhausDesign.neoSignal,
+        color: TerminalTheme.secondary,
         width: BauhausDesign.neoBorderWidth,
       ),
     );
     final errorBorder = defaultBorder.copyWith(
       borderSide: const BorderSide(
-        color: BauhausDesign.neoDanger,
+        color: TerminalTheme.tertiary,
         width: BauhausDesign.neoBorderWidth,
       ),
     );
 
     return base.copyWith(
-      iconTheme: base.iconTheme.copyWith(color: BauhausDesign.neoSignal),
+      iconTheme: base.iconTheme.copyWith(color: TerminalTheme.secondary),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         // Must follow the active plane. Hardcoding neoPaper left a white fill
         // under the dark theme's light body text, so the Tax rate field and
         // every other field on this screen rendered white-on-white.
-        fillColor: BauhausDesign.neoSurface(context),
-        labelStyle: BauhausDesign.neoMonoStyle(
+        fillColor: Theme.of(context).colorScheme.surface,
+        labelStyle: TerminalTheme.neoMonoStyle(
           context,
-          color: BauhausDesign.neoInkOnSurface(context).withValues(alpha: 0.85),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.85),
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
-        hintStyle: BauhausDesign.neoMonoStyle(
+        hintStyle: TerminalTheme.neoMonoStyle(
           context,
-          color: BauhausDesign.neoInkOnSurface(context).withValues(alpha: 0.55),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
           fontSize: 11,
           fontWeight: FontWeight.w600,
         ),
@@ -582,9 +583,9 @@ class _EnhancedInvoiceGenerationViewState
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return BauhausDesign.neoSurface(context).withValues(alpha: 0.65);
+            return Theme.of(context).colorScheme.surface.withValues(alpha: 0.65);
           }
-          return BauhausDesign.neoSurface(context);
+          return Theme.of(context).colorScheme.surface;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
@@ -593,9 +594,9 @@ class _EnhancedInvoiceGenerationViewState
             ).withValues(alpha: 0.2);
           }
           if (states.contains(WidgetState.selected)) {
-            return BauhausDesign.neoSignal;
+            return TerminalTheme.secondary;
           }
-          return BauhausDesign.neoSurface(context);
+          return Theme.of(context).colorScheme.surface;
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
@@ -603,7 +604,7 @@ class _EnhancedInvoiceGenerationViewState
               context,
             ).withValues(alpha: 0.3);
           }
-          return BauhausDesign.neoInk;
+          return TerminalTheme.neoInk;
         }),
         trackOutlineWidth: WidgetStateProperty.all(2.0),
       ),
@@ -615,17 +616,17 @@ class _EnhancedInvoiceGenerationViewState
             ).withValues(alpha: 0.35);
           }
           if (states.contains(WidgetState.selected)) {
-            return BauhausDesign.neoSignal;
+            return TerminalTheme.secondary;
           }
-          return BauhausDesign.neoInkOnSurface(context);
+          return Theme.of(context).colorScheme.onSurface;
         }),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: BauhausDesign.neoSignal,
-          textStyle: BauhausDesign.neoMonoStyle(
+          foregroundColor: TerminalTheme.secondary,
+          textStyle: TerminalTheme.neoMonoStyle(
             context,
-            color: BauhausDesign.neoSignal,
+            color: TerminalTheme.secondary,
             fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
@@ -638,13 +639,13 @@ class _EnhancedInvoiceGenerationViewState
     return AppBar(
       title: Text(
         l10n.generateInvoiceTitle,
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -668,7 +669,7 @@ class _EnhancedInvoiceGenerationViewState
           Container(
             margin: const EdgeInsets.only(right: 8),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(color: BauhausDesign.success),
+            decoration: BoxDecoration(color: TerminalTheme.success),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -744,7 +745,7 @@ class _EnhancedInvoiceGenerationViewState
       decoration: BauhausDesign.neoSectionHeaderDecoration(lightShadow: true),
       child: Row(
         children: [
-          Icon(icon, color: BauhausDesign.neoPaper, size: 18),
+          Icon(icon, color: TerminalTheme.surfaceWhite, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -779,12 +780,12 @@ class _EnhancedInvoiceGenerationViewState
     bool muted = false,
     FontWeight weight = FontWeight.w700,
   }) {
-    return BauhausDesign.neoMonoStyle(
+    return TerminalTheme.neoMonoStyle(
       context,
       // Ink must contrast with the themed card plane, not with a fixed white.
       color: muted
-          ? BauhausDesign.neoInkOnSurface(context).withValues(alpha: 0.65)
-          : BauhausDesign.neoInkOnSurface(context),
+          ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65)
+          : Theme.of(context).colorScheme.onSurface,
       fontSize: fontSize,
       fontWeight: weight,
     );
@@ -800,18 +801,18 @@ class _EnhancedInvoiceGenerationViewState
     // Selected sits on the teal accent and keeps light ink. Unselected sits on
     // the themed card plane, so it follows the brightness.
     final Color fillColor = selected
-        ? BauhausDesign.neoSignal
+        ? TerminalTheme.secondary
         : (enabled
-              ? BauhausDesign.neoSurface(context)
-              : BauhausDesign.neoSurface(context).withValues(alpha: 0.9));
+              ? Theme.of(context).colorScheme.surface
+              : Theme.of(context).colorScheme.surface.withValues(alpha: 0.9));
     final Color borderColor = selected
-        ? BauhausDesign.neoInk
-        : BauhausDesign.neoInk.withValues(alpha: 0.6);
+        ? TerminalTheme.neoInk
+        : TerminalTheme.neoInk.withValues(alpha: 0.6);
     final Color labelColor = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.neoSignal)
+        ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
         : (enabled
-              ? BauhausDesign.neoInkOnSurface(context)
-              : BauhausDesign.neoInkOnSurface(context).withValues(alpha: 0.65));
+              ? Theme.of(context).colorScheme.onSurface
+              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65));
 
     return Expanded(
       child: InkWell(
@@ -835,12 +836,12 @@ class _EnhancedInvoiceGenerationViewState
                 height: 12,
                 decoration: BoxDecoration(
                   color: selected
-                      ? BauhausDesign.readableOnColor(BauhausDesign.neoSignal)
+                      ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
                       : Colors.transparent,
                   border: Border.all(
                     color: selected
-                        ? BauhausDesign.readableOnColor(BauhausDesign.neoSignal)
-                        : BauhausDesign.neoInkOnSurface(context),
+                        ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
+                        : Theme.of(context).colorScheme.onSurface,
                     width: 1.5,
                   ),
                 ),
@@ -876,7 +877,7 @@ class _EnhancedInvoiceGenerationViewState
           const SizedBox(height: 20),
           Text(
             l10n.enhancedInvoiceSubtitle,
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: BauhausDesign.neoInkOnSurface(
                 context,
@@ -889,9 +890,9 @@ class _EnhancedInvoiceGenerationViewState
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: BauhausDesign.neoDanger.withValues(alpha: 0.1),
+                color: TerminalTheme.tertiary.withValues(alpha: 0.1),
                 border: Border.all(
-                  color: BauhausDesign.neoInk,
+                  color: TerminalTheme.neoInk,
                   width: BauhausDesign.neoInnerBorderWidth,
                 ),
               ),
@@ -899,16 +900,16 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Icon(
                     Icons.warning_rounded,
-                    color: BauhausDesign.neoDanger,
+                    color: TerminalTheme.tertiary,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       l10n.noEmployeesSelected,
-                      style: BauhausDesign.neoMonoStyle(
+                      style: TerminalTheme.neoMonoStyle(
                         context,
-                        color: BauhausDesign.neoInk,
+                        color: TerminalTheme.neoInk,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -941,7 +942,7 @@ class _EnhancedInvoiceGenerationViewState
       decoration: BauhausDesign.neoPanelDecoration(context: context),
       child: Row(
         children: [
-          Icon(Icons.people_rounded, size: 18, color: BauhausDesign.primary),
+          Icon(Icons.people_rounded, size: 18, color: TerminalTheme.primary),
           const SizedBox(width: BauhausDesign.space2),
           Expanded(
             child: Text(
@@ -951,10 +952,10 @@ class _EnhancedInvoiceGenerationViewState
                 totalClients,
                 totalClients == 1 ? 'client' : 'clients',
               ),
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 fontSize: 12,
-                color: BauhausDesign.neoInkOnSurface(context),
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -992,7 +993,7 @@ class _EnhancedInvoiceGenerationViewState
           children: [
             Icon(
               Icons.switch_left_rounded,
-              color: BauhausDesign.accent,
+              color: TerminalTheme.accent,
               size: 20,
             ),
             const SizedBox(width: BauhausDesign.space4),
@@ -1002,16 +1003,16 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Text(
                     l10n.invoiceTypeTitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
-                      color: BauhausDesign.neoInkOnSurface(context),
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     l10n.invoiceTypeSubtitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: BauhausDesign.neoInkOnSurface(
                         context,
@@ -1057,16 +1058,16 @@ class _EnhancedInvoiceGenerationViewState
               children: [
                 Icon(
                   Icons.warning_amber_rounded,
-                  color: BauhausDesign.error,
+                  color: TerminalTheme.error,
                   size: 16,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     l10n.invoiceTypeWarning,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
-                    ).bodySmall?.copyWith(color: BauhausDesign.error),
+                    ).bodySmall?.copyWith(color: TerminalTheme.error),
                   ),
                 ),
               ],
@@ -1083,7 +1084,7 @@ class _EnhancedInvoiceGenerationViewState
           children: [
             Icon(
               Icons.calculate_rounded,
-              color: BauhausDesign.secondary,
+              color: TerminalTheme.secondary,
               size: 20,
             ),
             const SizedBox(width: BauhausDesign.space4),
@@ -1093,16 +1094,16 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Text(
                     l10n.includeTaxTitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
-                      color: BauhausDesign.neoInkOnSurface(context),
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     l10n.includeTaxSubtitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: BauhausDesign.neoInkOnSurface(
                         context,
@@ -1152,7 +1153,7 @@ class _EnhancedInvoiceGenerationViewState
                     Text(
                       'Block supports unregistered providers cannot invoice '
                       'and clamp modifier categories to the unregistered maximum',
-                      style: BauhausDesign.neoMonoStyle(
+                      style: TerminalTheme.neoMonoStyle(
                         context,
                         color: BauhausDesign.neoInkOnSurface(
                           context,
@@ -1217,7 +1218,7 @@ class _EnhancedInvoiceGenerationViewState
           children: [
             Icon(
               Icons.account_balance_rounded,
-              color: BauhausDesign.info,
+              color: TerminalTheme.info,
               size: 20,
             ),
             const SizedBox(width: BauhausDesign.space4),
@@ -1227,16 +1228,16 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Text(
                     l10n.bankDetailsTitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
-                      color: BauhausDesign.neoInkOnSurface(context),
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     l10n.bankDetailsSubtitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: BauhausDesign.neoInkOnSurface(
                         context,
@@ -1288,13 +1289,13 @@ class _EnhancedInvoiceGenerationViewState
               Icon(
                 Icons.info_outline_rounded,
                 size: 14,
-                color: BauhausDesign.info,
+                color: TerminalTheme.info,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Client invoices always use Organization Bank Details.',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1310,7 +1311,7 @@ class _EnhancedInvoiceGenerationViewState
   Widget _buildExpenseConfiguration(AppLocalizations l10n) {
     return Row(
       children: [
-        Icon(Icons.receipt_rounded, color: BauhausDesign.success, size: 20),
+        Icon(Icons.receipt_rounded, color: TerminalTheme.success, size: 20),
         const SizedBox(width: BauhausDesign.space4),
         Expanded(
           child: Column(
@@ -1318,16 +1319,16 @@ class _EnhancedInvoiceGenerationViewState
             children: [
               Text(
                 l10n.includeExpensesTitle,
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
-                  color: BauhausDesign.neoInkOnSurface(context),
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
                 l10n.includeExpensesSubtitle,
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
                   color: BauhausDesign.neoInkOnSurface(
                     context,
@@ -1357,7 +1358,7 @@ class _EnhancedInvoiceGenerationViewState
       children: [
         Icon(
           Icons.price_change_rounded,
-          color: BauhausDesign.warning,
+          color: TerminalTheme.warning,
           size: 20,
         ),
         const SizedBox(width: BauhausDesign.space4),
@@ -1367,16 +1368,16 @@ class _EnhancedInvoiceGenerationViewState
             children: [
               Text(
                 l10n.allowPriceOverrideTitle,
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
-                  color: BauhausDesign.neoInkOnSurface(context),
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
                 l10n.allowPriceOverrideSubtitle,
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
                   color: BauhausDesign.neoInkOnSurface(
                     context,
@@ -1474,13 +1475,13 @@ class _EnhancedInvoiceGenerationViewState
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space2),
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                color: TerminalTheme.secondary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               ),
               child: Icon(
                 Icons.file_present_rounded,
                 size: 20,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
               ),
             ),
             const SizedBox(width: BauhausDesign.space4),
@@ -1490,16 +1491,16 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Text(
                     l10n.additionalFilesTitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
-                      color: BauhausDesign.neoInkOnSurface(context),
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     l10n.additionalFilesSubtitle,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: BauhausDesign.neoInkOnSurface(
                         context,
@@ -1519,12 +1520,12 @@ class _EnhancedInvoiceGenerationViewState
           width: double.infinity,
           decoration: BoxDecoration(
             border: Border.all(
-              color: BauhausDesign.accent.withValues(alpha: 0.45),
+              color: TerminalTheme.accent.withValues(alpha: 0.45),
               width: 2,
               style: BorderStyle.solid,
             ),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            color: BauhausDesign.accent.withValues(alpha: 0.1),
+            color: TerminalTheme.accent.withValues(alpha: 0.1),
           ),
           child: Material(
             color: Colors.transparent,
@@ -1538,12 +1539,12 @@ class _EnhancedInvoiceGenerationViewState
                     Container(
                       padding: const EdgeInsets.all(BauhausDesign.space4),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.accent.withValues(alpha: 0.12),
+                        color: TerminalTheme.accent.withValues(alpha: 0.12),
                       ),
                       child: Icon(
                         Icons.cloud_upload_outlined,
                         size: 32,
-                        color: BauhausDesign.accent,
+                        color: TerminalTheme.accent,
                       ),
                     ),
                     const SizedBox(height: BauhausDesign.space4),
@@ -1551,14 +1552,14 @@ class _EnhancedInvoiceGenerationViewState
                       l10n.addFilesButton,
                       style: BauhausDesign.neoHeadingStyle(
                         context,
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 4.0),
                     Text(
                       l10n.addFilesSubtitle,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1606,14 +1607,14 @@ class _EnhancedInvoiceGenerationViewState
                     Icon(
                       Icons.attach_file_rounded,
                       size: 16,
-                      color: BauhausDesign.info,
+                      color: TerminalTheme.info,
                     ),
                     const SizedBox(width: BauhausDesign.space2),
                     Text(
                       l10n.attachedFilesCountLabel(
                         _additionalAttachments.length,
                       ),
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1672,14 +1673,14 @@ class _EnhancedInvoiceGenerationViewState
                             children: [
                               Text(
                                 fileName,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w500),
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
                                 fileExtension.toUpperCase(),
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodySmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1692,7 +1693,7 @@ class _EnhancedInvoiceGenerationViewState
                         ),
                         Container(
                           decoration: BoxDecoration(
-                            color: BauhausDesign.error.withValues(alpha: 0.1),
+                            color: TerminalTheme.error.withValues(alpha: 0.1),
                           ),
                           child: IconButton(
                             onPressed: () {
@@ -1722,7 +1723,7 @@ class _EnhancedInvoiceGenerationViewState
                             },
                             icon: Icon(
                               Icons.close_rounded,
-                              color: BauhausDesign.error,
+                              color: TerminalTheme.error,
                               size: 16,
                             ),
                             constraints: const BoxConstraints(
@@ -1752,7 +1753,7 @@ class _EnhancedInvoiceGenerationViewState
         children: [
           Text(
             l10n.priceOverrideSubtitle,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -1761,10 +1762,10 @@ class _EnhancedInvoiceGenerationViewState
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space4),
               decoration: BoxDecoration(
-                color: BauhausDesign.success.withValues(alpha: 0.1),
+                color: TerminalTheme.success.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
-                  color: BauhausDesign.success.withValues(alpha: 0.1),
+                  color: TerminalTheme.success.withValues(alpha: 0.1),
                   width: 1,
                 ),
               ),
@@ -1772,16 +1773,16 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Icon(
                     Icons.check_circle_rounded,
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     size: 20,
                   ),
                   const SizedBox(width: BauhausDesign.space2),
                   Expanded(
                     child: Text(
                       l10n.priceOverrideApplied(_priceOverrides.length),
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
-                            color: BauhausDesign.success,
+                            color: TerminalTheme.success,
                             fontWeight: FontWeight.w500,
                           ),
                     ),
@@ -1905,13 +1906,13 @@ class _EnhancedInvoiceGenerationViewState
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             decoration: BauhausDesign.neoSectionHeaderDecoration(
-              backgroundColor: BauhausDesign.neoHighlight,
+              backgroundColor: TerminalTheme.primary,
             ),
             child: Text(
               '3) ${l10n.generateInvoiceTitle.toUpperCase()}',
               style: BauhausDesign.neoHeadingStyle(
                 context,
-                color: BauhausDesign.neoInkOnSurface(context),
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 20,
               ),
             ),
@@ -1922,10 +1923,10 @@ class _EnhancedInvoiceGenerationViewState
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: _hasMissingBaseRates
-                  ? BauhausDesign.neoDanger.withValues(alpha: 0.08)
-                  : BauhausDesign.neoSignal.withValues(alpha: 0.08),
+                  ? TerminalTheme.tertiary.withValues(alpha: 0.08)
+                  : TerminalTheme.secondary.withValues(alpha: 0.08),
               border: Border.all(
-                color: BauhausDesign.neoInkOnSurface(context),
+                color: Theme.of(context).colorScheme.onSurface,
                 width: BauhausDesign.neoInnerBorderWidth,
               ),
             ),
@@ -1937,8 +1938,8 @@ class _EnhancedInvoiceGenerationViewState
                       ? Icons.error_outline
                       : Icons.check_circle_outline,
                   color: _hasMissingBaseRates
-                      ? BauhausDesign.neoDanger
-                      : BauhausDesign.neoSignal,
+                      ? TerminalTheme.tertiary
+                      : TerminalTheme.secondary,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -1953,7 +1954,7 @@ class _EnhancedInvoiceGenerationViewState
                         style: BauhausDesign.neoHeadingStyle(
                           context,
                           fontSize: 14,
-                          color: BauhausDesign.neoInkOnSurface(context),
+                          color: Theme.of(context).colorScheme.onSurface,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -1968,7 +1969,7 @@ class _EnhancedInvoiceGenerationViewState
                             child: Icon(
                               Icons.info_outline_rounded,
                               size: 16,
-                              color: BauhausDesign.warning,
+                              color: TerminalTheme.warning,
                             ),
                           ),
                         ],
@@ -1976,7 +1977,7 @@ class _EnhancedInvoiceGenerationViewState
                       const SizedBox(height: 4.0),
                       Text(
                         _ratesCheckMessage,
-                        style: BauhausDesign.neoMonoStyle(
+                        style: TerminalTheme.neoMonoStyle(
                           context,
                           fontSize: 11,
                           color: BauhausDesign.neoInkOnSurface(
@@ -2004,15 +2005,15 @@ class _EnhancedInvoiceGenerationViewState
                                       strokeWidth: 2,
                                       valueColor: AlwaysStoppedAnimation<Color>(
                                         _hasMissingBaseRates
-                                            ? BauhausDesign.error
-                                            : BauhausDesign.success,
+                                            ? TerminalTheme.error
+                                            : TerminalTheme.success,
                                       ),
                                     ),
                                   )
                                 : Icon(Icons.refresh),
                             label: Text(l10n.recheckRates),
                             style: TextButton.styleFrom(
-                              foregroundColor: BauhausDesign.neoSignal,
+                              foregroundColor: TerminalTheme.secondary,
                               disabledForegroundColor:
                                   BauhausDesign.neoInkOnSurface(
                                     context,
@@ -2026,7 +2027,7 @@ class _EnhancedInvoiceGenerationViewState
                             icon: Icon(Icons.list_alt_rounded),
                             label: Text(l10n.viewMissingItems),
                             style: TextButton.styleFrom(
-                              foregroundColor: BauhausDesign.neoSignal,
+                              foregroundColor: TerminalTheme.secondary,
                               disabledForegroundColor:
                                   BauhausDesign.neoInkOnSurface(
                                     context,
@@ -2041,7 +2042,7 @@ class _EnhancedInvoiceGenerationViewState
                               icon: Icon(Icons.price_change_rounded),
                               label: Text(l10n.setPriceOverridesButton),
                               style: TextButton.styleFrom(
-                                foregroundColor: BauhausDesign.neoSignal,
+                                foregroundColor: TerminalTheme.secondary,
                                 disabledForegroundColor:
                                     BauhausDesign.neoInkOnSurface(
                                       context,
@@ -2055,7 +2056,7 @@ class _EnhancedInvoiceGenerationViewState
                             icon: Icon(Icons.settings_suggest_rounded),
                             label: Text(l10n.openPricingManagement),
                             style: TextButton.styleFrom(
-                              foregroundColor: BauhausDesign.neoSignal,
+                              foregroundColor: TerminalTheme.secondary,
                               disabledForegroundColor:
                                   BauhausDesign.neoInkOnSurface(
                                     context,
@@ -2069,7 +2070,7 @@ class _EnhancedInvoiceGenerationViewState
                             icon: Icon(Icons.tune_rounded),
                             label: Text(l10n.setFallbackRate),
                             style: TextButton.styleFrom(
-                              foregroundColor: BauhausDesign.neoSignal,
+                              foregroundColor: TerminalTheme.secondary,
                               disabledForegroundColor:
                                   BauhausDesign.neoInkOnSurface(
                                     context,
@@ -2097,7 +2098,7 @@ class _EnhancedInvoiceGenerationViewState
                           Expanded(
                             child: Text(
                               l10n.useClientBaseRates,
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 fontSize: 11,
                                 color: BauhausDesign.neoInkOnSurface(
@@ -2131,7 +2132,7 @@ class _EnhancedInvoiceGenerationViewState
                       style: BauhausDesign.neoHeadingStyle(
                         context,
                         fontSize: 16,
-                        color: BauhausDesign.neoInkOnSurface(context),
+                        color: Theme.of(context).colorScheme.onSurface,
                         letterSpacing: 0.8,
                       ),
                     ),
@@ -2156,7 +2157,7 @@ class _EnhancedInvoiceGenerationViewState
                       icon: Icon(Icons.date_range_rounded),
                       label: Text(l10n.selectPeriodButton),
                       style: TextButton.styleFrom(
-                        foregroundColor: BauhausDesign.neoSignal,
+                        foregroundColor: TerminalTheme.secondary,
                       ),
                     ),
                   ],
@@ -2177,7 +2178,7 @@ class _EnhancedInvoiceGenerationViewState
                         (startDateLocal != null && endDateLocal != null)
                             ? '${_formatDate(startDateLocal)}  —  ${_formatDate(endDateLocal)}'
                             : l10n.noPeriodSelected,
-                        style: BauhausDesign.neoMonoStyle(
+                        style: TerminalTheme.neoMonoStyle(
                           context,
                           fontSize: 12,
                           color: BauhausDesign.neoInkOnSurface(
@@ -2198,7 +2199,7 @@ class _EnhancedInvoiceGenerationViewState
                                 });
                               },
                         style: TextButton.styleFrom(
-                          foregroundColor: BauhausDesign.neoSignal,
+                          foregroundColor: TerminalTheme.secondary,
                         ),
                         child: Text(l10n.clearButton),
                       ),
@@ -2213,9 +2214,9 @@ class _EnhancedInvoiceGenerationViewState
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: BauhausDesign.neoDanger,
+                color: TerminalTheme.tertiary,
                 border: Border.all(
-                  color: BauhausDesign.neoInk,
+                  color: TerminalTheme.neoInk,
                   width: BauhausDesign.neoBorderWidth,
                 ),
               ),
@@ -2223,16 +2224,16 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Icon(
                     Icons.error_rounded,
-                    color: BauhausDesign.neoPaper,
+                    color: TerminalTheme.surfaceWhite,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       errorMessage,
-                      style: BauhausDesign.neoMonoStyle(
+                      style: TerminalTheme.neoMonoStyle(
                         context,
-                        color: BauhausDesign.neoPaper,
+                        color: TerminalTheme.surfaceWhite,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -2250,10 +2251,10 @@ class _EnhancedInvoiceGenerationViewState
               padding: const EdgeInsets.symmetric(vertical: 20),
               decoration: BoxDecoration(
                 color: canGenerate
-                    ? BauhausDesign.neoDanger
-                    : BauhausDesign.neoInk.withValues(alpha: 0.35),
+                    ? TerminalTheme.tertiary
+                    : TerminalTheme.neoInk.withValues(alpha: 0.35),
                 border: Border.all(
-                  color: BauhausDesign.neoInk,
+                  color: TerminalTheme.neoInk,
                   width: BauhausDesign.neoBorderWidth,
                 ),
                 boxShadow: const [BauhausDesign.shadowNeoButton],
@@ -2266,7 +2267,7 @@ class _EnhancedInvoiceGenerationViewState
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                        color: BauhausDesign.neoPaper,
+                        color: TerminalTheme.surfaceWhite,
                         strokeWidth: 2.2,
                       ),
                     ),
@@ -2277,13 +2278,13 @@ class _EnhancedInvoiceGenerationViewState
                     textAlign: TextAlign.center,
                     style: BauhausDesign.neoHeadingStyle(
                       context,
-                      color: BauhausDesign.neoPaper,
+                      color: TerminalTheme.surfaceWhite,
                       fontSize: 16,
                     ),
                   ),
                   if (!isLoading) ...[
                     const SizedBox(width: 12),
-                    Icon(Icons.arrow_forward, color: BauhausDesign.neoPaper),
+                    Icon(Icons.arrow_forward, color: TerminalTheme.surfaceWhite),
                   ],
                 ],
               ),
@@ -2293,7 +2294,7 @@ class _EnhancedInvoiceGenerationViewState
             const SizedBox(height: 10),
             Text(
               'Generating invoices and PDFs. Please wait...',
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 color: BauhausDesign.neoInkOnSurface(
                   context,
@@ -2319,7 +2320,7 @@ class _EnhancedInvoiceGenerationViewState
           if (generatedPdfs.isEmpty)
             Text(
               l10n.noInvoicesGenerated,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             )
@@ -2338,23 +2339,23 @@ class _EnhancedInvoiceGenerationViewState
                   leading: Container(
                     padding: const EdgeInsets.all(8.0),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.success.withValues(alpha: 0.1),
+                      color: TerminalTheme.success.withValues(alpha: 0.1),
                     ),
                     child: Icon(
                       Icons.picture_as_pdf_rounded,
-                      color: BauhausDesign.success,
+                      color: TerminalTheme.success,
                       size: 20,
                     ),
                   ),
                   title: Text(
                     fileName,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     l10n.tapToViewPdf,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -2366,7 +2367,7 @@ class _EnhancedInvoiceGenerationViewState
                         onPressed: () => _viewPdf(pdfPath),
                         icon: Icon(
                           Icons.visibility_rounded,
-                          color: BauhausDesign.info,
+                          color: TerminalTheme.info,
                           size: 20,
                         ),
                         tooltip: l10n.viewPdfTooltip,
@@ -2375,7 +2376,7 @@ class _EnhancedInvoiceGenerationViewState
                         onPressed: () => _sendInvoices(pdfPath),
                         icon: Icon(
                           Icons.send_rounded,
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           size: 20,
                         ),
                         tooltip: l10n.sendInvoiceTooltip,
@@ -2398,14 +2399,14 @@ class _EnhancedInvoiceGenerationViewState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
       decoration: BoxDecoration(
-        color: BauhausDesign.neoSurface(context),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: BauhausDesign.neoInk, width: 1),
+        border: Border.all(color: TerminalTheme.neoInk, width: 1),
       ),
       child: Text(
         type,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-          color: BauhausDesign.neoInkOnSurface(context),
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -2415,7 +2416,7 @@ class _EnhancedInvoiceGenerationViewState
   InputDecoration _neoPriceFieldDecoration(String labelText) {
     return InputDecoration(
       labelText: labelText,
-      prefixIcon: Icon(Icons.attach_money_rounded, color: BauhausDesign.accent),
+      prefixIcon: Icon(Icons.attach_money_rounded, color: TerminalTheme.accent),
     );
   }
 
@@ -2440,16 +2441,16 @@ class _EnhancedInvoiceGenerationViewState
   Color _getFileTypeColor(String extension) {
     switch (extension) {
       case 'pdf':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       case 'doc':
       case 'docx':
-        return BauhausDesign.primary;
+        return TerminalTheme.primary;
       case 'txt':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'jpg':
       case 'jpeg':
       case 'png':
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       default:
         return Theme.of(context).colorScheme.onSurfaceVariant;
     }
@@ -2711,10 +2712,10 @@ class _EnhancedInvoiceGenerationViewState
                         horizontal: 24,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.error.withValues(alpha: 0.1),
+                        color: TerminalTheme.error.withValues(alpha: 0.1),
                         border: Border(
                           bottom: BorderSide(
-                            color: BauhausDesign.error.withValues(alpha: 0.1),
+                            color: TerminalTheme.error.withValues(alpha: 0.1),
                           ),
                         ),
                       ),
@@ -2723,11 +2724,11 @@ class _EnhancedInvoiceGenerationViewState
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: BauhausDesign.error.withValues(alpha: 0.1),
+                              color: TerminalTheme.error.withValues(alpha: 0.1),
                             ),
                             child: Icon(
                               Icons.warning_rounded,
-                              color: BauhausDesign.error,
+                              color: TerminalTheme.error,
                               size: 24,
                             ),
                           ),
@@ -2735,10 +2736,10 @@ class _EnhancedInvoiceGenerationViewState
                           Expanded(
                             child: Text(
                               l10n.ndisCapExceededTitle,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .headlineSmall
                                   ?.copyWith(
-                                    color: BauhausDesign.error,
+                                    color: TerminalTheme.error,
                                     fontWeight: FontWeight.bold,
                                   ),
                             ),
@@ -2756,7 +2757,7 @@ class _EnhancedInvoiceGenerationViewState
                           children: [
                             Text(
                               l10n.ndisCapExceededMessage,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodyMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -2778,11 +2779,11 @@ class _EnhancedInvoiceGenerationViewState
                             Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: BauhausDesign.neoSignal.withValues(
+                                color: TerminalTheme.secondary.withValues(
                                   alpha: 0.08,
                                 ),
                                 border: Border.all(
-                                  color: BauhausDesign.neoSignal.withValues(
+                                  color: TerminalTheme.secondary.withValues(
                                     alpha: 0.25,
                                   ),
                                 ),
@@ -2792,9 +2793,9 @@ class _EnhancedInvoiceGenerationViewState
                                 children: [
                                   Text(
                                     l10n.ndisCapActionTitle,
-                                    style: BauhausDesign.neoMonoStyle(
+                                    style: TerminalTheme.neoMonoStyle(
                                       context,
-                                      color: BauhausDesign.neoSignal,
+                                      color: TerminalTheme.secondary,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -2880,7 +2881,7 @@ class _EnhancedInvoiceGenerationViewState
         Expanded(
           child: Text(
             text,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -2898,14 +2899,14 @@ class _EnhancedInvoiceGenerationViewState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (index > 0)
-            Divider(color: BauhausDesign.error.withValues(alpha: 0.1)),
+            Divider(color: TerminalTheme.error.withValues(alpha: 0.1)),
           if (index > 0) const SizedBox(height: 8),
           Text(
             l10n.itemInfoTemplate(
               item['itemName'] ?? '',
               item['itemNumber'] ?? '',
             ),
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).bodyMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -2915,7 +2916,7 @@ class _EnhancedInvoiceGenerationViewState
               item['clientName'] ?? l10n.unknownClient,
               item['clientState'] ?? '',
             ),
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -2928,7 +2929,7 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Text(
                     l10n.currentPriceLabel,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -2938,10 +2939,10 @@ class _EnhancedInvoiceGenerationViewState
                       l10n.currencySymbol,
                       (item['currentPrice'] as num).toStringAsFixed(2),
                     ),
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: BauhausDesign.error,
+                          color: TerminalTheme.error,
                         ),
                   ),
                 ],
@@ -2951,7 +2952,7 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Text(
                     l10n.ndisCapLabel,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -2961,10 +2962,10 @@ class _EnhancedInvoiceGenerationViewState
                       l10n.currencySymbol,
                       (item['ndisCapPrice'] as num).toStringAsFixed(2),
                     ),
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: BauhausDesign.success,
+                          color: TerminalTheme.success,
                         ),
                   ),
                 ],
@@ -2974,7 +2975,7 @@ class _EnhancedInvoiceGenerationViewState
                 children: [
                   Text(
                     l10n.excessLabel,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -2984,10 +2985,10 @@ class _EnhancedInvoiceGenerationViewState
                       l10n.currencySymbol,
                       (item['excessAmount'] as num).toStringAsFixed(2),
                     ),
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: BauhausDesign.warning,
+                          color: TerminalTheme.warning,
                         ),
                   ),
                 ],
@@ -3407,8 +3408,8 @@ class _EnhancedInvoiceGenerationViewState
                     ),
                     decoration: BauhausDesign.neoSectionHeaderDecoration(
                       backgroundColor: hasAnyMissing
-                          ? BauhausDesign.neoHighlight
-                          : BauhausDesign.neoSignal,
+                          ? TerminalTheme.primary
+                          : TerminalTheme.secondary,
                     ),
                     child: Row(
                       children: [
@@ -3418,8 +3419,8 @@ class _EnhancedInvoiceGenerationViewState
                               : Icons.verified_outlined,
                           color: BauhausDesign.readableOnColor(
                             hasAnyMissing
-                                ? BauhausDesign.neoHighlight
-                                : BauhausDesign.neoSignal,
+                                ? TerminalTheme.primary
+                                : TerminalTheme.secondary,
                           ),
                           size: 22,
                         ),
@@ -3434,8 +3435,8 @@ class _EnhancedInvoiceGenerationViewState
                               context,
                               color: BauhausDesign.readableOnColor(
                                 hasAnyMissing
-                                    ? BauhausDesign.neoHighlight
-                                    : BauhausDesign.neoSignal,
+                                    ? TerminalTheme.primary
+                                    : TerminalTheme.secondary,
                               ),
                               fontSize: 16,
                               letterSpacing: 1.2,
@@ -3451,8 +3452,8 @@ class _EnhancedInvoiceGenerationViewState
                               strokeWidth: 2.5,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 hasAnyMissing
-                                    ? BauhausDesign.neoHighlight
-                                    : BauhausDesign.neoSignal,
+                                    ? TerminalTheme.primary
+                                    : TerminalTheme.secondary,
                               ),
                             ),
                           ),
@@ -3479,8 +3480,8 @@ class _EnhancedInvoiceGenerationViewState
                           ),
                           decoration: BoxDecoration(
                             color: hasAnyMissing
-                                ? BauhausDesign.neoDanger
-                                : BauhausDesign.success,
+                                ? TerminalTheme.tertiary
+                                : TerminalTheme.success,
                             border: Border.all(
                               // Plane here is `inverseSurface`; pair with
                               // `onInverseSurface`, not `surface` (which is
@@ -3495,13 +3496,13 @@ class _EnhancedInvoiceGenerationViewState
                             hasAnyMissing
                                 ? '$totalIssues MISSING'
                                 : 'ALL CLEAR',
-                            style: BauhausDesign.neoMonoStyle(
+                            style: TerminalTheme.neoMonoStyle(
                               context,
                               // Fixed teal/red badge plane in both themes.
                               color: BauhausDesign.readableOnColor(
                                 hasAnyMissing
-                                    ? BauhausDesign.neoDanger
-                                    : BauhausDesign.success,
+                                    ? TerminalTheme.tertiary
+                                    : TerminalTheme.success,
                               ),
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
@@ -3513,7 +3514,7 @@ class _EnhancedInvoiceGenerationViewState
                           Expanded(
                             child: Text(
                               _ratesCheckMessage,
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 color: colorScheme.onInverseSurface.withValues(
                                   alpha: 0.7,
@@ -3530,7 +3531,7 @@ class _EnhancedInvoiceGenerationViewState
                               hasAnyMissing
                                   ? 'Items need base rate configuration'
                                   : 'All items have valid pricing',
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 color: colorScheme.onInverseSurface.withValues(
                                   alpha: 0.7,
@@ -3595,7 +3596,7 @@ class _EnhancedInvoiceGenerationViewState
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: BauhausDesign.success,
+                                    color: TerminalTheme.success,
                                     border: Border.all(
                                       color: colorScheme.onSurface,
                                       width: 1.5,
@@ -3605,7 +3606,7 @@ class _EnhancedInvoiceGenerationViewState
                                     Icons.check_rounded,
                                     // Fixed teal tile in both themes.
                                     color: BauhausDesign.readableOnColor(
-                                      BauhausDesign.success,
+                                      TerminalTheme.success,
                                     ),
                                     size: 20,
                                   ),
@@ -3618,7 +3619,7 @@ class _EnhancedInvoiceGenerationViewState
                                     children: [
                                       Text(
                                         l10n.preflightSuccess,
-                                        style: BauhausDesign.neoMonoStyle(
+                                        style: TerminalTheme.neoMonoStyle(
                                           context,
                                           color: Theme.of(
                                             context,
@@ -3630,7 +3631,7 @@ class _EnhancedInvoiceGenerationViewState
                                       const SizedBox(height: 2),
                                       Text(
                                         'Ready to generate invoices',
-                                        style: BauhausDesign.neoMonoStyle(
+                                        style: TerminalTheme.neoMonoStyle(
                                           context,
                                           color: colorScheme.onSurfaceVariant,
                                           fontSize: 10,
@@ -3651,7 +3652,7 @@ class _EnhancedInvoiceGenerationViewState
                           _neoSectionDivider(
                             label:
                                 'ORG RATES — ${_missingRateItems.length} MISSING',
-                            color: BauhausDesign.neoDanger,
+                            color: TerminalTheme.tertiary,
                           ),
                           const SizedBox(height: 12),
                           ..._missingRateItems.map(
@@ -3678,7 +3679,7 @@ class _EnhancedInvoiceGenerationViewState
                                         Container(
                                           width: 4,
                                           height: 32,
-                                          color: BauhausDesign.neoDanger,
+                                          color: TerminalTheme.tertiary,
                                         ),
                                         const SizedBox(width: 10),
                                         Expanded(
@@ -3692,7 +3693,7 @@ class _EnhancedInvoiceGenerationViewState
                                                     child: Text(
                                                       itemNumber,
                                                       style:
-                                                          BauhausDesign.neoMonoStyle(
+                                                          TerminalTheme.neoMonoStyle(
                                                             context,
                                                             color:
                                                                 Theme.of(
@@ -3722,7 +3723,7 @@ class _EnhancedInvoiceGenerationViewState
                                                 _supportItemNames[itemNumber] ??
                                                     l10n.supportItemNameUnavailable,
                                                 style:
-                                                    BauhausDesign.neoMonoStyle(
+                                                    TerminalTheme.neoMonoStyle(
                                                       context,
                                                       color: colorScheme
                                                           .onSurfaceVariant,
@@ -3757,7 +3758,7 @@ class _EnhancedInvoiceGenerationViewState
                           _neoSectionDivider(
                             label:
                                 'CLIENT RATES — ${_missingClientRatesByItem.length} ITEMS',
-                            color: BauhausDesign.warning,
+                            color: TerminalTheme.warning,
                           ),
                           const SizedBox(height: 12),
                           ..._missingClientRatesByItem.entries.map((entry) {
@@ -3785,7 +3786,7 @@ class _EnhancedInvoiceGenerationViewState
                                         vertical: 12,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: BauhausDesign.neoHighlight
+                                        color: TerminalTheme.primary
                                             .withValues(alpha: 0.12),
                                         border: Border(
                                           bottom: BorderSide(
@@ -3800,7 +3801,7 @@ class _EnhancedInvoiceGenerationViewState
                                           Container(
                                             width: 4,
                                             height: 28,
-                                            color: BauhausDesign.neoHighlight,
+                                            color: TerminalTheme.primary,
                                           ),
                                           const SizedBox(width: 10),
                                           Expanded(
@@ -3811,7 +3812,7 @@ class _EnhancedInvoiceGenerationViewState
                                                 Text(
                                                   itemNumber,
                                                   style:
-                                                      BauhausDesign.neoMonoStyle(
+                                                      TerminalTheme.neoMonoStyle(
                                                         context,
                                                         color: Theme.of(
                                                           context,
@@ -3826,7 +3827,7 @@ class _EnhancedInvoiceGenerationViewState
                                                   _supportItemNames[itemNumber] ??
                                                       l10n.supportItemNameUnavailable,
                                                   style:
-                                                      BauhausDesign.neoMonoStyle(
+                                                      TerminalTheme.neoMonoStyle(
                                                         context,
                                                         color: colorScheme
                                                             .onSurfaceVariant,
@@ -3881,7 +3882,7 @@ class _EnhancedInvoiceGenerationViewState
                                                     client['clientEmail'] ??
                                                     l10n.unknownClient,
                                                 style:
-                                                    BauhausDesign.neoMonoStyle(
+                                                    TerminalTheme.neoMonoStyle(
                                                       context,
                                                       color: Theme.of(
                                                         context,
@@ -3935,7 +3936,7 @@ class _EnhancedInvoiceGenerationViewState
                                 child: Center(
                                   child: Text(
                                     l10n.closeButton.toUpperCase(),
-                                    style: BauhausDesign.neoMonoStyle(
+                                    style: TerminalTheme.neoMonoStyle(
                                       context,
                                       color: colorScheme.onInverseSurface,
                                       fontSize: 12,
@@ -3968,7 +3969,7 @@ class _EnhancedInvoiceGenerationViewState
         const SizedBox(width: 8),
         Text(
           label,
-          style: BauhausDesign.neoMonoStyle(
+          style: TerminalTheme.neoMonoStyle(
             context,
             color: Theme.of(context).colorScheme.onSurface,
             fontSize: 11,
@@ -4010,12 +4011,12 @@ class _EnhancedInvoiceGenerationViewState
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: BauhausDesign.neoSignal),
+              Icon(icon, size: 16, color: TerminalTheme.secondary),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   label,
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 10,
@@ -4048,16 +4049,16 @@ class _EnhancedInvoiceGenerationViewState
             vertical: compact ? 4 : 6,
           ),
           decoration: BoxDecoration(
-            color: BauhausDesign.neoSignal,
+            color: TerminalTheme.secondary,
             border: Border.all(color: colorScheme.onSurface, width: 1.5),
           ),
           child: Text(
             label,
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               // Fixed teal plane in both themes, so pick the glyph by
               // luminance rather than by theme.
-              color: BauhausDesign.readableOnColor(BauhausDesign.neoSignal),
+              color: BauhausDesign.readableOnColor(TerminalTheme.secondary),
               fontSize: compact ? 9 : 10,
               fontWeight: FontWeight.w700,
             ),
@@ -4086,10 +4087,10 @@ class _EnhancedInvoiceGenerationViewState
           content: TextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            cursorColor: BauhausDesign.neoSignal,
-            style: BauhausDesign.neoMonoStyle(
+            cursorColor: TerminalTheme.secondary,
+            style: TerminalTheme.neoMonoStyle(
               context,
-              color: BauhausDesign.neoInkOnSurface(context),
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -4184,10 +4185,10 @@ class _EnhancedInvoiceGenerationViewState
           content: TextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            cursorColor: BauhausDesign.neoSignal,
-            style: BauhausDesign.neoMonoStyle(
+            cursorColor: TerminalTheme.secondary,
+            style: TerminalTheme.neoMonoStyle(
               context,
-              color: BauhausDesign.neoInkOnSurface(context),
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),

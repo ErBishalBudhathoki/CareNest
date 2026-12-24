@@ -18,6 +18,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../providers/voice_providers.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class VoiceAssistantView extends ConsumerStatefulWidget {
   const VoiceAssistantView({super.key});
@@ -297,7 +298,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }
@@ -318,13 +319,13 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
       appBar: AppBar(
         title: Text(
           'Voice Assistant',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -387,7 +388,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
         children: [
           Text(
             'App-scoped assistant',
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -395,7 +396,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           const SizedBox(height: 8),
           Text(
             'This assistant is limited to in-app tasks only. Try commands like "show today summary", "find client John", "show overdue invoices", or "open schedule".',
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -430,14 +431,14 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.08),
+        color: TerminalTheme.error.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(color: BauhausDesign.error.withValues(alpha: 0.3)),
+        border: Border.all(color: TerminalTheme.error.withValues(alpha: 0.3)),
       ),
       child: Text(
         message,
-        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
-          color: BauhausDesign.error,
+        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
+          color: TerminalTheme.error,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -451,7 +452,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
         child: Text(
           'No commands yet. Ask about clients, schedule, invoices, notifications, or app navigation.',
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -491,9 +492,9 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
               heroTag: 'voice-assistant-mic',
               onPressed: _toggleSpeech,
               backgroundColor: isListening
-                  ? BauhausDesign.error
+                  ? TerminalTheme.error
                   : (_speechEnabled
-                        ? BauhausDesign.primary
+                        ? TerminalTheme.primary
                         : Theme.of(context).colorScheme.outline),
               foregroundColor: isListening
                   ? Theme.of(context).colorScheme.onError
@@ -506,7 +507,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
             FloatingActionButton.small(
               heroTag: 'voice-assistant-send',
               onPressed: () => _processCommand(_controller.text),
-              backgroundColor: BauhausDesign.secondary,
+              backgroundColor: TerminalTheme.secondary,
               foregroundColor: Theme.of(context).colorScheme.onSecondary,
               child: const Icon(Icons.send_rounded),
             ),
@@ -537,7 +538,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           children: [
             Text(
               '"${command.commandText}"',
-              style: BauhausDesign.getTextTheme(context).titleSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).titleSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -549,19 +550,19 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
               children: [
                 _buildStatusChip(
                   label: command.detectedIntent,
-                  backgroundColor: BauhausDesign.primary.withValues(
+                  backgroundColor: TerminalTheme.primary.withValues(
                     alpha: 0.08,
                   ),
-                  foregroundColor: BauhausDesign.primary,
+                  foregroundColor: TerminalTheme.primary,
                 ),
                 _buildStatusChip(
                   label: command.executed ? 'Executed' : 'Needs attention',
                   backgroundColor: command.executed
-                      ? BauhausDesign.success.withValues(alpha: 0.08)
-                      : BauhausDesign.warning.withValues(alpha: 0.08),
+                      ? TerminalTheme.success.withValues(alpha: 0.08)
+                      : TerminalTheme.warning.withValues(alpha: 0.08),
                   foregroundColor: command.executed
-                      ? BauhausDesign.success
-                      : BauhausDesign.warning,
+                      ? TerminalTheme.success
+                      : TerminalTheme.warning,
                 ),
                 if (command.actionType.isNotEmpty)
                   _buildStatusChip(
@@ -597,7 +598,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
                   if (command.toolCalls.isNotEmpty)
                     'Tools: ${command.toolCalls.join(', ')}',
                 ].join('  •  '),
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
@@ -607,7 +608,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
               const SizedBox(height: 12),
               Text(
                 command.responseText,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ],
             if (preview != null) ...[const SizedBox(height: 12), preview],
@@ -750,7 +751,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           children: [
             Text(
               'Unread: ${data['unreadCount'] ?? 0}',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
@@ -769,7 +770,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
       case 'mark_notifications_read':
         return Text(
           'Marked: ${data['markedCount'] ?? 0}',
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(fontWeight: FontWeight.w700),
         );
@@ -793,7 +794,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
         children: [
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
@@ -801,7 +802,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           const SizedBox(height: 4),
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -814,7 +815,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
     if (children.isEmpty) {
       return Text(
         'No matching app data to preview.',
-        style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+        style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
@@ -943,7 +944,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           const SizedBox(height: 8),
           Text(
             'Missing: ${missingFields.join(', ')}',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
             ),
@@ -955,7 +956,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           const SizedBox(height: 12),
           Text(
             'Select the NDIS support item to continue',
-            style: BauhausDesign.getTextTheme(context).titleSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).titleSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
             ),
@@ -999,7 +1000,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
                   children: [
                     Text(
                       itemName,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1008,7 +1009,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
                     const SizedBox(height: 4),
                     Text(
                       itemNumber,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1020,7 +1021,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1062,7 +1063,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
         children: [
           Text(
             title,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
             ),
@@ -1071,7 +1072,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),

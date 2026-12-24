@@ -7,6 +7,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import '../models/team_models.dart';
 import '../providers/team_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class TeamDashboardView extends ConsumerStatefulWidget {
   const TeamDashboardView({super.key});
@@ -80,7 +81,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                           width: 32,
                           height: 32,
                           child: CircularProgressIndicator(
-                            color: BauhausDesign.secondary,
+                            color: TerminalTheme.secondary,
                             strokeWidth: 3,
                           ),
                         ),
@@ -166,7 +167,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
       pinned: true,
       toolbarHeight: kToolbarHeight,
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -179,7 +180,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
       ),
       title: Text(
         'TEAM COORDINATION',
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
           color: colorScheme.onPrimary,
         ),
@@ -287,7 +288,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                       children: [
                         const Icon(
                           Icons.check_circle_outline,
-                          color: BauhausDesign.success,
+                          color: TerminalTheme.success,
                           size: 16,
                         ),
                         const SizedBox(width: 8),
@@ -362,7 +363,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
       child: Row(
         children: [
-          Container(width: 4, height: 16, color: BauhausDesign.secondary),
+          Container(width: 4, height: 16, color: TerminalTheme.secondary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -390,7 +391,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainer,
           border: Border(
-            left: BorderSide(color: BauhausDesign.accent, width: 4),
+            left: BorderSide(color: TerminalTheme.accent, width: 4),
             right: BorderSide(
               color: Theme.of(context).colorScheme.outline,
               width: 2,
@@ -466,7 +467,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
           children: [
             const Icon(
               Icons.error_outline,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               size: 18,
             ),
             const SizedBox(width: 10),
@@ -527,7 +528,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
     showDialog(
       context: context,
       builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: BauhausDesign.secondary,
+        accentColor: TerminalTheme.secondary,
         title: 'CREATE NEW TEAM',
         titleIcon: Icons.groups_outlined,
         child: Column(
@@ -552,7 +553,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                 Expanded(
                   child: _NeoFilledButton(
                     label: 'CREATE',
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     onTap: () {
                       final name = nameCtrl.text.trim();
                       if (name.isEmpty) return;
@@ -583,7 +584,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
     showDialog(
       context: context,
       builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: BauhausDesign.primary,
+        accentColor: TerminalTheme.primary,
         title: 'EMERGENCY BROADCAST',
         titleIcon: Icons.warning_amber_rounded,
         child: StatefulBuilder(
@@ -622,7 +623,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                 controller: msgCtrl,
                 hint: 'Describe the emergency...',
                 maxLines: 3,
-                focusBorderColor: BauhausDesign.primary,
+                focusBorderColor: TerminalTheme.primary,
               ),
               const SizedBox(height: 20),
               _InputLabel('TARGET TEAMS'),
@@ -679,7 +680,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                   Expanded(
                     child: _NeoFilledButton(
                       label: 'BROADCAST',
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       onTap: () async {
                         final msg = msgCtrl.text.trim();
                         if (msg.isEmpty) return;
@@ -774,10 +775,10 @@ class _TeamCardState extends ConsumerState<_TeamCard>
   late Animation<double> _expandAnim;
 
   static const _accents = [
-    BauhausDesign.secondary,
-    BauhausDesign.primary,
-    BauhausDesign.success,
-    BauhausDesign.info,
+    TerminalTheme.secondary,
+    TerminalTheme.primary,
+    TerminalTheme.success,
+    TerminalTheme.info,
   ];
 
   Color get _accent => _accents[widget.index % _accents.length];
@@ -819,7 +820,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
           BoxShadow(
             color: _expanded
                 ? _accent.withValues(alpha: 0.85)
-                : BauhausDesign.neoInk,
+                : TerminalTheme.neoInk,
             offset: const Offset(5, 5),
             blurRadius: 0,
           ),
@@ -904,7 +905,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                       icon: const Icon(
                         Icons.delete_outline,
                         size: 18,
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                       ),
                       onPressed: () => _showDeleteConfirm(context),
                       padding: EdgeInsets.zero,
@@ -1195,7 +1196,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
     showDialog(
       context: context,
       builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: BauhausDesign.secondary,
+        accentColor: TerminalTheme.secondary,
         title: 'EDIT TEAM',
         titleIcon: Icons.edit_outlined,
         child: Column(
@@ -1206,7 +1207,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
             _NeoTextField(
               controller: nameCtrl,
               hint: 'Enter team name...',
-              focusBorderColor: BauhausDesign.secondary,
+              focusBorderColor: TerminalTheme.secondary,
             ),
             const SizedBox(height: 20),
             Row(
@@ -1221,7 +1222,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                 Expanded(
                   child: _NeoFilledButton(
                     label: 'SAVE',
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     onTap: () async {
                       final name = nameCtrl.text.trim();
                       if (name.isEmpty) return;
@@ -1244,7 +1245,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
     showDialog(
       context: context,
       builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: BauhausDesign.primary,
+        accentColor: TerminalTheme.primary,
         title: 'DELETE TEAM',
         titleIcon: Icons.delete_outline,
         child: Column(
@@ -1267,7 +1268,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                 Expanded(
                   child: _NeoFilledButton(
                     label: 'DELETE',
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     onTap: () async {
                       await ref
                           .read(teamViewModelProvider.notifier)
@@ -1288,7 +1289,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
     showDialog(
       context: context,
       builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: BauhausDesign.info,
+        accentColor: TerminalTheme.info,
         title: 'SQUASH TEAM',
         titleIcon: Icons.archive_outlined,
         child: Column(
@@ -1311,7 +1312,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                 Expanded(
                   child: _NeoFilledButton(
                     label: 'SQUASH',
-                    color: BauhausDesign.info,
+                    color: TerminalTheme.info,
                     onTap: () async {
                       await ref
                           .read(teamViewModelProvider.notifier)
@@ -1338,8 +1339,8 @@ class _MemberRow extends StatelessWidget {
   const _MemberRow({required this.member});
 
   static const _roleColors = {
-    'manager': BauhausDesign.primary,
-    'admin': BauhausDesign.secondary,
+    'manager': TerminalTheme.primary,
+    'admin': TerminalTheme.secondary,
   };
 
   @override
@@ -1378,7 +1379,7 @@ class _MemberRow extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isActive
-                  ? BauhausDesign.success
+                  ? TerminalTheme.success
                   : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),

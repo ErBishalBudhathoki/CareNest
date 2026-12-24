@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/onboarding/utils/australian_validators.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum _FundType { apra, smsf }
 
@@ -185,7 +186,7 @@ class _SuperannuationDetailsFormState
               ? 'Superannuation details updated'
               : (_saveError ?? 'Could not save superannuation details'),
         ),
-        backgroundColor: ok ? BauhausDesign.success : BauhausDesign.error,
+        backgroundColor: ok ? TerminalTheme.success : TerminalTheme.error,
       ),
     );
     if (ok) widget.onSaved?.call();
@@ -236,8 +237,8 @@ class _SuperannuationDetailsFormState
               width: double.infinity,
               padding: const EdgeInsets.all(BauhausDesign.space3),
               decoration: BoxDecoration(
-                color: BauhausDesign.error.withValues(alpha: 0.1),
-                border: Border.all(color: BauhausDesign.error, width: 1.5),
+                color: TerminalTheme.error.withValues(alpha: 0.1),
+                border: Border.all(color: TerminalTheme.error, width: 1.5),
               ),
               child: Text(
                 _saveError!,
@@ -255,9 +256,9 @@ class _SuperannuationDetailsFormState
             height: 54,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: BauhausDesign.info,
+                backgroundColor: TerminalTheme.info,
                 foregroundColor: BauhausDesign.readableOnColor(
-                  BauhausDesign.info,
+                  TerminalTheme.info,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -268,7 +269,7 @@ class _SuperannuationDetailsFormState
               onPressed: _saving ? null : _save,
               child: _saving
                   ? CircularProgressIndicator(
-                      color: BauhausDesign.readableOnColor(BauhausDesign.info),
+                      color: BauhausDesign.readableOnColor(TerminalTheme.info),
                     )
                   : Text(
                       widget.saveLabel,
@@ -289,10 +290,10 @@ class _SuperannuationDetailsFormState
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _fundType == type;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.primary)
+        ? BauhausDesign.readableOnColor(TerminalTheme.primary)
         : colorScheme.onSurface;
     return Material(
-      color: selected ? BauhausDesign.primary : colorScheme.surface,
+      color: selected ? TerminalTheme.primary : colorScheme.surface,
       child: InkWell(
         onTap: _saving ? null : () => setState(() => _fundType = type),
         child: Container(

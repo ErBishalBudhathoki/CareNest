@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/button_widget.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingSuccessView extends StatelessWidget {
   final String status;
@@ -17,7 +17,7 @@ class OnboardingSuccessView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final data = _statusData();
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -89,7 +89,7 @@ class OnboardingSuccessView extends StatelessWidget {
               if (status == 'rejected')
                 ButtonWidget(
                   buttonText: 'Review Submission',
-                  buttonColor: BauhausDesign.error,
+                  buttonColor: TerminalTheme.error,
                   onPressed: onReviewPressed,
                 )
               else
@@ -115,7 +115,7 @@ class OnboardingSuccessView extends StatelessWidget {
               'Everything has been approved. '
               'Welcome to the team — you\'re ready to start.',
           icon: Icons.check,
-          color: BauhausDesign.success,
+          color: TerminalTheme.success,
         );
       case 'submitted':
       case 'review_pending':
@@ -126,7 +126,7 @@ class OnboardingSuccessView extends StatelessWidget {
               'Our team will review them and get back to you '
               'within 1–2 business days.',
           icon: Icons.schedule,
-          color: BauhausDesign.warning,
+          color: TerminalTheme.warning,
           steps: const [
             'You\'ll receive a notification when review begins',
             'If anything needs updating, we\'ll let you know',
@@ -140,14 +140,14 @@ class OnboardingSuccessView extends StatelessWidget {
               'Some of your details or documents need attention. '
               'Review the feedback and resubmit.',
           icon: Icons.priority_high,
-          color: BauhausDesign.error,
+          color: TerminalTheme.error,
         );
       default:
         return _StatusData(
           title: 'Processing',
           message: 'Your onboarding status is being updated.',
           icon: Icons.info_outline,
-          color: BauhausDesign.secondary,
+          color: TerminalTheme.secondary,
         );
     }
   }

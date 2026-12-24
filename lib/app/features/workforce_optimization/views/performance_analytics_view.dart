@@ -6,6 +6,7 @@ import 'package:carenest/app/features/workforce_optimization/viewmodels/performa
 import 'package:carenest/app/core/providers/organization_provider.dart';
 import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class PerformanceAnalyticsView extends ConsumerStatefulWidget {
   const PerformanceAnalyticsView({super.key});
@@ -57,13 +58,13 @@ class _PerformanceAnalyticsViewState
       appBar: AppBar(
         title: Text(
           'Performance Analytics',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -119,7 +120,7 @@ class _PerformanceAnalyticsViewState
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: BauhausDesign.error),
+          const Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
           const SizedBox(height: 16),
           Text(
             'Error loading data',
@@ -149,15 +150,15 @@ class _PerformanceAnalyticsViewState
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            BauhausDesign.success,
-            BauhausDesign.success.withValues(alpha: 0.8),
+            TerminalTheme.success,
+            TerminalTheme.success.withValues(alpha: 0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: BauhausDesign.success.withValues(alpha: 0.3),
+            color: TerminalTheme.success.withValues(alpha: 0.3),
             offset: const Offset(0, 4),
           ),
         ],
@@ -228,7 +229,7 @@ class _PerformanceAnalyticsViewState
                 '4.6',
                 '+0.3',
                 true,
-                BauhausDesign.success,
+                TerminalTheme.success,
                 Icons.star,
               ),
             ),
@@ -254,7 +255,7 @@ class _PerformanceAnalyticsViewState
                 '92%',
                 '+2%',
                 true,
-                BauhausDesign.secondaryDeep,
+                TerminalTheme.secondaryDeep,
                 Icons.verified,
               ),
             ),
@@ -265,7 +266,7 @@ class _PerformanceAnalyticsViewState
                 '95%',
                 '+1%',
                 true,
-                BauhausDesign.warning,
+                TerminalTheme.warning,
                 Icons.schedule,
               ),
             ),
@@ -335,8 +336,8 @@ class _PerformanceAnalyticsViewState
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isPositive
-                      ? BauhausDesign.success.withValues(alpha: 0.1)
-                      : BauhausDesign.error.withValues(alpha: 0.1),
+                      ? TerminalTheme.success.withValues(alpha: 0.1)
+                      : TerminalTheme.error.withValues(alpha: 0.1),
                 ),
                 child: Text(
                   change,
@@ -344,8 +345,8 @@ class _PerformanceAnalyticsViewState
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isPositive
-                        ? BauhausDesign.success
-                        : BauhausDesign.error,
+                        ? TerminalTheme.success
+                        : TerminalTheme.error,
                   ),
                 ),
               ),
@@ -396,10 +397,10 @@ class _PerformanceAnalyticsViewState
     final score = data.overallScore ?? 0.0;
     final isPositive = score >= 0.7;
     final color = isPositive
-        ? BauhausDesign.success
+        ? TerminalTheme.success
         : score >= 0.5
-        ? BauhausDesign.warning
-        : BauhausDesign.error;
+        ? TerminalTheme.warning
+        : TerminalTheme.error;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -492,7 +493,7 @@ class _PerformanceAnalyticsViewState
             icon: const Icon(Icons.assessment),
             label: Text(AppLocalizations.of(context)!.viewReport),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.neutral,
+              backgroundColor: TerminalTheme.neutral,
               foregroundColor: Theme.of(context).colorScheme.surface,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(),
@@ -506,9 +507,9 @@ class _PerformanceAnalyticsViewState
             icon: const Icon(Icons.download),
             label: Text(AppLocalizations.of(context)!.export),
             style: OutlinedButton.styleFrom(
-              foregroundColor: BauhausDesign.neutral,
+              foregroundColor: TerminalTheme.neutral,
               padding: const EdgeInsets.symmetric(vertical: 16),
-              side: const BorderSide(color: BauhausDesign.neutral),
+              side: const BorderSide(color: TerminalTheme.neutral),
               shape: RoundedRectangleBorder(),
             ),
           ),

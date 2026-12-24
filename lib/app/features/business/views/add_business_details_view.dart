@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// View for adding business details
 /// Handles UI interactions using the existing viewmodel flow.
@@ -46,8 +47,8 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
 
   Color _contentColorOn(BuildContext context, Color background) {
     final colorScheme = Theme.of(context).colorScheme;
-    if (background == BauhausDesign.error) return colorScheme.onError;
-    if (background == BauhausDesign.secondary) {
+    if (background == TerminalTheme.error) return colorScheme.onError;
+    if (background == TerminalTheme.secondary) {
       return colorScheme.onSecondary;
     }
     return colorScheme.onPrimary;
@@ -109,14 +110,14 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2.2,
-                color: BauhausDesign.primary,
+                color: TerminalTheme.primary,
               ),
             ),
             const SizedBox(width: BauhausDesign.space3),
             Expanded(
               child: Text(
                 l10n.addingBusinessMessage,
-                style: BauhausDesign.getTextTheme(dialogContext).bodyMedium,
+                style: TerminalTheme.textTheme(dialogContext).bodyMedium,
               ),
             ),
           ],
@@ -146,13 +147,13 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
           backgroundColor: Theme.of(context).colorScheme.surface,
           title: Text(
             l10n.success.toUpperCase(),
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               dialogContext,
             ).headlineSmall?.copyWith(fontWeight: FontWeight.w900),
           ),
           content: Text(
             l10n.businessAddedSuccess,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               dialogContext,
             ).bodyLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -186,7 +187,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(errorMessage),
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -222,14 +223,14 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
           appBar: AppBar(
             title: Text(
               l10n.addBusinessTitle.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: Theme.of(context).colorScheme.onPrimary,
                 letterSpacing: 1.0,
               ),
             ),
             centerTitle: true,
-            backgroundColor: BauhausDesign.primary,
+            backgroundColor: TerminalTheme.primary,
             foregroundColor: Theme.of(context).colorScheme.onPrimary,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
@@ -311,7 +312,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     AppLocalizations l10n, {
     required bool isCompact,
   }) {
-    const heroColor = BauhausDesign.secondary;
+    const heroColor = TerminalTheme.secondary;
     final foreground = _contentColorOn(context, heroColor);
 
     return Container(
@@ -362,7 +363,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
                     children: [
                       Text(
                         l10n.newBusinessTitle.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).titleLarge
+                        style: TerminalTheme.textTheme(context).titleLarge
                             ?.copyWith(
                               color: foreground,
                               fontWeight: FontWeight.w900,
@@ -374,7 +375,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         l10n.addBusinessDesc,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: foreground.withValues(alpha: 0.92),
                             ),
@@ -406,8 +407,8 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
             ),
             child: Text(
               'ENTER BUSINESS DETAILS',
-              style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
-                color: BauhausDesign.secondary,
+              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
+                color: TerminalTheme.secondary,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.0,
               ),
@@ -486,7 +487,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.8,
@@ -520,7 +521,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
       context,
       title: l10n.businessInformation,
       icon: Icons.business_center_outlined,
-      accentColor: BauhausDesign.primary,
+      accentColor: TerminalTheme.primary,
       isCompact: isCompact,
       children: [
         BauhausTextField(
@@ -546,7 +547,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
       context,
       title: l10n.contactInformation,
       icon: Icons.contact_mail_outlined,
-      accentColor: BauhausDesign.secondary,
+      accentColor: TerminalTheme.secondary,
       isCompact: isCompact,
       children: [
         BauhausTextField(
@@ -591,7 +592,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
       context,
       title: l10n.addressInformation,
       icon: Icons.location_on_outlined,
-      accentColor: BauhausDesign.accent,
+      accentColor: TerminalTheme.accent,
       isCompact: isCompact,
       children: [
         BauhausTextField(
@@ -778,13 +779,13 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
           backgroundColor: Theme.of(context).colorScheme.surface,
           title: Text(
             l10n.addBusinessTitle.toUpperCase(),
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               dialogContext,
             ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           content: Text(
             l10n.confirmAddBusiness,
-            style: BauhausDesign.getTextTheme(dialogContext).bodyMedium,
+            style: TerminalTheme.textTheme(dialogContext).bodyMedium,
           ),
           actions: [
             BauhausActionButton(

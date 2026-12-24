@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/pricing/providers/pricing_live_data_providers.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class PriceHistoryView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -22,7 +22,7 @@ class PriceHistoryView extends ConsumerStatefulWidget {
 
 class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
     with SingleTickerProviderStateMixin {
-  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentRed = TerminalTheme.error;
 
   late final TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
@@ -117,7 +117,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
             );
           }
         },
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _buildHeader(l10n)),
@@ -196,7 +196,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                     Expanded(
                       child: Text(
                         l10n.priceHistoryTitle,
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -213,7 +213,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                     Expanded(
                       child: Text(
                         l10n.trackPricingChanges,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -234,7 +234,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                       ),
                       child: Text(
                         l10n.systemActive.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
                               fontWeight: FontWeight.w800,
@@ -283,25 +283,25 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
       {
         'title': l10n.totalChanges,
         'value': custom.toString(),
-        'color': BauhausDesign.secondary,
+        'color': TerminalTheme.secondary,
         'icon': Icons.history_outlined,
       },
       {
         'title': l10n.pendingUpdatesLabel,
         'value': updated.toString(),
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
         'icon': Icons.update_outlined,
       },
       {
         'title': l10n.moduleMetricActionableItems,
         'value': violations.toString(),
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
         'icon': Icons.warning_amber_outlined,
       },
       {
         'title': l10n.moduleMetricCompliance,
         'value': '${compliance.toStringAsFixed(1)}%',
-        'color': BauhausDesign.info,
+        'color': TerminalTheme.info,
         'icon': Icons.verified_outlined,
       },
     ];
@@ -357,7 +357,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                       card['value'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w900,
@@ -367,7 +367,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                       card['title'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -404,7 +404,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
         labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         labelColor: Theme.of(context).colorScheme.surface,
         unselectedLabelColor: Theme.of(context).colorScheme.onSurface,
-        labelStyle: BauhausDesign.getTextTheme(
+        labelStyle: TerminalTheme.textTheme(
           context,
         ).labelSmall?.copyWith(fontWeight: FontWeight.w900),
         tabs: [
@@ -519,7 +519,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: selected
                 ? Theme.of(context).colorScheme.surface
                 : Theme.of(context).colorScheme.onSurface,
@@ -572,7 +572,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                               .trim(),
                           overflow: TextOverflow.ellipsis,
                           style:
-                              (BauhausDesign.getTextTheme(context).labelSmall ??
+                              (TerminalTheme.textTheme(context).labelSmall ??
                                       TextStyle(fontSize: 12))
                                   .copyWith(
                                     color: Theme.of(
@@ -603,7 +603,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                           '${record.supportItemNumber} · ${record.supportItemName}',
                           overflow: TextOverflow.ellipsis,
                           style:
-                              (BauhausDesign.getTextTheme(context).labelSmall ??
+                              (TerminalTheme.textTheme(context).labelSmall ??
                                       TextStyle(fontSize: 12))
                                   .copyWith(
                                     color: Theme.of(
@@ -720,7 +720,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
     required ValueChanged<String?> onChanged,
   }) {
     final baseStyle =
-        BauhausDesign.getTextTheme(context).labelSmall ??
+        TerminalTheme.textTheme(context).labelSmall ??
         TextStyle(fontSize: 12);
     final dropdownTextStyle = baseStyle.copyWith(
       color: Theme.of(context).colorScheme.onSurface,
@@ -780,7 +780,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
         children: [
           Text(
             title.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
@@ -788,7 +788,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
           const SizedBox(height: 4),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
@@ -796,7 +796,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
           const SizedBox(height: 2),
           Text(
             secondary,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -832,7 +832,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -843,7 +843,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -853,7 +853,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
                   time == null
                       ? AppLocalizations.of(context)!.moduleNoDataYet
                       : _formatDate(time),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -874,7 +874,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
             ),
             child: Text(
               status.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.surface,
               ),
             ),
@@ -889,12 +889,12 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
     final normalized = status.trim().toLowerCase();
     if (normalized == l10n.moduleStatusHealthy.toLowerCase() ||
         normalized.contains('healthy')) {
-      return BauhausDesign.success;
+      return TerminalTheme.success;
     }
     if (normalized == l10n.moduleStatusNeedsAction.toLowerCase() ||
         normalized.contains('unhealthy') ||
         normalized.contains('needs')) {
-      return BauhausDesign.warning;
+      return TerminalTheme.warning;
     }
     return Theme.of(context).colorScheme.onSurface;
   }
@@ -913,7 +913,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),

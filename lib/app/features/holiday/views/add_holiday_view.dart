@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AddHolidayScreen extends ConsumerStatefulWidget {
   final Function(Map<String, String>) addHoliday;
@@ -61,13 +62,13 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
       appBar: AppBar(
         title: Text(
           'Add Holiday',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -102,14 +103,14 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
                     Container(
                       padding: const EdgeInsets.all(BauhausDesign.space3),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                        color: TerminalTheme.secondary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(
                           BauhausDesign.radiusMd,
                         ),
                       ),
                       child: Icon(
                         Icons.add_circle,
-                        color: BauhausDesign.secondary,
+                        color: TerminalTheme.secondary,
                         size: 32,
                       ),
                     ),
@@ -120,13 +121,13 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
                         children: [
                           Text(
                             'New Entry',
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).headlineSmall,
                           ),
                           Text(
                             'Create a new holiday entry',
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -146,7 +147,7 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
               // Form Fields
               Text(
                 'Holiday Details',
-                style: BauhausDesign.getTextTheme(context).labelLarge,
+                style: TerminalTheme.textTheme(context).labelLarge,
               ),
               const SizedBox(height: BauhausDesign.space2),
               BauhausTextField(
@@ -249,11 +250,11 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
             SnackBar(
               content: Text(
                 'Holiday created successfully',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.surface,
                 ),
               ),
-              backgroundColor: BauhausDesign.success,
+              backgroundColor: TerminalTheme.success,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -272,11 +273,11 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
           SnackBar(
             content: Text(
               'Failed to add holiday',
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.surface,
               ),
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),

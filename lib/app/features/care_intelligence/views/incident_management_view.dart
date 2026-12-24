@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/care_intelligence/viewmodels/incident_management_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class IncidentManagementView extends ConsumerStatefulWidget {
   const IncidentManagementView({super.key});
@@ -40,13 +40,13 @@ class _IncidentManagementViewState
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
         title: Text(
           'INCIDENT MANAGEMENT',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -124,14 +124,14 @@ class _IncidentManagementViewState
               children: [
                 const Icon(
                   Icons.analytics_outlined,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   size: 28,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'SMART INSIGHTS',
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).titleMedium?.copyWith(fontWeight: FontWeight.w900),
                   ),
@@ -157,7 +157,7 @@ class _IncidentManagementViewState
           contentPadding: const EdgeInsets.all(16),
           leading: const Icon(
             Icons.warning_amber_rounded,
-            color: BauhausDesign.error,
+            color: TerminalTheme.error,
           ),
           title: Text(
             incident.category,

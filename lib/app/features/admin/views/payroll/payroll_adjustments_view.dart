@@ -6,6 +6,7 @@ import '../../viewmodels/payroll_adjustment_view_model.dart';
 import 'payroll_audit_tab.dart';
 import 'payroll_new_adjustment_tab.dart';
 import 'payroll_benchmark_tab.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Org-scoped admin surface for payroll adjustments (audit-trailed bulk pay
 /// changes) and NDIA cost-model benchmarking.
@@ -68,12 +69,12 @@ class _PayrollAdjustmentsViewState extends ConsumerState<PayrollAdjustmentsView>
       appBar: AppBar(
         title: Text(
           l10n.payrollAdjustmentsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: cs.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: cs.onPrimary,
         systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         scrolledUnderElevation: 0,
@@ -92,7 +93,7 @@ class _PayrollAdjustmentsViewState extends ConsumerState<PayrollAdjustmentsView>
               ),
               child: Container(
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   border: Border(
                     bottom: BorderSide(color: cs.onSurface, width: 2),
                   ),
@@ -102,14 +103,14 @@ class _PayrollAdjustmentsViewState extends ConsumerState<PayrollAdjustmentsView>
                   isScrollable: true,
                   labelColor: cs.onSecondary,
                   unselectedLabelColor: cs.onSecondary.withValues(alpha: 0.7),
-                  labelStyle: BauhausDesign.getTextTheme(
+                  labelStyle: TerminalTheme.textTheme(
                     context,
                   ).labelLarge?.copyWith(fontWeight: FontWeight.w900),
-                  unselectedLabelStyle: BauhausDesign.getTextTheme(
+                  unselectedLabelStyle: TerminalTheme.textTheme(
                     context,
                   ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
                   indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: const BoxDecoration(color: BauhausDesign.accent),
+                  indicator: const BoxDecoration(color: TerminalTheme.accent),
                   indicatorPadding: EdgeInsets.zero,
                   dividerHeight: 0,
                   tabs: [

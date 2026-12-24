@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/analytics/models/analytics_models.dart';
 import 'package:carenest/app/features/analytics/widgets/bauhaus_container.dart';
 import 'package:carenest/app/features/analytics/widgets/bauhaus_empty_state.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class UtilizationGauge extends StatelessWidget {
   final List<UtilizationMetric> metrics;
@@ -24,8 +24,8 @@ class UtilizationGauge extends StatelessWidget {
     final isOverutilized = avgUtilization > 90;
     final isUnderutilized = avgUtilization < 60;
     final statusColor = isOverutilized
-        ? BauhausDesign.error
-        : (isUnderutilized ? BauhausDesign.secondary : BauhausDesign.success);
+        ? TerminalTheme.error
+        : (isUnderutilized ? TerminalTheme.secondary : TerminalTheme.success);
     final statusText = isOverutilized
         ? 'OVERLOADED'
         : (isUnderutilized ? 'UNDERUTILIZED' : 'HEALTHY');
@@ -39,7 +39,7 @@ class UtilizationGauge extends StatelessWidget {
             children: [
               Text(
                 'RESOURCE UTILIZATION',
-                style: BauhausDesign.getTextTheme(context).headlineSmall
+                style: TerminalTheme.textTheme(context).headlineSmall
                     ?.copyWith(
                       fontWeight: FontWeight.w900,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -67,7 +67,7 @@ class UtilizationGauge extends StatelessWidget {
             children: [
               Text(
                 '${avgUtilization.toStringAsFixed(1)}%',
-                style: BauhausDesign.getTextTheme(context).displayMedium
+                style: TerminalTheme.textTheme(context).displayMedium
                     ?.copyWith(
                       fontWeight: FontWeight.w900,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -79,7 +79,7 @@ class UtilizationGauge extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: Text(
                   'AVG. RATE',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -99,7 +99,7 @@ class UtilizationGauge extends StatelessWidget {
           const SizedBox(height: 24),
           Text(
             'TEAM BREAKDOWN',
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).labelSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -118,7 +118,7 @@ class UtilizationGauge extends StatelessWidget {
                         flex: 3,
                         child: Text(
                           m.employeeName,
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
@@ -144,10 +144,10 @@ class UtilizationGauge extends StatelessWidget {
                                 height: 8,
                                 decoration: BoxDecoration(
                                   color: m.utilizationRate > 90
-                                      ? BauhausDesign.error
+                                      ? TerminalTheme.error
                                       : (m.utilizationRate < 50
-                                            ? BauhausDesign.secondary
-                                            : BauhausDesign.success),
+                                            ? TerminalTheme.secondary
+                                            : TerminalTheme.success),
                                 ),
                               ),
                             ),
@@ -160,7 +160,7 @@ class UtilizationGauge extends StatelessWidget {
                         child: Text(
                           '${m.utilizationRate.toStringAsFixed(0)}%',
                           textAlign: TextAlign.right,
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).labelSmall?.copyWith(fontWeight: FontWeight.bold),
                         ),

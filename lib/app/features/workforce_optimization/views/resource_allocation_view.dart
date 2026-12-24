@@ -6,6 +6,7 @@ import 'package:carenest/app/features/workforce_optimization/viewmodels/resource
 import 'package:carenest/app/core/providers/organization_provider.dart';
 import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ResourceAllocationView extends ConsumerStatefulWidget {
   const ResourceAllocationView({super.key});
@@ -49,13 +50,13 @@ class _ResourceAllocationViewState
       appBar: AppBar(
         title: Text(
           'Resource Allocation',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -111,7 +112,7 @@ class _ResourceAllocationViewState
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: BauhausDesign.error),
+          const Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
           const SizedBox(height: 16),
           Text(
             'Error loading data',
@@ -141,15 +142,15 @@ class _ResourceAllocationViewState
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            BauhausDesign.secondaryDeep,
-            BauhausDesign.secondaryDeep.withValues(alpha: 0.8),
+            TerminalTheme.secondaryDeep,
+            TerminalTheme.secondaryDeep.withValues(alpha: 0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: BauhausDesign.secondaryDeep.withValues(alpha: 0.3),
+            color: TerminalTheme.secondaryDeep.withValues(alpha: 0.3),
             offset: const Offset(0, 4),
           ),
         ],
@@ -238,7 +239,7 @@ class _ResourceAllocationViewState
                 _buildWorkloadMetric(
                   'Average Score',
                   '${((state.metrics?.averageScore ?? 0) * 100).toStringAsFixed(0)}%',
-                  BauhausDesign.success,
+                  TerminalTheme.success,
                   Icons.balance,
                 ),
               ],
@@ -337,11 +338,11 @@ class _ResourceAllocationViewState
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: BauhausDesign.secondaryDeep.withValues(alpha: 0.1),
+              color: TerminalTheme.secondaryDeep.withValues(alpha: 0.1),
             ),
             child: Icon(
               Icons.lightbulb_outline,
-              color: BauhausDesign.secondaryDeep,
+              color: TerminalTheme.secondaryDeep,
               size: 24,
             ),
           ),
@@ -371,7 +372,7 @@ class _ResourceAllocationViewState
           ),
           const Icon(
             Icons.arrow_forward,
-            color: BauhausDesign.secondaryDeep,
+            color: TerminalTheme.secondaryDeep,
             size: 20,
           ),
         ],
@@ -417,7 +418,7 @@ class _ResourceAllocationViewState
             icon: const Icon(Icons.auto_fix_high),
             label: Text(AppLocalizations.of(context)!.optimize),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.neutral,
+              backgroundColor: TerminalTheme.neutral,
               foregroundColor: Theme.of(context).colorScheme.surface,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(),
@@ -431,9 +432,9 @@ class _ResourceAllocationViewState
             icon: const Icon(Icons.download),
             label: Text(AppLocalizations.of(context)!.export),
             style: OutlinedButton.styleFrom(
-              foregroundColor: BauhausDesign.neutral,
+              foregroundColor: TerminalTheme.neutral,
               padding: const EdgeInsets.symmetric(vertical: 16),
-              side: const BorderSide(color: BauhausDesign.neutral),
+              side: const BorderSide(color: TerminalTheme.neutral),
               shape: RoundedRectangleBorder(),
             ),
           ),

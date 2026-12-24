@@ -1,5 +1,4 @@
 import 'package:carenest/app/core/utils/Services/signup_result.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/services/firebase_auth_service.dart';
@@ -9,6 +8,7 @@ import 'package:carenest/app/features/auth/models/signup_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class SignupViewModel extends Notifier<int> {
   final SignupModel model = SignupModel();
@@ -121,7 +121,7 @@ class SignupViewModel extends Notifier<int> {
                 success: false,
                 title: l10n.errorTitle,
                 message: l10n.signupInvalidOrganizationCode,
-                surfaceColor: BauhausDesign.error,
+                surfaceColor: TerminalTheme.error,
               );
             }
           }
@@ -158,7 +158,7 @@ class SignupViewModel extends Notifier<int> {
               success: false,
               title: l10n.errorTitle,
               message: l10n.signupInvalidResponse,
-              surfaceColor: BauhausDesign.error,
+              surfaceColor: TerminalTheme.error,
             );
           } else if (success.containsKey('success') ||
               success.containsKey('userId')) {
@@ -198,7 +198,7 @@ class SignupViewModel extends Notifier<int> {
               success: true,
               title: l10n.successTitle,
               message: message,
-              surfaceColor: BauhausDesign.success,
+              surfaceColor: TerminalTheme.success,
             );
           } else {
             debugPrint(
@@ -208,7 +208,7 @@ class SignupViewModel extends Notifier<int> {
               success: false,
               title: l10n.errorTitle,
               message: l10n.signupInvalidResponse,
-              surfaceColor: BauhausDesign.error,
+              surfaceColor: TerminalTheme.error,
             );
           }
         } else {
@@ -216,7 +216,7 @@ class SignupViewModel extends Notifier<int> {
             success: false,
             title: l10n.errorTitle,
             message: l10n.passwordsDoNotMatch,
-            surfaceColor: BauhausDesign.error,
+            surfaceColor: TerminalTheme.error,
           );
         }
       } else {
@@ -224,7 +224,7 @@ class SignupViewModel extends Notifier<int> {
           success: false,
           title: l10n.errorTitle,
           message: l10n.signupFormInvalid,
-          surfaceColor: BauhausDesign.error,
+          surfaceColor: TerminalTheme.error,
         );
       }
     } finally {

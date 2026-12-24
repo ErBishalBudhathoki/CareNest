@@ -12,6 +12,7 @@ import 'package:carenest/app/features/realtime_portal/viewmodels/messaging_viewm
 import 'package:carenest/app/features/realtime_portal/widgets/message_bubble.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Secure Messaging View
 /// Role-aware secure messaging between client and assigned worker.
@@ -497,13 +498,13 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
         appBar: AppBar(
           title: Text(
             'Secure Messaging',
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onPrimary,
               fontWeight: FontWeight.w800,
             ),
           ),
           centerTitle: true,
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
@@ -518,7 +519,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
         ),
         body: const Center(
           child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(BauhausDesign.primary),
+            valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
           ),
         ),
       );
@@ -530,13 +531,13 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
         appBar: AppBar(
           title: Text(
             'Secure Messaging',
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onPrimary,
               fontWeight: FontWeight.w800,
             ),
           ),
           centerTitle: true,
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
@@ -561,7 +562,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                   Icon(
                     Icons.error_outline,
                     size: 48,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                   ),
                   SizedBox(height: BauhausDesign.space4),
                   Text(
@@ -577,7 +578,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                   ElevatedButton(
                     onPressed: _bootstrap,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: BauhausDesign.primary,
+                      backgroundColor: TerminalTheme.primary,
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -614,7 +615,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           children: [
             Text(
               'Secure Messaging',
-              style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onPrimary,
                 fontWeight: FontWeight.w800,
               ),
@@ -623,7 +624,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
               widget.userType.toLowerCase() == 'worker'
                   ? 'CLIENT COMMUNICATION'
                   : 'WORKER COMMUNICATION',
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 color: Theme.of(
                   context,
@@ -634,7 +635,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           ],
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -675,7 +676,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           ? const Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  BauhausDesign.primary,
+                  TerminalTheme.primary,
                 ),
               ),
             )
@@ -699,12 +700,12 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
               Icon(
                 Icons.chat_bubble_outline,
                 size: 64,
-                color: BauhausDesign.primary,
+                color: TerminalTheme.primary,
               ),
               SizedBox(height: BauhausDesign.space4),
               Text(
                 'No Conversations',
-                style: BauhausDesign.getTextTheme(context).headlineLarge
+                style: TerminalTheme.textTheme(context).headlineLarge
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
@@ -726,7 +727,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
     }
 
     return RefreshIndicator(
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       onRefresh: _loadConversations,
       child: ListView.builder(
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -804,7 +805,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.primaryRed,
+                      color: TerminalTheme.error,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
                         width: BauhausDesign.borderThin,
@@ -812,7 +813,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                     ),
                     child: Text(
                       unread.toString(),
-                      style: BauhausDesign.neoMonoStyle(
+                      style: TerminalTheme.neoMonoStyle(
                         context,
                         color: Theme.of(context).colorScheme.onTertiary,
                         fontSize: BauhausDesign.fontXs,
@@ -851,13 +852,13 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.lock, color: BauhausDesign.success, size: 16),
+              Icon(Icons.lock, color: TerminalTheme.success, size: 16),
               SizedBox(width: 8),
               Text(
                 'ENCRYPTED CHANNEL ACTIVE',
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                 ),
@@ -961,7 +962,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outline,
                       width: BauhausDesign.borderThick,
@@ -999,11 +1000,11 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
         ),
         title: Row(
           children: [
-            Icon(Icons.lock, color: BauhausDesign.success, size: 24),
+            Icon(Icons.lock, color: TerminalTheme.success, size: 24),
             SizedBox(width: 12),
             Text(
               'SECURITY INFO',
-              style: BauhausDesign.getTextTheme(context).headlineMedium
+              style: TerminalTheme.textTheme(context).headlineMedium
                   ?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -1034,7 +1035,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             style: TextButton.styleFrom(
-              foregroundColor: BauhausDesign.primary,
+              foregroundColor: TerminalTheme.primary,
               textStyle: GoogleFonts.inter(fontWeight: FontWeight.bold),
             ),
             child: Text(AppLocalizations.of(context)!.closeCaps),
@@ -1049,7 +1050,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
       padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
       child: Row(
         children: [
-          Icon(Icons.check_circle, color: BauhausDesign.success, size: 18),
+          Icon(Icons.check_circle, color: TerminalTheme.success, size: 18),
           SizedBox(width: 10),
           Expanded(
             child: Text(

@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/care_intelligence/viewmodels/intelligence_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class HealthMonitoringView extends ConsumerStatefulWidget {
   const HealthMonitoringView({super.key});
@@ -41,13 +41,13 @@ class _HealthMonitoringViewState extends ConsumerState<HealthMonitoringView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
         title: Text(
           'HEALTH MONITORING',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -91,7 +91,7 @@ class _HealthMonitoringViewState extends ConsumerState<HealthMonitoringView> {
                     title: 'HEART RATE',
                     value: '72 BPM',
                     status: 'Stable',
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     icon: Icons.favorite_outline,
                   ),
                   const SizedBox(height: 16),
@@ -99,7 +99,7 @@ class _HealthMonitoringViewState extends ConsumerState<HealthMonitoringView> {
                     title: 'BLOOD PRESSURE',
                     value: '120/80',
                     status: 'Normal',
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     icon: Icons.speed,
                   ),
                   const SizedBox(height: 16),
@@ -107,7 +107,7 @@ class _HealthMonitoringViewState extends ConsumerState<HealthMonitoringView> {
                     title: 'SLEEP PATTERN',
                     value: '6.5 Hours',
                     status: 'Decreased',
-                    color: BauhausDesign.warning,
+                    color: TerminalTheme.warning,
                     icon: Icons.nightlight_outlined,
                   ),
                 ],
@@ -127,15 +127,15 @@ class _HealthMonitoringViewState extends ConsumerState<HealthMonitoringView> {
               children: [
                 const Icon(
                   Icons.monitor_heart_outlined,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   size: 28,
                 ),
                 const SizedBox(width: 12),
                 Text(
                   'HEALTH STATUS: OPTIMAL',
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         fontWeight: FontWeight.w900,
                       ),
                 ),
@@ -197,7 +197,7 @@ class _HealthMonitoringViewState extends ConsumerState<HealthMonitoringView> {
                   ),
                   Text(
                     value,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).headlineSmall?.copyWith(fontWeight: FontWeight.w900),
                   ),

@@ -21,6 +21,7 @@ import '../repositories/client_portal_repository.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 InputDecoration _activeInputDecoration(BuildContext context, String hint) {
   final colorScheme = Theme.of(context).colorScheme;
@@ -94,7 +95,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.actionSuccessful),
-            backgroundColor: BauhausDesign.success,
+            backgroundColor: TerminalTheme.success,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -108,7 +109,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.error.toString()),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -123,7 +124,7 @@ class _ClientInvoiceDetailViewState
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         centerTitle: true,
         shape: Border(
           bottom: BorderSide(
@@ -145,7 +146,7 @@ class _ClientInvoiceDetailViewState
         ),
         title: Text(
           'INVOICE DETAIL',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
             letterSpacing: 1,
@@ -311,7 +312,7 @@ class _ClientInvoiceDetailViewState
               children: [
                 Text(
                   'TOTAL AMOUNT',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: colorScheme.onInverseSurface.withValues(
                           alpha: 0.7,
@@ -359,7 +360,7 @@ class _ClientInvoiceDetailViewState
       children: [
         Text(
           label,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: isBold
                 ? Theme.of(context).colorScheme.onSurface
                 : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -368,7 +369,7 @@ class _ClientInvoiceDetailViewState
         ),
         Text(
           '\$${amount.toStringAsFixed(2)}',
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
@@ -387,7 +388,7 @@ class _ClientInvoiceDetailViewState
         children: [
           Text(
             'INVOICE DETAILS',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 1,
             ),
@@ -431,7 +432,7 @@ class _ClientInvoiceDetailViewState
         children: [
           Text(
             'INVOICE PDF',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 1,
             ),
@@ -480,7 +481,7 @@ class _ClientInvoiceDetailViewState
         children: [
           Text(
             'RECEIPTS',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 1,
             ),
@@ -491,7 +492,7 @@ class _ClientInvoiceDetailViewState
               if (urls.isEmpty) {
                 return Text(
                   'No receipts attached to this invoice.',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -527,7 +528,7 @@ class _ClientInvoiceDetailViewState
                           Container(
                             padding: const EdgeInsets.all(BauhausDesign.space2),
                             decoration: BoxDecoration(
-                              color: BauhausDesign.primary.withValues(
+                              color: TerminalTheme.primary.withValues(
                                 alpha: 0.1,
                               ),
                               borderRadius: BorderRadius.circular(
@@ -536,7 +537,7 @@ class _ClientInvoiceDetailViewState
                             ),
                             child: const Icon(
                               Icons.receipt_long,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               size: 18,
                             ),
                           ),
@@ -544,7 +545,7 @@ class _ClientInvoiceDetailViewState
                           Expanded(
                             child: Text(
                               'Receipt ${index + 1}',
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodyMedium
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
@@ -572,7 +573,7 @@ class _ClientInvoiceDetailViewState
                 const SizedBox(width: BauhausDesign.space2),
                 Text(
                   'Loading receipts...',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -581,9 +582,9 @@ class _ClientInvoiceDetailViewState
             ),
             error: (_, _) => Text(
               'Unable to load receipts right now.',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
-              ).bodyMedium?.copyWith(color: BauhausDesign.error),
+              ).bodyMedium?.copyWith(color: TerminalTheme.error),
             ),
           ),
         ],
@@ -602,13 +603,13 @@ class _ClientInvoiceDetailViewState
         Container(
           padding: const EdgeInsets.all(BauhausDesign.space2),
           decoration: BoxDecoration(
-            color: BauhausDesign.primary.withValues(alpha: 0.1),
+            color: TerminalTheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
-              color: BauhausDesign.primary.withValues(alpha: 0.3),
+              color: TerminalTheme.primary.withValues(alpha: 0.3),
             ),
           ),
-          child: Icon(icon, color: BauhausDesign.primary, size: 18),
+          child: Icon(icon, color: TerminalTheme.primary, size: 18),
         ),
         const SizedBox(width: BauhausDesign.space3),
         Expanded(
@@ -617,13 +618,13 @@ class _ClientInvoiceDetailViewState
             children: [
               Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               Text(
                 value,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).bodyMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
@@ -711,10 +712,10 @@ class _ClientInvoiceDetailViewState
               vertical: BauhausDesign.space1,
             ),
             decoration: BoxDecoration(
-              color: BauhausDesign.secondary.withValues(alpha: 0.1),
+              color: TerminalTheme.secondary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               border: Border.all(
-                color: BauhausDesign.secondary.withValues(alpha: 0.3),
+                color: TerminalTheme.secondary.withValues(alpha: 0.3),
               ),
             ),
             child: Center(
@@ -727,9 +728,9 @@ class _ClientInvoiceDetailViewState
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: BauhausDesign.getTextTheme(context).labelMedium
+                style: TerminalTheme.textTheme(context).labelMedium
                     ?.copyWith(
-                      color: BauhausDesign.secondary,
+                      color: TerminalTheme.secondary,
                       fontWeight: FontWeight.w800,
                     ),
               ),
@@ -742,7 +743,7 @@ class _ClientInvoiceDetailViewState
               children: [
                 Text(
                   description,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                   maxLines: 2,
@@ -751,7 +752,7 @@ class _ClientInvoiceDetailViewState
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -760,7 +761,7 @@ class _ClientInvoiceDetailViewState
                   const SizedBox(height: 2),
                   Text(
                     'Hours Worked: ${effectiveHours.toStringAsFixed(effectiveHours % 1 == 0 ? 0 : 2)}',
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
@@ -898,7 +899,7 @@ class _ClientInvoiceDetailViewState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.success.withValues(alpha: 0.12),
+                  color: TerminalTheme.success.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
@@ -906,7 +907,7 @@ class _ClientInvoiceDetailViewState
                 ),
                 child: const Icon(
                   Icons.lock_outline,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   size: 20,
                 ),
               ),
@@ -914,7 +915,7 @@ class _ClientInvoiceDetailViewState
               Expanded(
                 child: Text(
                   'PAY ONLINE',
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.0,
@@ -926,14 +927,14 @@ class _ClientInvoiceDetailViewState
           const SizedBox(height: BauhausDesign.space3),
           Text(
             'Amount due: \$${balance.toStringAsFixed(2)}',
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).bodyMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
             'Secure card payment. You will be redirected to Stripe to complete payment.',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -1006,7 +1007,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString()),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -1045,7 +1046,7 @@ class _ClientInvoiceDetailViewState
           children: [
             Text(
               'Please provide a reason for the dispute:',
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
             const SizedBox(height: BauhausDesign.space4),
             TextField(
@@ -1130,7 +1131,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Invoice PDF file was not found on this device.'),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
         return;
@@ -1141,7 +1142,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Invoice PDF file is empty.'),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
         return;
@@ -1164,7 +1165,7 @@ class _ClientInvoiceDetailViewState
           ),
           backgroundColor: savedPath == null
               ? Theme.of(context).colorScheme.inverseSurface
-              : BauhausDesign.success,
+              : TerminalTheme.success,
         ),
       );
     } catch (e) {
@@ -1177,7 +1178,7 @@ class _ClientInvoiceDetailViewState
           content: Text(isCancel ? 'Save cancelled' : 'Error downloading PDF: $e'),
           backgroundColor: isCancel
               ? Theme.of(context).colorScheme.inverseSurface
-              : BauhausDesign.error,
+              : TerminalTheme.error,
         ),
       );
     }
@@ -1195,7 +1196,7 @@ class _ClientInvoiceDetailViewState
           content: Text(
             'Organization is missing. Please refresh or sign in again.',
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return null;
@@ -1214,7 +1215,7 @@ class _ClientInvoiceDetailViewState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Preparing PDF for ${invoice.invoiceNumber}...'),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -1232,7 +1233,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result['message'] ?? 'Unable to load invoice PDF'),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
         return null;
@@ -1245,7 +1246,7 @@ class _ClientInvoiceDetailViewState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error preparing invoice PDF: $e'),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return null;
@@ -1321,16 +1322,16 @@ class _ClientInvoiceDetailViewState
   Color _getStatusColor(BuildContext context, String status) {
     switch (status.toLowerCase()) {
       case 'approved':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'paid':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'overdue':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       case 'disputed':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case 'pending_approval':
       case 'generated':
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       default:
         return Theme.of(context).colorScheme.inverseSurface;
     }
@@ -1466,7 +1467,7 @@ class _SecureReceiptViewerPageState
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         centerTitle: true,
         shape: Border(
           bottom: BorderSide(
@@ -1488,7 +1489,7 @@ class _SecureReceiptViewerPageState
         ),
         title: Text(
           'RECEIPT',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
             letterSpacing: 1,

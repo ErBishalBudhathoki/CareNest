@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/care_intelligence/viewmodels/medication_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class MedicationManagementView extends ConsumerStatefulWidget {
   const MedicationManagementView({super.key});
@@ -46,13 +46,13 @@ class _MedicationManagementViewState
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
         title: Text(
           'MEDICATION MGMT',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -121,7 +121,7 @@ class _MedicationManagementViewState
           children: [
             const Icon(
               Icons.health_and_safety_outlined,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               size: 48,
             ),
             const SizedBox(width: 20),
@@ -131,9 +131,9 @@ class _MedicationManagementViewState
                 children: [
                   Text(
                     '92% SAFETY SCORE',
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           fontWeight: FontWeight.w900,
                         ),
                   ),
@@ -161,7 +161,7 @@ class _MedicationManagementViewState
         child: ListTile(
           leading: const Icon(
             Icons.medication_outlined,
-            color: BauhausDesign.warning,
+            color: TerminalTheme.warning,
           ),
           title: Text(
             alert.title ?? 'Medication Alert',
@@ -177,14 +177,14 @@ class _MedicationManagementViewState
                   backgroundColor: Theme.of(context).colorScheme.surface,
                   title: Text(
                     alert.title ?? 'Medication Alert',
-                    style: BauhausDesign.getTextTheme(dialogContext).titleLarge
+                    style: TerminalTheme.textTheme(dialogContext).titleLarge
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                   ),
                   content: Text(
                     alert.message ?? 'Details...',
-                    style: BauhausDesign.getTextTheme(dialogContext).bodyMedium
+                    style: TerminalTheme.textTheme(dialogContext).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -194,7 +194,7 @@ class _MedicationManagementViewState
                       onPressed: () => Navigator.of(dialogContext).pop(),
                       child: Text(
                         AppLocalizations.of(dialogContext)!.closeButton,
-                        style: BauhausDesign.getTextTheme(dialogContext)
+                        style: TerminalTheme.textTheme(dialogContext)
                             .labelLarge
                             ?.copyWith(
                               color: Theme.of(
@@ -232,7 +232,7 @@ class _MedicationManagementViewState
                 Text(
                   '${(complianceRate * 100).toStringAsFixed(0)}%',
                   style: const TextStyle(
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -245,7 +245,7 @@ class _MedicationManagementViewState
                 backgroundColor: Theme.of(
                   context,
                 ).colorScheme.outline.withValues(alpha: 0.2),
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
                 minHeight: 12,
               ),
             ),

@@ -738,7 +738,7 @@ class AddExpenseView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _AddExpenseViewBody(adminEmail: adminEmail, organizationId: organizationId, organizationName: organizationName, initialCategory: initialCategory, expenseToEdit: expenseToEdit, initialReceiptFilePaths: initialReceiptFilePaths, initialTitle: initialTitle, initialAmount: initialAmount, initialDate: initialDate, initialDescription: initialDescription),
     );
   }

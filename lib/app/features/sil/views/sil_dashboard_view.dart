@@ -17,6 +17,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// SIL management hub (Phase 4): properties, quotes and rosters of care.
 class SILDashboardView extends ConsumerStatefulWidget {
@@ -73,13 +74,13 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
       appBar: AppBar(
         title: Text(
           l10n.silManagement,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -103,10 +104,10 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
                 ).colorScheme.onPrimary.withValues(alpha: 0.65),
                 indicatorColor: Theme.of(context).colorScheme.onPrimary,
                 indicatorWeight: 4,
-                labelStyle: BauhausDesign.getTextTheme(
+                labelStyle: TerminalTheme.textTheme(
                   context,
                 ).labelLarge?.copyWith(fontWeight: FontWeight.w800),
-                unselectedLabelStyle: BauhausDesign.getTextTheme(
+                unselectedLabelStyle: TerminalTheme.textTheme(
                   context,
                 ).labelLarge?.copyWith(fontWeight: FontWeight.w600),
                 tabs: [
@@ -1615,13 +1616,13 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     if (emailSent == false) {
       messenger.showSnackBar(
         SnackBar(
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
           content: Text(
             dispatchL10n.silDispatchEmailFailed(
               invoice.invoiceNumber,
               emailError.isNotEmpty ? emailError : dispatchL10n.silDispatchError,
             ),
-            style: const TextStyle(color: BauhausDesign.textDark),
+            style: const TextStyle(color: TerminalTheme.textDark),
           ),
         ),
       );

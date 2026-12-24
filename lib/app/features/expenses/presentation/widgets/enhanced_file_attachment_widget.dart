@@ -10,9 +10,9 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'file_types.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Enhanced file attachment widget that supports multiple file types
 /// including images, PDFs, and Word documents with file size limits
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class EnhancedFileAttachmentWidget extends StatefulWidget {
   final List<File>? initialFiles;
   final Function(List<File>) onFilesSelected;

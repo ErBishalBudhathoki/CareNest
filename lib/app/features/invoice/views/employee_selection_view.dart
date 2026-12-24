@@ -7,6 +7,7 @@ import 'package:carenest/app/features/invoice/models/employee_selection_model.da
 import 'package:carenest/app/features/invoice/viewmodels/employee_selection_viewmodel.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Bauhaus-styled Employee Selection View
 /// Implements bold geometric forms with high contrast design
@@ -57,12 +58,12 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
           SnackBar(
             content: Text(
               state.errorMessage,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.surface,
                 fontWeight: FontWeight.w500,
               ),
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -94,7 +95,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       scrolledUnderElevation: 0,
@@ -121,7 +122,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
         children: [
           Text(
             AppLocalizations.of(context)!.selectEmployeesAndClients,
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onPrimary,
               fontWeight: FontWeight.w800,
             ),
@@ -130,7 +131,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
           ),
           Text(
             AppLocalizations.of(context)!.chooseEmpAndClientsDesc,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(
                 context,
               ).colorScheme.onPrimary.withValues(alpha: 0.75),
@@ -189,7 +190,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space4),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                     border: Border.all(
                       color: Theme.of(context).colorScheme.onSurface,
@@ -208,7 +209,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                 const SizedBox(height: BauhausDesign.space4),
                 Text(
                   AppLocalizations.of(context)!.loadingEmployeesAndClients,
-                  style: BauhausDesign.getTextTheme(context).bodyLarge
+                  style: TerminalTheme.textTheme(context).bodyLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -243,7 +244,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.error,
+                  color: TerminalTheme.error,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
@@ -260,7 +261,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 AppLocalizations.of(context)!.errorLoadingEmployees,
-                style: BauhausDesign.getTextTheme(context).headlineLarge
+                style: TerminalTheme.textTheme(context).headlineLarge
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
@@ -270,7 +271,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               const SizedBox(height: BauhausDesign.space2),
               Text(
                 errorMessage,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
@@ -279,7 +280,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               BauhausButton(
                 text: AppLocalizations.of(context)!.retryButton,
                 icon: Icons.refresh_rounded,
-                backgroundColor: BauhausDesign.primary,
+                backgroundColor: TerminalTheme.primary,
                 onPressed: () {
                   ref
                       .read(
@@ -318,7 +319,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
@@ -335,7 +336,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 AppLocalizations.of(context)!.noEmployeesFound,
-                style: BauhausDesign.getTextTheme(context).headlineLarge
+                style: TerminalTheme.textTheme(context).headlineLarge
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
@@ -345,7 +346,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               const SizedBox(height: BauhausDesign.space2),
               Text(
                 AppLocalizations.of(context)!.noEmployeesAvailableDesc,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
@@ -368,7 +369,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
           border: Border.all(
             color: isSelected
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.onSurface,
             width: 2,
           ),
@@ -412,8 +413,8 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                       height: 48,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? BauhausDesign.primary
-                            : BauhausDesign.secondary,
+                            ? TerminalTheme.primary
+                            : TerminalTheme.secondary,
                         borderRadius: BorderRadius.circular(
                           BauhausDesign.radiusSm,
                         ),
@@ -428,7 +429,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                           employee.name.isNotEmpty
                               ? employee.name[0].toUpperCase()
                               : 'U',
-                          style: BauhausDesign.getTextTheme(context)
+                          style: TerminalTheme.textTheme(context)
                               .headlineLarge
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.surface,
@@ -444,7 +445,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                         children: [
                           Text(
                             employee.name,
-                            style: BauhausDesign.getTextTheme(context).bodyLarge
+                            style: TerminalTheme.textTheme(context).bodyLarge
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
@@ -455,7 +456,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                           const SizedBox(height: 2),
                           Text(
                             employee.email,
-                            style: BauhausDesign.getTextTheme(context).bodySmall
+                            style: TerminalTheme.textTheme(context).bodySmall
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
@@ -491,7 +492,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
       height: 28,
       decoration: BoxDecoration(
         color: isSelected
-            ? BauhausDesign.primary
+            ? TerminalTheme.primary
             : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
         border: Border.all(
@@ -520,7 +521,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -539,7 +540,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
             const SizedBox(width: BauhausDesign.space3),
             Text(
               AppLocalizations.of(context)!.loadingClientsText,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
@@ -574,7 +575,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               Expanded(
                 child: Text(
                   AppLocalizations.of(context)!.noClientsAssignedText,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -603,7 +604,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
             ),
             child: Text(
               AppLocalizations.of(context)!.selectClientsHeader,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.0,
@@ -645,7 +646,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
               color: isSelected
-                  ? BauhausDesign.accent
+                  ? TerminalTheme.accent
                   : Theme.of(
                       context,
                     ).colorScheme.onSurface.withValues(alpha: 0.3),
@@ -661,8 +662,8 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                 height: 36,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? BauhausDesign.accent
-                      : BauhausDesign.success,
+                      ? TerminalTheme.accent
+                      : TerminalTheme.success,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
@@ -686,7 +687,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                       client.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: isSelected
                                 ? Theme.of(context).colorScheme.onError
@@ -705,7 +706,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                         client.email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: isSelected
                                   ? Theme.of(
@@ -726,7 +727,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                 height: 22,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? BauhausDesign.accent
+                      ? TerminalTheme.accent
                       : Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
                   border: Border.all(
@@ -810,14 +811,14 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                       AppLocalizations.of(
                         context,
                       )!.employeeCount(selectedEmployeesCount),
-                      BauhausDesign.secondary,
+                      TerminalTheme.secondary,
                     ),
                     _buildStatsBadge(
                       '$selectedClientsCount',
                       AppLocalizations.of(
                         context,
                       )!.clientCount(selectedClientsCount),
-                      BauhausDesign.success,
+                      TerminalTheme.success,
                     ),
                   ],
                 ),
@@ -829,7 +830,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: BauhausDesign.success,
+                          color: TerminalTheme.success,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.onSurface,
@@ -845,9 +846,9 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                           AppLocalizations.of(
                             context,
                           )!.readyToGenerateInvoiceText,
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(
-                                color: BauhausDesign.success,
+                                color: TerminalTheme.success,
                                 fontWeight: FontWeight.w600,
                               ),
                           maxLines: 2,
@@ -865,7 +866,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
             text: AppLocalizations.of(context)!.continueButton,
             icon: Icons.arrow_forward_rounded,
             backgroundColor: hasSelectedClients
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(
                     context,
                   ).colorScheme.onSurface.withValues(alpha: 0.3),
@@ -895,7 +896,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
         children: [
           Text(
             count,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
@@ -903,7 +904,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
           const SizedBox(width: 4),
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w500,
             ),

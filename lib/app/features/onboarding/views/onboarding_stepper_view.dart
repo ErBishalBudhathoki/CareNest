@@ -12,6 +12,7 @@ import 'widgets/personal_details_form.dart';
 import 'widgets/superannuation_form.dart';
 import 'widgets/tax_details_form.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingStepperView extends ConsumerStatefulWidget {
   const OnboardingStepperView({super.key});
@@ -111,7 +112,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           subtitle:
               'Add your address and emergency contact so CareNest can keep your profile complete and ready for rostering.',
           iconAsset: 'assets/icons/command_desk_3d/id-card.png',
-          color: BauhausDesign.info,
+          color: TerminalTheme.info,
         ),
         const _OnboardingStageConfig(
           label: 'Bank details',
@@ -119,7 +120,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           subtitle:
               'Add the bank account your wages should be paid into. This only needs to be done once.',
           iconAsset: 'assets/icons/command_desk_3d/bank.png',
-          color: BauhausDesign.primaryDeep,
+          color: TerminalTheme.textDark,
         ),
         const _OnboardingStageConfig(
           label: 'Tax details',
@@ -127,7 +128,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           subtitle:
               'Enter your TFN and choose the tax scale that applies to you for payroll setup.',
           iconAsset: 'assets/icons/command_desk_3d/receipt.png',
-          color: BauhausDesign.accent,
+          color: TerminalTheme.accent,
         ),
         const _OnboardingStageConfig(
           label: 'Superannuation',
@@ -135,7 +136,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           subtitle:
               'Enter the super fund information CareNest needs to process your super contributions correctly.',
           iconAsset: 'assets/icons/command_desk_3d/money-bag.png',
-          color: BauhausDesign.secondary,
+          color: TerminalTheme.secondary,
         ),
         const _OnboardingStageConfig(
           label: 'Identity documents',
@@ -143,7 +144,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           subtitle:
               'Start with your core identity and background-check documents so your profile can be reviewed.',
           iconAsset: 'assets/icons/command_desk_3d/scroll.png',
-          color: BauhausDesign.secondaryDeep,
+          color: TerminalTheme.secondaryDeep,
         ),
         const _OnboardingStageConfig(
           label: 'Documents',
@@ -151,7 +152,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           subtitle:
               'Finish by uploading the certificates and compliance documents needed before onboarding can be submitted.',
           iconAsset: 'assets/icons/command_desk_3d/graduation-cap.png',
-          color: BauhausDesign.primary,
+          color: TerminalTheme.primary,
         ),
       ];
       final config = stepConfigs[currentStep];
@@ -280,14 +281,14 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: ${state.error}'),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.onboardingSubmitted),
-            backgroundColor: BauhausDesign.success,
+            backgroundColor: TerminalTheme.success,
           ),
         );
       }
@@ -368,7 +369,7 @@ class _OnboardingStageFrame extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: config.color,
-                  border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+                  border: Border.all(color: TerminalTheme.textDark, width: 1.5),
                 ),
                 child: Text(
                   config.label.toUpperCase(),
@@ -398,7 +399,7 @@ class _OnboardingStageFrame extends StatelessWidget {
             padding: const EdgeInsets.all(BauhausDesign.space3),
             decoration: BoxDecoration(
               color: config.color,
-              border: Border.all(color: BauhausDesign.textDark, width: 2),
+              border: Border.all(color: TerminalTheme.textDark, width: 2),
               boxShadow: const [BauhausDesign.shadowHardSm],
             ),
             child: Row(
@@ -467,9 +468,9 @@ class _OnboardingStageFrame extends StatelessWidget {
               margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
               decoration: BoxDecoration(
                 color: i <= stepIndex
-                    ? BauhausDesign.secondary
-                    : BauhausDesign.surfaceWhite,
-                border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+                    ? TerminalTheme.secondary
+                    : TerminalTheme.surfaceWhite,
+                border: Border.all(color: TerminalTheme.textDark, width: 1.5),
               ),
             ),
           ),

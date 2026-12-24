@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import '../../models/payroll_adjustment_state.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Tab 3 — NDIA cost-model benchmarking: is the workforce paid above the
 /// NDIA modelled cost of delivering support, and how much headroom is left
@@ -107,7 +107,7 @@ class _SummaryHeader extends StatelessWidget {
         children: [
           Text(
             l10n.payrollBenchmarkTitle,
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               color: cs.onSurface,
               fontWeight: FontWeight.w800,
             ),
@@ -115,7 +115,7 @@ class _SummaryHeader extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${l10n.payrollBenchmarkModel}: ${summary.modelVersion ?? '—'}',
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: cs.onSurfaceVariant,
               fontSize: 12,
@@ -152,7 +152,7 @@ class _SummaryHeader extends StatelessWidget {
                   value: '${summary.unmapped}',
                   icon: Icons.help_outline_rounded,
                   iconColor: summary.unmapped > 0
-                      ? BauhausDesign.warning
+                      ? TerminalTheme.warning
                       : null,
                 ),
               ),
@@ -163,7 +163,7 @@ class _SummaryHeader extends StatelessWidget {
                   value: '${summary.belowCostCount}',
                   icon: Icons.trending_down_rounded,
                   iconColor: summary.belowCostCount > 0
-                      ? BauhausDesign.error
+                      ? TerminalTheme.error
                       : cs.primary,
                 ),
               ),
@@ -176,7 +176,7 @@ class _SummaryHeader extends StatelessWidget {
                       '${summary.referenceItemName} '
                       '${summary.referenceCap != null ? '(${fmt(summary.referenceCap)})' : ''}'
                 : l10n.payrollBenchmarkReferenceFallback,
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: cs.onSurfaceVariant,
               fontSize: 12,
@@ -186,7 +186,7 @@ class _SummaryHeader extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '${l10n.payrollAverageHeadroom}: ${fmt(summary.averageHeadroom)}',
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 color: cs.primary,
                 fontSize: 12,
@@ -278,7 +278,7 @@ class _EmployeeRow extends StatelessWidget {
                 Text(
                   // Name (first + last) only — never the raw id.
                   row.employeeName ?? l10n.payrollEmployeeFallback,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: below ? cs.onErrorContainer : cs.onSurface,
                         fontWeight: FontWeight.w700,
@@ -293,7 +293,7 @@ class _EmployeeRow extends StatelessWidget {
                     if (row.currentBaseRate != null)
                       '${l10n.payrollCurrentRate}: ${fmt(row.currentBaseRate)}',
                   ].join('  •  '),
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     color: (below ? cs.onErrorContainer : cs.onSurfaceVariant)
                         .withValues(alpha: 0.85),
@@ -304,7 +304,7 @@ class _EmployeeRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     row.note!,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: (below ? cs.onErrorContainer : cs.onSurfaceVariant)
                           .withValues(alpha: 0.7),
@@ -330,7 +330,7 @@ class _EmployeeRow extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${l10n.payrollHeadroom}: ${fmt(row.headroom)}',
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     color: below ? cs.onErrorContainer : cs.onSurfaceVariant,
                     fontSize: 11,
@@ -341,7 +341,7 @@ class _EmployeeRow extends StatelessWidget {
                 Text(
                   '${l10n.payrollModelCost}: '
                   '${fmt(row.modelCostPerBillableHour)}',
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     color: (below ? cs.onErrorContainer : cs.onSurfaceVariant)
                         .withValues(alpha: 0.7),

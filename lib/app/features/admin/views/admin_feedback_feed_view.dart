@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 final adminFeedbackFeedProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
@@ -38,14 +39,14 @@ class AdminFeedbackFeedView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           'Client Feedback',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
             letterSpacing: 1.1,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -88,7 +89,7 @@ class AdminFeedbackFeedView extends ConsumerWidget {
           }
 
           return RefreshIndicator(
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             backgroundColor: Theme.of(context).colorScheme.surface,
             onRefresh: () async {
               ref.invalidate(adminFeedbackFeedProvider);
@@ -141,15 +142,15 @@ class _FeedbackCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary.withValues(alpha: 0.1),
+                  color: TerminalTheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
-                    color: BauhausDesign.primary.withValues(alpha: 0.3),
+                    color: TerminalTheme.primary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.rate_review_outlined,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   size: 20,
                 ),
               ),
@@ -160,14 +161,14 @@ class _FeedbackCard extends StatelessWidget {
                   children: [
                     Text(
                       serviceName,
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
                       ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       'Client: $clientName',
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -183,7 +184,7 @@ class _FeedbackCard extends StatelessWidget {
           const SizedBox(height: BauhausDesign.space3),
           Text(
             'Worker: $workerName',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -191,19 +192,19 @@ class _FeedbackCard extends StatelessWidget {
           if (comments.isNotEmpty)
             Text(
               comments,
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             )
           else
             Text(
               'No additional comments provided.',
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           const SizedBox(height: BauhausDesign.space3),
           Text(
             submittedAt,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -222,10 +223,10 @@ class _RatingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final safeRating = rating.clamp(0, 5);
     final color = safeRating >= 4
-        ? BauhausDesign.success
+        ? TerminalTheme.success
         : safeRating >= 3
-        ? BauhausDesign.warning
-        : BauhausDesign.error;
+        ? TerminalTheme.warning
+        : TerminalTheme.error;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -246,7 +247,7 @@ class _RatingPill extends StatelessWidget {
           const SizedBox(width: BauhausDesign.space1),
           Text(
             safeRating.toString(),
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.surface,
               fontWeight: FontWeight.w700,
             ),

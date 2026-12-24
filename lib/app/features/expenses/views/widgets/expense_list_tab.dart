@@ -7,8 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:carenest/app/features/expenses/models/expense_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Filterable, paginated expense list backed by the server-side filters.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class ExpenseListTab extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;

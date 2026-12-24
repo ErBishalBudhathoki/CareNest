@@ -13,6 +13,7 @@ import '../widgets/reliability_table.dart';
 import '../widgets/bauhaus_loader.dart';
 import '../widgets/bauhaus_empty_state.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AnalyticsDashboardView extends ConsumerWidget {
   const AnalyticsDashboardView({super.key});
@@ -27,13 +28,13 @@ class AnalyticsDashboardView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           'WORKFORCE ANALYTICS',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -77,7 +78,7 @@ class AnalyticsDashboardView extends ConsumerWidget {
                       children: [
                         Text(
                           'PERIOD:',
-                          style: BauhausDesign.getTextTheme(context).labelMedium
+                          style: TerminalTheme.textTheme(context).labelMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.w900,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -104,7 +105,7 @@ class AnalyticsDashboardView extends ConsumerWidget {
                             BauhausDesign.radiusSm,
                           ),
                           border: Border.all(
-                            color: BauhausDesign.error,
+                            color: TerminalTheme.error,
                             width: 2,
                           ),
                           boxShadow: const [BauhausDesign.shadowHardSm],
@@ -113,13 +114,13 @@ class AnalyticsDashboardView extends ConsumerWidget {
                           children: [
                             const Icon(
                               Icons.warning,
-                              color: BauhausDesign.error,
+                              color: TerminalTheme.error,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 'ALERT: REVENUE BELOW LABOR COST',
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .titleMedium
                                     ?.copyWith(
                                       fontWeight: FontWeight.bold,
@@ -224,7 +225,7 @@ class AnalyticsDashboardView extends ConsumerWidget {
           children: [
             Text(
               'SELECT PERIOD',
-              style: BauhausDesign.getTextTheme(context).headlineSmall
+              style: TerminalTheme.textTheme(context).headlineSmall
                   ?.copyWith(
                     fontWeight: FontWeight.w900,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -295,12 +296,12 @@ class _DashboardStatusStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.insights, color: BauhausDesign.secondary),
+          const Icon(Icons.insights, color: TerminalTheme.secondary),
           const SizedBox(width: BauhausDesign.space3),
           Expanded(
             child: Text(
               'Monitoring period',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -312,7 +313,7 @@ class _DashboardStatusStrip extends StatelessWidget {
               vertical: BauhausDesign.space1,
             ),
             decoration: BoxDecoration(
-              color: BauhausDesign.secondary,
+              color: TerminalTheme.secondary,
               border: Border.all(
                 color: Theme.of(context).colorScheme.outline,
                 width: 1,
@@ -320,7 +321,7 @@ class _DashboardStatusStrip extends StatelessWidget {
             ),
             child: Text(
               activeLabel,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSecondary,
                 fontWeight: FontWeight.w800,
               ),
@@ -356,7 +357,7 @@ class _FilterOption extends StatelessWidget {
           children: [
             Text(
               label,
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(
                   context,
@@ -397,7 +398,7 @@ class _DateFilterButton extends StatelessWidget {
           children: [
             Text(
               currentRange,
-              style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(
                   context,
@@ -426,22 +427,22 @@ class _ErrorBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return BauhausContainer(
       height: height,
-      color: BauhausDesign.error.withValues(alpha: 0.1),
+      color: TerminalTheme.error.withValues(alpha: 0.1),
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline, color: BauhausDesign.error, size: 32),
+            Icon(Icons.error_outline, color: TerminalTheme.error, size: 32),
             const SizedBox(height: 8),
             Text(
               'Error loading data',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             Text(
               error,
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).bodySmall?.copyWith(fontSize: 10),
             ),

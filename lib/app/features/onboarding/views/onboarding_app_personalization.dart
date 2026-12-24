@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../constants/onboarding_app_constants.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingAppPersonalization extends StatefulWidget {
   final VoidCallback onNext;
@@ -77,7 +78,7 @@ class _OnboardingAppPersonalizationState
 
   @override
   Widget build(BuildContext context) {
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -101,7 +102,7 @@ class _OnboardingAppPersonalizationState
                     padding: const EdgeInsets.all(BauhausDesign.space2),
                     child: Text(
                       'Skip',
-                      style: BauhausDesign.neoMonoStyle(
+                      style: TerminalTheme.neoMonoStyle(
                         context,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
@@ -197,7 +198,7 @@ class _OptionChip extends StatelessWidget {
           vertical: BauhausDesign.space4,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? BauhausDesign.primary : colorScheme.surface,
+          color: isSelected ? TerminalTheme.primary : colorScheme.surface,
           border: Border.all(
             color: isSelected
                 ? colorScheme.outline
@@ -220,7 +221,7 @@ class _OptionChip extends StatelessWidget {
             const SizedBox(width: BauhausDesign.space3),
             Text(
               label,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: isSelected
                     ? colorScheme.onPrimary
                     : colorScheme.onSurface,
@@ -265,7 +266,7 @@ class _NextButton extends StatelessWidget {
           ),
           child: Text(
             'Continue',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: enabled
                   ? colorScheme.onInverseSurface
                   : colorScheme.onSurfaceVariant,

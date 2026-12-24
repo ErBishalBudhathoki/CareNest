@@ -7,6 +7,7 @@ import '../viewmodels/client_invoice_viewmodel.dart';
 import '../models/client_portal_models.dart';
 import 'client_invoice_detail_view.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ClientInvoiceListView extends ConsumerStatefulWidget {
   final bool isFamilyViewer;
@@ -154,14 +155,14 @@ class _ClientInvoiceListViewState extends ConsumerState<ClientInvoiceListView> {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? BauhausDesign.primary
+                          ? TerminalTheme.primary
                           : Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(
                         BauhausDesign.radiusSm,
                       ),
                       border: Border.all(
                         color: isSelected
-                            ? BauhausDesign.primary
+                            ? TerminalTheme.primary
                             : Theme.of(context).colorScheme.outline,
                         width: 1.5,
                       ),
@@ -216,7 +217,7 @@ class _ClientInvoiceListViewState extends ConsumerState<ClientInvoiceListView> {
 
   Widget _buildInvoiceList(BuildContext context, List<ClientInvoice> invoices) {
     return RefreshIndicator(
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       backgroundColor: Theme.of(context).colorScheme.surface,
       onRefresh: () async => ref.invalidate(clientInvoicesProvider),
       child: ListView.separated(
@@ -241,17 +242,17 @@ class _InvoiceCard extends StatelessWidget {
   List<Color> _getStatusColors(BuildContext context, String status) {
     switch (status.toLowerCase()) {
       case 'approved':
-        return [BauhausDesign.success, BauhausDesign.success];
+        return [TerminalTheme.success, TerminalTheme.success];
       case 'paid':
-        return [BauhausDesign.success, BauhausDesign.success];
+        return [TerminalTheme.success, TerminalTheme.success];
       case 'overdue':
-        return [BauhausDesign.error, BauhausDesign.error];
+        return [TerminalTheme.error, TerminalTheme.error];
       case 'disputed':
       case 'partial':
-        return [BauhausDesign.warning, BauhausDesign.warning];
+        return [TerminalTheme.warning, TerminalTheme.warning];
       case 'pending_approval':
       case 'pending':
-        return [BauhausDesign.secondary, BauhausDesign.secondary];
+        return [TerminalTheme.secondary, TerminalTheme.secondary];
       default:
         return [
           Theme.of(context).colorScheme.outline,
@@ -386,7 +387,7 @@ class _InvoiceCard extends StatelessWidget {
                       children: [
                         Text(
                           'AMOUNT DUE',
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -399,7 +400,7 @@ class _InvoiceCard extends StatelessWidget {
                           style: GoogleFonts.oswald(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                         ),
                       ],
@@ -410,7 +411,7 @@ class _InvoiceCard extends StatelessWidget {
                         children: [
                           Text(
                             'DUE DATE',
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -421,7 +422,7 @@ class _InvoiceCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             _formatDate(dueDate),
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                           ),
@@ -455,7 +456,7 @@ class _InvoiceCard extends StatelessWidget {
                       const SizedBox(width: BauhausDesign.space2),
                       Text(
                         'Tap to view details',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,

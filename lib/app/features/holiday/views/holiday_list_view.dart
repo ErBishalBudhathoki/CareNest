@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class HolidayListView extends ConsumerStatefulWidget {
   final List<dynamic> holidays;
@@ -262,7 +263,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
           value: _selectedState,
           isExpanded: true,
           icon: const Icon(Icons.keyboard_arrow_down),
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w600,
           ),
@@ -293,7 +294,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -324,7 +325,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
         ],
         title: Text(
           l10n.holidays,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
@@ -344,14 +345,14 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                       Container(
                         padding: const EdgeInsets.all(BauhausDesign.space3),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary.withValues(alpha: 0.1),
+                          color: TerminalTheme.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusMd,
                           ),
                         ),
                         child: Icon(
                           Icons.calendar_month,
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           size: 32,
                         ),
                       ),
@@ -362,13 +363,13 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                           children: [
                             Text(
                               l10n.holidayList,
-                              style: BauhausDesign.getTextTheme(
+                              style: TerminalTheme.textTheme(
                                 context,
                               ).headlineSmall,
                             ),
                             Text(
                               l10n.holidayListDesc,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodyMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -408,7 +409,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                         const SizedBox(width: BauhausDesign.space3),
                         Text(
                           '${l10n.total}: ${visibleHolidays.length}',
-                          style: BauhausDesign.getTextTheme(context).labelLarge,
+                          style: TerminalTheme.textTheme(context).labelLarge,
                         ),
                       ],
                     ),
@@ -481,9 +482,9 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
         final isToday = itemDate == today;
 
         final Color dateCircleColor = isToday
-            ? BauhausDesign.primary
+            ? TerminalTheme.primary
             : (isUpcoming
-                  ? BauhausDesign.secondary.withValues(alpha: 0.9)
+                  ? TerminalTheme.secondary.withValues(alpha: 0.9)
                   : Theme.of(context).colorScheme.surfaceContainer);
         final Color dateTextColor = (isToday || isUpcoming)
             ? Theme.of(context).colorScheme.surface
@@ -512,12 +513,12 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                     children: [
                       Text(
                         DateFormat('dd').format(holidayDate),
-                        style: BauhausDesign.getTextTheme(context).headlineSmall
+                        style: TerminalTheme.textTheme(context).headlineSmall
                             ?.copyWith(color: dateTextColor, height: 1),
                       ),
                       Text(
                         DateFormat('MMM').format(holidayDate).toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: dateTextColor,
                               fontWeight: FontWeight.bold,
@@ -533,7 +534,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                     children: [
                       Text(
                         holiday.title,
-                        style: BauhausDesign.getTextTheme(context).titleMedium
+                        style: TerminalTheme.textTheme(context).titleMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -542,7 +543,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                       const SizedBox(height: 4),
                       Text(
                         '${DateFormat('dd/MM/yyyy').format(holidayDate)} • ${DateFormat('EEEE').format(holidayDate)}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -598,7 +599,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                           child: Icon(
                             Icons.delete_outline,
                             size: 20,
-                            color: BauhausDesign.error,
+                            color: TerminalTheme.error,
                           ),
                         ),
                       ),

@@ -8,6 +8,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'package:carenest/app/features/pricing/providers/pricing_live_data_providers.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BulkOperationsView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -27,7 +28,7 @@ class BulkOperationsView extends ConsumerStatefulWidget {
 
 class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
     with SingleTickerProviderStateMixin {
-  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentRed = TerminalTheme.error;
   static const Color _accentBlue = BauhausDesign.primaryBlue;
 
   late final TabController _tabController;
@@ -336,7 +337,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: RefreshIndicator(
         onRefresh: _refreshAll,
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _buildHeader(l10n)),
@@ -418,7 +419,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                     Expanded(
                       child: Text(
                         l10n.bulkOperationsTitle,
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -454,7 +455,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                     Expanded(
                       child: Text(
                         l10n.bulkOperationsDesc,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -475,7 +476,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                       ),
                       child: Text(
                         l10n.systemActive.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
                               fontWeight: FontWeight.w800,
@@ -512,25 +513,25 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
       {
         'title': l10n.totalOperations,
         'value': isLoading ? '--' : total.toString(),
-        'color': BauhausDesign.secondary,
+        'color': TerminalTheme.secondary,
         'icon': Icons.inventory_2_outlined,
       },
       {
         'title': l10n.activeRatesLabel,
         'value': isLoading ? '--' : custom.toString(),
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
         'icon': Icons.check_circle_outline,
       },
       {
         'title': l10n.pendingUpdatesLabel,
         'value': isLoading ? '--' : pending.toString(),
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
         'icon': Icons.pending_actions_outlined,
       },
       {
         'title': l10n.moduleMetricCompliance,
         'value': isLoading ? '--' : '${compliance.toStringAsFixed(1)}%',
-        'color': violations > 0 ? BauhausDesign.warning : BauhausDesign.info,
+        'color': violations > 0 ? TerminalTheme.warning : TerminalTheme.info,
         'icon': Icons.verified_outlined,
       },
     ];
@@ -586,7 +587,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                       stat['value'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w900,
@@ -596,7 +597,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                       stat['title'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -633,7 +634,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
         labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         labelColor: Theme.of(context).colorScheme.surface,
         unselectedLabelColor: Theme.of(context).colorScheme.onSurface,
-        labelStyle: BauhausDesign.getTextTheme(
+        labelStyle: TerminalTheme.textTheme(
           context,
         ).labelSmall?.copyWith(fontWeight: FontWeight.w900),
         tabs: [
@@ -670,7 +671,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                 const SizedBox(height: 4),
                 Text(
                   _lastImportSummary,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -730,7 +731,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                 child: SingleChildScrollView(
                   child: SelectableText(
                     _exportCsv.isEmpty ? l10n.moduleNoDataYet : _exportCsv,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -843,7 +844,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                   Expanded(
                     child: Text(
                       l10n.pricingFilterCustom,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -852,7 +853,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                   ),
                   Text(
                     '${_selectedItemNumbers.length} ${l10n.employeesSelected}',
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -916,7 +917,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                             '${record.supportItemNumber} · ${record.supportItemName}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -930,7 +931,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                             'Current: \$${(record.customPrice ?? record.standardPrice).toStringAsFixed(2)} · Cap: ${record.priceCap?.toStringAsFixed(2) ?? '-'}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -968,7 +969,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
           child: _events.isEmpty
               ? Text(
                   l10n.moduleNoTrackedChanges,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -995,7 +996,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
           child: timeline.isEmpty
               ? Text(
                   l10n.moduleNoTrackedChanges,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1042,7 +1043,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
         children: [
           Text(
             title,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
@@ -1051,21 +1052,21 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
             detail,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             summary,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
           ),
           Text(
             stamp,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -1094,7 +1095,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
         children: [
           Text(
             title.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
@@ -1102,7 +1103,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -1159,7 +1160,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
         decoration: BoxDecoration(
           color: onTap == null
               ? Theme.of(context).colorScheme.onSurfaceVariant
-              : BauhausDesign.primary,
+              : TerminalTheme.primary,
           border: Border.all(
             color: Theme.of(context).colorScheme.onSurface,
             width: 2,
@@ -1168,7 +1169,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
         child: Text(
           label.toUpperCase(),
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.surface,
             fontWeight: FontWeight.w900,
             letterSpacing: 0.4,
@@ -1197,7 +1198,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
         child: Text(
           label.toUpperCase(),
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w900,
           ),
@@ -1211,7 +1212,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }

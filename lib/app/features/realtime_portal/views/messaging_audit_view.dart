@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Provider to fetch organization employees list (caches them for ID-to-Name conversion)
 final orgEmployeesProvider = FutureProvider.family
@@ -151,13 +152,13 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
           isViewingChat
               ? 'SECURE CONVERSATION AUDIT'
               : 'SECURE MESSAGING LEDGER',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -227,7 +228,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
         children: [
           Text(
             isViewingChat ? 'CURRENT AUDITED CLIENT' : 'MESSAGING ARCHIVE FOR',
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 10,
@@ -240,7 +241,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
             style: GoogleFonts.oswald(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               letterSpacing: 0.5,
             ),
           ),
@@ -315,7 +316,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: BauhausDesign.secondary,
+                        color: TerminalTheme.secondary,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.outline,
                           width: 1.5,
@@ -363,7 +364,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 1,
@@ -417,7 +418,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                 style: GoogleFonts.shareTechMono(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                 ),
               ),
               Text(
@@ -498,8 +499,8 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     color: isClient
-                                        ? BauhausDesign.primary
-                                        : BauhausDesign.secondary,
+                                        ? TerminalTheme.primary
+                                        : TerminalTheme.secondary,
                                   ),
                                 ),
                                 SizedBox(width: 16),

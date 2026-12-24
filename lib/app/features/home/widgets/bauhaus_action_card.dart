@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausActionCard extends StatelessWidget {
   final String title;
@@ -73,7 +74,7 @@ class BauhausActionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).titleLarge
+                        style: TerminalTheme.textTheme(context).titleLarge
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: colorScheme.onSurface,
@@ -85,7 +86,7 @@ class BauhausActionCard extends StatelessWidget {
                 const SizedBox(height: BauhausDesign.space4),
                 Text(
                   description,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(color: colorScheme.onSurface, height: 1.5),
                 ),
                 const SizedBox(height: BauhausDesign.space5),
@@ -109,7 +110,7 @@ class BauhausActionCard extends StatelessWidget {
                     ),
                     child: Text(
                       actionLabel.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).labelMedium
+                      style: TerminalTheme.textTheme(context).labelMedium
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: actionTextColor,

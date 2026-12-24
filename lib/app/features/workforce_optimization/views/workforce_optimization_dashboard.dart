@@ -10,6 +10,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class WorkforceOptimizationDashboard extends ConsumerStatefulWidget {
   const WorkforceOptimizationDashboard({super.key});
@@ -28,20 +29,20 @@ class _WorkforceOptimizationDashboardState
     _CapabilityLane(
       title: 'Plan',
       subtitle: 'Demand and assignment architecture',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
       modules: [
         _WorkforceModule(
           title: 'Workforce Planning',
           description: 'Shape staffing against forecasted demand windows.',
           icon: Icons.groups_rounded,
-          accent: BauhausDesign.secondary,
+          accent: TerminalTheme.secondary,
           route: Routes.workforcePlanning,
         ),
         _WorkforceModule(
           title: 'Resource Allocation',
           description: 'Assign by skill mix, geography, and continuity goals.',
           icon: Icons.route_rounded,
-          accent: BauhausDesign.primary,
+          accent: TerminalTheme.primary,
           route: Routes.resourceAllocation,
         ),
       ],
@@ -49,20 +50,20 @@ class _WorkforceOptimizationDashboardState
     _CapabilityLane(
       title: 'Execute',
       subtitle: 'Quality and throughput control',
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
       modules: [
         _WorkforceModule(
           title: 'Performance Analytics',
           description: 'Track productivity and reliability trends.',
           icon: Icons.query_stats_rounded,
-          accent: BauhausDesign.success,
+          accent: TerminalTheme.success,
           route: Routes.performanceAnalytics,
         ),
         _WorkforceModule(
           title: 'Quality Assurance',
           description: 'Detect delivery variance and compliance gaps.',
           icon: Icons.verified_user_rounded,
-          accent: BauhausDesign.warning,
+          accent: TerminalTheme.warning,
           route: Routes.qualityAssurance,
         ),
       ],
@@ -70,20 +71,20 @@ class _WorkforceOptimizationDashboardState
     _CapabilityLane(
       title: 'Optimize',
       subtitle: 'Business intelligence and reporting',
-      accent: BauhausDesign.accent,
+      accent: TerminalTheme.accent,
       modules: [
         _WorkforceModule(
           title: 'Business Intelligence',
           description: 'Connect operations to financial and service outcomes.',
           icon: Icons.analytics_rounded,
-          accent: BauhausDesign.primary,
+          accent: TerminalTheme.primary,
           route: Routes.businessIntelligence,
         ),
         _WorkforceModule(
           title: 'Report Builder',
           description: 'Generate tailored dashboards and executive packs.',
           icon: Icons.description_rounded,
-          accent: BauhausDesign.accent,
+          accent: TerminalTheme.accent,
           route: Routes.reportBuilder,
         ),
       ],
@@ -95,28 +96,28 @@ class _WorkforceOptimizationDashboardState
       label: 'Schedule Fill',
       value: '96.2%',
       delta: '+1.8%',
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
       icon: Icons.event_available_rounded,
     ),
     _CommandMetric(
       label: 'Utilization',
       value: '89%',
       delta: '+2.4%',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
       icon: Icons.timelapse_rounded,
     ),
     _CommandMetric(
       label: 'OT Hours',
       value: '62h',
       delta: '-11h',
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
       icon: Icons.access_time_filled_rounded,
     ),
     _CommandMetric(
       label: 'QA Pass',
       value: '94.7%',
       delta: '+0.9%',
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
       icon: Icons.fact_check_rounded,
     ),
   ];
@@ -137,28 +138,28 @@ class _WorkforceOptimizationDashboardState
       event: 'Night shift gap closed after reassignment',
       timestamp: '1h ago',
       status: 'Resolved',
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
     ),
     _ExecutionLog(
       area: 'Training',
       event: 'Certification expiry warning for 3 workers',
       timestamp: '3h ago',
       status: 'Watch',
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
     ),
     _ExecutionLog(
       area: 'Routing',
       event: 'Travel time reduced by 12% in eastern cluster',
       timestamp: '8h ago',
       status: 'Gain',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
     ),
     _ExecutionLog(
       area: 'Quality',
       event: 'Callback queue above threshold for repeat issue group',
       timestamp: '1d ago',
       status: 'Action',
-      accent: BauhausDesign.error,
+      accent: TerminalTheme.error,
     ),
   ];
 
@@ -288,7 +289,7 @@ class _WorkforceOptimizationDashboardState
           : isLoading
           ? const Center(child: BauhausLoadingState())
           : RefreshIndicator(
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               onRefresh: () async {
                 if (organizationId.isNotEmpty) {
                   await _initializeDashboard(organizationId, force: true);
@@ -334,14 +335,14 @@ class _WorkforceOptimizationDashboardState
     return AppBar(
       title: Text(
         'WORKFORCE OPTIMIZATION',
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.7,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -426,20 +427,20 @@ class _WorkforceOptimizationDashboardState
               _buildBadge(
                 context,
                 text: 'OPS COMMAND',
-                accent: BauhausDesign.secondary,
+                accent: TerminalTheme.secondary,
               ),
               const SizedBox(width: BauhausDesign.space2),
               _buildBadge(
                 context,
                 text: summary.periodLabel,
-                accent: BauhausDesign.success,
+                accent: TerminalTheme.success,
               ),
             ],
           ),
           const SizedBox(height: BauhausDesign.space3),
           Text(
             summary.primaryMetricLabel,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
@@ -450,9 +451,9 @@ class _WorkforceOptimizationDashboardState
             children: [
               Text(
                 summary.primaryMetricValue,
-                style: BauhausDesign.getTextTheme(context).displayLarge
+                style: TerminalTheme.textTheme(context).displayLarge
                     ?.copyWith(
-                      color: BauhausDesign.secondary,
+                      color: TerminalTheme.secondary,
                       fontWeight: FontWeight.w700,
                     ),
               ),
@@ -461,7 +462,7 @@ class _WorkforceOptimizationDashboardState
                 padding: const EdgeInsets.only(bottom: BauhausDesign.space1),
                 child: Text(
                   summary.primaryMetricSuffix,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -473,7 +474,7 @@ class _WorkforceOptimizationDashboardState
           const SizedBox(height: BauhausDesign.space1),
           Text(
             summary.primaryDetail,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -487,7 +488,7 @@ class _WorkforceOptimizationDashboardState
                 context,
                 label: 'Plan Workforce',
                 icon: Icons.calendar_month_rounded,
-                accent: BauhausDesign.secondary,
+                accent: TerminalTheme.secondary,
                 onTap: () =>
                     Navigator.pushNamed(context, Routes.workforcePlanning),
               ),
@@ -495,7 +496,7 @@ class _WorkforceOptimizationDashboardState
                 context,
                 label: 'Allocate Resources',
                 icon: Icons.route_rounded,
-                accent: BauhausDesign.primary,
+                accent: TerminalTheme.primary,
                 onTap: () =>
                     Navigator.pushNamed(context, Routes.resourceAllocation),
               ),
@@ -574,7 +575,7 @@ class _WorkforceOptimizationDashboardState
               children: [
                 Text(
                   title,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -583,7 +584,7 @@ class _WorkforceOptimizationDashboardState
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -592,7 +593,7 @@ class _WorkforceOptimizationDashboardState
                 const SizedBox(height: 2),
                 Text(
                   detail,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -685,7 +686,7 @@ class _WorkforceOptimizationDashboardState
               children: [
                 Text(
                   metric.label,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -694,7 +695,7 @@ class _WorkforceOptimizationDashboardState
                 const SizedBox(height: 2),
                 Text(
                   metric.value,
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -702,7 +703,7 @@ class _WorkforceOptimizationDashboardState
                 ),
                 Text(
                   metric.delta,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: metric.accent,
                         fontWeight: FontWeight.w700,
@@ -799,7 +800,7 @@ class _WorkforceOptimizationDashboardState
               children: [
                 Text(
                   lane.title,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -807,7 +808,7 @@ class _WorkforceOptimizationDashboardState
                 ),
                 Text(
                   lane.subtitle,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -869,7 +870,7 @@ class _WorkforceOptimizationDashboardState
                   children: [
                     Text(
                       module.title,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -877,7 +878,7 @@ class _WorkforceOptimizationDashboardState
                     ),
                     Text(
                       module.description,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
@@ -932,7 +933,7 @@ class _WorkforceOptimizationDashboardState
                     child: _buildHeatLabel(
                       context,
                       'Morning',
-                      BauhausDesign.secondary,
+                      TerminalTheme.secondary,
                     ),
                   ),
                   const SizedBox(width: BauhausDesign.space2),
@@ -940,7 +941,7 @@ class _WorkforceOptimizationDashboardState
                     child: _buildHeatLabel(
                       context,
                       'Afternoon',
-                      BauhausDesign.primary,
+                      TerminalTheme.primary,
                     ),
                   ),
                   const SizedBox(width: BauhausDesign.space2),
@@ -948,7 +949,7 @@ class _WorkforceOptimizationDashboardState
                     child: _buildHeatLabel(
                       context,
                       'Evening',
-                      BauhausDesign.accent,
+                      TerminalTheme.accent,
                     ),
                   ),
                 ],
@@ -980,7 +981,7 @@ class _WorkforceOptimizationDashboardState
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
         ),
@@ -995,22 +996,22 @@ class _WorkforceOptimizationDashboardState
           width: 60,
           child: Text(
             day.day,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
           ),
         ),
         Expanded(
-          child: _buildHeatCell(context, day.morning, BauhausDesign.secondary),
+          child: _buildHeatCell(context, day.morning, TerminalTheme.secondary),
         ),
         const SizedBox(width: BauhausDesign.space2),
         Expanded(
-          child: _buildHeatCell(context, day.afternoon, BauhausDesign.primary),
+          child: _buildHeatCell(context, day.afternoon, TerminalTheme.primary),
         ),
         const SizedBox(width: BauhausDesign.space2),
         Expanded(
-          child: _buildHeatCell(context, day.evening, BauhausDesign.accent),
+          child: _buildHeatCell(context, day.evening, TerminalTheme.accent),
         ),
       ],
     );
@@ -1111,7 +1112,7 @@ class _WorkforceOptimizationDashboardState
             width: 130,
             child: Text(
               'Area',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -1120,7 +1121,7 @@ class _WorkforceOptimizationDashboardState
           Expanded(
             child: Text(
               'Event',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -1132,7 +1133,7 @@ class _WorkforceOptimizationDashboardState
             child: Text(
               'Time',
               textAlign: TextAlign.right,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -1144,7 +1145,7 @@ class _WorkforceOptimizationDashboardState
             child: Text(
               'Status',
               textAlign: TextAlign.right,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -1165,7 +1166,7 @@ class _WorkforceOptimizationDashboardState
             width: 130,
             child: Text(
               log.area,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -1174,7 +1175,7 @@ class _WorkforceOptimizationDashboardState
           Expanded(
             child: Text(
               log.event,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
@@ -1186,7 +1187,7 @@ class _WorkforceOptimizationDashboardState
             child: Text(
               log.timestamp,
               textAlign: TextAlign.right,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
               ),
@@ -1211,7 +1212,7 @@ class _WorkforceOptimizationDashboardState
                 ),
                 child: Text(
                   log.status.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -1236,7 +1237,7 @@ class _WorkforceOptimizationDashboardState
               Expanded(
                 child: Text(
                   log.area,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -1257,7 +1258,7 @@ class _WorkforceOptimizationDashboardState
                 ),
                 child: Text(
                   log.status.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -1269,7 +1270,7 @@ class _WorkforceOptimizationDashboardState
           const SizedBox(height: BauhausDesign.space1),
           Text(
             log.event,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -1277,7 +1278,7 @@ class _WorkforceOptimizationDashboardState
           const SizedBox(height: BauhausDesign.space1),
           Text(
             log.timestamp,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
             ),
@@ -1302,7 +1303,7 @@ class _WorkforceOptimizationDashboardState
             const SizedBox(height: BauhausDesign.space2),
             Text(
               'Organization not available',
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -1311,7 +1312,7 @@ class _WorkforceOptimizationDashboardState
             Text(
               'Set organization context to load Workforce Optimization data.',
               textAlign: TextAlign.center,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
@@ -1327,7 +1328,7 @@ class _WorkforceOptimizationDashboardState
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.12),
+        color: TerminalTheme.error.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -1339,14 +1340,14 @@ class _WorkforceOptimizationDashboardState
         children: [
           const Icon(
             Icons.error_outline_rounded,
-            color: BauhausDesign.error,
+            color: TerminalTheme.error,
             size: 18,
           ),
           const SizedBox(width: BauhausDesign.space2),
           Expanded(
             child: Text(
               error,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
@@ -1402,17 +1403,17 @@ class _WorkforceOptimizationDashboardState
           ? '$overloadedWorkers workers are above 90% utilization in the active period.'
           : 'No overloaded workers detected in current workload analysis.',
       openShiftGapAccent: overloadedWorkers > 0
-          ? BauhausDesign.warning
-          : BauhausDesign.success,
+          ? TerminalTheme.warning
+          : TerminalTheme.success,
       efficiencyValue: dashboard != null ? _ratioPercent(efficiency) : 'N/A',
       efficiencyDetail: dashboard != null
           ? 'Workforce utilization ${_ratioPercent(utilization)} with $underutilizedWorkers underutilized workers.'
           : 'Efficiency will be computed when workforce and operations metrics are available.',
       efficiencyAccent: efficiency >= 0.85
-          ? BauhausDesign.success
+          ? TerminalTheme.success
           : (incidentCount > 0 || highRiskTurnover > 0
-                ? BauhausDesign.warning
-                : BauhausDesign.secondary),
+                ? TerminalTheme.warning
+                : TerminalTheme.secondary),
     );
   }
 
@@ -1449,8 +1450,8 @@ class _WorkforceOptimizationDashboardState
         value: _ratioPercent(completionRate),
         delta: _trendDelta(dashboard?.trends['appointments']),
         accent: completionRate >= 0.9
-            ? BauhausDesign.success
-            : BauhausDesign.warning,
+            ? TerminalTheme.success
+            : TerminalTheme.warning,
         icon: Icons.event_available_rounded,
       ),
       _CommandMetric(
@@ -1458,15 +1459,15 @@ class _WorkforceOptimizationDashboardState
         value: _ratioPercent(utilization),
         delta: _trendDelta(dashboard?.trends['revenue']),
         accent: utilization >= 0.7
-            ? BauhausDesign.secondary
-            : BauhausDesign.warning,
+            ? TerminalTheme.secondary
+            : TerminalTheme.warning,
         icon: Icons.timelapse_rounded,
       ),
       _CommandMetric(
         label: 'Turnover Risk',
         value: '$highTurnover high',
         delta: '$totalTurnoverTracked tracked',
-        accent: highTurnover > 0 ? BauhausDesign.error : BauhausDesign.success,
+        accent: highTurnover > 0 ? TerminalTheme.error : TerminalTheme.success,
         icon: Icons.person_search_rounded,
       ),
       _CommandMetric(
@@ -1474,8 +1475,8 @@ class _WorkforceOptimizationDashboardState
         value: '$incidentCount',
         delta: '$recurringCount recurring',
         accent: incidentCount > 0
-            ? BauhausDesign.warning
-            : BauhausDesign.primary,
+            ? TerminalTheme.warning
+            : TerminalTheme.primary,
         icon: Icons.fact_check_rounded,
       ),
     ];
@@ -1527,8 +1528,8 @@ class _WorkforceOptimizationDashboardState
           timestamp: _relativeTime(dashboard.generatedAt),
           status: dashboard.kpis.completionRate >= 0.9 ? 'Stable' : 'Watch',
           accent: dashboard.kpis.completionRate >= 0.9
-              ? BauhausDesign.success
-              : BauhausDesign.warning,
+              ? TerminalTheme.success
+              : TerminalTheme.warning,
         ),
       );
     }
@@ -1544,7 +1545,7 @@ class _WorkforceOptimizationDashboardState
               '$highRisk high-turnover signals detected across ${planningState.turnoverPredictions.length} staff predictions.',
           timestamp: 'today',
           status: highRisk > 0 ? 'Action' : 'Stable',
-          accent: highRisk > 0 ? BauhausDesign.warning : BauhausDesign.success,
+          accent: highRisk > 0 ? TerminalTheme.warning : TerminalTheme.success,
         ),
       );
     }
@@ -1559,8 +1560,8 @@ class _WorkforceOptimizationDashboardState
           timestamp: 'today',
           status: pattern.totalIncidents > 0 ? 'Watch' : 'Clear',
           accent: pattern.totalIncidents > 0
-              ? BauhausDesign.warning
-              : BauhausDesign.success,
+              ? TerminalTheme.warning
+              : TerminalTheme.success,
         ),
       );
     }
@@ -1580,8 +1581,8 @@ class _WorkforceOptimizationDashboardState
           timestamp: 'today',
           status: overloaded > 0 ? 'Watch' : 'Gain',
           accent: overloaded > 0
-              ? BauhausDesign.warning
-              : BauhausDesign.secondary,
+              ? TerminalTheme.warning
+              : TerminalTheme.secondary,
         ),
       );
     }
@@ -1632,7 +1633,7 @@ class _WorkforceOptimizationDashboardState
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
         ),
@@ -1676,7 +1677,7 @@ class _WorkforceOptimizationDashboardState
               const SizedBox(width: BauhausDesign.space1),
               Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
                 ),

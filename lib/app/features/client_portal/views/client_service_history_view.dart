@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ClientServiceHistoryView extends ConsumerStatefulWidget {
   final String clientId;
@@ -54,7 +55,7 @@ class _ClientServiceHistoryViewState
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         elevation: 0,
         title: Text(
           'Service History',
@@ -111,7 +112,7 @@ class _ClientServiceHistoryViewState
                           message: 'Completed services will appear here.',
                         )
                       : RefreshIndicator(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           backgroundColor: Theme.of(
                             context,
                           ).colorScheme.surface,
@@ -205,12 +206,12 @@ class _ClientServiceHistoryViewState
         ),
         decoration: BoxDecoration(
           color: isSelected
-              ? BauhausDesign.primary
+              ? TerminalTheme.primary
               : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
           border: Border.all(
             color: isSelected
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.outline,
             width: 1.5,
           ),
@@ -278,7 +279,7 @@ class _ClientServiceHistoryViewState
         children: [
           Text(
             'Loaded: $totalLoaded services',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -345,21 +346,21 @@ class _ServiceHistoryCard extends ConsumerWidget {
         children: [
           Text(
             service.serviceName,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
             '${service.date} • ${service.startTime} - ${service.endTime}',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
             'Worker: ${service.workerName}',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -371,7 +372,7 @@ class _ServiceHistoryCard extends ConsumerWidget {
                 (index) => Icon(
                   index < rating ? Icons.star : Icons.star_border,
                   size: 16,
-                  color: BauhausDesign.accent,
+                  color: TerminalTheme.accent,
                 ),
               ),
             ),
@@ -379,7 +380,7 @@ class _ServiceHistoryCard extends ConsumerWidget {
             const SizedBox(height: BauhausDesign.space2),
             Text(
               service.feedback!,
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
           ],
           const SizedBox(height: BauhausDesign.space3),

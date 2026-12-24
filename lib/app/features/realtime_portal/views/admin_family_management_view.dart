@@ -9,6 +9,7 @@ import 'package:carenest/app/features/client/providers/client_provider.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminFamilyManagementView extends ConsumerStatefulWidget {
   final String clientId;
@@ -46,7 +47,7 @@ class _AdminFamilyManagementViewState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(familyAccessViewModelProvider);
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final clientState = ref.watch(clientProvider);
     final client =
         clientState.clients.where((c) => c.id == widget.clientId).firstOrNull ??
@@ -64,7 +65,7 @@ class _AdminFamilyManagementViewState
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -110,7 +111,7 @@ class _AdminFamilyManagementViewState
   }
 
   Widget _buildClientHeader(dynamic client) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final String displayName =
         client?.displayName ??
         (widget.clientId.isNotEmpty ? widget.clientId : 'Participant');
@@ -144,7 +145,7 @@ class _AdminFamilyManagementViewState
             displayName,
             style: textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
             ),
           ),
           if (email.isNotEmpty)
@@ -219,14 +220,14 @@ class _AdminFamilyManagementViewState
                   children: [
                     _buildBadge(
                       member.relationship.toUpperCase(),
-                      BauhausDesign.secondary,
+                      TerminalTheme.secondary,
                     ),
                     SizedBox(width: 8),
                     _buildBadge(
                       member.status.toUpperCase(),
                       member.status == 'active'
-                          ? BauhausDesign.success
-                          : BauhausDesign.warning,
+                          ? TerminalTheme.success
+                          : TerminalTheme.warning,
                     ),
                   ],
                 ),
@@ -235,7 +236,7 @@ class _AdminFamilyManagementViewState
             trailing: IconButton(
               icon: Icon(
                 Icons.delete_outline_rounded,
-                color: BauhausDesign.error,
+                color: TerminalTheme.error,
               ),
               onPressed: () => _confirmRemoveMember(member),
             ),
@@ -322,7 +323,7 @@ class _AdminFamilyManagementViewState
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.primary,
+              backgroundColor: TerminalTheme.primary,
             ),
             onPressed: () {
               if (_emailController.text.isNotEmpty &&
@@ -400,7 +401,7 @@ class _AdminFamilyManagementViewState
             child: const Text(
               'REMOVE',
               style: TextStyle(
-                color: BauhausDesign.error,
+                color: TerminalTheme.error,
                 fontWeight: FontWeight.bold,
               ),
             ),

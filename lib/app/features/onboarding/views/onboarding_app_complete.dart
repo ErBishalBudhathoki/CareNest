@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../constants/onboarding_app_constants.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingAppComplete extends StatefulWidget {
   final String displayName;
@@ -68,7 +69,7 @@ class _OnboardingAppCompleteState extends State<OnboardingAppComplete>
 
   @override
   Widget build(BuildContext context) {
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -232,7 +233,7 @@ class _BrutalistButtonState extends State<_BrutalistButton>
           ),
           child: Text(
             widget.label,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: colorScheme.onInverseSurface,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,

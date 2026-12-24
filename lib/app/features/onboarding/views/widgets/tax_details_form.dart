@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../shared/constants/bauhaus_design.dart';
 import '../../../../shared/widgets/bauhaus_widgets.dart';
 import '../../../../shared/widgets/button_widget.dart';
 import '../../providers/onboarding_providers.dart';
 import '../../utils/australian_validators.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class TaxDetailsForm extends ConsumerStatefulWidget {
   final String taxStatus;
@@ -67,7 +67,7 @@ class _TaxDetailsFormState extends ConsumerState<TaxDetailsForm> {
           const SizedBox(height: 16),
           Text(
             'Tax Scale',
-            style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -76,7 +76,7 @@ class _TaxDetailsFormState extends ConsumerState<TaxDetailsForm> {
           DropdownButtonFormField<String>(
             initialValue: _taxScale,
             dropdownColor: colorScheme.surface,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),

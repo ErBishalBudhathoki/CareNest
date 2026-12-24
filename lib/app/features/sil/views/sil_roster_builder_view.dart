@@ -10,6 +10,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Weekly SIL roster builder (Phase 4). Builds a roster from shifts and shows
 /// ratio compliance; supports publishing and inline staff assignment.
@@ -322,13 +323,13 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
       appBar: AppBar(
         title: Text(
           l10n.silRosterTitle(widget.propertyName),
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,

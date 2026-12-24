@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 InputDecoration _activeInputDecoration(BuildContext context, String hint) {
   final colorScheme = Theme.of(context).colorScheme;
@@ -56,13 +57,13 @@ class ClientAppointmentDetailView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           'APPOINTMENT DETAILS',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -266,22 +267,22 @@ class ClientAppointmentDetailView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary.withValues(alpha: 0.1),
+                  color: TerminalTheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
-                    color: BauhausDesign.primary.withValues(alpha: 0.3),
+                    color: TerminalTheme.primary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.person_outline,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   size: 18,
                 ),
               ),
               const SizedBox(width: BauhausDesign.space3),
               Text(
                 'SUPPORT WORKER',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1,
                 ),
@@ -322,7 +323,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                   children: [
                     Text(
                       '${employee.firstName} ${employee.lastName}',
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
                       ).titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
@@ -340,7 +341,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                           const SizedBox(width: BauhausDesign.space1),
                           Text(
                             employee.phone!,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -381,22 +382,22 @@ class ClientAppointmentDetailView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.warning.withValues(alpha: 0.1),
+                  color: TerminalTheme.warning.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
-                    color: BauhausDesign.warning.withValues(alpha: 0.3),
+                    color: TerminalTheme.warning.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.medical_services_outlined,
-                  color: BauhausDesign.warning,
+                  color: TerminalTheme.warning,
                   size: 18,
                 ),
               ),
               const SizedBox(width: BauhausDesign.space3),
               Text(
                 'SERVICE DETAILS',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1,
                 ),
@@ -438,22 +439,22 @@ class ClientAppointmentDetailView extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                  color: TerminalTheme.secondary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
-                    color: BauhausDesign.secondary.withValues(alpha: 0.3),
+                    color: TerminalTheme.secondary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.location_on_outlined,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   size: 18,
                 ),
               ),
               const SizedBox(width: BauhausDesign.space3),
               Text(
                 'LOCATION',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1,
                 ),
@@ -484,7 +485,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     appointment.location ?? 'Client Home',
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                   ),
@@ -533,7 +534,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
               const SizedBox(width: BauhausDesign.space3),
               Text(
                 'NOTES',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1,
                 ),
@@ -555,7 +556,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
             ),
             child: Text(
               appointment.notes!,
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
           ),
         ],
@@ -583,13 +584,13 @@ class ClientAppointmentDetailView extends ConsumerWidget {
             children: [
               Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               Text(
                 value,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).bodyMedium?.copyWith(fontWeight: FontWeight.w500),
               ),
@@ -641,7 +642,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
               icon: Icons.report_problem_outlined,
               isFullWidth: true,
               variant: BauhausActionVariant.ghost,
-              textColor: BauhausDesign.error,
+              textColor: TerminalTheme.error,
               onPressed: () =>
                   _showRequestDialog(context, ref, 'issue', appointment),
             ),
@@ -662,13 +663,13 @@ class ClientAppointmentDetailView extends ConsumerWidget {
     switch (status.toLowerCase()) {
       case 'scheduled':
       case 'confirmed':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'pending':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case 'cancelled':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       case 'completed':
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       default:
         return Theme.of(context).colorScheme.inverseSurface;
     }
@@ -698,8 +699,8 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                   ? Icons.edit_calendar
                   : Icons.report_problem_outlined,
               color: type == 'change'
-                  ? BauhausDesign.secondary
-                  : BauhausDesign.error,
+                  ? TerminalTheme.secondary
+                  : TerminalTheme.error,
             ),
             const SizedBox(width: BauhausDesign.space2),
             Text(
@@ -730,7 +731,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                 type == 'change'
                     ? 'Describe the changes you need for this appointment.'
                     : 'Describe the issue or concern regarding this appointment.',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -754,8 +755,8 @@ class ClientAppointmentDetailView extends ConsumerWidget {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: type == 'change'
-                  ? BauhausDesign.secondary
-                  : BauhausDesign.error,
+                  ? TerminalTheme.secondary
+                  : TerminalTheme.error,
               foregroundColor: type == 'change'
                   ? colorScheme.onSecondary
                   : colorScheme.onError,
@@ -782,7 +783,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                       content: const Text(
                         'Request submitted successfully. We will contact you shortly.',
                       ),
-                      backgroundColor: BauhausDesign.success,
+                      backgroundColor: TerminalTheme.success,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
@@ -797,7 +798,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Error: $e'),
-                      backgroundColor: BauhausDesign.error,
+                      backgroundColor: TerminalTheme.error,
                       behavior: SnackBarBehavior.floating,
                     ),
                   );

@@ -13,6 +13,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// In-app Stripe revenue dashboard for organisation billing staff.
 ///
@@ -108,7 +109,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       appBar: AppBar(
         title: Text(
           l10n.stripeDashboardTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
@@ -144,13 +145,13 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
           ? Center(
               child: Text(
                 l10n.stripeDashboardRefreshFailed,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             )
           : RefreshIndicator(
-              color: BauhausDesign.secondary,
+              color: TerminalTheme.secondary,
               onRefresh: () => _refresh(organizationId),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -160,7 +161,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                   children: [
                     Text(
                       l10n.stripeDashboardSubtitle,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -209,7 +210,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
         children: [
           Text(
             title,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
@@ -236,7 +237,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
         ),
@@ -248,7 +249,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
     return const Center(
       child: Padding(
         padding: EdgeInsets.all(BauhausDesign.space4),
-        child: CircularProgressIndicator(color: BauhausDesign.secondary),
+        child: CircularProgressIndicator(color: TerminalTheme.secondary),
       ),
     );
   }
@@ -259,9 +260,9 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       children: [
         Text(
           friendlyStripeError(error),
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
-          ).bodySmall?.copyWith(color: BauhausDesign.error),
+          ).bodySmall?.copyWith(color: TerminalTheme.error),
         ),
         const SizedBox(height: BauhausDesign.space2),
         InkWell(
@@ -280,7 +281,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
             ),
             child: Text(
               AppLocalizations.of(context)!.retryButton,
-              style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -300,16 +301,16 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
     switch (status.toLowerCase()) {
       case 'paid':
       case 'succeeded':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'partial':
       case 'pending':
       case 'in_transit':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case 'overdue':
       case 'failed':
       case 'needs_response':
       case 'lost':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       default:
         return Theme.of(context).colorScheme.surfaceContainer;
     }
@@ -367,7 +368,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               if ((data['businessName'] as String?)?.isNotEmpty == true)
                 Text(
                   '${data['businessName']}',
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -376,7 +377,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               if ((data['email'] as String?)?.isNotEmpty == true)
                 Text(
                   '${data['email']}',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -391,21 +392,21 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                     charges
                         ? l10n.stripeChargesEnabled
                         : l10n.stripeChargesDisabled,
-                    charges ? BauhausDesign.success : BauhausDesign.error,
+                    charges ? TerminalTheme.success : TerminalTheme.error,
                   ),
                   _badge(
                     context,
                     payouts
                         ? l10n.stripePayoutsEnabled
                         : l10n.stripePayoutsDisabled,
-                    payouts ? BauhausDesign.success : BauhausDesign.warning,
+                    payouts ? TerminalTheme.success : TerminalTheme.warning,
                   ),
                   _badge(
                     context,
                     details
                         ? l10n.stripeDetailsDone
                         : l10n.stripeDetailsPending,
-                    details ? BauhausDesign.success : BauhausDesign.warning,
+                    details ? TerminalTheme.success : TerminalTheme.warning,
                   ),
                 ],
               ),
@@ -413,7 +414,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                 const SizedBox(height: BauhausDesign.space3),
                 Text(
                   l10n.stripeRequirementsTitle,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -428,13 +429,13 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                         Icon(
                           Icons.warning_amber_rounded,
                           size: 16,
-                          color: BauhausDesign.warning,
+                          color: TerminalTheme.warning,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             '${req['label'] ?? req['code']}',
-                            style: BauhausDesign.getTextTheme(context).bodySmall
+                            style: TerminalTheme.textTheme(context).bodySmall
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
@@ -452,7 +453,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                     height: 46,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: BauhausDesign.secondary,
+                      color: TerminalTheme.secondary,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
                         width: 2,
@@ -461,7 +462,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                     ),
                     child: Text(
                       l10n.stripeCompleteVerification,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -475,7 +476,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                 const SizedBox(height: BauhausDesign.space2),
                 Text(
                   l10n.stripeRequirementsNone,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -536,14 +537,14 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                   context,
                   l10n.stripeAvailable,
                   data['available'],
-                  BauhausDesign.success,
+                  TerminalTheme.success,
                 ),
                 const SizedBox(height: BauhausDesign.space2),
                 _balanceRow(
                   context,
                   l10n.stripePending,
                   data['pending'],
-                  BauhausDesign.warning,
+                  TerminalTheme.warning,
                 ),
               ],
             ),
@@ -562,7 +563,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               if (next == null) {
                 return Text(
                   l10n.stripeNoPayouts,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -579,7 +580,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.schedule, color: BauhausDesign.secondary),
+                    Icon(Icons.schedule, color: TerminalTheme.secondary),
                     const SizedBox(width: BauhausDesign.space2),
                     Expanded(
                       child: Column(
@@ -587,7 +588,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                         children: [
                           Text(
                             l10n.stripeNextPayout,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -598,7 +599,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                           ),
                           Text(
                             _money(next['amount'], '${next['currency']}'),
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .titleMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -613,7 +614,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                     _badge(
                       context,
                       '${next['status']}'.toUpperCase(),
-                      BauhausDesign.warning,
+                      TerminalTheme.warning,
                     ),
                   ],
                 ),
@@ -645,14 +646,14 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
         Expanded(
           child: Text(
             label,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
         Text(
           _money(amount, currency),
-          style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w900,
           ),
@@ -697,7 +698,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
             children: [
               Text(
                 _money(data['total'], '${data['currency'] ?? 'AUD'}'),
-                style: BauhausDesign.getTextTheme(context).displaySmall
+                style: TerminalTheme.textTheme(context).displaySmall
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w900,
@@ -705,7 +706,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               ),
               Text(
                 '${data['invoiceCount'] ?? 0} ${l10n.stripeRevenueInvoices}',
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -754,7 +755,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                             BarChartRodData(
                               toY:
                                   double.tryParse('${series[i]['total']}') ?? 0,
-                              color: BauhausDesign.secondary,
+                              color: TerminalTheme.secondary,
                               width: 6,
                             ),
                           ],
@@ -800,7 +801,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
             title: l10n.stripeRecentPayments,
             child: Text(
               l10n.stripeNoPayments,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -849,7 +850,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               Expanded(
                 child: Text(
                   '${payment['invoiceNumber']} · ${payment['clientName']}',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -870,7 +871,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                 child: Text(
                   '${l10n.stripePaid}: ${_money(payment['paidAmount'])} · '
                   '${l10n.stripeStatus}: ${_money(payment['balanceDue'])}',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -878,7 +879,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               ),
               Text(
                 _money(payment['totalAmount']),
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w900,
                 ),
@@ -902,13 +903,13 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                 ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainer,
-                  border: Border.all(color: BauhausDesign.error, width: 2),
+                  border: Border.all(color: TerminalTheme.error, width: 2),
                 ),
                 child: Text(
                   l10n.stripeRefund,
-                  style: BauhausDesign.getTextTheme(context).labelMedium
+                  style: TerminalTheme.textTheme(context).labelMedium
                       ?.copyWith(
-                        color: BauhausDesign.error,
+                        color: TerminalTheme.error,
                         fontWeight: FontWeight.w900,
                       ),
                 ),
@@ -947,7 +948,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
           children: [
             Text(
               '${l10n.stripePaid}: ${_money(paidAmount)}',
-              style: BauhausDesign.getTextTheme(dialogContext).bodySmall
+              style: TerminalTheme.textTheme(dialogContext).bodySmall
                   ?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -972,7 +973,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
               foregroundColor: Theme.of(
                 context,
               ).colorScheme.onPrimary, // Standardized
@@ -1037,7 +1038,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               if (bank != null)
                 Text(
                   '${l10n.stripeBankLabel}: $bank',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1046,7 +1047,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               if (list.isEmpty)
                 Text(
                   l10n.stripeNoPayouts,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1070,7 +1071,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                           children: [
                             Text(
                               _money(payout['amount'], '${payout['currency']}'),
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodyMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -1082,7 +1083,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                             if (payout['arrivalDate'] != null)
                               Text(
                                 '${payout['arrivalDate']}'.split('T').first,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodySmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1093,9 +1094,9 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                             if (payout['failureMessage'] != null)
                               Text(
                                 '${payout['failureMessage']}',
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodySmall
-                                    ?.copyWith(color: BauhausDesign.error),
+                                    ?.copyWith(color: TerminalTheme.error),
                               ),
                           ],
                         ),
@@ -1144,7 +1145,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
             title: l10n.stripeRiskTitle,
             child: Text(
               l10n.stripeRiskEmpty,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -1186,14 +1187,14 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               Icon(
                 isDispute ? Icons.gavel : Icons.undo,
                 size: 18,
-                color: isDispute ? BauhausDesign.error : BauhausDesign.warning,
+                color: isDispute ? TerminalTheme.error : TerminalTheme.warning,
               ),
               const SizedBox(width: BauhausDesign.space2),
               Expanded(
                 child: Text(
                   '${isDispute ? 'DISPUTE' : 'REFUND'} · '
                   '${item['invoiceNumber'] ?? item['id']}',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -1202,7 +1203,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
               ),
               Text(
                 _money(item['amount'], '${item['currency'] ?? 'AUD'}'),
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w900,
                 ),
@@ -1216,7 +1217,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                 child: Text(
                   '${item['reason'] ?? item['status'] ?? ''}'
                   '${item['dueBy'] != null ? ' · ${l10n.stripeDisputeRespondBy} ${'${item['dueBy']}'.split('T').first}' : ''}',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1243,7 +1244,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                   vertical: BauhausDesign.space2,
                 ),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                     width: 2,
@@ -1251,7 +1252,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                 ),
                 child: Text(
                   l10n.stripeViewInvoice,
-                  style: BauhausDesign.getTextTheme(context).labelMedium
+                  style: TerminalTheme.textTheme(context).labelMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.surfaceContainer,
                         fontWeight: FontWeight.w900,

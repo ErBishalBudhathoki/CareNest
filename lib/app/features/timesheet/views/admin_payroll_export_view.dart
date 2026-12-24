@@ -14,6 +14,7 @@ import 'package:intl/intl.dart';
 import '../utils/payroll_export_period.dart';
 import '../viewmodels/payroll_export_viewmodel.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminPayrollExportView extends ConsumerStatefulWidget {
   final String organizationId;
@@ -73,10 +74,10 @@ class _AdminPayrollExportViewState
       SnackBar(
         content: Text(message),
         backgroundColor: isError
-            ? BauhausDesign.error
+            ? TerminalTheme.error
             : neutral
             ? Theme.of(context).colorScheme.inverseSurface
-            : BauhausDesign.success,
+            : TerminalTheme.success,
       ),
     );
   }
@@ -92,14 +93,14 @@ class _AdminPayrollExportViewState
       appBar: AppBar(
         title: Text(
           'PAYROLL EXPORT',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -124,14 +125,14 @@ class _AdminPayrollExportViewState
             children: [
               Text(
                 'Select Pay Period',
-                style: BauhausDesign.getTextTheme(context).headlineMedium,
+                style: TerminalTheme.textTheme(context).headlineMedium,
               ),
               const SizedBox(height: BauhausDesign.space2),
               Text(
                 'Choose the pay period, frequency, pay date and file format. '
                 'The export includes SCHADS hours and penalties, allowances, '
                 'gross, PAYG tax, super, leave, YTD and shift anomalies.',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
               const SizedBox(height: BauhausDesign.space5),
 
@@ -251,9 +252,9 @@ class _AdminPayrollExportViewState
                 height: 56,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: BauhausDesign.info,
+                    backgroundColor: TerminalTheme.info,
                     foregroundColor: BauhausDesign.readableOnColor(
-                      BauhausDesign.info,
+                      TerminalTheme.info,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(
@@ -269,7 +270,7 @@ class _AdminPayrollExportViewState
                   child: state.isGenerating
                       ? CircularProgressIndicator(
                           color: BauhausDesign.readableOnColor(
-                            BauhausDesign.info,
+                            TerminalTheme.info,
                           ),
                         )
                       : Text(
@@ -456,11 +457,11 @@ class _AdminPayrollExportViewState
         backgroundColor: colorScheme.surface,
         title: Text(
           'Delete payroll export?',
-          style: BauhausDesign.getTextTheme(context).titleLarge,
+          style: TerminalTheme.textTheme(context).titleLarge,
         ),
         content: Text(
           '${record.filename} will be removed from Generated Payroll.',
-          style: BauhausDesign.getTextTheme(context).bodyMedium,
+          style: TerminalTheme.textTheme(context).bodyMedium,
         ),
         actions: [
           TextButton(
@@ -474,7 +475,7 @@ class _AdminPayrollExportViewState
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
               AppLocalizations.of(context)!.deleteButton,
-              style: const TextStyle(color: BauhausDesign.error),
+              style: const TextStyle(color: TerminalTheme.error),
             ),
           ),
         ],
@@ -502,8 +503,8 @@ class _AdminPayrollExportViewState
     final summary = record.summary;
     final isQuickBooks = record.format == 'quickbooks';
     final headerColor = isQuickBooks
-        ? BauhausDesign.info
-        : BauhausDesign.secondary;
+        ? TerminalTheme.info
+        : TerminalTheme.secondary;
     final headerInk = BauhausDesign.readableOnColor(headerColor);
     final created = record.createdAt == null
         ? ''
@@ -602,9 +603,9 @@ class _AdminPayrollExportViewState
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.warning,
+                      color: TerminalTheme.warning,
                       border: Border.all(
-                        color: BauhausDesign.textDark,
+                        color: TerminalTheme.textDark,
                         width: 1,
                       ),
                     ),
@@ -615,7 +616,7 @@ class _AdminPayrollExportViewState
                       style: GoogleFonts.inter(
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
-                        color: BauhausDesign.textDark,
+                        color: TerminalTheme.textDark,
                       ),
                     ),
                   ),
@@ -672,7 +673,7 @@ class _AdminPayrollExportViewState
                       icon: Icons.delete_outline_rounded,
                       label: '',
                       onTap: () => _deleteExport(record),
-                      color: BauhausDesign.error,
+                      color: TerminalTheme.error,
                     ),
                   ],
                 ),
@@ -744,11 +745,11 @@ class _AdminPayrollExportViewState
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _preset == preset;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.info)
+        ? BauhausDesign.readableOnColor(TerminalTheme.info)
         : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? BauhausDesign.info : colorScheme.surface,
+        color: selected ? TerminalTheme.info : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
         boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
       ),
@@ -777,11 +778,11 @@ class _AdminPayrollExportViewState
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _frequency == value;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.secondary)
+        ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
         : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? BauhausDesign.secondary : colorScheme.surface,
+        color: selected ? TerminalTheme.secondary : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
         boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
       ),
@@ -812,7 +813,7 @@ class _AdminPayrollExportViewState
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _format == value;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(BauhausDesign.neutral)
+        ? BauhausDesign.readableOnColor(TerminalTheme.neutral)
         : colorScheme.onSurface;
     // Fixed height so both format cards stay identical regardless of how
     // many lines the hint wraps to; width is shared equally via Expanded.
@@ -820,7 +821,7 @@ class _AdminPayrollExportViewState
       height: 84,
       child: Container(
         decoration: BoxDecoration(
-          color: selected ? BauhausDesign.neutral : colorScheme.surface,
+          color: selected ? TerminalTheme.neutral : colorScheme.surface,
           border: Border.all(color: colorScheme.outline, width: 2),
           boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
         ),
@@ -893,7 +894,7 @@ class _AdminPayrollExportViewState
               children: [
                 Text(
                   label,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.onSurface,

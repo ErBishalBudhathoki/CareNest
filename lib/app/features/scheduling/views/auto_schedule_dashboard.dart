@@ -8,6 +8,7 @@ import 'package:carenest/app/features/schedule/views/schedule_dashboard_screen.d
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Smart Scheduling: generates a draft schedule from clients' service
 /// expectations (normal + SIL) and employee availability, for admin review
@@ -95,7 +96,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }
@@ -194,7 +195,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
       appBar: AppBar(
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         elevation: 0,
@@ -202,7 +203,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
         shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
         title: Text(
           'SMART SCHEDULING',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
@@ -226,14 +227,14 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
       children: [
         Text(
           'Auto-schedule clients expecting service',
-          style: BauhausDesign.getTextTheme(context).headlineMedium,
+          style: TerminalTheme.textTheme(context).headlineMedium,
         ),
         const SizedBox(height: BauhausDesign.space2),
         Text(
           'Reads active service expectations (normal and SIL), checks employee '
           'availability, leave, existing shifts and weekly hours, then proposes '
           'a draft schedule you can review and approve.',
-          style: BauhausDesign.getTextTheme(context).bodyMedium,
+          style: TerminalTheme.textTheme(context).bodyMedium,
         ),
         const SizedBox(height: BauhausDesign.space5),
 
@@ -360,7 +361,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
             state.demand!.gaps == 0
                 ? 'Nothing to schedule in this window — all expected services are already covered.'
                 : '${state.demand!.gaps} slot(s) need an employee. Generate a draft to auto-assign them.',
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
         ],
 
@@ -381,10 +382,10 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
   Widget _recentDraftCard(BuildContext context, AutoScheduleDraftModel draft) {
     final colorScheme = Theme.of(context).colorScheme;
     final statusColor = switch (draft.status) {
-      'approved' => BauhausDesign.success,
-      'partially_approved' => BauhausDesign.warning,
-      'discarded' => BauhausDesign.error,
-      _ => BauhausDesign.info,
+      'approved' => TerminalTheme.success,
+      'partially_approved' => TerminalTheme.warning,
+      'discarded' => TerminalTheme.error,
+      _ => TerminalTheme.info,
     };
     return InkWell(
       onTap: () => ref
@@ -472,17 +473,17 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                   Expanded(
                     child: Text(
                       draft.periodLabel,
-                      style: BauhausDesign.getTextTheme(context).headlineMedium,
+                      style: TerminalTheme.textTheme(context).headlineMedium,
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: draft.status == 'approved'
-                          ? BauhausDesign.success
+                          ? TerminalTheme.success
                           : draft.status == 'discarded'
-                          ? BauhausDesign.error
-                          : BauhausDesign.info,
+                          ? TerminalTheme.error
+                          : TerminalTheme.info,
                       border: Border.all(color: colorScheme.outline, width: 1),
                     ),
                     child: Text(
@@ -492,10 +493,10 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                         fontWeight: FontWeight.w800,
                         color: BauhausDesign.readableOnColor(
                           draft.status == 'approved'
-                              ? BauhausDesign.success
+                              ? TerminalTheme.success
                               : draft.status == 'discarded'
-                              ? BauhausDesign.error
-                              : BauhausDesign.info,
+                              ? TerminalTheme.error
+                              : TerminalTheme.info,
                         ),
                       ),
                     ),
@@ -663,12 +664,12 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _selectedSlotIds.contains(slot.slotId);
     final statusColor = slot.isApproved
-        ? BauhausDesign.success
+        ? TerminalTheme.success
         : slot.isProposed
-        ? BauhausDesign.info
+        ? TerminalTheme.info
         : slot.isSkipped
         ? colorScheme.onSurfaceVariant
-        : BauhausDesign.warning;
+        : TerminalTheme.warning;
 
     return InkWell(
       onTap: () => _openSlotSheet(slot),
@@ -714,8 +715,8 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
                           color: slot.isSil
-                              ? BauhausDesign.secondary
-                              : BauhausDesign.primary,
+                              ? TerminalTheme.secondary
+                              : TerminalTheme.primary,
                           border: Border.all(color: colorScheme.outline, width: 1),
                         ),
                         child: Text(
@@ -725,8 +726,8 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                             fontWeight: FontWeight.w800,
                             color: BauhausDesign.readableOnColor(
                               slot.isSil
-                                  ? BauhausDesign.secondary
-                                  : BauhausDesign.primary,
+                                  ? TerminalTheme.secondary
+                                  : TerminalTheme.primary,
                             ),
                           ),
                         ),
@@ -738,7 +739,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                           style: GoogleFonts.inter(
                             fontSize: 8,
                             fontWeight: FontWeight.w800,
-                            color: BauhausDesign.error,
+                            color: TerminalTheme.error,
                           ),
                         ),
                       ],
@@ -799,7 +800,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: BauhausDesign.success,
+                              color: TerminalTheme.success,
                             ),
                           ),
                       ],
@@ -836,7 +837,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: BauhausDesign.error,
+                        color: TerminalTheme.error,
                       ),
                     ),
                   ],
@@ -847,7 +848,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                       style: GoogleFonts.inter(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: BauhausDesign.error,
+                        color: TerminalTheme.error,
                       ),
                     ),
                   ],
@@ -867,7 +868,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: (hasFailures ? BauhausDesign.warning : BauhausDesign.success)
+        color: (hasFailures ? TerminalTheme.warning : TerminalTheme.success)
             .withValues(alpha: 0.18),
         border: Border.all(color: colorScheme.outline, width: 1.5),
       ),
@@ -903,7 +904,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.15),
+        color: TerminalTheme.error.withValues(alpha: 0.15),
         border: Border.all(color: Theme.of(context).colorScheme.outline, width: 1.5),
       ),
       child: Text(
@@ -1016,12 +1017,12 @@ class _SlotSheetState extends State<_SlotSheet> {
             children: [
               Text(
                 '${slot.date} · ${slot.startTime} – ${slot.endTime}',
-                style: BauhausDesign.getTextTheme(context).headlineMedium,
+                style: TerminalTheme.textTheme(context).headlineMedium,
               ),
               const SizedBox(height: 2),
               Text(
                 '${slot.clientName} · ${slot.supportLabel}',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
               const SizedBox(height: BauhausDesign.space3),
               if (widget.canEdit) ...[
@@ -1074,7 +1075,7 @@ class _SlotSheetState extends State<_SlotSheet> {
                       style: GoogleFonts.inter(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: BauhausDesign.error,
+                        color: TerminalTheme.error,
                       ),
                     ),
                   ),
@@ -1137,7 +1138,7 @@ class _SlotSheetState extends State<_SlotSheet> {
                                     style: GoogleFonts.oswald(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700,
-                                      color: BauhausDesign.success,
+                                      color: TerminalTheme.success,
                                     ),
                                   ),
                                 ],

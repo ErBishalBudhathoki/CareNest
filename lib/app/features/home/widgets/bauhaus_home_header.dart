@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:intl/intl.dart';
 import 'dart:typed_data';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausHomeHeader extends StatelessWidget {
   final String userName;
@@ -44,7 +45,7 @@ class BauhausHomeHeader extends StatelessWidget {
                         children: [
                           Text(
                             dateStr,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -55,7 +56,7 @@ class BauhausHomeHeader extends StatelessWidget {
                           const SizedBox(height: BauhausDesign.space2),
                           Text(
                             'HELLO,',
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .headlineMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -65,7 +66,7 @@ class BauhausHomeHeader extends StatelessWidget {
                           ),
                           Text(
                             userName.toUpperCase(),
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .displaySmall
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -106,7 +107,7 @@ class BauhausHomeHeader extends StatelessWidget {
                             ),
                             child: Text(
                               organizationName!.toUpperCase(),
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelSmall
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
@@ -156,7 +157,7 @@ class BauhausHomeHeader extends StatelessWidget {
           : Center(
               child: Text(
                 userName.isNotEmpty ? userName[0].toUpperCase() : '?',
-                style: BauhausDesign.getTextTheme(context).headlineMedium
+                style: TerminalTheme.textTheme(context).headlineMedium
                     ?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: colorScheme.onSurface,

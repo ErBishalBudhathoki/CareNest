@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../constants/onboarding_app_constants.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingAppSplash extends StatefulWidget {
   final VoidCallback onComplete;
@@ -63,7 +64,7 @@ class _OnboardingAppSplashState extends State<OnboardingAppSplash>
 
   @override
   Widget build(BuildContext context) {
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -117,7 +118,7 @@ class _LogoMark extends StatelessWidget {
       ),
       child: Text(
         OnboardingContent.appName[0],
-        style: BauhausDesign.getTextTheme(context).displayLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).displayLarge?.copyWith(
           color: colorScheme.onPrimary,
           fontWeight: FontWeight.w900,
           fontSize: 48,

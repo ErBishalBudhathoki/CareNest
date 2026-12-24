@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ReportBuilderView extends ConsumerStatefulWidget {
   const ReportBuilderView({super.key});
@@ -45,13 +46,13 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
       appBar: AppBar(
         title: Text(
           'Report Builder',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -99,15 +100,15 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            BauhausDesign.secondary,
-            BauhausDesign.secondary.withValues(alpha: 0.8),
+            TerminalTheme.secondary,
+            TerminalTheme.secondary.withValues(alpha: 0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: BauhausDesign.secondary.withValues(alpha: 0.3),
+            color: TerminalTheme.secondary.withValues(alpha: 0.3),
             offset: const Offset(0, 4),
           ),
         ],
@@ -201,7 +202,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
                 },
                 title: Row(
                   children: [
-                    Icon(icon, size: 20, color: BauhausDesign.neutral),
+                    Icon(icon, size: 20, color: TerminalTheme.neutral),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -216,7 +217,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
                     ),
                   ],
                 ),
-                activeColor: BauhausDesign.neutral,
+                activeColor: TerminalTheme.neutral,
               );
             }).toList(),
           ),
@@ -262,7 +263,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  activeColor: BauhausDesign.neutral,
+                  activeColor: TerminalTheme.neutral,
                 );
               }).toList(),
             ),
@@ -314,7 +315,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  activeColor: BauhausDesign.neutral,
+                  activeColor: TerminalTheme.neutral,
                 );
               }).toList(),
             ),
@@ -336,19 +337,19 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
         'name': 'Operational Report',
         'description': 'Detailed workforce metrics',
         'icon': Icons.assessment,
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
       },
       {
         'name': 'Financial Analysis',
         'description': 'Revenue and profitability',
         'icon': Icons.attach_money,
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
       },
       {
         'name': 'Quality Report',
         'description': 'Quality and compliance metrics',
         'icon': Icons.verified,
-        'color': BauhausDesign.secondaryDeep,
+        'color': TerminalTheme.secondaryDeep,
       },
     ];
 
@@ -422,7 +423,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
           color: Theme.of(context).colorScheme.surface,
           border: Border.all(
             color: selected
-                ? BauhausDesign.neutral
+                ? TerminalTheme.neutral
                 : color.withValues(alpha: 0.2),
             width: selected ? 3 : 2,
           ),
@@ -488,7 +489,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
             icon: const Icon(Icons.play_arrow),
             label: Text(AppLocalizations.of(context)!.generateReport),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.neutral,
+              backgroundColor: TerminalTheme.neutral,
               foregroundColor: Theme.of(context).colorScheme.surface,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(),

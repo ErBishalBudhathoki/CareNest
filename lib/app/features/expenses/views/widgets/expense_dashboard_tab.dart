@@ -8,8 +8,8 @@ import 'package:carenest/app/features/expenses/models/expense_analytics_model.da
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Reporting window for the dashboard.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 enum ExpensePeriod { thisMonth, last30Days, thisQuarter, thisYear }
 
 extension ExpensePeriodX on ExpensePeriod {

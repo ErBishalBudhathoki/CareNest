@@ -6,12 +6,12 @@ import 'package:carenest/app/shared/widgets/app_bar_widget.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Screen to configure the user's preferred date format for parsing ambiguous numeric dates.
 ///
 /// Provides two options:
 /// - Month/Day/Year (US)
 /// - Day/Month/Year
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _DateFormatSettingsViewBody extends ConsumerWidget {
   const _DateFormatSettingsViewBody();
 
@@ -290,7 +290,7 @@ class DateFormatSettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _DateFormatSettingsViewBody(),
     );
   }

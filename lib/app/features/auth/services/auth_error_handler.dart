@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:carenest/app/features/auth/widgets/enhanced_auth_dialog.dart';
 import 'package:carenest/app/features/feedback/views/feedback_form_view.dart';
 import 'package:carenest/backend/api_method.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Comprehensive error handling service for authentication
 /// Handles all possible edge cases with user-friendly feedback
@@ -488,7 +488,7 @@ class AuthErrorHandler {
               localizations?.verificationLinkSent(targetEmail) ??
                   'Verification link sent.',
             ),
-            backgroundColor: BauhausDesign.success,
+            backgroundColor: TerminalTheme.success,
           ),
         );
       }

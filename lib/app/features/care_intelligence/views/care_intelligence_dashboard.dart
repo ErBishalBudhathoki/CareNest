@@ -10,6 +10,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class CareIntelligenceDashboard extends ConsumerStatefulWidget {
   const CareIntelligenceDashboard({super.key});
@@ -31,7 +32,7 @@ class _CareIntelligenceDashboardState
       title: 'Risk Assessment',
       description: 'Prioritize clients by dynamic safety and decline signals.',
       icon: Icons.warning_amber_rounded,
-      accent: BauhausDesign.error,
+      accent: TerminalTheme.error,
       route: Routes.riskAssessment,
     ),
     _CareModule(
@@ -39,7 +40,7 @@ class _CareIntelligenceDashboardState
       description:
           'Generate measurable plans aligned with daily interventions.',
       icon: Icons.assignment_turned_in_rounded,
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
       route: Routes.carePlanBuilder,
     ),
     _CareModule(
@@ -47,35 +48,35 @@ class _CareIntelligenceDashboardState
       description:
           'Capture, classify, and resolve incidents with audit clarity.',
       icon: Icons.report_problem_rounded,
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
       route: Routes.incidentManagement,
     ),
     _CareModule(
       title: 'Medication Management',
       description: 'Track adherence and identify interaction conflicts.',
       icon: Icons.medication_rounded,
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
       route: Routes.medicationManagement,
     ),
     _CareModule(
       title: 'Behavior Support',
       description: 'Surface behavior patterns and recommend interventions.',
       icon: Icons.psychology_alt_rounded,
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
       route: Routes.behaviorSupport,
     ),
     _CareModule(
       title: 'Health Monitoring',
       description: 'Monitor vitals and trend changes across the caseload.',
       icon: Icons.monitor_heart_rounded,
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
       route: Routes.healthMonitoring,
     ),
     _CareModule(
       title: 'Outcome Insights',
       description: 'Measure progress against goals and recovery milestones.',
       icon: Icons.track_changes_rounded,
-      accent: BauhausDesign.accent,
+      accent: TerminalTheme.accent,
       route: Routes.outcomeTracking,
     ),
   ];
@@ -85,25 +86,25 @@ class _CareIntelligenceDashboardState
       title: 'Detect',
       detail: 'Risk and behavior patterns',
       icon: Icons.visibility_rounded,
-      accent: BauhausDesign.error,
+      accent: TerminalTheme.error,
     ),
     _JourneyStep(
       title: 'Plan',
       detail: 'Adaptive support protocol',
       icon: Icons.edit_note_rounded,
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
     ),
     _JourneyStep(
       title: 'Deliver',
       detail: 'Coordinated care execution',
       icon: Icons.local_hospital_rounded,
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
     ),
     _JourneyStep(
       title: 'Validate',
       detail: 'Outcome and adherence checks',
       icon: Icons.task_alt_rounded,
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
     ),
   ];
 
@@ -112,25 +113,25 @@ class _CareIntelligenceDashboardState
       title: 'Falls Exposure',
       score: 0,
       trend: 'Awaiting risk feed',
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
     ),
     _RiskSignal(
       title: 'Medication Conflict',
       score: 0,
       trend: 'Awaiting risk feed',
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
     ),
     _RiskSignal(
       title: 'Plan Drift',
       score: 0,
       trend: 'Awaiting risk feed',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
     ),
     _RiskSignal(
       title: 'Incident Recurrence',
       score: 0,
       trend: 'Awaiting risk feed',
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
     ),
   ];
 
@@ -140,7 +141,7 @@ class _CareIntelligenceDashboardState
       subtitle: 'Backend returned no current alert records.',
       timestamp: 'now',
       severity: 'Info',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
       icon: Icons.insights_rounded,
     ),
   ];
@@ -279,7 +280,7 @@ class _CareIntelligenceDashboardState
           : isLoading
           ? const Center(child: BauhausLoadingState())
           : RefreshIndicator(
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               onRefresh: () async {
                 if (organizationId.isNotEmpty) {
                   await _initializeDashboard(organizationId, force: true);
@@ -328,12 +329,12 @@ class _CareIntelligenceDashboardState
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       systemOverlayStyle: SystemUiOverlayStyle.light,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       elevation: 0,
       titleSpacing: 0,
       title: Text(
         'CARE INTELLIGENCE',
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.7,
@@ -418,13 +419,13 @@ class _CareIntelligenceDashboardState
               _buildBadge(
                 context,
                 text: 'CLINICAL COMMAND',
-                accent: BauhausDesign.primary,
+                accent: TerminalTheme.primary,
               ),
               const SizedBox(width: BauhausDesign.space2),
               _buildBadge(
                 context,
                 text: summary.activeClientLabel ?? 'LIVE SHIFT',
-                accent: BauhausDesign.success,
+                accent: TerminalTheme.success,
               ),
             ],
           ),
@@ -438,7 +439,7 @@ class _CareIntelligenceDashboardState
                   children: [
                     Text(
                       'Clients Under Active Monitoring',
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -447,16 +448,16 @@ class _CareIntelligenceDashboardState
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       summary.monitoredClients,
-                      style: BauhausDesign.getTextTheme(context).displayLarge
+                      style: TerminalTheme.textTheme(context).displayLarge
                           ?.copyWith(
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                             fontWeight: FontWeight.w800,
                           ),
                     ),
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       summary.coverageDetail,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
@@ -477,7 +478,7 @@ class _CareIntelligenceDashboardState
                         width: 68,
                         height: 68,
                         decoration: BoxDecoration(
-                          color: BauhausDesign.secondary.withValues(
+                          color: TerminalTheme.secondary.withValues(
                             alpha: 0.22,
                           ),
                           borderRadius: BorderRadius.circular(
@@ -496,7 +497,7 @@ class _CareIntelligenceDashboardState
                         width: 54,
                         height: 54,
                         decoration: BoxDecoration(
-                          color: BauhausDesign.accent.withValues(alpha: 0.24),
+                          color: TerminalTheme.accent.withValues(alpha: 0.24),
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 1,
@@ -510,7 +511,7 @@ class _CareIntelligenceDashboardState
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary.withValues(alpha: 0.2),
+                          color: TerminalTheme.primary.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
                           ),
@@ -539,17 +540,17 @@ class _CareIntelligenceDashboardState
               _CanvasTag(
                 label: 'Plans Due',
                 value: summary.plansDue,
-                accent: BauhausDesign.warning,
+                accent: TerminalTheme.warning,
               ),
               _CanvasTag(
                 label: 'Stable Cases',
                 value: summary.stableCases,
-                accent: BauhausDesign.success,
+                accent: TerminalTheme.success,
               ),
               _CanvasTag(
                 label: 'Escalations',
                 value: summary.escalations,
-                accent: BauhausDesign.error,
+                accent: TerminalTheme.error,
               ),
             ],
           ),
@@ -567,7 +568,7 @@ class _CareIntelligenceDashboardState
           value: summary.immediateReviewValue,
           detail: summary.immediateReviewDetail,
           icon: Icons.priority_high_rounded,
-          accent: BauhausDesign.error,
+          accent: TerminalTheme.error,
         ),
         const SizedBox(height: BauhausDesign.space3),
         _buildTriageCard(
@@ -576,7 +577,7 @@ class _CareIntelligenceDashboardState
           value: summary.medicationWatchValue,
           detail: summary.medicationWatchDetail,
           icon: Icons.medication_rounded,
-          accent: BauhausDesign.warning,
+          accent: TerminalTheme.warning,
         ),
         const SizedBox(height: BauhausDesign.space3),
         _buildTriageCard(
@@ -585,7 +586,7 @@ class _CareIntelligenceDashboardState
           value: summary.outcomeMomentumValue,
           detail: summary.outcomeMomentumDetail,
           icon: Icons.trending_up_rounded,
-          accent: BauhausDesign.success,
+          accent: TerminalTheme.success,
         ),
       ],
     );
@@ -638,7 +639,7 @@ class _CareIntelligenceDashboardState
               children: [
                 Text(
                   title,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -647,7 +648,7 @@ class _CareIntelligenceDashboardState
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -658,7 +659,7 @@ class _CareIntelligenceDashboardState
                   detail,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -774,7 +775,7 @@ class _CareIntelligenceDashboardState
             ),
             child: Text(
               '${index + 1}',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -795,7 +796,7 @@ class _CareIntelligenceDashboardState
                     const SizedBox(width: BauhausDesign.space1),
                     Text(
                       step.title,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -806,7 +807,7 @@ class _CareIntelligenceDashboardState
                 const SizedBox(height: 2),
                 Text(
                   step.detail,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -831,7 +832,7 @@ class _CareIntelligenceDashboardState
           action: _buildBadge(
             context,
             text: '${_modules.length} MODULES',
-            accent: BauhausDesign.secondary,
+            accent: TerminalTheme.secondary,
           ),
         ),
         const SizedBox(height: BauhausDesign.space3),
@@ -913,7 +914,7 @@ class _CareIntelligenceDashboardState
                   children: [
                     Text(
                       module.title,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -922,7 +923,7 @@ class _CareIntelligenceDashboardState
                     const SizedBox(height: 2),
                     Text(
                       module.description,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
@@ -949,7 +950,7 @@ class _CareIntelligenceDashboardState
                   children: [
                     Text(
                       'Open',
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1031,7 +1032,7 @@ class _CareIntelligenceDashboardState
                     Expanded(
                       child: Text(
                         signal.title,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w800,
@@ -1042,7 +1043,7 @@ class _CareIntelligenceDashboardState
                     Text(
                       '${signal.score.toInt()} / 100',
                       textAlign: TextAlign.right,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1079,7 +1080,7 @@ class _CareIntelligenceDashboardState
                   child: Text(
                     signal.trend,
                     textAlign: TextAlign.right,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: signal.accent,
                           fontWeight: FontWeight.w800,
@@ -1096,7 +1097,7 @@ class _CareIntelligenceDashboardState
                 width: 146,
                 child: Text(
                   signal.title,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -1134,7 +1135,7 @@ class _CareIntelligenceDashboardState
                 child: Text(
                   '${signal.score.toInt()} / 100',
                   textAlign: TextAlign.right,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -1147,7 +1148,7 @@ class _CareIntelligenceDashboardState
                 child: Text(
                   signal.trend,
                   textAlign: TextAlign.right,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: signal.accent,
                         fontWeight: FontWeight.w800,
@@ -1278,7 +1279,7 @@ class _CareIntelligenceDashboardState
                       children: [
                         Text(
                           alert.title,
-                          style: BauhausDesign.getTextTheme(context).labelLarge
+                          style: TerminalTheme.textTheme(context).labelLarge
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w800,
@@ -1287,7 +1288,7 @@ class _CareIntelligenceDashboardState
                         const SizedBox(height: 2),
                         Text(
                           alert.subtitle,
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
@@ -1296,7 +1297,7 @@ class _CareIntelligenceDashboardState
                         const SizedBox(height: BauhausDesign.space1),
                         Text(
                           alert.timestamp,
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -1324,7 +1325,7 @@ class _CareIntelligenceDashboardState
                     ),
                     child: Text(
                       alert.severity.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1355,7 +1356,7 @@ class _CareIntelligenceDashboardState
             const SizedBox(height: BauhausDesign.space2),
             Text(
               'Organization not available',
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -1364,7 +1365,7 @@ class _CareIntelligenceDashboardState
             Text(
               'Set organization context to load Care Intelligence data.',
               textAlign: TextAlign.center,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
@@ -1391,7 +1392,7 @@ class _CareIntelligenceDashboardState
             const SizedBox(height: BauhausDesign.space2),
             Text(
               'No clients available',
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -1400,7 +1401,7 @@ class _CareIntelligenceDashboardState
             Text(
               'Care Intelligence requires at least one client profile in this organization.',
               textAlign: TextAlign.center,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
@@ -1426,7 +1427,7 @@ class _CareIntelligenceDashboardState
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.12),
+        color: TerminalTheme.error.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -1438,14 +1439,14 @@ class _CareIntelligenceDashboardState
         children: [
           const Icon(
             Icons.error_outline_rounded,
-            color: BauhausDesign.error,
+            color: TerminalTheme.error,
             size: 18,
           ),
           const SizedBox(width: BauhausDesign.space2),
           Expanded(
             child: Text(
               error,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
@@ -1615,23 +1616,23 @@ class _CareIntelligenceDashboardState
   }
 
   Color _riskColor(double score) {
-    if (score >= 70) return BauhausDesign.error;
-    if (score >= 40) return BauhausDesign.warning;
-    return BauhausDesign.success;
+    if (score >= 70) return TerminalTheme.error;
+    if (score >= 40) return TerminalTheme.warning;
+    return TerminalTheme.success;
   }
 
   Color _severityColor(String severity) {
     final normalized = severity.toLowerCase();
     if (normalized.contains('critical') || normalized.contains('high')) {
-      return BauhausDesign.error;
+      return TerminalTheme.error;
     }
     if (normalized.contains('watch') || normalized.contains('medium')) {
-      return BauhausDesign.warning;
+      return TerminalTheme.warning;
     }
     if (normalized.contains('progress') || normalized.contains('stable')) {
-      return BauhausDesign.success;
+      return TerminalTheme.success;
     }
-    return BauhausDesign.secondary;
+    return TerminalTheme.secondary;
   }
 
   IconData _alertIcon({required String type, required String severity}) {
@@ -1681,7 +1682,7 @@ class _CareIntelligenceDashboardState
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
         ),
@@ -1813,7 +1814,7 @@ class _CanvasTag extends StatelessWidget {
         children: [
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
             ),
@@ -1821,7 +1822,7 @@ class _CanvasTag extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
             ),

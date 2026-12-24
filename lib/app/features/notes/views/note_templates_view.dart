@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/notes/viewmodels/note_templates_viewmodel.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Admin UI to manage organisation progress-note templates (Phase 2).
 ///
@@ -45,13 +45,13 @@ class _NoteTemplatesViewState extends ConsumerState<NoteTemplatesView> {
         // Standardized: Bauhaus primary AppBar matching "All Invoices" reference design
         title: Text(
           AppLocalizations.of(context)!.noteTemplates,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,

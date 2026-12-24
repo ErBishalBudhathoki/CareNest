@@ -9,6 +9,7 @@ import '../viewmodels/shift_assignment_success_viewmodel.dart';
 import '../widgets/animated_success_header.dart';
 import '../widgets/animated_shift_card.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Modern animated view for displaying shift assignment success
 class ShiftAssignmentSuccessView extends StatefulWidget {
@@ -100,7 +101,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
                   child: Text(
                     text,
                     overflow: TextOverflow.ellipsis,
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(color: fg, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -178,13 +179,13 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.assignmentComplete,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -248,11 +249,11 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(color: BauhausDesign.primary),
+          const CircularProgressIndicator(color: TerminalTheme.primary),
           const SizedBox(height: BauhausDesign.space3),
           Text(
             AppLocalizations.of(context)!.processingAssignment,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -348,7 +349,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
                 value: _viewModel.getTotalWorkingHours(
                   hoursSuffix: AppLocalizations.of(context)!.hoursSuffix,
                 ),
-                color: BauhausDesign.info,
+                color: TerminalTheme.info,
               ),
             ),
             Container(
@@ -363,7 +364,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
                 icon: Icons.event_rounded,
                 label: AppLocalizations.of(context)!.totalShifts,
                 value: '${_viewModel.assignment!.totalShifts}',
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
               ),
             ),
           ],
@@ -385,7 +386,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
         const SizedBox(height: BauhausDesign.space2),
         Text(
           value,
-          style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -396,7 +397,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
           maxLines: 2,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w500,
             height: 1.2,
@@ -420,13 +421,13 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
             children: [
               const Icon(
                 Icons.list_alt_rounded,
-                color: BauhausDesign.primary,
+                color: TerminalTheme.primary,
                 size: 20.0,
               ),
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 AppLocalizations.of(context)!.assignedShifts,
-                style: BauhausDesign.getTextTheme(context).titleMedium
+                style: TerminalTheme.textTheme(context).titleMedium
                     ?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -479,7 +480,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
                   text: AppLocalizations.of(context)!.goToDashboard,
                   onPressed: _goToDashboard,
                   icon: Icons.dashboard_rounded,
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                 ),
                 const SizedBox(height: BauhausDesign.space2),
                 _squareActionButton(
@@ -519,11 +520,11 @@ ${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle, color: BauhausDesign.success),
+              const Icon(Icons.check_circle, color: TerminalTheme.success),
               const SizedBox(width: BauhausDesign.space3),
               Text(
                 AppLocalizations.of(context)!.assignmentDetailsCopied,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -533,7 +534,7 @@ ${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
           backgroundColor: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.zero,
-            side: const BorderSide(color: BauhausDesign.success, width: 2),
+            side: const BorderSide(color: TerminalTheme.success, width: 2),
           ),
         ),
       );
@@ -565,7 +566,7 @@ ${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
               children: [
                 Text(
                   AppLocalizations.of(context)!.shiftIndexDetails(index + 1),
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -588,7 +589,7 @@ ${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
                   children: [
                     Text(
                       '${entry.key.toUpperCase()}: ',
-                      style: BauhausDesign.getTextTheme(context).labelMedium
+                      style: TerminalTheme.textTheme(context).labelMedium
                           ?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: Theme.of(
@@ -598,7 +599,7 @@ ${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
                     ),
                     Text(
                       entry.value,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             fontWeight: FontWeight.w500,
                             color: Theme.of(context).colorScheme.onSurface,

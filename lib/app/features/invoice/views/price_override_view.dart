@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Price Override View
 /// Allows users to override prices for NDIS line items before invoice generation
@@ -770,13 +771,13 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
       appBar: AppBar(
         title: Text(
           l10n.priceOverrideTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -807,7 +808,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                       const SizedBox(height: BauhausDesign.space3),
                       Text(
                         l10n.noNdisItemsFound,
-                        style: BauhausDesign.getTextTheme(context).titleLarge
+                        style: TerminalTheme.textTheme(context).titleLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -816,7 +817,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                       Text(
                         l10n.noClientAssignmentsForOverride,
                         textAlign: TextAlign.center,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -841,7 +842,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                   color: Colors.black.withValues(alpha: 0.1),
                   child: const Center(
                     child: CircularProgressIndicator(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                     ),
                   ),
                 ),
@@ -868,15 +869,15 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
         children: [
           Text(
             l10n.reviewAndOverridePrices,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
             ),
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
             l10n.ndisItemsCount(_lineItems.length),
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -933,21 +934,21 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: BauhausDesign.primary.withValues(
+                              color: TerminalTheme.primary.withValues(
                                 alpha: 0.1,
                               ),
                               borderRadius: BorderRadius.circular(
                                 BauhausDesign.radiusSm,
                               ),
-                              border: Border.all(color: BauhausDesign.primary),
+                              border: Border.all(color: TerminalTheme.primary),
                             ),
                             child: Text(
                               ndisItemNumber,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelSmall
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color: BauhausDesign.primary,
+                                    color: TerminalTheme.primary,
                                   ),
                             ),
                           ),
@@ -971,24 +972,24 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: BauhausDesign.warning.withValues(
+                                  color: TerminalTheme.warning.withValues(
                                     alpha: 0.1,
                                   ),
                                   borderRadius: BorderRadius.circular(
                                     BauhausDesign.radiusSm,
                                   ),
                                   border: Border.all(
-                                    color: BauhausDesign.warning,
+                                    color: TerminalTheme.warning,
                                   ),
                                 ),
                                 child: Text(
                                   l10n.modifiedLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: BauhausDesign.getTextTheme(context)
+                                  style: TerminalTheme.textTheme(context)
                                       .labelSmall
                                       ?.copyWith(
-                                        color: BauhausDesign.warning,
+                                        color: TerminalTheme.warning,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 9,
                                       ),
@@ -1001,7 +1002,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                       const SizedBox(height: BauhausDesign.space2),
                       Text(
                         item['description'] ?? l10n.noDescriptionAvailable,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                         maxLines: 2,
@@ -1068,7 +1069,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                       currentPrice.toStringAsFixed(2),
                     ),
                     icon: Icons.payments_outlined,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     subtitle: 'Qty: ${quantity.toStringAsFixed(1)}',
                   ),
                 ),
@@ -1090,7 +1091,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                     color:
                         (item['maxPrice'] != null &&
                             (item['maxPrice'] as num).toDouble() > 0)
-                        ? BauhausDesign.success
+                        ? TerminalTheme.success
                         : Theme.of(context).colorScheme.onSurfaceVariant,
                     subtitle: item['clientState'] as String? ?? '',
                     isWarning:
@@ -1107,12 +1108,12 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
                   color: (_isClientSpecific[id] == true)
-                      ? BauhausDesign.success.withValues(alpha: 0.05)
+                      ? TerminalTheme.success.withValues(alpha: 0.05)
                       : Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                   border: Border.all(
                     color: (_isClientSpecific[id] == true)
-                        ? BauhausDesign.success
+                        ? TerminalTheme.success
                         : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -1124,7 +1125,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                           : Icons.business_rounded,
                       size: 20,
                       color: (_isClientSpecific[id] == true)
-                          ? BauhausDesign.success
+                          ? TerminalTheme.success
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: BauhausDesign.space3),
@@ -1134,7 +1135,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                         children: [
                           Text(
                             l10n.pricingScopeLabel,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -1146,7 +1147,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                             (_isClientSpecific[id] == true)
                                 ? l10n.clientSpecificRateLabel
                                 : l10n.orgWideRateLabel,
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodySmall?.copyWith(fontWeight: FontWeight.bold),
                           ),
@@ -1176,7 +1177,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
               children: [
                 Text(
                   l10n.overridePriceLabel,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).labelLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
@@ -1210,7 +1211,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                   children: [
                     Text(
                       l10n.lineTotalLabel,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1230,10 +1231,10 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                                         0))
                                 .toStringAsFixed(2),
                           ),
-                          style: BauhausDesign.getTextTheme(context).bodyLarge
+                          style: TerminalTheme.textTheme(context).bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: BauhausDesign.primary,
+                                color: TerminalTheme.primary,
                               ),
                         ),
                         if (isOverridden)
@@ -1244,7 +1245,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                                 (quantity * originalPrice).toStringAsFixed(2),
                               ),
                             ),
-                            style: BauhausDesign.getTextTheme(context).bodySmall
+                            style: TerminalTheme.textTheme(context).bodySmall
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
@@ -1267,15 +1268,15 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                 child: Container(
                   padding: const EdgeInsets.all(BauhausDesign.space3),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.error.withValues(alpha: 0.1),
+                    color: TerminalTheme.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    border: Border.all(color: BauhausDesign.error),
+                    border: Border.all(color: TerminalTheme.error),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.warning_amber_rounded,
-                        color: BauhausDesign.error,
+                        color: TerminalTheme.error,
                         size: 20,
                       ),
                       const SizedBox(width: BauhausDesign.space3),
@@ -1285,10 +1286,10 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                           children: [
                             Text(
                               l10n.priceExceedsCap,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelSmall
                                   ?.copyWith(
-                                    color: BauhausDesign.error,
+                                    color: TerminalTheme.error,
                                     fontWeight: FontWeight.bold,
                                   ),
                             ),
@@ -1301,9 +1302,9 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                                       .toStringAsFixed(2),
                                 ),
                               ),
-                              style: BauhausDesign.getTextTheme(
+                              style: TerminalTheme.textTheme(
                                 context,
-                              ).bodySmall?.copyWith(color: BauhausDesign.error),
+                              ).bodySmall?.copyWith(color: TerminalTheme.error),
                             ),
                           ],
                         ),
@@ -1329,14 +1330,14 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
         const SizedBox(width: BauhausDesign.space2),
         Text(
           '$label: ',
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         Expanded(
           child: Text(
             value,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).labelSmall?.copyWith(fontWeight: FontWeight.bold),
             overflow: TextOverflow.ellipsis,
@@ -1356,7 +1357,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
   }) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final displayColor = isWarning ? BauhausDesign.error : color;
+    final displayColor = isWarning ? TerminalTheme.error : color;
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
@@ -1379,7 +1380,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
               Expanded(
                 child: Text(
                   label,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                   overflow: TextOverflow.ellipsis,
@@ -1398,7 +1399,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                   ),
                   child: Text(
                     subtitle,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
@@ -1412,7 +1413,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
           const SizedBox(height: BauhausDesign.space1),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: isWarning
                   ? displayColor
@@ -1424,9 +1425,9 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 l10n.exceedsCapWarning,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: BauhausDesign.error,
+                  color: TerminalTheme.error,
                 ),
               ),
             ),

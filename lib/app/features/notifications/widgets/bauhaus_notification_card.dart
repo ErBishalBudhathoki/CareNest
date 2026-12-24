@@ -3,6 +3,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausNotificationCard extends StatelessWidget {
   final NotificationModel notification;
@@ -21,15 +22,15 @@ class BauhausNotificationCard extends StatelessWidget {
   Color _getTypeColor(String? type) {
     switch (type) {
       case 'timer':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'message':
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       case 'warning':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case 'error':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       default:
-        return BauhausDesign.secondary; // Default blueish
+        return TerminalTheme.secondary; // Default blueish
     }
   }
 
@@ -103,7 +104,7 @@ class BauhausNotificationCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 notification.title,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.bold,
@@ -119,7 +120,7 @@ class BauhausNotificationCard extends StatelessWidget {
                                 width: 10,
                                 height: 10,
                                 decoration: BoxDecoration(
-                                  color: BauhausDesign.primary,
+                                  color: TerminalTheme.primary,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: Theme.of(
@@ -135,7 +136,7 @@ class BauhausNotificationCard extends StatelessWidget {
                         const SizedBox(height: BauhausDesign.space2),
                         Text(
                           notification.body,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -157,7 +158,7 @@ class BauhausNotificationCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       notification.timeAgo,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -213,13 +214,13 @@ class BauhausNotificationCard extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.check_circle_outline,
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     l10n.notificationsMarkAsRead,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
@@ -233,13 +234,13 @@ class BauhausNotificationCard extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.delete_outline,
-                    color: BauhausDesign.error,
+                    color: TerminalTheme.error,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     l10n.notificationsDelete,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'bauhaus_container.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausEmptyState extends StatelessWidget {
   final String message;
@@ -41,7 +41,7 @@ class BauhausEmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               message.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
                 color: Theme.of(

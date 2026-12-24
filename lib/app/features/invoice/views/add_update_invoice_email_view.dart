@@ -9,6 +9,7 @@ import 'package:carenest/backend/api_method.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AddUpdateInvoicingEmailView extends ConsumerStatefulWidget {
   final String email;
@@ -73,13 +74,13 @@ class _AddUpdateInvoicingEmailViewState
           widget.appPassword == 'found'
               ? 'Update Invoicing Email Details'
               : 'Add Invoicing Email Details',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -108,7 +109,7 @@ class _AddUpdateInvoicingEmailViewState
                     Container(
                       padding: const EdgeInsets.all(BauhausDesign.space3),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         borderRadius: BorderRadius.zero,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.onSurface,
@@ -129,7 +130,7 @@ class _AddUpdateInvoicingEmailViewState
                         children: [
                           Text(
                             'Organization',
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -140,9 +141,9 @@ class _AddUpdateInvoicingEmailViewState
                           const SizedBox(height: BauhausDesign.space1),
                           Text(
                             widget.organizationName,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .headlineMedium
-                                ?.copyWith(color: BauhausDesign.primary),
+                                ?.copyWith(color: TerminalTheme.primary),
                           ),
                         ],
                       ),
@@ -155,15 +156,15 @@ class _AddUpdateInvoicingEmailViewState
               // Form Section Header
               Text(
                 'Email Configuration',
-                style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space2),
               Text(
                 'Configure your email settings for invoice delivery',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -180,7 +181,7 @@ class _AddUpdateInvoicingEmailViewState
                     TextFormField(
                       controller: _invoicingBusinessEmailController,
                       keyboardType: TextInputType.emailAddress,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                       decoration: _squareInputDecoration(
                         hintText: 'Enter your email address',
                         prefixIcon: Padding(
@@ -236,7 +237,7 @@ class _AddUpdateInvoicingEmailViewState
                         TextFormField(
                           controller: _invoicingBusinessEmailPasswordController,
                           obscureText: isHidden,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium,
+                          style: TerminalTheme.textTheme(context).bodyMedium,
                           decoration: _squareInputDecoration(
                             hintText: 'Enter your app password',
                             prefixIcon: Padding(
@@ -283,9 +284,9 @@ class _AddUpdateInvoicingEmailViewState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.info.withValues(alpha: 0.1),
+                  color: TerminalTheme.info.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.zero,
-                  border: Border.all(color: BauhausDesign.info, width: 2),
+                  border: Border.all(color: TerminalTheme.info, width: 2),
                 ),
                 child: Row(
                   children: [
@@ -298,9 +299,9 @@ class _AddUpdateInvoicingEmailViewState
                     Expanded(
                       child: Text(
                         'Use an app-specific password for enhanced security. You can generate one in your email provider\'s security settings.',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
-                              color: BauhausDesign.info,
+                              color: TerminalTheme.info,
                               fontWeight: FontWeight.w500,
                             ),
                       ),
@@ -322,7 +323,7 @@ class _AddUpdateInvoicingEmailViewState
                         vertical: BauhausDesign.space3,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         borderRadius: BorderRadius.zero,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.onSurface,
@@ -346,7 +347,7 @@ class _AddUpdateInvoicingEmailViewState
                                   ? 'Update Email Details'
                                   : 'Add Email Details',
                               textAlign: TextAlign.center,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelLarge
                                   ?.copyWith(
                                     color: Theme.of(
@@ -382,7 +383,7 @@ class _AddUpdateInvoicingEmailViewState
 
     return InputDecoration(
       hintText: hintText,
-      hintStyle: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+      hintStyle: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       filled: true,
@@ -397,15 +398,15 @@ class _AddUpdateInvoicingEmailViewState
       enabledBorder: border,
       focusedBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: BauhausDesign.primary, width: 2),
+        borderSide: BorderSide(color: TerminalTheme.primary, width: 2),
       ),
       errorBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: BauhausDesign.error, width: 2),
+        borderSide: BorderSide(color: TerminalTheme.error, width: 2),
       ),
       focusedErrorBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: BauhausDesign.error, width: 2),
+        borderSide: BorderSide(color: TerminalTheme.error, width: 2),
       ),
     );
   }
@@ -413,7 +414,7 @@ class _AddUpdateInvoicingEmailViewState
   Widget _buildFieldLabel(String text) {
     return Text(
       text,
-      style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
         fontWeight: FontWeight.w700,
       ),

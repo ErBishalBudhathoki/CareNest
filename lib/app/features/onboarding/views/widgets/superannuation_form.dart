@@ -7,6 +7,7 @@ import '../../../../shared/widgets/bauhaus_widgets.dart';
 import '../../../../shared/widgets/button_widget.dart';
 import '../../providers/onboarding_providers.dart';
 import '../../utils/australian_validators.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum _FundType { apra, smsf }
 
@@ -102,7 +103,7 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
               ),
               child: Text(
                 'Skip for now',
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
                   color: colorScheme.onSurfaceVariant,
                   fontSize: 13,
@@ -379,7 +380,7 @@ class _Option extends StatelessWidget {
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: BauhausDesign.neoMonoStyle(
+          style: TerminalTheme.neoMonoStyle(
             context,
             color: isSelected
                 ? colorScheme.onInverseSurface

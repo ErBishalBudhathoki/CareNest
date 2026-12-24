@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../constants/onboarding_app_constants.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingAppCarousel extends StatefulWidget {
   final VoidCallback onNext;
@@ -82,7 +83,7 @@ class _OnboardingAppCarouselState extends State<OnboardingAppCarousel>
                     padding: const EdgeInsets.all(BauhausDesign.space2),
                     child: Text(
                       'Skip',
-                      style: BauhausDesign.neoMonoStyle(
+                      style: TerminalTheme.neoMonoStyle(
                         context,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
@@ -220,7 +221,7 @@ class _CarouselSlideState extends State<_CarouselSlide>
 
   @override
   Widget build(BuildContext context) {
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -365,7 +366,7 @@ class _BrutalistButtonState extends State<_BrutalistButton>
           alignment: Alignment.center,
           child: Text(
             widget.label,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: colorScheme.onInverseSurface,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,

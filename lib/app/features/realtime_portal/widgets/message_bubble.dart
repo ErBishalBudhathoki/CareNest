@@ -3,6 +3,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Message Bubble Widget
 /// Displays a single message in the chat following Bauhaus Neo-Brutalist guidelines
@@ -70,7 +71,7 @@ class MessageBubble extends StatelessWidget {
                         message.senderName,
                         style: BauhausDesign.neoHeadingStyle(
                           context,
-                          color: BauhausDesign.secondary,
+                          color: TerminalTheme.secondary,
                           fontSize: BauhausDesign.fontSm,
                           fontWeight: FontWeight.w700,
                         ),
@@ -93,7 +94,7 @@ class MessageBubble extends StatelessWidget {
                       // Monospace fonts for timestamps
                       Text(
                         _formatTime(message.timestamp),
-                        style: BauhausDesign.neoMonoStyle(
+                        style: TerminalTheme.neoMonoStyle(
                           context,
                           color: isMe
                               ? colorScheme.onTertiaryContainer

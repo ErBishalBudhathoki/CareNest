@@ -8,9 +8,9 @@ import 'package:carenest/app/core/services/offline/offline_cache.dart';
 import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Offline Mode: shows what is queued on this device while the worker had poor
 /// or no connectivity, and syncs it one action at a time when back online.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _OfflineSyncDashboardBody extends StatefulWidget {
   final String? userId;
   final OfflineOutbox? outbox;
@@ -629,7 +629,7 @@ class OfflineSyncDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _OfflineSyncDashboardBody(userId: userId, outbox: outbox),
     );
   }

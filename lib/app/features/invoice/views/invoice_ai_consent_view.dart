@@ -4,6 +4,7 @@ import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Gates the AI-powered invoicing features behind an explicit user consent.
 ///
@@ -32,7 +33,7 @@ class InvoiceAIConsentView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -72,7 +73,7 @@ class InvoiceAIConsentView extends ConsumerWidget {
                 border: Border.all(color: colorScheme.outline, width: 2),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 boxShadow: const [
-                  BoxShadow(color: BauhausDesign.neoInk, offset: Offset(4, 4)),
+                  BoxShadow(color: TerminalTheme.neoInk, offset: Offset(4, 4)),
                 ],
               ),
               child: Column(

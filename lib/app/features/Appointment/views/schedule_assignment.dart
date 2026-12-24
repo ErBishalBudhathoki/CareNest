@@ -20,6 +20,7 @@ import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/features/shift_assignment/views/shift_assignment_success_view.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ScheduleAssignment extends ConsumerStatefulWidget {
   final String userEmail;
@@ -170,11 +171,11 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         backgroundColor ??
         (isOutlined
             ? Theme.of(context).colorScheme.surface
-            : BauhausDesign.primary);
+            : TerminalTheme.primary);
     final Color fg =
         textColor ??
         (isOutlined
-            ? BauhausDesign.primary
+            ? TerminalTheme.primary
             : Theme.of(context).colorScheme.surface);
     final Color bd =
         borderColor ??
@@ -217,7 +218,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                   child: Text(
                     text,
                     overflow: TextOverflow.ellipsis,
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(color: fg, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -781,7 +782,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                  color: TerminalTheme.secondary.withValues(alpha: 0.1),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                     width: 1,
@@ -789,7 +790,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                 ),
                 child: Icon(
                   Icons.event_available_outlined,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   size: 24,
                 ),
               ),
@@ -799,7 +800,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                 children: [
                   Text(
                     AppLocalizations.of(context)!.scheduleDetails,
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -811,7 +812,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                         AppLocalizations.of(context)!.localeName,
                       ).format(DateTime.now()),
                     ),
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -848,12 +849,12 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                 child: Container(
                   padding: const EdgeInsets.all(BauhausDesign.space2),
                   decoration: BoxDecoration(
-                    border: Border.all(color: BauhausDesign.error, width: 1.5),
+                    border: Border.all(color: TerminalTheme.error, width: 1.5),
                   ),
                   child: const Icon(
                     Icons.delete_outline_rounded,
                     size: 18,
-                    color: BauhausDesign.error,
+                    color: TerminalTheme.error,
                   ),
                 ),
               ),
@@ -867,8 +868,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               'EEEE, MMMM d, y',
               AppLocalizations.of(context)!.localeName,
             ).format(DateFormat('yyyy-MM-dd').parse(dateList[index])),
-            iconColor: BauhausDesign.primary,
-            backgroundColor: BauhausDesign.primary.withValues(alpha: 0.1),
+            iconColor: TerminalTheme.primary,
+            backgroundColor: TerminalTheme.primary.withValues(alpha: 0.1),
           ),
           const SizedBox(height: BauhausDesign.space3),
           Row(
@@ -903,9 +904,9 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             value: ndisItemList[index] != null
                 ? '${ndisItemList[index]!.itemNumber} - ${ndisItemList[index]!.itemName}'
                 : AppLocalizations.of(context)!.selectNdisServiceItem,
-            iconColor: _ndisError != null ? BauhausDesign.error : null,
+            iconColor: _ndisError != null ? TerminalTheme.error : null,
             backgroundColor: _ndisError != null
-                ? BauhausDesign.error.withValues(alpha: 0.1)
+                ? TerminalTheme.error.withValues(alpha: 0.1)
                 : null,
           ),
           if (_ndisError != null)
@@ -916,9 +917,9 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               ),
               child: Text(
                 _ndisError!,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
-                ).labelSmall?.copyWith(color: BauhausDesign.error),
+                ).labelSmall?.copyWith(color: TerminalTheme.error),
               ),
             ),
           const SizedBox(height: BauhausDesign.space3),
@@ -958,8 +959,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               icon: ndisItemList[index] != null ? Icons.edit : Icons.add,
               isOutlined: true,
               isFullWidth: true,
-              textColor: BauhausDesign.primary,
-              borderColor: BauhausDesign.primary,
+              textColor: TerminalTheme.primary,
+              borderColor: TerminalTheme.primary,
             ),
           ),
           if (customPricingSetList.length > index &&
@@ -970,15 +971,15 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               child: Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: _panelDecoration(
-                  color: BauhausDesign.success.withValues(alpha: 0.08),
-                  borderColor: BauhausDesign.success,
+                  color: TerminalTheme.success.withValues(alpha: 0.08),
+                  borderColor: TerminalTheme.success,
                   borderWidth: 1.5,
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.attach_money,
-                      color: BauhausDesign.success,
+                      color: TerminalTheme.success,
                       size: 16,
                     ),
                     const SizedBox(width: BauhausDesign.space2),
@@ -986,9 +987,9 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                       AppLocalizations.of(context)!.customPrice(
                         '\$${customPriceList[index]!.toStringAsFixed(2)}',
                       ),
-                      style: BauhausDesign.getTextTheme(context).labelMedium
+                      style: TerminalTheme.textTheme(context).labelMedium
                           ?.copyWith(
-                            color: BauhausDesign.success,
+                            color: TerminalTheme.success,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -1011,7 +1012,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                 const SizedBox(width: BauhausDesign.space3),
                 Text(
                   AppLocalizations.of(context)!.highIntensityCare,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(
                           context,
@@ -1043,9 +1044,9 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
     Color? iconColor,
     Color? backgroundColor,
   }) {
-    final effectiveIconColor = iconColor ?? BauhausDesign.primary;
+    final effectiveIconColor = iconColor ?? TerminalTheme.primary;
     final effectiveBackgroundColor =
-        backgroundColor ?? BauhausDesign.primary.withValues(alpha: 0.1);
+        backgroundColor ?? TerminalTheme.primary.withValues(alpha: 0.1);
     return Container(
       padding: const EdgeInsets.symmetric(
         vertical: BauhausDesign.space3,
@@ -1075,7 +1076,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               children: [
                 Text(
                   label,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1085,7 +1086,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   maxLines: 2,
@@ -1150,7 +1151,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         key: _scaffoldKey,
         backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           foregroundColor: Theme.of(context).colorScheme.onPrimary,
           systemOverlayStyle: SystemUiOverlayStyle.light,
           scrolledUnderElevation: 0,
@@ -1164,7 +1165,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
           ),
           title: Text(
             AppLocalizations.of(context)!.scheduleAssignmentTitle,
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onPrimary,
               fontWeight: FontWeight.w800,
             ),
@@ -1207,12 +1208,12 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       decoration: _panelDecoration(),
       child: Row(
         children: [
-          const Icon(Icons.event_note, color: BauhausDesign.secondary),
+          const Icon(Icons.event_note, color: TerminalTheme.secondary),
           const SizedBox(width: BauhausDesign.space3),
           Expanded(
             child: Text(
               AppLocalizations.of(context)!.addedSchedules,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -1224,7 +1225,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               vertical: BauhausDesign.space1,
             ),
             decoration: BoxDecoration(
-              color: BauhausDesign.warning,
+              color: TerminalTheme.warning,
               border: Border.all(
                 color: Theme.of(context).colorScheme.outline,
                 width: 1,
@@ -1232,7 +1233,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             ),
             child: Text(
               '${dateList.length}',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
@@ -1254,7 +1255,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             action: Container(
               padding: const EdgeInsets.all(BauhausDesign.space2),
               decoration: BoxDecoration(
-                color: BauhausDesign.primary.withValues(alpha: 0.1),
+                color: TerminalTheme.primary.withValues(alpha: 0.1),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 1,
@@ -1262,7 +1263,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               ),
               child: Icon(
                 Icons.assignment_ind_rounded,
-                color: BauhausDesign.primary,
+                color: TerminalTheme.primary,
                 size: 24,
               ),
             ),
@@ -1293,13 +1294,13 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
           Container(
             padding: const EdgeInsets.all(BauhausDesign.space2),
             decoration: BoxDecoration(
-              color: BauhausDesign.primary.withValues(alpha: 0.1),
+              color: TerminalTheme.primary.withValues(alpha: 0.1),
               border: Border.all(
                 color: Theme.of(context).colorScheme.outline,
                 width: 1,
               ),
             ),
-            child: Icon(icon, color: BauhausDesign.primary, size: 18),
+            child: Icon(icon, color: TerminalTheme.primary, size: 18),
           ),
           const SizedBox(width: BauhausDesign.space3),
           Expanded(
@@ -1308,14 +1309,14 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               children: [
                 Text(
                   label,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                 ),
                 Text(
                   value,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -1342,7 +1343,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             action: Container(
               padding: const EdgeInsets.all(BauhausDesign.space2),
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                color: TerminalTheme.secondary.withValues(alpha: 0.1),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 1,
@@ -1350,7 +1351,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               ),
               child: Icon(
                 Icons.schedule_rounded,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 size: 24,
               ),
             ),
@@ -1390,15 +1391,15 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                     const Icon(
                       Icons.error_outline,
                       size: 16,
-                      color: BauhausDesign.error,
+                      color: TerminalTheme.error,
                     ),
                     const SizedBox(width: BauhausDesign.space1),
                     Expanded(
                       child: Text(
                         timeError,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
-                        ).bodySmall?.copyWith(color: BauhausDesign.error),
+                        ).bodySmall?.copyWith(color: TerminalTheme.error),
                       ),
                     ),
                   ],
@@ -1448,7 +1449,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                   : AppLocalizations.of(context)!.selectNdisItemTitleNormal,
               icon: Icons.search,
               isFullWidth: true,
-              backgroundColor: BauhausDesign.primary,
+              backgroundColor: TerminalTheme.primary,
               textColor: Theme.of(context).colorScheme.surface,
             ),
           ),
@@ -1460,21 +1461,21 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                 vertical: BauhausDesign.space2,
               ),
               decoration: BoxDecoration(
-                color: BauhausDesign.primary.withValues(alpha: 0.1),
-                border: Border.all(color: BauhausDesign.primary, width: 1.5),
+                color: TerminalTheme.primary.withValues(alpha: 0.1),
+                border: Border.all(color: TerminalTheme.primary, width: 1.5),
               ),
               child: Row(
                 children: [
                   const Icon(
                     Icons.check_circle,
                     size: 16,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                   ),
                   const SizedBox(width: BauhausDesign.space2),
                   Expanded(
                     child: Text(
                       '${_selectedNdisItem!.itemName} ${_selectedNdisItem!.itemNumber}',
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -1511,7 +1512,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         decoration: _panelDecoration(),
         child: Row(
           children: [
-            Icon(Icons.calendar_today_rounded, color: BauhausDesign.primary),
+            Icon(Icons.calendar_today_rounded, color: TerminalTheme.primary),
             const SizedBox(width: BauhausDesign.space3),
             Expanded(
               child: Text(
@@ -1521,7 +1522,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                         'MMM dd, yyyy',
                         AppLocalizations.of(context)!.localeName,
                       ).format(_focusedDay),
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -1547,7 +1548,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       children: [
         Text(
           label,
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -1559,14 +1560,14 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             decoration: _panelDecoration(),
             child: Row(
               children: [
-                Icon(Icons.access_time_rounded, color: BauhausDesign.secondary),
+                Icon(Icons.access_time_rounded, color: TerminalTheme.secondary),
                 const SizedBox(width: BauhausDesign.space3),
                 Expanded(
                   child: Text(
                     isVisible
                         ? AppLocalizations.of(context)!.selectTime
                         : time.format(context),
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -1589,7 +1590,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             children: [
               Text(
                 AppLocalizations.of(context)!.breakAllowed,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -1608,7 +1609,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                     dropdownColor: Theme.of(context).colorScheme.surface,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -1620,7 +1621,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                         value: item,
                         child: Text(
                           item == 'Yes' ? l10n.yes : l10n.no,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
@@ -1645,7 +1646,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             children: [
               Text(
                 AppLocalizations.of(context)!.highIntensity,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -1718,8 +1719,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
             padding: const EdgeInsets.all(BauhausDesign.space3),
             decoration: _panelDecoration(
-              color: BauhausDesign.error.withValues(alpha: 0.08),
-              borderColor: BauhausDesign.error,
+              color: TerminalTheme.error.withValues(alpha: 0.08),
+              borderColor: TerminalTheme.error,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1728,15 +1729,15 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                   children: [
                     Icon(
                       Icons.error_outline,
-                      color: BauhausDesign.error,
+                      color: TerminalTheme.error,
                       size: 20,
                     ),
                     const SizedBox(width: BauhausDesign.space2),
                     Text(
                       AppLocalizations.of(context)!.validationErrors,
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
-                      ).labelMedium?.copyWith(color: BauhausDesign.error),
+                      ).labelMedium?.copyWith(color: TerminalTheme.error),
                     ),
                   ],
                 ),
@@ -1744,16 +1745,16 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                 if (_scheduleError != null)
                   Text(
                     _scheduleError!,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
-                    ).bodySmall?.copyWith(color: BauhausDesign.error),
+                    ).bodySmall?.copyWith(color: TerminalTheme.error),
                   ),
                 ..._validationErrors.map(
                   (error) => Text(
                     '• $error',
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
-                    ).bodySmall?.copyWith(color: BauhausDesign.error),
+                    ).bodySmall?.copyWith(color: TerminalTheme.error),
                   ),
                 ),
               ],
@@ -1767,8 +1768,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             icon: Icons.add_rounded,
             isOutlined: true,
             isFullWidth: true,
-            textColor: BauhausDesign.primary,
-            borderColor: BauhausDesign.primary,
+            textColor: TerminalTheme.primary,
+            borderColor: TerminalTheme.primary,
           ),
         ),
         const SizedBox(height: BauhausDesign.space3),
@@ -1787,7 +1788,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             isFullWidth: true,
             backgroundColor: dateList.isEmpty
                 ? Theme.of(context).colorScheme.outline.withValues(alpha: 0.2)
-                : BauhausDesign.primary,
+                : TerminalTheme.primary,
             textColor: dateList.isEmpty
                 ? Theme.of(context).colorScheme.onSurfaceVariant
                 : Theme.of(context).colorScheme.surface,
@@ -1821,7 +1822,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         context: context,
         title: AppLocalizations.of(context)!.validationError,
         message: validationErrors.first,
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
       );
       return;
     }
@@ -1880,7 +1881,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             context: context,
             title: AppLocalizations.of(context)!.successTitle,
             message: message,
-            backgroundColor: BauhausDesign.success,
+            backgroundColor: TerminalTheme.success,
           );
         } else {
           final errorMessage = statusCode == 403
@@ -1890,7 +1891,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
             context: context,
             title: AppLocalizations.of(context)!.errorTitle,
             message: errorMessage,
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           );
         }
       }
@@ -1905,7 +1906,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
           context: context,
           title: AppLocalizations.of(context)!.errorTitle,
           message: AppLocalizations.of(context)!.requestFailed,
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         );
       }
     }

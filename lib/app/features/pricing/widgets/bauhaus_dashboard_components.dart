@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Bauhaus Metric Card with Trend Indicators
 class BauhausMetricCard extends StatelessWidget {
@@ -91,7 +92,7 @@ class BauhausActionCard extends StatelessWidget {
               // Title
               Text(
                 title,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 maxLines: 1,
@@ -109,7 +110,7 @@ class BauhausActionCard extends StatelessWidget {
               // needed the expansion.
               Text(
                 subtitle,
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 maxLines: 2,
@@ -137,7 +138,7 @@ class BauhausChartWidget extends StatelessWidget {
     required this.title,
     required this.data,
     this.type = ChartType.line,
-    this.primaryColor = BauhausDesign.primary,
+    this.primaryColor = TerminalTheme.primary,
     this.height = 200,
   });
 
@@ -153,7 +154,7 @@ class BauhausChartWidget extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
@@ -191,7 +192,7 @@ class BauhausChartWidget extends StatelessWidget {
                   Text(
                     AppLocalizations.of(context)!.chartVisualizationPlaceholder,
                     textAlign: TextAlign.center,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(color: primaryColor.withValues(alpha: 0.5)),
                   ),
                 ],
@@ -286,19 +287,19 @@ class BauhausActivityItem extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: BauhausDesign.space1),
               Text(
                 description,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
               const SizedBox(height: BauhausDesign.space1),
               Text(
                 timestamp,
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),

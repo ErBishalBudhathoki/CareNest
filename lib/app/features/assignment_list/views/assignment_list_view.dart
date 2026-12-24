@@ -11,6 +11,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/client/models/client_model.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AssignmentListView extends ConsumerStatefulWidget {
   final String userEmail;
@@ -110,7 +111,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -133,7 +134,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
         ),
         title: Text(
           AppLocalizations.of(context)!.assignmentList.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
@@ -185,7 +186,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
                     title: AppLocalizations.of(context)!.assignments,
                     value: '${state.assignments.length}',
                     icon: Icons.assignment_outlined,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                   ),
                 ),
                 Container(
@@ -200,7 +201,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
                     title: AppLocalizations.of(context)!.totalHours,
                     value: viewModel.getTotalHours().toStringAsFixed(1),
                     icon: Icons.schedule,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                   ),
                 ),
                 if (_searchQuery.isNotEmpty) ...[
@@ -216,7 +217,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
                       title: 'Filtered',
                       value: '${filteredAssignments.length}',
                       icon: Icons.filter_alt,
-                      color: BauhausDesign.success,
+                      color: TerminalTheme.success,
                     ),
                   ),
                 ],
@@ -240,14 +241,14 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
                 Expanded(
                   child: TextField(
                     controller: _searchController,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       hintText: 'Search by employee, client, date, or ID',
-                      hintStyle: BauhausDesign.getTextTheme(context).bodyMedium
+                      hintStyle: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -298,7 +299,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -309,7 +310,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
           const SizedBox(height: BauhausDesign.space1),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
@@ -396,25 +397,25 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
       return Container(
         padding: const EdgeInsets.all(BauhausDesign.space4),
         decoration: _panelDecoration(
-          color: BauhausDesign.error.withValues(alpha: 0.08),
-          borderColor: BauhausDesign.error,
+          color: TerminalTheme.error.withValues(alpha: 0.08),
+          borderColor: TerminalTheme.error,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.error_outline, color: BauhausDesign.error),
+            const Icon(Icons.error_outline, color: TerminalTheme.error),
             const SizedBox(height: BauhausDesign.space2),
             Text(
               'Error displaying assignment',
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
-                color: BauhausDesign.error,
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
+                color: TerminalTheme.error,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: BauhausDesign.space1),
             Text(
               e.toString(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -520,13 +521,13 @@ class _EnhancedAssignmentCardState
         vertical: 2,
       ),
       decoration: BoxDecoration(
-        color: BauhausDesign.secondary.withValues(alpha: 0.15),
-        border: Border.all(color: BauhausDesign.secondary, width: 2),
+        color: TerminalTheme.secondary.withValues(alpha: 0.15),
+        border: Border.all(color: TerminalTheme.secondary, width: 2),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
       ),
       child: Text(
         AppLocalizations.of(context)!.silBadgeShort,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
         ),
@@ -594,7 +595,7 @@ class _EnhancedAssignmentCardState
             Container(
               width: 5,
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(BauhausDesign.radiusSm - 1),
                   bottomLeft: Radius.circular(BauhausDesign.radiusSm - 1),
@@ -675,14 +676,14 @@ class _EnhancedAssignmentCardState
               ),
               decoration: _panelDecoration(
                 color: Theme.of(context).colorScheme.surface,
-                borderColor: BauhausDesign.primary,
+                borderColor: TerminalTheme.primary,
                 borderWidth: 2,
               ),
               child: Text(
                 '$shiftCount Shift${shiftCount == 1 ? '' : 's'}',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   fontSize: BauhausDesign.fontMd,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -700,15 +701,15 @@ class _EnhancedAssignmentCardState
                       const Icon(
                         Icons.edit,
                         size: 16,
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                       ),
                       const SizedBox(width: BauhausDesign.space1),
                       Text(
                         AppLocalizations.of(context)!.edit,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               fontSize: BauhausDesign.fontSm,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
@@ -743,14 +744,14 @@ class _EnhancedAssignmentCardState
             children: [
               Text(
                 label.toUpperCase(),
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: BauhausDesign.getTextTheme(context).titleMedium
+                style: TerminalTheme.textTheme(context).titleMedium
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
@@ -777,10 +778,10 @@ class _EnhancedAssignmentCardState
         vertical: BauhausDesign.space2,
       ),
       decoration: BoxDecoration(
-        color: BauhausDesign.secondary.withValues(alpha: 0.06),
+        color: TerminalTheme.secondary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
         border: Border.all(
-          color: BauhausDesign.secondary.withValues(alpha: 0.25),
+          color: TerminalTheme.secondary.withValues(alpha: 0.25),
           width: 1.5,
         ),
       ),
@@ -792,7 +793,7 @@ class _EnhancedAssignmentCardState
                 Icon(
                   Icons.calendar_today,
                   size: 14,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                 ),
                 const SizedBox(width: BauhausDesign.space1),
                 Expanded(
@@ -800,7 +801,7 @@ class _EnhancedAssignmentCardState
                     '${AppLocalizations.of(context)!.createdLabel}: ${_formatDate(createdAt)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
@@ -817,16 +818,16 @@ class _EnhancedAssignmentCardState
               vertical: 2,
             ),
             decoration: BoxDecoration(
-              color: BauhausDesign.primary.withValues(alpha: 0.08),
+              color: TerminalTheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               border: Border.all(
-                color: BauhausDesign.primary.withValues(alpha: 0.3),
+                color: TerminalTheme.primary.withValues(alpha: 0.3),
               ),
             ),
             child: Text(
               '${AppLocalizations.of(context)!.totalHours}: ${_calculateTotalHours(startTimeList, endTimeList, breakList)}',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-                color: BauhausDesign.primary,
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                color: TerminalTheme.primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -847,7 +848,7 @@ class _EnhancedAssignmentCardState
     if (dateList.isEmpty) {
       return Text(
         AppLocalizations.of(context)!.noAssignmentData,
-        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       );
@@ -863,12 +864,12 @@ class _EnhancedAssignmentCardState
             const Icon(
               Icons.schedule,
               size: 16,
-              color: BauhausDesign.secondary,
+              color: TerminalTheme.secondary,
             ),
             const SizedBox(width: BauhausDesign.space1),
             Text(
               AppLocalizations.of(context)!.shiftDetails,
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -903,7 +904,7 @@ class _EnhancedAssignmentCardState
           const SizedBox(height: BauhausDesign.space2),
           Text(
             'and ${shiftCount - 3} more shift${shiftCount - 3 == 1 ? '' : 's'}',
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -916,7 +917,7 @@ class _EnhancedAssignmentCardState
     return Container(
       decoration: _panelDecoration(
         color: showFullDetails
-            ? BauhausDesign.primary
+            ? TerminalTheme.primary
             : Theme.of(context).colorScheme.surface,
         borderColor: showFullDetails
             ? Theme.of(context).colorScheme.outline
@@ -946,7 +947,7 @@ class _EnhancedAssignmentCardState
               const SizedBox(width: BauhausDesign.space1),
               Text(
                 showFullDetails ? 'Hide Details' : 'Show Details',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: showFullDetails
                       ? Theme.of(context).colorScheme.surface
                       : Theme.of(context).colorScheme.onSurface,
@@ -1023,7 +1024,7 @@ class _EnhancedAssignmentCardState
         children: [
           Text(
             title,
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
@@ -1047,7 +1048,7 @@ class _EnhancedAssignmentCardState
             width: 84,
             child: Text(
               '$label:',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
               ),
@@ -1056,7 +1057,7 @@ class _EnhancedAssignmentCardState
           Expanded(
             child: Text(
               hasValue ? value : 'Not provided',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: hasValue
                     ? Theme.of(context).colorScheme.onSurface
                     : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1102,12 +1103,12 @@ class _EnhancedAssignmentCardState
               const Icon(
                 Icons.calendar_today_outlined,
                 size: 14,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
               ),
               const SizedBox(width: BauhausDesign.space1),
               Text(
                 '${AppLocalizations.of(context)!.dateLabel}: ',
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1115,7 +1116,7 @@ class _EnhancedAssignmentCardState
               Expanded(
                 child: Text(
                   dateValue,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         fontSize: BauhausDesign.fontMd,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -1132,12 +1133,12 @@ class _EnhancedAssignmentCardState
               const Icon(
                 Icons.schedule,
                 size: 14,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
               ),
               const SizedBox(width: BauhausDesign.space1),
               Text(
                 '${AppLocalizations.of(context)!.startLabel} - ${AppLocalizations.of(context)!.endLabel}: ',
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1145,7 +1146,7 @@ class _EnhancedAssignmentCardState
               Expanded(
                 child: Text(
                   timeValue,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         fontSize: BauhausDesign.fontMd,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -1162,12 +1163,12 @@ class _EnhancedAssignmentCardState
               const Icon(
                 Icons.coffee_outlined,
                 size: 14,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
               ),
               const SizedBox(width: BauhausDesign.space1),
               Text(
                 '${AppLocalizations.of(context)!.breakLabel}: ',
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1175,7 +1176,7 @@ class _EnhancedAssignmentCardState
               Expanded(
                 child: Text(
                   breakValue,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         fontSize: BauhausDesign.fontMd,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -1191,14 +1192,14 @@ class _EnhancedAssignmentCardState
                     vertical: 2,
                   ),
                   decoration: _panelDecoration(
-                    color: BauhausDesign.primary.withValues(alpha: 0.1),
-                    borderColor: BauhausDesign.primary,
+                    color: TerminalTheme.primary.withValues(alpha: 0.1),
+                    borderColor: TerminalTheme.primary,
                     borderWidth: 1.5,
                   ),
                   child: const Icon(
                     Icons.fitness_center,
                     size: 12,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                   ),
                 ),
             ],

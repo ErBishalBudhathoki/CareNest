@@ -3,6 +3,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// The "Finish setup" onboarding card on the admin home.
 ///
@@ -39,27 +40,27 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
   static _StepVisual _visualFor(String stepId) => switch (stepId) {
     'org-profile' => const _StepVisual(
       'assets/icons/command_desk_3d/business.png',
-      BauhausDesign.info,
+      TerminalTheme.info,
     ),
     'ndis-status' => const _StepVisual(
       'assets/icons/command_desk_3d/shield.png',
-      BauhausDesign.secondary,
+      TerminalTheme.secondary,
     ),
     'bank-details' => const _StepVisual(
       'assets/icons/command_desk_3d/bank.png',
-      BauhausDesign.primaryDeep,
+      TerminalTheme.textDark,
     ),
     'invoicing-email' => const _StepVisual(
       'assets/icons/command_desk_3d/mail.png',
-      BauhausDesign.accent,
+      TerminalTheme.accent,
     ),
     'first-client' => const _StepVisual(
       'assets/icons/command_desk_3d/bust.png',
-      BauhausDesign.primary,
+      TerminalTheme.primary,
     ),
     _ => const _StepVisual(
       'assets/icons/command_desk_3d/tools.png',
-      BauhausDesign.primary,
+      TerminalTheme.primary,
     ),
   };
 
@@ -108,9 +109,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
   Widget _buildHeader(ColorScheme colorScheme, AdminSetupChecklist checklist) {
     return Container(
       decoration: const BoxDecoration(
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         border: Border(
-          bottom: BorderSide(color: BauhausDesign.textDark, width: 2),
+          bottom: BorderSide(color: TerminalTheme.textDark, width: 2),
         ),
       ),
       child: Material(
@@ -133,7 +134,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
-                          color: BauhausDesign.textDark,
+                          color: TerminalTheme.textDark,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -142,7 +143,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: BauhausDesign.textDark.withValues(alpha: 0.75),
+                          color: TerminalTheme.textDark.withValues(alpha: 0.75),
                         ),
                       ),
                     ],
@@ -154,7 +155,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                   _expanded
                       ? Icons.expand_less_rounded
                       : Icons.expand_more_rounded,
-                  color: BauhausDesign.textDark,
+                  color: TerminalTheme.textDark,
                 ),
               ],
             ),
@@ -177,9 +178,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
             margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
             decoration: BoxDecoration(
               color: i < checklist.completedCount
-                  ? BauhausDesign.secondary
-                  : BauhausDesign.surfaceWhite,
-              border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+                  ? TerminalTheme.secondary
+                  : TerminalTheme.surfaceWhite,
+              border: Border.all(color: TerminalTheme.textDark, width: 1.5),
             ),
           ),
       ],
@@ -337,16 +338,16 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
     final Color foreground;
     final IconData icon;
     if (done) {
-      background = BauhausDesign.secondary;
-      foreground = BauhausDesign.surfaceWhite;
+      background = TerminalTheme.secondary;
+      foreground = TerminalTheme.surfaceWhite;
       icon = Icons.check_rounded;
     } else if (unknown) {
-      background = BauhausDesign.warning;
-      foreground = BauhausDesign.textDark;
+      background = TerminalTheme.warning;
+      foreground = TerminalTheme.textDark;
       icon = Icons.help_outline_rounded;
     } else {
-      background = BauhausDesign.textDark;
-      foreground = BauhausDesign.surfaceWhite;
+      background = TerminalTheme.textDark;
+      foreground = TerminalTheme.surfaceWhite;
       icon = Icons.arrow_outward_rounded;
     }
     return Container(
@@ -354,7 +355,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
       height: 26,
       decoration: BoxDecoration(
         color: background,
-        border: Border.all(color: BauhausDesign.textDark, width: 1.5),
+        border: Border.all(color: TerminalTheme.textDark, width: 1.5),
       ),
       alignment: Alignment.center,
       child: Icon(icon, size: 15, color: foreground),

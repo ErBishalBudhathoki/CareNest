@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../models/analytics_models.dart';
 import 'bauhaus_container.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ReliabilityTable extends StatelessWidget {
   final List<ReliabilityMetric> metrics;
@@ -21,7 +21,7 @@ class ReliabilityTable extends StatelessWidget {
         children: [
           Text(
             'RELIABILITY METRICS',
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               fontWeight: FontWeight.w900,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -108,7 +108,7 @@ class _HeaderCell extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: align,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onInverseSurface,
           fontWeight: FontWeight.bold,
         ),
@@ -136,9 +136,9 @@ class _DataCell extends StatelessWidget {
         text,
         maxLines: 1,
         textAlign: align,
-        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: isAlert
-              ? BauhausDesign.error
+              ? TerminalTheme.error
               : Theme.of(context).colorScheme.onSurface,
           fontWeight: isAlert ? FontWeight.bold : FontWeight.normal,
         ),

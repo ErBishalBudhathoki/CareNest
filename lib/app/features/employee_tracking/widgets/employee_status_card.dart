@@ -5,6 +5,7 @@ import 'package:carenest/app/shared/widgets/profile_image_widget.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../models/employee_tracking_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EmployeeStatusCard extends StatelessWidget {
   final EmployeeStatus employee;
@@ -38,7 +39,7 @@ class EmployeeStatusCard extends StatelessWidget {
                     children: [
                       Text(
                         employee.name,
-                        style: BauhausDesign.getTextTheme(context).bodyLarge
+                        style: TerminalTheme.textTheme(context).bodyLarge
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -47,7 +48,7 @@ class EmployeeStatusCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         employee.email,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -125,13 +126,13 @@ class EmployeeStatusCard extends StatelessWidget {
   Color? _getStatusIndicatorColor(BuildContext context) {
     switch (employee.status) {
       case WorkStatus.active:
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case WorkStatus.onBreak:
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case WorkStatus.offline:
         return Theme.of(context).colorScheme.onSurfaceVariant;
       case WorkStatus.clockedOut:
-        return BauhausDesign.error;
+        return TerminalTheme.error;
     }
   }
 
@@ -220,7 +221,7 @@ class EmployeeStatusCard extends StatelessWidget {
           const SizedBox(width: BauhausDesign.space2),
           Text(
             '$label:',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -229,7 +230,7 @@ class EmployeeStatusCard extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
               textAlign: TextAlign.end,
@@ -243,9 +244,9 @@ class EmployeeStatusCard extends StatelessWidget {
   Color _getStatusColor(BuildContext context) {
     switch (employee.status) {
       case WorkStatus.active:
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case WorkStatus.onBreak:
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case WorkStatus.offline:
       case WorkStatus.clockedOut:
         return Theme.of(context).colorScheme.onSurfaceVariant;

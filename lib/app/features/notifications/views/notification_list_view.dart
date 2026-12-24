@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/notifications/providers/notification_provider.dart';
 import '../widgets/bauhaus_notification_card.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class NotificationListView extends ConsumerStatefulWidget {
   const NotificationListView({super.key});
@@ -116,17 +117,17 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
                       children: [
                         Text(
                           l10n.notificationsTitle,
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).headlineSmall,
                         ),
                         if (state.unreadCount > 0)
                           Text(
                             l10n.notificationsUnreadCount(state.unreadCount),
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
-                                  color: BauhausDesign.primary,
+                                  color: TerminalTheme.primary,
                                   fontWeight: FontWeight.bold,
                                 ),
                           ),
@@ -202,7 +203,7 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
       opacity: _fadeAnimation,
       child: RefreshIndicator(
         onRefresh: () async => notifier.refresh(),
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         backgroundColor: Theme.of(context).colorScheme.surface,
         child: ListView.builder(
           padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -262,13 +263,13 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
             children: [
               Text(
                 l10n.clearAllNotifications,
-                style: BauhausDesign.getTextTheme(context).headlineSmall,
+                style: TerminalTheme.textTheme(context).headlineSmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 l10n.clearAllNotificationsConfirm,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: BauhausDesign.space6),

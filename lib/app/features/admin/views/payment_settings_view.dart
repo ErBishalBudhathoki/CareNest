@@ -11,6 +11,7 @@ import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class PaymentSettingsView extends ConsumerStatefulWidget {
   const PaymentSettingsView({super.key});
@@ -101,15 +102,15 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
         ? l10n.paymentSettingsActionNeeded
         : l10n.paymentSettingsNotConnectedTitle;
     final statusColor = isConnected
-        ? BauhausDesign.success
-        : (isStatusUnknown ? BauhausDesign.secondary : BauhausDesign.warning);
+        ? TerminalTheme.success
+        : (isStatusUnknown ? TerminalTheme.secondary : TerminalTheme.warning);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(
           l10n.paymentSettingsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
@@ -142,7 +143,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
         ),
       ),
       body: RefreshIndicator(
-        color: BauhausDesign.secondary,
+        color: TerminalTheme.secondary,
         onRefresh: () async {
           final orgId = _resolveOrganizationId();
           if (orgId != null) {
@@ -172,12 +173,12 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.account_balance, color: BauhausDesign.secondary),
+                    Icon(Icons.account_balance, color: TerminalTheme.secondary),
                     const SizedBox(width: BauhausDesign.space3),
                     Expanded(
                       child: Text(
                         'Stripe payout account',
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -198,7 +199,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                       ),
                       child: Text(
                         statusLabel,
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: _inkOn(statusColor),
                               fontWeight: FontWeight.w800,
@@ -211,7 +212,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 l10n.paymentSettingsStripePayoutTitle,
-                style: BauhausDesign.getTextTheme(context).titleMedium
+                style: TerminalTheme.textTheme(context).titleMedium
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
@@ -220,7 +221,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
               const SizedBox(height: 8),
               Text(
                 l10n.paymentSettingsStripePayoutSubtitle,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -245,8 +246,8 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                           height: 48,
                           decoration: BoxDecoration(
                             color: isConnected
-                                ? BauhausDesign.success
-                                : BauhausDesign.warning,
+                                ? TerminalTheme.success
+                                : TerminalTheme.warning,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -277,7 +278,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                                     : (isLinked
                                           ? l10n.paymentSettingsPendingTitle
                                           : l10n.paymentSettingsNotConnectedTitle),
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .labelLarge
                                     ?.copyWith(
                                       color: Theme.of(
@@ -297,7 +298,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                                     : (isLinked
                                           ? l10n.paymentSettingsPendingDesc
                                           : l10n.paymentSettingsConnectDesc),
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(
                                       // Status copy decides whether money can
@@ -339,7 +340,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             hasStatusError
                                 ? l10n.paymentSettingsRetryStatusCheck
                                 : l10n.paymentSettingsCheckingStatus,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   color: Theme.of(
@@ -359,7 +360,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                           height: 50,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: BauhausDesign.secondary,
+                            color: TerminalTheme.secondary,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -370,7 +371,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             _stripeActionBusy
                                 ? l10n.stripeOpeningBrowser
                                 : l10n.paymentSettingsConnectButton,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   color: Theme.of(
@@ -390,7 +391,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                           height: 50,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: BauhausDesign.warning,
+                            color: TerminalTheme.warning,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -401,7 +402,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             _stripeActionBusy
                                 ? l10n.stripeOpeningBrowser
                                 : l10n.stripeCompleteVerification,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   color: Theme.of(
@@ -436,7 +437,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                           ),
                           child: Text(
                             l10n.paymentSettingsViewDashboardButton,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   color: Theme.of(
@@ -464,7 +465,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               context,
                             ).colorScheme.surfaceContainer,
                             border: Border.all(
-                              color: BauhausDesign.error,
+                              color: TerminalTheme.error,
                               width: 2,
                             ),
                             boxShadow: _stripeActionBusy
@@ -475,10 +476,10 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                             _stripeActionBusy
                                 ? l10n.stripeDisconnecting
                                 : l10n.disconnectStripeCaps,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
-                                  color: BauhausDesign.error,
+                                  color: TerminalTheme.error,
                                   fontWeight: FontWeight.w900,
                                 ),
                           ),
@@ -549,7 +550,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
               foregroundColor: Theme.of(
                 context,
               ).colorScheme.onPrimary, // Standardized
@@ -588,7 +589,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
   Color _inkOn(Color fill) =>
       ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
       ? Colors.white
-      : BauhausDesign.textDark;
+      : TerminalTheme.textDark;
 
   Widget _buildSubscriptionCard(BuildContext context, String? organizationId) {
     final status = organizationId == null
@@ -625,7 +626,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
             children: [
               Text(
                 l10n.paymentSettingsSubscriptionCardTitle,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w900,
                 ),
@@ -637,8 +638,8 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                 ),
                 decoration: BoxDecoration(
                   color: isActive
-                      ? BauhausDesign.success
-                      : BauhausDesign.warning,
+                      ? TerminalTheme.success
+                      : TerminalTheme.warning,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                     width: 1,
@@ -646,12 +647,12 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                 ),
                 child: Text(
                   statusLabel,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: _inkOn(
                           isActive
-                              ? BauhausDesign.success
-                              : BauhausDesign.warning,
+                              ? TerminalTheme.success
+                              : TerminalTheme.warning,
                         ),
                         fontWeight: FontWeight.w800,
                       ),
@@ -662,7 +663,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
           const SizedBox(height: BauhausDesign.space2),
           Text(
             l10n.paymentSettingsSubscriptionCardDesc,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -677,7 +678,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
               height: 50,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
@@ -689,8 +690,8 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                         ? l10n.subscriptionManageButton
                         : l10n.subscriptionSubscribeButton)
                     .toUpperCase(),
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
-                  color: _inkOn(BauhausDesign.secondary),
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
+                  color: _inkOn(TerminalTheme.secondary),
                   fontWeight: FontWeight.w900,
                 ),
               ),

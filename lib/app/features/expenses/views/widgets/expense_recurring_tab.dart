@@ -6,8 +6,8 @@ import 'package:carenest/app/features/expenses/models/expense_analytics_model.da
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Recurring expense templates: stats, due processing and template management.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class ExpenseRecurringTab extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;

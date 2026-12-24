@@ -13,6 +13,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class SelectClientForAssignment extends ConsumerStatefulWidget {
   final String userName;
@@ -185,7 +186,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
     return AppBar(
       elevation: 0,
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -201,14 +202,14 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
         children: [
           Text(
             'Select Client',
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onPrimary,
               fontWeight: FontWeight.w800,
             ),
           ),
           Text(
             'for ${widget.userName}',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(
                 context,
               ).colorScheme.onPrimary.withValues(alpha: 0.85),
@@ -256,7 +257,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
               onChanged: _filterClients,
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context)!.searchClientsHint,
-                hintStyle: BauhausDesign.getTextTheme(context).bodyLarge
+                hintStyle: TerminalTheme.textTheme(context).bodyLarge
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -350,7 +351,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
   Widget _buildClientsList(List<Patient> clients) {
     return RefreshIndicator(
       onRefresh: _refreshClients,
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: BauhausDesign.space4),
@@ -401,19 +402,19 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
                           width: 50,
                           height: 50,
                           decoration: BoxDecoration(
-                            color: BauhausDesign.primary.withValues(alpha: 0.1),
+                            color: TerminalTheme.primary.withValues(alpha: 0.1),
                             border: Border.all(
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               width: 1,
                             ),
                           ),
                           child: Center(
                             child: Text(
                               client.displayName.substring(0, 1).toUpperCase(),
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .headlineSmall
                                   ?.copyWith(
-                                    color: BauhausDesign.primary,
+                                    color: TerminalTheme.primary,
                                     fontWeight: FontWeight.bold,
                                   ),
                             ),
@@ -427,7 +428,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
                             children: [
                               Text(
                                 client.displayName,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyLarge
                                     ?.copyWith(
                                       fontWeight: FontWeight.bold,
@@ -439,7 +440,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
                               const SizedBox(height: BauhausDesign.space1),
                               Text(
                                 client.clientEmail,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Theme.of(
@@ -512,12 +513,12 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(BauhausDesign.primary),
+            valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
           ),
           const SizedBox(height: BauhausDesign.space4),
           Text(
             AppLocalizations.of(context)!.loadingClients,
-            style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -532,18 +533,18 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 64, color: BauhausDesign.error),
+          Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
           const SizedBox(height: BauhausDesign.space4),
           Text(
             AppLocalizations.of(context)!.errorLoadingClients(error),
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
             error,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             textAlign: TextAlign.center,
@@ -573,14 +574,14 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
           const SizedBox(height: BauhausDesign.space4),
           Text(
             AppLocalizations.of(context)!.noClientsFound,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
             AppLocalizations.of(context)!.noClientsAvailable,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -616,14 +617,14 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
           const SizedBox(height: BauhausDesign.space4),
           Text(
             AppLocalizations.of(context)!.noResultsFound,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
             AppLocalizations.of(context)!.adjustSearchTerms,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),

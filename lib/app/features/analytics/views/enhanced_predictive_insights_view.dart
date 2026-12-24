@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EnhancedPredictiveInsightsView extends ConsumerStatefulWidget {
   const EnhancedPredictiveInsightsView({super.key});
@@ -45,7 +46,7 @@ class _EnhancedPredictiveInsightsViewState
         showBackButton: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: BauhausDesign.primary),
+            icon: const Icon(Icons.refresh, color: TerminalTheme.primary),
             onPressed: () => ref
                 .read(predictiveInsightsViewModelProvider.notifier)
                 .fetchAllPredictions(),
@@ -62,11 +63,11 @@ class _EnhancedPredictiveInsightsViewState
               labelPadding: const EdgeInsets.symmetric(
                 horizontal: BauhausDesign.space3,
               ),
-              labelColor: BauhausDesign.primary,
+              labelColor: TerminalTheme.primary,
               unselectedLabelColor: Theme.of(
                 context,
               ).colorScheme.onSurfaceVariant,
-              indicatorColor: BauhausDesign.primary,
+              indicatorColor: TerminalTheme.primary,
               indicatorWeight: 3,
               labelStyle: GoogleFonts.inter(
                 fontSize: 12,
@@ -119,7 +120,7 @@ class _EnhancedPredictiveInsightsViewState
     final firstMetric = state.revenueForecast.first;
     final lastMetric = state.revenueForecast.last;
     final isUp = lastMetric.predictedRevenue > firstMetric.predictedRevenue;
-    final trendColor = isUp ? BauhausDesign.success : BauhausDesign.warning;
+    final trendColor = isUp ? TerminalTheme.success : TerminalTheme.warning;
     final trendIcon = isUp ? Icons.trending_up : Icons.trending_down;
     final growthRate = firstMetric.predictedRevenue > 0
         ? (lastMetric.predictedRevenue - firstMetric.predictedRevenue) /
@@ -231,7 +232,7 @@ class _EnhancedPredictiveInsightsViewState
                           style: GoogleFonts.inter(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                         ),
                       ],
@@ -291,7 +292,7 @@ class _EnhancedPredictiveInsightsViewState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle, size: 64, color: BauhausDesign.success),
+            Icon(Icons.check_circle, size: 64, color: TerminalTheme.success),
             const SizedBox(height: BauhausDesign.space4),
             Text(
               'No High-Risk Workers',
@@ -330,12 +331,12 @@ class _EnhancedPredictiveInsightsViewState
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space3),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.warning.withValues(alpha: 0.1),
-                    border: Border.all(color: BauhausDesign.warning, width: 2),
+                    color: TerminalTheme.warning.withValues(alpha: 0.1),
+                    border: Border.all(color: TerminalTheme.warning, width: 2),
                   ),
                   child: const Icon(
                     Icons.warning_amber,
-                    color: BauhausDesign.warning,
+                    color: TerminalTheme.warning,
                     size: 32,
                   ),
                 ),
@@ -357,7 +358,7 @@ class _EnhancedPredictiveInsightsViewState
                         style: GoogleFonts.inter(
                           fontSize: 24,
                           fontWeight: FontWeight.w700,
-                          color: BauhausDesign.warning,
+                          color: TerminalTheme.warning,
                         ),
                       ),
                     ],
@@ -521,9 +522,9 @@ class _EnhancedPredictiveInsightsViewState
                       Container(
                         padding: const EdgeInsets.all(BauhausDesign.space2),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.info.withValues(alpha: 0.1),
+                          color: TerminalTheme.info.withValues(alpha: 0.1),
                           border: Border.all(
-                            color: BauhausDesign.info,
+                            color: TerminalTheme.info,
                             width: 1,
                           ),
                         ),
@@ -532,7 +533,7 @@ class _EnhancedPredictiveInsightsViewState
                             const Icon(
                               Icons.lightbulb_outline,
                               size: 16,
-                              color: BauhausDesign.info,
+                              color: TerminalTheme.info,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -600,7 +601,7 @@ class _EnhancedPredictiveInsightsViewState
                             vertical: BauhausDesign.space2,
                           ),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -611,7 +612,7 @@ class _EnhancedPredictiveInsightsViewState
                             style: GoogleFonts.inter(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: _foregroundFor(BauhausDesign.primary),
+                              color: _foregroundFor(TerminalTheme.primary),
                             ),
                           ),
                         );
@@ -673,9 +674,9 @@ class _EnhancedPredictiveInsightsViewState
                       Container(
                         padding: const EdgeInsets.all(BauhausDesign.space2),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.info.withValues(alpha: 0.1),
+                          color: TerminalTheme.info.withValues(alpha: 0.1),
                           border: Border.all(
-                            color: BauhausDesign.info,
+                            color: TerminalTheme.info,
                             width: 1,
                           ),
                         ),
@@ -684,7 +685,7 @@ class _EnhancedPredictiveInsightsViewState
                             const Icon(
                               Icons.info_outline,
                               size: 16,
-                              color: BauhausDesign.info,
+                              color: TerminalTheme.info,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -939,7 +940,7 @@ class _EnhancedPredictiveInsightsViewState
           style: GoogleFonts.inter(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
           ),
         ),
         Text(
@@ -958,40 +959,40 @@ class _EnhancedPredictiveInsightsViewState
 
   Color _foregroundFor(Color color) {
     final colorScheme = Theme.of(context).colorScheme;
-    if (color == BauhausDesign.error) return colorScheme.onError;
-    if (color == BauhausDesign.success || color == BauhausDesign.secondary) {
+    if (color == TerminalTheme.error) return colorScheme.onError;
+    if (color == TerminalTheme.success || color == TerminalTheme.secondary) {
       return colorScheme.onSecondary;
     }
     return colorScheme.onPrimary;
   }
 
   Color _getConfidenceColor(double confidence) {
-    if (confidence >= 0.8) return BauhausDesign.success;
-    if (confidence >= 0.6) return BauhausDesign.info;
-    return BauhausDesign.warning;
+    if (confidence >= 0.8) return TerminalTheme.success;
+    if (confidence >= 0.6) return TerminalTheme.info;
+    return TerminalTheme.warning;
   }
 
   Color _getRiskColor(String riskLevel) {
     switch (riskLevel.toLowerCase()) {
       case 'high':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       case 'medium':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       default:
-        return BauhausDesign.success;
+        return TerminalTheme.success;
     }
   }
 
   Color _getSeverityColor(String severity) {
     switch (severity.toLowerCase()) {
       case 'critical':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       case 'high':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case 'medium':
-        return BauhausDesign.info;
+        return TerminalTheme.info;
       default:
-        return BauhausDesign.success;
+        return TerminalTheme.success;
     }
   }
 }

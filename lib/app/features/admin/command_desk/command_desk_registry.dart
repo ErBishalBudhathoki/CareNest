@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
 import 'package:carenest/app/features/admin/viewmodels/bank_details_viewmodel.dart';
 import 'package:carenest/app/features/admin/views/admin_feedback_feed_view.dart';
@@ -40,6 +39,7 @@ import 'package:carenest/app/features/training_compliance/views/admin_certificat
 import 'package:carenest/app/features/training_compliance/views/admin_compliance_management_view.dart';
 import 'package:carenest/app/features/training_compliance/views/admin_training_management_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Identity passed from the admin shell into every Command Desk destination.
 class CommandDeskLaunchContext {
@@ -60,29 +60,29 @@ enum CommandDeskDomain {
   invoicingClaims(
     'Invoicing & Claims',
     Icons.receipt_long_rounded,
-    BauhausDesign.primary,
+    TerminalTheme.primary,
   ),
   careClients(
     'Care & Clients',
     Icons.diversity_1_rounded,
-    BauhausDesign.secondary,
+    TerminalTheme.secondary,
   ),
   rosteringShifts(
     'Rostering & Shifts',
     Icons.calendar_month_rounded,
-    BauhausDesign.info,
+    TerminalTheme.info,
   ),
-  peoplePayroll('People & Payroll', Icons.groups_rounded, BauhausDesign.accent),
-  expenses('Expenses', Icons.receipt_outlined, BauhausDesign.secondaryDeep),
+  peoplePayroll('People & Payroll', Icons.groups_rounded, TerminalTheme.accent),
+  expenses('Expenses', Icons.receipt_outlined, TerminalTheme.secondaryDeep),
   intelligenceAnalytics(
     'Intelligence & Analytics',
     Icons.insights_rounded,
-    BauhausDesign.primaryDeep,
+    TerminalTheme.textDark,
   ),
   organisationSetup(
     'Organisation & Setup',
     Icons.settings_rounded,
-    BauhausDesign.neutral,
+    TerminalTheme.neutral,
   );
 
   final String title;

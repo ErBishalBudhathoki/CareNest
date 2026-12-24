@@ -10,6 +10,7 @@ import 'package:carenest/app/features/pricing/views/pricing_configuration_view.d
 import 'package:carenest/app/features/pricing/views/service_rate_management_view.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausPricingDashboardView extends ConsumerStatefulWidget {
   final String? adminEmail;
@@ -30,7 +31,7 @@ class BauhausPricingDashboardView extends ConsumerStatefulWidget {
 
 class _BauhausPricingDashboardViewState
     extends ConsumerState<BauhausPricingDashboardView> {
-  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentRed = TerminalTheme.error;
   static const Color _accentBlue = BauhausDesign.primaryBlue;
 
   String _formatCurrency(double amount) {
@@ -109,7 +110,7 @@ class _BauhausPricingDashboardViewState
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: RefreshIndicator(
         onRefresh: () => _refresh(organizationId),
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _buildHeader()),
@@ -206,7 +207,7 @@ class _BauhausPricingDashboardViewState
                     Expanded(
                       child: Text(
                         l10n.pricingDashboardTitle,
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -242,7 +243,7 @@ class _BauhausPricingDashboardViewState
                     Expanded(
                       child: Text(
                         l10n.pricingUpdateMessage,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -264,7 +265,7 @@ class _BauhausPricingDashboardViewState
                       ),
                       child: Text(
                         l10n.systemActive.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
                               fontWeight: FontWeight.w800,
@@ -299,14 +300,14 @@ class _BauhausPricingDashboardViewState
             : Theme.of(context).colorScheme.surface,
         border: Border.all(
           color: isWarning
-              ? BauhausDesign.warning
+              ? TerminalTheme.warning
               : Theme.of(context).colorScheme.onSurface,
           width: 2,
         ),
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w700,
         ),
@@ -329,7 +330,7 @@ class _BauhausPricingDashboardViewState
         'title': l10n.totalServicesLabel,
         'value': isLoading ? '--' : totalItems.toString(),
         'subtitle': l10n.moduleMetricCatalogItems,
-        'color': BauhausDesign.secondary,
+        'color': TerminalTheme.secondary,
         'icon': Icons.medical_services_outlined,
       },
       {
@@ -339,21 +340,21 @@ class _BauhausPricingDashboardViewState
           customItems.toString(),
           totalItems.toString(),
         ),
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
         'icon': Icons.sell_outlined,
       },
       {
         'title': l10n.activeRatesLabel,
         'value': isLoading ? '--' : configuredRates.toString(),
         'subtitle': l10n.moduleKeyInsightMissingRates(missingRates.toString()),
-        'color': BauhausDesign.info,
+        'color': TerminalTheme.info,
         'icon': Icons.payments_outlined,
       },
       {
         'title': l10n.moduleMetricCompliance,
         'value': isLoading ? '--' : _formatPercent(compliance),
         'subtitle': revenue > 0 ? _formatCurrency(revenue) : l10n.naLabel,
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
         'icon': Icons.verified_outlined,
       },
     ];
@@ -408,7 +409,7 @@ class _BauhausPricingDashboardViewState
                       (card['title'] as String).toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -423,7 +424,7 @@ class _BauhausPricingDashboardViewState
                 card['value'] as String,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: BauhausDesign.getTextTheme(context).headlineSmall
+                style: TerminalTheme.textTheme(context).headlineSmall
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w900,
@@ -434,7 +435,7 @@ class _BauhausPricingDashboardViewState
                 card['subtitle'] as String,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
                 ),
@@ -452,28 +453,28 @@ class _BauhausPricingDashboardViewState
         'title': l10n.ndisPricingTitle,
         'subtitle': l10n.ndisPricingSubtitle,
         'icon': Icons.grid_view_outlined,
-        'color': BauhausDesign.secondary,
+        'color': TerminalTheme.secondary,
         'onTap': () => _navigateTo('ndis'),
       },
       {
         'title': l10n.serviceRatesTitle,
         'subtitle': l10n.serviceRatesSubtitle,
         'icon': Icons.rate_review_outlined,
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
         'onTap': () => _navigateTo('rates'),
       },
       {
         'title': l10n.bulkOperationsTitle,
         'subtitle': l10n.bulkOperationsSubtitle,
         'icon': Icons.batch_prediction_outlined,
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
         'onTap': () => _navigateTo('bulk'),
       },
       {
         'title': l10n.priceHistoryTitle,
         'subtitle': l10n.priceHistorySubtitle,
         'icon': Icons.history_outlined,
-        'color': BauhausDesign.info,
+        'color': TerminalTheme.info,
         'onTap': () => _navigateTo('history'),
       },
     ];
@@ -483,7 +484,7 @@ class _BauhausPricingDashboardViewState
       children: [
         Text(
           l10n.quickActions,
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w900,
           ),
@@ -542,7 +543,7 @@ class _BauhausPricingDashboardViewState
                             (action['title'] as String).toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -556,7 +557,7 @@ class _BauhausPricingDashboardViewState
                             action['subtitle'] as String,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -603,7 +604,7 @@ class _BauhausPricingDashboardViewState
         children: [
           Text(
             l10n.pricingAnalyticsTitle.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.4,
@@ -638,7 +639,7 @@ class _BauhausPricingDashboardViewState
                     customItems.toString(),
                     totalItems.toString(),
                   ),
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
             ),
@@ -656,7 +657,7 @@ class _BauhausPricingDashboardViewState
           Expanded(
             child: Text(
               title,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -664,7 +665,7 @@ class _BauhausPricingDashboardViewState
           ),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
@@ -694,7 +695,7 @@ class _BauhausPricingDashboardViewState
         children: [
           Text(
             l10n.recentActivity.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.4,
@@ -706,7 +707,7 @@ class _BauhausPricingDashboardViewState
           else if (changes.isEmpty)
             Text(
               l10n.moduleNoTrackedChanges,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             )
@@ -733,7 +734,7 @@ class _BauhausPricingDashboardViewState
                         '${record.supportItemNumber} · ${record.supportItemName}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w800,
@@ -745,16 +746,16 @@ class _BauhausPricingDashboardViewState
                       record.customPrice == null
                           ? l10n.naLabel
                           : '\$${record.customPrice!.toStringAsFixed(2)}',
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                             fontWeight: FontWeight.w900,
                           ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       dateText,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -828,7 +829,7 @@ class _BauhausPricingDashboardViewState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.orgContextMissingError),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;

@@ -5,6 +5,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/training_compliance/providers/training_compliance_providers.dart';
 import 'package:carenest/app/features/training_compliance/models/compliance_checklist.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminComplianceManagementView extends ConsumerStatefulWidget {
   const AdminComplianceManagementView({super.key});
@@ -34,11 +35,11 @@ class _AdminComplianceManagementViewState
         centerTitle: true,
         title: Text(
           AppLocalizations.of(context)!.manageChecklistsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onSecondary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -56,10 +57,10 @@ class _AdminComplianceManagementViewState
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddChecklistDialog(context),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         label: Text(
           AppLocalizations.of(context)!.addChecklistButton,
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
@@ -67,13 +68,13 @@ class _AdminComplianceManagementViewState
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : state.checklists.isEmpty
           ? Center(
               child: Text(
                 AppLocalizations.of(context)!.noChecklistsFound,
-                style: BauhausDesign.getTextTheme(context).bodyLarge,
+                style: TerminalTheme.textTheme(context).bodyLarge,
               ),
             )
           : ListView.separated(
@@ -98,17 +99,17 @@ class _AdminComplianceManagementViewState
         children: [
           Text(
             list.title,
-            style: BauhausDesign.getTextTheme(context).headlineSmall,
+            style: TerminalTheme.textTheme(context).headlineSmall,
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
             list.description,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           const SizedBox(height: BauhausDesign.space3),
           Text(
             '${list.items.length} items',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -118,7 +119,7 @@ class _AdminComplianceManagementViewState
               Expanded(
                 child: BauhausButton(
                   text: AppLocalizations.of(context)!.editButton,
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   onPressed: () => _showEditChecklistDialog(context, list),
                 ),
               ),
@@ -126,7 +127,7 @@ class _AdminComplianceManagementViewState
               Expanded(
                 child: BauhausButton(
                   text: AppLocalizations.of(context)!.deleteButton,
-                  backgroundColor: BauhausDesign.error,
+                  backgroundColor: TerminalTheme.error,
                   onPressed: () => _confirmDelete(context, list),
                 ),
               ),
@@ -226,7 +227,7 @@ class _AddChecklistDialogState extends ConsumerState<AddChecklistDialog> {
       ),
       title: Text(
         AppLocalizations.of(context)!.addChecklistTitle,
-        style: BauhausDesign.getTextTheme(context).titleLarge,
+        style: TerminalTheme.textTheme(context).titleLarge,
       ),
       content: SingleChildScrollView(
         child: Form(
@@ -257,7 +258,7 @@ class _AddChecklistDialogState extends ConsumerState<AddChecklistDialog> {
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 AppLocalizations.of(context)!.itemsLabel,
-                style: BauhausDesign.getTextTheme(context).labelLarge,
+                style: TerminalTheme.textTheme(context).labelLarge,
               ),
               const SizedBox(height: BauhausDesign.space2),
               ..._itemControllers.asMap().entries.map((entry) {
@@ -285,7 +286,7 @@ class _AddChecklistDialogState extends ConsumerState<AddChecklistDialog> {
                         IconButton(
                           icon: const Icon(
                             Icons.delete,
-                            color: BauhausDesign.error,
+                            color: TerminalTheme.error,
                           ),
                           onPressed: () => _removeItem(index),
                         ),
@@ -307,7 +308,7 @@ class _AddChecklistDialogState extends ConsumerState<AddChecklistDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(
             AppLocalizations.of(context)!.cancelButton,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -389,7 +390,7 @@ class _EditChecklistDialogState extends ConsumerState<EditChecklistDialog> {
       ),
       title: Text(
         AppLocalizations.of(context)!.editButton,
-        style: BauhausDesign.getTextTheme(context).titleLarge,
+        style: TerminalTheme.textTheme(context).titleLarge,
       ),
       content: SingleChildScrollView(
         child: Form(
@@ -420,7 +421,7 @@ class _EditChecklistDialogState extends ConsumerState<EditChecklistDialog> {
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 AppLocalizations.of(context)!.itemsLabel,
-                style: BauhausDesign.getTextTheme(context).labelLarge,
+                style: TerminalTheme.textTheme(context).labelLarge,
               ),
               const SizedBox(height: BauhausDesign.space2),
               ..._itemControllers.asMap().entries.map((entry) {
@@ -448,7 +449,7 @@ class _EditChecklistDialogState extends ConsumerState<EditChecklistDialog> {
                         IconButton(
                           icon: const Icon(
                             Icons.delete,
-                            color: BauhausDesign.error,
+                            color: TerminalTheme.error,
                           ),
                           onPressed: () => _removeItem(index),
                         ),
@@ -470,7 +471,7 @@ class _EditChecklistDialogState extends ConsumerState<EditChecklistDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(
             AppLocalizations.of(context)!.cancelButton,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),

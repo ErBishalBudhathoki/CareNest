@@ -20,6 +20,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/features/mileage/models/trip_model.dart';
 import 'package:carenest/app/features/mileage/repositories/mileage_repository.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Schedule Dashboard Screen with Bauhaus styling
 class ScheduleDashboardScreen extends ConsumerStatefulWidget {
@@ -190,7 +191,7 @@ class _ScheduleDashboardScreenState
             Expanded(
               child: Text(
                 message,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.surface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -198,7 +199,7 @@ class _ScheduleDashboardScreenState
             ),
           ],
         ),
-        backgroundColor: BauhausDesign.success,
+        backgroundColor: TerminalTheme.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -224,7 +225,7 @@ class _ScheduleDashboardScreenState
             Expanded(
               child: Text(
                 message,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.surface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -232,7 +233,7 @@ class _ScheduleDashboardScreenState
             ),
           ],
         ),
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -252,7 +253,7 @@ class _ScheduleDashboardScreenState
       appBar: _buildBauhausAppBar(),
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : _error != null
           ? _buildErrorState()
@@ -270,7 +271,7 @@ class _ScheduleDashboardScreenState
 
   PreferredSizeWidget _buildBauhausAppBar() {
     return AppBar(
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       scrolledUnderElevation: 0,
@@ -292,7 +293,7 @@ class _ScheduleDashboardScreenState
       ),
       title: Text(
         AppLocalizations.of(context)!.scheduleTitle,
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
         ),
@@ -333,28 +334,28 @@ class _ScheduleDashboardScreenState
               value: 'all',
               child: Text(
                 AppLocalizations.of(context)!.allShifts,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ),
             DropdownMenuItem(
               value: 'pending',
               child: Text(
                 AppLocalizations.of(context)!.statusPendingShift,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ),
             DropdownMenuItem(
               value: 'approved',
               child: Text(
                 AppLocalizations.of(context)!.statusApprovedShift,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ),
             DropdownMenuItem(
               value: 'completed',
               child: Text(
                 AppLocalizations.of(context)!.statusCompletedShift,
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ),
           ],
@@ -447,7 +448,7 @@ class _ScheduleDashboardScreenState
             child: Center(
               child: Text(
                 '${dateFormat.format(startOfWeek)} - ${dateFormat.format(endOfWeek)}',
-                style: BauhausDesign.getTextTheme(context).titleMedium
+                style: TerminalTheme.textTheme(context).titleMedium
                     ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
               ),
             ),
@@ -518,7 +519,7 @@ class _ScheduleDashboardScreenState
 
     return RefreshIndicator(
       onRefresh: _loadShifts,
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       child: ListView.builder(
         padding: const EdgeInsets.all(BauhausDesign.space4),
         itemCount: sortedDates.length,
@@ -554,7 +555,7 @@ class _ScheduleDashboardScreenState
             vertical: BauhausDesign.space1,
           ),
           decoration: BoxDecoration(
-            color: isToday ? BauhausDesign.primary : BauhausDesign.secondary,
+            color: isToday ? TerminalTheme.primary : TerminalTheme.secondary,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             boxShadow: const [BauhausDesign.shadowHardXs],
           ),
@@ -563,7 +564,7 @@ class _ScheduleDashboardScreenState
               'EEE, MMM d',
               AppLocalizations.of(context)!.localeName,
             ).format(date),
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
@@ -576,13 +577,13 @@ class _ScheduleDashboardScreenState
               vertical: 2,
             ),
             decoration: BoxDecoration(
-              color: BauhausDesign.accent.withValues(alpha: 0.2),
+              color: TerminalTheme.accent.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              border: Border.all(color: BauhausDesign.accent),
+              border: Border.all(color: TerminalTheme.accent),
             ),
             child: Text(
               'TODAY',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
               ),
@@ -620,17 +621,17 @@ class _ScheduleDashboardScreenState
                   children: [
                     Text(
                       timeFormat.format(_orgTime(shift.startTime)),
-                      style: BauhausDesign.getTextTheme(context).titleMedium
+                      style: TerminalTheme.textTheme(context).titleMedium
                           ?.copyWith(
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                             fontWeight: FontWeight.w800,
                           ),
                     ),
                     Text(
                       timeFormat.format(_orgTime(shift.endTime)),
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
-                            color: BauhausDesign.accent,
+                            color: TerminalTheme.accent,
                             fontWeight: FontWeight.w700,
                           ),
                     ),
@@ -656,7 +657,7 @@ class _ScheduleDashboardScreenState
                         shift.clientName ??
                             shift.clientEmail ??
                             AppLocalizations.of(context)!.noClient,
-                        style: BauhausDesign.getTextTheme(context).bodyLarge,
+                        style: TerminalTheme.textTheme(context).bodyLarge,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -665,11 +666,11 @@ class _ScheduleDashboardScreenState
                         shift.employeeName ??
                             shift.employeeEmail ??
                             AppLocalizations.of(context)!.unassigned,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: shift.employeeEmail != null
                                   ? Theme.of(context).colorScheme.onSurface
-                                  : BauhausDesign.primary,
+                                  : TerminalTheme.primary,
                               fontWeight: shift.employeeEmail != null
                                   ? FontWeight.normal
                                   : FontWeight.w600,
@@ -693,7 +694,7 @@ class _ScheduleDashboardScreenState
                     padding: EdgeInsets.only(left: BauhausDesign.space2),
                     child: Icon(
                       Icons.auto_awesome,
-                      color: BauhausDesign.accent,
+                      color: TerminalTheme.accent,
                       size: 20,
                     ),
                   ),
@@ -708,7 +709,7 @@ class _ScheduleDashboardScreenState
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
                     width: 1.5,
@@ -723,7 +724,7 @@ class _ScheduleDashboardScreenState
                         Icon(
                           Icons.warning_amber_rounded,
                           size: 16,
-                          color: BauhausDesign.textDark,
+                          color: TerminalTheme.textDark,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -732,7 +733,7 @@ class _ScheduleDashboardScreenState
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: BauhausDesign.textDark,
+                              color: TerminalTheme.textDark,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -747,7 +748,7 @@ class _ScheduleDashboardScreenState
                         'Justification: ${shift.crisisJustificationNotes}',
                         style: TextStyle(
                           fontSize: 11,
-                          color: BauhausDesign.textDark,
+                          color: TerminalTheme.textDark,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -761,7 +762,7 @@ class _ScheduleDashboardScreenState
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: BauhausDesign.textDark,
+                          color: TerminalTheme.textDark,
                         ),
                       ),
                     ],
@@ -1309,13 +1310,13 @@ class _ScheduleDashboardScreenState
   Color _getStatusColor(ShiftStatus status) {
     switch (status) {
       case ShiftStatus.pending:
-        return BauhausDesign.accent;
+        return TerminalTheme.accent;
       case ShiftStatus.approved:
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       case ShiftStatus.completed:
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case ShiftStatus.cancelled:
-        return BauhausDesign.error;
+        return TerminalTheme.error;
     }
   }
 }
@@ -1475,7 +1476,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.startBeforeEnd),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -1524,7 +1525,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
               result['error']?.toString() ??
                   AppLocalizations.of(context)!.failedToCreateShift,
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -1559,7 +1560,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
               children: [
                 Text(
                   AppLocalizations.of(context)!.createNewShift,
-                  style: BauhausDesign.getTextTheme(context).displaySmall,
+                  style: TerminalTheme.textTheme(context).displaySmall,
                 ),
                 const SizedBox(height: BauhausDesign.space4),
                 if (_isFetchingData)
@@ -1568,25 +1569,25 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.error.withValues(alpha: 0.1),
+                      color: TerminalTheme.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(
                         BauhausDesign.radiusMd,
                       ),
-                      border: Border.all(color: BauhausDesign.error),
+                      border: Border.all(color: TerminalTheme.error),
                     ),
                     child: Row(
                       children: [
                         const Icon(
                           Icons.error_outline,
-                          color: BauhausDesign.error,
+                          color: TerminalTheme.error,
                         ),
                         const SizedBox(width: BauhausDesign.space3),
                         Expanded(
                           child: Text(
                             'No clients found for this organization.',
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
-                            ).bodyMedium?.copyWith(color: BauhausDesign.error),
+                            ).bodyMedium?.copyWith(color: TerminalTheme.error),
                           ),
                         ),
                       ],
@@ -1624,7 +1625,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                             child: Text(
                               '$name ($email)',
                               overflow: TextOverflow.ellipsis,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodyMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -1646,7 +1647,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                       Icons.arrow_drop_down,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -1690,7 +1691,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                               child: Text(
                                 name,
                                 overflow: TextOverflow.ellipsis,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1711,7 +1712,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                       Icons.arrow_drop_down,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -1722,7 +1723,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                 const SizedBox(height: BauhausDesign.space4),
                 Text(
                   AppLocalizations.of(context)!.dateTimeLabel,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).labelMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
@@ -1762,7 +1763,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                             'MMM dd, yyyy',
                             AppLocalizations.of(context)!.localeName,
                           ).format(_selectedDate),
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
@@ -1803,7 +1804,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                 Container(
                   decoration: BoxDecoration(
                     color: _isIrregularSil
-                        ? BauhausDesign.primary
+                        ? TerminalTheme.primary
                         : Theme.of(context).colorScheme.surface,
                     border: Border.all(
                       color: _isIrregularSil
@@ -1835,12 +1836,12 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                                       AppLocalizations.of(
                                         context,
                                       )!.irregularSilToggle,
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .labelLarge
                                           ?.copyWith(
                                             fontWeight: FontWeight.bold,
                                             color: _isIrregularSil
-                                                ? BauhausDesign.textDark
+                                                ? TerminalTheme.textDark
                                                 : null,
                                           ),
                                     ),
@@ -1851,11 +1852,11 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                                       AppLocalizations.of(
                                         context,
                                       )!.irregularSilToggleSubtitle,
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .bodySmall
                                           ?.copyWith(
                                             color: _isIrregularSil
-                                                ? BauhausDesign.textDark
+                                                ? TerminalTheme.textDark
                                                 : Theme.of(context)
                                                       .colorScheme
                                                       .onSurfaceVariant,
@@ -1983,7 +1984,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
                         AppLocalizations.of(context)!.cancelButton,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -2039,7 +2040,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
             const SizedBox(width: BauhausDesign.space2),
             Text(
               time.format(context),
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),

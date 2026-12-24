@@ -17,6 +17,7 @@ import 'package:carenest/app/features/admin/utils/invoicing_email_gate.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class InvoiceListView extends ConsumerStatefulWidget {
   final String organizationId;
@@ -130,13 +131,13 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
       appBar: AppBar(
         title: Text(
           l10n.allInvoices,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent, // Disable surface tint
         scrolledUnderElevation: 0,
@@ -160,10 +161,10 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                 ).colorScheme.onPrimary.withValues(alpha: 0.65),
                 indicatorColor: Theme.of(context).colorScheme.onPrimary,
                 indicatorWeight: 4,
-                labelStyle: BauhausDesign.getTextTheme(
+                labelStyle: TerminalTheme.textTheme(
                   context,
                 ).labelLarge?.copyWith(fontWeight: FontWeight.w800),
-                unselectedLabelStyle: BauhausDesign.getTextTheme(
+                unselectedLabelStyle: TerminalTheme.textTheme(
                   context,
                 ).labelLarge?.copyWith(fontWeight: FontWeight.w600),
                 tabs: [
@@ -198,7 +199,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           height: 56,
           width: 56,
           decoration: BoxDecoration(
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
             border: Border.all(
               color: Theme.of(context).colorScheme.onSurface,
@@ -250,7 +251,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
             children: [
               Text(
                 l10n.statusLabel,
-                style: BauhausDesign.getTextTheme(context).labelMedium
+                style: TerminalTheme.textTheme(context).labelMedium
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
@@ -302,7 +303,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                           child: Text(l10n.statusOverdue),
                         ),
                       ],
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
@@ -357,7 +358,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
 
     return RefreshIndicator(
       onRefresh: _refreshInvoices,
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       child: ListView.separated(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
@@ -390,7 +391,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
               Expanded(
                 child: Text(
                   invoice.invoiceNumber,
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.onSurface,
@@ -405,7 +406,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           const SizedBox(height: BauhausDesign.space2),
           Text(
             invoice.clientName,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -413,7 +414,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           Text(
             // dueLabel already ends with "Due: " (B57).
             '${l10n.dueLabel}${DateFormat.yMMMd(l10n.localeName).format(invoice.dueDate)}',
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -426,10 +427,10 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                   l10n.currencySymbol,
                   invoice.totalAmount.toStringAsFixed(2),
                 ),
-                style: BauhausDesign.getTextTheme(context).titleMedium
+                style: TerminalTheme.textTheme(context).titleMedium
                     ?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                     ),
               ),
               Row(
@@ -443,7 +444,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                       icon: Icons.check_circle,
                       tooltip: l10n.markAsPaidTitle,
                       variant: BauhausActionVariant.ghost,
-                      textColor: BauhausDesign.success,
+                      textColor: TerminalTheme.success,
                       isSmall: true,
                     ),
                     const SizedBox(width: BauhausDesign.space2),
@@ -477,7 +478,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                     icon: Icons.delete_outline,
                     tooltip: l10n.delete,
                     variant: BauhausActionVariant.ghost,
-                    textColor: BauhausDesign.error,
+                    textColor: TerminalTheme.error,
                     isSmall: true,
                   ),
                 ],
@@ -494,11 +495,11 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
       SnackBar(
         content: Text(
           l10n.offlineActionBlocked,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(color: Theme.of(context).colorScheme.surface),
         ),
-        backgroundColor: BauhausDesign.warning,
+        backgroundColor: TerminalTheme.warning,
       ),
     );
   }
@@ -511,13 +512,13 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           backgroundColor: Theme.of(context).colorScheme.surface,
           title: Text(
             l10n.markAsPaidTitle,
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           content: Text(
             l10n.markAsPaidConfirm(invoice.invoiceNumber),
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -526,7 +527,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 l10n.cancel,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -554,21 +555,21 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                       success
                           ? l10n.markAsPaidSuccess(invoice.invoiceNumber)
                           : l10n.markAsPaidError(invoice.invoiceNumber),
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.surface,
                           ),
                     ),
                     backgroundColor: success
-                        ? BauhausDesign.success
-                        : BauhausDesign.error,
+                        ? TerminalTheme.success
+                        : TerminalTheme.error,
                   ),
                 );
               },
               child: Text(
                 l10n.markAsPaid,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
-                  color: BauhausDesign.success,
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
+                  color: TerminalTheme.success,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -706,8 +707,8 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
                   : 'Failed to share invoice'),
         ),
         backgroundColor: result['success'] == true
-            ? BauhausDesign.success
-            : BauhausDesign.error,
+            ? TerminalTheme.success
+            : TerminalTheme.error,
       ),
     );
   }
@@ -720,13 +721,13 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           backgroundColor: Theme.of(context).colorScheme.surface,
           title: Text(
             l10n.deleteInvoice,
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           content: Text(
             l10n.deleteInvoiceConfirm(invoice.invoiceNumber),
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -735,7 +736,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 l10n.cancel,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -749,8 +750,8 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
               },
               child: Text(
                 l10n.delete,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
-                  color: BauhausDesign.error,
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
+                  color: TerminalTheme.error,
                   fontWeight: FontWeight.bold,
                 ),
               ),

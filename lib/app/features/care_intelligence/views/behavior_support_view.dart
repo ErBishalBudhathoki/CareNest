@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/care_intelligence/viewmodels/behavior_support_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/care_intelligence/views/incident_management_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BehaviorSupportView extends ConsumerStatefulWidget {
   const BehaviorSupportView({super.key});
@@ -43,13 +43,13 @@ class _BehaviorSupportViewState extends ConsumerState<BehaviorSupportView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
         title: Text(
           'BEHAVIOR SUPPORT',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -136,14 +136,14 @@ class _BehaviorSupportViewState extends ConsumerState<BehaviorSupportView> {
               children: [
                 const Icon(
                   Icons.lightbulb_outline,
-                  color: BauhausDesign.warning,
+                  color: TerminalTheme.warning,
                   size: 28,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'AI RECOMMENDATION',
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).titleMedium?.copyWith(fontWeight: FontWeight.w900),
                   ),
@@ -168,7 +168,7 @@ class _BehaviorSupportViewState extends ConsumerState<BehaviorSupportView> {
           child: ListTile(
             leading: const Icon(
               Icons.warning_amber_outlined,
-              color: BauhausDesign.error,
+              color: TerminalTheme.error,
             ),
             title: const Text(
               'Anxiety Trigger',

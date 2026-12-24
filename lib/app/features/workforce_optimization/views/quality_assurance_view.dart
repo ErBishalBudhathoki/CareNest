@@ -6,6 +6,7 @@ import 'package:carenest/app/features/workforce_optimization/viewmodels/quality_
 import 'package:carenest/app/core/providers/organization_provider.dart';
 import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class QualityAssuranceView extends ConsumerStatefulWidget {
   const QualityAssuranceView({super.key});
@@ -45,13 +46,13 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
       appBar: AppBar(
         title: Text(
           'Quality Assurance',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -109,7 +110,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: BauhausDesign.error),
+          const Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
           const SizedBox(height: 16),
           Text(
             'Error loading data',
@@ -141,15 +142,15 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            BauhausDesign.warning,
-            BauhausDesign.warning.withValues(alpha: 0.8),
+            TerminalTheme.warning,
+            TerminalTheme.warning.withValues(alpha: 0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: BauhausDesign.warning.withValues(alpha: 0.3),
+            color: TerminalTheme.warning.withValues(alpha: 0.3),
             offset: const Offset(0, 4),
           ),
         ],
@@ -203,10 +204,10 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
     final score = state.qualityScore?.overallScore ?? 0.0;
     final scorePercent = (score * 100).toStringAsFixed(0);
     final scoreColor = score >= 0.8
-        ? BauhausDesign.success
+        ? TerminalTheme.success
         : score >= 0.6
-        ? BauhausDesign.warning
-        : BauhausDesign.error;
+        ? TerminalTheme.warning
+        : TerminalTheme.error;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +310,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
 
   Widget _buildComplianceItem(dynamic result) {
     final isCompliant = result.isCompliant ?? false;
-    final color = isCompliant ? BauhausDesign.success : BauhausDesign.error;
+    final color = isCompliant ? TerminalTheme.success : TerminalTheme.error;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -318,7 +319,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
           bottom: BorderSide(
             color: Theme.of(context).colorScheme.outline,
             width: 2,
-          ), // BauhausDesign.neutral
+          ), // TerminalTheme.neutral
         ),
       ),
       child: Row(
@@ -413,10 +414,10 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
 
   Widget _buildRiskMetric(String label, String value, double risk) {
     final color = risk > 0.7
-        ? BauhausDesign.error
+        ? TerminalTheme.error
         : risk > 0.4
-        ? BauhausDesign.warning
-        : BauhausDesign.success;
+        ? TerminalTheme.warning
+        : TerminalTheme.success;
 
     return Row(
       children: [
@@ -449,7 +450,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
           width: 2,
-        ), // BauhausDesign.neutral
+        ), // TerminalTheme.neutral
       ),
       child: Center(
         child: Column(
@@ -502,7 +503,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
             icon: const Icon(Icons.fact_check),
             label: Text(AppLocalizations.of(context)!.runAudit),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.neutral,
+              backgroundColor: TerminalTheme.neutral,
               foregroundColor: Theme.of(context).colorScheme.surface,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(),
@@ -516,9 +517,9 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
             icon: const Icon(Icons.download),
             label: Text(AppLocalizations.of(context)!.export),
             style: OutlinedButton.styleFrom(
-              foregroundColor: BauhausDesign.neutral,
+              foregroundColor: TerminalTheme.neutral,
               padding: const EdgeInsets.symmetric(vertical: 16),
-              side: const BorderSide(color: BauhausDesign.neutral),
+              side: const BorderSide(color: TerminalTheme.neutral),
               shape: RoundedRectangleBorder(),
             ),
           ),

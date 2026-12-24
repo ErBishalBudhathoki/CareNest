@@ -14,7 +14,6 @@ import 'package:carenest/app/features/earnings/services/employee_invoice_service
 import 'package:carenest/app/features/auth/providers/user_provider.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Colours for the period toggle's track and one of its halves.
 ///
 /// The track was `onPrimary`, which is #1a1a1a in light mode, while the
@@ -22,6 +21,7 @@ import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// The inactive Weekly/Monthly option was near-black text on a near-black track
 /// and was not visible at all. Public so a test can assert the pairing rather
 /// than the pixels, the same reasoning as resolveActionButtonColors.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 ({Color track, Color fill, Color label}) resolveEarningsToggleColors(
   ColorScheme colorScheme,
   bool isSelected,
@@ -1186,7 +1186,7 @@ class EarningsDashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _EarningsDashboardViewBody(organizationId: organizationId, organizationName: organizationName),
     );
   }

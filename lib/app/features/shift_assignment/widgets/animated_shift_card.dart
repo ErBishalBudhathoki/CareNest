@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Animated card widget for displaying individual shift details
 class AnimatedShiftCard extends StatefulWidget {
@@ -141,13 +142,13 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
             vertical: BauhausDesign.space1,
           ),
           decoration: BoxDecoration(
-            color: BauhausDesign.primary.withValues(alpha: 0.1),
-            border: Border.all(color: BauhausDesign.primary, width: 1.5),
+            color: TerminalTheme.primary.withValues(alpha: 0.1),
+            border: Border.all(color: TerminalTheme.primary, width: 1.5),
           ),
           child: Text(
             AppLocalizations.of(context)!.shiftIndex(widget.index + 1),
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-              color: BauhausDesign.primary,
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+              color: TerminalTheme.primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -169,7 +170,7 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
           icon: Icons.calendar_today,
           label: AppLocalizations.of(context)!.dateLabel,
           value: widget.shiftDetails['date'] ?? 'N/A',
-          color: BauhausDesign.info,
+          color: TerminalTheme.info,
         ),
         const SizedBox(height: BauhausDesign.space1),
         Row(
@@ -179,7 +180,7 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
                 icon: Icons.play_arrow,
                 label: AppLocalizations.of(context)!.startLabel,
                 value: widget.shiftDetails['startTime'] ?? 'N/A',
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
                 isCompact: true,
               ),
             ),
@@ -189,7 +190,7 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
                 icon: Icons.stop,
                 label: AppLocalizations.of(context)!.endLabel,
                 value: widget.shiftDetails['endTime'] ?? 'N/A',
-                color: BauhausDesign.warning,
+                color: TerminalTheme.warning,
                 isCompact: true,
               ),
             ),
@@ -200,7 +201,7 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
           icon: Icons.coffee,
           label: AppLocalizations.of(context)!.breakLabel,
           value: widget.shiftDetails['break'] ?? 'N/A',
-          color: BauhausDesign.secondary,
+          color: TerminalTheme.secondary,
         ),
       ],
     );
@@ -231,7 +232,7 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
             children: [
               Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
                 ),
@@ -239,7 +240,7 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
               const SizedBox(height: 2),
               Text(
                 value,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -255,24 +256,24 @@ class _AnimatedShiftCardState extends State<AnimatedShiftCard>
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space2),
       decoration: BoxDecoration(
-        color: BauhausDesign.success.withValues(alpha: 0.1),
-        border: Border.all(color: BauhausDesign.success, width: 1.5),
+        color: TerminalTheme.success.withValues(alpha: 0.1),
+        border: Border.all(color: TerminalTheme.success, width: 1.5),
       ),
       child: Row(
         children: [
-          Icon(Icons.timer, color: BauhausDesign.success, size: 18.0),
+          Icon(Icons.timer, color: TerminalTheme.success, size: 18.0),
           const SizedBox(width: BauhausDesign.space2),
           Text(
             '${AppLocalizations.of(context)!.timeWorked}: ',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
             ),
           ),
           Text(
             widget.shiftDetails['timeWorked'] ?? 'N/A',
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
-              color: BauhausDesign.success,
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
+              color: TerminalTheme.success,
               fontWeight: FontWeight.w600,
             ),
           ),

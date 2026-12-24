@@ -6,6 +6,7 @@ import 'package:carenest/app/features/workforce_optimization/viewmodels/workforc
 import 'package:carenest/app/core/providers/organization_provider.dart';
 import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class WorkforcePlanningView extends ConsumerStatefulWidget {
   const WorkforcePlanningView({super.key});
@@ -58,13 +59,13 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
       appBar: AppBar(
         title: Text(
           'Workforce Planning',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -122,7 +123,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: BauhausDesign.error),
+          const Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
           const SizedBox(height: 16),
           Text(
             'Error loading data',
@@ -145,7 +146,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
           ElevatedButton(
             onPressed: _loadData,
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.neutral,
+              backgroundColor: TerminalTheme.neutral,
             ),
             child: Text(AppLocalizations.of(context)!.retryButton),
           ),
@@ -240,14 +241,14 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.success.withValues(alpha: 0.1),
+                  color: TerminalTheme.success.withValues(alpha: 0.1),
                 ),
                 child: Text(
                   '${(state.confidence!.accuracy * 100).toStringAsFixed(0)}% Confidence',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                   ),
                 ),
               ),
@@ -390,10 +391,10 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
   Widget _buildTurnoverItem(dynamic prediction) {
     final risk = prediction.riskScore ?? 0.0;
     final riskColor = risk > 0.7
-        ? BauhausDesign.error
+        ? TerminalTheme.error
         : risk > 0.4
-        ? BauhausDesign.warning
-        : BauhausDesign.success;
+        ? TerminalTheme.warning
+        : TerminalTheme.success;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -490,7 +491,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
                     children: [
                       const Icon(
                         Icons.warning_amber,
-                        color: BauhausDesign.warning,
+                        color: TerminalTheme.warning,
                         size: 20,
                       ),
                       const SizedBox(width: 12),
@@ -508,7 +509,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: BauhausDesign.warning,
+                          color: TerminalTheme.warning,
                         ),
                       ),
                     ],
@@ -559,7 +560,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
             icon: const Icon(Icons.analytics),
             label: Text(AppLocalizations.of(context)!.runScenario),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.neutral,
+              backgroundColor: TerminalTheme.neutral,
               foregroundColor: Theme.of(context).colorScheme.surface,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(),
@@ -573,9 +574,9 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
             icon: const Icon(Icons.download),
             label: Text(AppLocalizations.of(context)!.export),
             style: OutlinedButton.styleFrom(
-              foregroundColor: BauhausDesign.neutral,
+              foregroundColor: TerminalTheme.neutral,
               padding: const EdgeInsets.symmetric(vertical: 16),
-              side: const BorderSide(color: BauhausDesign.neutral),
+              side: const BorderSide(color: TerminalTheme.neutral),
               shape: RoundedRectangleBorder(),
             ),
           ),

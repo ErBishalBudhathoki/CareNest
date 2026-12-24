@@ -7,6 +7,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'package:carenest/app/features/settings/widgets/superannuation_details_form.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Admin: choose an employee (or themselves) to view/update superannuation
 /// details used on payslips.
@@ -99,14 +100,14 @@ class _AdminSuperannuationViewState
       appBar: AppBar(
         title: Text(
           'SUPERANNUATION',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -129,7 +130,7 @@ class _AdminSuperannuationViewState
                   Text(
                     _error!,
                     textAlign: TextAlign.center,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space4),
                   BauhausActionButton(
@@ -144,13 +145,13 @@ class _AdminSuperannuationViewState
                 children: [
                   Text(
                     'Employee superannuation',
-                    style: BauhausDesign.getTextTheme(context).headlineMedium,
+                    style: TerminalTheme.textTheme(context).headlineMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space2),
                   Text(
                     'View or update the super fund and member number shown on '
                     'each person\'s payslip. Includes your own details.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space4),
                   TextField(
@@ -171,7 +172,7 @@ class _AdminSuperannuationViewState
                       child: Text(
                         'No employees match this search.',
                         textAlign: TextAlign.center,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium,
+                        style: TerminalTheme.textTheme(context).bodyMedium,
                       ),
                     )
                   else
@@ -198,7 +199,7 @@ class _AdminSuperannuationViewState
     final role = (employee['role'] ?? '').toString();
     final roleLower = role.toLowerCase();
     final isAdminRole = roleLower == 'admin' || roleLower == 'owner';
-    final accent = isAdminRole ? BauhausDesign.info : BauhausDesign.secondary;
+    final accent = isAdminRole ? TerminalTheme.info : TerminalTheme.secondary;
     final accentInk = BauhausDesign.readableOnColor(accent);
     final userId = (employee['_id'] ?? employee['id'] ?? '').toString();
 
@@ -275,7 +276,7 @@ class _AdminSuperannuationViewState
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color: BauhausDesign.info,
+                                color: TerminalTheme.info,
                                 border: Border.all(
                                   color: colorScheme.outline,
                                   width: 1,
@@ -288,7 +289,7 @@ class _AdminSuperannuationViewState
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.4,
                                   color: BauhausDesign.readableOnColor(
-                                    BauhausDesign.info,
+                                    TerminalTheme.info,
                                   ),
                                 ),
                               ),
@@ -413,14 +414,14 @@ class _AdminEmployeeSuperannuationViewState
       appBar: AppBar(
         title: Text(
           'EMPLOYEE SUPER',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.0,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -444,7 +445,7 @@ class _AdminEmployeeSuperannuationViewState
                     Text(
                       _loadError!,
                       textAlign: TextAlign.center,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                     const SizedBox(height: BauhausDesign.space4),
                     BauhausActionButton(
@@ -463,13 +464,13 @@ class _AdminEmployeeSuperannuationViewState
                 children: [
                   Text(
                     displayName,
-                    style: BauhausDesign.getTextTheme(context).headlineMedium,
+                    style: TerminalTheme.textTheme(context).headlineMedium,
                   ),
                   if (widget.employeeEmail.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
                       widget.employeeEmail,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                   ],
                   const SizedBox(height: BauhausDesign.space4),

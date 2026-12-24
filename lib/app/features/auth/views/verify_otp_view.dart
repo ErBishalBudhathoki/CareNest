@@ -10,6 +10,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:pinput/pinput.dart';
 import 'package:carenest/app/features/auth/views/change_password_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class VerifyOTPView extends ConsumerStatefulWidget {
   final String email;
@@ -89,14 +90,14 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
           width: 120,
           height: 120,
           decoration: BoxDecoration(
-            color: BauhausDesign.accent.withValues(alpha: 0.1),
+            color: TerminalTheme.accent.withValues(alpha: 0.1),
             border: Border.all(
-              color: BauhausDesign.accent.withValues(alpha: 0.3),
+              color: TerminalTheme.accent.withValues(alpha: 0.3),
               width: 2,
             ),
             boxShadow: [
               BoxShadow(
-                color: BauhausDesign.accent.withValues(alpha: 0.15),
+                color: TerminalTheme.accent.withValues(alpha: 0.15),
                 offset: const Offset(3, 3),
               ),
             ],
@@ -104,13 +105,13 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
           child: Icon(
             Iconsax.shield_tick,
             size: 60,
-            color: BauhausDesign.accent,
+            color: TerminalTheme.accent,
           ),
         ),
         const SizedBox(height: 32),
         Text(
           AppLocalizations.of(context)!.verifyOtpTitle,
-          style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
+          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
             color: colorScheme.onSurface,
             fontWeight: FontWeight.bold,
           ),
@@ -118,7 +119,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
         const SizedBox(height: 12),
         Text(
           AppLocalizations.of(context)!.verifyOtpSubtitle(widget.email),
-          style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           textAlign: TextAlign.center,
@@ -132,7 +133,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
     final defaultPinTheme = PinTheme(
       width: 50,
       height: 60,
-      textStyle: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+      textStyle: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
         fontWeight: FontWeight.bold,
         color: colorScheme.onSurface,
       ),
@@ -146,10 +147,10 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
     final focusedPinTheme = defaultPinTheme.copyWith(
       decoration: defaultPinTheme.decoration!.copyWith(
         color: colorScheme.surface,
-        border: Border.all(color: BauhausDesign.primary, width: 2),
+        border: Border.all(color: TerminalTheme.primary, width: 2),
         boxShadow: [
           BoxShadow(
-            color: BauhausDesign.primary.withValues(alpha: 0.1),
+            color: TerminalTheme.primary.withValues(alpha: 0.1),
             offset: const Offset(2, 2),
           ),
         ],
@@ -157,13 +158,13 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
     );
 
     final submittedPinTheme = defaultPinTheme.copyWith(
-      textStyle: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+      textStyle: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
         fontWeight: FontWeight.bold,
         color: colorScheme.onPrimary,
       ),
       decoration: defaultPinTheme.decoration!.copyWith(
-        color: BauhausDesign.primary,
-        border: Border.all(color: BauhausDesign.primary, width: 2),
+        color: TerminalTheme.primary,
+        border: Border.all(color: TerminalTheme.primary, width: 2),
       ),
     );
 
@@ -197,7 +198,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
       children: [
         Text(
           AppLocalizations.of(context)!.didntReceiveCode,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -209,9 +210,9 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
           ),
           child: Text(
             AppLocalizations.of(context)!.resend,
-            style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
               fontWeight: FontWeight.w600,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
             ),
           ),
         ),
@@ -226,7 +227,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.pleaseEnterSixDigitCode),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;

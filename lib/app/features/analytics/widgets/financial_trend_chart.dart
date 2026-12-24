@@ -1,9 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../models/analytics_models.dart';
 import 'bauhaus_container.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class FinancialTrendChart extends StatelessWidget {
   final List<FinancialMetric> metrics;
@@ -19,7 +19,7 @@ class FinancialTrendChart extends StatelessWidget {
         children: [
           Text(
             'FINANCIAL TREND',
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               fontWeight: FontWeight.w900,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -65,7 +65,7 @@ class FinancialTrendChart extends StatelessWidget {
                                     padding: const EdgeInsets.only(top: 8.0),
                                     child: Text(
                                       '${date.day}/${date.month}',
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .labelSmall
                                           ?.copyWith(
                                             fontWeight: FontWeight.bold,
@@ -87,7 +87,7 @@ class FinancialTrendChart extends StatelessWidget {
                             getTitlesWidget: (value, meta) {
                               return Text(
                                 value.toInt().toString(),
-                                style: BauhausDesign.getTextTheme(
+                                style: TerminalTheme.textTheme(
                                   context,
                                 ).labelSmall?.copyWith(fontSize: 10),
                               );
@@ -129,13 +129,13 @@ class FinancialTrendChart extends StatelessWidget {
                           barRods: [
                             BarChartRodData(
                               toY: metric.revenue,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               width: 12,
                               borderRadius: BorderRadius.zero,
                             ),
                             BarChartRodData(
                               toY: metric.laborCost,
-                              color: BauhausDesign.secondary,
+                              color: TerminalTheme.secondary,
                               width: 12,
                               borderRadius: BorderRadius.zero,
                             ),
@@ -149,9 +149,9 @@ class FinancialTrendChart extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _LegendItem(color: BauhausDesign.primary, label: 'REVENUE'),
+              _LegendItem(color: TerminalTheme.primary, label: 'REVENUE'),
               const SizedBox(width: 16),
-              _LegendItem(color: BauhausDesign.secondary, label: 'LABOR COST'),
+              _LegendItem(color: TerminalTheme.secondary, label: 'LABOR COST'),
             ],
           ),
         ],
@@ -184,7 +184,7 @@ class _LegendItem extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).labelSmall?.copyWith(fontWeight: FontWeight.bold),
         ),

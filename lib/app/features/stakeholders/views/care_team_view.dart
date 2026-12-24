@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
 import 'package:carenest/app/features/stakeholders/models/stakeholder_models.dart';
 import 'package:carenest/app/features/stakeholders/viewmodels/stakeholder_viewmodel.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Client care team (Phase 5): plan manager, support coordinator, nominee and
 /// family, with funding-type routing.
@@ -55,13 +55,13 @@ class _CareTeamViewState extends ConsumerState<CareTeamView> {
       appBar: AppBar(
         title: Text(
           'Care team · ${widget.clientName}',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,

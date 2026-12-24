@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Animated header widget for the shift assignment success screen
 class AnimatedSuccessHeader extends StatefulWidget {
@@ -183,7 +184,7 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
             width: 80.0,
             height: 80.0,
             decoration: BoxDecoration(
-              color: BauhausDesign.success.withValues(alpha: 0.1),
+              color: TerminalTheme.success.withValues(alpha: 0.1),
               border: Border.all(
                 color: Theme.of(context).colorScheme.outline,
                 width: 1.5,
@@ -200,7 +201,7 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
               width: 56.0,
               height: 56.0,
               decoration: BoxDecoration(
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 3,
@@ -224,11 +225,11 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
   List<Widget> _buildConfettiParticles() {
     final particles = <Widget>[];
     const colors = [
-      BauhausDesign.primary,
-      BauhausDesign.secondary,
-      BauhausDesign.accent,
-      BauhausDesign.success,
-      BauhausDesign.info,
+      TerminalTheme.primary,
+      TerminalTheme.secondary,
+      TerminalTheme.accent,
+      TerminalTheme.success,
+      TerminalTheme.info,
     ];
 
     for (int i = 0; i < 8; i++) {
@@ -272,9 +273,9 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
         opacity: _titleFadeAnimation.value.clamp(0.0, 1.0),
         child: Text(
           AppLocalizations.of(context)!.assignmentSuccessful,
-          style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
+          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
           ),
           textAlign: TextAlign.center,
         ),
@@ -293,14 +294,14 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
               icon: Icons.person_outline,
               label: AppLocalizations.of(context)!.employee,
               value: widget.employeeName,
-              color: BauhausDesign.info,
+              color: TerminalTheme.info,
             ),
             const SizedBox(height: BauhausDesign.space2),
             _buildDetailRow(
               icon: Icons.business_outlined,
               label: AppLocalizations.of(context)!.client,
               value: widget.clientName,
-              color: BauhausDesign.secondary,
+              color: TerminalTheme.secondary,
             ),
           ],
         ),
@@ -340,7 +341,7 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
               children: [
                 Text(
                   label,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
@@ -349,7 +350,7 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: BauhausDesign.getTextTheme(context).bodyLarge
+                  style: TerminalTheme.textTheme(context).bodyLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -374,13 +375,13 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
             vertical: BauhausDesign.space2,
           ),
           decoration: BoxDecoration(
-            color: BauhausDesign.success.withValues(alpha: 0.1),
-            border: Border.all(color: BauhausDesign.success, width: 1.5),
+            color: TerminalTheme.success.withValues(alpha: 0.1),
+            border: Border.all(color: TerminalTheme.success, width: 1.5),
           ),
           child: Text(
             widget.assignmentSummary,
-            style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
-              color: BauhausDesign.success,
+            style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
+              color: TerminalTheme.success,
               fontWeight: FontWeight.w600,
             ),
           ),

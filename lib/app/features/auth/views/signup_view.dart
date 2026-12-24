@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class SignUpView extends ConsumerStatefulWidget {
   final String? prefilledOrgCode;
@@ -181,7 +182,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                               child: Text(
                                 AppLocalizations.of(context)!.signupTitle,
                                 textAlign: TextAlign.center,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .titleMedium
                                     ?.copyWith(
                                       color: _colorScheme.onSurface,
@@ -245,7 +246,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            color: BauhausDesign.secondary,
+            color: TerminalTheme.secondary,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
             border: Border.all(color: _colorScheme.outline, width: 2),
             boxShadow: const [BauhausDesign.shadowHard],
@@ -259,7 +260,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
         const SizedBox(height: 32),
         Text(
           AppLocalizations.of(context)!.signupTitle,
-          style: BauhausDesign.getTextTheme(context).headlineLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).headlineLarge?.copyWith(
             color: _colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.5,
@@ -268,7 +269,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
         const SizedBox(height: 8),
         Text(
           AppLocalizations.of(context)!.signupSubtitle,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: _colorScheme.onSurface,
             fontWeight: FontWeight.w400,
             height: 1.4,
@@ -316,7 +317,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
       children: [
         Text(
           AppLocalizations.of(context)!.personalInfoSection,
-          style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: _colorScheme.onSurface,
           ),
@@ -430,7 +431,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
       children: [
         Text(
           AppLocalizations.of(context)!.accountTypeSection,
-          style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: _colorScheme.onSurface,
           ),
@@ -438,7 +439,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
         const SizedBox(height: 16),
         BauhausCard(
           backgroundColor: _colorScheme.surface,
-          borderColor: BauhausDesign.primary.withValues(alpha: 0.2),
+          borderColor: TerminalTheme.primary.withValues(alpha: 0.2),
           padding: EdgeInsets.zero,
           child: RadioGroup<String>(
             groupValue: signupViewModel.model.selectedRole,
@@ -498,14 +499,14 @@ class _SignUpViewState extends ConsumerState<SignUpView>
               height: 48,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? BauhausDesign.primary.withValues(alpha: 0.1)
+                    ? TerminalTheme.primary.withValues(alpha: 0.1)
                     : _colorScheme.onSurface.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
               ),
               child: Icon(
                 icon,
                 color: isSelected
-                    ? BauhausDesign.primary
+                    ? TerminalTheme.primary
                     : _colorScheme.onSurface.withValues(alpha: 0.5),
                 size: 24,
               ),
@@ -517,7 +518,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                 children: [
                   Text(
                     title,
-                    style: BauhausDesign.getTextTheme(context).bodyLarge
+                    style: TerminalTheme.textTheme(context).bodyLarge
                         ?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: _colorScheme.onSurface,
@@ -526,14 +527,14 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).bodySmall?.copyWith(color: _colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
             ),
-            Radio<String>(value: value, activeColor: BauhausDesign.primary),
+            Radio<String>(value: value, activeColor: TerminalTheme.primary),
           ],
         ),
       ),
@@ -546,7 +547,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
       children: [
         Text(
           AppLocalizations.of(context)!.organizationSetupSection,
-          style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: _colorScheme.onSurface,
           ),
@@ -554,7 +555,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
         const SizedBox(height: 16),
         BauhausCard(
           backgroundColor: _colorScheme.surface,
-          borderColor: BauhausDesign.secondary.withValues(alpha: 0.2),
+          borderColor: TerminalTheme.secondary.withValues(alpha: 0.2),
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
@@ -562,7 +563,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                 children: [
                   Icon(
                     Iconsax.building,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     size: 24,
                   ),
                   const SizedBox(width: 12),
@@ -572,7 +573,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                       children: [
                         Text(
                           AppLocalizations.of(context)!.createNewOrg,
-                          style: BauhausDesign.getTextTheme(context).bodyLarge
+                          style: TerminalTheme.textTheme(context).bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: _colorScheme.onSurface,
@@ -580,7 +581,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                         ),
                         Text(
                           AppLocalizations.of(context)!.createNewOrgDesc,
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(color: _colorScheme.onSurfaceVariant),
                         ),
                       ],
@@ -634,7 +635,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
       children: [
         Text(
           AppLocalizations.of(context)!.joinOrgSection,
-          style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: _colorScheme.onSurface,
           ),
@@ -656,7 +657,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                       children: [
                         Text(
                           AppLocalizations.of(context)!.joinExistingOrg,
-                          style: BauhausDesign.getTextTheme(context).bodyLarge
+                          style: TerminalTheme.textTheme(context).bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: _colorScheme.onSurface,
@@ -664,7 +665,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                         ),
                         Text(
                           AppLocalizations.of(context)!.joinExistingOrgDesc,
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(color: _colorScheme.onSurfaceVariant),
                         ),
                       ],
@@ -718,7 +719,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
       children: [
         Text(
           AppLocalizations.of(context)!.securitySection,
-          style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: _colorScheme.onSurface,
           ),
@@ -821,7 +822,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                 BauhausActionVariant.secondary, // Uses secondary color (purple)
             isLoading: isLoading,
             icon: Iconsax.user_add,
-            backgroundColor: BauhausDesign.secondary,
+            backgroundColor: TerminalTheme.secondary,
             textColor: _colorScheme.onSecondary,
             onPressed: () => _handleSignup(signupViewModel, flushBarWidget),
           );
@@ -878,7 +879,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
               content: Text(
                 AppLocalizations.of(context)!.anErrorOccurredTryAgain,
               ),
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
             ),
           );
         }
@@ -886,7 +887,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.pleaseFillAllFields),
-            backgroundColor: BauhausDesign.warning,
+            backgroundColor: TerminalTheme.warning,
           ),
         );
       }
@@ -899,7 +900,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
       children: [
         Text(
           AppLocalizations.of(context)!.alreadyHaveAccount,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(color: _colorScheme.onSurface),
         ),
@@ -908,8 +909,8 @@ class _SignUpViewState extends ConsumerState<SignUpView>
           onTap: () => Navigator.pop(context),
           child: Text(
             AppLocalizations.of(context)!.loginLink,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
-              color: BauhausDesign.primary,
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
+              color: TerminalTheme.primary,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.underline,
             ),

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -132,7 +133,7 @@ class _ClientServicePatternsViewState
           content: Text(
             response['message']?.toString() ?? 'Could not remove expectation',
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -148,14 +149,14 @@ class _ClientServicePatternsViewState
       appBar: AppBar(
         title: Text(
           'SERVICE EXPECTATIONS',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -174,24 +175,24 @@ class _ClientServicePatternsViewState
               children: [
                 Text(
                   widget.clientName,
-                  style: BauhausDesign.getTextTheme(context).headlineMedium,
+                  style: TerminalTheme.textTheme(context).headlineMedium,
                 ),
                 if (widget.clientEmail.isNotEmpty)
                   Text(
                     widget.clientEmail,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   ),
                 const SizedBox(height: BauhausDesign.space3),
                 Text(
                   'The recurring services this client expects. Smart Scheduling '
                   'turns active expectations into draft slots.',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium,
+                  style: TerminalTheme.textTheme(context).bodyMedium,
                 ),
                 const SizedBox(height: BauhausDesign.space4),
                 if (_error != null) ...[
                   Text(
                     _error!,
-                    style: TextStyle(color: BauhausDesign.error),
+                    style: TextStyle(color: TerminalTheme.error),
                   ),
                   const SizedBox(height: BauhausDesign.space3),
                 ],
@@ -201,7 +202,7 @@ class _ClientServicePatternsViewState
                     child: Text(
                       'No service expectations yet. Add one, or sign a service '
                       'agreement / activate a SIL roster of care to create them.',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                   ),
                 for (final p in _patterns) ...[
@@ -235,9 +236,9 @@ class _ClientServicePatternsViewState
         .map((e) => e.toString())
         .toList();
     final sourceColor = switch (source) {
-      'agreement' => BauhausDesign.info,
-      'sil_roc' => BauhausDesign.secondary,
-      _ => BauhausDesign.primary,
+      'agreement' => TerminalTheme.info,
+      'sil_roc' => TerminalTheme.secondary,
+      _ => TerminalTheme.primary,
     };
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space3),
@@ -286,7 +287,7 @@ class _ClientServicePatternsViewState
                 ),
                 IconButton(
                   tooltip: 'Remove',
-                  icon: Icon(Icons.delete_outline, size: 18, color: BauhausDesign.error),
+                  icon: Icon(Icons.delete_outline, size: 18, color: TerminalTheme.error),
                   onPressed: () => _delete(p),
                 ),
               ],
@@ -494,11 +495,11 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
                 widget.existing == null
                     ? 'Add service expectation'
                     : 'Edit service expectation',
-                style: BauhausDesign.getTextTheme(context).headlineMedium,
+                style: TerminalTheme.textTheme(context).headlineMedium,
               ),
               const SizedBox(height: BauhausDesign.space3),
               if (_error != null) ...[
-                Text(_error!, style: TextStyle(color: BauhausDesign.error)),
+                Text(_error!, style: TextStyle(color: TerminalTheme.error)),
                 const SizedBox(height: BauhausDesign.space2),
               ],
               BauhausTextField(
@@ -658,7 +659,7 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
               if (employees.isEmpty)
                 Text(
                   'No employees loaded.',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium,
+                  style: TerminalTheme.textTheme(context).bodyMedium,
                 )
               else
                 Wrap(
@@ -872,14 +873,14 @@ class _ServiceExpectationsPickerViewState
       appBar: AppBar(
         title: Text(
           'SERVICE EXPECTATIONS',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -911,12 +912,12 @@ class _ServiceExpectationsPickerViewState
               children: [
                 Text(
                   'Choose a client',
-                  style: BauhausDesign.getTextTheme(context).headlineMedium,
+                  style: TerminalTheme.textTheme(context).headlineMedium,
                 ),
                 const SizedBox(height: BauhausDesign.space2),
                 Text(
                   'Manage the recurring services each client expects to be scheduled.',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium,
+                  style: TerminalTheme.textTheme(context).bodyMedium,
                 ),
                 const SizedBox(height: BauhausDesign.space3),
                 TextField(
@@ -933,7 +934,7 @@ class _ServiceExpectationsPickerViewState
                 if (filtered.isEmpty)
                   Text(
                     'No clients match this search.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   )
                 else
                   for (final c in filtered)

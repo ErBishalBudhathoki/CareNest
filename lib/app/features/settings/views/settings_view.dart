@@ -29,8 +29,8 @@ import 'package:carenest/app/shared/widgets/confirmation_alert_dialog_widget.dar
 import 'package:carenest/app/features/settings/widgets/bauhaus_settings_widgets.dart';
 import 'package:carenest/config/environment.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Modernized Settings View using Bauhaus Design System
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _SettingsViewBody extends ConsumerStatefulWidget {
   final String? organizationId;
   final String? organizationName;
@@ -1083,7 +1083,7 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _SettingsViewBody(organizationId: organizationId, organizationName: organizationName, organizationCode: organizationCode, userEmail: userEmail, userName: userName, photoData: photoData, imageUrl: imageUrl, onPhotoUpdated: onPhotoUpdated, currentDashboardRole: currentDashboardRole),
     );
   }

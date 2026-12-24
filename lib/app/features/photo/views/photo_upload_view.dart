@@ -11,6 +11,7 @@ import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import '../../../services/system_ui_service.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class PhotoUploadScreen extends ConsumerStatefulWidget {
   final String email;
@@ -51,7 +52,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
       SnackBar(
         content: Text(
           message,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(color: foregroundColor),
         ),
@@ -130,7 +131,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
       debugPrint('Error picking/cropping image: $e');
       _showSnackBar(
         message: "Could not select image. Please try again.",
-        backgroundColor: BauhausDesign.warning,
+        backgroundColor: TerminalTheme.warning,
       );
     }
   }
@@ -139,7 +140,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
     if (_imageFile == null) {
       _showSnackBar(
         message: "Please select an image first",
-        backgroundColor: BauhausDesign.warning,
+        backgroundColor: TerminalTheme.warning,
       );
       return;
     }
@@ -162,7 +163,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
 
         _showSnackBar(
           message: "Photo uploaded successfully",
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         );
 
         // Non-blocking background refresh to sync with server
@@ -179,13 +180,13 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
         // Error
         _showSnackBar(
           message: response['message'] ?? "Upload failed",
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         );
       }
     } catch (e) {
       _showSnackBar(
         message: "Error uploading photo: $e",
-        backgroundColor: BauhausDesign.warning,
+        backgroundColor: TerminalTheme.warning,
       );
     } finally {
       if (mounted) {
@@ -204,13 +205,13 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
       appBar: AppBar(
         title: Text(
           'Profile Photo',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -268,7 +269,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
         Text(
           'Show Your Best Side',
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -277,7 +278,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
         Text(
           'A great photo builds trust and makes your profile stand out.',
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             height: 1.5,
           ),
@@ -307,10 +308,10 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
       height: 220,
       width: 220,
       decoration: BoxDecoration(
-        color: BauhausDesign.primary.withValues(alpha: 0.05),
+        color: TerminalTheme.primary.withValues(alpha: 0.05),
         shape: BoxShape.circle,
         border: Border.all(
-          color: BauhausDesign.primary.withValues(alpha: 0.5),
+          color: TerminalTheme.primary.withValues(alpha: 0.5),
           width: 2,
           style: BorderStyle.solid, // Replaced DottedBorder
         ),
@@ -320,15 +321,15 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
         children: [
           Icon(
             Icons.camera_alt_outlined,
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             size: 48,
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
             'Tap to Select',
-            style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
               fontWeight: FontWeight.w500,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
             ),
           ),
         ],
@@ -400,13 +401,13 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
             children: [
               const Icon(
                 Icons.lightbulb_outline_rounded,
-                color: BauhausDesign.warning,
+                color: TerminalTheme.warning,
               ),
               const SizedBox(width: BauhausDesign.space3),
               Expanded(
                 child: Text(
                   'A Few Quick Tips',
-                  style: BauhausDesign.getTextTheme(context).headlineSmall
+                  style: TerminalTheme.textTheme(context).headlineSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -438,12 +439,12 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: BauhausDesign.primary, size: 20),
+        Icon(icon, color: TerminalTheme.primary, size: 20),
         const SizedBox(width: BauhausDesign.space4),
         Expanded(
           child: Text(
             text,
-            style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               height: 1.4,
             ),

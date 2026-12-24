@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/care_intelligence/viewmodels/intelligence_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OutcomeTrackingView extends ConsumerStatefulWidget {
   const OutcomeTrackingView({super.key});
@@ -41,13 +41,13 @@ class _OutcomeTrackingViewState extends ConsumerState<OutcomeTrackingView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
         title: Text(
           'OUTCOME INSIGHTS',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -91,21 +91,21 @@ class _OutcomeTrackingViewState extends ConsumerState<OutcomeTrackingView> {
                     title: 'MOBILITY IMPROVEMENT',
                     progress: 0.75,
                     status: 'On Track',
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                   ),
                   const SizedBox(height: 16),
                   _buildMilestoneCard(
                     title: 'SOCIAL ENGAGEMENT',
                     progress: 0.40,
                     status: 'Action Needed',
-                    color: BauhausDesign.warning,
+                    color: TerminalTheme.warning,
                   ),
                   const SizedBox(height: 16),
                   _buildMilestoneCard(
                     title: 'INDEPENDENT LIVING',
                     progress: 0.90,
                     status: 'Exceeding',
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                   ),
                 ],
               ),
@@ -124,13 +124,13 @@ class _OutcomeTrackingViewState extends ConsumerState<OutcomeTrackingView> {
               children: [
                 const Icon(
                   Icons.auto_graph_outlined,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   size: 28,
                 ),
                 const SizedBox(width: 12),
                 Text(
                   'OVERALL PROGRESS: 68%',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).titleMedium?.copyWith(fontWeight: FontWeight.w900),
                 ),

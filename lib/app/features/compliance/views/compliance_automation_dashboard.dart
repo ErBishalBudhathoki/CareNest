@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ComplianceAutomationDashboard extends StatefulWidget {
   final String? organizationId;
@@ -31,13 +31,13 @@ class _ComplianceAutomationDashboardState
       appBar: AppBar(
         title: Text(
           'COMPLIANCE AUTOMATION',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -72,7 +72,7 @@ class _ComplianceAutomationDashboardState
                     title: 'Run Compliance Scan',
                     description: 'Scan all workers for compliance issues',
                     icon: Icons.scanner_outlined,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     onTap: _runComplianceScan,
                   ),
                   const SizedBox(height: 16),
@@ -81,7 +81,7 @@ class _ComplianceAutomationDashboardState
                     title: 'Expiring Documents',
                     description: 'View documents expiring soon',
                     icon: Icons.warning_amber_outlined,
-                    color: BauhausDesign.warning,
+                    color: TerminalTheme.warning,
                     onTap: _viewExpiringDocuments,
                   ),
                   const SizedBox(height: 16),
@@ -90,7 +90,7 @@ class _ComplianceAutomationDashboardState
                     title: 'Generate Report',
                     description: 'Create compliance audit report',
                     icon: Icons.description_outlined,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     onTap: _generateReport,
                   ),
                   const SizedBox(height: 16),
@@ -99,7 +99,7 @@ class _ComplianceAutomationDashboardState
                     title: 'View Trends',
                     description: 'Analyze compliance trends over time',
                     icon: Icons.trending_up_outlined,
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     onTap: _viewTrends,
                   ),
                 ],
@@ -126,13 +126,13 @@ class _ComplianceAutomationDashboardState
         label: 'Expiring',
         value: '$_expiringDocs',
         icon: Icons.schedule_outlined,
-        color: BauhausDesign.warning,
+        color: TerminalTheme.warning,
       ),
       _ComplianceStatItem(
         label: 'Critical',
         value: '$_criticalIssues',
         icon: Icons.error_outline,
-        color: BauhausDesign.error,
+        color: TerminalTheme.error,
       ),
     ];
 
@@ -188,7 +188,7 @@ class _ComplianceAutomationDashboardState
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -199,7 +199,7 @@ class _ComplianceAutomationDashboardState
             const SizedBox(height: 8),
             Text(
               value,
-              style: BauhausDesign.getTextTheme(context).headlineMedium
+              style: TerminalTheme.textTheme(context).headlineMedium
                   ?.copyWith(color: color, fontWeight: FontWeight.bold),
             ),
           ],
@@ -250,14 +250,14 @@ class _ComplianceAutomationDashboardState
                     const SizedBox(height: 12),
                     Text(
                       title.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
                       ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
@@ -276,7 +276,7 @@ class _ComplianceAutomationDashboardState
                       children: [
                         Text(
                           title.toUpperCase(),
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
                           maxLines: 1,
@@ -285,7 +285,7 @@ class _ComplianceAutomationDashboardState
                         const SizedBox(height: 4),
                         Text(
                           description,
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
@@ -309,20 +309,20 @@ class _ComplianceAutomationDashboardState
   }
 
   Color _getScoreColor(int score) {
-    if (score >= 85) return BauhausDesign.success;
-    if (score >= 70) return BauhausDesign.warning;
-    return BauhausDesign.error;
+    if (score >= 85) return TerminalTheme.success;
+    if (score >= 70) return TerminalTheme.warning;
+    return TerminalTheme.error;
   }
 
   Color _getRiskColor(String risk) {
     switch (risk.toLowerCase()) {
       case 'low':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case 'medium':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case 'high':
       case 'critical':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       default:
         return Theme.of(context).colorScheme.onSurfaceVariant;
     }

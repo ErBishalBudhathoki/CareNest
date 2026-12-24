@@ -12,9 +12,9 @@ import '../models/payslip_models.dart';
 import '../services/payslip_pdf_service.dart';
 import '../viewmodels/payslips_viewmodel.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Admin payslip generation + list, or the employee's own payslips list
 /// (`isAdmin: false`). Payslips are persisted records rendered as PDF.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _PayslipsViewBody extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;
@@ -984,7 +984,7 @@ class PayslipsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _PayslipsViewBody(organizationId: organizationId, isAdmin: isAdmin, employeeEmail: employeeEmail, adminEmail: adminEmail),
     );
   }

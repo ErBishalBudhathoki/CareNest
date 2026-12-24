@@ -15,9 +15,9 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'file_types.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Enhanced file viewer widget that supports multiple file types
 /// including images, PDFs, and Word documents with proper error handling
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class EnhancedFileViewerWidget extends ConsumerWidget {
   final List<String> filePaths;
   final String? description;

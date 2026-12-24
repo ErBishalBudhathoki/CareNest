@@ -1,6 +1,7 @@
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BusinessOverviewSection extends StatelessWidget {
   final Animation<double>? animation;
@@ -29,7 +30,7 @@ class BusinessOverviewSection extends StatelessWidget {
           children: [
             Text(
               'Business Overview',
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurface,
@@ -39,7 +40,7 @@ class BusinessOverviewSection extends StatelessWidget {
             const SizedBox(height: BauhausDesign.space1),
             Text(
               'Track your business performance at a glance',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
               ),
@@ -58,7 +59,7 @@ class BusinessOverviewSection extends StatelessWidget {
                     icon: Icons.business_center_rounded,
                     value: businessStats['activeBusinesses']?.toString() ?? '0',
                     title: 'Active Businesses',
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     index: 0,
                     onTap: onActiveBusinessesTap,
                   ),
@@ -67,7 +68,7 @@ class BusinessOverviewSection extends StatelessWidget {
                     icon: Icons.people_rounded,
                     value: businessStats['totalClients']?.toString() ?? '0',
                     title: 'Total Clients',
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     index: 1,
                     onTap: onTotalClientsTap,
                   ),
@@ -76,7 +77,7 @@ class BusinessOverviewSection extends StatelessWidget {
                     icon: Icons.receipt_long_rounded,
                     value: businessStats['totalInvoices']?.toString() ?? '0',
                     title: 'Invoices Generated',
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     index: 2,
                     onTap: onInvoicesGeneratedTap,
                   ),
@@ -86,7 +87,7 @@ class BusinessOverviewSection extends StatelessWidget {
                     value:
                         businessStats['totalRevenue']?.toString() ?? '\$0.00',
                     title: 'Total Revenue',
-                    color: BauhausDesign.warning,
+                    color: TerminalTheme.warning,
                     index: 3,
                   ),
                 ],
@@ -179,7 +180,7 @@ class BusinessOverviewSection extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           value,
-                          style: BauhausDesign.getTextTheme(context).titleMedium
+                          style: TerminalTheme.textTheme(context).titleMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -191,7 +192,7 @@ class BusinessOverviewSection extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         title,
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,

@@ -8,6 +8,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class FinancialIntelligenceDashboard extends ConsumerStatefulWidget {
   const FinancialIntelligenceDashboard({super.key});
@@ -31,28 +32,28 @@ class _FinancialIntelligenceDashboardState
       title: 'Cash Position',
       value: 'N/A',
       trend: 'Awaiting sync',
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
       icon: Icons.account_balance_wallet_rounded,
     ),
     _PulseMetric(
       title: 'Receivables',
       value: 'N/A',
       trend: 'Awaiting sync',
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
       icon: Icons.receipt_long_rounded,
     ),
     _PulseMetric(
       title: 'Payables',
       value: 'N/A',
       trend: 'Awaiting sync',
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
       icon: Icons.request_quote_rounded,
     ),
     _PulseMetric(
       title: 'Gross Margin',
       value: 'N/A',
       trend: 'Awaiting sync',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
       icon: Icons.pie_chart_rounded,
     ),
   ];
@@ -62,47 +63,47 @@ class _FinancialIntelligenceDashboardState
       title: 'Revenue Forecasting',
       description: 'Model recurring income and risk-adjusted upside.',
       icon: Icons.trending_up_rounded,
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
     ),
     _FinancialModule(
       title: 'Pricing Lab',
       description: 'Stress-test service rates by demand and region.',
       icon: Icons.tune_rounded,
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
     ),
     _FinancialModule(
       title: 'Cashflow Radar',
       description: 'Detect short-term runway pressure and bottlenecks.',
       icon: Icons.radar_rounded,
-      accent: BauhausDesign.accent,
+      accent: TerminalTheme.accent,
     ),
     _FinancialModule(
       title: 'Cost Attribution',
       description: 'Map payroll and ops cost by service line.',
       icon: Icons.account_balance_wallet_rounded,
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
     ),
     _FinancialModule(
       title: 'Ledger Hygiene',
       description: 'Flag duplicate charges and missing evidence trails.',
       icon: Icons.fact_check_rounded,
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
     ),
     _FinancialModule(
       title: 'Debt Exposure',
       description: 'Monitor overdue risk by client and funding source.',
       icon: Icons.warning_amber_rounded,
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
     ),
   ];
 
   static const List<_RunwayPoint> _fallbackRunwayPoints = [
-    _RunwayPoint(label: 'W1', value: 0, accent: BauhausDesign.secondary),
-    _RunwayPoint(label: 'W2', value: 0, accent: BauhausDesign.primary),
-    _RunwayPoint(label: 'W3', value: 0, accent: BauhausDesign.secondary),
-    _RunwayPoint(label: 'W4', value: 0, accent: BauhausDesign.success),
-    _RunwayPoint(label: 'W5', value: 0, accent: BauhausDesign.primary),
-    _RunwayPoint(label: 'W6', value: 0, accent: BauhausDesign.success),
+    _RunwayPoint(label: 'W1', value: 0, accent: TerminalTheme.secondary),
+    _RunwayPoint(label: 'W2', value: 0, accent: TerminalTheme.primary),
+    _RunwayPoint(label: 'W3', value: 0, accent: TerminalTheme.secondary),
+    _RunwayPoint(label: 'W4', value: 0, accent: TerminalTheme.success),
+    _RunwayPoint(label: 'W5', value: 0, accent: TerminalTheme.primary),
+    _RunwayPoint(label: 'W6', value: 0, accent: TerminalTheme.success),
   ];
 
   static const List<_SignalItem> _fallbackSignals = [
@@ -111,7 +112,7 @@ class _FinancialIntelligenceDashboardState
       subtitle: 'Backend did not return alert items for this organization.',
       timeLabel: 'now',
       severity: 'Info',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
       icon: Icons.insights_rounded,
     ),
   ];
@@ -123,7 +124,7 @@ class _FinancialIntelligenceDashboardState
       margin: 'N/A',
       runway: 'N/A',
       confidence: 'N/A',
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
     ),
     _ScenarioRow(
       name: 'Upside',
@@ -131,7 +132,7 @@ class _FinancialIntelligenceDashboardState
       margin: 'N/A',
       runway: 'N/A',
       confidence: 'N/A',
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
     ),
     _ScenarioRow(
       name: 'Defensive',
@@ -139,7 +140,7 @@ class _FinancialIntelligenceDashboardState
       margin: 'N/A',
       runway: 'N/A',
       confidence: 'N/A',
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
     ),
   ];
 
@@ -279,7 +280,7 @@ class _FinancialIntelligenceDashboardState
           : isLoading
           ? const Center(child: BauhausLoadingState())
           : RefreshIndicator(
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               onRefresh: () => _loadDashboardData(organizationId, force: true),
               child: CustomScrollView(
                 slivers: [
@@ -337,14 +338,14 @@ class _FinancialIntelligenceDashboardState
     return AppBar(
       title: Text(
         'FINANCIAL INTELLIGENCE',
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           letterSpacing: 0.6,
           fontWeight: FontWeight.w800,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -389,7 +390,7 @@ class _FinancialIntelligenceDashboardState
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.14),
+        color: TerminalTheme.error.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -408,7 +409,7 @@ class _FinancialIntelligenceDashboardState
           Expanded(
             child: Text(
               error,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onErrorContainer,
                 fontWeight: FontWeight.w600,
               ),
@@ -447,7 +448,7 @@ class _FinancialIntelligenceDashboardState
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: BauhausDesign.accent.withValues(alpha: 0.2),
+                color: TerminalTheme.accent.withValues(alpha: 0.2),
                 borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(BauhausDesign.radiusLg),
                   bottomLeft: Radius.circular(BauhausDesign.radiusMd),
@@ -462,7 +463,7 @@ class _FinancialIntelligenceDashboardState
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary.withValues(alpha: 0.18),
+                color: TerminalTheme.secondary.withValues(alpha: 0.18),
                 borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(BauhausDesign.radiusMd),
                   bottomLeft: Radius.circular(BauhausDesign.radiusLg),
@@ -538,20 +539,20 @@ class _FinancialIntelligenceDashboardState
               _buildBadge(
                 context,
                 text: 'TREASURY BOARD',
-                accent: BauhausDesign.primary,
+                accent: TerminalTheme.primary,
               ),
               const SizedBox(width: BauhausDesign.space2),
               _buildBadge(
                 context,
                 text: 'LIVE API',
-                accent: BauhausDesign.success,
+                accent: TerminalTheme.success,
               ),
             ],
           ),
           const SizedBox(height: BauhausDesign.space3),
           Text(
             'Net Cash Position',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
@@ -559,15 +560,15 @@ class _FinancialIntelligenceDashboardState
           const SizedBox(height: BauhausDesign.space1),
           Text(
             netCashLabel,
-            style: BauhausDesign.getTextTheme(context).displayLarge?.copyWith(
-              color: BauhausDesign.primary,
+            style: TerminalTheme.textTheme(context).displayLarge?.copyWith(
+              color: TerminalTheme.primary,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
             'Cashflow change: $varianceLabel',
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -580,17 +581,17 @@ class _FinancialIntelligenceDashboardState
               _KpiChip(
                 label: 'Runway',
                 value: runwayLabel,
-                accent: BauhausDesign.secondary,
+                accent: TerminalTheme.secondary,
               ),
               _KpiChip(
                 label: 'Burn',
                 value: burnLabel,
-                accent: BauhausDesign.warning,
+                accent: TerminalTheme.warning,
               ),
               _KpiChip(
                 label: 'Net Collection',
                 value: collectionLabel,
-                accent: BauhausDesign.success,
+                accent: TerminalTheme.success,
               ),
             ],
           ),
@@ -603,7 +604,7 @@ class _FinancialIntelligenceDashboardState
                 context,
                 label: 'Refresh Snapshot',
                 icon: Icons.refresh_rounded,
-                accent: BauhausDesign.secondary,
+                accent: TerminalTheme.secondary,
                 onTap: () {
                   final orgId = ref.read(app_providers.organizationIdProvider);
                   if (orgId != null && orgId.isNotEmpty) {
@@ -615,7 +616,7 @@ class _FinancialIntelligenceDashboardState
                 context,
                 label: 'Load Scenarios',
                 icon: Icons.account_tree_rounded,
-                accent: BauhausDesign.primary,
+                accent: TerminalTheme.primary,
                 onTap: () {
                   final orgId = ref.read(app_providers.organizationIdProvider);
                   if (orgId != null && orgId.isNotEmpty) {
@@ -690,7 +691,7 @@ class _FinancialIntelligenceDashboardState
               children: [
                 Text(
                   metric.title,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -699,7 +700,7 @@ class _FinancialIntelligenceDashboardState
                 const SizedBox(height: 2),
                 Text(
                   metric.value,
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -707,7 +708,7 @@ class _FinancialIntelligenceDashboardState
                 ),
                 Text(
                   metric.trend,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: metric.accent,
                         fontWeight: FontWeight.w700,
@@ -824,7 +825,7 @@ class _FinancialIntelligenceDashboardState
       child: Text(
         text,
         textAlign: alignRight ? TextAlign.right : TextAlign.left,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
         ),
@@ -856,7 +857,7 @@ class _FinancialIntelligenceDashboardState
                 Expanded(
                   child: Text(
                     row.name,
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
@@ -871,7 +872,7 @@ class _FinancialIntelligenceDashboardState
             child: Text(
               row.revenue,
               textAlign: TextAlign.right,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -882,7 +883,7 @@ class _FinancialIntelligenceDashboardState
             child: Text(
               row.margin,
               textAlign: TextAlign.right,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -893,7 +894,7 @@ class _FinancialIntelligenceDashboardState
             child: Text(
               row.runway,
               textAlign: TextAlign.right,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -917,7 +918,7 @@ class _FinancialIntelligenceDashboardState
                 ),
                 child: Text(
                   row.confidence,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -960,7 +961,7 @@ class _FinancialIntelligenceDashboardState
               Expanded(
                 child: Text(
                   row.name,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -981,7 +982,7 @@ class _FinancialIntelligenceDashboardState
                 ),
                 child: Text(
                   row.confidence,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -1021,7 +1022,7 @@ class _FinancialIntelligenceDashboardState
         children: [
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
             ),
@@ -1029,7 +1030,7 @@ class _FinancialIntelligenceDashboardState
           const SizedBox(height: 2),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
             ),
@@ -1043,17 +1044,17 @@ class _FinancialIntelligenceDashboardState
     final lanes = [
       _DeskLane(
         title: 'Growth Levers',
-        accent: BauhausDesign.secondary,
+        accent: TerminalTheme.secondary,
         modules: _modules.sublist(0, 2),
       ),
       _DeskLane(
         title: 'Liquidity Control',
-        accent: BauhausDesign.primary,
+        accent: TerminalTheme.primary,
         modules: _modules.sublist(2, 4),
       ),
       _DeskLane(
         title: 'Risk Governance',
-        accent: BauhausDesign.warning,
+        accent: TerminalTheme.warning,
         modules: _modules.sublist(4, 6),
       ),
     ];
@@ -1068,7 +1069,7 @@ class _FinancialIntelligenceDashboardState
           action: _buildBadge(
             context,
             text: '${_modules.length} MODULES',
-            accent: BauhausDesign.secondary,
+            accent: TerminalTheme.secondary,
           ),
         ),
         const SizedBox(height: BauhausDesign.space3),
@@ -1144,7 +1145,7 @@ class _FinancialIntelligenceDashboardState
             ),
             child: Text(
               lane.title,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -1203,7 +1204,7 @@ class _FinancialIntelligenceDashboardState
                   children: [
                     Text(
                       module.title,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -1211,7 +1212,7 @@ class _FinancialIntelligenceDashboardState
                     ),
                     Text(
                       module.description,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
@@ -1283,7 +1284,7 @@ class _FinancialIntelligenceDashboardState
                 ),
                 child: Text(
                   'Signal: ladder is generated from backend position and forecast data for your organization.',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -1326,7 +1327,7 @@ class _FinancialIntelligenceDashboardState
                   children: [
                     Text(
                       point.label,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -1335,7 +1336,7 @@ class _FinancialIntelligenceDashboardState
                     const Spacer(),
                     Text(
                       '${point.value.toStringAsFixed(0)}d',
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1377,7 +1378,7 @@ class _FinancialIntelligenceDashboardState
               width: 42,
               child: Text(
                 point.label,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1413,7 +1414,7 @@ class _FinancialIntelligenceDashboardState
               child: Text(
                 '${point.value.toStringAsFixed(0)}d',
                 textAlign: TextAlign.right,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1507,7 +1508,7 @@ class _FinancialIntelligenceDashboardState
                   item.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -1521,7 +1522,7 @@ class _FinancialIntelligenceDashboardState
             item.subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -1531,7 +1532,7 @@ class _FinancialIntelligenceDashboardState
             children: [
               Text(
                 item.timeLabel,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1551,7 +1552,7 @@ class _FinancialIntelligenceDashboardState
                 ),
                 child: Text(
                   item.severity.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -1601,7 +1602,7 @@ class _FinancialIntelligenceDashboardState
               const SizedBox(width: BauhausDesign.space1),
               Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1633,7 +1634,7 @@ class _FinancialIntelligenceDashboardState
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
         ),
@@ -1645,7 +1646,7 @@ class _FinancialIntelligenceDashboardState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$moduleTitle module is ready for integration.'),
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
       ),
     );
   }
@@ -1701,7 +1702,7 @@ class _FinancialIntelligenceDashboardState
         trend: revenueChange != null
             ? _formatSignedPercent(revenueChange)
             : 'N/A',
-        accent: BauhausDesign.success,
+        accent: TerminalTheme.success,
         icon: Icons.account_balance_wallet_rounded,
       ),
       _PulseMetric(
@@ -1712,14 +1713,14 @@ class _FinancialIntelligenceDashboardState
         trend: profitChange != null
             ? _formatSignedPercent(profitChange)
             : 'N/A',
-        accent: BauhausDesign.primary,
+        accent: TerminalTheme.primary,
         icon: Icons.receipt_long_rounded,
       ),
       _PulseMetric(
         title: 'Payables',
         value: payables != null ? _formatCurrencyCompact(payables) : 'N/A',
         trend: payablesTrend,
-        accent: BauhausDesign.warning,
+        accent: TerminalTheme.warning,
         icon: Icons.request_quote_rounded,
       ),
       _PulseMetric(
@@ -1728,7 +1729,7 @@ class _FinancialIntelligenceDashboardState
         trend: marginChange != null
             ? _formatSignedPercent(marginChange)
             : 'N/A',
-        accent: BauhausDesign.secondary,
+        accent: TerminalTheme.secondary,
         icon: Icons.pie_chart_rounded,
       ),
     ];
@@ -1765,7 +1766,7 @@ class _FinancialIntelligenceDashboardState
                 ? '${baseRunway.toStringAsFixed(0)}d'
                 : 'N/A',
             confidence: 'N/A',
-            accent: BauhausDesign.secondary,
+            accent: TerminalTheme.secondary,
           ),
           _ScenarioRow(
             name: 'Upside',
@@ -1777,7 +1778,7 @@ class _FinancialIntelligenceDashboardState
                 ? '${(baseRunway * 1.08).clamp(1, 999).toStringAsFixed(0)}d'
                 : 'N/A',
             confidence: 'N/A',
-            accent: BauhausDesign.success,
+            accent: TerminalTheme.success,
           ),
           _ScenarioRow(
             name: 'Defensive',
@@ -1789,7 +1790,7 @@ class _FinancialIntelligenceDashboardState
                 ? '${(baseRunway * 0.88).clamp(1, 999).toStringAsFixed(0)}d'
                 : 'N/A',
             confidence: 'N/A',
-            accent: BauhausDesign.warning,
+            accent: TerminalTheme.warning,
           ),
         ];
       }
@@ -1820,9 +1821,9 @@ class _FinancialIntelligenceDashboardState
     }
 
     return [
-      mapScenario('mostLikely', 'Base Plan', BauhausDesign.secondary),
-      mapScenario('bestCase', 'Upside', BauhausDesign.success),
-      mapScenario('worstCase', 'Defensive', BauhausDesign.warning),
+      mapScenario('mostLikely', 'Base Plan', TerminalTheme.secondary),
+      mapScenario('bestCase', 'Upside', TerminalTheme.success),
+      mapScenario('worstCase', 'Defensive', TerminalTheme.warning),
     ];
   }
 
@@ -1868,12 +1869,12 @@ class _FinancialIntelligenceDashboardState
           label: 'W${i + 1}',
           value: runwayDays,
           accent: [
-            BauhausDesign.secondary,
-            BauhausDesign.primary,
-            BauhausDesign.secondary,
-            BauhausDesign.success,
-            BauhausDesign.primary,
-            BauhausDesign.success,
+            TerminalTheme.secondary,
+            TerminalTheme.primary,
+            TerminalTheme.secondary,
+            TerminalTheme.success,
+            TerminalTheme.primary,
+            TerminalTheme.success,
           ][i],
         ),
       );
@@ -1886,12 +1887,12 @@ class _FinancialIntelligenceDashboardState
     final safeBase = baseDays.clamp(1, 999).toDouble();
     const adjustments = [1.0, 0.96, 0.92, 0.88, 0.84, 0.8];
     const accents = [
-      BauhausDesign.secondary,
-      BauhausDesign.primary,
-      BauhausDesign.secondary,
-      BauhausDesign.success,
-      BauhausDesign.primary,
-      BauhausDesign.success,
+      TerminalTheme.secondary,
+      TerminalTheme.primary,
+      TerminalTheme.secondary,
+      TerminalTheme.success,
+      TerminalTheme.primary,
+      TerminalTheme.success,
     ];
 
     return List.generate(6, (index) {
@@ -2033,16 +2034,16 @@ class _FinancialIntelligenceDashboardState
     switch (severity.toLowerCase()) {
       case 'high':
       case 'critical':
-        return BauhausDesign.error;
+        return TerminalTheme.error;
       case 'medium':
       case 'watch':
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case 'low':
       case 'stable':
       case 'resolved':
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       default:
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
     }
   }
 
@@ -2177,7 +2178,7 @@ class _KpiChip extends StatelessWidget {
         children: [
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
@@ -2185,7 +2186,7 @@ class _KpiChip extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w800,
             ),

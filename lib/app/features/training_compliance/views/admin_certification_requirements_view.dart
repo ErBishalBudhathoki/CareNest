@@ -6,6 +6,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/features/training_compliance/providers/training_compliance_providers.dart';
 import 'package:carenest/app/features/training_compliance/models/certification_requirement.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminCertificationRequirementsView extends ConsumerStatefulWidget {
   const AdminCertificationRequirementsView({super.key});
@@ -37,11 +38,11 @@ class _AdminCertificationRequirementsViewState
         centerTitle: true,
         title: Text(
           'Certification Requirements',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onSecondary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -59,10 +60,10 @@ class _AdminCertificationRequirementsViewState
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showEditDialog(context),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         label: Text(
           AppLocalizations.of(context)!.addButton,
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
@@ -70,13 +71,13 @@ class _AdminCertificationRequirementsViewState
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : state.requirements.isEmpty
           ? Center(
               child: Text(
                 'No requirements found.',
-                style: BauhausDesign.getTextTheme(context).bodyLarge,
+                style: TerminalTheme.textTheme(context).bodyLarge,
               ),
             )
           : ListView.separated(
@@ -108,7 +109,7 @@ class _AdminCertificationRequirementsViewState
               Expanded(
                 child: Text(
                   requirement.name,
-                  style: BauhausDesign.getTextTheme(context).headlineSmall,
+                  style: TerminalTheme.textTheme(context).headlineSmall,
                 ),
               ),
               Container(
@@ -118,13 +119,13 @@ class _AdminCertificationRequirementsViewState
                 ),
                 decoration: BoxDecoration(
                   color: requirement.isActive
-                      ? BauhausDesign.success
+                      ? TerminalTheme.success
                       : Theme.of(context).colorScheme.outline,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 ),
                 child: Text(
                   requirement.isActive ? 'ACTIVE' : 'INACTIVE',
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: requirement.isActive
                             ? Theme.of(context).colorScheme.onSecondary
@@ -139,13 +140,13 @@ class _AdminCertificationRequirementsViewState
             const SizedBox(height: BauhausDesign.space2),
             Text(
               requirement.description,
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
           ],
           const SizedBox(height: BauhausDesign.space2),
           Text(
             requirement.isRequired ? 'Required' : 'Optional',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -155,7 +156,7 @@ class _AdminCertificationRequirementsViewState
               Expanded(
                 child: BauhausButton(
                   text: AppLocalizations.of(context)!.editButton,
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   onPressed: () => _showEditDialog(context, requirement),
                 ),
               ),
@@ -163,7 +164,7 @@ class _AdminCertificationRequirementsViewState
               Expanded(
                 child: BauhausButton(
                   text: AppLocalizations.of(context)!.deleteButton,
-                  backgroundColor: BauhausDesign.error,
+                  backgroundColor: TerminalTheme.error,
                   onPressed: () => _confirmDelete(context, requirement),
                 ),
               ),
@@ -259,7 +260,7 @@ class _RequirementDialogState extends ConsumerState<_RequirementDialog> {
       ),
       title: Text(
         isEdit ? 'Edit Requirement' : 'Add Requirement',
-        style: BauhausDesign.getTextTheme(context).titleLarge,
+        style: TerminalTheme.textTheme(context).titleLarge,
       ),
       content: SingleChildScrollView(
         child: Form(
@@ -308,7 +309,7 @@ class _RequirementDialogState extends ConsumerState<_RequirementDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(
             AppLocalizations.of(context)!.cancelButton,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -360,7 +361,7 @@ class _BauhausSwitchRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausFilterDropdown extends StatelessWidget {
   final String value;
@@ -22,7 +23,7 @@ class BauhausFilterDropdown extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 1.2,
           ),
@@ -48,7 +49,7 @@ class BauhausFilterDropdown extends StatelessWidget {
                 size: 32,
               ),
               dropdownColor: Theme.of(context).colorScheme.surfaceContainer,
-              style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
               ),

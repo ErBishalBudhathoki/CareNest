@@ -12,6 +12,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Property detail: vacancy board + occupancy management (Phase 4).
 class SILPropertyDetailView extends ConsumerStatefulWidget {
@@ -95,13 +96,13 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
         // Standardized: Bauhaus primary AppBar matching "All Invoices" reference design
         title: Text(
           widget.propertyName,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -204,7 +205,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
               Icon(
                 occupied ? Icons.bed : Icons.bed_outlined,
                 color: occupied
-                    ? BauhausDesign.primaryDeep
+                    ? TerminalTheme.textDark
                     : colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: BauhausDesign.space3),

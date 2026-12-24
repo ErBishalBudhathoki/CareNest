@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/realtime_tracking_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Live Insights — worker location for the active shift.
 ///
@@ -111,7 +111,7 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -126,7 +126,7 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
         centerTitle: true,
         title: Text(
           'Live Insights',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),

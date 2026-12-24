@@ -10,6 +10,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
 import 'add_update_invoice_email_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class InvoicingEmailView extends ConsumerStatefulWidget {
   final String email;
@@ -77,13 +78,13 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
       appBar: AppBar(
         title: Text(
           'INVOICING EMAIL',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -171,13 +172,13 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(BauhausDesign.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
               strokeWidth: 4,
             ),
             const SizedBox(height: BauhausDesign.space4),
             Text(
               'LOADING DETAILS...',
-              style: BauhausDesign.getTextTheme(context).labelLarge,
+              style: TerminalTheme.textTheme(context).labelLarge,
             ),
           ],
         ),
@@ -196,7 +197,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space4),
               decoration: BoxDecoration(
-                color: BauhausDesign.error,
+                color: TerminalTheme.error,
                 borderRadius: BorderRadius.zero,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -212,14 +213,14 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
             const SizedBox(height: BauhausDesign.space4),
             Text(
               'ERROR',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
-              ).headlineLarge!.copyWith(color: BauhausDesign.error),
+              ).headlineLarge!.copyWith(color: TerminalTheme.error),
             ),
             const SizedBox(height: BauhausDesign.space2),
             Text(
               errorMessage.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: BauhausDesign.space6),
@@ -257,12 +258,12 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
             const SizedBox(height: BauhausDesign.space4),
             Text(
               'NO CONFIGURATION',
-              style: BauhausDesign.getTextTheme(context).headlineLarge,
+              style: TerminalTheme.textTheme(context).headlineLarge,
             ),
             const SizedBox(height: BauhausDesign.space2),
             Text(
               message,
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: BauhausDesign.space6),
@@ -298,7 +299,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
               vertical: BauhausDesign.space3,
             ),
             decoration: BoxDecoration(
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               borderRadius: BorderRadius.zero,
               border: Border.all(
                 color: Theme.of(context).colorScheme.onSurface,
@@ -309,7 +310,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.surface,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.4,
@@ -345,7 +346,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space3),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.error.withValues(alpha: 0.1),
+                    color: TerminalTheme.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.zero,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.onSurface,
@@ -365,7 +366,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                     children: [
                       Text(
                         'CONFIGURATION',
-                        style: BauhausDesign.getTextTheme(context).labelLarge!
+                        style: TerminalTheme.textTheme(context).labelLarge!
                             .copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -374,7 +375,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         'Email settings ready',
-                        style: BauhausDesign.getTextTheme(context).bodyMedium!
+                        style: TerminalTheme.textTheme(context).bodyMedium!
                             .copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -389,7 +390,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                   ),
                   decoration: BoxDecoration(
                     color:
-                        BauhausDesign.success, // Use success green for Active
+                        TerminalTheme.success, // Use success green for Active
                     borderRadius: BorderRadius.zero,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.onSurface,
@@ -399,7 +400,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                   ),
                   child: Text(
                     'ACTIVE',
-                    style: BauhausDesign.getTextTheme(context).labelLarge!
+                    style: TerminalTheme.textTheme(context).labelLarge!
                         .copyWith(
                           color: Theme.of(context).colorScheme.onPrimary,
                           fontSize: 12,
@@ -420,7 +421,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
               children: [
                 Text(
                   'DETAILS',
-                  style: BauhausDesign.getTextTheme(context).headlineLarge!
+                  style: TerminalTheme.textTheme(context).headlineLarge!
                       .copyWith(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 const SizedBox(height: BauhausDesign.space4),
@@ -511,7 +512,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                 iconWidget ??
                 Icon(
                   icon ?? Icons.help,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   size: 20,
                 ),
           ),
@@ -522,7 +523,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelLarge!
+                  style: TerminalTheme.textTheme(context).labelLarge!
                       .copyWith(
                         color: Theme.of(
                           context,
@@ -535,7 +536,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                 const SizedBox(height: BauhausDesign.space1),
                 Text(
                   value,
-                  style: BauhausDesign.getTextTheme(context).bodyLarge!
+                  style: TerminalTheme.textTheme(context).bodyLarge!
                       .copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,

@@ -518,7 +518,7 @@ class AddNotesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _AddNotesViewBody(userEmail: userEmail, clientEmail: clientEmail, clientDetails: clientDetails),
     );
   }

@@ -11,7 +11,7 @@ import 'package:carenest/app/features/invoice/viewmodels/invoice_list_viewmodel.
 import 'package:carenest/app/features/documents/models/document_send_result.dart';
 import 'package:carenest/app/features/documents/services/document_send_service.dart';
 import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Emails an invoice PDF through the organisation's Gmail mailbox using the
 /// shared Send Document sheet (recipient default: plan manager → client).
@@ -42,7 +42,7 @@ Future<DocumentSendResult?> sendInvoiceDocument(
           pdfResult['message']?.toString() ??
               'Invoice PDF is not available for this invoice.',
         ),
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
       ),
     );
     return null;
@@ -52,7 +52,7 @@ Future<DocumentSendResult?> sendInvoiceDocument(
     messenger.showSnackBar(
       const SnackBar(
         content: Text('Invoice PDF file was not found on this device.'),
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
       ),
     );
     return null;
@@ -62,7 +62,7 @@ Future<DocumentSendResult?> sendInvoiceDocument(
     messenger.showSnackBar(
       const SnackBar(
         content: Text('Invoice PDF file is empty.'),
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
       ),
     );
     return null;
@@ -117,7 +117,7 @@ Future<DocumentSendResult?> sendInvoiceDocument(
               ? 'Already sent to ${result.sentTo}'
               : 'Invoice sent to ${result.sentTo}',
         ),
-        backgroundColor: BauhausDesign.success,
+        backgroundColor: TerminalTheme.success,
       ),
     );
   }

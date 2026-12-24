@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/admin/viewmodels/mileage_settings_view_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class MileageSettingsView extends ConsumerStatefulWidget {
   const MileageSettingsView({super.key});
@@ -26,7 +27,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
   @override
   Widget build(BuildContext context) {
     final viewModel = ref.watch(mileageSettingsViewModelProvider);
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -39,7 +40,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -65,7 +66,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
               padding: const EdgeInsets.all(BauhausDesign.space4),
               decoration: BauhausDesign.cardDecorationFor(
                 context,
-              ).copyWith(color: BauhausDesign.accent),
+              ).copyWith(color: TerminalTheme.accent),
               child: Row(
                 children: [
                   Icon(
@@ -157,7 +158,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
                       },
                 style:
                     ElevatedButton.styleFrom(
-                      backgroundColor: BauhausDesign.primary,
+                      backgroundColor: TerminalTheme.primary,
                       foregroundColor: Theme.of(
                         context,
                       ).colorScheme.onInverseSurface,

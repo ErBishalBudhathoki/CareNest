@@ -7,6 +7,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import '../models/price_consent_state.dart';
 import '../viewmodels/price_consent_view_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Admin surface for NDIA price-change consents: campaigns participants
 /// must agree to before new prices apply to their supports.
@@ -34,12 +35,12 @@ class _PriceChangeConsentsViewState
       appBar: AppBar(
         title: Text(
           l10n.priceConsentsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: cs.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: cs.onPrimary,
         systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         scrolledUnderElevation: 0,
@@ -184,7 +185,7 @@ class _CampaignCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   campaign.title,
-                  style: BauhausDesign.getTextTheme(context).titleMedium
+                  style: TerminalTheme.textTheme(context).titleMedium
                       ?.copyWith(
                         color: cs.onSurface,
                         fontWeight: FontWeight.w700,
@@ -200,7 +201,7 @@ class _CampaignCard extends StatelessWidget {
             '${l10n.priceConsentsEffective}: '
             '${campaign.effectiveDate != null ? DateFormat.yMMMd().format(campaign.effectiveDate!.toLocal()) : '—'}'
             '  •  ${s.total} ${l10n.priceConsentsParticipants}',
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: cs.onSurfaceVariant,
               fontSize: 12,
@@ -401,7 +402,7 @@ class _CreateCampaignSheetState extends ConsumerState<_CreateCampaignSheet> {
     padding: const EdgeInsets.only(bottom: 6),
     child: Text(
       text.toUpperCase(),
-      style: BauhausDesign.neoMonoStyle(
+      style: TerminalTheme.neoMonoStyle(
         context,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         fontSize: 11,
@@ -525,14 +526,14 @@ class _PriceChangeCampaignDetailViewState
       appBar: AppBar(
         title: Text(
           detail?.campaign.title ?? l10n.priceConsentsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: cs.onPrimary,
             fontWeight: FontWeight.w800,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: cs.onPrimary,
         systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         scrolledUnderElevation: 0,
@@ -565,7 +566,7 @@ class _PriceChangeCampaignDetailViewState
                             Expanded(
                               child: Text(
                                 detail.campaign.title,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .titleMedium
                                     ?.copyWith(
                                       color: cs.onSurface,
@@ -578,7 +579,7 @@ class _PriceChangeCampaignDetailViewState
                         const SizedBox(height: 8),
                         Text(
                           detail.campaign.description,
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                         ),
@@ -587,7 +588,7 @@ class _PriceChangeCampaignDetailViewState
                           '${l10n.priceConsentsEffective}: '
                           '${detail.campaign.effectiveDate != null ? DateFormat.yMMMd().format(detail.campaign.effectiveDate!.toLocal()) : '—'}'
                           '${detail.campaign.supportItemNumbers.isNotEmpty ? '  •  ${l10n.priceConsentsItems}: ${detail.campaign.supportItemNumbers.join(', ')}' : ''}',
-                          style: BauhausDesign.neoMonoStyle(
+                          style: TerminalTheme.neoMonoStyle(
                             context,
                             color: cs.onSurfaceVariant,
                             fontSize: 12,
@@ -679,7 +680,7 @@ class _ConsentRowCard extends StatelessWidget {
                 Text(
                   // Name (first + last) only — never ids or emails.
                   row.clientName ?? l10n.priceConsentsUnknownParticipant,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: cs.onSurface,
                         fontWeight: FontWeight.w700,
@@ -697,7 +698,7 @@ class _ConsentRowCard extends StatelessWidget {
                         row.respondedAt!.toLocal(),
                       ),
                   ].where((s) => s.isNotEmpty).join('  •  '),
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     color: cs.onSurfaceVariant,
                     fontSize: 11,
@@ -710,7 +711,7 @@ class _ConsentRowCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     row.evidenceNote!,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                       fontSize: 11,

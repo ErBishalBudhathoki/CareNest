@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Dialog showing AI-powered employee recommendations
 class SmartAssignDialog extends ConsumerStatefulWidget {
@@ -118,7 +119,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                       child: Padding(
                         padding: EdgeInsets.all(BauhausDesign.space8),
                         child: CircularProgressIndicator(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                         ),
                       ),
                     )
@@ -156,12 +157,12 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
               // black `shadowHardXs` bleed through and render the tile black.
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              border: Border.all(color: BauhausDesign.accent, width: 1.5),
+              border: Border.all(color: TerminalTheme.accent, width: 1.5),
               boxShadow: const [BauhausDesign.shadowHardXs],
             ),
             child: const Icon(
               Icons.auto_awesome,
-              color: BauhausDesign.accent,
+              color: TerminalTheme.accent,
               size: 24,
             ),
           ),
@@ -172,11 +173,11 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
               children: [
                 Text(
                   AppLocalizations.of(context)!.smartAssign,
-                  style: BauhausDesign.getTextTheme(context).titleLarge,
+                  style: TerminalTheme.textTheme(context).titleLarge,
                 ),
                 Text(
                   'AI-powered employee recommendations',
-                  style: BauhausDesign.getTextTheme(context).bodySmall,
+                  style: TerminalTheme.textTheme(context).bodySmall,
                 ),
               ],
             ),
@@ -200,13 +201,13 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
           Container(
             padding: const EdgeInsets.all(BauhausDesign.space4),
             decoration: BoxDecoration(
-              color: BauhausDesign.error.withValues(alpha: 0.1),
+              color: TerminalTheme.error.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(color: BauhausDesign.error),
+              border: Border.all(color: TerminalTheme.error),
             ),
             child: const Icon(
               Icons.error_outline,
-              color: BauhausDesign.error,
+              color: TerminalTheme.error,
               size: 32,
             ),
           ),
@@ -214,7 +215,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
           Text(
             _error ?? AppLocalizations.of(context)!.unknownError,
             textAlign: TextAlign.center,
-            style: BauhausDesign.getTextTheme(context).bodyLarge,
+            style: TerminalTheme.textTheme(context).bodyLarge,
           ),
           const SizedBox(height: BauhausDesign.space4),
           BauhausActionButton(
@@ -238,26 +239,26 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
           Container(
             padding: const EdgeInsets.all(BauhausDesign.space4),
             decoration: BoxDecoration(
-              color: BauhausDesign.secondary.withValues(alpha: 0.1),
+              color: TerminalTheme.secondary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(color: BauhausDesign.secondary),
+              border: Border.all(color: TerminalTheme.secondary),
             ),
             child: const Icon(
               Icons.people_outline,
-              color: BauhausDesign.secondary,
+              color: TerminalTheme.secondary,
               size: 32,
             ),
           ),
           const SizedBox(height: BauhausDesign.space3),
           Text(
             AppLocalizations.of(context)!.noAvailableEmployees,
-            style: BauhausDesign.getTextTheme(context).titleMedium,
+            style: TerminalTheme.textTheme(context).titleMedium,
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
             AppLocalizations.of(context)!.allEmployeesConflict,
             textAlign: TextAlign.center,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
         ],
       ),
@@ -296,12 +297,12 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: isSelected
-              ? BauhausDesign.primary.withValues(alpha: 0.05)
+              ? TerminalTheme.primary.withValues(alpha: 0.05)
               : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
           border: Border.all(
             color: isSelected
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.outline,
             width: isSelected ? 2 : 1,
           ),
@@ -317,7 +318,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                 height: 28,
                 decoration: BoxDecoration(
                   color: rank == 0
-                      ? BauhausDesign.accent
+                      ? TerminalTheme.accent
                       : rank == 1
                       ? Theme.of(
                           context,
@@ -336,7 +337,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                 child: Center(
                   child: Text(
                     '#${rank + 1}',
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: rank == 0
                               ? Theme.of(context).colorScheme.onSurface
@@ -364,7 +365,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                 child: Center(
                   child: Text(
                     rec.initials,
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(color: _getScoreColor(rec.matchScore)),
                   ),
                 ),
@@ -379,7 +380,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                   children: [
                     Text(
                       rec.displayName,
-                      style: BauhausDesign.getTextTheme(context).titleSmall,
+                      style: TerminalTheme.textTheme(context).titleSmall,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -397,7 +398,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                           const SizedBox(width: 2),
                           Text(
                             rec.formattedDistance,
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodySmall,
                           ),
@@ -407,7 +408,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                           Flexible(
                             child: Text(
                               rec.skills.take(2).join(', '),
-                              style: BauhausDesign.getTextTheme(
+                              style: TerminalTheme.textTheme(
                                 context,
                               ).bodySmall,
                               maxLines: 1,
@@ -421,7 +422,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.accent.withValues(alpha: 0.1),
+                          color: TerminalTheme.accent.withValues(alpha: 0.1),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,13 +430,13 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                             Icon(
                               Icons.auto_awesome,
                               size: 10,
-                              color: BauhausDesign.accent,
+                              color: TerminalTheme.accent,
                             ),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
                                 rec.reasoning!,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodySmall
                                     ?.copyWith(
                                       fontSize: 10,
@@ -466,7 +467,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                   padding: EdgeInsets.only(left: BauhausDesign.space2),
                   child: Icon(
                     Icons.check_circle,
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     size: 20,
                   ),
                 ),
@@ -485,7 +486,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
       children: [
         Text(
           '$score%',
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).titleMedium?.copyWith(color: color, fontWeight: FontWeight.bold),
         ),
@@ -508,10 +509,10 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
   }
 
   Color _getScoreColor(int score) {
-    if (score >= 80) return BauhausDesign.success;
-    if (score >= 60) return BauhausDesign.secondary;
-    if (score >= 40) return BauhausDesign.accent;
-    return BauhausDesign.error;
+    if (score >= 80) return TerminalTheme.success;
+    if (score >= 60) return TerminalTheme.secondary;
+    if (score >= 40) return TerminalTheme.accent;
+    return TerminalTheme.error;
   }
 
   Widget _buildFooter() {

@@ -5,6 +5,7 @@ import '../../../../shared/constants/bauhaus_design.dart';
 import '../../../../shared/widgets/bauhaus_widgets.dart';
 import '../../../../shared/widgets/button_widget.dart';
 import '../../providers/onboarding_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class PersonalDetailsForm extends ConsumerStatefulWidget {
   final String initialStatus;
@@ -53,7 +54,7 @@ class _PersonalDetailsFormState extends ConsumerState<PersonalDetailsForm> {
           const SizedBox(height: BauhausDesign.space3),
           Text(
             'Emergency Contact (Optional)',
-            style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.bold,
             ),

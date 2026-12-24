@@ -7,12 +7,12 @@ import 'package:carenest/app/features/settings/widgets/superannuation_details_fo
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Employee-facing view/update of superannuation details after onboarding.
 ///
 /// The details come from the employee's onboarding record (captured at the
 /// Superannuation step) and are what payslips print under Superannuation
 /// guarantee. Saving updates the same onboarding record.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _SuperannuationSettingsViewBody extends ConsumerStatefulWidget {
   const _SuperannuationSettingsViewBody();
 
@@ -148,7 +148,7 @@ class SuperannuationSettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _SuperannuationSettingsViewBody(),
     );
   }

@@ -27,6 +27,7 @@ import 'package:carenest/app/features/invoice/repositories/payment_repository.da
 import 'package:carenest/app/features/invoice/viewmodels/payment_viewmodel.dart';
 import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OrganizationDetailsView extends ConsumerStatefulWidget {
   final String? organizationId;
@@ -265,13 +266,13 @@ class _OrganizationDetailsViewState
                 : AppLocalizations.of(
                     context,
                   )!.organizationVerificationSentFailure,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
           backgroundColor: success
-              ? BauhausDesign.success
-              : BauhausDesign.warning,
+              ? TerminalTheme.success
+              : TerminalTheme.warning,
         ),
       );
 
@@ -284,11 +285,11 @@ class _OrganizationDetailsViewState
         SnackBar(
           content: Text(
             AppLocalizations.of(context)!.organizationVerificationSentFailure,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
     } finally {
@@ -322,8 +323,8 @@ class _OrganizationDetailsViewState
         padding: const EdgeInsets.all(BauhausDesign.space3),
         decoration: BoxDecoration(
           color: isVerified
-              ? BauhausDesign.success.withValues(alpha: 0.12)
-              : BauhausDesign.accent.withValues(alpha: 0.18),
+              ? TerminalTheme.success.withValues(alpha: 0.12)
+              : TerminalTheme.accent.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         ),
         child: Column(
@@ -342,7 +343,7 @@ class _OrganizationDetailsViewState
                 Expanded(
                   child: Text(
                     _organizationVerificationTitle(l10n),
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w900,
@@ -357,7 +358,7 @@ class _OrganizationDetailsViewState
                   ),
                   decoration: BoxDecoration(
                     color: isVerified
-                        ? BauhausDesign.success
+                        ? TerminalTheme.success
                         : Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                     border: Border.all(
@@ -368,11 +369,11 @@ class _OrganizationDetailsViewState
                     isVerified
                         ? l10n.verified.toUpperCase()
                         : l10n.unverified.toUpperCase(),
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: isVerified
                               ? BauhausDesign.readableOnColor(
-                                  BauhausDesign.success,
+                                  TerminalTheme.success,
                                 )
                               : Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w900,
@@ -384,7 +385,7 @@ class _OrganizationDetailsViewState
             SizedBox(height: BauhausDesign.space2),
             Text(
               _organizationVerificationMessage(l10n),
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -441,9 +442,9 @@ class _OrganizationDetailsViewState
                       ),
                       style: FilledButton.styleFrom(
                         foregroundColor: BauhausDesign.readableOnColor(
-                          BauhausDesign.accent,
+                          TerminalTheme.accent,
                         ),
-                        backgroundColor: BauhausDesign.accent,
+                        backgroundColor: TerminalTheme.accent,
                         padding: const EdgeInsets.symmetric(
                           horizontal: BauhausDesign.space3,
                           vertical: BauhausDesign.space2,
@@ -487,11 +488,11 @@ class _OrganizationDetailsViewState
           SnackBar(
             content: Text(
               'Session expired. Please sign in again.',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.surface,
               ),
             ),
-            backgroundColor: BauhausDesign.warning,
+            backgroundColor: TerminalTheme.warning,
           ),
         );
 
@@ -562,11 +563,11 @@ class _OrganizationDetailsViewState
         SnackBar(
           content: Text(
             AppLocalizations.of(context)!.organizationSaved,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       await _loadOrganization(forceRefresh: true);
@@ -633,11 +634,11 @@ $appLink
         SnackBar(
           content: Text(
             'Share failed. Invite text copied to clipboard.',
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
     }
@@ -666,11 +667,11 @@ $appLink
       SnackBar(
         content: Text(
           successMessage,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(color: Theme.of(context).colorScheme.surface),
         ),
-        backgroundColor: BauhausDesign.success,
+        backgroundColor: TerminalTheme.success,
       ),
     );
   }
@@ -774,11 +775,11 @@ $appLink
         SnackBar(
           content: Text(
             AppLocalizations.of(context)!.locationUnavailable,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -824,7 +825,7 @@ $appLink
                     SizedBox(height: BauhausDesign.space4),
                     Text(
                       AppLocalizations.of(context)!.openWith,
-                      style: BauhausDesign.getTextTheme(context).titleLarge,
+                      style: TerminalTheme.textTheme(context).titleLarge,
                     ),
                     SizedBox(height: BauhausDesign.space4),
                     ...availableMaps.map(
@@ -845,7 +846,7 @@ $appLink
                         ),
                         title: Text(
                           map.name,
-                          style: BauhausDesign.getTextTheme(context).bodyLarge,
+                          style: TerminalTheme.textTheme(context).bodyLarge,
                         ),
                       ),
                     ),
@@ -875,7 +876,7 @@ $appLink
             children: [
               Text(
                 AppLocalizations.of(context)!.joinOrganization,
-                style: BauhausDesign.getTextTheme(context).headlineSmall,
+                style: TerminalTheme.textTheme(context).headlineSmall,
               ),
               SizedBox(height: BauhausDesign.space2),
               Text(
@@ -884,7 +885,7 @@ $appLink
                       AppLocalizations.of(context)!.organization,
                 ),
                 textAlign: TextAlign.center,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -983,13 +984,13 @@ $appLink
       appBar: AppBar(
         title: Text(
           l10n.organizationDetails.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -1086,8 +1087,8 @@ $appLink
                         key: _generalKey,
                         title: AppLocalizations.of(context)!.generalInformation,
                         icon: Icons.info_outline,
-                        iconColor: BauhausDesign.primary,
-                        iconBackgroundColor: BauhausDesign.primary.withValues(
+                        iconColor: TerminalTheme.primary,
+                        iconBackgroundColor: TerminalTheme.primary.withValues(
                           alpha: 0.1,
                         ),
                         children: [
@@ -1128,8 +1129,8 @@ $appLink
                         key: _contactKey,
                         title: AppLocalizations.of(context)!.contactDetails,
                         icon: Icons.contact_phone_outlined,
-                        iconColor: BauhausDesign.accent,
-                        iconBackgroundColor: BauhausDesign.accent.withValues(
+                        iconColor: TerminalTheme.accent,
+                        iconBackgroundColor: TerminalTheme.accent.withValues(
                           alpha: 0.16,
                         ),
                         children: [
@@ -1183,8 +1184,8 @@ $appLink
                           key: _bankingKey,
                           title: AppLocalizations.of(context)!.bankDetailsTitle,
                           icon: Icons.account_balance_outlined,
-                          iconColor: BauhausDesign.warning,
-                          iconBackgroundColor: BauhausDesign.warning.withValues(
+                          iconColor: TerminalTheme.warning,
+                          iconBackgroundColor: TerminalTheme.warning.withValues(
                             alpha: 0.1,
                           ),
                           trailing: Builder(
@@ -1197,10 +1198,10 @@ $appLink
                                 ),
                                 decoration: BoxDecoration(
                                   color: isVerified
-                                      ? BauhausDesign.success.withValues(
+                                      ? TerminalTheme.success.withValues(
                                           alpha: 0.1,
                                         )
-                                      : BauhausDesign.error.withValues(
+                                      : TerminalTheme.error.withValues(
                                           alpha: 0.1,
                                         ),
                                   borderRadius: BorderRadius.circular(
@@ -1208,10 +1209,10 @@ $appLink
                                   ),
                                   border: Border.all(
                                     color: isVerified
-                                        ? BauhausDesign.success.withValues(
+                                        ? TerminalTheme.success.withValues(
                                             alpha: 0.5,
                                           )
-                                        : BauhausDesign.error.withValues(
+                                        : TerminalTheme.error.withValues(
                                             alpha: 0.5,
                                           ),
                                   ),
@@ -1223,7 +1224,7 @@ $appLink
                                       Icon(
                                         Icons.check_circle,
                                         size: 12,
-                                        color: BauhausDesign.success,
+                                        color: TerminalTheme.success,
                                       ),
                                       SizedBox(width: 4),
                                     ],
@@ -1235,12 +1236,12 @@ $appLink
                                           : AppLocalizations.of(
                                               context,
                                             )!.unverified.toUpperCase(),
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .labelSmall
                                           ?.copyWith(
                                             color: isVerified
-                                                ? BauhausDesign.success
-                                                : BauhausDesign.error,
+                                                ? TerminalTheme.success
+                                                : TerminalTheme.error,
                                             fontWeight: FontWeight.bold,
                                           ),
                                     ),
@@ -1286,8 +1287,8 @@ $appLink
                           key: _ndisKey,
                           title: AppLocalizations.of(context)!.ndisRegistration,
                           icon: Icons.medical_services_outlined,
-                          iconColor: BauhausDesign.secondary,
-                          iconBackgroundColor: BauhausDesign.secondary
+                          iconColor: TerminalTheme.secondary,
+                          iconBackgroundColor: TerminalTheme.secondary
                               .withValues(alpha: 0.12),
                           children: [
                             if ((ndis['status'] as String? ??
@@ -1329,7 +1330,7 @@ $appLink
                                                     context,
                                                   )!.status,
                                                   style:
-                                                      BauhausDesign.getTextTheme(
+                                                      TerminalTheme.textTheme(
                                                         context,
                                                       ).labelSmall?.copyWith(
                                                         // `textMuted` is a fixed
@@ -1367,7 +1368,7 @@ $appLink
                                                         status['text']
                                                             as String,
                                                         style:
-                                                            BauhausDesign.getTextTheme(
+                                                            TerminalTheme.textTheme(
                                                               context,
                                                             ).bodyMedium?.copyWith(
                                                               // The status dot
@@ -1413,7 +1414,7 @@ $appLink
                                                     context,
                                                   )!.expires,
                                                   style:
-                                                      BauhausDesign.getTextTheme(
+                                                      TerminalTheme.textTheme(
                                                         context,
                                                       ).labelSmall?.copyWith(
                                                         // Fixed dark ink; unreadable
@@ -1432,7 +1433,7 @@ $appLink
                                                         ndis['expiryDate'],
                                                   ),
                                                   style:
-                                                      BauhausDesign.getTextTheme(
+                                                      TerminalTheme.textTheme(
                                                         context,
                                                       ).bodyMedium?.copyWith(
                                                         fontWeight:
@@ -1494,7 +1495,7 @@ $appLink
                                       AppLocalizations.of(
                                         context,
                                       )!.notRegistered,
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .bodyMedium
                                           ?.copyWith(
                                             fontWeight: FontWeight.w700,
@@ -1533,7 +1534,7 @@ $appLink
         BauhausDesign.space6,
       ),
       decoration: BoxDecoration(
-        color: BauhausDesign.secondary,
+        color: TerminalTheme.secondary,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -1571,7 +1572,7 @@ $appLink
                       child: (logoUrl == null || logoUrl.isEmpty)
                           ? Icon(
                               Icons.business_rounded,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               size: 30,
                             )
                           : null,
@@ -1579,7 +1580,7 @@ $appLink
                     if (isVerified)
                       Container(
                         padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(color: BauhausDesign.success),
+                        decoration: BoxDecoration(color: TerminalTheme.success),
                         child: Icon(
                           Icons.check,
                           color: Theme.of(context).colorScheme.onInverseSurface,
@@ -1595,7 +1596,7 @@ $appLink
                     children: [
                       Text(
                         name,
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
@@ -1606,7 +1607,7 @@ $appLink
                       SizedBox(height: BauhausDesign.space1),
                       Text(
                         subtitle,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1621,8 +1622,8 @@ $appLink
                         ),
                         decoration: BoxDecoration(
                           color: isVerified
-                              ? BauhausDesign.success
-                              : BauhausDesign.accent,
+                              ? TerminalTheme.success
+                              : TerminalTheme.accent,
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
                           ),
@@ -1634,12 +1635,12 @@ $appLink
                           isVerified
                               ? l10n.verified.toUpperCase()
                               : l10n.unverified.toUpperCase(),
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 color: BauhausDesign.readableOnColor(
                                   isVerified
-                                      ? BauhausDesign.success
-                                      : BauhausDesign.accent,
+                                      ? TerminalTheme.success
+                                      : TerminalTheme.accent,
                                 ),
                                 fontWeight: FontWeight.w900,
                               ),
@@ -1675,9 +1676,9 @@ $appLink
                     children: [
                       Text(
                         l10n.organizationCode.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               letterSpacing: 1.2,
                               fontWeight: FontWeight.w900,
                             ),
@@ -1685,7 +1686,7 @@ $appLink
                       SizedBox(height: BauhausDesign.space2),
                       Text(
                         code,
-                        style: BauhausDesign.getTextTheme(context).headlineLarge
+                        style: TerminalTheme.textTheme(context).headlineLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 2,
@@ -1694,7 +1695,7 @@ $appLink
                       SizedBox(height: BauhausDesign.space1),
                       Text(
                         l10n.shareCodeInvite,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1721,7 +1722,7 @@ $appLink
                   child: _buildInviteActionTile(
                     icon: Icons.qr_code_2_outlined,
                     title: 'SHOW QR',
-                    color: BauhausDesign.accent,
+                    color: TerminalTheme.accent,
                     onTap: _showQRCodeDialog,
                   ),
                 ),
@@ -1730,7 +1731,7 @@ $appLink
                   child: _buildInviteActionTile(
                     icon: Icons.ios_share_outlined,
                     title: 'SHARE LINK',
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     onTap: _shareOrganizationCode,
                   ),
                 ),
@@ -1746,7 +1747,7 @@ $appLink
             ),
             child: Text(
               AppLocalizations.of(context)!.organisationDetailsHelper,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -1785,7 +1786,7 @@ $appLink
             SizedBox(width: BauhausDesign.space2),
             Text(
               title,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: BauhausDesign.readableOnColor(color),
                 fontWeight: FontWeight.w900,
               ),
@@ -1799,8 +1800,8 @@ $appLink
   Widget _buildMetaLabel(String text) {
     return Text(
       text.toUpperCase(),
-      style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-        color: BauhausDesign.secondary,
+      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+        color: TerminalTheme.secondary,
         fontWeight: FontWeight.w900,
         letterSpacing: 1.1,
       ),
@@ -1816,7 +1817,7 @@ $appLink
           vertical: BauhausDesign.space2,
         ),
         decoration: BoxDecoration(
-          color: BauhausDesign.accent,
+          color: TerminalTheme.accent,
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
           border: Border.all(
             color: Theme.of(context).colorScheme.outline,
@@ -1830,13 +1831,13 @@ $appLink
             Icon(
               Icons.open_in_new_rounded,
               size: 14,
-              color: BauhausDesign.readableOnColor(BauhausDesign.accent),
+              color: BauhausDesign.readableOnColor(TerminalTheme.accent),
             ),
             SizedBox(width: BauhausDesign.space1),
             Text(
               AppLocalizations.of(context)!.openMap.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-                color: BauhausDesign.readableOnColor(BauhausDesign.accent),
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                color: BauhausDesign.readableOnColor(TerminalTheme.accent),
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -1888,7 +1889,7 @@ $appLink
                       hasLocation
                           ? l10n.location.toUpperCase()
                           : l10n.locationNotSet.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w900,
@@ -1925,13 +1926,13 @@ $appLink
                 Icon(
                   Icons.place_outlined,
                   size: 16,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                 ),
                 SizedBox(width: BauhausDesign.space2),
                 Expanded(
                   child: Text(
                     fullAddress,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
@@ -1957,7 +1958,7 @@ $appLink
           Center(
             child: Text(
               AppLocalizations.of(context)!.locationNotSet,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -2027,22 +2028,22 @@ $appLink
   Color _tabColorFor(String key) {
     switch (key) {
       case 'General':
-        return BauhausDesign.primary;
+        return TerminalTheme.primary;
       case 'Contact':
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       case 'Banking':
-        return BauhausDesign.accent;
+        return TerminalTheme.accent;
       case 'NDIS':
-        return BauhausDesign.info;
+        return TerminalTheme.info;
       default:
-        return BauhausDesign.primary;
+        return TerminalTheme.primary;
     }
   }
 
   Color _tabTextColorFor(String key, {required bool isSelected}) {
     if (!isSelected) return Theme.of(context).colorScheme.onSurfaceVariant;
     final color = _tabColorFor(key);
-    if (color == BauhausDesign.accent || color.computeLuminance() > 0.6) {
+    if (color == TerminalTheme.accent || color.computeLuminance() > 0.6) {
       return Theme.of(context).colorScheme.outline;
     }
     return Theme.of(context).colorScheme.surface;
@@ -2085,7 +2086,7 @@ $appLink
             ],
             Text(
               label.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: _tabTextColorFor(key, isSelected: isSelected),
                 fontWeight: FontWeight.w900,
                 letterSpacing: 0.8,
@@ -2149,13 +2150,13 @@ $appLink
       context,
       title: l10n.paymentSettingsExistingAccountTitle,
       icon: Icons.payments_outlined,
-      iconColor: BauhausDesign.secondary,
-      iconBackgroundColor: BauhausDesign.secondary.withValues(alpha: 0.12),
+      iconColor: TerminalTheme.secondary,
+      iconBackgroundColor: TerminalTheme.secondary.withValues(alpha: 0.12),
       trailing: trailing,
       children: [
         Text(
           description,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             // Secondary status copy at bodySmall/heavily-muted failed contrast
             // on the card surface; this is the text that tells an admin
             // whether money can reach them.
@@ -2177,7 +2178,7 @@ $appLink
                   ? null
                   : () => _completeStripeSetup(context, organizationId!),
               style: ElevatedButton.styleFrom(
-                backgroundColor: BauhausDesign.warning,
+                backgroundColor: TerminalTheme.warning,
                 foregroundColor: Theme.of(context).colorScheme.onSurface,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -2199,7 +2200,7 @@ $appLink
                   ? null
                   : () => _startStripeOAuth(context, l10n),
               style: ElevatedButton.styleFrom(
-                backgroundColor: BauhausDesign.secondary,
+                backgroundColor: TerminalTheme.secondary,
                 foregroundColor: Theme.of(context).colorScheme.surface,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -2231,9 +2232,9 @@ $appLink
   ) {
     return _StripeStatusBadge(
       icon: Icons.error_outline,
-      iconColor: BauhausDesign.error,
-      background: BauhausDesign.warning.withValues(alpha: 0.15),
-      border: BauhausDesign.warning.withValues(alpha: 0.6),
+      iconColor: TerminalTheme.error,
+      background: TerminalTheme.warning.withValues(alpha: 0.15),
+      border: TerminalTheme.warning.withValues(alpha: 0.6),
       label: l10n.paymentSettingsActionNeeded,
     );
   }
@@ -2304,8 +2305,8 @@ $appLink
         icon: Icon(Icons.link_off, size: 18),
         label: Text(AppLocalizations.of(context)!.disconnectStripeCaps),
         style: OutlinedButton.styleFrom(
-          foregroundColor: BauhausDesign.error,
-          side: BorderSide(color: BauhausDesign.error, width: 2),
+          foregroundColor: TerminalTheme.error,
+          side: BorderSide(color: TerminalTheme.error, width: 2),
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -2339,7 +2340,7 @@ $appLink
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
               foregroundColor: Theme.of(context).colorScheme.surface,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -2370,9 +2371,9 @@ $appLink
   ) {
     return _StripeStatusBadge(
       icon: Icons.check_circle,
-      iconColor: BauhausDesign.success,
-      background: BauhausDesign.success.withValues(alpha: 0.1),
-      border: BauhausDesign.success.withValues(alpha: 0.5),
+      iconColor: TerminalTheme.success,
+      background: TerminalTheme.success.withValues(alpha: 0.1),
+      border: TerminalTheme.success.withValues(alpha: 0.5),
       label: l10n.paymentSettingsConnected,
     );
   }
@@ -2428,7 +2429,7 @@ $appLink
     Widget? trailing,
     Key? key,
   }) {
-    final accentColor = iconColor ?? BauhausDesign.primary;
+    final accentColor = iconColor ?? TerminalTheme.primary;
     return Container(
       key: key,
       margin: const EdgeInsets.symmetric(horizontal: BauhausDesign.space4),
@@ -2480,7 +2481,7 @@ $appLink
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.0,
@@ -2537,7 +2538,7 @@ $appLink
               margin: const EdgeInsets.only(right: BauhausDesign.space3),
               decoration: BoxDecoration(
                 color: hasInstitution
-                    ? BauhausDesign.warning
+                    ? TerminalTheme.warning
                     : Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
@@ -2547,9 +2548,9 @@ $appLink
               alignment: Alignment.center,
               child: Text(
                 initials,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: hasInstitution
-                      ? BauhausDesign.readableOnColor(BauhausDesign.warning)
+                      ? BauhausDesign.readableOnColor(TerminalTheme.warning)
                       : Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w900,
                 ),
@@ -2561,9 +2562,9 @@ $appLink
                 children: [
                   Text(
                     l10n.institutionLabel.toUpperCase(),
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
-                          color: BauhausDesign.secondary,
+                          color: TerminalTheme.secondary,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.8,
                         ),
@@ -2571,7 +2572,7 @@ $appLink
                   SizedBox(height: BauhausDesign.space1),
                   Text(
                     normalizedName,
-                    style: BauhausDesign.getTextTheme(context).bodyLarge
+                    style: TerminalTheme.textTheme(context).bodyLarge
                         ?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: hasInstitution
@@ -2598,14 +2599,14 @@ $appLink
     if (registrationStatus == 'applying') {
       return {
         'text': AppLocalizations.of(context)!.ndisStatusApplying,
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
       };
     }
     final dateStr = ndis['renewalDate'] ?? ndis['expiryDate'];
     if (dateStr == null) {
       return {
         'text': AppLocalizations.of(context)!.active,
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
       };
     }
 
@@ -2618,17 +2619,17 @@ $appLink
       if (expiry.isBefore(today)) {
         return {
           'text': AppLocalizations.of(context)!.expired,
-          'color': BauhausDesign.error,
+          'color': TerminalTheme.error,
         };
       }
       return {
         'text': AppLocalizations.of(context)!.active,
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
       };
     } catch (_) {
       return {
         'text': AppLocalizations.of(context)!.active,
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
       };
     }
   }
@@ -2689,9 +2690,9 @@ $appLink
                 children: [
                   Text(
                     label,
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
-                          color: BauhausDesign.secondary,
+                          color: TerminalTheme.secondary,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.8,
                         ),
@@ -2705,7 +2706,7 @@ $appLink
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             softWrap: false,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .bodyMedium
                                 ?.copyWith(
                                   fontSize: 13,
@@ -2720,7 +2721,7 @@ $appLink
                         )
                       : Text(
                           normalizedValue,
-                          style: BauhausDesign.getTextTheme(context).bodyLarge
+                          style: TerminalTheme.textTheme(context).bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: hasValue
@@ -2742,7 +2743,7 @@ $appLink
                   if (showCopy)
                     _buildRowActionChip(
                       icon: Icons.copy_rounded,
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       onTap: () {
                         _copyValueToClipboard(normalizedValue);
                       },
@@ -2750,7 +2751,7 @@ $appLink
                   if (isEmail)
                     _buildRowActionChip(
                       icon: Icons.email_outlined,
-                      color: BauhausDesign.secondary,
+                      color: TerminalTheme.secondary,
                       onTap: () {
                         _openEmail(normalizedValue);
                       },
@@ -2758,7 +2759,7 @@ $appLink
                   if (isPhone)
                     _buildRowActionChip(
                       icon: Icons.phone_outlined,
-                      color: BauhausDesign.accent,
+                      color: TerminalTheme.accent,
                       onTap: () {
                         _openPhone(normalizedValue);
                       },
@@ -2766,7 +2767,7 @@ $appLink
                   if (isWebsite)
                     _buildRowActionChip(
                       icon: Icons.open_in_new_rounded,
-                      color: BauhausDesign.info,
+                      color: TerminalTheme.info,
                       onTap: () {
                         _openWebsite(normalizedValue);
                       },
@@ -2922,7 +2923,7 @@ class _StripeStatusBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.bold,
             ),

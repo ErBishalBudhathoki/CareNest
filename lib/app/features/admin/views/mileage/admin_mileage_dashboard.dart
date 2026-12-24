@@ -8,6 +8,7 @@ import 'package:carenest/app/features/admin/views/mileage/trip_review_screen.dar
 
 import 'package:carenest/app/features/admin/views/mileage/mileage_settings_view.dart';
 import 'package:carenest/app/features/admin/viewmodels/mileage_settings_view_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminMileageDashboard extends ConsumerWidget {
   const AdminMileageDashboard({super.key});
@@ -16,7 +17,7 @@ class AdminMileageDashboard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.watch(adminMileageViewModelProvider);
     final settingsState = ref.watch(mileageSettingsViewModelProvider);
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
@@ -29,7 +30,7 @@ class AdminMileageDashboard extends ConsumerWidget {
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -80,7 +81,7 @@ class AdminMileageDashboard extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.local_shipping, color: BauhausDesign.secondary),
+                Icon(Icons.local_shipping, color: TerminalTheme.secondary),
                 const SizedBox(width: BauhausDesign.space3),
                 Expanded(
                   child: Text(
@@ -97,7 +98,7 @@ class AdminMileageDashboard extends ConsumerWidget {
                     vertical: BauhausDesign.space1,
                   ),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.warning,
+                    color: TerminalTheme.warning,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outline,
                       width: 1,
@@ -175,7 +176,7 @@ class AdminMileageDashboard extends ConsumerWidget {
                             vertical: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.accent,
+                            color: TerminalTheme.accent,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -216,7 +217,7 @@ class AdminMileageDashboard extends ConsumerWidget {
             child: viewModel.isLoading
                 ? const Center(
                     child: CircularProgressIndicator(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                     ),
                   )
                 : viewModel.error != null
@@ -224,7 +225,7 @@ class AdminMileageDashboard extends ConsumerWidget {
                     child: Text(
                       viewModel.error!,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: BauhausDesign.error,
+                        color: TerminalTheme.error,
                         fontWeight: FontWeight.w600,
                       ),
                       textAlign: TextAlign.center,
@@ -388,12 +389,12 @@ class AdminMileageDashboard extends ConsumerWidget {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'APPROVED':
-        return BauhausDesign.secondary; // Blue
+        return TerminalTheme.secondary; // Blue
       case 'REJECTED':
-        return BauhausDesign.primary; // Red
+        return TerminalTheme.primary; // Red
       case 'PENDING':
       default:
-        return BauhausDesign.accent; // Yellow
+        return TerminalTheme.accent; // Yellow
     }
   }
 }

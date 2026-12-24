@@ -10,8 +10,8 @@ import '../models/notification_preferences.dart';
 import '../viewmodels/notification_preferences_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/services/location_publisher.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// OS-level notification permission status for the rationale banner.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 final _notificationPermissionProvider = FutureProvider<PermissionStatus>((
   ref,
 ) async {
@@ -859,7 +859,7 @@ class NotificationSettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _NotificationSettingsViewBody(),
     );
   }

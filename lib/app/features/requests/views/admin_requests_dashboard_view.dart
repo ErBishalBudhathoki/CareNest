@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminRequestsDashboardView extends ConsumerStatefulWidget {
   const AdminRequestsDashboardView({super.key});
@@ -57,7 +58,7 @@ class _AdminRequestsDashboardViewState
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('New Request: ${latest.title}'),
-                backgroundColor: BauhausDesign.primary,
+                backgroundColor: TerminalTheme.primary,
                 action: SnackBarAction(
                   label: 'View',
                   textColor: Theme.of(context).colorScheme.onPrimary,
@@ -87,13 +88,13 @@ class _AdminRequestsDashboardViewState
         ),
         title: Text(
           AppLocalizations.of(context)!.requestsDashboardTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -133,10 +134,10 @@ class _AdminRequestsDashboardViewState
             ).colorScheme.onPrimary.withValues(alpha: 0.65),
             indicatorColor: Theme.of(context).colorScheme.onPrimary,
             indicatorWeight: 3,
-            labelStyle: BauhausDesign.getTextTheme(
+            labelStyle: TerminalTheme.textTheme(
               context,
             ).titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            unselectedLabelStyle: BauhausDesign.getTextTheme(
+            unselectedLabelStyle: TerminalTheme.textTheme(
               context,
             ).titleMedium?.copyWith(fontWeight: FontWeight.w600),
             tabs: [
@@ -173,14 +174,14 @@ class _AdminRequestsDashboardViewState
           );
         },
         loading: () => const Center(
-          child: CircularProgressIndicator(color: BauhausDesign.primary),
+          child: CircularProgressIndicator(color: TerminalTheme.primary),
         ),
         error: (e, st) => Center(
           child: Text(
             'Error: $e',
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
-            ).bodyMedium?.copyWith(color: BauhausDesign.error),
+            ).bodyMedium?.copyWith(color: TerminalTheme.error),
           ),
         ),
       ),
@@ -249,7 +250,7 @@ class _AdminRequestsDashboardViewState
                                 'dd/MM/yyyy',
                               ).format(request.createdAt!)
                             : '',
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -278,7 +279,7 @@ class _AdminRequestsDashboardViewState
                           const SizedBox(width: BauhausDesign.space2),
                           Text(
                             '${AppLocalizations.of(context)!.userLabelCaps} ${request.createdBy ?? request.userId}',
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -320,7 +321,7 @@ class _AdminRequestsDashboardViewState
                                 Expanded(
                                   child: Text(
                                     request.note!,
-                                    style: BauhausDesign.getTextTheme(context)
+                                    style: TerminalTheme.textTheme(context)
                                         .bodySmall
                                         ?.copyWith(
                                           color: Theme.of(
@@ -520,7 +521,7 @@ class _AdminRequestsDashboardViewState
                 const Icon(
                   Icons.person_pin,
                   size: 16,
-                  color: BauhausDesign.accent,
+                  color: TerminalTheme.accent,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -529,7 +530,7 @@ class _AdminRequestsDashboardViewState
                     children: [
                       Text(
                         "CLAIMED BY",
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -539,7 +540,7 @@ class _AdminRequestsDashboardViewState
                       ),
                       Text(
                         displayClaimant,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -555,7 +556,7 @@ class _AdminRequestsDashboardViewState
     }
     return Text(
       request.details.toString(),
-      style: BauhausDesign.getTextTheme(context).bodyMedium,
+      style: TerminalTheme.textTheme(context).bodyMedium,
     );
   }
 
@@ -567,7 +568,7 @@ class _AdminRequestsDashboardViewState
           width: 80,
           child: Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.bold,
             ),
@@ -577,7 +578,7 @@ class _AdminRequestsDashboardViewState
         Expanded(
           child: Text(
             value,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -601,9 +602,9 @@ class _AdminRequestsDashboardViewState
                 Center(
                   child: Text(
                     "Decline Request",
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
-                          color: BauhausDesign.error,
+                          color: TerminalTheme.error,
                           fontWeight: FontWeight.bold,
                         ),
                   ),
@@ -653,7 +654,7 @@ class _AdminRequestsDashboardViewState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppLocalizations.of(context)!.requestDeclined),
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
             ),
           );
         }
@@ -673,7 +674,7 @@ class _AdminRequestsDashboardViewState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppLocalizations.of(context)!.requestApproved),
-              backgroundColor: BauhausDesign.success,
+              backgroundColor: TerminalTheme.success,
             ),
           );
         }

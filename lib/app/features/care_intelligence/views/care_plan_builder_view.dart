@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/care_intelligence/viewmodels/care_plan_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class CarePlanBuilderView extends ConsumerStatefulWidget {
   const CarePlanBuilderView({super.key});
@@ -44,13 +44,13 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
         title: Text(
           'CARE PLAN BUILDER',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -125,7 +125,7 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
           children: [
             Text(
               'Generated on: ${DateTime.now().toLocal().toString().split(' ')[0]}',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(
                   context,
                 ).colorScheme.onSurface.withValues(alpha: 0.5),
@@ -134,7 +134,7 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
             const SizedBox(height: 12),
             Text(
               'AI-OPTIMIZED STRATEGY',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).titleMedium?.copyWith(fontWeight: FontWeight.w900),
             ),
@@ -157,7 +157,7 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
           contentPadding: const EdgeInsets.all(16),
           leading: const Icon(
             Icons.check_circle_outline,
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
           ),
           title: Text(
             goal.title ?? 'Goal',

@@ -6,6 +6,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
 import '../models/document_send_result.dart';
 import '../services/document_send_service.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Bottom sheet for emailing a document (invoice, payslip, CSV, timesheet…)
 /// through the organisation's Gmail mailbox.
@@ -239,9 +240,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                     child: ElevatedButton.icon(
                       key: const Key('send-document-submit'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: BauhausDesign.info,
+                        backgroundColor: TerminalTheme.info,
                         foregroundColor: BauhausDesign.readableOnColor(
-                          BauhausDesign.info,
+                          TerminalTheme.info,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -259,7 +260,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: BauhausDesign.readableOnColor(
-                                  BauhausDesign.info,
+                                  TerminalTheme.info,
                                 ),
                               ),
                             )
@@ -392,10 +393,10 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
           padding: const EdgeInsets.all(BauhausDesign.space4),
           decoration: BoxDecoration(
             color: duplicate
-                ? BauhausDesign.warning.withValues(alpha: 0.15)
-                : BauhausDesign.success.withValues(alpha: 0.15),
+                ? TerminalTheme.warning.withValues(alpha: 0.15)
+                : TerminalTheme.success.withValues(alpha: 0.15),
             border: Border.all(
-              color: duplicate ? BauhausDesign.warning : BauhausDesign.success,
+              color: duplicate ? TerminalTheme.warning : TerminalTheme.success,
               width: 1.5,
             ),
           ),
@@ -404,7 +405,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
             children: [
               Icon(
                 duplicate ? Icons.info_outline_rounded : Icons.check_circle_rounded,
-                color: duplicate ? BauhausDesign.warning : BauhausDesign.success,
+                color: duplicate ? TerminalTheme.warning : TerminalTheme.success,
                 size: 22,
               ),
               const SizedBox(width: BauhausDesign.space2),
@@ -467,8 +468,8 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.1),
-        border: Border.all(color: BauhausDesign.error, width: 1.5),
+        color: TerminalTheme.error.withValues(alpha: 0.1),
+        border: Border.all(color: TerminalTheme.error, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,7 +479,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
             children: [
               const Icon(
                 Icons.error_outline_rounded,
-                color: BauhausDesign.error,
+                color: TerminalTheme.error,
                 size: 20,
               ),
               const SizedBox(width: BauhausDesign.space2),
@@ -503,7 +504,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
               child: ElevatedButton.icon(
                 key: const Key('send-document-open-settings'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: colorScheme.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(

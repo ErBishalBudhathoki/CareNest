@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ApiUsageDashboardView extends ConsumerStatefulWidget {
   const ApiUsageDashboardView({super.key});
@@ -385,12 +386,12 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle, color: BauhausDesign.success),
+            const Icon(Icons.check_circle, color: TerminalTheme.success),
             const SizedBox(width: BauhausDesign.space3),
             Expanded(
               child: Text(
                 message,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -402,7 +403,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          side: const BorderSide(color: BauhausDesign.success, width: 2),
+          side: const BorderSide(color: TerminalTheme.success, width: 2),
         ),
       ),
     );
@@ -413,12 +414,12 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline, color: BauhausDesign.error),
+            const Icon(Icons.error_outline, color: TerminalTheme.error),
             const SizedBox(width: BauhausDesign.space3),
             Expanded(
               child: Text(
                 message,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -430,25 +431,25 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          side: const BorderSide(color: BauhausDesign.error, width: 2),
+          side: const BorderSide(color: TerminalTheme.error, width: 2),
         ),
       ),
     );
   }
 
   TextStyle? get _sectionTitleStyle =>
-      BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+      TerminalTheme.textTheme(context).titleMedium?.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
         fontWeight: FontWeight.w700,
       );
 
   TextStyle? get _itemTitleStyle =>
-      BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+      TerminalTheme.textTheme(context).bodyMedium?.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
         fontWeight: FontWeight.w600,
       );
 
-  TextStyle? get _itemSubtitleStyle => BauhausDesign.getTextTheme(
+  TextStyle? get _itemSubtitleStyle => TerminalTheme.textTheme(
     context,
   ).bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
 
@@ -459,7 +460,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
       appBar: _buildBauhausAppBar(),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : _error != null
           ? Center(
@@ -467,7 +468,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
             )
           : RefreshIndicator(
               onRefresh: _loadAll,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               child: ListView(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 children: [
@@ -494,13 +495,13 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
     return AppBar(
       title: Text(
         AppLocalizations.of(context)!.apiSecurity,
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -555,19 +556,19 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.verified_user, color: BauhausDesign.secondary),
+          const Icon(Icons.verified_user, color: TerminalTheme.secondary),
           const SizedBox(width: BauhausDesign.space3),
           Expanded(
             child: Text(
               AppLocalizations.of(context)!.apiSecurity,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
           BauhausChip(
             text: '${AppLocalizations.of(context)!.activeUsers}: $activeCount',
-            color: BauhausDesign.secondary,
+            color: TerminalTheme.secondary,
             isSmall: true,
           ),
         ],
@@ -590,25 +591,25 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
         _buildStatCard(
           title: AppLocalizations.of(context)!.totalApiCalls,
           value: '$totalCalls',
-          color: BauhausDesign.secondary,
+          color: TerminalTheme.secondary,
           icon: Icons.api,
         ),
         _buildStatCard(
           title: AppLocalizations.of(context)!.successRate,
           value: '$successRate%',
-          color: BauhausDesign.success,
+          color: TerminalTheme.success,
           icon: Icons.check_circle,
         ),
         _buildStatCard(
           title: AppLocalizations.of(context)!.avgResponseTime,
           value: '${avgResponseTime}ms',
-          color: BauhausDesign.warning,
+          color: TerminalTheme.warning,
           icon: Icons.speed,
         ),
         _buildStatCard(
           title: AppLocalizations.of(context)!.activeUsers,
           value: '$activeUsers',
-          color: BauhausDesign.primary,
+          color: TerminalTheme.primary,
           icon: Icons.people,
         ),
       ],
@@ -664,7 +665,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -676,7 +677,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
           const SizedBox(height: BauhausDesign.space2),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -723,7 +724,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
             leading: const Icon(
               Icons.block,
               size: 20,
-              color: BauhausDesign.error,
+              color: TerminalTheme.error,
             ),
             title: Text(
               AppLocalizations.of(context)!.blockedIpAddresses,
@@ -737,7 +738,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
             ),
             trailing: BauhausChip(
               text: '${_blockedIPs.length}',
-              color: BauhausDesign.error,
+              color: TerminalTheme.error,
               isSmall: true,
             ),
           ),
@@ -746,7 +747,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
             leading: const Icon(
               Icons.warning,
               size: 20,
-              color: BauhausDesign.warning,
+              color: TerminalTheme.warning,
             ),
             title: Text(
               AppLocalizations.of(context)!.failedAttempts,
@@ -760,7 +761,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
             ),
             trailing: BauhausChip(
               text: '${_failedAttempts.length}',
-              color: BauhausDesign.warning,
+              color: TerminalTheme.warning,
               isSmall: true,
             ),
           ),
@@ -831,8 +832,8 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                 trailing: BauhausChip(
                   text: '${successRate.toStringAsFixed(0)}%',
                   color: successRate > 90
-                      ? BauhausDesign.success
-                      : BauhausDesign.warning,
+                      ? TerminalTheme.success
+                      : TerminalTheme.warning,
                   isSmall: true,
                 ),
               );
@@ -866,7 +867,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                 trailing: BauhausChip(
                   text: user['activityLevel'] ?? 'low',
                   color: user['activityLevel'] == 'high'
-                      ? BauhausDesign.primary
+                      ? TerminalTheme.primary
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                   isSmall: true,
                 ),
@@ -934,10 +935,10 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                       trailing: BauhausChip(
                         text: '$maxVal',
                         color: maxVal <= 5
-                            ? BauhausDesign.error
+                            ? TerminalTheme.error
                             : maxVal <= 10
-                            ? BauhausDesign.warning
-                            : BauhausDesign.success,
+                            ? TerminalTheme.warning
+                            : TerminalTheme.success,
                         isSmall: true,
                       ),
                     ),
@@ -1039,7 +1040,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                 icon: const Icon(Icons.refresh, size: 16),
                 label: Text(AppLocalizations.of(context)!.resetAll),
                 style: TextButton.styleFrom(
-                  foregroundColor: BauhausDesign.primary,
+                  foregroundColor: TerminalTheme.primary,
                 ),
               ),
             ),
@@ -1053,7 +1054,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                 leading: const Icon(
                   Icons.verified_user,
                   size: 16,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                 ),
                 title: Text(
                   AppLocalizations.of(context)!.noRateLimitedUsers,
@@ -1093,8 +1094,8 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                     isBlocked ? Icons.lock : Icons.error_outline,
                     size: 16,
                     color: isBlocked
-                        ? BauhausDesign.error
-                        : BauhausDesign.warning,
+                        ? TerminalTheme.error
+                        : TerminalTheme.warning,
                   ),
                   title: Text(ip, style: _itemTitleStyle),
                   subtitle: Text(
@@ -1106,7 +1107,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                     icon: const Icon(Icons.restore_from_trash, size: 16),
                     label: Text(AppLocalizations.of(context)!.reset),
                     style: TextButton.styleFrom(
-                      foregroundColor: BauhausDesign.primary,
+                      foregroundColor: TerminalTheme.primary,
                     ),
                   ),
                 );
@@ -1149,7 +1150,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                   leading: const Icon(
                     Icons.wifi,
                     size: 16,
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                   ),
                   title: Text(
                     connection['email'] ??
@@ -1171,7 +1172,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
                   ),
                   trailing: BauhausChip(
                     text: '${connection['requests'] ?? 0}',
-                    color: BauhausDesign.primary,
+                    color: TerminalTheme.primary,
                     isSmall: true,
                   ),
                 );

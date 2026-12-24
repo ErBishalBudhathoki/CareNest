@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class TimelineAppointment {
   final String id;
@@ -135,7 +136,7 @@ class AppointmentTimelineView extends ConsumerWidget {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         elevation: 0,
         centerTitle: true,
         shape: Border(
@@ -276,7 +277,7 @@ class AppointmentTimelineView extends ConsumerWidget {
         children: [
           Text(
             'ACTIVE CLIENT',
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 10,
@@ -289,7 +290,7 @@ class AppointmentTimelineView extends ConsumerWidget {
             style: GoogleFonts.oswald(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               letterSpacing: 0.5,
             ),
           ),
@@ -315,7 +316,7 @@ class AppointmentTimelineView extends ConsumerWidget {
   ) {
     final color = apt.isActive
         ? (apt.status == 'COMPLETED'
-              ? BauhausDesign.success
+              ? TerminalTheme.success
               : BauhausDesign.primaryBlue)
         : Theme.of(context).colorScheme.outline;
 
@@ -389,7 +390,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                           ),
                           child: Text(
                             apt.status,
-                            style: BauhausDesign.neoMonoStyle(
+                            style: TerminalTheme.neoMonoStyle(
                               context,
                               color: color,
                               fontSize: 9,
@@ -564,7 +565,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                               style: GoogleFonts.oswald(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: BauhausDesign.primary,
+                                color: TerminalTheme.primary,
                                 letterSpacing: 1.1,
                               ),
                             ),
@@ -685,7 +686,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                             // Rating Section
                             Text(
                               'CLIENT RATING',
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11,
@@ -711,7 +712,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                                             ? Icons.star
                                             : Icons.star_border,
                                         size: 28,
-                                        color: BauhausDesign.accent,
+                                        color: TerminalTheme.accent,
                                       ),
                                     ),
                                   ),
@@ -738,7 +739,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                             // Checklist Section
                             Text(
                               'COMPLETED TASK CHECKLIST',
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11,
@@ -785,7 +786,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                                             ? Icons.check_box_outlined
                                             : Icons.check_box_outline_blank,
                                         color: completed
-                                            ? BauhausDesign.success
+                                            ? TerminalTheme.success
                                             : Theme.of(
                                                 context,
                                               ).colorScheme.onSurfaceVariant,
@@ -845,7 +846,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                             // Signature Section
                             Text(
                               'DIGITAL SIGNATURE VERIFICATION',
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11,
@@ -877,7 +878,7 @@ class AppointmentTimelineView extends ConsumerWidget {
                                     style: GoogleFonts.shareTechMono(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800,
-                                      color: BauhausDesign.success,
+                                      color: TerminalTheme.success,
                                     ),
                                   ),
                                   SizedBox(height: 2),
@@ -900,11 +901,11 @@ class AppointmentTimelineView extends ConsumerWidget {
                                 confirmation.incidents!.isNotEmpty) ...[
                               Text(
                                 'SHIFTS ALERTS / INCIDENTS',
-                                style: BauhausDesign.neoMonoStyle(
+                                style: TerminalTheme.neoMonoStyle(
                                   context,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 11,
-                                  color: BauhausDesign.warning,
+                                  color: TerminalTheme.warning,
                                 ),
                               ),
                               SizedBox(height: BauhausDesign.space2),
@@ -915,11 +916,11 @@ class AppointmentTimelineView extends ConsumerWidget {
                                     BauhausDesign.space4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: BauhausDesign.warning.withValues(
+                                    color: TerminalTheme.warning.withValues(
                                       alpha: 0.1,
                                     ),
                                     border: Border.all(
-                                      color: BauhausDesign.warning,
+                                      color: TerminalTheme.warning,
                                       width: 2,
                                     ),
                                   ),
@@ -931,14 +932,14 @@ class AppointmentTimelineView extends ConsumerWidget {
                                         children: [
                                           Icon(
                                             Icons.warning_amber_rounded,
-                                            color: BauhausDesign.warning,
+                                            color: TerminalTheme.warning,
                                           ),
                                           SizedBox(width: 8),
                                           Text(
                                             '${incident.category.toUpperCase()} (${incident.severity.toUpperCase()})',
                                             style: GoogleFonts.shareTechMono(
                                               fontWeight: FontWeight.w800,
-                                              color: BauhausDesign.warning,
+                                              color: TerminalTheme.warning,
                                             ),
                                           ),
                                         ],

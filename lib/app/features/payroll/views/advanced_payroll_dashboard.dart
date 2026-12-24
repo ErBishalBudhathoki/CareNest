@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdvancedPayrollDashboard extends ConsumerStatefulWidget {
   final String? organizationId;
@@ -179,7 +180,7 @@ class _AdvancedPayrollDashboardState
           : isLoading
           ? const Center(child: BauhausLoadingState())
           : RefreshIndicator(
-              color: BauhausDesign.success,
+              color: TerminalTheme.success,
               onRefresh: () => _initializeDashboard(force: true),
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -206,7 +207,7 @@ class _AdvancedPayrollDashboardState
                             title: 'Payroll Snapshot',
                             subtitle:
                                 'Live payroll totals for period $_selectedPeriod.',
-                            accent: BauhausDesign.success,
+                            accent: TerminalTheme.success,
                           ),
                           const SizedBox(height: BauhausDesign.space3),
                           _buildSnapshotGrid(context, summary),
@@ -216,7 +217,7 @@ class _AdvancedPayrollDashboardState
                             title: 'Cost Composition',
                             subtitle:
                                 'Gross payroll split into net pay, tax, and super.',
-                            accent: BauhausDesign.primary,
+                            accent: TerminalTheme.primary,
                           ),
                           const SizedBox(height: BauhausDesign.space3),
                           _buildCompositionTrack(context, summary),
@@ -226,7 +227,7 @@ class _AdvancedPayrollDashboardState
                             title: 'Execution Actions',
                             subtitle:
                                 'Run calculations, generate payslips, and export accounting payloads.',
-                            accent: BauhausDesign.secondary,
+                            accent: TerminalTheme.secondary,
                           ),
                           const SizedBox(height: BauhausDesign.space3),
                           _buildActionDeck(context, state),
@@ -237,7 +238,7 @@ class _AdvancedPayrollDashboardState
                               title: 'Latest Simulation',
                               subtitle:
                                   'Most recent payroll calculation response.',
-                              accent: BauhausDesign.accent,
+                              accent: TerminalTheme.accent,
                             ),
                             const SizedBox(height: BauhausDesign.space3),
                             _buildLatestSimulation(context, state.calculation!),
@@ -248,7 +249,7 @@ class _AdvancedPayrollDashboardState
                             title: 'Employee Settlement Ledger',
                             subtitle:
                                 'Per-employee gross to net conversion for the selected period.',
-                            accent: BauhausDesign.warning,
+                            accent: TerminalTheme.warning,
                           ),
                           const SizedBox(height: BauhausDesign.space3),
                           _buildEmployeeLedger(context, summary),
@@ -263,7 +264,7 @@ class _AdvancedPayrollDashboardState
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return AppBar(
       title: Text(
@@ -275,7 +276,7 @@ class _AdvancedPayrollDashboardState
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -311,13 +312,13 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildErrorBanner(BuildContext context, String error) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.14),
+        color: TerminalTheme.error.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -348,7 +349,7 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildRunControlPanel(BuildContext context, PayrollSummary? summary) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       width: double.infinity,
@@ -372,7 +373,7 @@ class _AdvancedPayrollDashboardState
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.success.withValues(alpha: 0.16),
+                    color: TerminalTheme.success.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outline,
@@ -412,8 +413,8 @@ class _AdvancedPayrollDashboardState
                   context,
                   summary == null ? 'NO RUN' : 'SYNCED',
                   summary == null
-                      ? BauhausDesign.warning
-                      : BauhausDesign.success,
+                      ? TerminalTheme.warning
+                      : TerminalTheme.success,
                 ),
               ],
             ),
@@ -534,7 +535,7 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildStatusChip(BuildContext context, String label, Color color) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -603,7 +604,7 @@ class _AdvancedPayrollDashboardState
     required String subtitle,
     required Color accent,
   }) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -660,42 +661,42 @@ class _AdvancedPayrollDashboardState
         value: employees.toString(),
         detail: 'Active in this payroll run',
         icon: Icons.groups_rounded,
-        accent: BauhausDesign.secondary,
+        accent: TerminalTheme.secondary,
       ),
       _PayrollMetricCard(
         label: 'Gross Payroll',
         value: _formatCurrencyCompact(gross),
         detail: 'Total earnings before deductions',
         icon: Icons.account_balance_wallet_rounded,
-        accent: BauhausDesign.primary,
+        accent: TerminalTheme.primary,
       ),
       _PayrollMetricCard(
         label: 'Net Disbursement',
         value: _formatCurrencyCompact(net),
         detail: 'Total take-home payout',
         icon: Icons.payments_rounded,
-        accent: BauhausDesign.success,
+        accent: TerminalTheme.success,
       ),
       _PayrollMetricCard(
         label: 'Statutory Costs',
         value: _formatCurrencyCompact(statutory),
         detail: 'Tax + super obligations',
         icon: Icons.account_balance_rounded,
-        accent: BauhausDesign.warning,
+        accent: TerminalTheme.warning,
       ),
       _PayrollMetricCard(
         label: 'Avg Net / Employee',
         value: _formatCurrencyCompact(averageNet),
         detail: 'Mean take-home amount',
         icon: Icons.person_outline_rounded,
-        accent: BauhausDesign.accent,
+        accent: TerminalTheme.accent,
       ),
       _PayrollMetricCard(
         label: 'Net Ratio',
         value: _formatPercent(netRatio),
         detail: 'Net payout as % of gross',
         icon: Icons.pie_chart_rounded,
-        accent: BauhausDesign.success,
+        accent: TerminalTheme.success,
       ),
     ];
 
@@ -726,7 +727,7 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildMetricCard(BuildContext context, _PayrollMetricCard metric) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -799,7 +800,7 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildCompositionTrack(BuildContext context, PayrollSummary? summary) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     final gross = summary?.totalGrossPay ?? 0;
     final net = summary?.totalNetPay ?? 0;
@@ -832,13 +833,13 @@ class _AdvancedPayrollDashboardState
       _CostComponent(
         label: 'Net Pay',
         value: net,
-        color: BauhausDesign.success,
+        color: TerminalTheme.success,
       ),
-      _CostComponent(label: 'Tax', value: tax, color: BauhausDesign.primary),
+      _CostComponent(label: 'Tax', value: tax, color: TerminalTheme.primary),
       _CostComponent(
         label: 'Super',
         value: superAmount,
-        color: BauhausDesign.secondary,
+        color: TerminalTheme.secondary,
       ),
     ];
 
@@ -929,7 +930,7 @@ class _AdvancedPayrollDashboardState
     required double total,
     required Color color,
   }) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final ratio = total > 0 ? value / total : 0.0;
 
     return Container(
@@ -963,7 +964,7 @@ class _AdvancedPayrollDashboardState
             'Executes award, penalty, allowance, and tax/super simulation for the selected period.',
         buttonLabel: state.isLoading ? 'RUNNING...' : 'RUN CALCULATION',
         icon: Icons.calculate_rounded,
-        accent: BauhausDesign.primary,
+        accent: TerminalTheme.primary,
         onPressed: state.isLoading ? null : _calculatePayroll,
       ),
       _ActionTileData(
@@ -972,7 +973,7 @@ class _AdvancedPayrollDashboardState
             'Creates finalized payslips for employees included in this payroll period.',
         buttonLabel: state.isLoading ? 'GENERATING...' : 'GENERATE PAYSLIPS',
         icon: Icons.receipt_long_rounded,
-        accent: BauhausDesign.secondary,
+        accent: TerminalTheme.secondary,
         onPressed: state.isLoading ? null : _generatePayslips,
       ),
       _ActionTileData(
@@ -981,7 +982,7 @@ class _AdvancedPayrollDashboardState
             'Exports payroll summary to accounting integration format for external processing.',
         buttonLabel: state.isExporting ? 'EXPORTING...' : 'EXPORT PAYROLL',
         icon: Icons.upload_file_rounded,
-        accent: BauhausDesign.warning,
+        accent: TerminalTheme.warning,
         onPressed: state.isExporting ? null : _exportPayroll,
       ),
     ];
@@ -1013,7 +1014,7 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildActionTile(BuildContext context, _ActionTileData action) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
     final foregroundColor = action.accent == colorScheme.error
         ? colorScheme.onError
@@ -1104,7 +1105,7 @@ class _AdvancedPayrollDashboardState
     BuildContext context,
     PayrollCalculation calculation,
   ) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       width: double.infinity,
@@ -1138,28 +1139,28 @@ class _AdvancedPayrollDashboardState
                 label: 'Gross',
                 value: calculation.grossPay,
                 total: calculation.grossPay,
-                color: BauhausDesign.primary,
+                color: TerminalTheme.primary,
               ),
               _buildLegendChip(
                 context,
                 label: 'Net',
                 value: calculation.netPay,
                 total: calculation.grossPay,
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
               ),
               _buildLegendChip(
                 context,
                 label: 'Tax',
                 value: calculation.taxAndSuper.tax,
                 total: calculation.grossPay,
-                color: BauhausDesign.warning,
+                color: TerminalTheme.warning,
               ),
               _buildLegendChip(
                 context,
                 label: 'Super',
                 value: calculation.taxAndSuper.superAmount,
                 total: calculation.grossPay,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
               ),
             ],
           ),
@@ -1215,7 +1216,7 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildEmployeeLedger(BuildContext context, PayrollSummary? summary) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     if (summary == null || summary.employees.isEmpty) {
       return Container(
@@ -1271,7 +1272,7 @@ class _AdvancedPayrollDashboardState
     int rank,
     EmployeePayrollSummary employee,
   ) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final conversion = employee.grossPay > 0
         ? employee.netPay / employee.grossPay
         : 0.0;
@@ -1331,7 +1332,7 @@ class _AdvancedPayrollDashboardState
                 vertical: BauhausDesign.space1,
               ),
               decoration: BoxDecoration(
-                color: BauhausDesign.success.withValues(alpha: 0.16),
+                color: TerminalTheme.success.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
@@ -1372,7 +1373,7 @@ class _AdvancedPayrollDashboardState
                   height: 8,
                   width: netWidth,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   ),
                 ),
@@ -1640,7 +1641,7 @@ class _AdvancedPayrollDashboardState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }

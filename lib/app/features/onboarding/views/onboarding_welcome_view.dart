@@ -7,6 +7,7 @@ import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/button_widget.dart';
 import '../providers/onboarding_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingWelcomeView extends ConsumerStatefulWidget {
   const OnboardingWelcomeView({super.key});
@@ -104,8 +105,8 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
     return Container(
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.primary,
-        border: Border.all(color: BauhausDesign.textDark, width: 2),
+        color: TerminalTheme.primary,
+        border: Border.all(color: TerminalTheme.textDark, width: 2),
         boxShadow: const [BauhausDesign.shadowHardSm],
       ),
       child: Row(
@@ -128,7 +129,7 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: BauhausDesign.textDark,
+                    color: TerminalTheme.textDark,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -137,7 +138,7 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: BauhausDesign.textDark.withValues(alpha: 0.78),
+                    color: TerminalTheme.textDark.withValues(alpha: 0.78),
                   ),
                 ),
               ],

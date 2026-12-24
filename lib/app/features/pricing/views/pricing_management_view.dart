@@ -14,6 +14,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 final organizationEmployeeRateSnapshotProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, String>((ref, organizationId) async {
@@ -90,42 +91,42 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
       'title': AppLocalizations.of(context)!.dashboardOverviewTitle,
       'subtitle': AppLocalizations.of(context)!.dashboardOverviewSubtitle,
       'icon': Icons.dashboard_outlined,
-      'color': BauhausDesign.secondary,
+      'color': TerminalTheme.secondary,
       'route': 'dashboard',
     },
     {
       'title': AppLocalizations.of(context)!.ndisPricingTitle,
       'subtitle': AppLocalizations.of(context)!.ndisPricingSubtitle,
       'icon': Icons.medical_services_outlined,
-      'color': BauhausDesign.success,
+      'color': TerminalTheme.success,
       'route': 'ndis',
     },
     {
       'title': AppLocalizations.of(context)!.serviceRatesTitle,
       'subtitle': AppLocalizations.of(context)!.serviceRatesSubtitle,
       'icon': Icons.rate_review_outlined,
-      'color': BauhausDesign.warning,
+      'color': TerminalTheme.warning,
       'route': 'service_rates',
     },
     {
       'title': AppLocalizations.of(context)!.bulkOperationsTitle,
       'subtitle': AppLocalizations.of(context)!.bulkOperationsSubtitle,
       'icon': Icons.batch_prediction_outlined,
-      'color': BauhausDesign.info,
+      'color': TerminalTheme.info,
       'route': 'bulk_operations',
     },
     {
       'title': AppLocalizations.of(context)!.priceHistoryTitle,
       'subtitle': AppLocalizations.of(context)!.priceHistorySubtitle,
       'icon': Icons.history_outlined,
-      'color': BauhausDesign.primary,
+      'color': TerminalTheme.primary,
       'route': 'price_history',
     },
     {
       'title': AppLocalizations.of(context)!.quickActionsTitle,
       'subtitle': AppLocalizations.of(context)!.quickActionsSubtitle,
       'icon': Icons.flash_on_outlined,
-      'color': BauhausDesign.primary,
+      'color': TerminalTheme.primary,
       'route': 'quick_actions',
     },
   ];
@@ -242,22 +243,22 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         ? l10n.moduleStatusNeedsAction
         : l10n.moduleStatusHealthy;
     final dashboardStatusColor = violations > 0
-        ? BauhausDesign.warning
-        : BauhausDesign.success;
+        ? TerminalTheme.warning
+        : TerminalTheme.success;
 
     final ndisStatus = coverage < 0.2
         ? l10n.moduleStatusNeedsAction
         : l10n.moduleStatusHealthy;
     final ndisStatusColor = coverage < 0.2
-        ? BauhausDesign.warning
-        : BauhausDesign.success;
+        ? TerminalTheme.warning
+        : TerminalTheme.success;
 
     final ratesStatus = missingRates > 0
         ? l10n.moduleStatusNeedsAction
         : l10n.moduleStatusHealthy;
     final ratesStatusColor = missingRates > 0
-        ? BauhausDesign.warning
-        : BauhausDesign.success;
+        ? TerminalTheme.warning
+        : TerminalTheme.success;
 
     final bulkCandidates = (totalItems - customEntries).clamp(0, 999999);
     final recommendedBatchSize = bulkCandidates == 0
@@ -332,7 +333,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
             ? l10n.moduleStatusReady
             : l10n.moduleStatusIdle,
         statusColor: bulkCandidates > 0
-            ? BauhausDesign.info
+            ? TerminalTheme.info
             : Theme.of(context).colorScheme.onSurfaceVariant,
         primaryMetricValue: bulkCandidates.toString(),
         primaryMetricLabel: l10n.moduleMetricBulkCandidates,
@@ -353,7 +354,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
             ? l10n.moduleStatusRecentlyUpdated
             : l10n.moduleStatusIdle,
         statusColor: updatesLast7d > 0
-            ? BauhausDesign.success
+            ? TerminalTheme.success
             : Theme.of(context).colorScheme.onSurfaceVariant,
         primaryMetricValue: updatesLast7d.toString(),
         primaryMetricLabel: l10n.moduleMetricWeeklyChanges,
@@ -371,8 +372,8 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
             ? l10n.moduleStatusNeedsAction
             : l10n.moduleStatusReady,
         statusColor: actionableCount > 0
-            ? BauhausDesign.warning
-            : BauhausDesign.success,
+            ? TerminalTheme.warning
+            : TerminalTheme.success,
         primaryMetricValue: actionableCount.toString(),
         primaryMetricLabel: l10n.moduleMetricActionableItems,
         secondaryMetricValue: _getPricingModules(context).length.toString(),
@@ -483,7 +484,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                               AppLocalizations.of(
                                 context,
                               )!.pricingManagementTitle.toUpperCase(),
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .headlineMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.w900,
@@ -504,7 +505,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                                 AppLocalizations.of(
                                   context,
                                 )!.pricingManagementDesc,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .labelLarge
                                     ?.copyWith(
                                       color: Theme.of(
@@ -526,7 +527,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                           width: BauhausDesign.space10,
                           height: BauhausDesign.space10,
                           decoration: BoxDecoration(
-                            color: BauhausDesign.secondary,
+                            color: TerminalTheme.secondary,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.onSurface,
                               width: BauhausDesign.borderThick,
@@ -548,7 +549,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                         Expanded(
                           child: Text(
                             AppLocalizations.of(context)!.manageAndOptimizeDesc,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -586,7 +587,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         vertical: BauhausDesign.space1,
       ),
       decoration: BoxDecoration(
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         border: Border.all(
           color: Theme.of(context).colorScheme.onSurface,
           width: BauhausDesign.borderThick,
@@ -594,7 +595,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
       ),
       child: Text(
         AppLocalizations.of(context)!.systemActive.toUpperCase(),
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           letterSpacing: 0.6,
           fontWeight: FontWeight.w800,
@@ -643,7 +644,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         'value': ndis?.primaryMetricValue ?? '--',
         'subtitle': ndis?.primaryMetricLabel ?? l10n.moduleMetricCatalogItems,
         'icon': Icons.medical_services_outlined,
-        'color': BauhausDesign.secondary,
+        'color': TerminalTheme.secondary,
       },
       {
         'title': l10n.activeRatesLabel,
@@ -651,14 +652,14 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         'subtitle':
             rates?.primaryMetricLabel ?? l10n.moduleMetricConfiguredRates,
         'icon': Icons.rate_review_outlined,
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
       },
       {
         'title': l10n.pendingUpdatesLabel,
         'value': bulk?.primaryMetricValue ?? '--',
         'subtitle': bulk?.primaryMetricLabel ?? l10n.moduleMetricBulkCandidates,
         'icon': Icons.batch_prediction_outlined,
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
       },
       {
         'title': l10n.priceHistoryTitle,
@@ -666,7 +667,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         'subtitle':
             history?.primaryMetricLabel ?? l10n.moduleMetricWeeklyChanges,
         'icon': Icons.history_outlined,
-        'color': BauhausDesign.info,
+        'color': TerminalTheme.info,
       },
     ];
 
@@ -803,7 +804,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
             ),
             child: Text(
               title.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onInverseSurface,
                 letterSpacing: 0.5,
                 fontWeight: FontWeight.w800,
@@ -839,7 +840,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                   children: [
                     Text(
                       value,
-                      style: BauhausDesign.getTextTheme(context).headlineSmall
+                      style: TerminalTheme.textTheme(context).headlineSmall
                           ?.copyWith(
                             fontWeight: FontWeight.w900,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -850,7 +851,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       subtitle,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -901,7 +902,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                       width: BauhausDesign.space10,
                       height: BauhausDesign.space10,
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.onSurface,
                           width: BauhausDesign.borderThick,
@@ -920,7 +921,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                         children: [
                           Text(
                             AppLocalizations.of(context)!.pricingModulesTitle,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .headlineSmall
                                 ?.copyWith(
                                   fontWeight: FontWeight.w900,
@@ -932,7 +933,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                           ),
                           Text(
                             AppLocalizations.of(context)!.chooseModuleDesc,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   color: Theme.of(
@@ -1015,7 +1016,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
     required bool isLoading,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final accentColor = (module['color'] as Color?) ?? BauhausDesign.secondary;
+    final accentColor = (module['color'] as Color?) ?? TerminalTheme.secondary;
     final primaryMetricValue = isLoading ? '--' : insight.primaryMetricValue;
     final secondaryMetricValue = isLoading
         ? '--'
@@ -1054,7 +1055,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                       ),
                       child: Text(
                         insight.badge.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1082,7 +1083,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                     ),
                     child: Text(
                       insight.statusLabel.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.surface,
                             fontWeight: FontWeight.w800,
@@ -1118,7 +1119,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                       children: [
                         Text(
                           module['title'].toString().toUpperCase(),
-                          style: BauhausDesign.getTextTheme(context).labelLarge
+                          style: TerminalTheme.textTheme(context).labelLarge
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w800,
@@ -1130,7 +1131,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                         const SizedBox(height: BauhausDesign.space1),
                         Text(
                           module['subtitle'].toString(),
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -1165,7 +1166,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
               const SizedBox(height: BauhausDesign.space2),
               Text(
                 progressLabel,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 maxLines: 1,
@@ -1176,7 +1177,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                 width: double.infinity,
                 height: BauhausDesign.space2,
                 decoration: BoxDecoration(
-                  color: BauhausDesign.surfaceOffWhite,
+                  color: TerminalTheme.surfaceOffWhite,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
                     width: BauhausDesign.borderThin,
@@ -1212,7 +1213,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                       Expanded(
                         child: Text(
                           keyInsight,
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 height: 1.25,
@@ -1243,7 +1244,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                       ),
                       child: Text(
                         l10n.open.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1260,7 +1261,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                     width: BauhausDesign.space8,
                     height: BauhausDesign.space8,
                     decoration: BoxDecoration(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.onSurface,
                         width: BauhausDesign.borderThick,
@@ -1299,7 +1300,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         children: [
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
               height: 1.0,
@@ -1310,7 +1311,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
           const SizedBox(height: BauhausDesign.space1),
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
             ),
@@ -1431,7 +1432,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
               ),
               child: Text(
                 AppLocalizations.of(context)!.quickActionsTitle.toUpperCase(),
-                style: BauhausDesign.getTextTheme(context).headlineSmall
+                style: TerminalTheme.textTheme(context).headlineSmall
                     ?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: Theme.of(context).colorScheme.onInverseSurface,
@@ -1449,28 +1450,28 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                     AppLocalizations.of(context)!.bulkPriceUpdateTitle,
                     AppLocalizations.of(context)!.bulkPriceUpdateSubtitle,
                     Icons.update,
-                    BauhausDesign.secondary,
+                    TerminalTheme.secondary,
                     () => _navigateToModule('bulk_operations'),
                   ),
                   _buildQuickActionTile(
                     AppLocalizations.of(context)!.exportPricingDataTitle,
                     AppLocalizations.of(context)!.exportPricingDataSubtitle,
                     Icons.download,
-                    BauhausDesign.success,
+                    TerminalTheme.success,
                     () => _navigateToModule('bulk_operations'),
                   ),
                   _buildQuickActionTile(
                     AppLocalizations.of(context)!.priceAnalyticsTitle,
                     AppLocalizations.of(context)!.priceAnalyticsSubtitle,
                     Icons.analytics_outlined,
-                    BauhausDesign.info,
+                    TerminalTheme.info,
                     () => _navigateToModule('dashboard'),
                   ),
                   _buildQuickActionTile(
                     AppLocalizations.of(context)!.ndisComplianceCheckTitle,
                     AppLocalizations.of(context)!.ndisComplianceCheckSubtitle,
                     Icons.verified_outlined,
-                    BauhausDesign.warning,
+                    TerminalTheme.warning,
                     () => _navigateToModule('ndis'),
                   ),
                 ],
@@ -1527,7 +1528,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                   children: [
                     Text(
                       title.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1536,7 +1537,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       subtitle,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1550,7 +1551,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
                 width: BauhausDesign.space6 + BauhausDesign.space1,
                 height: BauhausDesign.space6 + BauhausDesign.space1,
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
                     width: BauhausDesign.borderThick,
@@ -1578,7 +1579,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: isError
-            ? BauhausDesign.error
+            ? TerminalTheme.error
             : Theme.of(context).colorScheme.onSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),

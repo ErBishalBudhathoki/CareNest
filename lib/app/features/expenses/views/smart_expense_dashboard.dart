@@ -12,9 +12,9 @@ import 'package:carenest/app/features/mileage/views/mileage_tracker_view.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// Smart expense tools: real receipt capture, AI categorisation, policy check
 /// and mileage — with live stats from the expense analytics endpoint.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _SmartExpenseDashboardBody extends ConsumerStatefulWidget {
   final String? organizationId;
 
@@ -566,7 +566,7 @@ class SmartExpenseDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _SmartExpenseDashboardBody(organizationId: organizationId),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:carenest/app/features/admin/models/invoicing_email_setup_state.dart';
 import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// True only when the server positively reported that no invoicing email key
 /// exists. A failed check (unverified) must not masquerade as missing setup.
@@ -52,7 +53,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.warning,
+                            color: TerminalTheme.warning,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -76,7 +77,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 2,
@@ -132,7 +133,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                               height: 10,
                               margin: const EdgeInsets.only(top: 4),
                               decoration: BoxDecoration(
-                                color: BauhausDesign.accent,
+                                color: TerminalTheme.accent,
                                 border: Border.all(
                                   color: Theme.of(context).colorScheme.outline,
                                   width: 1.5,
@@ -180,7 +181,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                             },
                             icon: const Icon(Icons.settings_outlined),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: BauhausDesign.primary,
+                              backgroundColor: TerminalTheme.primary,
                               foregroundColor: Theme.of(
                                 context,
                               ).colorScheme.onInverseSurface,
@@ -235,7 +236,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.success.withValues(alpha: 0.08),
+                      color: TerminalTheme.success.withValues(alpha: 0.08),
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
                         width: 1.5,

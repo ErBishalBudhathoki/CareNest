@@ -6,7 +6,7 @@ import 'package:carenest/app/features/schedule/models/shift_model.dart';
 import 'package:carenest/app/features/worker/repositories/worker_repository.dart';
 import 'package:carenest/app/features/worker/views/widgets/worker_shift_card.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class WorkerShiftHistoryView extends ConsumerStatefulWidget {
   const WorkerShiftHistoryView({super.key});
@@ -65,13 +65,13 @@ class _WorkerShiftHistoryViewState
       appBar: AppBar(
         title: Text(
           l10n.workerShiftHistoryTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,

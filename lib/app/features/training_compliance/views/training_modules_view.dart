@@ -301,7 +301,7 @@ class TrainingModulesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _TrainingModulesViewBody(),
     );
   }
@@ -320,7 +320,7 @@ class TrainingDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _TrainingDetailViewBody(module: module),
     );
   }

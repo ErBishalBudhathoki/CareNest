@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/care_intelligence/viewmodels/risk_prediction_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/care_intelligence/views/care_plan_builder_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class RiskAssessmentView extends ConsumerStatefulWidget {
   const RiskAssessmentView({super.key});
@@ -46,13 +46,13 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
         title: Text(
           'RISK ASSESSMENT',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
@@ -98,14 +98,14 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
                   _buildPlaceHolderRiskCard(
                     title: 'BEHAVIOR ESCALATION',
                     subtitle: 'No imminent escalation predicted',
-                    color: BauhausDesign.success,
+                    color: TerminalTheme.success,
                     icon: Icons.psychology_alt,
                   ),
                   const SizedBox(height: 16),
                   _buildPlaceHolderRiskCard(
                     title: 'MEDICATION ADHERENCE',
                     subtitle: '95% adherence rate - Low risk',
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     icon: Icons.medication,
                   ),
                 ],
@@ -118,11 +118,11 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
     final score = state.assessment?.overallRisk ?? 35;
     final level = state.assessment?.fallsRisk.level ?? 'Low';
 
-    Color riskColor = BauhausDesign.success;
+    Color riskColor = TerminalTheme.success;
     if (level.toUpperCase() == 'HIGH') {
-      riskColor = BauhausDesign.error;
+      riskColor = TerminalTheme.error;
     } else if (level.toUpperCase() == 'MEDIUM') {
-      riskColor = BauhausDesign.warning;
+      riskColor = TerminalTheme.warning;
     }
 
     return BauhausCard(
@@ -140,7 +140,7 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
               child: Center(
                 child: Text(
                   '$score',
-                  style: BauhausDesign.getTextTheme(context).headlineMedium
+                  style: TerminalTheme.textTheme(context).headlineMedium
                       ?.copyWith(color: riskColor, fontWeight: FontWeight.w900),
                 ),
               ),
@@ -152,7 +152,7 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
                 children: [
                   Text(
                     '${level.toUpperCase()} RISK LEVEL',
-                    style: BauhausDesign.getTextTheme(context).titleSmall
+                    style: TerminalTheme.textTheme(context).titleSmall
                         ?.copyWith(
                           color: riskColor,
                           fontWeight: FontWeight.w800,
@@ -162,7 +162,7 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
                   const SizedBox(height: 4),
                   Text(
                     'Based on recent incident patterns and health indicators.',
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(
                             context,
@@ -189,13 +189,13 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
               children: [
                 const Icon(
                   Icons.info_outline,
-                  color: BauhausDesign.warning,
+                  color: TerminalTheme.warning,
                   size: 24,
                 ),
                 const SizedBox(width: 12),
                 Text(
                   'FALLS RISK',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).titleMedium?.copyWith(fontWeight: FontWeight.w900),
                 ),
@@ -246,13 +246,13 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
         ),
         title: Text(
           title,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
           subtitle,
-          style: BauhausDesign.getTextTheme(context).bodySmall,
+          style: TerminalTheme.textTheme(context).bodySmall,
         ),
         trailing: Icon(
           Icons.chevron_right,

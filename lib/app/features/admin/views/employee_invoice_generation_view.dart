@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EmployeeInvoiceGenerationView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -656,12 +657,12 @@ class _EmployeeInvoiceGenerationViewState
       SnackBar(
         content: Text(
           message,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.surfaceContainer,
             fontWeight: FontWeight.w600,
           ),
         ),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
@@ -698,7 +699,7 @@ class _EmployeeInvoiceGenerationViewState
           children: [
             Text(
               'Employee Invoice',
-              style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onPrimary,
                 fontWeight: FontWeight.w800,
               ),
@@ -707,7 +708,7 @@ class _EmployeeInvoiceGenerationViewState
                 widget.organizationName!.isNotEmpty)
               Text(
                 widget.organizationName!,
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: Theme.of(
                     context,
                   ).colorScheme.onPrimary.withValues(alpha: 0.85),
@@ -717,7 +718,7 @@ class _EmployeeInvoiceGenerationViewState
           ],
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -764,7 +765,7 @@ class _EmployeeInvoiceGenerationViewState
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space4),
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
@@ -783,7 +784,7 @@ class _EmployeeInvoiceGenerationViewState
             const SizedBox(height: BauhausDesign.space4),
             Text(
               label,
-              style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -815,7 +816,7 @@ class _EmployeeInvoiceGenerationViewState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.error,
+                  color: TerminalTheme.error,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
@@ -832,7 +833,7 @@ class _EmployeeInvoiceGenerationViewState
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -841,7 +842,7 @@ class _EmployeeInvoiceGenerationViewState
               ElevatedButton(
                 onPressed: _fetchEmployees,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: Theme.of(context).colorScheme.onSurface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -2466,7 +2467,7 @@ class _EmployeeInvoiceGenerationViewState
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+        style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
           color: Theme.of(context).colorScheme.outline,
           fontWeight: FontWeight.w700,
         ),

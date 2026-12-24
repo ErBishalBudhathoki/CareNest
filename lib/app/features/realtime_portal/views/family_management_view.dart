@@ -10,6 +10,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class FamilyManagementView extends ConsumerStatefulWidget {
   final String? clientId;
@@ -30,7 +31,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
       value: value,
       child: Text(
         label,
-        style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w600,
         ),
@@ -203,13 +204,13 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
       ),
     );
   }
 
   Widget _buildNoticeBanner(String message, {bool isError = false}) {
-    final accent = isError ? BauhausDesign.error : BauhausDesign.success;
+    final accent = isError ? TerminalTheme.error : TerminalTheme.success;
     final background = isError
         ? Theme.of(context).colorScheme.errorContainer
         : Theme.of(context).colorScheme.secondaryContainer;
@@ -254,7 +255,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                 const SizedBox(width: BauhausDesign.space2),
                 Text(
                   label,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -268,7 +269,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
             padding: const EdgeInsets.all(BauhausDesign.space3),
             child: Text(
               message,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -293,8 +294,8 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
           ).colorScheme.surface.withValues(alpha: 0.18);
           foreground = Theme.of(context).colorScheme.surface;
         } else {
-          background = BauhausDesign.success.withValues(alpha: 0.14);
-          foreground = BauhausDesign.success;
+          background = TerminalTheme.success.withValues(alpha: 0.14);
+          foreground = TerminalTheme.success;
         }
         label = 'Active';
         break;
@@ -305,8 +306,8 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
           ).colorScheme.surface.withValues(alpha: 0.18);
           foreground = Theme.of(context).colorScheme.surface;
         } else {
-          background = BauhausDesign.error.withValues(alpha: 0.14);
-          foreground = BauhausDesign.error;
+          background = TerminalTheme.error.withValues(alpha: 0.14);
+          foreground = TerminalTheme.error;
         }
         label = 'Inactive';
         break;
@@ -317,8 +318,8 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
           ).colorScheme.onSurface.withValues(alpha: 0.30);
           foreground = Theme.of(context).colorScheme.surface;
         } else {
-          background = BauhausDesign.warning.withValues(alpha: 0.14);
-          foreground = BauhausDesign.warning;
+          background = TerminalTheme.warning.withValues(alpha: 0.14);
+          foreground = TerminalTheme.warning;
         }
         label = 'Pending';
     }
@@ -337,7 +338,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
       ),
       child: Text(
         label,
-        style: BauhausDesign.getTextTheme(
+        style: TerminalTheme.textTheme(
           context,
         ).labelMedium?.copyWith(color: foreground, fontWeight: FontWeight.w700),
       ),
@@ -346,7 +347,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
 
   Widget _buildPermissionChip(String label, bool enabled) {
     final color = enabled
-        ? BauhausDesign.primary
+        ? TerminalTheme.primary
         : Theme.of(context).colorScheme.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -355,18 +356,18 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
       ),
       decoration: BoxDecoration(
         color: enabled
-            ? BauhausDesign.primary.withValues(alpha: 0.12)
+            ? TerminalTheme.primary.withValues(alpha: 0.12)
             : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
         border: Border.all(
           color: enabled
-              ? BauhausDesign.primary.withValues(alpha: 0.35)
+              ? TerminalTheme.primary.withValues(alpha: 0.35)
               : Theme.of(context).colorScheme.outline,
         ),
       ),
       child: Text(
         label,
-        style: BauhausDesign.getTextTheme(
+        style: TerminalTheme.textTheme(
           context,
         ).labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
@@ -433,14 +434,14 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                     children: [
                       Text(
                         'INVITE FAMILY MEMBER',
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           dialogContext,
                         ).headlineMedium,
                       ),
                       const SizedBox(height: BauhausDesign.space2),
                       Text(
                         'Send a real account setup email so they can activate access with their own password.',
-                        style: BauhausDesign.getTextTheme(dialogContext)
+                        style: TerminalTheme.textTheme(dialogContext)
                             .bodyMedium
                             ?.copyWith(
                               color: Theme.of(
@@ -513,7 +514,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                       const SizedBox(height: BauhausDesign.space5),
                       Text(
                         'Permissions',
-                        style: BauhausDesign.getTextTheme(dialogContext)
+                        style: TerminalTheme.textTheme(dialogContext)
                             .titleMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
@@ -662,7 +663,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
       children: [
         Text(
           label,
-          style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w600,
           ),
@@ -701,7 +702,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
             Expanded(
               child: Text(
                 label,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
@@ -814,14 +815,14 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                 children: [
                   Text(
                     'MANAGE PERMISSIONS',
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       dialogContext,
                     ).headlineMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space2),
                   Text(
                     '${member.name} can only do what is explicitly enabled here.',
-                    style: BauhausDesign.getTextTheme(dialogContext).bodyMedium
+                    style: TerminalTheme.textTheme(dialogContext).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -969,7 +970,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
               children: [
                 Text(
                   isDeactivate ? 'DEACTIVATE ACCESS' : 'REACTIVATE ACCESS',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     dialogContext,
                   ).headlineMedium,
                 ),
@@ -978,7 +979,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                   isDeactivate
                       ? 'This will immediately stop ${member.name} from using their family access account.'
                       : 'This will re-enable ${member.name}\'s family access account.',
-                  style: BauhausDesign.getTextTheme(dialogContext).bodyMedium
+                  style: TerminalTheme.textTheme(dialogContext).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1137,15 +1138,15 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.warning.withValues(alpha: 0.14),
+                  color: TerminalTheme.warning.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
-                    color: BauhausDesign.warning.withValues(alpha: 0.35),
+                    color: TerminalTheme.warning.withValues(alpha: 0.35),
                   ),
                 ),
                 child: const Icon(
                   Icons.family_restroom_outlined,
-                  color: BauhausDesign.warning,
+                  color: TerminalTheme.warning,
                 ),
               ),
               const SizedBox(width: BauhausDesign.space3),
@@ -1155,12 +1156,12 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                   children: [
                     Text(
                       'Keep families informed without losing control',
-                      style: BauhausDesign.getTextTheme(context).headlineMedium,
+                      style: TerminalTheme.textTheme(context).headlineMedium,
                     ),
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       'Every invite, permission change, activation, deactivation, and reactivation is stored in MongoDB and protected by authenticated access rules.',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1201,8 +1202,8 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
     final isInactive = member.status == 'inactive';
     final isPending = member.status == 'pending';
     final statusTone = isInactive
-        ? BauhausDesign.error
-        : (isPending ? BauhausDesign.warning : BauhausDesign.primary);
+        ? TerminalTheme.error
+        : (isPending ? TerminalTheme.warning : TerminalTheme.primary);
     final resendActionKey = 'resend:${member.id}';
     final isResending = _isActionInProgress(resendActionKey);
 
@@ -1231,7 +1232,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                   isPending
                       ? 'INVITE PENDING'
                       : (isInactive ? 'ACCESS PAUSED' : 'ACCESS ACTIVE'),
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -1260,7 +1261,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                 alignment: Alignment.center,
                 child: Text(
                   member.name.isEmpty ? '?' : member.name[0].toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).headlineMedium
+                  style: TerminalTheme.textTheme(context).headlineMedium
                       ?.copyWith(
                         color: statusTone,
                         fontWeight: FontWeight.w900,
@@ -1274,7 +1275,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                   children: [
                     Text(
                       member.name,
-                      style: BauhausDesign.getTextTheme(context).titleLarge
+                      style: TerminalTheme.textTheme(context).titleLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w900,
@@ -1283,7 +1284,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       '${_relationshipLabel(member.relationship)} • ${_roleLabel(member.role)}',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1325,7 +1326,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
           const SizedBox(height: BauhausDesign.space4),
           Text(
             'PERMISSION MATRIX',
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.8,
@@ -1438,7 +1439,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
         Expanded(
           child: Text(
             text,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
         ),
       ],
@@ -1456,7 +1457,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -1474,14 +1475,14 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
           children: [
             Text(
               'Family Access',
-              style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onPrimary,
               ),
             ),
             if ((widget.clientName ?? '').trim().isNotEmpty)
               Text(
                 widget.clientName!.trim(),
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onPrimary,
                 ),
               ),

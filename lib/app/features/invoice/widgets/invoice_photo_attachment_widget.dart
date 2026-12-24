@@ -9,6 +9,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/widgets/flushbar_widget.dart';
 import 'package:dotted_border/dotted_border.dart';
 import '../../../services/system_ui_service.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Widget for attaching photos to invoices
 /// Supports both gallery selection and camera capture with high quality
@@ -135,16 +136,16 @@ class _InvoicePhotoAttachmentWidgetState
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Crop Invoice Photo',
-            toolbarColor: BauhausDesign.primary,
+            toolbarColor: TerminalTheme.primary,
             toolbarWidgetColor: Theme.of(context).colorScheme.surface,
             initAspectRatio: CropAspectRatioPreset.original,
             lockAspectRatio: false,
             hideBottomControls:
                 true, // Hide bottom controls to avoid navigation bar interference
             statusBarLight: false,
-            activeControlsWidgetColor: BauhausDesign.primary,
-            cropFrameColor: BauhausDesign.primary,
-            cropGridColor: BauhausDesign.primary.withValues(alpha: 0.1),
+            activeControlsWidgetColor: TerminalTheme.primary,
+            cropFrameColor: TerminalTheme.primary,
+            cropGridColor: TerminalTheme.primary.withValues(alpha: 0.1),
             dimmedLayerColor: Colors.black.withValues(alpha: 0.1),
             showCropGrid: true,
             // Additional settings to prevent navigation bar interference
@@ -201,7 +202,7 @@ class _InvoicePhotoAttachmentWidgetState
       title: isError ? 'Error' : 'Success',
       message: message,
       context: context,
-      backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+      backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
     );
   }
 
@@ -229,7 +230,7 @@ class _InvoicePhotoAttachmentWidgetState
               const SizedBox(height: 20),
               Text(
                 'Add Invoice Photo',
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -270,19 +271,19 @@ class _InvoicePhotoAttachmentWidgetState
       leading: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: BauhausDesign.primary.withValues(alpha: 0.1),
+          color: TerminalTheme.primary.withValues(alpha: 0.1),
         ),
-        child: Icon(icon, color: BauhausDesign.primary, size: 24),
+        child: Icon(icon, color: TerminalTheme.primary, size: 24),
       ),
       title: Text(
         title,
-        style: BauhausDesign.getTextTheme(
+        style: TerminalTheme.textTheme(
           context,
         ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
         subtitle,
-        style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+        style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
@@ -299,16 +300,16 @@ class _InvoicePhotoAttachmentWidgetState
         children: [
           Row(
             children: [
-              Icon(Icons.attach_file, color: BauhausDesign.primary, size: 20),
+              Icon(Icons.attach_file, color: TerminalTheme.primary, size: 20),
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 'Invoice Attachments',
-                style: BauhausDesign.getTextTheme(context).titleMedium,
+                style: TerminalTheme.textTheme(context).titleMedium,
               ),
               const Spacer(),
               Text(
                 '${_selectedPhotos.length}/${widget.maxPhotos}',
-                style: BauhausDesign.getTextTheme(context).bodySmall,
+                style: TerminalTheme.textTheme(context).bodySmall,
               ),
             ],
           ),
@@ -351,7 +352,7 @@ class _InvoicePhotoAttachmentWidgetState
                         onTap: () => _removePhoto(index),
                         child: Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(color: BauhausDesign.error),
+                          decoration: BoxDecoration(color: TerminalTheme.error),
                           child: Icon(
                             Icons.close,
                             color: Theme.of(context).colorScheme.onError,
@@ -375,7 +376,7 @@ class _InvoicePhotoAttachmentWidgetState
               child: DottedBorder(
                 options: RoundedRectDottedBorderOptions(
                   radius: const Radius.circular(8),
-                  color: BauhausDesign.primary.withValues(alpha: 0.3),
+                  color: TerminalTheme.primary.withValues(alpha: 0.3),
                   strokeWidth: 2,
                   dashPattern: const [8, 4],
                 ),
@@ -383,12 +384,12 @@ class _InvoicePhotoAttachmentWidgetState
                   height: 80,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.primary.withValues(alpha: 0.05),
+                    color: TerminalTheme.primary.withValues(alpha: 0.05),
                   ),
                   child: _isLoading
                       ? const Center(
                           child: CircularProgressIndicator(
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                         )
                       : Column(
@@ -396,16 +397,16 @@ class _InvoicePhotoAttachmentWidgetState
                           children: [
                             Icon(
                               Icons.add_photo_alternate_outlined,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               size: 32,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Add Photo',
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodyMedium
                                   ?.copyWith(
-                                    color: BauhausDesign.primary,
+                                    color: TerminalTheme.primary,
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),

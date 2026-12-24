@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Tab 2 — the bulk-raise wizard: scope + percentage + effective date +
 /// documented reason -> no-write preview -> create draft -> apply.
@@ -201,7 +201,7 @@ class _PayrollNewAdjustmentTabState
         children: [
           Text(
             l10n.payrollNewIntro,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
@@ -290,7 +290,7 @@ class _PayrollNewAdjustmentTabState
                                 // Name (first + last) only — never id/email.
                                 '${row.employeeName ?? l10n.payrollEmployeeFallback}'
                                 '${row.payPoint != null ? '  •  ${row.payPoint}' : ''}',
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodySmall
                                     ?.copyWith(color: cs.onSurfaceVariant),
                                 maxLines: 1,
@@ -303,7 +303,7 @@ class _PayrollNewAdjustmentTabState
                               Text(
                                 '\$${row.currentBaseRate!.toStringAsFixed(2)} → '
                                 '\$${row.projectedBaseRate!.toStringAsFixed(2)}',
-                                style: BauhausDesign.neoMonoStyle(
+                                style: TerminalTheme.neoMonoStyle(
                                   context,
                                   color: cs.primary,
                                   fontSize: 12,
@@ -349,7 +349,7 @@ class _PayrollNewAdjustmentTabState
     padding: const EdgeInsets.only(bottom: 6),
     child: Text(
       text.toUpperCase(),
-      style: BauhausDesign.neoMonoStyle(
+      style: TerminalTheme.neoMonoStyle(
         context,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         fontSize: 11,

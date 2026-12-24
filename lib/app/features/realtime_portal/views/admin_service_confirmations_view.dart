@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Provider to fetch completed service history (pings the actual endpoint)
 final adminClientServiceHistoryProvider = FutureProvider.family
@@ -55,7 +56,7 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         elevation: 0,
         centerTitle: true,
         shape: Border(
@@ -173,7 +174,7 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
         children: [
           Text(
             'ACTIVE CLIENT',
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 10,
@@ -186,7 +187,7 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
             style: GoogleFonts.oswald(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               letterSpacing: 0.5,
             ),
           ),
@@ -263,12 +264,12 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                   ),
                   decoration: BoxDecoration(
                     color: hasVerification
-                        ? BauhausDesign.success.withValues(alpha: 0.2)
-                        : BauhausDesign.warning.withValues(alpha: 0.2),
+                        ? TerminalTheme.success.withValues(alpha: 0.2)
+                        : TerminalTheme.warning.withValues(alpha: 0.2),
                     border: Border.all(
                       color: hasVerification
-                          ? BauhausDesign.success
-                          : BauhausDesign.warning,
+                          ? TerminalTheme.success
+                          : TerminalTheme.warning,
                       width: 1.5,
                     ),
                     borderRadius: BorderRadius.circular(
@@ -277,11 +278,11 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                   ),
                   child: Text(
                     hasVerification ? 'VERIFIED' : 'PENDING CLIENT',
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: hasVerification
-                          ? BauhausDesign.success
-                          : BauhausDesign.warning,
+                          ? TerminalTheme.success
+                          : TerminalTheme.warning,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),
@@ -318,7 +319,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                       (index) => Icon(
                         index < service.rating ? Icons.star : Icons.star_border,
                         size: 20,
-                        color: BauhausDesign.accent,
+                        color: TerminalTheme.accent,
                       ),
                     ),
                   ),
@@ -458,7 +459,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                               style: GoogleFonts.oswald(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: BauhausDesign.primary,
+                                color: TerminalTheme.primary,
                                 letterSpacing: 1.1,
                               ),
                             ),
@@ -504,7 +505,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                             // Rating Section
                             Text(
                               'CLIENT RATING',
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11,
@@ -530,7 +531,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                             ? Icons.star
                                             : Icons.star_border,
                                         size: 28,
-                                        color: BauhausDesign.accent,
+                                        color: TerminalTheme.accent,
                                       ),
                                     ),
                                   ),
@@ -557,7 +558,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                             // Checklist Section
                             Text(
                               'COMPLETED TASK CHECKLIST',
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11,
@@ -604,7 +605,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                             ? Icons.check_box_outlined
                                             : Icons.check_box_outline_blank,
                                         color: completed
-                                            ? BauhausDesign.success
+                                            ? TerminalTheme.success
                                             : Theme.of(
                                                 context,
                                               ).colorScheme.onSurfaceVariant,
@@ -664,7 +665,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                             // Signature Section
                             Text(
                               'DIGITAL SIGNATURE VERIFICATION',
-                              style: BauhausDesign.neoMonoStyle(
+                              style: TerminalTheme.neoMonoStyle(
                                 context,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 11,
@@ -696,7 +697,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                     style: GoogleFonts.shareTechMono(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800,
-                                      color: BauhausDesign.success,
+                                      color: TerminalTheme.success,
                                     ),
                                   ),
                                   SizedBox(height: 2),
@@ -719,11 +720,11 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                 confirmation.incidents!.isNotEmpty) ...[
                               Text(
                                 'SHIFTS ALERTS / INCIDENTS',
-                                style: BauhausDesign.neoMonoStyle(
+                                style: TerminalTheme.neoMonoStyle(
                                   context,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 11,
-                                  color: BauhausDesign.warning,
+                                  color: TerminalTheme.warning,
                                 ),
                               ),
                               SizedBox(height: BauhausDesign.space2),
@@ -734,11 +735,11 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                     BauhausDesign.space4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: BauhausDesign.warning.withValues(
+                                    color: TerminalTheme.warning.withValues(
                                       alpha: 0.1,
                                     ),
                                     border: Border.all(
-                                      color: BauhausDesign.warning,
+                                      color: TerminalTheme.warning,
                                       width: 2,
                                     ),
                                   ),
@@ -750,14 +751,14 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                         children: [
                                           Icon(
                                             Icons.warning_amber_rounded,
-                                            color: BauhausDesign.warning,
+                                            color: TerminalTheme.warning,
                                           ),
                                           SizedBox(width: 8),
                                           Text(
                                             '${incident.category.toUpperCase()} (${incident.severity.toUpperCase()})',
                                             style: GoogleFonts.shareTechMono(
                                               fontWeight: FontWeight.w800,
-                                              color: BauhausDesign.warning,
+                                              color: TerminalTheme.warning,
                                             ),
                                           ),
                                         ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BauhausLoader extends StatelessWidget {
   final double size;
@@ -9,7 +9,7 @@ class BauhausLoader extends StatelessWidget {
   const BauhausLoader({
     super.key,
     this.size = 40,
-    this.color = BauhausDesign.primary,
+    this.color = TerminalTheme.primary,
   });
 
   @override

@@ -14,7 +14,7 @@ import 'package:carenest/app/features/documents/services/document_send_service.d
 import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// NDIS claiming dashboard (Phase 6): generate a Bulk Payment Request CSV for
 /// NDIA-managed claims and import the returned results file.
@@ -46,13 +46,13 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.ndisClaiming,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,

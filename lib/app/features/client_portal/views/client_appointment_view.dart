@@ -11,6 +11,7 @@ import 'client_appointment_detail_view.dart';
 import 'client_service_history_view.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 DateTime? _parseAppointmentDateTime({
   required String dateValue,
@@ -192,12 +193,12 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
           padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space3),
           decoration: BoxDecoration(
             color: isSelected
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
               color: isSelected
-                  ? BauhausDesign.primary
+                  ? TerminalTheme.primary
                   : Theme.of(context).colorScheme.outline,
               width: 1.5,
             ),
@@ -297,7 +298,7 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
         .serviceHistory;
 
     return RefreshIndicator(
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       backgroundColor: Theme.of(context).colorScheme.surface,
       onRefresh: () async {
         ref.invalidate(clientAppointmentsProvider);
@@ -355,20 +356,20 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space4),
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                color: TerminalTheme.secondary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
-                  color: BauhausDesign.secondary.withValues(alpha: 0.3),
+                  color: TerminalTheme.secondary.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: BauhausDesign.secondary),
+                  Icon(Icons.info_outline, color: TerminalTheme.secondary),
                   const SizedBox(width: BauhausDesign.space3),
                   Expanded(
                     child: Text(
                       'Please contact support to request new appointments.',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                   ),
                 ],
@@ -381,7 +382,7 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'GOT IT',
-              style: TextStyle(color: BauhausDesign.primary),
+              style: TextStyle(color: TerminalTheme.primary),
             ),
           ),
         ],
@@ -510,7 +511,7 @@ class _AppointmentCard extends StatelessWidget {
                 vertical: BauhausDesign.space1,
               ),
               decoration: BoxDecoration(
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
               ),
               child: Text(
@@ -534,15 +535,15 @@ class _AppointmentCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(BauhausDesign.space2),
           decoration: BoxDecoration(
-            color: BauhausDesign.primary.withValues(alpha: 0.1),
+            color: TerminalTheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
-              color: BauhausDesign.primary.withValues(alpha: 0.3),
+              color: TerminalTheme.primary.withValues(alpha: 0.3),
             ),
           ),
           child: Icon(
             Icons.access_time,
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             size: 18,
           ),
         ),
@@ -552,13 +553,13 @@ class _AppointmentCard extends StatelessWidget {
           children: [
             Text(
               'TIME',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             Text(
               '${appointment.startTime} - ${appointment.endTime}',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).labelLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
@@ -574,15 +575,15 @@ class _AppointmentCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(BauhausDesign.space2),
           decoration: BoxDecoration(
-            color: BauhausDesign.secondary.withValues(alpha: 0.1),
+            color: TerminalTheme.secondary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
-              color: BauhausDesign.secondary.withValues(alpha: 0.3),
+              color: TerminalTheme.secondary.withValues(alpha: 0.3),
             ),
           ),
           child: Icon(
             Icons.person_outline,
-            color: BauhausDesign.secondary,
+            color: TerminalTheme.secondary,
             size: 18,
           ),
         ),
@@ -593,13 +594,13 @@ class _AppointmentCard extends StatelessWidget {
             children: [
               Text(
                 'SUPPORT WORKER',
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               Text(
                 appointment.workerName ?? appointment.userEmail ?? '',
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                 overflow: TextOverflow.ellipsis,
@@ -635,7 +636,7 @@ class _AppointmentCard extends StatelessWidget {
           const SizedBox(width: BauhausDesign.space2),
           Text(
             'Tap to view details',
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -671,7 +672,7 @@ class _ServiceHistoryFooter extends ConsumerWidget {
               width: double.infinity,
               child: Text(
                 'No completed services yet.',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ),
           )
@@ -693,14 +694,14 @@ class _ServiceHistoryFooter extends ConsumerWidget {
                     children: [
                       Text(
                         service.serviceName,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         '${service.date} • ${service.startTime} - ${service.endTime}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -710,7 +711,7 @@ class _ServiceHistoryFooter extends ConsumerWidget {
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         'Worker: ${service.workerName}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -725,7 +726,7 @@ class _ServiceHistoryFooter extends ConsumerWidget {
                             (index) => Icon(
                               index < rating ? Icons.star : Icons.star_border,
                               size: 16,
-                              color: BauhausDesign.accent,
+                              color: TerminalTheme.accent,
                             ),
                           ),
                         ),
@@ -733,7 +734,7 @@ class _ServiceHistoryFooter extends ConsumerWidget {
                         const SizedBox(height: BauhausDesign.space2),
                         Text(
                           service.feedback!,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium,
+                          style: TerminalTheme.textTheme(context).bodyMedium,
                         ),
                       ],
                       const SizedBox(height: BauhausDesign.space3),

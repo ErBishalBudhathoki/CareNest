@@ -453,7 +453,7 @@ class ExpenseDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _ExpenseDetailViewBody(expense: expense, adminEmail: adminEmail, organizationId: organizationId, organizationName: organizationName),
     );
   }

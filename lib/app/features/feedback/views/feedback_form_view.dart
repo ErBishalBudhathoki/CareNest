@@ -9,9 +9,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:carenest/config/environment.dart';
 import 'dart:io';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// In-app feedback form for users to submit issues.
 /// Attaches device context and sends to Crashlytics.
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _FeedbackFormViewBody extends StatefulWidget {
   final String? userEmail;
   final String? initialTitle;
@@ -446,7 +446,7 @@ class FeedbackFormView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _FeedbackFormViewBody(userEmail: userEmail, initialTitle: initialTitle, initialDescription: initialDescription),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
 import 'package:carenest/app/features/schedule/models/shift_model.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class WorkerShiftCard extends StatelessWidget {
   final ShiftModel shift;
@@ -111,7 +111,7 @@ class WorkerShiftCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.onSurface,
                         width: 1.5,
@@ -125,7 +125,7 @@ class WorkerShiftCard extends StatelessWidget {
                             Icon(
                               Icons.warning_amber_rounded,
                               size: 16,
-                              color: BauhausDesign.textDark,
+                              color: TerminalTheme.textDark,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -133,7 +133,7 @@ class WorkerShiftCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: BauhausDesign.textDark,
+                                color: TerminalTheme.textDark,
                               ),
                             ),
                           ],
@@ -145,7 +145,7 @@ class WorkerShiftCard extends StatelessWidget {
                             shift.crisisJustificationNotes!,
                             style: TextStyle(
                               fontSize: 11,
-                              color: BauhausDesign.textDark,
+                              color: TerminalTheme.textDark,
                             ),
                           ),
                         ],

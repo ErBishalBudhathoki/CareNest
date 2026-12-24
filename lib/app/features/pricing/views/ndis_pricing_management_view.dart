@@ -16,6 +16,7 @@ import 'package:carenest/app/features/invoice/presentation/widgets/price_prompt_
 import 'package:carenest/app/features/pricing/views/pricing_configuration_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// NDIS Pricing Management View for the Pricing Management Dashboard
 /// Allows users to view, search, and manage custom pricing for NDIS items
@@ -43,7 +44,7 @@ class NdisPricingManagementView extends ConsumerStatefulWidget {
 
 class _NdisPricingManagementViewState
     extends ConsumerState<NdisPricingManagementView> {
-  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentRed = TerminalTheme.error;
   static const Color _accentBlue = BauhausDesign.primaryBlue;
   static const Color _accentYellow = Color(0xFFF5D000);
 
@@ -1091,11 +1092,11 @@ class _NdisPricingManagementViewState
       SnackBar(
         content: Text(
           message,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(color: Theme.of(context).colorScheme.surface),
         ),
-        backgroundColor: isError ? BauhausDesign.error : BauhausDesign.success,
+        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -1170,7 +1171,7 @@ class _NdisPricingManagementViewState
                     Expanded(
                       child: Text(
                         'NDIS PRICING',
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -1205,7 +1206,7 @@ class _NdisPricingManagementViewState
                   children: [
                     Text(
                       'PRICING ENGINE V2.1',
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1236,7 +1237,7 @@ class _NdisPricingManagementViewState
                           const SizedBox(width: 4),
                           Text(
                             'SYSTEM ACTIVE',
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(context).colorScheme.surface,
@@ -1327,7 +1328,7 @@ class _NdisPricingManagementViewState
                     isDense: true,
                     hintText: '01_002_0107_1_1',
                   ),
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -1397,7 +1398,7 @@ class _NdisPricingManagementViewState
                     : filter == 'High Intensity'
                     ? 'High Intensity'
                     : 'All Cats',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1455,7 +1456,7 @@ class _NdisPricingManagementViewState
               value: state,
               child: Text(
                 state == 'All' ? 'All Rates' : state,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1512,7 +1513,7 @@ class _NdisPricingManagementViewState
                     child: Text(
                       'Notice: Pricing shown at National NDIS rates. '
                       'Custom pricing overrides standard rates.',
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -1532,7 +1533,7 @@ class _NdisPricingManagementViewState
   Widget _buildSectionLabel(String text) {
     return Text(
       text,
-      style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+      style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
         fontWeight: FontWeight.w800,
         letterSpacing: 0.6,
@@ -1659,7 +1660,7 @@ class _NdisPricingManagementViewState
                   children: [
                     Text(
                       'PRICING ITEM',
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1671,7 +1672,7 @@ class _NdisPricingManagementViewState
                     const Spacer(),
                     Text(
                       '\$',
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1698,7 +1699,7 @@ class _NdisPricingManagementViewState
                                 item.itemName.toUpperCase(),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .headlineMedium
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1711,7 +1712,7 @@ class _NdisPricingManagementViewState
                               const SizedBox(height: 6),
                               Text(
                                 subtitle,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodySmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1763,7 +1764,7 @@ class _NdisPricingManagementViewState
                           const SizedBox(width: 8),
                           Text(
                             item.itemNumber,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelLarge
                                 ?.copyWith(
                                   color: _accentRed,
@@ -1806,7 +1807,7 @@ class _NdisPricingManagementViewState
                             ),
                             child: Text(
                               'BILLABLE RATE',
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelSmall
                                   ?.copyWith(
                                     color: Theme.of(
@@ -1825,7 +1826,7 @@ class _NdisPricingManagementViewState
                                 currentPrice > 0
                                     ? '\$${currentPrice.toStringAsFixed(2)}'
                                     : '\$0.00',
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .displaySmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1840,7 +1841,7 @@ class _NdisPricingManagementViewState
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: Text(
                                   '/ hr',
-                                  style: BauhausDesign.getTextTheme(context)
+                                  style: TerminalTheme.textTheme(context)
                                       .labelLarge
                                       ?.copyWith(
                                         color: Theme.of(
@@ -1914,7 +1915,7 @@ class _NdisPricingManagementViewState
                   // so say so rather than implying a fresh edit.
                   updatedText ?? 'LAST UPDATED: NOT RECORDED',
                   textAlign: TextAlign.center,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w800,
@@ -1942,7 +1943,7 @@ class _NdisPricingManagementViewState
       ),
       child: Text(
         label,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.4,
@@ -1970,7 +1971,7 @@ class _NdisPricingManagementViewState
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: expired ? BauhausDesign.error : BauhausDesign.warning,
+          color: expired ? TerminalTheme.error : TerminalTheme.warning,
           border: Border.all(
             color: Theme.of(context).colorScheme.onSurface,
             width: 2,
@@ -1978,7 +1979,7 @@ class _NdisPricingManagementViewState
         ),
         child: Text(
           expired ? 'LEGACY — EXPIRED $dateText' : 'LEGACY — EXPIRES $dateText',
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: expired
                 ? Theme.of(context).colorScheme.surface
                 : Theme.of(context).colorScheme.onSurface,
@@ -2018,7 +2019,7 @@ class _NdisPricingManagementViewState
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.clip,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w800,
               letterSpacing: 0,
@@ -2040,7 +2041,7 @@ class _NdisPricingManagementViewState
                 value,
                 maxLines: 1,
                 softWrap: false,
-                style: BauhausDesign.getTextTheme(context).headlineMedium
+                style: TerminalTheme.textTheme(context).headlineMedium
                     ?.copyWith(
                       color: resolvedValueColor,
                       fontWeight: FontWeight.w900,
@@ -2125,7 +2126,7 @@ class _NdisPricingManagementViewState
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Text(
               'CUSTOM PRICING OVERRIDE',
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.6,
@@ -2162,7 +2163,7 @@ class _NdisPricingManagementViewState
                                     : (hasFallbackRate
                                           ? 'FALLBACK BASE RATE'
                                           : 'NO BASE RATE FOUND'),
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .labelSmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -2181,7 +2182,7 @@ class _NdisPricingManagementViewState
                                           : AppLocalizations.of(
                                               context,
                                             )!.pleaseEnterCustomPrice),
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyLarge
                                     ?.copyWith(
                                       color:
@@ -2319,7 +2320,7 @@ class _NdisPricingManagementViewState
                             AppLocalizations.of(
                               context,
                             )!.setCustomPriceOrgLabel,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -2357,7 +2358,7 @@ class _NdisPricingManagementViewState
                           AppLocalizations.of(
                             context,
                           )!.customPriceHourlyLabel.toUpperCase(),
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w800,
@@ -2375,7 +2376,7 @@ class _NdisPricingManagementViewState
                               RegExp(r'^\d*\.?\d{0,2}'),
                             ),
                           ],
-                          style: BauhausDesign.getTextTheme(context)
+                          style: TerminalTheme.textTheme(context)
                               .headlineMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -2460,7 +2461,7 @@ class _NdisPricingManagementViewState
                     ),
                     child: Text(
                       AppLocalizations.of(context)!.customPricingAppliedOrgWide,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -2505,7 +2506,7 @@ class _NdisPricingManagementViewState
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: textColor,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.5,

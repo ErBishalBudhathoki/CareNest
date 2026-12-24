@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../models/employee_tracking_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EmployeeStatsOverview extends StatelessWidget {
   final Map<String, int> stats;
@@ -46,7 +47,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'EMPLOYEE OVERVIEW',
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
@@ -62,7 +63,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                         vertical: BauhausDesign.space1,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.accent,
+                        color: TerminalTheme.accent,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.outline,
                           width: 2,
@@ -71,7 +72,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                       ),
                       child: Text(
                         isLoading ? 'SYNCING' : 'LIVE',
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onError,
                               fontWeight: FontWeight.bold,
@@ -93,7 +94,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                 const SizedBox(height: BauhausDesign.space3),
                 Text(
                   'TOTAL HEADCOUNT',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         letterSpacing: 1.0,
@@ -105,9 +106,9 @@ class EmployeeStatsOverview extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     total.toString(),
-                    style: BauhausDesign.getTextTheme(context).displayMedium
+                    style: TerminalTheme.textTheme(context).displayMedium
                         ?.copyWith(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           fontWeight: FontWeight.bold,
                         ),
                   ),
@@ -132,14 +133,14 @@ class EmployeeStatsOverview extends StatelessWidget {
                     label: 'Active',
                     value: active.toString(),
                     icon: Icons.work,
-                    accentColor: BauhausDesign.success,
+                    accentColor: TerminalTheme.success,
                   ),
                   _NeoStatTile(
                     width: tileWidth,
                     label: 'On Break',
                     value: onBreak.toString(),
                     icon: Icons.coffee,
-                    accentColor: BauhausDesign.warning,
+                    accentColor: TerminalTheme.warning,
                   ),
                   _NeoStatTile(
                     width: tileWidth,
@@ -153,7 +154,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                     label: 'Total',
                     value: total.toString(),
                     icon: Icons.people,
-                    accentColor: BauhausDesign.primary,
+                    accentColor: TerminalTheme.primary,
                   ),
                 ],
               ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.06, end: 0);
@@ -222,7 +223,7 @@ class _NeoStatTile extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 value,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).headlineLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -230,7 +231,7 @@ class _NeoStatTile extends StatelessWidget {
             const SizedBox(height: BauhausDesign.space1),
             Text(
               label.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 0.8,
               ),
@@ -285,7 +286,7 @@ class _NeoStatusStrip extends StatelessWidget {
             Expanded(
               child: Text(
                 'No employee activity yet',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -312,7 +313,7 @@ class _NeoStatusStrip extends StatelessWidget {
         children: [
           Text(
             'STATUS STRIP',
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 0.8,
             ),
@@ -322,12 +323,12 @@ class _NeoStatusStrip extends StatelessWidget {
             children: [
               Expanded(
                 flex: safeFlex(active),
-                child: Container(height: 10, color: BauhausDesign.success),
+                child: Container(height: 10, color: TerminalTheme.success),
               ),
               const SizedBox(width: 2),
               Expanded(
                 flex: safeFlex(onBreak),
-                child: Container(height: 10, color: BauhausDesign.warning),
+                child: Container(height: 10, color: TerminalTheme.warning),
               ),
               const SizedBox(width: 2),
               Expanded(
@@ -345,12 +346,12 @@ class _NeoStatusStrip extends StatelessWidget {
             runSpacing: BauhausDesign.space1,
             children: [
               _LegendChip(
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
                 label: 'Active',
                 value: active,
               ),
               _LegendChip(
-                color: BauhausDesign.warning,
+                color: TerminalTheme.warning,
                 label: 'On Break',
                 value: onBreak,
               ),
@@ -409,7 +410,7 @@ class _LegendChip extends StatelessWidget {
           const SizedBox(width: BauhausDesign.space1),
           Text(
             '$label $value',
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -445,7 +446,7 @@ class EmployeeFilterChips extends StatelessWidget {
         children: [
           Text(
             'Filter by Status',
-            style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),

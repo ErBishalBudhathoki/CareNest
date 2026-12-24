@@ -4,6 +4,7 @@ import 'package:carenest/app/features/pricing/providers/pricing_live_data_provid
 import 'package:carenest/app/features/pricing/views/employee_pay_rate_view.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ServiceRateManagementView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -25,7 +26,7 @@ class ServiceRateManagementView extends ConsumerStatefulWidget {
 class _ServiceRateManagementViewState
     extends ConsumerState<ServiceRateManagementView>
     with SingleTickerProviderStateMixin {
-  static const Color _accentRed = BauhausDesign.error;
+  static const Color _accentRed = TerminalTheme.error;
   static const Color _accentBlue = BauhausDesign.primaryBlue;
 
   late final TabController _tabController;
@@ -90,7 +91,7 @@ class _ServiceRateManagementViewState
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: RefreshIndicator(
         onRefresh: _refresh,
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _buildHeader(l10n)),
@@ -177,7 +178,7 @@ class _ServiceRateManagementViewState
                     Expanded(
                       child: Text(
                         l10n.serviceRateManagementTitle,
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -213,7 +214,7 @@ class _ServiceRateManagementViewState
                     Expanded(
                       child: Text(
                         l10n.serviceRateManagementSubtitle,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w700,
@@ -234,7 +235,7 @@ class _ServiceRateManagementViewState
                       ),
                       child: Text(
                         l10n.systemActive.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
                               fontWeight: FontWeight.w800,
@@ -287,7 +288,7 @@ class _ServiceRateManagementViewState
             controller: _searchController,
             decoration: InputDecoration(
               hintText: l10n.searchServiceRatesHint,
-              hintStyle: BauhausDesign.getTextTheme(context).bodySmall
+              hintStyle: TerminalTheme.textTheme(context).bodySmall
                   ?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -370,7 +371,7 @@ class _ServiceRateManagementViewState
                         ? AppLocalizations.of(context)!.allFilter
                         : option,
                     overflow: TextOverflow.ellipsis,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
@@ -400,19 +401,19 @@ class _ServiceRateManagementViewState
         'title': l10n.totalServicesLabel,
         'value': isLoading ? '--' : total.toString(),
         'icon': Icons.people_alt_outlined,
-        'color': BauhausDesign.secondary,
+        'color': TerminalTheme.secondary,
       },
       {
         'title': l10n.activeRatesLabel,
         'value': isLoading ? '--' : configured.toString(),
         'icon': Icons.check_circle_outline,
-        'color': BauhausDesign.success,
+        'color': TerminalTheme.success,
       },
       {
         'title': l10n.pendingUpdatesLabel,
         'value': isLoading ? '--' : missing.toString(),
         'icon': Icons.warning_amber_outlined,
-        'color': BauhausDesign.warning,
+        'color': TerminalTheme.warning,
       },
       {
         'title': l10n.moduleMetricAvgBaseRate,
@@ -420,7 +421,7 @@ class _ServiceRateManagementViewState
             ? '--'
             : (avgRate > 0 ? '\$${avgRate.toStringAsFixed(2)}' : l10n.naLabel),
         'icon': Icons.attach_money_outlined,
-        'color': BauhausDesign.info,
+        'color': TerminalTheme.info,
       },
     ];
 
@@ -475,7 +476,7 @@ class _ServiceRateManagementViewState
                       stat['value'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w900,
@@ -485,7 +486,7 @@ class _ServiceRateManagementViewState
                       stat['title'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -522,7 +523,7 @@ class _ServiceRateManagementViewState
         labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         labelColor: Theme.of(context).colorScheme.surface,
         unselectedLabelColor: Theme.of(context).colorScheme.onSurface,
-        labelStyle: BauhausDesign.getTextTheme(
+        labelStyle: TerminalTheme.textTheme(
           context,
         ).labelSmall?.copyWith(fontWeight: FontWeight.w900),
         tabs: [
@@ -548,7 +549,7 @@ class _ServiceRateManagementViewState
       return Center(
         child: Text(
           emptyTitle ?? l10n.moduleNoDataYet,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -582,7 +583,7 @@ class _ServiceRateManagementViewState
                       employee.name.isEmpty ? employee.email : employee.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w900,
@@ -593,7 +594,7 @@ class _ServiceRateManagementViewState
                       employee.email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -605,7 +606,7 @@ class _ServiceRateManagementViewState
                       '${employee.stream ?? l10n.naLabel} · ${employee.employmentType ?? l10n.naLabel}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -622,11 +623,11 @@ class _ServiceRateManagementViewState
                     hasRate
                         ? '\$${employee.payRate.toStringAsFixed(2)}'
                         : l10n.naLabel,
-                    style: BauhausDesign.getTextTheme(context).labelLarge
+                    style: TerminalTheme.textTheme(context).labelLarge
                         ?.copyWith(
                           color: hasRate
-                              ? BauhausDesign.success
-                              : BauhausDesign.warning,
+                              ? TerminalTheme.success
+                              : TerminalTheme.warning,
                           fontWeight: FontWeight.w900,
                         ),
                   ),
@@ -639,7 +640,7 @@ class _ServiceRateManagementViewState
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.onSurface,
                           width: 2,
@@ -647,7 +648,7 @@ class _ServiceRateManagementViewState
                       ),
                       child: Text(
                         l10n.configure.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onPrimary,
                               fontWeight: FontWeight.w800,
@@ -674,7 +675,7 @@ class _ServiceRateManagementViewState
       return Center(
         child: Text(
           l10n.moduleNoDataYet,
-          style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -720,7 +721,7 @@ class _ServiceRateManagementViewState
                   entry.key,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -729,16 +730,16 @@ class _ServiceRateManagementViewState
               ),
               Text(
                 '${entry.value.length}',
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
-                  color: BauhausDesign.info,
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
+                  color: TerminalTheme.info,
                   fontWeight: FontWeight.w900,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 avgRate > 0 ? '\$${avgRate.toStringAsFixed(2)}' : l10n.naLabel,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
-                  color: BauhausDesign.success,
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
+                  color: TerminalTheme.success,
                   fontWeight: FontWeight.w900,
                 ),
               ),

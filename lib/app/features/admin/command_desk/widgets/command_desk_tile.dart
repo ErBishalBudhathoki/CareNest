@@ -4,6 +4,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum CommandDeskTileVariant {
   /// Launcher grid: colour card with title, subtitle, badge and a large 3D
@@ -64,7 +65,7 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
     // fill) needs a light outline to separate from dark-theme surfaces.
     final border = background.computeLuminance() < 0.05
         ? foreground
-        : BauhausDesign.textDark;
+        : TerminalTheme.textDark;
 
     return Material(
       color: Colors.transparent,

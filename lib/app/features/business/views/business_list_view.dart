@@ -8,6 +8,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BusinessListView extends ConsumerStatefulWidget {
   const BusinessListView({super.key});
@@ -40,7 +41,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.sessionDataMissing),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return null;
@@ -64,13 +65,13 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
     required String message,
     required IconData icon,
     required String confirmText,
-    Color headerColor = BauhausDesign.primary,
+    Color headerColor = TerminalTheme.primary,
     BauhausActionVariant confirmVariant = BauhausActionVariant.primary,
   }) async {
     final colorScheme = Theme.of(context).colorScheme;
-    final headerForeground = headerColor == BauhausDesign.error
+    final headerForeground = headerColor == TerminalTheme.error
         ? colorScheme.onError
-        : headerColor == BauhausDesign.secondary
+        : headerColor == TerminalTheme.secondary
         ? colorScheme.onSecondary
         : colorScheme.onPrimary;
 
@@ -119,7 +120,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                       Expanded(
                         child: Text(
                           title.toUpperCase(),
-                          style: BauhausDesign.getTextTheme(dialogContext)
+                          style: TerminalTheme.textTheme(dialogContext)
                               .titleMedium
                               ?.copyWith(
                                 color: headerForeground,
@@ -135,7 +136,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                   padding: const EdgeInsets.all(BauhausDesign.space4),
                   child: Text(
                     message,
-                    style: BauhausDesign.getTextTheme(dialogContext).bodyMedium
+                    style: TerminalTheme.textTheme(dialogContext).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -190,7 +191,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
           content: Text(
             AppLocalizations.of(context)!.cannotEditBusinessMissingId,
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -240,7 +241,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                         vertical: BauhausDesign.space3,
                       ),
                       decoration: BoxDecoration(
-                        color: BauhausDesign.secondary,
+                        color: TerminalTheme.secondary,
                         border: Border(
                           bottom: BorderSide(
                             color: Theme.of(context).colorScheme.outline,
@@ -259,7 +260,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                           Expanded(
                             child: Text(
                               'EDIT BUSINESS',
-                              style: BauhausDesign.getTextTheme(dialogContext)
+                              style: TerminalTheme.textTheme(dialogContext)
                                   .titleMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -427,7 +428,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                                           SnackBar(
                                             content: Text(message),
                                             backgroundColor:
-                                                BauhausDesign.success,
+                                                TerminalTheme.success,
                                           ),
                                         );
                                       } catch (e) {
@@ -441,7 +442,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                                               'Failed to update business: $e',
                                             ),
                                             backgroundColor:
-                                                BauhausDesign.error,
+                                                TerminalTheme.error,
                                           ),
                                         );
                                       } finally {
@@ -485,7 +486,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
           content: Text(
             AppLocalizations.of(context)!.cannotDeleteBusinessMissingId,
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       return;
@@ -496,7 +497,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
       message:
           'This will remove ${business.businessName} from active businesses.',
       icon: Icons.delete_forever_outlined,
-      headerColor: BauhausDesign.error,
+      headerColor: TerminalTheme.error,
       confirmText: 'Delete',
       confirmVariant: BauhausActionVariant.error,
     );
@@ -518,7 +519,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
     } catch (e) {
@@ -526,7 +527,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to delete business: $e'),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     }
@@ -543,13 +544,13 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
       appBar: AppBar(
         title: Text(
           l10n.businessesTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -621,7 +622,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
             padding: EdgeInsets.only(bottom: BauhausDesign.space4),
             child: Text(
               l10n.businessesSubtitle,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -653,12 +654,12 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
               Container(
                 padding: EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary.withValues(alpha: 0.1),
+                  color: TerminalTheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                 ),
                 child: Icon(
                   Icons.business,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   size: 24,
                 ),
               ),
@@ -669,7 +670,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                   children: [
                     Text(
                       business.businessName,
-                      style: BauhausDesign.getTextTheme(context).titleMedium
+                      style: TerminalTheme.textTheme(context).titleMedium
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -678,7 +679,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
                     SizedBox(height: BauhausDesign.space1),
                     Text(
                       business.businessEmail,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -766,7 +767,7 @@ class _BusinessListViewState extends ConsumerState<BusinessListView> {
         Expanded(
           child: Text(
             text,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
             maxLines: 1,

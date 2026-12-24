@@ -17,6 +17,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'client_invoice_detail_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ClientPortalDashboard extends StatelessWidget {
   final String? clientId;
@@ -202,8 +203,8 @@ class _ClientPortalDashboardBodyState
       SnackBar(
         content: Text(message),
         backgroundColor: isSuccess
-            ? BauhausDesign.success
-            : BauhausDesign.error,
+            ? TerminalTheme.success
+            : TerminalTheme.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -240,7 +241,7 @@ class _ClientPortalDashboardBodyState
             ),
           )
         : RefreshIndicator(
-            color: BauhausDesign.primary,
+            color: TerminalTheme.primary,
             backgroundColor: Theme.of(context).colorScheme.surface,
             onRefresh: () async {
               if (widget.clientId != null) {
@@ -344,18 +345,18 @@ class _ClientPortalDashboardBodyState
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.warning.withValues(alpha: 0.14),
+                      color: TerminalTheme.warning.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(
                         BauhausDesign.radiusSm,
                       ),
                       border: Border.all(
-                        color: BauhausDesign.warning.withValues(alpha: 0.35),
+                        color: TerminalTheme.warning.withValues(alpha: 0.35),
                       ),
                     ),
                     child: const Icon(
                       Icons.family_restroom_outlined,
                       size: 24,
-                      color: BauhausDesign.warning,
+                      color: TerminalTheme.warning,
                     ),
                   ),
                   const SizedBox(width: BauhausDesign.space3),
@@ -365,14 +366,14 @@ class _ClientPortalDashboardBodyState
                       children: [
                         Text(
                           'Share visibility without losing control',
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).headlineMedium,
                         ),
                         const SizedBox(height: BauhausDesign.space1),
                         Text(
                           'Invite family members, manage permissions, and decide who can view appointments, messages, location, and service approvals.',
-                          style: BauhausDesign.getTextTheme(context).bodyMedium
+                          style: TerminalTheme.textTheme(context).bodyMedium
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
@@ -435,7 +436,7 @@ class _ClientPortalDashboardBodyState
       ),
       child: Text(
         label,
-        style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
+        style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w700,
         ),
@@ -448,7 +449,7 @@ class _ClientPortalDashboardBodyState
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space4),
       decoration: BoxDecoration(
-        color: BauhausDesign.primary,
+        color: TerminalTheme.primary,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -539,12 +540,12 @@ class _ClientPortalDashboardBodyState
                   const SizedBox(height: BauhausDesign.space3),
                   Text(
                     'No Appointments Today',
-                    style: BauhausDesign.getTextTheme(context).headlineMedium,
+                    style: TerminalTheme.textTheme(context).headlineMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space1),
                   Text(
                     'Newly assigned shifts will appear automatically.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -571,15 +572,15 @@ class _ClientPortalDashboardBodyState
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space3),
               decoration: BoxDecoration(
-                color: BauhausDesign.success.withValues(alpha: 0.1),
+                color: TerminalTheme.success.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
-                  color: BauhausDesign.success.withValues(alpha: 0.3),
+                  color: TerminalTheme.success.withValues(alpha: 0.3),
                 ),
               ),
               child: Icon(
                 Icons.access_time,
-                color: BauhausDesign.success,
+                color: TerminalTheme.success,
                 size: 24,
               ),
             ),
@@ -598,7 +599,7 @@ class _ClientPortalDashboardBodyState
                   ),
                   Text(
                     '${appointment.workerName} - ${appointment.serviceName}',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -678,32 +679,32 @@ class _ClientPortalDashboardBodyState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                  color: TerminalTheme.secondary.withValues(alpha: 0.1),
                   border: Border.all(
-                    color: BauhausDesign.secondary.withValues(alpha: 0.3),
+                    color: TerminalTheme.secondary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.location_on_outlined,
                   size: 40,
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 hasAppointment ? 'Track Your Worker' : 'No Active Appointments',
-                style: BauhausDesign.getTextTheme(context).headlineMedium,
+                style: TerminalTheme.textTheme(context).headlineMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: BauhausDesign.space2),
               Text(
                 helperText,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color:
                       hasAppointment &&
                           !hasVisibleLocation &&
                           statusMessage.isNotEmpty
-                      ? BauhausDesign.error
+                      ? TerminalTheme.error
                       : Theme.of(context).colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
@@ -727,20 +728,20 @@ class _ClientPortalDashboardBodyState
                     children: [
                       Text(
                         'Last Visible Location',
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).labelLarge?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: BauhausDesign.space2),
                       Text(
                         '${location.workerName} • ETA: ${location.eta ?? 'N/A'}',
-                        style: BauhausDesign.getTextTheme(context).bodyMedium,
+                        style: TerminalTheme.textTheme(context).bodyMedium,
                       ),
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         'Lat: ${location.latitude.toStringAsFixed(6)}, '
                         'Lng: ${location.longitude.toStringAsFixed(6)}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
@@ -749,7 +750,7 @@ class _ClientPortalDashboardBodyState
                       if (location.distanceRemaining != null)
                         Text(
                           'Distance: ${location.distanceRemaining!.toStringAsFixed(2)} km',
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
@@ -757,7 +758,7 @@ class _ClientPortalDashboardBodyState
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         'Updated: ${location.lastUpdated ?? location.timestamp}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -846,21 +847,21 @@ class _ClientPortalDashboardBodyState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.warning.withValues(alpha: 0.1),
+                  color: TerminalTheme.warning.withValues(alpha: 0.1),
                   border: Border.all(
-                    color: BauhausDesign.warning.withValues(alpha: 0.3),
+                    color: TerminalTheme.warning.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.message_outlined,
                   size: 40,
-                  color: BauhausDesign.warning,
+                  color: TerminalTheme.warning,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 'Secure Shift Messaging',
-                style: BauhausDesign.getTextTheme(context).headlineMedium,
+                style: TerminalTheme.textTheme(context).headlineMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: BauhausDesign.space2),
@@ -868,7 +869,7 @@ class _ClientPortalDashboardBodyState
                 appointment != null
                     ? 'Connected to ${appointment.workerName} for today\'s scheduled service.'
                     : 'No assigned shift available for secure messaging.',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
@@ -922,21 +923,21 @@ class _ClientPortalDashboardBodyState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.accent.withValues(alpha: 0.1),
+                  color: TerminalTheme.accent.withValues(alpha: 0.1),
                   border: Border.all(
-                    color: BauhausDesign.accent.withValues(alpha: 0.3),
+                    color: TerminalTheme.accent.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.star_outline,
                   size: 40,
-                  color: BauhausDesign.accent,
+                  color: TerminalTheme.accent,
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 'Share Your Experience',
-                style: BauhausDesign.getTextTheme(context).headlineMedium,
+                style: TerminalTheme.textTheme(context).headlineMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: BauhausDesign.space2),
@@ -944,7 +945,7 @@ class _ClientPortalDashboardBodyState
                 feedbackAppointment != null
                     ? 'Rate your completed service with ${feedbackAppointment.workerName}.'
                     : 'Feedback unlocks after a shift has finished.',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
@@ -987,9 +988,9 @@ class _ClientPortalDashboardBodyState
               children: [
                 Text(
                   'Unable to load invoices.',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
-                  ).bodyMedium?.copyWith(color: BauhausDesign.error),
+                  ).bodyMedium?.copyWith(color: TerminalTheme.error),
                 ),
                 const SizedBox(height: BauhausDesign.space3),
                 BauhausActionButton(
@@ -1006,7 +1007,7 @@ class _ClientPortalDashboardBodyState
                   width: double.infinity,
                   child: Text(
                     'No invoices available yet.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   ),
                 ),
               );
@@ -1035,12 +1036,12 @@ class _ClientPortalDashboardBodyState
                         Container(
                           padding: const EdgeInsets.all(BauhausDesign.space3),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.primary.withValues(alpha: 0.1),
+                            color: TerminalTheme.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(
                               BauhausDesign.radiusSm,
                             ),
                             border: Border.all(
-                              color: BauhausDesign.primary.withValues(
+                              color: TerminalTheme.primary.withValues(
                                 alpha: 0.3,
                               ),
                             ),
@@ -1048,7 +1049,7 @@ class _ClientPortalDashboardBodyState
                           child: const Icon(
                             Icons.receipt_long_outlined,
                             size: 22,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                         ),
                         const SizedBox(width: BauhausDesign.space3),
@@ -1058,14 +1059,14 @@ class _ClientPortalDashboardBodyState
                             children: [
                               Text(
                                 invoice.invoiceNumber,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .labelLarge
                                     ?.copyWith(fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(height: BauhausDesign.space1),
                               Text(
                                 'Total: $total',
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodySmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1082,14 +1083,14 @@ class _ClientPortalDashboardBodyState
                             vertical: BauhausDesign.space1,
                           ),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.secondary,
+                            color: TerminalTheme.secondary,
                             borderRadius: BorderRadius.circular(
                               BauhausDesign.radiusXs,
                             ),
                           ),
                           child: Text(
                             status.toUpperCase(),
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -1144,15 +1145,15 @@ class _ClientPortalDashboardBodyState
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space3),
               decoration: BoxDecoration(
-                color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                color: TerminalTheme.secondary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
-                  color: BauhausDesign.secondary.withValues(alpha: 0.3),
+                  color: TerminalTheme.secondary.withValues(alpha: 0.3),
                 ),
               ),
               child: Icon(
                 Icons.calendar_today_outlined,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 size: 20,
               ),
             ),
@@ -1163,13 +1164,13 @@ class _ClientPortalDashboardBodyState
                 children: [
                   Text(
                     appointment.date,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).labelLarge?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   Text(
                     '${appointment.workerName} - ${appointment.serviceName}',
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -1207,7 +1208,7 @@ class _ClientPortalDashboardBodyState
               width: double.infinity,
               child: Text(
                 'No completed services yet.',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
             ),
           )
@@ -1229,14 +1230,14 @@ class _ClientPortalDashboardBodyState
                     children: [
                       Text(
                         service.serviceName,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         '${service.date} • ${service.startTime} - ${service.endTime}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -1244,7 +1245,7 @@ class _ClientPortalDashboardBodyState
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         'Worker: ${service.workerName}',
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -1257,7 +1258,7 @@ class _ClientPortalDashboardBodyState
                             (index) => Icon(
                               index < rating ? Icons.star : Icons.star_border,
                               size: 16,
-                              color: BauhausDesign.accent,
+                              color: TerminalTheme.accent,
                             ),
                           ),
                         ),
@@ -1265,7 +1266,7 @@ class _ClientPortalDashboardBodyState
                         const SizedBox(height: BauhausDesign.space2),
                         Text(
                           service.feedback!,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium,
+                          style: TerminalTheme.textTheme(context).bodyMedium,
                         ),
                       ],
                       const SizedBox(height: BauhausDesign.space3),
@@ -1416,7 +1417,7 @@ class _PriceChangesSection extends ConsumerWidget {
           BauhausCard(
             child: Text(
               l10n.priceConsentsSectionAllDone,
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
@@ -1506,7 +1507,7 @@ class _PriceChangeConsentCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   change.title,
-                  style: BauhausDesign.getTextTheme(context).titleSmall
+                  style: TerminalTheme.textTheme(context).titleSmall
                       ?.copyWith(
                         color: cs.onSurface,
                         fontWeight: FontWeight.w700,
@@ -1521,7 +1522,7 @@ class _PriceChangeConsentCard extends ConsumerWidget {
           Text(
             '${l10n.priceConsentsEffective}: '
             '${change.effectiveDate != null ? DateFormat.yMMMd().format(change.effectiveDate!.toLocal()) : '—'}',
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               color: cs.onSurfaceVariant,
               fontSize: 12,
@@ -1530,7 +1531,7 @@ class _PriceChangeConsentCard extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             change.description,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).bodySmall?.copyWith(color: cs.onSurfaceVariant),
             maxLines: 4,

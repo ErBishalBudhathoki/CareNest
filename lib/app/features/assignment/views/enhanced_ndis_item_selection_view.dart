@@ -17,6 +17,7 @@ import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
 import 'package:carenest/app/features/pricing/widgets/regional_price_editor.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EnhancedNdisItemSelectionResult {
   final NDISItem ndisItem;
@@ -813,13 +814,13 @@ class _EnhancedNdisItemSelectionViewState
       appBar: AppBar(
         title: Text(
           'Select NDIS Item',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -852,7 +853,7 @@ class _EnhancedNdisItemSelectionViewState
                     Expanded(
                       child: Text(
                         'Show legacy catalogue items',
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -878,24 +879,24 @@ class _EnhancedNdisItemSelectionViewState
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space4),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.primary.withValues(alpha: 0.1),
+                    color: TerminalTheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                     border: Border.all(
-                      color: BauhausDesign.primary.withValues(alpha: 0.2),
+                      color: TerminalTheme.primary.withValues(alpha: 0.2),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.info_outline,
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         size: 20,
                       ),
                       const SizedBox(width: BauhausDesign.space3),
                       Expanded(
                         child: Text(
                           AppLocalizations.of(context)!.pricingCapsNotice,
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 color: Theme.of(
                                   context,
@@ -911,16 +912,16 @@ class _EnhancedNdisItemSelectionViewState
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              BauhausDesign.primary,
+                              TerminalTheme.primary,
                             ),
                           ),
                         ),
                         const SizedBox(width: BauhausDesign.space2),
                         Text(
                           'Loading...',
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
-                          ).labelSmall?.copyWith(color: BauhausDesign.primary),
+                          ).labelSmall?.copyWith(color: TerminalTheme.primary),
                         ),
                       ],
                     ],
@@ -976,7 +977,7 @@ class _EnhancedNdisItemSelectionViewState
           vertical: BauhausDesign.space1,
         ),
         decoration: BoxDecoration(
-          color: expired ? BauhausDesign.error : BauhausDesign.warning,
+          color: expired ? TerminalTheme.error : TerminalTheme.warning,
           border: Border.all(
             color: Theme.of(context).colorScheme.outline,
             width: 1.5,
@@ -984,7 +985,7 @@ class _EnhancedNdisItemSelectionViewState
         ),
         child: Text(
           expired ? 'LEGACY — EXPIRED $dateText' : 'LEGACY — EXPIRES $dateText',
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: expired
                 ? Theme.of(context).colorScheme.surface
                 : Theme.of(context).colorScheme.onSurface,
@@ -1027,14 +1028,14 @@ class _EnhancedNdisItemSelectionViewState
                         children: [
                           Text(
                             item.itemName,
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: BauhausDesign.space1),
                           Text(
                             item.itemNumber,
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -1056,10 +1057,10 @@ class _EnhancedNdisItemSelectionViewState
                                 ),
                                 decoration: BoxDecoration(
                                   color: exceedsCap
-                                      ? BauhausDesign.warning.withValues(
+                                      ? TerminalTheme.warning.withValues(
                                           alpha: 0.1,
                                         )
-                                      : BauhausDesign.success.withValues(
+                                      : TerminalTheme.success.withValues(
                                           alpha: 0.1,
                                         ),
                                   borderRadius: BorderRadius.circular(
@@ -1068,12 +1069,12 @@ class _EnhancedNdisItemSelectionViewState
                                 ),
                                 child: Text(
                                   '\$${currentPrice.toStringAsFixed(2)}/hr',
-                                  style: BauhausDesign.getTextTheme(context)
+                                  style: TerminalTheme.textTheme(context)
                                       .labelSmall
                                       ?.copyWith(
                                         color: exceedsCap
-                                            ? BauhausDesign.warning
-                                            : BauhausDesign.success,
+                                            ? TerminalTheme.warning
+                                            : TerminalTheme.success,
                                         fontWeight: FontWeight.w700,
                                       ),
                                 ),
@@ -1081,7 +1082,7 @@ class _EnhancedNdisItemSelectionViewState
                               const SizedBox(width: BauhausDesign.space2),
                               Text(
                                 pricingSource,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .labelSmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -1095,7 +1096,7 @@ class _EnhancedNdisItemSelectionViewState
                           const SizedBox(height: BauhausDesign.space1),
                           Text(
                             _formatRegionalCaps(item),
-                            style: BauhausDesign.getTextTheme(context)
+                            style: TerminalTheme.textTheme(context)
                                 .labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -1115,7 +1116,7 @@ class _EnhancedNdisItemSelectionViewState
                                 ? Icons.expand_less
                                 : Icons.attach_money,
                             color: showOverride
-                                ? BauhausDesign.primary
+                                ? TerminalTheme.primary
                                 : Theme.of(
                                     context,
                                   ).colorScheme.onSurfaceVariant,
@@ -1169,8 +1170,8 @@ class _EnhancedNdisItemSelectionViewState
     final isClientScopeSelected = _isClientScopeSelected(item.itemNumber);
     final scopeLabel = isClientScopeSelected ? 'CLIENT-SPECIFIC' : 'ORG-WIDE';
     final scopeColor = isClientScopeSelected
-        ? BauhausDesign.secondary
-        : BauhausDesign.warning;
+        ? TerminalTheme.secondary
+        : TerminalTheme.warning;
     final scopeTextColor = isClientScopeSelected
         ? Theme.of(context).colorScheme.surface
         : Theme.of(context).colorScheme.onSurface;
@@ -1226,7 +1227,7 @@ class _EnhancedNdisItemSelectionViewState
                 ),
                 child: Text(
                   scopeLabel,
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     fontSize: 11,
                     color: scopeTextColor,
@@ -1239,7 +1240,7 @@ class _EnhancedNdisItemSelectionViewState
               Expanded(
                 child: Text(
                   'CUSTOM PRICE OVERRIDE',
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -1267,7 +1268,7 @@ class _EnhancedNdisItemSelectionViewState
                     children: [
                       Text(
                         'CAP RATE',
-                        style: BauhausDesign.neoMonoStyle(
+                        style: TerminalTheme.neoMonoStyle(
                           context,
                           fontSize: 10,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1279,9 +1280,9 @@ class _EnhancedNdisItemSelectionViewState
                         cappedPrice == null
                             ? AppLocalizations.of(context)!.naLabel
                             : '\$${cappedPrice.toStringAsFixed(2)}/hr',
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
@@ -1305,7 +1306,7 @@ class _EnhancedNdisItemSelectionViewState
                     children: [
                       Text(
                         'CURRENT',
-                        style: BauhausDesign.neoMonoStyle(
+                        style: TerminalTheme.neoMonoStyle(
                           context,
                           fontSize: 10,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1315,9 +1316,9 @@ class _EnhancedNdisItemSelectionViewState
                       const SizedBox(height: BauhausDesign.space1),
                       Text(
                         '\$${currentPrice.toStringAsFixed(2)}/hr',
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
-                              color: BauhausDesign.secondary,
+                              color: TerminalTheme.secondary,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
@@ -1365,7 +1366,7 @@ class _EnhancedNdisItemSelectionViewState
                   child: _buildSavedPriceTile(
                     label: 'ORG SAVED',
                     price: orgSavedPrice,
-                    accent: BauhausDesign.warning,
+                    accent: TerminalTheme.warning,
                   ),
                 ),
                 const SizedBox(width: BauhausDesign.space2),
@@ -1373,7 +1374,7 @@ class _EnhancedNdisItemSelectionViewState
                   child: _buildSavedPriceTile(
                     label: 'CLIENT SAVED',
                     price: clientSavedPrice,
-                    accent: BauhausDesign.secondary,
+                    accent: TerminalTheme.secondary,
                   ),
                 ),
               ],
@@ -1417,7 +1418,7 @@ class _EnhancedNdisItemSelectionViewState
                     Expanded(
                       child: Text(
                         'Enable custom price for this support item',
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: toggleTextColor,
                               fontWeight: FontWeight.w600,
@@ -1456,31 +1457,31 @@ class _EnhancedNdisItemSelectionViewState
                 prefixIcon: const Icon(Icons.attach_money),
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surface,
-                labelStyle: BauhausDesign.getTextTheme(context).bodyMedium
+                labelStyle: TerminalTheme.textTheme(context).bodyMedium
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
                     ),
-                floatingLabelStyle: BauhausDesign.getTextTheme(context)
+                floatingLabelStyle: TerminalTheme.textTheme(context)
                     .bodyMedium
                     ?.copyWith(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       fontWeight: FontWeight.w700,
                     ),
-                hintStyle: BauhausDesign.getTextTheme(context).bodyMedium
+                hintStyle: TerminalTheme.textTheme(context).bodyMedium
                     ?.copyWith(
                       color: Theme.of(
                         context,
                       ).colorScheme.onSurface.withValues(alpha: 0.96),
                     ),
-                helperStyle: BauhausDesign.getTextTheme(context).labelMedium
+                helperStyle: TerminalTheme.textTheme(context).labelMedium
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w500,
                     ),
                 prefixIconColor: Theme.of(context).colorScheme.onSurface,
               ),
-              style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
@@ -1490,14 +1491,14 @@ class _EnhancedNdisItemSelectionViewState
               width: double.infinity,
               padding: const EdgeInsets.all(BauhausDesign.space2),
               decoration: BoxDecoration(
-                color: BauhausDesign.warning.withValues(alpha: 0.12),
-                border: Border.all(color: BauhausDesign.warning, width: 2),
+                color: TerminalTheme.warning.withValues(alpha: 0.12),
+                border: Border.all(color: TerminalTheme.warning, width: 2),
               ),
               child: Text(
                 isClientScopeSelected
                     ? 'Saved as CLIENT-SPECIFIC pricing for this organization.'
                     : 'Saved as ORGANIZATION-WIDE pricing.',
-                style: BauhausDesign.getTextTheme(context).labelMedium
+                style: TerminalTheme.textTheme(context).labelMedium
                     ?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
@@ -1729,7 +1730,7 @@ class _EnhancedNdisItemSelectionViewState
                       },
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   shadowColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(
@@ -1753,7 +1754,7 @@ class _EnhancedNdisItemSelectionViewState
                         isClientScopeSelected
                             ? 'SAVE CLIENT PRICE'
                             : 'SAVE ORG PRICE',
-                        style: BauhausDesign.neoMonoStyle(context).copyWith(
+                        style: TerminalTheme.neoMonoStyle(context).copyWith(
                           color: Theme.of(context).colorScheme.onPrimary,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.0,
@@ -1775,8 +1776,8 @@ class _EnhancedNdisItemSelectionViewState
   }) {
     final isSelected = scope == selectedScope;
     final selectedColor = scope == _scopeClient
-        ? BauhausDesign.secondary
-        : BauhausDesign.warning;
+        ? TerminalTheme.secondary
+        : TerminalTheme.warning;
     final backgroundColor = isSelected
         ? selectedColor
         : Theme.of(context).colorScheme.surface;
@@ -1802,7 +1803,7 @@ class _EnhancedNdisItemSelectionViewState
           ),
           child: Text(
             label,
-            style: BauhausDesign.neoMonoStyle(context).copyWith(
+            style: TerminalTheme.neoMonoStyle(context).copyWith(
               color: textColor,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
@@ -1832,7 +1833,7 @@ class _EnhancedNdisItemSelectionViewState
         children: [
           Text(
             label,
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               fontSize: 10,
               color: Theme.of(context).colorScheme.onSurface,
@@ -1843,7 +1844,7 @@ class _EnhancedNdisItemSelectionViewState
           const SizedBox(height: BauhausDesign.space1),
           Text(
             price != null ? '\$${price.toStringAsFixed(2)}/hr' : 'Not set',
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w700,
             ),
@@ -1865,7 +1866,7 @@ class _EnhancedNdisItemSelectionViewState
       // The menu overlay and the selected/child text both need explicit themed
       // colours, otherwise the popup renders on a light plane with light text.
       dropdownColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-      style: BauhausDesign.getTextTheme(
+      style: TerminalTheme.textTheme(
         context,
       ).bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface),
       iconEnabledColor: Theme.of(context).colorScheme.onSurface,
@@ -1878,7 +1879,7 @@ class _EnhancedNdisItemSelectionViewState
             value: region,
             child: Text(
               pricingRegionLabel(l10n, region),
-              style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),

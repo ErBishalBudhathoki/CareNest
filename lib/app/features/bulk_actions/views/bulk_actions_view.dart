@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
@@ -12,6 +11,7 @@ import 'package:carenest/app/features/timesheet/repositories/timesheet_repositor
 import 'package:carenest/app/features/schedule/models/shift_model.dart';
 import 'package:carenest/app/features/auth/models/user_model.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Bulk Actions View - Tabbed interface for all bulk operations.
 /// Every tab loads live data and calls the real bulk endpoints; there are
@@ -52,13 +52,13 @@ class _BulkActionsViewState extends ConsumerState<BulkActionsView>
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.bulkActions,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -125,7 +125,7 @@ Widget _buildTabError(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 48, color: BauhausDesign.error),
+          const Icon(Icons.error_outline, size: 48, color: TerminalTheme.error),
           const SizedBox(height: 12),
           Text(
             message,
@@ -141,7 +141,7 @@ Widget _buildTabError(
             icon: const Icon(Icons.refresh, size: 20),
             label: Text(AppLocalizations.of(context)!.retryCaps),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.primary,
+              backgroundColor: TerminalTheme.primary,
               foregroundColor: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
@@ -233,7 +233,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
               result.totalRequested.toString(),
             ),
           ),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       setState(() => _selectedTimesheets.clear());
@@ -243,7 +243,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {
@@ -273,7 +273,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
               result.totalRequested.toString(),
             ),
           ),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
       setState(() => _selectedTimesheets.clear());
@@ -283,7 +283,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {
@@ -311,7 +311,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
           ElevatedButton(
             onPressed: () => Navigator.pop(context, controller.text),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
             ),
             child: Text(l10n.rejectAction),
           ),
@@ -339,7 +339,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
                 icon: const Icon(Icons.check_circle, size: 20),
                 label: Text(AppLocalizations.of(context)!.approve),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.success,
+                  backgroundColor: TerminalTheme.success,
                   foregroundColor: Theme.of(context).colorScheme.onSecondary,
                 ),
               );
@@ -351,7 +351,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
                 icon: const Icon(Icons.cancel, size: 20),
                 label: Text(AppLocalizations.of(context)!.reject),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.error,
+                  backgroundColor: TerminalTheme.error,
                   foregroundColor: Theme.of(context).colorScheme.onError,
                 ),
               );
@@ -548,7 +548,7 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
                     icon: const Icon(Icons.preview, size: 20),
                     label: Text(AppLocalizations.of(context)!.preview),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: BauhausDesign.secondary,
+                      backgroundColor: TerminalTheme.secondary,
                       foregroundColor: Theme.of(
                         context,
                       ).colorScheme.onSecondary,
@@ -564,7 +564,7 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
                     icon: const Icon(Icons.receipt_long, size: 20),
                     label: Text(AppLocalizations.of(context)!.generateCaps),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: BauhausDesign.primary,
+                      backgroundColor: TerminalTheme.primary,
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     ),
                   );
@@ -726,7 +726,7 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {
@@ -752,7 +752,7 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
               result.appointmentCount.toString(),
             ),
           ),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       setState(() => _selectedAppointments.clear());
@@ -762,7 +762,7 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {
@@ -855,7 +855,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
                 icon: const Icon(Icons.lightbulb, size: 20),
                 label: Text(AppLocalizations.of(context)!.suggest),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.secondary,
+                  backgroundColor: TerminalTheme.secondary,
                   foregroundColor: Theme.of(context).colorScheme.onSecondary,
                 ),
               );
@@ -866,7 +866,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
                 icon: const Icon(Icons.assignment_turned_in, size: 20),
                 label: Text(AppLocalizations.of(context)!.assign),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
               );
@@ -987,7 +987,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.suggestionsLoaded),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
     } catch (e) {
@@ -995,7 +995,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {
@@ -1016,7 +1016,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
           content: Text(
             AppLocalizations.of(context)!.runSuggestFirstToPickWorkers,
           ),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
       return;
@@ -1037,7 +1037,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
               result.failedCount.toString(),
             ),
           ),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       setState(() {
@@ -1051,7 +1051,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {
@@ -1233,7 +1233,7 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
                 icon: const Icon(Icons.send),
                 label: Text(AppLocalizations.of(context)!.sendNow),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   minimumSize: const Size.fromHeight(48),
                   padding: const EdgeInsets.symmetric(
@@ -1348,7 +1348,7 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.bulkMessagesSent(result.sentCount.toString())),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       setState(() {
@@ -1361,7 +1361,7 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {
@@ -1407,7 +1407,7 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
           content: Text(
             l10n.bulkMessagesScheduled(result.scheduledCount.toString()),
           ),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
         ),
       );
       setState(() {
@@ -1420,7 +1420,7 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString()),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
         ),
       );
     } finally {

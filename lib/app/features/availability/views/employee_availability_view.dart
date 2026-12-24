@@ -755,7 +755,7 @@ class EmployeeAvailabilityView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _EmployeeAvailabilityViewBody(userId: userId, employeeName: employeeName),
     );
   }
@@ -774,7 +774,7 @@ class AdminAvailabilityListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _AdminAvailabilityListViewBody(organizationId: organizationId),
     );
   }

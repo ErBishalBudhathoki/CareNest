@@ -14,6 +14,7 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 
 import '../viewmodels/assignment_list_viewmodel.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EditAssignmentView extends ConsumerStatefulWidget {
   final Map<String, dynamic> assignment;
@@ -242,7 +243,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -263,7 +264,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
         ),
         title: Text(
           'Edit Assignment',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
@@ -279,7 +280,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      BauhausDesign.primary,
+                      TerminalTheme.primary,
                     ),
                   ),
                 ),
@@ -298,10 +299,10 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                   // Assignment Info Card
                   BauhausCard(
                     padding: const EdgeInsets.all(BauhausDesign.space4),
-                    backgroundColor: BauhausDesign.primary.withValues(
+                    backgroundColor: TerminalTheme.primary.withValues(
                       alpha: 0.05,
                     ),
-                    borderColor: BauhausDesign.primary.withValues(alpha: 0.1),
+                    borderColor: TerminalTheme.primary.withValues(alpha: 0.1),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -309,13 +310,13 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                           children: [
                             Icon(
                               Icons.person,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               size: 20,
                             ),
                             const SizedBox(width: BauhausDesign.space2),
                             Text(
                               'Employee',
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -329,7 +330,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                         const SizedBox(height: BauhausDesign.space1),
                         Text(
                           editedAssignment['userEmail'] ?? 'Unknown',
-                          style: BauhausDesign.getTextTheme(context).bodyLarge
+                          style: TerminalTheme.textTheme(context).bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -340,13 +341,13 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                           children: [
                             Icon(
                               Icons.groups_outlined,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               size: 20,
                             ),
                             const SizedBox(width: BauhausDesign.space2),
                             Text(
                               'Client',
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelMedium
                                   ?.copyWith(
                                     color: Theme.of(
@@ -360,7 +361,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                         const SizedBox(height: BauhausDesign.space1),
                         Text(
                           editedAssignment['clientEmail'] ?? 'Unknown',
-                          style: BauhausDesign.getTextTheme(context).bodyLarge
+                          style: TerminalTheme.textTheme(context).bodyLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -374,7 +375,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                   // NDIS Item Selection
                   Text(
                     'NDIS Item Assignment',
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -399,7 +400,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                                 Text(
                                   _selectedNdisItem?.itemName ??
                                       'Select NDIS Item',
-                                  style: BauhausDesign.getTextTheme(context)
+                                  style: TerminalTheme.textTheme(context)
                                       .bodyMedium
                                       ?.copyWith(
                                         fontWeight: FontWeight.w500,
@@ -416,7 +417,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                                   const SizedBox(height: BauhausDesign.space1),
                                   Text(
                                     _selectedNdisItem!.itemNumber,
-                                    style: BauhausDesign.getTextTheme(context)
+                                    style: TerminalTheme.textTheme(context)
                                         .bodySmall
                                         ?.copyWith(
                                           color: Theme.of(
@@ -438,7 +439,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                               },
                               icon: Icon(
                                 Icons.cancel,
-                                color: BauhausDesign.error,
+                                color: TerminalTheme.error,
                               ),
                             )
                           else
@@ -460,7 +461,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                     children: [
                       Text(
                         'Shifts (${dateList.length})',
-                        style: BauhausDesign.getTextTheme(context).titleMedium
+                        style: TerminalTheme.textTheme(context).titleMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -567,7 +568,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
             children: [
               Text(
                 'Shift ${index + 1}',
-                style: BauhausDesign.getTextTheme(context).titleMedium
+                style: TerminalTheme.textTheme(context).titleMedium
                     ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
               ),
               IconButton(
@@ -591,7 +592,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                   });
                 },
                 icon: const Icon(Icons.delete),
-                color: BauhausDesign.error,
+                color: TerminalTheme.error,
                 style: IconButton.styleFrom(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -697,7 +698,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 'High Intensity Support',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   fontWeight: FontWeight.w500,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
@@ -740,7 +741,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                               scheduleNdisItems[index] != null
                           ? scheduleNdisItems[index]!.itemName
                           : 'Select NDIS Item for this shift',
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color:
                                 scheduleNdisItems.length > index &&
@@ -761,7 +762,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                         });
                       },
                       icon: const Icon(Icons.cancel, size: 16),
-                      color: BauhausDesign.error,
+                      color: TerminalTheme.error,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     )

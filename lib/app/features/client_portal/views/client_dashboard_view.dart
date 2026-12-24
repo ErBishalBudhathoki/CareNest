@@ -17,6 +17,7 @@ import 'client_invoice_list_view.dart';
 
 import 'client_appointment_view.dart';
 import 'client_portal_dashboard.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ClientDashboardView extends ConsumerStatefulWidget {
   final String? clientId;
@@ -282,10 +283,10 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space2),
           decoration: BoxDecoration(
-            color: isSelected ? BauhausDesign.primary : Colors.transparent,
+            color: isSelected ? TerminalTheme.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
-              color: isSelected ? BauhausDesign.primary : Colors.transparent,
+              color: isSelected ? TerminalTheme.primary : Colors.transparent,
               width: 2,
             ),
             boxShadow: isSelected ? const [BauhausDesign.shadowHardSm] : [],
@@ -329,14 +330,14 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
               backgroundColor: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-                side: const BorderSide(color: BauhausDesign.neoInk, width: 3),
+                side: const BorderSide(color: TerminalTheme.neoInk, width: 3),
               ),
               title: Text(
                 'Delete Account',
                 style: GoogleFonts.oswald(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: BauhausDesign.neoDanger,
+                  color: TerminalTheme.tertiary,
                   letterSpacing: 1.0,
                 ),
               ),
@@ -356,9 +357,9 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.neoHighlight.withValues(alpha: 0.1),
+                      color: TerminalTheme.primary.withValues(alpha: 0.1),
                       border: Border.all(
-                        color: BauhausDesign.neoHighlight,
+                        color: TerminalTheme.primary,
                         width: 2,
                       ),
                       borderRadius: BorderRadius.circular(
@@ -370,7 +371,7 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                       children: [
                         const Icon(
                           Icons.info_outline,
-                          color: BauhausDesign.neoHighlight,
+                          color: TerminalTheme.primary,
                           size: 20,
                         ),
                         const SizedBox(width: BauhausDesign.space2),
@@ -451,7 +452,7 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                                 content: Text(
                                   'Deletion requested. After approval, the account is deactivated and required records are retained for up to 90 days before permanent deletion.',
                                 ),
-                                backgroundColor: BauhausDesign.primary,
+                                backgroundColor: TerminalTheme.primary,
                               ),
                             );
                           } catch (e) {
@@ -460,7 +461,7 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('Error: ${e.toString()}'),
-                                backgroundColor: BauhausDesign.neoDanger,
+                                backgroundColor: TerminalTheme.tertiary,
                               ),
                             );
                           }
@@ -535,14 +536,14 @@ class ClientPortalHeader extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).titleLarge,
+                      style: TerminalTheme.textTheme(context).titleLarge,
                     ),
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(
                               context,

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
@@ -167,7 +168,7 @@ class _LoginViewState extends ConsumerState<LoginView>
             children: [
               Text(
                 AppLocalizations.of(context)!.loginWelcome,
-                style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
                   color: _colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.2,
@@ -176,7 +177,7 @@ class _LoginViewState extends ConsumerState<LoginView>
               const SizedBox(height: 8),
               Text(
                 AppLocalizations.of(context)!.loginTitle,
-                style: BauhausDesign.getTextTheme(context).displayMedium
+                style: TerminalTheme.textTheme(context).displayMedium
                     ?.copyWith(
                       color: _colorScheme.onSurface,
                       fontWeight: FontWeight.w900,
@@ -312,12 +313,12 @@ class _LoginViewState extends ConsumerState<LoginView>
                   ),
                   child: Text(
                     AppLocalizations.of(context)!.forgotPassword,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           fontWeight: FontWeight.w500,
                           decoration: TextDecoration.underline,
-                          decorationColor: BauhausDesign.primary.withValues(
+                          decorationColor: TerminalTheme.primary.withValues(
                             alpha: 0.6,
                           ),
                         ),
@@ -338,7 +339,7 @@ class _LoginViewState extends ConsumerState<LoginView>
                   }
                 },
                 icon: Iconsax.login,
-                backgroundColor: BauhausDesign.accent,
+                backgroundColor: TerminalTheme.accent,
                 textColor: _colorScheme.onPrimary,
               ),
 
@@ -362,7 +363,7 @@ class _LoginViewState extends ConsumerState<LoginView>
                     ),
                     child: Text(
                       AppLocalizations.of(context)!.or,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: _colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -433,7 +434,7 @@ class _LoginViewState extends ConsumerState<LoginView>
               Flexible(
                 child: Text(
                   AppLocalizations.of(context)!.securedWith256Bit,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: _colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -453,7 +454,7 @@ class _LoginViewState extends ConsumerState<LoginView>
             ),
             child: Text(
               AppLocalizations.of(context)!.copyright,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: _colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
                 fontSize: BauhausDesign.fontXxs,

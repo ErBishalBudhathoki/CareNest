@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../constants/onboarding_app_constants.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingAppSignup extends StatefulWidget {
   final VoidCallback onNext;
@@ -97,7 +98,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
 
   @override
   Widget build(BuildContext context) {
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -221,15 +222,15 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final borderColor = error != null
-        ? BauhausDesign.error
-        : BauhausDesign.neoInk;
+        ? TerminalTheme.error
+        : TerminalTheme.neoInk;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: BauhausDesign.neoMonoStyle(
+          style: TerminalTheme.neoMonoStyle(
             context,
             color: borderColor,
             fontSize: 12,
@@ -251,12 +252,12 @@ class _Field extends StatelessWidget {
             keyboardType: keyboardType,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).bodyLarge?.copyWith(color: colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: BauhausDesign.getTextTheme(
+              hintStyle: TerminalTheme.textTheme(
                 context,
               ).bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
               contentPadding: const EdgeInsets.symmetric(
@@ -272,9 +273,9 @@ class _Field extends StatelessWidget {
           const SizedBox(height: BauhausDesign.space1),
           Text(
             error!,
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
-              color: BauhausDesign.error,
+              color: TerminalTheme.error,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
@@ -370,7 +371,7 @@ class _BrutalistButtonState extends State<_BrutalistButton>
           ),
           child: Text(
             widget.label,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: colorScheme.surface,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,

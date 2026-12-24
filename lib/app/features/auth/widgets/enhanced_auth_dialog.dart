@@ -3,6 +3,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Dialog type enumeration for semantic styling
 enum _DialogType { error, warning, info, success, question }
@@ -1166,7 +1167,7 @@ class _ModernDialogState extends State<_ModernDialog>
           const SizedBox(height: 16),
           Text(
             widget.title,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: effectiveOnSurface,
             ),
@@ -1185,7 +1186,7 @@ class _ModernDialogState extends State<_ModernDialog>
           Text(
             widget.message,
             textAlign: TextAlign.center,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: _colorScheme.onSurface.withValues(alpha: 0.8),
               height: 1.5,
             ),

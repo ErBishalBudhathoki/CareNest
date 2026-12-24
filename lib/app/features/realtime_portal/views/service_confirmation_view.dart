@@ -7,6 +7,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/service_confirmation_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 InputDecoration _activeInputDecoration(BuildContext context, String hint) {
   final colorScheme = Theme.of(context).colorScheme;
@@ -43,7 +44,7 @@ class _ServiceConfirmationViewState
     extends ConsumerState<ServiceConfirmationView> {
   final SignatureController _signatureController = SignatureController(
     penStrokeWidth: 4,
-    penColor: BauhausDesign.neutral,
+    penColor: TerminalTheme.neutral,
     exportBackgroundColor: Colors.white,
   );
 
@@ -87,7 +88,7 @@ class _ServiceConfirmationViewState
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -104,7 +105,7 @@ class _ServiceConfirmationViewState
         centerTitle: true,
         title: Text(
           'Service Confirmation',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
             fontSize: 20,
@@ -123,7 +124,7 @@ class _ServiceConfirmationViewState
           ? const Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  BauhausDesign.primary,
+                  TerminalTheme.primary,
                 ),
               ),
             )
@@ -215,12 +216,12 @@ class _ServiceConfirmationViewState
           SizedBox(height: 8),
           Text(
             label,
-            style: BauhausDesign.neoMonoStyle(
+            style: TerminalTheme.neoMonoStyle(
               context,
               fontSize: BauhausDesign.fontXs,
               fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
               color: isActive
-                  ? BauhausDesign.primary
+                  ? TerminalTheme.primary
                   : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -281,7 +282,7 @@ class _ServiceConfirmationViewState
       children: [
         Text(
           'Service Checklist',
-          style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
+          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w800,
           ),
@@ -315,7 +316,7 @@ class _ServiceConfirmationViewState
                   .read(serviceConfirmationViewModelProvider.notifier)
                   .updateChecklistItem(item.id, value ?? false);
             },
-            activeColor: BauhausDesign.success,
+            activeColor: TerminalTheme.success,
             checkColor: Theme.of(context).colorScheme.onSecondary,
             side: BorderSide(
               color: Theme.of(context).colorScheme.outline,
@@ -343,7 +344,7 @@ class _ServiceConfirmationViewState
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       'REQUIRED TASK',
-                      style: BauhausDesign.neoMonoStyle(
+                      style: TerminalTheme.neoMonoStyle(
                         context,
                         color: Theme.of(context).colorScheme.onPrimary,
                         fontSize: BauhausDesign.fontXs,
@@ -365,7 +366,7 @@ class _ServiceConfirmationViewState
       children: [
         Text(
           'Rate Your Experience',
-          style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
+          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w800,
           ),
@@ -396,7 +397,7 @@ class _ServiceConfirmationViewState
                 icon: Icon(
                   isHighlighted ? Icons.star : Icons.star_border,
                   color: isHighlighted
-                      ? BauhausDesign.accent
+                      ? TerminalTheme.accent
                       : Theme.of(context).colorScheme.onSurface,
                 ),
               );
@@ -409,7 +410,7 @@ class _ServiceConfirmationViewState
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: BauhausDesign.accent,
+                color: TerminalTheme.accent,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
@@ -417,7 +418,7 @@ class _ServiceConfirmationViewState
               ),
               child: Text(
                 _getRatingText(_selectedRating).toUpperCase(),
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
                   fontSize: BauhausDesign.fontLg,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -457,7 +458,7 @@ class _ServiceConfirmationViewState
       children: [
         Text(
           'Digital Signature',
-          style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
+          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w800,
           ),
@@ -501,7 +502,7 @@ class _ServiceConfirmationViewState
                   _signatureController.clear();
                 },
                 style: TextButton.styleFrom(
-                  foregroundColor: BauhausDesign.primary,
+                  foregroundColor: TerminalTheme.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
@@ -530,7 +531,7 @@ class _ServiceConfirmationViewState
           ),
           child: Row(
             children: [
-              Icon(Icons.lock, color: BauhausDesign.success, size: 24),
+              Icon(Icons.lock, color: TerminalTheme.success, size: 24),
               SizedBox(width: BauhausDesign.space4),
               Expanded(
                 child: Text(
@@ -606,7 +607,7 @@ class _ServiceConfirmationViewState
               decoration: BoxDecoration(
                 color: state.isSubmitting
                     ? Theme.of(context).colorScheme.onSurfaceVariant
-                    : BauhausDesign.primary,
+                    : TerminalTheme.primary,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
@@ -680,7 +681,7 @@ class _ServiceConfirmationViewState
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -758,7 +759,7 @@ class _ServiceConfirmationViewState
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
-          backgroundColor: BauhausDesign.success,
+          backgroundColor: TerminalTheme.success,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -775,7 +776,7 @@ class _ServiceConfirmationViewState
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );

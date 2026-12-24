@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:carenest/app/core/utils/navigation.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/auth/utils/deep_link_state.dart';
 import 'package:carenest/app/features/auth/views/change_password_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
@@ -9,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:carenest/config/build_config.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Deep Link Handler
 /// Handles deep links for the application, particularly for organization signup links
@@ -287,7 +287,7 @@ class DeepLinkHandler {
       navState.pushNamedAndRemoveUntil(Routes.login, (route) => false);
       _showSnackBar(
         (l10n) => l10n.emailVerifiedSuccess,
-        backgroundColor: BauhausDesign.success,
+        backgroundColor: TerminalTheme.success,
       );
     } on FirebaseAuthException catch (e) {
       debugPrint(
@@ -296,14 +296,14 @@ class DeepLinkHandler {
       navState.pushNamedAndRemoveUntil(Routes.login, (route) => false);
       _showSnackBar(
         (l10n) => l10n.verificationLinkInvalid,
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
       );
     } catch (e) {
       debugPrint('DeepLinkHandler: email verification failed: $e');
       navState.pushNamedAndRemoveUntil(Routes.login, (route) => false);
       _showSnackBar(
         (l10n) => l10n.emailVerificationFailed,
-        backgroundColor: BauhausDesign.error,
+        backgroundColor: TerminalTheme.error,
       );
     }
   }

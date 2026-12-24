@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Enhanced loading indicator widget for authentication processes
 /// with smooth animations and user feedback
@@ -141,7 +142,7 @@ class _AuthLoadingIndicatorState extends State<AuthLoadingIndicator>
                                   width: 60,
                                   height: 60,
                                   decoration: BoxDecoration(
-                                    color: BauhausDesign.primary,
+                                    color: TerminalTheme.primary,
                                     border: Border.all(
                                       color: colorScheme.onSurface,
                                       width: 2,
@@ -152,7 +153,7 @@ class _AuthLoadingIndicatorState extends State<AuthLoadingIndicator>
                                   ),
                                   child: Icon(
                                     Icons.security_outlined,
-                                    color: BauhausDesign.textDark,
+                                    color: TerminalTheme.textDark,
                                     size: 30,
                                   ),
                                 ),
@@ -167,10 +168,10 @@ class _AuthLoadingIndicatorState extends State<AuthLoadingIndicator>
                     // Loading message
                     Text(
                       widget.message,
-                      style: BauhausDesign.getTextTheme(context).titleMedium
+                      style: TerminalTheme.textTheme(context).titleMedium
                           ?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                       textAlign: TextAlign.center,
                     ),
@@ -179,7 +180,7 @@ class _AuthLoadingIndicatorState extends State<AuthLoadingIndicator>
                     // Subtitle
                     Text(
                       'Please wait while we verify your credentials',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(color: colorScheme.onSurfaceVariant),
                       textAlign: TextAlign.center,
                     ),
@@ -198,7 +199,7 @@ class _AuthLoadingIndicatorState extends State<AuthLoadingIndicator>
                         ),
                         child: Text(
                           'Cancel',
-                          style: BauhausDesign.getTextTheme(
+                          style: TerminalTheme.textTheme(
                             context,
                           ).labelLarge?.copyWith(fontWeight: FontWeight.w500),
                         ),

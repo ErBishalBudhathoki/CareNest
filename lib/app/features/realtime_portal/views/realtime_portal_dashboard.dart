@@ -18,6 +18,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Real-Time Client Portal dashboard connected to live backend data.
 class RealtimePortalDashboard extends ConsumerStatefulWidget {
@@ -45,21 +46,21 @@ class _RealtimePortalDashboardState
       description: 'Monitor worker location pings and arrival confidence.',
       route: Routes.liveTracking,
       icon: Icons.location_searching_rounded,
-      accent: BauhausDesign.primary,
+      accent: TerminalTheme.primary,
     ),
     _PortalModule(
       title: 'Appointment Timeline',
       description: 'Follow service progression from arrival to completion.',
       route: Routes.appointmentTimeline,
       icon: Icons.timeline_rounded,
-      accent: BauhausDesign.secondary,
+      accent: TerminalTheme.secondary,
     ),
     _PortalModule(
       title: 'Secure Messaging',
       description: 'Monitor encrypted conversation flow and unread backlog.',
       route: Routes.secureMessaging,
       icon: Icons.mark_chat_unread_rounded,
-      accent: BauhausDesign.accent,
+      accent: TerminalTheme.accent,
     ),
     _PortalModule(
       title: 'Service Confirmation',
@@ -67,14 +68,14 @@ class _RealtimePortalDashboardState
           'Review checklists, ratings, signatures, and closeout proof.',
       route: Routes.serviceConfirmation,
       icon: Icons.fact_check_rounded,
-      accent: BauhausDesign.success,
+      accent: TerminalTheme.success,
     ),
     _PortalModule(
       title: 'Family Access',
       description: 'Manage member permissions and recent access history.',
       route: Routes.familyManagement,
       icon: Icons.family_restroom_rounded,
-      accent: BauhausDesign.warning,
+      accent: TerminalTheme.warning,
     ),
   ];
 
@@ -310,7 +311,7 @@ class _RealtimePortalDashboardState
           : isLoading
           ? const Center(child: BauhausLoadingState())
           : RefreshIndicator(
-              color: BauhausDesign.primary,
+              color: TerminalTheme.primary,
               onRefresh: () async {
                 await _initializeDashboard(organizationId, force: true);
               },
@@ -345,7 +346,7 @@ class _RealtimePortalDashboardState
                             title: 'Module Control',
                             subtitle:
                                 'Each module reflects real backend state and routes to its workflow.',
-                            accent: BauhausDesign.secondary,
+                            accent: TerminalTheme.secondary,
                           ),
                           SizedBox(height: BauhausDesign.space3),
                           _buildModuleMatrix(context, moduleTiles),
@@ -355,7 +356,7 @@ class _RealtimePortalDashboardState
                             title: 'Activity Ledger',
                             subtitle:
                                 'Latest platform events across insights, messaging, confirmation, and family access.',
-                            accent: BauhausDesign.primary,
+                            accent: TerminalTheme.primary,
                           ),
                           SizedBox(height: BauhausDesign.space3),
                           _buildActivityLedger(context, activityEntries),
@@ -378,14 +379,14 @@ class _RealtimePortalDashboardState
     return AppBar(
       title: Text(
         'REALTIME PORTAL',
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.8,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -427,13 +428,13 @@ class _RealtimePortalDashboardState
   }
 
   Widget _buildErrorBanner(BuildContext context, String error) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.error.withValues(alpha: 0.14),
+        color: TerminalTheme.error.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -464,7 +465,7 @@ class _RealtimePortalDashboardState
   }
 
   Widget _buildContextStrip(BuildContext context) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final clientState = ref.watch(clientProvider);
     final isAdmin = _userRole == UserRole.admin;
 
@@ -491,14 +492,14 @@ class _RealtimePortalDashboardState
                 context,
                 label: 'Insights Client',
                 value: _activeClientName ?? 'Not selected',
-                accent: BauhausDesign.primary,
+                accent: TerminalTheme.primary,
                 onTap: isAdmin ? () => _showClientSelector(context) : null,
               ),
               _buildContextPill(
                 context,
                 label: 'Logged in as',
                 value: _userName ?? 'Unavailable',
-                accent: BauhausDesign.secondary,
+                accent: TerminalTheme.secondary,
               ),
               _buildContextPill(
                 context,
@@ -506,7 +507,7 @@ class _RealtimePortalDashboardState
                 value: _userRole != null
                     ? _humanize(_userRole!.name)
                     : 'Unknown',
-                accent: BauhausDesign.success,
+                accent: TerminalTheme.success,
               ),
             ],
           ),
@@ -583,7 +584,7 @@ class _RealtimePortalDashboardState
                     children: [
                       Text(
                         'Select Client for Insights',
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
@@ -611,7 +612,7 @@ class _RealtimePortalDashboardState
                   const Padding(
                     padding: EdgeInsets.all(BauhausDesign.space8),
                     child: CircularProgressIndicator(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                     ),
                   )
                 else if (clients.isEmpty)
@@ -619,7 +620,7 @@ class _RealtimePortalDashboardState
                     padding: const EdgeInsets.all(BauhausDesign.space8),
                     child: Text(
                       'No clients found for this organization.',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     ),
                   )
                 else
@@ -638,7 +639,7 @@ class _RealtimePortalDashboardState
                         return ListTile(
                           leading: CircleAvatar(
                             backgroundColor: isSelected
-                                ? BauhausDesign.primary
+                                ? TerminalTheme.primary
                                 : Theme.of(
                                     context,
                                   ).colorScheme.outline.withValues(alpha: 0.3),
@@ -661,20 +662,20 @@ class _RealtimePortalDashboardState
                                   ? FontWeight.w800
                                   : FontWeight.w500,
                               color: isSelected
-                                  ? BauhausDesign.primary
+                                  ? TerminalTheme.primary
                                   : Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           subtitle: Text(
                             client.clientEmail,
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodySmall?.copyWith(fontSize: 11),
                           ),
                           trailing: isSelected
                               ? Icon(
                                   Icons.check_circle,
-                                  color: BauhausDesign.primary,
+                                  color: TerminalTheme.primary,
                                 )
                               : null,
                           onTap: () {
@@ -712,7 +713,7 @@ class _RealtimePortalDashboardState
     required Color accent,
     VoidCallback? onTap,
   }) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return InkWell(
       onTap: onTap,
@@ -757,7 +758,7 @@ class _RealtimePortalDashboardState
     required List<_PortalMetric> metrics,
     required bool hasLiveSignal,
   }) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -780,7 +781,7 @@ class _RealtimePortalDashboardState
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.accent.withValues(alpha: 0.18),
+                    color: TerminalTheme.accent.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                     border: Border.all(
                       color: Theme.of(context).colorScheme.outline,
@@ -823,8 +824,8 @@ class _RealtimePortalDashboardState
                   ),
                   decoration: BoxDecoration(
                     color: hasLiveSignal
-                        ? BauhausDesign.success.withValues(alpha: 0.18)
-                        : BauhausDesign.warning.withValues(alpha: 0.2),
+                        ? TerminalTheme.success.withValues(alpha: 0.18)
+                        : TerminalTheme.warning.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(
                       BauhausDesign.radiusFull,
                     ),
@@ -878,7 +879,7 @@ class _RealtimePortalDashboardState
   }
 
   Widget _buildMetricCard(BuildContext context, _PortalMetric metric) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -961,7 +962,7 @@ class _RealtimePortalDashboardState
     required String subtitle,
     required Color accent,
   }) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1032,7 +1033,7 @@ class _RealtimePortalDashboardState
   }
 
   Widget _buildModuleCard(BuildContext context, _PortalModuleTileData module) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return InkWell(
       borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
@@ -1150,7 +1151,7 @@ class _RealtimePortalDashboardState
     BuildContext context,
     List<_ActivityEntry> entries,
   ) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       width: double.infinity,
@@ -1242,13 +1243,13 @@ class _RealtimePortalDashboardState
   }
 
   Widget _buildClientHint(BuildContext context, String organizationId) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.warning.withValues(alpha: 0.2),
+        color: TerminalTheme.warning.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -1486,7 +1487,7 @@ class _RealtimePortalDashboardState
             ? 'Last ping ${_formatRelative(trackingState.liveLocation?.timestamp)}'
             : 'No active insights session.',
         icon: Icons.location_on_rounded,
-        accent: BauhausDesign.primary,
+        accent: TerminalTheme.primary,
       ),
       _PortalMetric(
         label: 'Conversations',
@@ -1494,14 +1495,14 @@ class _RealtimePortalDashboardState
         detail:
             '${messagingState.unreadCount} unread message${messagingState.unreadCount == 1 ? '' : 's'}',
         icon: Icons.forum_rounded,
-        accent: BauhausDesign.secondary,
+        accent: TerminalTheme.secondary,
       ),
       _PortalMetric(
         label: 'Family Members',
         value: activeMembers.toString(),
         detail: '$pendingMembers pending invitation(s)',
         icon: Icons.family_restroom_rounded,
-        accent: BauhausDesign.warning,
+        accent: TerminalTheme.warning,
       ),
       _PortalMetric(
         label: 'Checklist',
@@ -1512,7 +1513,7 @@ class _RealtimePortalDashboardState
             ? 'Latest confirmation ${_formatRelative(serviceState.confirmation?.timestamp)}'
             : 'Service confirmation awaiting signature.',
         icon: Icons.checklist_rounded,
-        accent: BauhausDesign.success,
+        accent: TerminalTheme.success,
       ),
       _PortalMetric(
         label: 'Incidents Logged',
@@ -1521,7 +1522,7 @@ class _RealtimePortalDashboardState
             ? 'No incidents reported.'
             : 'Review incident records before closure.',
         icon: Icons.report_problem_rounded,
-        accent: BauhausDesign.accent,
+        accent: TerminalTheme.accent,
       ),
     ];
   }
@@ -1562,8 +1563,8 @@ class _RealtimePortalDashboardState
             ? 'Updated ${_formatRelative(trackingState.liveLocation?.timestamp)}'
             : 'Awaiting worker location updates.',
         badgeColor: trackingState.liveLocation != null
-            ? BauhausDesign.success
-            : BauhausDesign.warning,
+            ? TerminalTheme.success
+            : TerminalTheme.warning,
       ),
       _PortalModuleTileData(
         module: _modules[1],
@@ -1574,8 +1575,8 @@ class _RealtimePortalDashboardState
             ? '${messagingState.conversations.length} conversation thread(s) linked.'
             : 'No linked appointment conversation yet.',
         badgeColor: trackingState.appointmentStatus != null
-            ? BauhausDesign.secondary
-            : BauhausDesign.warning,
+            ? TerminalTheme.secondary
+            : TerminalTheme.warning,
       ),
       _PortalModuleTileData(
         module: _modules[2],
@@ -1585,8 +1586,8 @@ class _RealtimePortalDashboardState
             ? 'Most recent ${_formatRelative(_latestConversation(messagingState.conversations)?.lastMessageAt)}'
             : 'Conversation channel not initialized.',
         badgeColor: messagingState.unreadCount > 0
-            ? BauhausDesign.accent
-            : BauhausDesign.success,
+            ? TerminalTheme.accent
+            : TerminalTheme.success,
       ),
       _PortalModuleTileData(
         module: _modules[3],
@@ -1597,8 +1598,8 @@ class _RealtimePortalDashboardState
             ? 'Checklist progress: $checklistDone/$checklistTotal'
             : 'Checklist template not loaded yet.',
         badgeColor: serviceState.confirmation != null
-            ? BauhausDesign.success
-            : BauhausDesign.warning,
+            ? TerminalTheme.success
+            : TerminalTheme.warning,
       ),
       _PortalModuleTileData(
         module: _modules[4],
@@ -1607,8 +1608,8 @@ class _RealtimePortalDashboardState
             ? 'Last audit: ${_humanize(latestLog.action)} ${_formatRelative(latestLog.timestamp)}'
             : 'No family access audit entries yet.',
         badgeColor: activeMembers > 0
-            ? BauhausDesign.secondary
-            : BauhausDesign.warning,
+            ? TerminalTheme.secondary
+            : TerminalTheme.warning,
       ),
     ];
   }
@@ -1629,7 +1630,7 @@ class _RealtimePortalDashboardState
               'Worker status: ${_humanize(trackingState.liveLocation?.status ?? 'active')}.',
           timeLabel: _formatRelative(trackingState.liveLocation?.timestamp),
           icon: Icons.location_on_rounded,
-          accent: BauhausDesign.primary,
+          accent: TerminalTheme.primary,
         ),
       );
     }
@@ -1648,7 +1649,7 @@ class _RealtimePortalDashboardState
             latestConversation.lastMessageAt ?? latestConversation.createdAt,
           ),
           icon: Icons.chat_rounded,
-          accent: BauhausDesign.secondary,
+          accent: TerminalTheme.secondary,
         ),
       );
     }
@@ -1661,7 +1662,7 @@ class _RealtimePortalDashboardState
               'Confirmation status: ${_humanize(serviceState.confirmation!.status)}.',
           timeLabel: _formatRelative(serviceState.confirmation?.timestamp),
           icon: Icons.verified_rounded,
-          accent: BauhausDesign.success,
+          accent: TerminalTheme.success,
         ),
       );
     }
@@ -1673,7 +1674,7 @@ class _RealtimePortalDashboardState
           detail: 'Invitation sent to ${familyState.pendingInvitation!.email}.',
           timeLabel: _formatRelative(familyState.pendingInvitation?.invitedAt),
           icon: Icons.mail_outline_rounded,
-          accent: BauhausDesign.warning,
+          accent: TerminalTheme.warning,
         ),
       );
     }
@@ -1689,7 +1690,7 @@ class _RealtimePortalDashboardState
           detail: _humanize(latestLog.action),
           timeLabel: _formatRelative(latestLog.timestamp),
           icon: Icons.manage_accounts_rounded,
-          accent: BauhausDesign.accent,
+          accent: TerminalTheme.accent,
         ),
       );
     }
@@ -1702,7 +1703,7 @@ class _RealtimePortalDashboardState
               'Once insights, messaging, or confirmation events arrive, they will appear here.',
           timeLabel: 'Waiting for backend updates',
           icon: Icons.hourglass_bottom_rounded,
-          accent: BauhausDesign.secondary,
+          accent: TerminalTheme.secondary,
         ),
       );
     }

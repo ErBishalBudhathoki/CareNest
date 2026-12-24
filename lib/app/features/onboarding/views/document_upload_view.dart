@@ -10,6 +10,7 @@ import '../models/employee_document.dart';
 import '../utils/document_types.dart';
 import '../providers/onboarding_providers.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class DocumentUploadView extends ConsumerStatefulWidget {
   const DocumentUploadView({
@@ -47,7 +48,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
         children: [
           Text(
             widget.title,
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.bold,
             ),
@@ -55,7 +56,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
           const SizedBox(height: BauhausDesign.space2),
           Text(
             widget.description,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
@@ -88,7 +89,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   isOptional ? l10n.optionalDocumentSuffix(docType) : docType,
-                  style: BauhausDesign.getTextTheme(context).bodyLarge
+                  style: TerminalTheme.textTheme(context).bodyLarge
                       ?.copyWith(
                         color: colorScheme.onSurface,
                         fontWeight: FontWeight.w500,
@@ -106,7 +107,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                     ? IconButton(
                         icon: const Icon(
                           Icons.delete_outline,
-                          color: BauhausDesign.error,
+                          color: TerminalTheme.error,
                         ),
                         onPressed: () async {
                           if (uploadedDoc.id == null ||
@@ -134,7 +135,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                                   content: Text(
                                     AppLocalizations.of(context)!.deleteFailed,
                                   ),
-                                  backgroundColor: BauhausDesign.error,
+                                  backgroundColor: TerminalTheme.error,
                                 ),
                               );
                             }
@@ -170,7 +171,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
                       content: Text(
                         l10n.missingRequiredDocuments(missingDocs.join('\n- ')),
                       ),
-                      backgroundColor: BauhausDesign.error,
+                      backgroundColor: TerminalTheme.error,
                       duration: const Duration(seconds: 4),
                     ),
                   );
@@ -195,7 +196,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
               ),
               child: Text(
                 l10n.skipForNow,
-                style: BauhausDesign.neoMonoStyle(
+                style: TerminalTheme.neoMonoStyle(
                   context,
                   color: colorScheme.onSurfaceVariant,
                   fontSize: 13,
@@ -225,7 +226,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppLocalizations.of(context)!.uploadFailed),
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
             ),
           );
         }
@@ -247,7 +248,7 @@ class _DocumentUploadViewState extends ConsumerState<DocumentUploadView> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: BauhausDesign.error),
+            style: TextButton.styleFrom(foregroundColor: TerminalTheme.error),
             child: Text(l10n.deleteButton),
           ),
         ],

@@ -9,6 +9,7 @@ import 'package:carenest/app/features/pricing/viewmodels/employee_pay_rate_viewm
 import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/pricing/constants/schads_rate_constants.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EmployeePayRateView extends ConsumerStatefulWidget {
   final String organizationId;
@@ -384,7 +385,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                         const SizedBox(width: 12),
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: BauhausDesign.secondary,
+                            backgroundColor: TerminalTheme.secondary,
                             shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.zero,
                             ),
@@ -805,7 +806,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                     ),
                   ),
                   value: isSelected,
-                  activeColor: BauhausDesign.primary,
+                  activeColor: TerminalTheme.primary,
                   onChanged: (val) {
                     _updateUi(() {
                       if (val == true) {
@@ -868,7 +869,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: BauhausDesign.primary, width: 2),
+          borderSide: BorderSide(color: TerminalTheme.primary, width: 2),
         ),
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
@@ -908,7 +909,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
               child: employeeState.isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                       ),
                     )
                   : employeeState.error != null
@@ -1041,7 +1042,7 @@ class _EmployeeCard extends StatelessWidget {
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: user.payRate != 0.0
-                        ? BauhausDesign.success
+                        ? TerminalTheme.success
                         : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -1062,7 +1063,7 @@ class _EmployeeCard extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 16),
-            Icon(Icons.edit, color: BauhausDesign.primary),
+            Icon(Icons.edit, color: TerminalTheme.primary),
           ],
         ),
       ),

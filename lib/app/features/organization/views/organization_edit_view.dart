@@ -11,6 +11,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Organization Edit View
 /// Allows users to edit organization details with the Bauhaus Design System
@@ -120,7 +121,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
             content: Text(
               AppLocalizations.of(context)!.errorPickingImage(e.toString()),
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -332,7 +333,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(abnError),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
       return;
@@ -342,7 +343,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.bsbMustBeSixDigits),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
       return;
@@ -354,7 +355,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
           content: Text(
             'Account number must be exactly 8 digits (format: XXXX XXXX).',
           ),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
       return;
@@ -367,7 +368,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
           content: Text(
             'NDIS registration number must be exactly 8 digits (numbers only).',
           ),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
       return;
@@ -390,7 +391,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                     context,
                   )!.errorUploadingLogo(e.toString()),
                 ),
-                backgroundColor: BauhausDesign.error,
+                backgroundColor: TerminalTheme.error,
               ),
             );
           }
@@ -430,7 +431,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                 resp['message'] ??
                     AppLocalizations.of(context)!.failedToUpdateOrganization,
               ),
-              backgroundColor: BauhausDesign.error,
+              backgroundColor: TerminalTheme.error,
             ),
           );
         }
@@ -445,7 +446,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                 context,
               )!.errorSavingOrganization(e.toString()),
             ),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
           ),
         );
       }
@@ -464,13 +465,13 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       appBar: AppBar(
         title: Text(
           l10n.editDetailsTitle.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -499,7 +500,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
             ),
             label: Text(
               l10n.saveChanges.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onPrimary,
                 fontWeight: FontWeight.w900,
               ),
@@ -530,7 +531,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                       context,
                       title: l10n.generalInformation,
                       icon: Icons.folder_outlined,
-                      accentColor: BauhausDesign.primary,
+                      accentColor: TerminalTheme.primary,
                       badge: _buildSectionBadge('01'),
                       children: [
                         BauhausTextField(
@@ -567,7 +568,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                       context,
                       title: l10n.contactDetails,
                       icon: Icons.contact_mail_outlined,
-                      accentColor: BauhausDesign.secondary,
+                      accentColor: TerminalTheme.secondary,
                       badge: _buildSectionBadge('02'),
                       children: [
                         BauhausTextField(
@@ -633,7 +634,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                       context,
                       title: l10n.banking,
                       icon: Icons.account_balance_outlined,
-                      accentColor: BauhausDesign.accent,
+                      accentColor: TerminalTheme.accent,
                       badge: _buildSectionBadge('03'),
                       children: [
                         BauhausTextField(
@@ -685,7 +686,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         Container(
                           padding: const EdgeInsets.all(BauhausDesign.space3),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.warning.withValues(
+                            color: TerminalTheme.warning.withValues(
                               alpha: 0.12,
                             ),
                             borderRadius: BorderRadius.circular(
@@ -700,14 +701,14 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                             children: [
                               Icon(
                                 Icons.warning_amber_rounded,
-                                color: BauhausDesign.warning,
+                                color: TerminalTheme.warning,
                                 size: 20,
                               ),
                               SizedBox(width: BauhausDesign.space3),
                               Expanded(
                                 child: Text(
                                   l10n.bankingWarning,
-                                  style: BauhausDesign.getTextTheme(context)
+                                  style: TerminalTheme.textTheme(context)
                                       .bodySmall
                                       ?.copyWith(
                                         color: Theme.of(
@@ -727,7 +728,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                       context,
                       title: l10n.ndisRegistration,
                       icon: Icons.medical_services_outlined,
-                      accentColor: BauhausDesign.info,
+                      accentColor: TerminalTheme.info,
                       badge: _buildSectionBadge('04'),
                       children: [
                         Container(
@@ -751,17 +752,17 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                                   children: [
                                     Text(
                                       l10n.registeredProvider.toUpperCase(),
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .labelSmall
                                           ?.copyWith(
-                                            color: BauhausDesign.secondary,
+                                            color: TerminalTheme.secondary,
                                             letterSpacing: 0.8,
                                           ),
                                     ),
                                     SizedBox(height: BauhausDesign.space1),
                                     Text(
                                       l10n.isNdisRegistered,
-                                      style: BauhausDesign.getTextTheme(context)
+                                      style: TerminalTheme.textTheme(context)
                                           .bodySmall
                                           ?.copyWith(
                                             color: Theme.of(
@@ -778,7 +779,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         SizedBox(height: BauhausDesign.space4),
                         Text(
                           'REGISTRATION STATUS',
-                          style: BauhausDesign.neoMonoStyle(
+                          style: TerminalTheme.neoMonoStyle(
                             context,
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 12,
@@ -870,9 +871,9 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                             text: l10n.saveChanges.toUpperCase(),
                             onPressed: _loading ? null : _saveOrganization,
                             isFullWidth: true,
-                            backgroundColor: BauhausDesign.primary,
+                            backgroundColor: TerminalTheme.primary,
                             textColor: BauhausDesign.readableOnColor(
-                              BauhausDesign.primary,
+                              TerminalTheme.primary,
                             ),
                           ),
                         ),
@@ -900,7 +901,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: BauhausDesign.secondary,
+        color: TerminalTheme.secondary,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -946,7 +947,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                             ? Icon(
                                 Icons.business_rounded,
                                 size: 36,
-                                color: BauhausDesign.primary,
+                                color: TerminalTheme.primary,
                               )
                             : null,
                       ),
@@ -955,7 +956,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: BauhausDesign.accent,
+                        color: TerminalTheme.accent,
                         border: Border.all(
                           color: Theme.of(context).colorScheme.outline,
                         ),
@@ -965,7 +966,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         Icons.camera_alt_outlined,
                         size: 14,
                         color: BauhausDesign.readableOnColor(
-                          BauhausDesign.accent,
+                          TerminalTheme.accent,
                         ),
                       ),
                     ),
@@ -978,7 +979,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                     children: [
                       Text(
                         organizationName,
-                        style: BauhausDesign.getTextTheme(context)
+                        style: TerminalTheme.textTheme(context)
                             .headlineMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
@@ -988,7 +989,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                       SizedBox(height: BauhausDesign.space1),
                       Text(
                         l10n.tapToChangeLogo,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1012,9 +1013,9 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         ),
                         child: Text(
                           'ID: $shortId',
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
-                                color: BauhausDesign.secondary,
+                                color: TerminalTheme.secondary,
                                 letterSpacing: 0.8,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -1051,16 +1052,16 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                 SizedBox(width: BauhausDesign.space2),
                 Text(
                   '${l10n.organizationCode.toUpperCase()}: ',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         letterSpacing: 0.9,
                       ),
                 ),
                 Expanded(
                   child: Text(
                     organizationCode,
-                    style: BauhausDesign.getTextTheme(context).headlineSmall
+                    style: TerminalTheme.textTheme(context).headlineSmall
                         ?.copyWith(
                           fontWeight: FontWeight.w900,
                           letterSpacing: 1.4,
@@ -1088,7 +1089,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       ),
       child: Text(
         label,
-        style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w900,
           letterSpacing: 0.6,
@@ -1146,7 +1147,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.0,
@@ -1180,7 +1181,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       margin: const EdgeInsets.symmetric(horizontal: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: (isValid ? BauhausDesign.success : BauhausDesign.warning)
+        color: (isValid ? TerminalTheme.success : TerminalTheme.warning)
             .withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
         border: Border.all(color: Theme.of(context).colorScheme.onSurface),
@@ -1190,7 +1191,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
         children: [
           Icon(
             isValid ? Icons.check_circle : Icons.info_outline,
-            color: isValid ? BauhausDesign.success : BauhausDesign.warning,
+            color: isValid ? TerminalTheme.success : TerminalTheme.warning,
             size: 12,
           ),
           SizedBox(width: 4),

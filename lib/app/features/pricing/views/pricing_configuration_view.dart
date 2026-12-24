@@ -10,6 +10,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class PricingConfigurationView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -31,8 +32,8 @@ class PricingConfigurationView extends ConsumerStatefulWidget {
 class _PricingConfigurationViewState
     extends ConsumerState<PricingConfigurationView>
     with TickerProviderStateMixin {
-  static const Color _accentRed = BauhausDesign.primary;
-  static const Color _accentBlue = BauhausDesign.secondary;
+  static const Color _accentRed = TerminalTheme.primary;
+  static const Color _accentBlue = TerminalTheme.secondary;
   static const String _currencyAud = 'AUD';
 
   late TabController _tabController;
@@ -171,7 +172,7 @@ class _PricingConfigurationViewState
       floating: false,
       pinned: true,
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -193,7 +194,7 @@ class _PricingConfigurationViewState
       ),
       title: Text(
         l10n.pricingConfigurationTitle.toUpperCase(),
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: Theme.of(context).colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
         ),
@@ -238,7 +239,7 @@ class _PricingConfigurationViewState
                       l10n.pricingConfigurationTitle.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelLarge
+                      style: TerminalTheme.textTheme(context).labelLarge
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -263,7 +264,7 @@ class _PricingConfigurationViewState
                       l10n.systemActive.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.surface,
                             fontWeight: FontWeight.w800,
@@ -297,7 +298,7 @@ class _PricingConfigurationViewState
                 unselectedLabelColor: Theme.of(
                   context,
                 ).colorScheme.onSurfaceVariant,
-                labelStyle: BauhausDesign.getTextTheme(context).labelLarge
+                labelStyle: TerminalTheme.textTheme(context).labelLarge
                     ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),
                 isScrollable: true,
                 tabs: [
@@ -367,7 +368,7 @@ class _PricingConfigurationViewState
             width: BauhausDesign.space8 + BauhausDesign.space1,
             height: BauhausDesign.space8 + BauhausDesign.space1,
             decoration: BoxDecoration(
-              color: onTap == null ? BauhausDesign.surfaceOffWhite : color,
+              color: onTap == null ? TerminalTheme.surfaceOffWhite : color,
               border: Border.all(
                 color: Theme.of(context).colorScheme.onSurface,
                 width: BauhausDesign.borderThick,
@@ -389,7 +390,7 @@ class _PricingConfigurationViewState
       text.toUpperCase(),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+      style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
         fontWeight: FontWeight.w900,
         letterSpacing: 0.6,
@@ -432,7 +433,7 @@ class _PricingConfigurationViewState
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.ellipsis,
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: textColor,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.5,
@@ -528,14 +529,14 @@ class _PricingConfigurationViewState
                 children: [
                   Text(
                     AppLocalizations.of(context)!.organizationFallbackBaseRate,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).labelLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: BauhausDesign.space1),
                   Text(
                     AppLocalizations.of(context)!.organizationFallbackDesc,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -546,7 +547,7 @@ class _PricingConfigurationViewState
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
@@ -585,7 +586,7 @@ class _PricingConfigurationViewState
                       suffixText: AppLocalizations.of(
                         context,
                       )!.fallbackCurrencyHint,
-                      suffixStyle: BauhausDesign.getTextTheme(context)
+                      suffixStyle: TerminalTheme.textTheme(context)
                           .bodyMedium
                           ?.copyWith(
                             color: Theme.of(
@@ -615,9 +616,9 @@ class _PricingConfigurationViewState
                   padding: const EdgeInsets.only(top: BauhausDesign.space2),
                   child: Text(
                     _fallbackError!,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
-                    ).bodySmall?.copyWith(color: BauhausDesign.error),
+                    ).bodySmall?.copyWith(color: TerminalTheme.error),
                   ),
                 ),
             ],
@@ -698,10 +699,10 @@ class _PricingConfigurationViewState
   Widget _buildPricingRuleCard(Map<String, dynamic> rule, int index) {
     final l10n = AppLocalizations.of(context)!;
     final priorityColor = rule['priority'] == l10n.rulePriorityHigh
-        ? BauhausDesign.error
+        ? TerminalTheme.error
         : rule['priority'] == l10n.rulePriorityMedium
-        ? BauhausDesign.warning
-        : BauhausDesign.success;
+        ? TerminalTheme.warning
+        : TerminalTheme.success;
 
     return Container(
       margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
@@ -724,7 +725,7 @@ class _PricingConfigurationViewState
             ),
             child: Text(
               rule['id'],
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.6,
@@ -741,7 +742,7 @@ class _PricingConfigurationViewState
                     Expanded(
                       child: Text(
                         rule['name'],
-                        style: BauhausDesign.getTextTheme(context).bodyLarge
+                        style: TerminalTheme.textTheme(context).bodyLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -762,7 +763,7 @@ class _PricingConfigurationViewState
                       ),
                       child: Text(
                         rule['priority'].toString().toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
                               fontWeight: FontWeight.w800,
@@ -783,7 +784,7 @@ class _PricingConfigurationViewState
                 const SizedBox(height: BauhausDesign.space2),
                 Text(
                   rule['description'],
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -793,7 +794,7 @@ class _PricingConfigurationViewState
                   AppLocalizations.of(
                     context,
                   )!.lastModified(rule['lastModified']),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
@@ -849,8 +850,8 @@ class _PricingConfigurationViewState
     final l10n = AppLocalizations.of(context)!;
     final isConnected = integration['status'] == l10n.ruleStatusConnected;
     final statusColor = isConnected
-        ? BauhausDesign.success
-        : BauhausDesign.error;
+        ? TerminalTheme.success
+        : TerminalTheme.error;
 
     return Container(
       margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
@@ -873,7 +874,7 @@ class _PricingConfigurationViewState
             ),
             child: Text(
               AppLocalizations.of(context)!.systemIntegrations.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.6,
@@ -890,7 +891,7 @@ class _PricingConfigurationViewState
                     Expanded(
                       child: Text(
                         integration['name'],
-                        style: BauhausDesign.getTextTheme(context).bodyLarge
+                        style: TerminalTheme.textTheme(context).bodyLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -911,7 +912,7 @@ class _PricingConfigurationViewState
                       ),
                       child: Text(
                         integration['status'].toString().toUpperCase(),
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.surface,
                               fontWeight: FontWeight.w800,
@@ -932,7 +933,7 @@ class _PricingConfigurationViewState
                 const SizedBox(height: BauhausDesign.space2),
                 Text(
                   integration['description'],
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -942,7 +943,7 @@ class _PricingConfigurationViewState
                   AppLocalizations.of(
                     context,
                   )!.lastSynced(integration['lastSync']),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
@@ -1031,28 +1032,28 @@ class _PricingConfigurationViewState
                 AppLocalizations.of(context)!.exportConfiguration,
                 AppLocalizations.of(context)!.exportConfigurationDesc,
                 Icons.download,
-                BauhausDesign.primary,
+                TerminalTheme.primary,
                 _exportConfiguration,
               ),
               _buildActionButton(
                 AppLocalizations.of(context)!.importConfiguration,
                 AppLocalizations.of(context)!.importConfigurationDesc,
                 Icons.upload,
-                BauhausDesign.success,
+                TerminalTheme.success,
                 _importConfiguration,
               ),
               _buildActionButton(
                 AppLocalizations.of(context)!.resetToDefaults,
                 AppLocalizations.of(context)!.resetToDefaultsDesc,
                 Icons.restore,
-                BauhausDesign.warning,
+                TerminalTheme.warning,
                 _resetToDefaults,
               ),
               _buildActionButton(
                 AppLocalizations.of(context)!.clearPriceHistory,
                 AppLocalizations.of(context)!.clearPriceHistoryDesc,
                 Icons.delete_forever,
-                BauhausDesign.error,
+                TerminalTheme.error,
                 _clearPriceHistory,
               ),
             ],
@@ -1091,7 +1092,7 @@ class _PricingConfigurationViewState
                 ),
                 child: Text(
                   title.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onInverseSurface,
                         fontWeight: FontWeight.w800,
@@ -1126,7 +1127,7 @@ class _PricingConfigurationViewState
             flex: 2,
             child: Text(
               label,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -1174,7 +1175,7 @@ class _PricingConfigurationViewState
                       value: option,
                       child: Text(
                         option,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
@@ -1215,7 +1216,7 @@ class _PricingConfigurationViewState
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -1225,7 +1226,7 @@ class _PricingConfigurationViewState
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 value.toStringAsFixed(1),
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: _accentRed,
                 ),
@@ -1266,7 +1267,7 @@ class _PricingConfigurationViewState
               children: [
                 Text(
                   title,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
@@ -1275,7 +1276,7 @@ class _PricingConfigurationViewState
                 const SizedBox(height: BauhausDesign.space1),
                 Text(
                   description,
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -1308,7 +1309,7 @@ class _PricingConfigurationViewState
             flex: 2,
             child: Text(
               label,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -1381,7 +1382,7 @@ class _PricingConfigurationViewState
                   children: [
                     Text(
                       title,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -1390,7 +1391,7 @@ class _PricingConfigurationViewState
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       description,
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1592,7 +1593,7 @@ class _PricingConfigurationViewState
                 AppLocalizations.of(context)!.priceHistoryClearedSuccess,
               );
             },
-            style: TextButton.styleFrom(foregroundColor: BauhausDesign.error),
+            style: TextButton.styleFrom(foregroundColor: TerminalTheme.error),
             child: Text(AppLocalizations.of(context)!.clear),
           ),
         ],
@@ -1674,16 +1675,16 @@ class _PricingConfigurationViewState
     if (!mounted) return;
 
     final color = isError
-        ? BauhausDesign.error
+        ? TerminalTheme.error
         : isSuccess
-        ? BauhausDesign.success
+        ? TerminalTheme.success
         : Theme.of(context).colorScheme.onSurface;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(color: Theme.of(context).colorScheme.surface),
         ),

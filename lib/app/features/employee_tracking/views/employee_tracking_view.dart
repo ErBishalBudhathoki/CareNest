@@ -18,6 +18,7 @@ import '../widgets/employee_status_card.dart';
 import '../widgets/employee_stats_overview.dart';
 import '../models/employee_tracking_model.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EmployeeTrackingView extends ConsumerStatefulWidget {
   const EmployeeTrackingView({super.key});
@@ -134,13 +135,13 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
     return AppBar(
       title: Text(
         'Employee Insights',
-        style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
           color: colorScheme.onPrimary,
           fontWeight: FontWeight.w800,
         ),
       ),
       centerTitle: true,
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       foregroundColor: colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
@@ -171,7 +172,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
         indicatorWeight: 3,
         labelColor: colorScheme.onPrimary,
         unselectedLabelColor: colorScheme.onPrimary.withValues(alpha: 0.7),
-        labelStyle: BauhausDesign.getTextTheme(
+        labelStyle: TerminalTheme.textTheme(
           context,
         ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
         tabs: const [
@@ -186,7 +187,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
   Widget _buildContent(EmployeeTrackingState state, Map<String, int> stats) {
     return RefreshIndicator(
       onRefresh: _refreshData,
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       child: TabBarView(
         controller: _tabController,
         children: [
@@ -251,7 +252,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
               children: [
                 Text(
                   'SYSTEM v2.024',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         letterSpacing: 0.8,
@@ -260,7 +261,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 const SizedBox(height: BauhausDesign.space1),
                 Text(
                   'EMPLOYEE\nINSIGHTS',
-                  style: BauhausDesign.getTextTheme(context).headlineLarge
+                  style: TerminalTheme.textTheme(context).headlineLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
@@ -277,14 +278,14 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                     color: Theme.of(context).colorScheme.surface,
                     border: Border.all(
                       color: isRefreshing
-                          ? BauhausDesign.warning
-                          : BauhausDesign.accent,
+                          ? TerminalTheme.warning
+                          : TerminalTheme.accent,
                       width: 2,
                     ),
                   ),
                   child: Text(
                     isRefreshing ? 'SYNCING' : 'LIVE FEED',
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
@@ -298,7 +299,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: BauhausDesign.accent,
+              color: TerminalTheme.accent,
               border: Border.all(
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
@@ -322,7 +323,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
       children: [
         Text(
           '$index/ $title',
-          style: BauhausDesign.getTextTheme(context).headlineMedium?.copyWith(
+          style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onSurface,
             letterSpacing: 0.6,
@@ -365,7 +366,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   children: [
                     Text(
                       'ACTIVE NOW',
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -376,7 +377,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                     const SizedBox(height: BauhausDesign.space1),
                     Text(
                       active.toString().padLeft(2, '0'),
-                      style: BauhausDesign.getTextTheme(context).displayMedium
+                      style: TerminalTheme.textTheme(context).displayMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w900,
@@ -391,7 +392,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   vertical: BauhausDesign.space1,
                 ),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                     width: 2,
@@ -399,7 +400,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 ),
                 child: Text(
                   '+$activePct%',
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSecondary,
                         fontWeight: FontWeight.bold,
@@ -418,7 +419,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 value: onBreak,
                 subtitle: 'Δ INCREASE',
                 background: Theme.of(context).colorScheme.surface,
-                accent: BauhausDesign.primary,
+                accent: TerminalTheme.primary,
               ),
             ),
             const SizedBox(width: BauhausDesign.space4),
@@ -464,14 +465,14 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
         children: [
           Text(
             title,
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).labelSmall?.copyWith(color: textColor, letterSpacing: 0.8),
           ),
           const SizedBox(height: BauhausDesign.space1),
           Text(
             value.toString().padLeft(2, '0'),
-            style: BauhausDesign.getTextTheme(context).headlineLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineLarge?.copyWith(
               color: textColor,
               fontWeight: FontWeight.w800,
             ),
@@ -491,7 +492,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             ),
             child: Text(
               subtitle,
-              style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                 color: BauhausDesign.readableOnColor(accent),
                 fontWeight: FontWeight.bold,
               ),
@@ -556,7 +557,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                     Expanded(
                       child: Text(
                         'DISTRICT ALPHA // GRID 7',
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: BauhausDesign.readableOnColor(
                                 BauhausDesign.primaryBlue,
@@ -579,7 +580,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                       ),
                       child: Text(
                         '${liveEmployees.length} LIVE',
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
@@ -618,7 +619,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                             ),
                             child: Icon(
                               Icons.gps_fixed,
-                              color: BauhausDesign.primary,
+                              color: TerminalTheme.primary,
                               size: 22,
                             ),
                           ),
@@ -627,7 +628,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                       const SizedBox(height: BauhausDesign.space3),
                       Text(
                         'NO LIVE SIGNALS',
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).headlineLarge?.copyWith(fontWeight: FontWeight.w800),
                       ),
@@ -635,7 +636,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                       Text(
                         'Employee live zones will appear once activity begins.',
                         textAlign: TextAlign.center,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -718,7 +719,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
               Expanded(
                 child: Text(
                   employee.name,
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis,
@@ -726,7 +727,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
               ),
               Text(
                 statusLabel,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 0.6,
                 ),
@@ -736,7 +737,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           const SizedBox(height: BauhausDesign.space2),
           Text(
             location,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -744,7 +745,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           if (coords != null)
             Text(
               coords,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
               ),
@@ -753,7 +754,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             const SizedBox(height: BauhausDesign.space1),
             Text(
               'Distance to geofence: $distance',
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
               ),
@@ -761,7 +762,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           ],
           Text(
             'Last seen: $lastSeen',
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,
             ),
@@ -831,7 +832,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 const SizedBox(height: BauhausDesign.space3),
                 Text(
                   'NO SHIFTS SCHEDULED',
-                  style: BauhausDesign.getTextTheme(
+                  style: TerminalTheme.textTheme(
                     context,
                   ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
                   textAlign: TextAlign.center,
@@ -839,7 +840,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 const SizedBox(height: BauhausDesign.space1),
                 Text(
                   'Assign employees to shifts to see live coverage and activity.',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -854,7 +855,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                     BauhausActionButton(
                       text: 'CREATE SHIFT',
                       onPressed: _navigateToAssignTab,
-                      backgroundColor: BauhausDesign.primary,
+                      backgroundColor: TerminalTheme.primary,
                       textColor: Theme.of(context).colorScheme.onPrimary,
                     ),
                     BauhausActionButton(
@@ -966,7 +967,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             child: Container(
               decoration: const BoxDecoration(
                 border: Border(
-                  left: BorderSide(color: BauhausDesign.primary, width: 6),
+                  left: BorderSide(color: TerminalTheme.primary, width: 6),
                 ),
               ),
               padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -992,7 +993,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   const SizedBox(height: BauhausDesign.space3),
                   Text(
                     'QUEUE EMPTY',
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
                     ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
@@ -1000,7 +1001,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   Text(
                     'Synchronizing modules — check in will be logged once data pipelines are online.',
                     textAlign: TextAlign.center,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -1043,7 +1044,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   width: tileWidth,
                   title: 'ENROLL\nPERSONNEL',
                   icon: Icons.person_add,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   textColor: Theme.of(context).colorScheme.onPrimary,
                   onTap: () => debugPrint('Enroll Personnel tapped'),
                 ),
@@ -1051,7 +1052,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   width: tileWidth,
                   title: 'DEPLOY\nSHIFT',
                   icon: Icons.schedule,
-                  color: BauhausDesign.accent,
+                  color: TerminalTheme.accent,
                   textColor: Theme.of(context).colorScheme.onError,
                   onTap: () => debugPrint('Deploy Shift tapped'),
                 ),
@@ -1107,7 +1108,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             const SizedBox(height: BauhausDesign.space3),
             Text(
               title,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: textColor,
                 fontWeight: FontWeight.w800,
                 height: 1.1,
@@ -1135,7 +1136,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 Flexible(
                   child: Text(
                     shift.title,
-                    style: BauhausDesign.getTextTheme(context).titleLarge,
+                    style: TerminalTheme.textTheme(context).titleLarge,
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   ),
@@ -1147,13 +1148,13 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             const SizedBox(height: BauhausDesign.space2),
             Text(
               shift.employeeName,
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
             if (shift.clientName != null) ...[
               const SizedBox(height: BauhausDesign.space1),
               Text(
                 'Client: ${shift.clientName}',
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 12,
                 ),
@@ -1170,7 +1171,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 const SizedBox(width: BauhausDesign.space1),
                 Text(
                   '${_formatTime(shift.startTime)} - ${_formatTime(shift.endTime)}',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
@@ -1190,11 +1191,11 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
 
     switch (status) {
       case ShiftStatus.scheduled:
-        color = BauhausDesign.info;
+        color = TerminalTheme.info;
         text = 'Scheduled';
         break;
       case ShiftStatus.inProgress:
-        color = BauhausDesign.success;
+        color = TerminalTheme.success;
         text = 'In Progress';
         break;
       case ShiftStatus.completed:
@@ -1202,7 +1203,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
         text = 'Completed';
         break;
       case ShiftStatus.cancelled:
-        color = BauhausDesign.error;
+        color = TerminalTheme.error;
         text = 'Cancelled';
         break;
     }
@@ -1219,7 +1220,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
       ),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(
+        style: TerminalTheme.textTheme(
           context,
         ).labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurface),
       ),
@@ -1229,9 +1230,9 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
   Color _statusColor(WorkStatus status) {
     switch (status) {
       case WorkStatus.active:
-        return BauhausDesign.success;
+        return TerminalTheme.success;
       case WorkStatus.onBreak:
-        return BauhausDesign.warning;
+        return TerminalTheme.warning;
       case WorkStatus.offline:
       case WorkStatus.clockedOut:
         return Theme.of(context).colorScheme.onSurfaceVariant;
@@ -1333,7 +1334,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   const SizedBox(height: BauhausDesign.space6),
                   Text(
                     'Recent Shifts',
-                    style: BauhausDesign.getTextTheme(context).headlineMedium,
+                    style: TerminalTheme.textTheme(context).headlineMedium,
                   ),
                   const SizedBox(height: BauhausDesign.space4),
                   // Add shifts for this employee
@@ -1373,7 +1374,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           children: [
             Text(
               'Filter Options',
-              style: BauhausDesign.getTextTheme(context).headlineMedium,
+              style: TerminalTheme.textTheme(context).headlineMedium,
             ),
             const SizedBox(height: BauhausDesign.space4),
             EmployeeFilterChips(
@@ -1401,7 +1402,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(AppLocalizations.of(context)!.exportComingSoon),
-        backgroundColor: BauhausDesign.info,
+        backgroundColor: TerminalTheme.info,
       ),
     );
   }

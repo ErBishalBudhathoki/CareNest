@@ -14,6 +14,7 @@ import 'package:carenest/app/features/invoice/models/invoice_model.dart';
 import 'package:carenest/app/features/invoice/views/widgets/payment_actions_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class InvoiceDetailView extends ConsumerStatefulWidget {
   final String invoiceId;
@@ -108,13 +109,13 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       appBar: AppBar(
         title: Text(
           l10n.invoiceDetailsTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         surfaceTintColor: Colors.transparent, // Disable surface tint
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
@@ -186,7 +187,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       onRefresh: () => ref
           .read(invoiceDetailViewModelProvider.notifier)
           .loadInvoiceDetails(widget.invoiceId, widget.organizationId),
-      color: BauhausDesign.primary,
+      color: TerminalTheme.primary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -199,12 +200,12 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
                 margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.warning.withValues(alpha: 0.1),
-                  border: Border.all(color: BauhausDesign.warning, width: 1.5),
+                  color: TerminalTheme.warning.withValues(alpha: 0.1),
+                  border: Border.all(color: TerminalTheme.warning, width: 1.5),
                 ),
                 child: Text(
                   state.warning!,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
@@ -257,7 +258,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
                 Expanded(
                   child: Text(
                     invoice.invoiceNumber,
-                    style: BauhausDesign.getTextTheme(context).headlineMedium
+                    style: TerminalTheme.textTheme(context).headlineMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onPrimary,
                           fontWeight: FontWeight.w800,
@@ -272,7 +273,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
             const SizedBox(height: BauhausDesign.space3),
             Text(
               l10n.totalAmountLabel,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 color: Theme.of(
                   context,
                 ).colorScheme.surface.withValues(alpha: 0.9),
@@ -284,7 +285,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
                 l10n.currencySymbol,
                 invoice.totalAmount.toStringAsFixed(2),
               ),
-              style: BauhausDesign.getTextTheme(context).displayMedium
+              style: TerminalTheme.textTheme(context).displayMedium
                   ?.copyWith(
                     color: Theme.of(context).colorScheme.surface,
                     fontWeight: FontWeight.w900,
@@ -563,7 +564,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
             width: 120,
             child: Text(
               label,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -572,7 +573,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
           Expanded(
             child: Text(
               value,
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
           ),
         ],
@@ -593,21 +594,21 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         children: [
           Text(
             label,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
               fontSize: isTotal ? 16 : 14,
               color: isTotal
-                  ? BauhausDesign.primary
+                  ? TerminalTheme.primary
                   : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           Text(
             l10n.priceDisplay(l10n.currencySymbol, amount.toStringAsFixed(2)),
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontWeight: isTotal ? FontWeight.bold : FontWeight.w400,
               fontSize: isTotal ? 16 : 14,
               color: isTotal
-                  ? BauhausDesign.primary
+                  ? TerminalTheme.primary
                   : Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -652,7 +653,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.sharingInvoiceMessage(invoice.invoiceNumber)),
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -672,8 +673,8 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         SnackBar(
           content: Text(result['message'] ?? l10n.invoiceSharedSuccess),
           backgroundColor: result['success'] == true
-              ? BauhausDesign.success
-              : BauhausDesign.error,
+              ? TerminalTheme.success
+              : TerminalTheme.error,
           duration: const Duration(seconds: 3),
         ),
       );
@@ -689,28 +690,28 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
           backgroundColor: Theme.of(context).colorScheme.surface,
           title: Text(
             l10n.deleteInvoiceConfirmTitle,
-            style: BauhausDesign.getTextTheme(context).titleLarge,
+            style: TerminalTheme.textTheme(context).titleLarge,
           ),
           content: Text(
             l10n.deleteInvoiceConfirmMessage(invoice.invoiceNumber),
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
               child: Text(
                 l10n.cancel,
-                style: BauhausDesign.getTextTheme(context).labelLarge,
+                style: TerminalTheme.textTheme(context).labelLarge,
               ),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              style: TextButton.styleFrom(foregroundColor: BauhausDesign.error),
+              style: TextButton.styleFrom(foregroundColor: TerminalTheme.error),
               child: Text(
                 l10n.delete,
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
-                ).labelLarge?.copyWith(color: BauhausDesign.error),
+                ).labelLarge?.copyWith(color: TerminalTheme.error),
               ),
             ),
           ],
@@ -725,7 +726,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.deletingInvoiceMessage),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -743,7 +744,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.invoiceDeletedSuccess),
-            backgroundColor: BauhausDesign.success,
+            backgroundColor: TerminalTheme.success,
             duration: const Duration(seconds: 2),
           ),
         );
@@ -757,7 +758,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.invoiceDeleteError(e.toString())),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
             duration: const Duration(seconds: 3),
           ),
         );
@@ -772,7 +773,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.loadingInvoiceMessage(invoice.invoiceNumber)),
-          backgroundColor: BauhausDesign.primary,
+          backgroundColor: TerminalTheme.primary,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -802,7 +803,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(l10n.pdfRegeneratedMessage(invoice.invoiceNumber)),
-              backgroundColor: BauhausDesign.warning,
+              backgroundColor: TerminalTheme.warning,
               duration: const Duration(seconds: 2),
             ),
           );
@@ -829,7 +830,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result['message'] ?? l10n.pdfLoadError),
-            backgroundColor: BauhausDesign.error,
+            backgroundColor: TerminalTheme.error,
             duration: const Duration(seconds: 3),
           ),
         );
@@ -842,7 +843,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.pdfViewError(e.toString())),
-          backgroundColor: BauhausDesign.error,
+          backgroundColor: TerminalTheme.error,
           duration: const Duration(seconds: 3),
         ),
       );

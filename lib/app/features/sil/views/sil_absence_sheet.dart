@@ -9,6 +9,7 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
 import '../repositories/sil_repository.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Milestone 2.1: bottom sheet for SIL resident absences (hospital, family
 /// leave, holidays). Lists the absences of one occupancy and lets a SIL
@@ -324,7 +325,7 @@ class _SilAbsenceSheetState extends ConsumerState<SilAbsenceSheet> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(_reasonIcon(row.reason), color: BauhausDesign.primaryDeep),
+              Icon(_reasonIcon(row.reason), color: TerminalTheme.textDark),
               const SizedBox(width: BauhausDesign.space3),
               Expanded(
                 child: Column(

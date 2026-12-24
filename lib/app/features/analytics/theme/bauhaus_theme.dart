@@ -1,6 +1,7 @@
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Legacy compatibility surface for the analytics-era Bauhaus theme.
 ///
@@ -16,12 +17,12 @@ import 'package:google_fonts/google_fonts.dart';
 /// explicit light block (for example the status chip) must pass their own
 /// colour with `copyWith`.
 class BauhausTheme {
-  static const Color red = BauhausDesign.error;
+  static const Color red = TerminalTheme.error;
   static const Color blue = BauhausDesign.primaryBlue;
-  static const Color yellow = BauhausDesign.primary;
-  static const Color black = BauhausDesign.neutral;
-  static const Color white = BauhausDesign.surfaceContainerLowest;
-  static const Color textDark = BauhausDesign.textDark;
+  static const Color yellow = TerminalTheme.primary;
+  static const Color black = TerminalTheme.neutral;
+  static const Color white = TerminalTheme.background;
+  static const Color textDark = TerminalTheme.textDark;
 
   // Text Styles
   static TextStyle get headerStyle =>

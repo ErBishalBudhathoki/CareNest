@@ -16,6 +16,7 @@ import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/viewmodels/payment_viewmodel.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class SubscriptionView extends ConsumerStatefulWidget {
   const SubscriptionView({super.key});
@@ -223,7 +224,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
 
   Future<bool> _confirmSubscribe() async {
     final l10n = AppLocalizations.of(context)!;
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
     final storeName = Platform.isIOS ? 'the App Store' : 'Google Play';
     final confirmed = await showDialog<bool>(
       context: context,
@@ -513,13 +514,13 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       appBar: AppBar(
         title: Text(
           l10n.subscriptionTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -550,7 +551,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               SizedBox(height: BauhausDesign.space4),
               Text(
                 l10n.subscriptionDescription,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -567,12 +568,12 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               if (_errorMessage != null)
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space3),
-                  color: BauhausDesign.error.withValues(alpha: 0.08),
+                  color: TerminalTheme.error.withValues(alpha: 0.08),
                   child: Text(
                     _errorMessage!,
-                    style: BauhausDesign.getTextTheme(
+                    style: TerminalTheme.textTheme(
                       context,
-                    ).bodySmall?.copyWith(color: BauhausDesign.error),
+                    ).bodySmall?.copyWith(color: TerminalTheme.error),
                   ),
                 ),
               if (_errorMessage != null) SizedBox(height: BauhausDesign.space4),
@@ -580,18 +581,18 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                 Container(
                   padding: const EdgeInsets.all(BauhausDesign.space3),
                   decoration: BoxDecoration(
-                    color: BauhausDesign.warning.withValues(alpha: 0.12),
-                    border: Border.all(color: BauhausDesign.warning, width: 2),
+                    color: TerminalTheme.warning.withValues(alpha: 0.12),
+                    border: Border.all(color: TerminalTheme.warning, width: 2),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.hourglass_top, color: BauhausDesign.warning),
+                      Icon(Icons.hourglass_top, color: TerminalTheme.warning),
                       SizedBox(width: BauhausDesign.space3),
                       Expanded(
                         child: Text(
                           l10n.subscriptionPendingBanner,
-                          style: BauhausDesign.getTextTheme(context).bodySmall
+                          style: TerminalTheme.textTheme(context).bodySmall
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
@@ -625,21 +626,21 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       loading: () => null,
       error: (_, _) => null,
     );
-    Color color = BauhausDesign.warning;
+    Color color = TerminalTheme.warning;
     String text = l10n.subscriptionStatusUnknown;
     if (statusText == 'active') {
-      color = BauhausDesign.success;
+      color = TerminalTheme.success;
       text = l10n.subscriptionStatusActive;
     } else if (statusText == 'grace') {
-      color = BauhausDesign.warning;
+      color = TerminalTheme.warning;
       text = l10n.subscriptionStatusGrace;
     } else if (statusText == 'expired' ||
         statusText == 'revoked' ||
         statusText == 'refunded') {
-      color = BauhausDesign.error;
+      color = TerminalTheme.error;
       text = l10n.subscriptionStatusExpired;
     } else if (statusText == 'none') {
-      color = BauhausDesign.warning;
+      color = TerminalTheme.warning;
       text = l10n.subscriptionStatusUnknown;
     }
     return Container(
@@ -659,7 +660,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           Expanded(
             child: Text(
               text,
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
@@ -695,7 +696,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               children: [
                 Text(
                   l10n.subscriptionPricePerMonth,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -703,7 +704,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                 SizedBox(height: 4),
                 Text(
                   l10n.subscriptionDescription,
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -716,10 +717,10 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               priceText,
               textAlign: TextAlign.end,
               style: hasStorePrice
-                  ? BauhausDesign.getTextTheme(
+                  ? TerminalTheme.textTheme(
                       context,
-                    ).displaySmall?.copyWith(color: BauhausDesign.primary)
-                  : BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                    ).displaySmall?.copyWith(color: TerminalTheme.primary)
+                  : TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w700,
                     ),
@@ -755,12 +756,12 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
                 padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
                 child: Row(
                   children: [
-                    Icon(Icons.check, color: BauhausDesign.success, size: 20),
+                    Icon(Icons.check, color: TerminalTheme.success, size: 20),
                     SizedBox(width: BauhausDesign.space3),
                     Expanded(
                       child: Text(
                         f,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -781,7 +782,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
     required bool isActive,
     required bool isPending,
   }) {
-    final theme = BauhausDesign.getTextTheme(context);
+    final theme = TerminalTheme.textTheme(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -793,7 +794,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           style: ElevatedButton.styleFrom(
             backgroundColor: isActive
                 ? Theme.of(context).colorScheme.surfaceContainer
-                : BauhausDesign.secondary,
+                : TerminalTheme.secondary,
             foregroundColor: isActive
                 ? Theme.of(context).colorScheme.onSurfaceVariant
                 : Theme.of(context).colorScheme.surface,

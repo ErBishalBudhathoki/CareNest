@@ -185,7 +185,7 @@ class TrainingComplianceHubView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: TerminalTheme.themeData,
+      data: TerminalTheme.ambient(context),
       child: _TrainingComplianceHubViewBody(),
     );
   }

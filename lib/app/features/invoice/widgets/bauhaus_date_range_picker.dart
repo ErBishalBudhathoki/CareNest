@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared design tokens
 // ─────────────────────────────────────────────────────────────────────────────
 
-const _ink = BauhausDesign.neoInk;
-const _paper = BauhausDesign.neoPaper;
-const _signal = BauhausDesign.neoSignal;
-const _danger = BauhausDesign.neoDanger;
-const _highlight = BauhausDesign.neoHighlight;
+const _ink = TerminalTheme.neoInk;
+const _paper = TerminalTheme.surfaceWhite;
+const _signal = TerminalTheme.secondary;
+const _danger = TerminalTheme.tertiary;
+const _highlight = TerminalTheme.primary;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Public API

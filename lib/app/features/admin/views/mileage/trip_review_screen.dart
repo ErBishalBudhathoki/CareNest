@@ -5,6 +5,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/admin/viewmodels/admin_mileage_view_model.dart';
 import 'package:carenest/app/shared/widgets/platform_map_widget.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class TripReviewScreen extends ConsumerStatefulWidget {
   final String tripId;
@@ -37,7 +38,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = ref.watch(adminMileageViewModelProvider);
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
 
     // Find trip in list (assuming it's loaded)
     final trip = viewModel.trips.firstWhere(
@@ -75,7 +76,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -223,7 +224,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
             if (_isEditing)
               BauhausButton(
                 text: 'SAVE CHANGES',
-                backgroundColor: BauhausDesign.accent,
+                backgroundColor: TerminalTheme.accent,
                 textColor: Theme.of(context).colorScheme.onSurface,
                 onPressed: () async {
                   final success = await ref
@@ -247,7 +248,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
                   Expanded(
                     child: BauhausButton(
                       text: status == 'REJECTED' ? 'MARK REJECTED' : 'REJECT',
-                      backgroundColor: BauhausDesign.primary, // Red
+                      backgroundColor: TerminalTheme.primary, // Red
                       onPressed: () async {
                         final success = await ref
                             .read(adminMileageViewModelProvider.notifier)
@@ -279,7 +280,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
                   Expanded(
                     child: BauhausButton(
                       text: status == 'APPROVED' ? 'MARK APPROVED' : 'APPROVE',
-                      backgroundColor: BauhausDesign.secondary, // Blue
+                      backgroundColor: TerminalTheme.secondary, // Blue
                       onPressed: () async {
                         final success = await ref
                             .read(adminMileageViewModelProvider.notifier)
@@ -320,7 +321,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
         text,
-        style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+        style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
           letterSpacing: 1.2,
         ),
@@ -333,7 +334,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
     required String status,
     DateTime? updatedAt,
   }) {
-    final textTheme = BauhausDesign.getTextTheme(context);
+    final textTheme = TerminalTheme.textTheme(context);
     final statusColor = _getStatusColor(status);
     String decisionText;
     if (status == 'APPROVED') {
@@ -414,12 +415,12 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'APPROVED':
-        return BauhausDesign.secondary;
+        return TerminalTheme.secondary;
       case 'REJECTED':
-        return BauhausDesign.primary;
+        return TerminalTheme.primary;
       case 'PENDING':
       default:
-        return BauhausDesign.accent;
+        return TerminalTheme.accent;
     }
   }
 

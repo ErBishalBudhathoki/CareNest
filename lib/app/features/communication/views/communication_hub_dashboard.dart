@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/communication/viewmodels/communication_viewmodel.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class CommunicationHubDashboard extends ConsumerStatefulWidget {
   final String? userId;
@@ -81,13 +82,13 @@ class _CommunicationHubDashboardState
       appBar: AppBar(
         title: Text(
           'COMMUNICATION HUB',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -158,12 +159,12 @@ class _CommunicationHubDashboardState
           padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             color: isSelected
-                ? BauhausDesign.secondary
+                ? TerminalTheme.secondary
                 : Theme.of(context).colorScheme.surface,
             border: Border(
               bottom: BorderSide(
                 color: isSelected
-                    ? BauhausDesign.secondary
+                    ? TerminalTheme.secondary
                     : Theme.of(context).colorScheme.outline,
                 width: isSelected ? 4 : 2,
               ),
@@ -178,7 +179,7 @@ class _CommunicationHubDashboardState
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: isSelected
                   ? Theme.of(context).colorScheme.onSecondary
                   : Theme.of(
@@ -202,7 +203,7 @@ class _CommunicationHubDashboardState
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? BauhausDesign.secondary
+              ? TerminalTheme.secondary
               : Theme.of(context).colorScheme.surface,
           border: Border.all(
             color: Theme.of(context).colorScheme.outline,
@@ -212,7 +213,7 @@ class _CommunicationHubDashboardState
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: isSelected
                 ? Theme.of(context).colorScheme.onSecondary
                 : Theme.of(context).colorScheme.onSurface,
@@ -263,20 +264,20 @@ class _CommunicationHubDashboardState
               ),
               child: const Icon(
                 Icons.person_outline,
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 size: 28,
               ),
             ),
             title: Text(
               conversation.participantName,
-              style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
               ),
             ),
             subtitle: Text(
               conversation.lastMessage,
-              style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                 color: Theme.of(
                   context,
                 ).colorScheme.onSurface.withValues(alpha: 0.6),
@@ -291,7 +292,7 @@ class _CommunicationHubDashboardState
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: BauhausDesign.primary,
+                      color: TerminalTheme.primary,
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
                         width: 1.5,
@@ -299,7 +300,7 @@ class _CommunicationHubDashboardState
                     ),
                     child: Text(
                       '${conversation.unreadCount}',
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onPrimary,
                             fontWeight: FontWeight.w900,
@@ -350,13 +351,13 @@ class _CommunicationHubDashboardState
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               color: sel
-                                  ? BauhausDesign.secondary
+                                  ? TerminalTheme.secondary
                                   : Theme.of(
                                       context,
                                     ).colorScheme.surfaceContainer,
                               border: Border.all(
                                 color: sel
-                                    ? BauhausDesign.secondary
+                                    ? TerminalTheme.secondary
                                     : Theme.of(context).colorScheme.outline,
                                 width: 2,
                               ),
@@ -367,7 +368,7 @@ class _CommunicationHubDashboardState
                             alignment: Alignment.center,
                             child: Text(
                               ch,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelSmall
                                   ?.copyWith(
                                     color: sel
@@ -440,7 +441,7 @@ class _CommunicationHubDashboardState
                                       value: g,
                                       child: Text(
                                         g,
-                                        style: BauhausDesign.getTextTheme(
+                                        style: TerminalTheme.textTheme(
                                           context,
                                         ).bodyMedium,
                                       ),
@@ -483,7 +484,7 @@ class _CommunicationHubDashboardState
                                       content: Text(
                                         'Please enter a phone number',
                                       ),
-                                      backgroundColor: BauhausDesign.error,
+                                      backgroundColor: TerminalTheme.error,
                                     ),
                                   );
                                   return;
@@ -511,7 +512,7 @@ class _CommunicationHubDashboardState
                                         content: Text(
                                           'Error launching SMS app: $e',
                                         ),
-                                        backgroundColor: BauhausDesign.error,
+                                        backgroundColor: TerminalTheme.error,
                                       ),
                                     );
                                   }
@@ -526,7 +527,7 @@ class _CommunicationHubDashboardState
                                       content: Text(
                                         'Please enter an email address',
                                       ),
-                                      backgroundColor: BauhausDesign.error,
+                                      backgroundColor: TerminalTheme.error,
                                     ),
                                   );
                                   return;
@@ -572,8 +573,8 @@ class _CommunicationHubDashboardState
                                           : 'Logged offline/Failed to log',
                                     ),
                                     backgroundColor: success
-                                        ? BauhausDesign.success
-                                        : BauhausDesign.warning,
+                                        ? TerminalTheme.success
+                                        : TerminalTheme.warning,
                                   ),
                                 );
                                 if (success) _messageController.clear();
@@ -606,11 +607,11 @@ class _CommunicationHubDashboardState
                   child: ListTile(
                     leading: const Icon(
                       Icons.description_outlined,
-                      color: BauhausDesign.warning,
+                      color: TerminalTheme.warning,
                     ),
                     title: Text(
                       t.name,
-                      style: BauhausDesign.getTextTheme(
+                      style: TerminalTheme.textTheme(
                         context,
                       ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
                     ),
@@ -677,7 +678,7 @@ class _CommunicationHubDashboardState
                       hasActive
                           ? 'ACTIVE BROADCASTS  ·  ${active.length}'
                           : 'BROADCAST CHANNEL',
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: bannerForeground,
                             fontWeight: FontWeight.w800,
@@ -712,14 +713,14 @@ class _CommunicationHubDashboardState
                       : colorScheme.surfaceContainer,
                   border: Border.all(
                     color: hasActive
-                        ? BauhausDesign.secondary
+                        ? TerminalTheme.secondary
                         : Theme.of(context).colorScheme.outline,
                     width: 2,
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: hasActive
-                          ? BauhausDesign.secondary
+                          ? TerminalTheme.secondary
                           : Theme.of(context).colorScheme.outline,
                       offset: const Offset(4, 4),
                       blurRadius: 0,
@@ -735,13 +736,13 @@ class _CommunicationHubDashboardState
                           children: [
                             const Icon(
                               Icons.check_circle_outline,
-                              color: BauhausDesign.success,
+                              color: TerminalTheme.success,
                               size: 16,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               'No active broadcasts — all clear.',
-                              style: BauhausDesign.getTextTheme(
+                              style: TerminalTheme.textTheme(
                                 context,
                               ).bodyMedium,
                             ),
@@ -764,7 +765,7 @@ class _CommunicationHubDashboardState
                       onTap: () => _showBroadcastDialog(context, state),
                       child: Container(
                         width: double.infinity,
-                        color: BauhausDesign.secondary,
+                        color: TerminalTheme.secondary,
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -777,7 +778,7 @@ class _CommunicationHubDashboardState
                             const SizedBox(width: 8),
                             Text(
                               'SEND BROADCAST',
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .labelSmall
                                   ?.copyWith(
                                     color: colorScheme.onSecondary,
@@ -804,12 +805,12 @@ class _CommunicationHubDashboardState
                   Container(
                     width: 4,
                     height: 16,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                   ),
                   const SizedBox(width: 10),
                   Text(
                     'BROADCAST HISTORY',
-                    style: BauhausDesign.getTextTheme(context).labelSmall
+                    style: TerminalTheme.textTheme(context).labelSmall
                         ?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: 2.5,
@@ -847,7 +848,7 @@ class _CommunicationHubDashboardState
             ),
             boxShadow: const [
               BoxShadow(
-                color: BauhausDesign.secondary,
+                color: TerminalTheme.secondary,
                 offset: Offset(6, 6),
                 blurRadius: 0,
               ),
@@ -875,7 +876,7 @@ class _CommunicationHubDashboardState
                       const SizedBox(width: 8),
                       Text(
                         'SEND BROADCAST',
-                        style: BauhausDesign.getTextTheme(context).titleSmall
+                        style: TerminalTheme.textTheme(context).titleSmall
                             ?.copyWith(
                               color: colorScheme.onInverseSurface,
                               fontWeight: FontWeight.w800,
@@ -897,7 +898,7 @@ class _CommunicationHubDashboardState
                         // Type
                         Text(
                           'TYPE',
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 2,
@@ -919,13 +920,13 @@ class _CommunicationHubDashboardState
                                   ),
                                   decoration: BoxDecoration(
                                     color: sel
-                                        ? BauhausDesign.secondary
+                                        ? TerminalTheme.secondary
                                         : Theme.of(
                                             context,
                                           ).colorScheme.surfaceContainer,
                                     border: Border.all(
                                       color: sel
-                                          ? BauhausDesign.secondary
+                                          ? TerminalTheme.secondary
                                           : Theme.of(
                                               context,
                                             ).colorScheme.outline,
@@ -935,7 +936,7 @@ class _CommunicationHubDashboardState
                                   alignment: Alignment.center,
                                   child: Text(
                                     t.toUpperCase(),
-                                    style: BauhausDesign.getTextTheme(context)
+                                    style: TerminalTheme.textTheme(context)
                                         .labelSmall
                                         ?.copyWith(
                                           color: sel
@@ -954,7 +955,7 @@ class _CommunicationHubDashboardState
                         // Target group
                         Text(
                           'TARGET GROUP',
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 2,
@@ -1003,7 +1004,7 @@ class _CommunicationHubDashboardState
                         // Message
                         Text(
                           'MESSAGE',
-                          style: BauhausDesign.getTextTheme(context).labelSmall
+                          style: TerminalTheme.textTheme(context).labelSmall
                               ?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 2,
@@ -1013,7 +1014,7 @@ class _CommunicationHubDashboardState
                         TextField(
                           controller: msgCtrl,
                           maxLines: 4,
-                          style: BauhausDesign.getTextTheme(context).bodyMedium,
+                          style: TerminalTheme.textTheme(context).bodyMedium,
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: Theme.of(
@@ -1037,7 +1038,7 @@ class _CommunicationHubDashboardState
                             focusedBorder: const OutlineInputBorder(
                               borderRadius: BorderRadius.zero,
                               borderSide: BorderSide(
-                                color: BauhausDesign.secondary,
+                                color: TerminalTheme.secondary,
                                 width: 2,
                               ),
                             ),
@@ -1068,7 +1069,7 @@ class _CommunicationHubDashboardState
                                   alignment: Alignment.center,
                                   child: Text(
                                     'CANCEL',
-                                    style: BauhausDesign.getTextTheme(context)
+                                    style: TerminalTheme.textTheme(context)
                                         .labelSmall
                                         ?.copyWith(fontWeight: FontWeight.w700),
                                   ),
@@ -1103,8 +1104,8 @@ class _CommunicationHubDashboardState
                                               : 'Failed to send broadcast',
                                         ),
                                         backgroundColor: success
-                                            ? BauhausDesign.success
-                                            : BauhausDesign.error,
+                                            ? TerminalTheme.success
+                                            : TerminalTheme.error,
                                       ),
                                     );
                                   }
@@ -1114,7 +1115,7 @@ class _CommunicationHubDashboardState
                                     vertical: 12,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: BauhausDesign.secondary,
+                                    color: TerminalTheme.secondary,
                                     border: Border.all(
                                       color: Theme.of(
                                         context,
@@ -1128,7 +1129,7 @@ class _CommunicationHubDashboardState
                                   alignment: Alignment.center,
                                   child: Text(
                                     'BROADCAST',
-                                    style: BauhausDesign.getTextTheme(context)
+                                    style: TerminalTheme.textTheme(context)
                                         .labelSmall
                                         ?.copyWith(
                                           color: colorScheme.onSecondary,
@@ -1178,7 +1179,7 @@ class _CommunicationHubDashboardState
           ),
           child: Text(
             participantName.toUpperCase(),
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSecondary,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,
@@ -1205,14 +1206,14 @@ class _CommunicationHubDashboardState
                     return ListTile(
                       title: Text(
                         message.message,
-                        style: BauhausDesign.getTextTheme(context).bodyMedium
+                        style: TerminalTheme.textTheme(context).bodyMedium
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                       ),
                       subtitle: Text(
                         message.sentAt,
-                        style: BauhausDesign.getTextTheme(context).bodySmall
+                        style: TerminalTheme.textTheme(context).bodySmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -1265,7 +1266,7 @@ class _CommsBroadcastTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.secondary,
+                  color: TerminalTheme.secondary,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                     width: 1.5,
@@ -1273,7 +1274,7 @@ class _CommsBroadcastTile extends StatelessWidget {
                 ),
                 child: Text(
                   broadcast.type.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelSmall
+                  style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSecondary,
                         fontWeight: FontWeight.bold,
@@ -1285,7 +1286,7 @@ class _CommsBroadcastTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   'From: ${broadcast.initiatorName} • ${broadcast.group}',
-                  style: BauhausDesign.getTextTheme(context).bodySmall
+                  style: TerminalTheme.textTheme(context).bodySmall
                       ?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Theme.of(
@@ -1298,7 +1299,7 @@ class _CommsBroadcastTile extends StatelessWidget {
               ),
               Text(
                 '${broadcast.createdAt.hour}:${broadcast.createdAt.minute.toString().padLeft(2, '0')}',
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
@@ -1308,7 +1309,7 @@ class _CommsBroadcastTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             broadcast.message,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.onSurface,
               height: 1.4,
@@ -1365,8 +1366,8 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
             children: [
               Text(
                 broadcast.type.toUpperCase(),
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
-                  color: BauhausDesign.secondary,
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                  color: TerminalTheme.secondary,
                   fontWeight: FontWeight.w800,
                   fontSize: 10,
                 ),
@@ -1374,7 +1375,7 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
               const Spacer(),
               Text(
                 timeAgo,
-                style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
                   color: Theme.of(
                     context,
                   ).colorScheme.onSurface.withValues(alpha: 0.6),
@@ -1386,7 +1387,7 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             broadcast.message,
-            style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -1404,7 +1405,7 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 broadcast.group,
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   fontSize: 10,
                   color: Theme.of(
                     context,
@@ -1414,9 +1415,9 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
               const Spacer(),
               Text(
                 '${broadcast.acknowledgments.length} ack',
-                style: BauhausDesign.getTextTheme(context).bodySmall?.copyWith(
+                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
                   fontSize: 10,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   fontWeight: FontWeight.bold,
                 ),
               ),

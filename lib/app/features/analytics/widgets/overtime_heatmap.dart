@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../models/analytics_models.dart';
 import 'bauhaus_container.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OvertimeHeatmap extends StatelessWidget {
   final List<OvertimeMetric> metrics;
@@ -44,7 +44,7 @@ class OvertimeHeatmap extends StatelessWidget {
         children: [
           Text(
             'OVERTIME HOTSPOTS',
-            style: BauhausDesign.getTextTheme(context).headlineSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
               fontWeight: FontWeight.w900,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -62,7 +62,7 @@ class OvertimeHeatmap extends StatelessWidget {
             if (hasTemporalData) ...[
               Text(
                 'WEEKLY DISTRIBUTION',
-                style: BauhausDesign.getTextTheme(
+                style: TerminalTheme.textTheme(
                   context,
                 ).labelSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -89,7 +89,7 @@ class OvertimeHeatmap extends StatelessWidget {
             // 2. Employee List (Top Contributors)
             Text(
               'TOP CONTRIBUTORS',
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).labelSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
@@ -129,13 +129,13 @@ class OvertimeHeatmap extends StatelessWidget {
                             children: [
                               Text(
                                 metric.employeeName,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),
                               Text(
                                 '${metric.totalHours.toStringAsFixed(1)} hrs total',
-                                style: BauhausDesign.getTextTheme(
+                                style: TerminalTheme.textTheme(
                                   context,
                                 ).labelSmall,
                               ),
@@ -149,13 +149,13 @@ class OvertimeHeatmap extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: BauhausDesign.error.withValues(alpha: 0.1),
-                              border: Border.all(color: BauhausDesign.error),
+                              color: TerminalTheme.error.withValues(alpha: 0.1),
+                              border: Border.all(color: TerminalTheme.error),
                             ),
                             child: Text(
                               '+${metric.overtimeHours.toStringAsFixed(1)}h OT',
                               style: TextStyle(
-                                color: BauhausDesign.error,
+                                color: TerminalTheme.error,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -179,8 +179,8 @@ class OvertimeHeatmap extends StatelessWidget {
   }
 
   Color _getColor(BuildContext context, double hours) {
-    if (hours > 40) return BauhausDesign.error;
-    if (hours >= 35) return BauhausDesign.warning;
+    if (hours > 40) return TerminalTheme.error;
+    if (hours >= 35) return TerminalTheme.warning;
     return Theme.of(context).colorScheme.surface;
   }
 
@@ -227,7 +227,7 @@ class _DayBar extends StatelessWidget {
           width: 20,
           height: 60 * heightFactor,
           decoration: BoxDecoration(
-            color: isWeekend ? BauhausDesign.secondary : BauhausDesign.primary,
+            color: isWeekend ? TerminalTheme.secondary : TerminalTheme.primary,
           ),
         ),
         const SizedBox(height: 4),
@@ -237,7 +237,7 @@ class _DayBar extends StatelessWidget {
             fontSize: 10,
             fontWeight: FontWeight.bold,
             color: isWeekend
-                ? BauhausDesign.secondary
+                ? TerminalTheme.secondary
                 : Theme.of(context).colorScheme.onSurface,
           ),
         ),

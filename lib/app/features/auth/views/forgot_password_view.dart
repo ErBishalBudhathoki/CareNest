@@ -1,4 +1,3 @@
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/features/auth/views/verify_otp_view.dart';
 import 'package:carenest/app/features/auth/widgets/enhanced_auth_dialog.dart';
@@ -10,6 +9,7 @@ import 'package:carenest/app/features/auth/viewmodels/forgot_password_viewmodel.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ForgotPasswordView extends ConsumerStatefulWidget {
   const ForgotPasswordView({super.key});
@@ -127,21 +127,21 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView>
                   width: 100,
                   height: 100,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.secondary.withValues(alpha: 0.1),
+                    color: TerminalTheme.secondary.withValues(alpha: 0.1),
                     border: Border.all(
-                      color: BauhausDesign.secondary.withValues(alpha: 0.3),
+                      color: TerminalTheme.secondary.withValues(alpha: 0.3),
                       width: 2,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: BauhausDesign.secondary.withValues(alpha: 0.15),
+                        color: TerminalTheme.secondary.withValues(alpha: 0.15),
                         offset: const Offset(3, 3),
                       ),
                     ],
                   ),
                   child: Icon(
                     Iconsax.key,
-                    color: BauhausDesign.secondary,
+                    color: TerminalTheme.secondary,
                     size: 48,
                   ),
                 ),
@@ -154,7 +154,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView>
           Text(
             AppLocalizations.of(context)!.forgotPasswordHeader,
             textAlign: TextAlign.center,
-            style: BauhausDesign.getTextTheme(context).displaySmall?.copyWith(
+            style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.bold,
             ),
@@ -165,7 +165,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView>
           Text(
             AppLocalizations.of(context)!.forgotPasswordSubtitle,
             textAlign: TextAlign.center,
-            style: BauhausDesign.getTextTheme(context).bodyLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
@@ -236,14 +236,14 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView>
         child: RichText(
           text: TextSpan(
             text: '${AppLocalizations.of(context)!.rememberPassword} ',
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
             children: [
               TextSpan(
                 text: AppLocalizations.of(context)!.loginLink,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
-                  color: BauhausDesign.primary,
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
+                  color: TerminalTheme.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),

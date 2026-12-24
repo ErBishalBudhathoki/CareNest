@@ -5,6 +5,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/training_compliance/providers/training_compliance_providers.dart';
 import 'package:carenest/app/features/training_compliance/models/training_module.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminTrainingManagementView extends ConsumerStatefulWidget {
   const AdminTrainingManagementView({super.key});
@@ -34,11 +35,11 @@ class _AdminTrainingManagementViewState
         centerTitle: true,
         title: Text(
           AppLocalizations.of(context)!.manageTrainingTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onSecondary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -56,10 +57,10 @@ class _AdminTrainingManagementViewState
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddModuleDialog(context),
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         label: Text(
           AppLocalizations.of(context)!.addModuleButton,
-          style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
@@ -67,13 +68,13 @@ class _AdminTrainingManagementViewState
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : state.modules.isEmpty
           ? Center(
               child: Text(
                 AppLocalizations.of(context)!.noModulesFound,
-                style: BauhausDesign.getTextTheme(context).bodyLarge,
+                style: TerminalTheme.textTheme(context).bodyLarge,
               ),
             )
           : ListView.separated(
@@ -101,7 +102,7 @@ class _AdminTrainingManagementViewState
               Expanded(
                 child: Text(
                   module.title,
-                  style: BauhausDesign.getTextTheme(context).headlineSmall,
+                  style: TerminalTheme.textTheme(context).headlineSmall,
                 ),
               ),
               Container(
@@ -115,7 +116,7 @@ class _AdminTrainingManagementViewState
                 ),
                 child: Text(
                   module.contentType,
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onInverseSurface,
                         fontSize: 10,
@@ -127,12 +128,12 @@ class _AdminTrainingManagementViewState
           const SizedBox(height: BauhausDesign.space2),
           Text(
             module.description,
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           const SizedBox(height: BauhausDesign.space2),
           Text(
             '${module.durationMinutes} minutes',
-            style: BauhausDesign.getTextTheme(
+            style: TerminalTheme.textTheme(
               context,
             ).bodyMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -142,7 +143,7 @@ class _AdminTrainingManagementViewState
               Expanded(
                 child: BauhausButton(
                   text: AppLocalizations.of(context)!.editButton,
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   onPressed: () => _showEditModuleDialog(context, module),
                 ),
               ),
@@ -150,7 +151,7 @@ class _AdminTrainingManagementViewState
               Expanded(
                 child: BauhausButton(
                   text: 'Progress',
-                  backgroundColor: BauhausDesign.primary,
+                  backgroundColor: TerminalTheme.primary,
                   onPressed: () => _showProgressDialog(context, module),
                 ),
               ),
@@ -158,7 +159,7 @@ class _AdminTrainingManagementViewState
               Expanded(
                 child: BauhausButton(
                   text: AppLocalizations.of(context)!.deleteButton,
-                  backgroundColor: BauhausDesign.error,
+                  backgroundColor: TerminalTheme.error,
                   onPressed: () => _confirmDeleteModule(context, module),
                 ),
               ),
@@ -231,7 +232,7 @@ class _AdminTrainingManagementViewState
         builder: (context) => AlertDialog(
           title: Text(
             'Training Progress',
-            style: BauhausDesign.getTextTheme(context).titleLarge,
+            style: TerminalTheme.textTheme(context).titleLarge,
           ),
           content: SizedBox(
             width: 360,
@@ -241,13 +242,13 @@ class _AdminTrainingManagementViewState
               children: [
                 Text(
                   'Completed: ${summary['completed'] ?? 0} / ${summary['total'] ?? data.length}',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium,
+                  style: TerminalTheme.textTheme(context).bodyMedium,
                 ),
                 const SizedBox(height: BauhausDesign.space3),
                 if (data.isEmpty)
                   Text(
                     'No progress yet.',
-                    style: BauhausDesign.getTextTheme(context).bodyMedium,
+                    style: TerminalTheme.textTheme(context).bodyMedium,
                   )
                 else
                   SizedBox(
@@ -347,7 +348,7 @@ class _EditTrainingModuleDialogState
     final screenWidth = MediaQuery.of(context).size.width;
     final dialogWidth = screenWidth > 560 ? 520.0 : screenWidth - 32;
     final dropdownTextStyle =
-        BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+        TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
         ) ??
         TextStyle(color: Theme.of(context).colorScheme.onSurface);
@@ -367,7 +368,7 @@ class _EditTrainingModuleDialogState
       ),
       title: Text(
         AppLocalizations.of(context)!.editButton,
-        style: BauhausDesign.getTextTheme(context).titleLarge,
+        style: TerminalTheme.textTheme(context).titleLarge,
       ),
       content: SizedBox(
         width: dialogWidth,
@@ -474,7 +475,7 @@ class _EditTrainingModuleDialogState
           onPressed: () => Navigator.pop(context),
           child: Text(
             AppLocalizations.of(context)!.cancelButton,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -520,7 +521,7 @@ class _AddTrainingModuleDialogState
     final screenWidth = MediaQuery.of(context).size.width;
     final dialogWidth = screenWidth > 560 ? 520.0 : screenWidth - 32;
     final dropdownTextStyle =
-        BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+        TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurface,
         ) ??
         TextStyle(color: Theme.of(context).colorScheme.onSurface);
@@ -540,7 +541,7 @@ class _AddTrainingModuleDialogState
       ),
       title: Text(
         AppLocalizations.of(context)!.addModuleTitle,
-        style: BauhausDesign.getTextTheme(context).titleLarge,
+        style: TerminalTheme.textTheme(context).titleLarge,
       ),
       content: SizedBox(
         width: dialogWidth,
@@ -647,7 +648,7 @@ class _AddTrainingModuleDialogState
           onPressed: () => Navigator.pop(context),
           child: Text(
             AppLocalizations.of(context)!.cancelButton,
-            style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),

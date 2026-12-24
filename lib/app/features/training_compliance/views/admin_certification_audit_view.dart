@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AdminCertificationAuditView extends ConsumerStatefulWidget {
   const AdminCertificationAuditView({super.key});
@@ -40,12 +41,12 @@ class _AdminCertificationAuditViewState
         centerTitle: true,
         title: Text(
           AppLocalizations.of(context)!.certificationAuditTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary, // Standardized
             fontWeight: FontWeight.w800,
           ),
         ),
-        backgroundColor: BauhausDesign.primary, // Standardized: Bauhaus primary
+        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
         foregroundColor: Theme.of(
           context,
         ).colorScheme.onPrimary, // Standardized
@@ -65,13 +66,13 @@ class _AdminCertificationAuditViewState
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: BauhausDesign.primary),
+              child: CircularProgressIndicator(color: TerminalTheme.primary),
             )
           : state.certifications.isEmpty
           ? Center(
               child: Text(
                 AppLocalizations.of(context)!.noCertificationsFound,
-                style: BauhausDesign.getTextTheme(context).bodyLarge,
+                style: TerminalTheme.textTheme(context).bodyLarge,
               ),
             )
           : ListView.separated(
@@ -100,7 +101,7 @@ class _AdminCertificationAuditViewState
               Expanded(
                 child: Text(
                   cert.name,
-                  style: BauhausDesign.getTextTheme(context).headlineSmall,
+                  style: TerminalTheme.textTheme(context).headlineSmall,
                 ),
               ),
               Container(
@@ -109,7 +110,7 @@ class _AdminCertificationAuditViewState
                   vertical: BauhausDesign.space1,
                 ),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.warning,
+                  color: TerminalTheme.warning,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
@@ -118,7 +119,7 @@ class _AdminCertificationAuditViewState
                 ),
                 child: Text(
                   cert.status.toUpperCase(),
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onPrimary,
                         fontSize: 10,
@@ -130,28 +131,28 @@ class _AdminCertificationAuditViewState
           const SizedBox(height: BauhausDesign.space2),
           Text(
             'User ID: ${cert.userId}',
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           Text(
             AppLocalizations.of(context)!.issuerLabel(cert.issuer),
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           Text(
             AppLocalizations.of(
               context,
             )!.expiresLabel(DateFormat('dd/MM/yyyy').format(cert.expiryDate)),
-            style: BauhausDesign.getTextTheme(context).bodyMedium,
+            style: TerminalTheme.textTheme(context).bodyMedium,
           ),
           if (cert.certificationNumber != null &&
               cert.certificationNumber!.isNotEmpty)
             Text(
               'Certification No: ${cert.certificationNumber}',
-              style: BauhausDesign.getTextTheme(context).bodyMedium,
+              style: TerminalTheme.textTheme(context).bodyMedium,
             ),
           if (cert.notes != null)
             Text(
               AppLocalizations.of(context)!.notesDetailLabel(cert.notes!),
-              style: BauhausDesign.getTextTheme(
+              style: TerminalTheme.textTheme(
                 context,
               ).bodyMedium?.copyWith(fontStyle: FontStyle.italic),
             ),
@@ -163,7 +164,7 @@ class _AdminCertificationAuditViewState
                   text: 'View File',
                   icon: Icons.visibility,
                   backgroundColor:
-                      BauhausDesign.primary, // Standardized: Bauhaus primary
+                      TerminalTheme.primary, // Standardized: Bauhaus primary
                   onPressed: () async {
                     final uri = Uri.parse(cert.fileUrl);
                     if (await canLaunchUrl(uri)) {
@@ -189,7 +190,7 @@ class _AdminCertificationAuditViewState
               Expanded(
                 child: BauhausButton(
                   text: 'Reject',
-                  backgroundColor: BauhausDesign.error,
+                  backgroundColor: TerminalTheme.error,
                   onPressed: () => _showAuditDialog(context, cert, 'rejected'),
                 ),
               ),
@@ -197,7 +198,7 @@ class _AdminCertificationAuditViewState
               Expanded(
                 child: BauhausButton(
                   text: 'Approve',
-                  backgroundColor: BauhausDesign.success,
+                  backgroundColor: TerminalTheme.success,
                   onPressed: () => _showAuditDialog(context, cert, 'active'),
                 ),
               ),
@@ -233,14 +234,14 @@ class _AdminCertificationAuditViewState
           ),
           title: Text(
             '$actionLabel Certification',
-            style: BauhausDesign.getTextTheme(context).titleLarge,
+            style: TerminalTheme.textTheme(context).titleLarge,
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'Are you sure you want to mark this as $actionLabel?',
-                style: BauhausDesign.getTextTheme(context).bodyMedium,
+                style: TerminalTheme.textTheme(context).bodyMedium,
               ),
               const SizedBox(height: BauhausDesign.space3),
               TextFormField(
@@ -282,7 +283,7 @@ class _AdminCertificationAuditViewState
                         expiryDate == null
                             ? AppLocalizations.of(context)!.selectExpiryDate
                             : DateFormat('dd/MM/yyyy').format(expiryDate!),
-                        style: BauhausDesign.getTextTheme(context).bodyMedium,
+                        style: TerminalTheme.textTheme(context).bodyMedium,
                       ),
                     ],
                   ),
@@ -304,7 +305,7 @@ class _AdminCertificationAuditViewState
               onPressed: () => Navigator.pop(context),
               child: Text(
                 AppLocalizations.of(context)!.cancelButton,
-                style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -312,8 +313,8 @@ class _AdminCertificationAuditViewState
             BauhausButton(
               text: 'Confirm',
               backgroundColor: status == 'active'
-                  ? BauhausDesign.success
-                  : BauhausDesign.error,
+                  ? TerminalTheme.success
+                  : TerminalTheme.error,
               onPressed: () async {
                 // We need to add auditCertification to viewmodel first
                 final repo = ref.read(trainingComplianceRepositoryProvider);

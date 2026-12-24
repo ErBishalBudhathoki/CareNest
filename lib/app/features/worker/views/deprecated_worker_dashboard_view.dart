@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/worker/viewmodels/worker_dashboard_viewmodel.dart';
 import 'package:carenest/app/features/worker/views/widgets/worker_shift_card.dart';
 import 'package:carenest/app/features/worker/views/widgets/worker_action_grid.dart';
@@ -12,6 +11,7 @@ import 'package:carenest/app/features/worker/views/worker_shift_history_view.dar
 import 'package:carenest/app/features/auth/providers/user_provider.dart';
 import 'package:carenest/app/features/expenses/views/quick_expense_capture_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class DeprecatedWorkerDashboardView extends ConsumerWidget {
   const DeprecatedWorkerDashboardView({super.key});
@@ -50,13 +50,13 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.workerDashboardTitle,
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -177,7 +177,7 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
-                        BauhausDesign.primary, // Standardized: Bauhaus primary
+                        TerminalTheme.primary, // Standardized: Bauhaus primary
                     foregroundColor: Theme.of(
                       context,
                     ).colorScheme.onPrimary, // Standardized
@@ -262,7 +262,7 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
             color: colorScheme.error,
             border: Border.all(color: colorScheme.outline, width: 2),
             boxShadow: const [
-              BoxShadow(color: BauhausDesign.neoInk, offset: Offset(4, 4)),
+              BoxShadow(color: TerminalTheme.neoInk, offset: Offset(4, 4)),
             ],
           ),
           child: Column(
@@ -308,7 +308,7 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
-                        BauhausDesign.primary, // Standardized: Bauhaus primary
+                        TerminalTheme.primary, // Standardized: Bauhaus primary
                     foregroundColor: Theme.of(
                       context,
                     ).colorScheme.onPrimary, // Standardized

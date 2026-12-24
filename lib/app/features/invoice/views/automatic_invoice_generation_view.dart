@@ -17,6 +17,7 @@ import 'package:carenest/app/core/providers/invoice_providers.dart';
 import 'package:carenest/app/features/invoice/utils/registration_policy_ui.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Automatic Invoice Generation View
 /// Modern UI for one-click invoice generation for all employees and clients
@@ -115,7 +116,7 @@ class _AutomaticInvoiceGenerationViewState
         children: [
           Text(
             AppLocalizations.of(context)!.automaticInvoiceGenerationTitle,
-            style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
               color: Theme.of(context).colorScheme.onPrimary,
@@ -124,7 +125,7 @@ class _AutomaticInvoiceGenerationViewState
           Text(
             widget.organizationName ??
                 AppLocalizations.of(context)!.organizationLabel,
-            style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
               color: Theme.of(
                 context,
               ).colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -133,7 +134,7 @@ class _AutomaticInvoiceGenerationViewState
           ),
         ],
       ),
-      backgroundColor: BauhausDesign.primary,
+      backgroundColor: TerminalTheme.primary,
       surfaceTintColor: Colors.transparent,
       shape: Border(
         bottom: BorderSide(
@@ -206,14 +207,14 @@ class _AutomaticInvoiceGenerationViewState
             children: [
               Expanded(
                 child: Container(
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: BauhausDesign.space5,
                     vertical: BauhausDesign.space4,
                   ),
                   child: Text(
                     AppLocalizations.of(context)!.oneClickGenerationTitle,
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
                           fontWeight: FontWeight.w900,
                           color: Theme.of(context).colorScheme.surface,
@@ -225,7 +226,7 @@ class _AutomaticInvoiceGenerationViewState
               Container(
                 width: 74,
                 height: 74,
-                color: BauhausDesign.accent,
+                color: TerminalTheme.accent,
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.auto_awesome,
@@ -249,7 +250,7 @@ class _AutomaticInvoiceGenerationViewState
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: BauhausDesign.surfaceOffWhite,
+                    color: TerminalTheme.surfaceOffWhite,
                     border: Border.all(
                       color: Theme.of(context).colorScheme.onSurface,
                       width: 1.5,
@@ -268,7 +269,7 @@ class _AutomaticInvoiceGenerationViewState
                     AppLocalizations.of(
                       context,
                     )!.automaticInvoiceGenerationDesc,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
@@ -308,7 +309,7 @@ class _AutomaticInvoiceGenerationViewState
               AppLocalizations.of(
                 context,
               )!.invoiceConfigurationTitle.toUpperCase(),
-              style: BauhausDesign.getTextTheme(context).labelLarge?.copyWith(
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.1,
@@ -421,7 +422,7 @@ class _AutomaticInvoiceGenerationViewState
                     (_selectedStartDate != null && _selectedEndDate != null)
                         ? '${_formatDate(_selectedStartDate!)}  →  ${_formatDate(_selectedEndDate!)}'
                         : AppLocalizations.of(context)!.noPeriodSelectedText,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
@@ -472,8 +473,8 @@ class _AutomaticInvoiceGenerationViewState
                 icon: Icon(Icons.close_rounded),
                 label: Text(AppLocalizations.of(context)!.clearButton),
                 style: TextButton.styleFrom(
-                  foregroundColor: BauhausDesign.error,
-                  textStyle: BauhausDesign.getTextTheme(
+                  foregroundColor: TerminalTheme.error,
+                  textStyle: TerminalTheme.textTheme(
                     context,
                   ).labelMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -515,7 +516,7 @@ class _AutomaticInvoiceGenerationViewState
               width: double.infinity,
               padding: const EdgeInsets.all(BauhausDesign.space3),
               decoration: BoxDecoration(
-                color: BauhausDesign.surfaceOffWhite,
+                color: TerminalTheme.surfaceOffWhite,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.onSurface,
                   width: 1.5,
@@ -534,7 +535,7 @@ class _AutomaticInvoiceGenerationViewState
                             )!.employeesSelectedCount(
                               _selectedEmployeeEmails.length.toString(),
                             ),
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -577,7 +578,7 @@ class _AutomaticInvoiceGenerationViewState
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: BauhausDesign.surfaceOffWhite,
+              color: TerminalTheme.surfaceOffWhite,
               border: Border(
                 bottom: BorderSide(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -594,7 +595,7 @@ class _AutomaticInvoiceGenerationViewState
                 Container(
                   width: 30,
                   height: 30,
-                  color: BauhausDesign.accent,
+                  color: TerminalTheme.accent,
                   alignment: Alignment.center,
                   child: Icon(
                     icon,
@@ -609,7 +610,7 @@ class _AutomaticInvoiceGenerationViewState
                     children: [
                       Text(
                         title,
-                        style: BauhausDesign.getTextTheme(context).labelLarge
+                        style: TerminalTheme.textTheme(context).labelLarge
                             ?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w900,
@@ -617,7 +618,7 @@ class _AutomaticInvoiceGenerationViewState
                       ),
                       Text(
                         subtitle,
-                        style: BauhausDesign.getTextTheme(context).labelSmall
+                        style: TerminalTheme.textTheme(context).labelSmall
                             ?.copyWith(
                               color: Theme.of(
                                 context,
@@ -653,11 +654,11 @@ class _AutomaticInvoiceGenerationViewState
         padding: const EdgeInsets.all(BauhausDesign.space3),
         decoration: BoxDecoration(
           color: selected
-              ? BauhausDesign.primary.withValues(alpha: 0.08)
+              ? TerminalTheme.primary.withValues(alpha: 0.08)
               : Theme.of(context).colorScheme.surface,
           border: Border.all(
             color: selected
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.onSurface,
             width: selected ? 2 : 1.5,
           ),
@@ -670,7 +671,7 @@ class _AutomaticInvoiceGenerationViewState
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: selected
-                    ? BauhausDesign.primary
+                    ? TerminalTheme.primary
                     : Theme.of(context).colorScheme.surface,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -685,7 +686,7 @@ class _AutomaticInvoiceGenerationViewState
                 children: [
                   Text(
                     title,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w800,
@@ -694,7 +695,7 @@ class _AutomaticInvoiceGenerationViewState
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -722,11 +723,11 @@ class _AutomaticInvoiceGenerationViewState
         padding: const EdgeInsets.all(BauhausDesign.space3),
         decoration: BoxDecoration(
           color: value
-              ? BauhausDesign.surfaceOffWhite
+              ? TerminalTheme.surfaceOffWhite
               : Theme.of(context).colorScheme.surface,
           border: Border.all(
             color: value
-                ? BauhausDesign.primary
+                ? TerminalTheme.primary
                 : Theme.of(context).colorScheme.onSurface,
             width: value ? 2 : 1.5,
           ),
@@ -739,7 +740,7 @@ class _AutomaticInvoiceGenerationViewState
               height: 34,
               decoration: BoxDecoration(
                 color: value
-                    ? BauhausDesign.primary
+                    ? TerminalTheme.primary
                     : Theme.of(context).colorScheme.surface,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -761,7 +762,7 @@ class _AutomaticInvoiceGenerationViewState
                 children: [
                   Text(
                     title,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: Theme.of(context).colorScheme.onSurface,
@@ -770,7 +771,7 @@ class _AutomaticInvoiceGenerationViewState
                   const SizedBox(height: BauhausDesign.space1),
                   Text(
                     subtitle,
-                    style: BauhausDesign.getTextTheme(context).bodySmall
+                    style: TerminalTheme.textTheme(context).bodySmall
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -809,7 +810,7 @@ class _AutomaticInvoiceGenerationViewState
             children: [
               Text(
                 AppLocalizations.of(context)!.taxRateLabel,
-                style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
@@ -820,7 +821,7 @@ class _AutomaticInvoiceGenerationViewState
                   vertical: BauhausDesign.space1,
                 ),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.accent,
+                  color: TerminalTheme.accent,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
                     width: 1.5,
@@ -828,7 +829,7 @@ class _AutomaticInvoiceGenerationViewState
                 ),
                 child: Text(
                   '${(_taxRate * 100).toStringAsFixed(1)}%',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -840,10 +841,10 @@ class _AutomaticInvoiceGenerationViewState
           const SizedBox(height: BauhausDesign.space2),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: BauhausDesign.primary,
-              inactiveTrackColor: BauhausDesign.primary.withValues(alpha: 0.1),
-              thumbColor: BauhausDesign.primary,
-              overlayColor: BauhausDesign.primary.withValues(alpha: 0.1),
+              activeTrackColor: TerminalTheme.primary,
+              inactiveTrackColor: TerminalTheme.primary.withValues(alpha: 0.1),
+              thumbColor: TerminalTheme.primary,
+              overlayColor: TerminalTheme.primary.withValues(alpha: 0.1),
             ),
             child: Slider(
               value: _taxRate,
@@ -873,7 +874,7 @@ class _AutomaticInvoiceGenerationViewState
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      BauhausDesign.primary,
+                      TerminalTheme.primary,
                     ),
                   ),
                 ),
@@ -881,7 +882,7 @@ class _AutomaticInvoiceGenerationViewState
                 Expanded(
                   child: Text(
                     AppLocalizations.of(context)!.generatingInvoicesTitle,
-                    style: BauhausDesign.getTextTheme(context).titleMedium
+                    style: TerminalTheme.textTheme(context).titleMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
@@ -894,9 +895,9 @@ class _AutomaticInvoiceGenerationViewState
             LinearProgressIndicator(
               value: state.progress,
               valueColor: const AlwaysStoppedAnimation<Color>(
-                BauhausDesign.primary,
+                TerminalTheme.primary,
               ),
-              backgroundColor: BauhausDesign.primary.withValues(alpha: 0.1),
+              backgroundColor: TerminalTheme.primary.withValues(alpha: 0.1),
             ),
             const SizedBox(height: BauhausDesign.space4),
             Row(
@@ -905,7 +906,7 @@ class _AutomaticInvoiceGenerationViewState
                 Expanded(
                   child: Text(
                     state.currentStep,
-                    style: BauhausDesign.getTextTheme(context).bodyMedium
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -915,9 +916,9 @@ class _AutomaticInvoiceGenerationViewState
                 ),
                 Text(
                   '${(state.progress * 100).toStringAsFixed(0)}%',
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
-                        color: BauhausDesign.primary,
+                        color: TerminalTheme.primary,
                         fontWeight: FontWeight.bold,
                       ),
                 ),
@@ -955,13 +956,13 @@ class _AutomaticInvoiceGenerationViewState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.success.withValues(alpha: 0.1),
-                  border: Border.all(color: BauhausDesign.success, width: 2),
+                  color: TerminalTheme.success.withValues(alpha: 0.1),
+                  border: Border.all(color: TerminalTheme.success, width: 2),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                 ),
                 child: Icon(
                   Icons.check_circle,
-                  color: BauhausDesign.success,
+                  color: TerminalTheme.success,
                   size: 28,
                 ),
               ),
@@ -974,16 +975,16 @@ class _AutomaticInvoiceGenerationViewState
                       AppLocalizations.of(
                         context,
                       )!.generationCompleteTitle.toUpperCase(),
-                      style: BauhausDesign.getTextTheme(context).titleLarge
+                      style: TerminalTheme.textTheme(context).titleLarge
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: BauhausDesign.success,
+                            color: TerminalTheme.success,
                           ),
                     ),
                     const SizedBox(height: BauhausDesign.space2),
                     Text(
                       AppLocalizations.of(context)!.generationCompleteDesc,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium
+                      style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1061,12 +1062,12 @@ class _AutomaticInvoiceGenerationViewState
       ),
       child: Row(
         children: [
-          Icon(icon, color: BauhausDesign.primary, size: 24),
+          Icon(icon, color: TerminalTheme.primary, size: 24),
           const SizedBox(width: BauhausDesign.space4),
           Expanded(
             child: Text(
               label,
-              style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -1074,8 +1075,8 @@ class _AutomaticInvoiceGenerationViewState
           ),
           Text(
             value,
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
-              color: BauhausDesign.primary,
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
+              color: TerminalTheme.primary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -1086,7 +1087,7 @@ class _AutomaticInvoiceGenerationViewState
 
   Widget _buildErrorSection(AutomaticInvoiceState state) {
     final isWarning = _isInvoiceWarningState(state.errorMessage);
-    final accent = isWarning ? BauhausDesign.warning : BauhausDesign.error;
+    final accent = isWarning ? TerminalTheme.warning : TerminalTheme.error;
     final icon = isWarning ? Icons.info_outline : Icons.error_outline;
     final title = isWarning
         ? 'Invoice Setup Required'
@@ -1111,7 +1112,7 @@ class _AutomaticInvoiceGenerationViewState
               Expanded(
                 child: Text(
                   title,
-                  style: BauhausDesign.getTextTheme(context).titleLarge
+                  style: TerminalTheme.textTheme(context).titleLarge
                       ?.copyWith(fontWeight: FontWeight.w800, color: accent),
                 ),
               ),
@@ -1120,7 +1121,7 @@ class _AutomaticInvoiceGenerationViewState
           const SizedBox(height: BauhausDesign.space4),
           Text(
             state.errorMessage,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w600,
             ),
@@ -1252,7 +1253,7 @@ class _AutomaticInvoiceGenerationViewState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.invoiceRegClampedNote(clamped.length)),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
     }
@@ -1267,7 +1268,7 @@ class _AutomaticInvoiceGenerationViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.invoiceRegBlockedExcluded(blocked.length)),
-            backgroundColor: BauhausDesign.warning,
+            backgroundColor: TerminalTheme.warning,
           ),
         );
       }
@@ -1277,7 +1278,7 @@ class _AutomaticInvoiceGenerationViewState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.noInvoicesGenerated),
-          backgroundColor: BauhausDesign.warning,
+          backgroundColor: TerminalTheme.warning,
         ),
       );
     }
@@ -1327,22 +1328,22 @@ class _AutomaticInvoiceGenerationViewState
                       Container(
                         padding: const EdgeInsets.all(BauhausDesign.space2),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary.withValues(alpha: 0.1),
+                          color: TerminalTheme.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
                           ),
-                          border: Border.all(color: BauhausDesign.primary),
+                          border: Border.all(color: TerminalTheme.primary),
                         ),
                         child: Icon(
                           Icons.people_alt,
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           size: 20,
                         ),
                       ),
                       const SizedBox(width: BauhausDesign.space3),
                       Text(
                         AppLocalizations.of(context)!.selectEmployeesModalTitle,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).titleLarge?.copyWith(fontWeight: FontWeight.bold),
                       ),
@@ -1360,14 +1361,14 @@ class _AutomaticInvoiceGenerationViewState
                       padding: EdgeInsets.all(16.0),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                         ),
                       ),
                     )
                   else if (s.employees.isEmpty)
                     Text(
                       AppLocalizations.of(context)!.noEmployeesFound,
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     )
                   else
                     const SizedBox(height: BauhausDesign.space2),
@@ -1383,13 +1384,13 @@ class _AutomaticInvoiceGenerationViewState
                         return CheckboxListTile(
                           title: Text(
                             emp.name,
-                            style: BauhausDesign.getTextTheme(
+                            style: TerminalTheme.textTheme(
                               context,
                             ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
                             emp.email,
-                            style: BauhausDesign.getTextTheme(context).bodySmall
+                            style: TerminalTheme.textTheme(context).bodySmall
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
@@ -1397,7 +1398,7 @@ class _AutomaticInvoiceGenerationViewState
                                 ),
                           ),
                           value: isChecked,
-                          activeColor: BauhausDesign.primary,
+                          activeColor: TerminalTheme.primary,
                           checkColor: Theme.of(context).colorScheme.surface,
                           onChanged: (val) {
                             ref
@@ -1471,7 +1472,7 @@ class _AutomaticInvoiceGenerationViewState
               width: double.infinity,
               padding: const EdgeInsets.all(BauhausDesign.space3),
               decoration: BoxDecoration(
-                color: BauhausDesign.surfaceOffWhite,
+                color: TerminalTheme.surfaceOffWhite,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.onSurface,
                   width: 1.5,
@@ -1484,7 +1485,7 @@ class _AutomaticInvoiceGenerationViewState
                       _selectedClientEmails.isEmpty
                           ? 'No clients selected'
                           : '${_selectedClientEmails.length} client(s) selected',
-                      style: BauhausDesign.getTextTheme(context).bodySmall
+                      style: TerminalTheme.textTheme(context).bodySmall
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
@@ -1568,22 +1569,22 @@ class _AutomaticInvoiceGenerationViewState
                       Container(
                         padding: const EdgeInsets.all(BauhausDesign.space2),
                         decoration: BoxDecoration(
-                          color: BauhausDesign.primary.withValues(alpha: 0.1),
+                          color: TerminalTheme.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
                           ),
-                          border: Border.all(color: BauhausDesign.primary),
+                          border: Border.all(color: TerminalTheme.primary),
                         ),
                         child: Icon(
                           Icons.business_rounded,
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                           size: 20,
                         ),
                       ),
                       const SizedBox(width: BauhausDesign.space3),
                       Text(
                         'Select Clients',
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
                         ).titleLarge?.copyWith(fontWeight: FontWeight.bold),
                       ),
@@ -1601,7 +1602,7 @@ class _AutomaticInvoiceGenerationViewState
                       padding: EdgeInsets.all(16.0),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: BauhausDesign.primary,
+                          color: TerminalTheme.primary,
                         ),
                       ),
                     )
@@ -1610,15 +1611,15 @@ class _AutomaticInvoiceGenerationViewState
                       padding: const EdgeInsets.all(16.0),
                       child: Text(
                         error,
-                        style: BauhausDesign.getTextTheme(
+                        style: TerminalTheme.textTheme(
                           context,
-                        ).bodyMedium?.copyWith(color: BauhausDesign.error),
+                        ).bodyMedium?.copyWith(color: TerminalTheme.error),
                       ),
                     )
                   else if (clientsData.isEmpty)
                     Text(
                       'No clients found in this organization.',
-                      style: BauhausDesign.getTextTheme(context).bodyMedium,
+                      style: TerminalTheme.textTheme(context).bodyMedium,
                     )
                   else
                     const SizedBox(height: BauhausDesign.space2),
@@ -1646,13 +1647,13 @@ class _AutomaticInvoiceGenerationViewState
                           return CheckboxListTile(
                             title: Text(
                               clientName,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodyMedium
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
                             subtitle: Text(
                               clientEmail,
-                              style: BauhausDesign.getTextTheme(context)
+                              style: TerminalTheme.textTheme(context)
                                   .bodySmall
                                   ?.copyWith(
                                     color: Theme.of(
@@ -1661,7 +1662,7 @@ class _AutomaticInvoiceGenerationViewState
                                   ),
                             ),
                             value: isChecked,
-                            activeColor: BauhausDesign.primary,
+                            activeColor: TerminalTheme.primary,
                             checkColor: Theme.of(context).colorScheme.surface,
                             onChanged: (val) {
                               setModalState(() {
@@ -1712,9 +1713,9 @@ class _AutomaticInvoiceGenerationViewState
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: BauhausDesign.warning.withValues(alpha: 0.14),
+        color: TerminalTheme.warning.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: BauhausDesign.warning, width: 1.5),
+        border: Border.all(color: TerminalTheme.warning, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1724,13 +1725,13 @@ class _AutomaticInvoiceGenerationViewState
               const Icon(
                 Icons.warning_amber_rounded,
                 size: 18,
-                color: BauhausDesign.warning,
+                color: TerminalTheme.warning,
               ),
               const SizedBox(width: BauhausDesign.space2),
               Expanded(
                 child: Text(
                   '${skipped.length} employee${skipped.length == 1 ? '' : 's'} skipped',
-                  style: BauhausDesign.getTextTheme(context).labelLarge
+                  style: TerminalTheme.textTheme(context).labelLarge
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -1742,7 +1743,7 @@ class _AutomaticInvoiceGenerationViewState
               padding: const EdgeInsets.only(bottom: 2),
               child: Text(
                 '• ${(item['name'] ?? '').isNotEmpty ? item['name'] : item['email']}: ${item['reason'] ?? 'skipped'}',
-                style: BauhausDesign.getTextTheme(context).labelSmall
+                style: TerminalTheme.textTheme(context).labelSmall
                     ?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ),
@@ -1750,7 +1751,7 @@ class _AutomaticInvoiceGenerationViewState
           if (skipped.length > 10)
             Text(
               '…and ${skipped.length - 10} more',
-              style: BauhausDesign.getTextTheme(context).labelSmall
+              style: TerminalTheme.textTheme(context).labelSmall
                   ?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
         ],
@@ -1768,13 +1769,13 @@ class _AutomaticInvoiceGenerationViewState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: BauhausDesign.primary.withValues(alpha: 0.1),
+                  color: TerminalTheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(color: BauhausDesign.primary),
+                  border: Border.all(color: TerminalTheme.primary),
                 ),
                 child: Icon(
                   Icons.file_present_rounded,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   size: 20,
                 ),
               ),
@@ -1785,17 +1786,17 @@ class _AutomaticInvoiceGenerationViewState
                   children: [
                     Text(
                       AppLocalizations.of(context)!.generatedInvoicesTitle,
-                      style: BauhausDesign.getTextTheme(context).titleMedium
+                      style: TerminalTheme.textTheme(context).titleMedium
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: BauhausDesign.primary,
+                            color: TerminalTheme.primary,
                           ),
                     ),
                     Text(
                       AppLocalizations.of(
                         context,
                       )!.invoicesReadyCount(generatedPdfs.length),
-                      style: BauhausDesign.getTextTheme(context).labelSmall
+                      style: TerminalTheme.textTheme(context).labelSmall
                           ?.copyWith(
                             color: Theme.of(
                               context,
@@ -1838,15 +1839,15 @@ class _AutomaticInvoiceGenerationViewState
                         Container(
                           padding: const EdgeInsets.all(8.0),
                           decoration: BoxDecoration(
-                            color: BauhausDesign.success.withValues(alpha: 0.1),
+                            color: TerminalTheme.success.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(
                               BauhausDesign.radiusSm,
                             ),
-                            border: Border.all(color: BauhausDesign.success),
+                            border: Border.all(color: TerminalTheme.success),
                           ),
                           child: Icon(
                             Icons.picture_as_pdf_rounded,
-                            color: BauhausDesign.success,
+                            color: TerminalTheme.success,
                             size: 20,
                           ),
                         ),
@@ -1857,7 +1858,7 @@ class _AutomaticInvoiceGenerationViewState
                             children: [
                               Text(
                                 fileName,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                                 maxLines: 1,
@@ -1866,7 +1867,7 @@ class _AutomaticInvoiceGenerationViewState
                               const SizedBox(height: 4.0),
                               Text(
                                 AppLocalizations.of(context)!.tapToViewPdf,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .labelSmall
                                     ?.copyWith(
                                       color: Theme.of(

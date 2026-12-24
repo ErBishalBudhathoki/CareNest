@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AssignC2E extends ConsumerStatefulWidget {
   /// SIL context (propertyId / rosterOfCareId / clientId) carried through the
@@ -162,7 +163,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                             children: [
                               Text(
                                 user.name,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .titleMedium
                                     ?.copyWith(
                                       fontWeight: FontWeight.w600,
@@ -174,7 +175,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                               const SizedBox(height: BauhausDesign.space1),
                               Text(
                                 user.email,
-                                style: BauhausDesign.getTextTheme(context)
+                                style: TerminalTheme.textTheme(context)
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Theme.of(
@@ -354,7 +355,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
         ),
         child: Text(
           label.toUpperCase(),
-          style: BauhausDesign.getTextTheme(context).labelSmall?.copyWith(
+          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             color: selected
                 ? BauhausDesign.readableOnColor(
                     Theme.of(context).colorScheme.primary,
@@ -383,7 +384,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
             _isSearching
                 ? AppLocalizations.of(context)!.noEmployeesFound
                 : AppLocalizations.of(context)!.noEmployeesYet,
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
             ),
@@ -393,7 +394,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
             _isSearching
                 ? AppLocalizations.of(context)!.adjustSearchTerms
                 : AppLocalizations.of(context)!.addEmployeesToStart,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -423,11 +424,11 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 64, color: BauhausDesign.error),
+          Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
           const SizedBox(height: BauhausDesign.space4),
           Text(
             AppLocalizations.of(context)!.errorLoadingEmployees,
-            style: BauhausDesign.getTextTheme(context).titleMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               fontWeight: FontWeight.w500,
             ),
@@ -435,7 +436,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
           const SizedBox(height: BauhausDesign.space2),
           Text(
             error,
-            style: BauhausDesign.getTextTheme(context).bodyMedium?.copyWith(
+            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             textAlign: TextAlign.center,
@@ -476,7 +477,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -499,7 +500,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
         ),
         title: Text(
           'Employee List',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
           ),
@@ -516,7 +517,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                   return Center(
                     child: CircularProgressIndicator(
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        BauhausDesign.primary,
+                        TerminalTheme.primary,
                       ),
                     ),
                   );
@@ -559,7 +560,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
 
                 return RefreshIndicator(
                   onRefresh: _refreshUsers,
-                  color: BauhausDesign.primary,
+                  color: TerminalTheme.primary,
                   child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(

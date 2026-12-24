@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import '../../models/payroll_adjustment_state.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Tab 1 — the audit trail: every payroll adjustment with who/when/why/what,
 /// plus apply (drafts) and revert (applied) actions.
@@ -199,7 +199,7 @@ class _AdjustmentCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         adjustment.name,
-                        style: BauhausDesign.getTextTheme(context).titleMedium
+                        style: TerminalTheme.textTheme(context).titleMedium
                             ?.copyWith(
                               color: cs.onSurface,
                               fontWeight: FontWeight.w700,
@@ -215,7 +215,7 @@ class _AdjustmentCard extends StatelessWidget {
                   '+${adjustment.percentRaise.toStringAsFixed(2)}%'
                   '${date != null ? '  •  ${DateFormat.yMMMd().format(date.toLocal())}' : ''}'
                   '${adjustment.status == 'applied' ? '  •  ${adjustment.appliedCount} ${l10n.payrollAffectedEmployees}' : ''}',
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     color: cs.onSurfaceVariant,
                     fontSize: 12,
@@ -224,7 +224,7 @@ class _AdjustmentCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   adjustment.reason,
-                  style: BauhausDesign.neoMonoStyle(
+                  style: TerminalTheme.neoMonoStyle(
                     context,
                     color: cs.onSurfaceVariant.withValues(alpha: 0.8),
                     fontSize: 12,
@@ -303,7 +303,7 @@ class _AdjustmentDetailSheet extends StatelessWidget {
             Expanded(
               child: Text(
                 a.name,
-                style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+                style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
                   color: cs.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
@@ -316,7 +316,7 @@ class _AdjustmentDetailSheet extends StatelessWidget {
           '+${a.percentRaise.toStringAsFixed(2)}%'
           '${a.effectiveDate != null ? '  •  ${l10n.payrollEffectiveDate}: ${dateFmt.format(a.effectiveDate!.toLocal())}' : ''}'
           '${a.scopeMode == 'levels' && a.scopeLevels.isNotEmpty ? '  •  ${a.scopeLevels.join(', ')}' : ''}',
-          style: BauhausDesign.neoMonoStyle(
+          style: TerminalTheme.neoMonoStyle(
             context,
             color: cs.primary,
             fontSize: 13,
@@ -328,7 +328,7 @@ class _AdjustmentDetailSheet extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           a.reason,
-          style: BauhausDesign.getTextTheme(
+          style: TerminalTheme.textTheme(
             context,
           ).bodyMedium?.copyWith(color: cs.onSurface),
         ),
@@ -409,7 +409,7 @@ class _AuditRow extends StatelessWidget {
             width: 110,
             child: Text(
               label,
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 color: cs.onSurfaceVariant,
                 fontSize: 12,
@@ -419,7 +419,7 @@ class _AuditRow extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 color: cs.onSurface,
                 fontSize: 12,
@@ -452,7 +452,7 @@ class _AffectedRow extends StatelessWidget {
                 Text(
                   // Name (first + last) only — never the raw id.
                   e.employeeName ?? l10n.payrollEmployeeFallback,
-                  style: BauhausDesign.getTextTheme(context).bodyMedium
+                  style: TerminalTheme.textTheme(context).bodyMedium
                       ?.copyWith(
                         color: cs.onSurface,
                         fontWeight: FontWeight.w600,
@@ -461,7 +461,7 @@ class _AffectedRow extends StatelessWidget {
                 if (e.payPoint != null)
                   Text(
                     e.payPoint!,
-                    style: BauhausDesign.neoMonoStyle(
+                    style: TerminalTheme.neoMonoStyle(
                       context,
                       color: cs.onSurfaceVariant,
                       fontSize: 11,
@@ -477,7 +477,7 @@ class _AffectedRow extends StatelessWidget {
                   ? '\$${e.beforePayRate!.toStringAsFixed(2)} → '
                         '\$${(e.afterPayRate ?? e.newBaseRate ?? e.beforePayRate!).toStringAsFixed(2)}'
                   : '→ \$${(e.newBaseRate ?? 0).toStringAsFixed(2)}',
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 color: cs.primary,
                 fontSize: 12,
@@ -487,7 +487,7 @@ class _AffectedRow extends StatelessWidget {
           else
             Text(
               e.skipReason ?? l10n.payrollSkipped,
-              style: BauhausDesign.neoMonoStyle(
+              style: TerminalTheme.neoMonoStyle(
                 context,
                 color: cs.onSurfaceVariant,
                 fontSize: 11,

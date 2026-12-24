@@ -6,6 +6,7 @@ import 'package:carenest/app/features/workforce_optimization/viewmodels/business
 import 'package:carenest/app/core/providers/organization_provider.dart';
 import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BusinessIntelligenceView extends ConsumerStatefulWidget {
   const BusinessIntelligenceView({super.key});
@@ -50,13 +51,13 @@ class _BusinessIntelligenceViewState
       appBar: AppBar(
         title: Text(
           'Business Intelligence',
-          style: BauhausDesign.getTextTheme(context).titleLarge?.copyWith(
+          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
             color: Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -114,7 +115,7 @@ class _BusinessIntelligenceViewState
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: BauhausDesign.error),
+          const Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
           const SizedBox(height: 16),
           Text(
             'Error loading data',
@@ -144,15 +145,15 @@ class _BusinessIntelligenceViewState
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            BauhausDesign.tertiary,
-            BauhausDesign.tertiary.withValues(alpha: 0.8),
+            TerminalTheme.tertiary,
+            TerminalTheme.tertiary.withValues(alpha: 0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: BauhausDesign.tertiary.withValues(alpha: 0.3),
+            color: TerminalTheme.tertiary.withValues(alpha: 0.3),
             offset: const Offset(0, 4),
           ),
         ],
@@ -228,7 +229,7 @@ class _BusinessIntelligenceViewState
                       '\$${((state.dashboard?.kpis.totalRevenue ?? 0) / 1000).toStringAsFixed(1)}K',
                       '+12%',
                       true,
-                      BauhausDesign.success,
+                      TerminalTheme.success,
                       Icons.attach_money,
                     ),
                   ),
@@ -254,7 +255,7 @@ class _BusinessIntelligenceViewState
                       '${((state.dashboard?.clients.retention ?? 0) * 100).toStringAsFixed(0)}%',
                       '+3%',
                       true,
-                      BauhausDesign.secondaryDeep,
+                      TerminalTheme.secondaryDeep,
                       Icons.loyalty,
                     ),
                   ),
@@ -265,7 +266,7 @@ class _BusinessIntelligenceViewState
                       '${((state.dashboard?.operations.efficiency ?? 0) * 100).toStringAsFixed(0)}%',
                       '+5%',
                       true,
-                      BauhausDesign.warning,
+                      TerminalTheme.warning,
                       Icons.trending_up,
                     ),
                   ),
@@ -329,8 +330,8 @@ class _BusinessIntelligenceViewState
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
                   color: isPositive
-                      ? BauhausDesign.success.withValues(alpha: 0.1)
-                      : BauhausDesign.error.withValues(alpha: 0.1),
+                      ? TerminalTheme.success.withValues(alpha: 0.1)
+                      : TerminalTheme.error.withValues(alpha: 0.1),
                 ),
                 child: Text(
                   change,
@@ -338,8 +339,8 @@ class _BusinessIntelligenceViewState
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: isPositive
-                        ? BauhausDesign.success
-                        : BauhausDesign.error,
+                        ? TerminalTheme.success
+                        : TerminalTheme.error,
                   ),
                 ),
               ),
@@ -403,11 +404,11 @@ class _BusinessIntelligenceViewState
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: BauhausDesign.success.withValues(alpha: 0.1),
+              color: TerminalTheme.success.withValues(alpha: 0.1),
             ),
             child: Icon(
               Icons.show_chart,
-              color: BauhausDesign.success,
+              color: TerminalTheme.success,
               size: 24,
             ),
           ),
@@ -440,7 +441,7 @@ class _BusinessIntelligenceViewState
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: BauhausDesign.success,
+              color: TerminalTheme.success,
             ),
           ),
         ],
@@ -487,10 +488,10 @@ class _BusinessIntelligenceViewState
   Widget _buildChurnItem(dynamic prediction) {
     final risk = prediction.churnProbability ?? 0.0;
     final riskColor = risk > 0.7
-        ? BauhausDesign.error
+        ? TerminalTheme.error
         : risk > 0.4
-        ? BauhausDesign.warning
-        : BauhausDesign.success;
+        ? TerminalTheme.warning
+        : TerminalTheme.success;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -590,7 +591,7 @@ class _BusinessIntelligenceViewState
             icon: const Icon(Icons.analytics),
             label: Text(AppLocalizations.of(context)!.whatIf),
             style: ElevatedButton.styleFrom(
-              backgroundColor: BauhausDesign.neutral,
+              backgroundColor: TerminalTheme.neutral,
               foregroundColor: Theme.of(context).colorScheme.surface,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(),
@@ -604,9 +605,9 @@ class _BusinessIntelligenceViewState
             icon: const Icon(Icons.download),
             label: Text(AppLocalizations.of(context)!.export),
             style: OutlinedButton.styleFrom(
-              foregroundColor: BauhausDesign.neutral,
+              foregroundColor: TerminalTheme.neutral,
               padding: const EdgeInsets.symmetric(vertical: 16),
-              side: const BorderSide(color: BauhausDesign.neutral),
+              side: const BorderSide(color: TerminalTheme.neutral),
               shape: RoundedRectangleBorder(),
             ),
           ),
