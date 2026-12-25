@@ -1,6 +1,7 @@
 import 'package:carenest/app/features/invoice/models/client_invoice_run_models.dart';
 import 'package:carenest/app/features/invoice/viewmodels/client_invoice_run_viewmodel.dart';
 import 'package:carenest/app/features/invoice/views/client_invoice_run_view.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,7 +129,7 @@ void main() {
     final fake = _FakeRunViewModel();
     await _pump(tester, fake);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(BauhausSwitch));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField),
@@ -153,7 +154,7 @@ void main() {
     final fake = _FakeRunViewModel();
     await _pump(tester, fake);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(BauhausSwitch));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'short');
     await tester.pump();

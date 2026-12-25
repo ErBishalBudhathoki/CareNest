@@ -246,79 +246,30 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
               _filterInvoices();
             },
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          Row(
-            children: [
-              Text(
-                l10n.statusLabel,
-                style: TerminalTheme.textTheme(context).labelMedium
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space3,
+          const SizedBox(height: BauhausDesign.space3),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final (label, value) in [
+                  (l10n.statusAll, 'all'),
+                  (l10n.statusDraft, 'draft'),
+                  (l10n.statusSent, 'sent'),
+                  (l10n.statusPaid, 'paid'),
+                  (l10n.statusOverdue, 'overdue'),
+                ]) ...[
+                  _StatusFilterChip(
+                    label: label.toUpperCase(),
+                    active: _statusFilter == value,
+                    onTap: () {
+                      setState(() => _statusFilter = value);
+                      _filterInvoices();
+                    },
                   ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 2,
-                    ),
-                    boxShadow: const [BauhausDesign.shadowHardSm],
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _statusFilter,
-                      isExpanded: true,
-                      dropdownColor: Theme.of(context).colorScheme.surface,
-                      icon: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'all',
-                          child: Text(l10n.statusAll),
-                        ),
-                        DropdownMenuItem(
-                          value: 'draft',
-                          child: Text(l10n.statusDraft),
-                        ),
-                        DropdownMenuItem(
-                          value: 'sent',
-                          child: Text(l10n.statusSent),
-                        ),
-                        DropdownMenuItem(
-                          value: 'paid',
-                          child: Text(l10n.statusPaid),
-                        ),
-                        DropdownMenuItem(
-                          value: 'overdue',
-                          child: Text(l10n.statusOverdue),
-                        ),
-                      ],
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
-                      onChanged: (value) {
-                        setState(() {
-                          _statusFilter = value ?? 'all';
-                        });
-                        _filterInvoices();
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                  const SizedBox(width: 6),
+                ],
+              ],
+            ),
           ),
         ],
       ),
@@ -379,115 +330,157 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
     AppLocalizations l10n,
     bool isOnline,
   ) {
-    return BauhausCard(
-      onTap: () => _viewInvoiceDetails(invoice),
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  invoice.invoiceNumber,
-                  style: TerminalTheme.textTheme(context).titleMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                  overflow: TextOverflow.ellipsis,
+    final scheme = Theme.of(context).colorScheme;
+    final status = _displayStatus(invoice);
+    return Material(
+      color: scheme.surface,
+      child: InkWell(
+        onTap: () => _viewInvoiceDetails(invoice),
+        child: Container(
+          decoration: BoxDecoration(border: Border.all(color: scheme.outline)),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 6, color: _statusStripe(status)),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                invoice.invoiceNumber,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TerminalTheme.mono(
+                                  size: 12,
+                                  weight: FontWeight.w700,
+                                  color: scheme.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildStatusChip(status, l10n),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          invoice.clientName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TerminalTheme.display(
+                            size: 14,
+                            weight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          // dueLabel already ends with "Due: " (B57).
+                          '${l10n.dueLabel}${DateFormat.yMMMd(l10n.localeName).format(invoice.dueDate)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TerminalTheme.mono(
+                            size: 11,
+                            weight: FontWeight.w500,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.priceDisplay(
+                                  l10n.currencySymbol,
+                                  invoice.totalAmount.toStringAsFixed(2),
+                                ),
+                                style: TerminalTheme.mono(
+                                  size: 14,
+                                  weight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (status.toLowerCase() != 'paid') ...[
+                                  _RowIconButton(
+                                    icon: Icons.check_circle_outline,
+                                    color: scheme.primary,
+                                    tooltip: l10n.markAsPaidTitle,
+                                    onTap: isOnline
+                                        ? () => _markAsPaid(invoice, l10n)
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                _RowIconButton(
+                                  icon: Icons.send,
+                                  tooltip: 'Send invoice',
+                                  onTap: isOnline
+                                      ? () => sendInvoiceDocument(
+                                          context,
+                                          ref,
+                                          invoice: invoice,
+                                          organizationId: widget.organizationId,
+                                          adminEmail: widget.userEmail,
+                                        )
+                                      : null,
+                                ),
+                                const SizedBox(width: 6),
+                                _RowIconButton(
+                                  icon: Icons.share,
+                                  tooltip: l10n.share,
+                                  onTap: isOnline
+                                      ? () => _shareInvoice(invoice)
+                                      : null,
+                                ),
+                                const SizedBox(width: 6),
+                                _RowIconButton(
+                                  icon: Icons.delete_outline,
+                                  color: scheme.error,
+                                  tooltip: l10n.delete,
+                                  onTap: () => _deleteInvoice(invoice, l10n),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              _buildStatusChip(_displayStatus(invoice), l10n),
-            ],
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          Text(
-            invoice.clientName,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
+              ],
             ),
           ),
-          const SizedBox(height: BauhausDesign.space1),
-          Text(
-            // dueLabel already ends with "Due: " (B57).
-            '${l10n.dueLabel}${DateFormat.yMMMd(l10n.localeName).format(invoice.dueDate)}',
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.priceDisplay(
-                  l10n.currencySymbol,
-                  invoice.totalAmount.toStringAsFixed(2),
-                ),
-                style: TerminalTheme.textTheme(context).titleMedium
-                    ?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: TerminalTheme.primary,
-                    ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_displayStatus(invoice).toLowerCase() != 'paid') ...[
-                    BauhausActionButton(
-                      onPressed: isOnline
-                          ? () => _markAsPaid(invoice, l10n)
-                          : null,
-                      icon: Icons.check_circle,
-                      tooltip: l10n.markAsPaidTitle,
-                      variant: BauhausActionVariant.ghost,
-                      textColor: TerminalTheme.success,
-                      isSmall: true,
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                  ],
-                  BauhausActionButton(
-                    onPressed: isOnline
-                        ? () => sendInvoiceDocument(
-                            context,
-                            ref,
-                            invoice: invoice,
-                            organizationId: widget.organizationId,
-                            adminEmail: widget.userEmail,
-                          )
-                        : null,
-                    icon: Icons.send_rounded,
-                    tooltip: 'Send invoice',
-                    variant: BauhausActionVariant.ghost,
-                    isSmall: true,
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  BauhausActionButton(
-                    onPressed: isOnline ? () => _shareInvoice(invoice) : null,
-                    icon: Icons.share,
-                    tooltip: l10n.share,
-                    variant: BauhausActionVariant.ghost,
-                    isSmall: true,
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  BauhausActionButton(
-                    onPressed: () => _deleteInvoice(invoice, l10n),
-                    icon: Icons.delete_outline,
-                    tooltip: l10n.delete,
-                    variant: BauhausActionVariant.ghost,
-                    textColor: TerminalTheme.error,
-                    isSmall: true,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
+  }
+
+  Color _statusStripe(String status) {
+    final scheme = Theme.of(context).colorScheme;
+    switch (status.toLowerCase()) {
+      case 'paid':
+        return scheme.primary;
+      case 'sent':
+        return scheme.secondary;
+      case 'overdue':
+      case 'partial':
+        return scheme.tertiary;
+      case 'refunded':
+      case 'cancelled':
+        return scheme.onSurfaceVariant;
+      case 'draft':
+      default:
+        return scheme.outline;
+    }
   }
 
   void _showOfflineBlocked(AppLocalizations l10n) {
@@ -601,50 +594,49 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
   }
 
   Widget _buildStatusChip(String status, AppLocalizations l10n) {
-    BauhausChipVariant variant;
-    IconData icon;
+    final scheme = Theme.of(context).colorScheme;
     String label;
+    Color fg;
+    Color bg;
 
     switch (status.toLowerCase()) {
       case 'paid':
-        variant = BauhausChipVariant.success;
-        icon = Icons.check_circle_outline;
-        label = l10n.statusPaid;
+        label = l10n.statusPaid.toUpperCase();
+        fg = scheme.onPrimary;
+        bg = scheme.primary;
         break;
       case 'partial':
-        variant = BauhausChipVariant.warning;
-        icon = Icons.timelapse;
-        label = l10n.statusPartial;
+        label = l10n.statusPartial.toUpperCase();
+        fg = scheme.onTertiary;
+        bg = scheme.tertiary;
+        break;
+      case 'sent':
+        label = l10n.statusSent.toUpperCase();
+        fg = scheme.onSecondary;
+        bg = scheme.secondary;
+        break;
+      case 'overdue':
+        label = l10n.statusOverdue.toUpperCase();
+        fg = scheme.onError;
+        bg = scheme.error;
         break;
       case 'refunded':
       case 'cancelled':
-        variant = BauhausChipVariant.neutral;
-        icon = Icons.undo;
-        label = l10n.statusDraft;
-        break;
-      case 'sent':
-        variant = BauhausChipVariant.secondary;
-        icon = Icons.send_outlined;
-        label = l10n.statusSent;
-        break;
-      case 'overdue':
-        variant = BauhausChipVariant.error;
-        icon = Icons.warning_amber_rounded;
-        label = l10n.statusOverdue;
-        break;
       case 'draft':
       default:
-        variant = BauhausChipVariant.neutral;
-        icon = Icons.edit_note;
-        label = l10n.statusDraft;
+        label = l10n.statusDraft.toUpperCase();
+        fg = scheme.onSurfaceVariant;
+        bg = scheme.surfaceContainerHighest;
         break;
     }
 
-    return BauhausChip(
-      label: label,
-      icon: icon,
-      variant: variant,
-      isSmall: true,
+    return Container(
+      color: bg,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      child: Text(
+        label,
+        style: TerminalTheme.mono(size: 10, weight: FontWeight.w700, color: fg),
+      ),
     );
   }
 
@@ -759,6 +751,81 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
           ],
         );
       },
+    );
+  }
+}
+
+class _StatusFilterChip extends StatelessWidget {
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _StatusFilterChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: active ? scheme.primary : scheme.surface,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: active ? scheme.primary : scheme.outline),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Text(
+            label,
+            style: TerminalTheme.mono(
+              size: 11,
+              weight: FontWeight.w700,
+              color: active ? scheme.onPrimary : scheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RowIconButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final String tooltip;
+  final Color? color;
+
+  const _RowIconButton({
+    required this.icon,
+    required this.onTap,
+    required this.tooltip,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: scheme.surfaceContainerHighest,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(border: Border.all(color: scheme.outline)),
+            child: Icon(
+              icon,
+              size: 16,
+              color: color ?? scheme.onSurface,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
