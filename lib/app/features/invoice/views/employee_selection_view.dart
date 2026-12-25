@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:math' as math;
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/invoice/models/employee_selection_model.dart';
@@ -183,7 +182,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                 color: Theme.of(context).colorScheme.onSurface,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHard],
             ),
             child: Column(
               children: [
@@ -236,7 +234,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               color: Theme.of(context).colorScheme.onSurface,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -250,7 +247,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                     color: Theme.of(context).colorScheme.onSurface,
                     width: 1.5,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHardSm],
                 ),
                 child: Icon(
                   Icons.error_outline_rounded,
@@ -311,7 +307,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               color: Theme.of(context).colorScheme.onSurface,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -325,7 +320,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                     color: Theme.of(context).colorScheme.onSurface,
                     width: 1.5,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHardSm],
                 ),
                 child: Icon(
                   Icons.people_outline_rounded,
@@ -366,14 +360,11 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
           border: Border.all(
             color: isSelected
-                ? TerminalTheme.primary
-                : Theme.of(context).colorScheme.onSurface,
-            width: 2,
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outline,
           ),
-          boxShadow: const [BauhausDesign.shadowHard],
         ),
         child: Column(
           children: [
@@ -400,74 +391,62 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                       .fetchClientsForEmployee(employee.email);
                 }
               },
-              borderRadius: BorderRadius.circular(
-                math.max(0.0, BauhausDesign.radiusMd - 2),
-              ),
               child: Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
+                padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    // Avatar with geometric styling
+                    // Terminal selection square (design: check on the left).
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 24,
+                      height: 24,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? TerminalTheme.primary
-                            : TerminalTheme.secondary,
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusSm,
-                        ),
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.transparent,
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 1.5,
-                        ),
-                        boxShadow: const [BauhausDesign.shadowHardSm],
-                      ),
-                      child: Center(
-                        child: Text(
-                          employee.name.isNotEmpty
-                              ? employee.name[0].toUpperCase()
-                              : 'U',
-                          style: TerminalTheme.textTheme(context)
-                              .headlineLarge
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.surface,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.outline,
                         ),
                       ),
+                      child: isSelected
+                          ? Icon(
+                              Icons.check,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            )
+                          : null,
                     ),
-                    const SizedBox(width: BauhausDesign.space4),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             employee.name,
-                            style: TerminalTheme.textTheme(context).bodyLarge
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TerminalTheme.display(
+                              size: 14,
+                              weight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             employee.email,
-                            style: TerminalTheme.textTheme(context).bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TerminalTheme.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color:
+                                  Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    // Selection indicator
-                    _buildSelectionIndicator(isSelected),
                   ],
                 ),
               ),
@@ -475,8 +454,8 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
             // Client list if employee is selected
             if (employee.isSelected) ...[
               Container(
-                height: 2,
-                color: Theme.of(context).colorScheme.onSurface,
+                height: 1,
+                color: Theme.of(context).colorScheme.outline,
               ),
               _buildClientList(employee),
             ],
@@ -486,30 +465,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     );
   }
 
-  Widget _buildSelectionIndicator(bool isSelected) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: isSelected
-            ? TerminalTheme.primary
-            : Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-        boxShadow: isSelected ? const [BauhausDesign.shadowHardXs] : null,
-      ),
-      child: isSelected
-          ? Icon(
-              Icons.check_rounded,
-              color: Theme.of(context).colorScheme.surface,
-              size: 18,
-            )
-          : null,
-    );
-  }
 
   Widget _buildClientList(EmployeeSelectionModel employee) {
     if (employee.isLoadingClients) {
@@ -652,7 +607,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                     ).colorScheme.onSurface.withValues(alpha: 0.3),
               width: isSelected ? 2 : 1.5,
             ),
-            boxShadow: isSelected ? const [BauhausDesign.shadowHardXs] : null,
           ),
           child: Row(
             children: [
