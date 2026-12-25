@@ -299,49 +299,46 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
   }
 
   Widget _buildStatusChip(String status) {
-    final l10n = AppLocalizations.of(context)!;
-    BauhausChipVariant variant;
+    final scheme = Theme.of(context).colorScheme;
     String label;
-    IconData icon;
+    Color fg;
+    Color bg;
 
     switch (status.toLowerCase()) {
       case 'paid':
-        variant = BauhausChipVariant.success;
-        label = l10n.paid;
-        icon = Icons.check_circle_outline;
-        break;
-      case 'pending':
-        variant = BauhausChipVariant.warning;
-        label = l10n.pending;
-        icon = Icons.pending_outlined;
-        break;
-      case 'overdue':
-        variant = BauhausChipVariant.error;
-        label = l10n.overdue;
-        icon = Icons.warning_amber_rounded;
+        label = AppLocalizations.of(context)!.paid.toUpperCase();
+        fg = scheme.onPrimary;
+        bg = scheme.primary;
         break;
       case 'sent':
-        variant = BauhausChipVariant.secondary;
-        label = l10n.sent;
-        icon = Icons.send_outlined;
+        label = AppLocalizations.of(context)!.sent.toUpperCase();
+        fg = scheme.onSecondary;
+        bg = scheme.secondary;
+        break;
+      case 'overdue':
+        label = AppLocalizations.of(context)!.overdue.toUpperCase();
+        fg = scheme.onError;
+        bg = scheme.error;
+        break;
+      case 'pending':
+        label = AppLocalizations.of(context)!.pending.toUpperCase();
+        fg = scheme.onTertiary;
+        bg = scheme.tertiary;
         break;
       default:
-        variant = BauhausChipVariant.outlined;
         label = status.toUpperCase();
-        icon = Icons.info_outline;
+        fg = scheme.onSurfaceVariant;
+        bg = scheme.surfaceContainerHighest;
+        break;
     }
 
     return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusPill),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 1.5,
-        ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+      color: bg,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      child: Text(
+        label,
+        style: TerminalTheme.mono(size: 10, weight: FontWeight.w700, color: fg),
       ),
-      child: BauhausChip(label: label, variant: variant, icon: icon),
     );
   }
 
@@ -563,9 +560,10 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
           SizedBox(
             width: 120,
             child: Text(
-              label,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+              label.toUpperCase(),
+              style: TerminalTheme.mono(
+                size: 11,
+                weight: FontWeight.w700,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -573,7 +571,11 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
           Expanded(
             child: Text(
               value,
-              style: TerminalTheme.textTheme(context).bodyMedium,
+              style: TerminalTheme.mono(
+                size: 12,
+                weight: FontWeight.w500,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
         ],
