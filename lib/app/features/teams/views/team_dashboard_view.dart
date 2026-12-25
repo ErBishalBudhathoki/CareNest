@@ -820,7 +820,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
           BoxShadow(
             color: _expanded
                 ? _accent.withValues(alpha: 0.85)
-                : TerminalTheme.neoInk,
+                : TerminalTheme.line,
             offset: const Offset(5, 5),
             blurRadius: 0,
           ),

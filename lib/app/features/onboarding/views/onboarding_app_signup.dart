@@ -223,7 +223,7 @@ class _Field extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final borderColor = error != null
         ? TerminalTheme.error
-        : TerminalTheme.neoInk;
+        : TerminalTheme.line;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

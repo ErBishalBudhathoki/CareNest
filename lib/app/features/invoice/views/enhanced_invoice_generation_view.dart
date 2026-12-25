@@ -533,7 +533,7 @@ class _EnhancedInvoiceGenerationViewState
     final defaultBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
       borderSide: const BorderSide(
-        color: TerminalTheme.neoInk,
+        color: TerminalTheme.line,
         width: BauhausDesign.neoInnerBorderWidth,
       ),
     );
@@ -604,7 +604,7 @@ class _EnhancedInvoiceGenerationViewState
               context,
             ).withValues(alpha: 0.3);
           }
-          return TerminalTheme.neoInk;
+          return TerminalTheme.line;
         }),
         trackOutlineWidth: WidgetStateProperty.all(2.0),
       ),
@@ -806,8 +806,8 @@ class _EnhancedInvoiceGenerationViewState
               ? Theme.of(context).colorScheme.surface
               : Theme.of(context).colorScheme.surface.withValues(alpha: 0.9));
     final Color borderColor = selected
-        ? TerminalTheme.neoInk
-        : TerminalTheme.neoInk.withValues(alpha: 0.6);
+        ? TerminalTheme.bg
+        : TerminalTheme.line;
     final Color labelColor = selected
         ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
         : (enabled
@@ -892,7 +892,7 @@ class _EnhancedInvoiceGenerationViewState
               decoration: BoxDecoration(
                 color: TerminalTheme.tertiary.withValues(alpha: 0.1),
                 border: Border.all(
-                  color: TerminalTheme.neoInk,
+                  color: TerminalTheme.line,
                   width: BauhausDesign.neoInnerBorderWidth,
                 ),
               ),
@@ -909,7 +909,7 @@ class _EnhancedInvoiceGenerationViewState
                       l10n.noEmployeesSelected,
                       style: TerminalTheme.neoMonoStyle(
                         context,
-                        color: TerminalTheme.neoInk,
+                        color: TerminalTheme.text,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -2252,9 +2252,11 @@ class _EnhancedInvoiceGenerationViewState
               decoration: BoxDecoration(
                 color: canGenerate
                     ? TerminalTheme.tertiary
-                    : TerminalTheme.neoInk.withValues(alpha: 0.35),
+                    : TerminalTheme.card,
                 border: Border.all(
-                  color: TerminalTheme.neoInk,
+                  color: canGenerate
+                      ? TerminalTheme.bg
+                      : TerminalTheme.line,
                   width: BauhausDesign.neoBorderWidth,
                 ),
                 boxShadow: const [BauhausDesign.shadowNeoButton],
@@ -2401,7 +2403,7 @@ class _EnhancedInvoiceGenerationViewState
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: TerminalTheme.neoInk, width: 1),
+        border: Border.all(color: TerminalTheme.line, width: 1),
       ),
       child: Text(
         type,

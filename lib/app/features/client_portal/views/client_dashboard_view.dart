@@ -330,7 +330,10 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
               backgroundColor: Theme.of(context).colorScheme.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-                side: const BorderSide(color: TerminalTheme.neoInk, width: 3),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2,
+                ),
               ),
               title: Text(
                 'Delete Account',

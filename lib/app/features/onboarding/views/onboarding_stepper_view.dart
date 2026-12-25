@@ -120,7 +120,7 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           subtitle:
               'Add the bank account your wages should be paid into. This only needs to be done once.',
           iconAsset: 'assets/icons/command_desk_3d/bank.png',
-          color: TerminalTheme.textDark,
+          color: TerminalTheme.muted,
         ),
         const _OnboardingStageConfig(
           label: 'Tax details',
@@ -369,7 +369,7 @@ class _OnboardingStageFrame extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: config.color,
-                  border: Border.all(color: TerminalTheme.textDark, width: 1.5),
+                  border: Border.all(color: TerminalTheme.line, width: 1.5),
                 ),
                 child: Text(
                   config.label.toUpperCase(),

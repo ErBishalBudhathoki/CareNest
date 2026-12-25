@@ -48,7 +48,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
     ),
     'bank-details' => const _StepVisual(
       'assets/icons/command_desk_3d/bank.png',
-      TerminalTheme.textDark,
+      TerminalTheme.muted,
     ),
     'invoicing-email' => const _StepVisual(
       'assets/icons/command_desk_3d/mail.png',
@@ -180,7 +180,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
               color: i < checklist.completedCount
                   ? TerminalTheme.secondary
                   : TerminalTheme.surfaceWhite,
-              border: Border.all(color: TerminalTheme.textDark, width: 1.5),
+              border: Border.all(color: TerminalTheme.line, width: 1.5),
             ),
           ),
       ],
@@ -346,7 +346,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
       foreground = TerminalTheme.textDark;
       icon = Icons.help_outline_rounded;
     } else {
-      background = TerminalTheme.textDark;
+      background = TerminalTheme.card;
       foreground = TerminalTheme.surfaceWhite;
       icon = Icons.arrow_outward_rounded;
     }

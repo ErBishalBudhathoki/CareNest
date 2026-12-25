@@ -205,7 +205,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
               Icon(
                 occupied ? Icons.bed : Icons.bed_outlined,
                 color: occupied
-                    ? TerminalTheme.textDark
+                    ? colorScheme.tertiary
                     : colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: BauhausDesign.space3),

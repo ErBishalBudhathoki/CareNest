@@ -57,9 +57,7 @@ class _ThemeSettingsViewBody extends ConsumerWidget {
                 color: colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.zero,
                 border: Border.all(color: colorScheme.outline, width: 2.5),
-                boxShadow: const [
-                  BoxShadow(color: TerminalTheme.neoInk, offset: Offset(4, 4)),
-                ],
+                boxShadow: const [],
               ),
               child: Row(
                 children: [

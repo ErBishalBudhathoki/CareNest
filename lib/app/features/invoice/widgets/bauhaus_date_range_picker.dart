@@ -7,8 +7,9 @@ import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 // Shared design tokens
 // ─────────────────────────────────────────────────────────────────────────────
 
-const _ink = TerminalTheme.neoInk;
+const _ink = TerminalTheme.text;
 const _paper = TerminalTheme.surfaceWhite;
+const _border = TerminalTheme.line;
 const _signal = TerminalTheme.secondary;
 const _danger = TerminalTheme.tertiary;
 const _highlight = TerminalTheme.primary;
@@ -187,10 +188,8 @@ class _BauhausDateRangePickerDialogState
         width: dialogW,
         decoration: BoxDecoration(
           color: _paper,
-          border: Border.all(color: _ink, width: BauhausDesign.neoBorderWidth),
-          boxShadow: const [
-            BoxShadow(color: _ink, offset: Offset(8, 8), blurRadius: 0),
-          ],
+          border: Border.all(color: _border, width: BauhausDesign.neoBorderWidth),
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -221,7 +220,7 @@ class _BauhausDateRangePickerDialogState
 
   Widget _buildHeader() {
     return Container(
-      color: _ink,
+      color: _highlight,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
@@ -231,7 +230,7 @@ class _BauhausDateRangePickerDialogState
             child: Text(
               'SELECT PERIOD',
               style: GoogleFonts.oswald(
-                color: _paper,
+                color: TerminalTheme.bg,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 2,
@@ -253,13 +252,13 @@ class _BauhausDateRangePickerDialogState
                   height: 30,
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _paper.withValues(alpha: 0.5),
+                      color: TerminalTheme.bg.withValues(alpha: 0.5),
                       width: 1.5,
                     ),
                   ),
                   child: const Icon(
                     Icons.close_rounded,
-                    color: _paper,
+                    color: TerminalTheme.bg,
                     size: 16,
                   ),
                 ),
@@ -278,7 +277,7 @@ class _BauhausDateRangePickerDialogState
       decoration: BoxDecoration(
         color: _signal,
         border: Border(
-          bottom: BorderSide(color: _ink, width: BauhausDesign.neoBorderWidth),
+          bottom: BorderSide(color: TerminalTheme.bg, width: BauhausDesign.neoBorderWidth),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -288,7 +287,7 @@ class _BauhausDateRangePickerDialogState
           Container(
             width: 1.5,
             height: 36,
-            color: _paper.withValues(alpha: 0.35),
+            color: TerminalTheme.white.withValues(alpha: 0.35),
           ),
           Expanded(child: _summaryCell('TO', _end)),
         ],
@@ -306,7 +305,7 @@ class _BauhausDateRangePickerDialogState
           Text(
             label,
             style: GoogleFonts.robotoMono(
-              color: _paper.withValues(alpha: 0.65),
+              color: TerminalTheme.white.withValues(alpha: 0.7),
               fontSize: 9,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
@@ -316,7 +315,7 @@ class _BauhausDateRangePickerDialogState
           Text(
             _fmt(date),
             style: GoogleFonts.oswald(
-              color: _paper,
+              color: TerminalTheme.white,
               fontSize: 15,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.8,
@@ -381,7 +380,7 @@ class _BauhausDateRangePickerDialogState
             height: 34,
             decoration: BoxDecoration(
               border: Border.all(
-                color: _ink,
+                color: _border,
                 width: BauhausDesign.neoInnerBorderWidth,
               ),
             ),
@@ -453,10 +452,10 @@ class _BauhausDateRangePickerDialogState
 
     if (isEndpoint) {
       bg = _signal;
-      fg = _paper;
+      fg = TerminalTheme.white;
     } else if (inRange) {
       bg = Theme.of(context).colorScheme.primaryContainer;
-      fg = _signal;
+      fg = _highlight;
     }
 
     Widget cell = GestureDetector(
@@ -469,21 +468,13 @@ class _BauhausDateRangePickerDialogState
           color: bg,
           border: isEndpoint
               ? Border.all(
-                  color: _ink,
+                  color: TerminalTheme.bg,
                   width: BauhausDesign.neoInnerBorderWidth,
                 )
               : inRange
               ? Border.all(color: _signal.withValues(alpha: 0.3), width: 1)
               : null,
-          boxShadow: isEndpoint
-              ? [
-                  const BoxShadow(
-                    color: _ink,
-                    offset: Offset(2, 2),
-                    blurRadius: 0,
-                  ),
-                ]
-              : null,
+          boxShadow: null,
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -532,11 +523,11 @@ class _BauhausDateRangePickerDialogState
       decoration: BoxDecoration(
         color: _start != null && _end != null
             ? _highlight.withValues(alpha: 0.18)
-            : _ink.withValues(alpha: 0.06),
+            : TerminalTheme.card,
         border: Border.all(
           color: _start != null && _end != null
               ? _highlight
-              : _ink.withValues(alpha: 0.25),
+              : _border,
           width: 1.5,
         ),
       ),
@@ -549,7 +540,7 @@ class _BauhausDateRangePickerDialogState
             size: 13,
             color: _start != null && _end != null
                 ? _highlight
-                : _ink.withValues(alpha: 0.5),
+                : TerminalTheme.muted,
           ),
           const SizedBox(width: 6),
           // Flexible so the hint ellipsises instead of overflowing. Measured at
@@ -560,7 +551,7 @@ class _BauhausDateRangePickerDialogState
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.robotoMono(
-                color: _ink.withValues(alpha: 0.65),
+                color: TerminalTheme.muted,
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
@@ -600,12 +591,10 @@ class _BauhausDateRangePickerDialogState
                 decoration: BoxDecoration(
                   color: _paper,
                   border: Border.all(
-                    color: _ink,
+                    color: _border,
                     width: BauhausDesign.neoInnerBorderWidth,
                   ),
-                  boxShadow: const [
-                    BoxShadow(color: _ink, offset: Offset(3, 3), blurRadius: 0),
-                  ],
+                  boxShadow: const [],
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -633,20 +622,12 @@ class _BauhausDateRangePickerDialogState
               child: Container(
                 height: 44,
                 decoration: BoxDecoration(
-                  color: canConfirm ? _danger : _ink.withValues(alpha: 0.25),
+                  color: canConfirm ? _highlight : TerminalTheme.card,
                   border: Border.all(
-                    color: _ink,
+                    color: _border,
                     width: BauhausDesign.neoBorderWidth,
                   ),
-                  boxShadow: canConfirm
-                      ? const [
-                          BoxShadow(
-                            color: _ink,
-                            offset: Offset(4, 4),
-                            blurRadius: 0,
-                          ),
-                        ]
-                      : [],
+                  boxShadow: const [],
                 ),
                 alignment: Alignment.center,
                 child: Row(
@@ -655,8 +636,8 @@ class _BauhausDateRangePickerDialogState
                     Icon(
                       Icons.check_rounded,
                       color: canConfirm
-                          ? _paper
-                          : _paper.withValues(alpha: 0.45),
+                          ? TerminalTheme.bg
+                          : TerminalTheme.muted,
                       size: 16,
                     ),
                     const SizedBox(width: 6),
@@ -668,8 +649,8 @@ class _BauhausDateRangePickerDialogState
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.oswald(
                           color: canConfirm
-                              ? _paper
-                              : _paper.withValues(alpha: 0.45),
+                              ? TerminalTheme.bg
+                              : TerminalTheme.muted,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.5,
@@ -743,10 +724,8 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
         width: dialogW,
         decoration: BoxDecoration(
           color: _paper,
-          border: Border.all(color: _ink, width: BauhausDesign.neoBorderWidth),
-          boxShadow: const [
-            BoxShadow(color: _ink, offset: Offset(8, 8), blurRadius: 0),
-          ],
+          border: Border.all(color: _border, width: BauhausDesign.neoBorderWidth),
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -772,7 +751,7 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
 
   Widget _buildHeader() {
     return Container(
-      color: _ink,
+      color: _highlight,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
@@ -782,7 +761,7 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
             child: Text(
               'SELECT DATE',
               style: GoogleFonts.oswald(
-                color: _paper,
+                color: TerminalTheme.bg,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 2,
@@ -804,13 +783,13 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
                   height: 30,
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: _paper.withValues(alpha: 0.5),
+                      color: TerminalTheme.bg.withValues(alpha: 0.5),
                       width: 1.5,
                     ),
                   ),
                   child: const Icon(
                     Icons.close_rounded,
-                    color: _paper,
+                    color: TerminalTheme.bg,
                     size: 16,
                   ),
                 ),
@@ -874,7 +853,7 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
             height: 34,
             decoration: BoxDecoration(
               border: Border.all(
-                color: _ink,
+                color: _border,
                 width: BauhausDesign.neoInnerBorderWidth,
               ),
             ),
@@ -949,7 +928,7 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
           color: isSelected ? _signal : Colors.transparent,
           border: isSelected
               ? Border.all(
-                  color: _ink,
+                  color: TerminalTheme.bg,
                   width: BauhausDesign.neoInnerBorderWidth,
                 )
               : null,
@@ -1003,12 +982,10 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
                 decoration: BoxDecoration(
                   color: _paper,
                   border: Border.all(
-                    color: _ink,
+                    color: _border,
                     width: BauhausDesign.neoInnerBorderWidth,
                   ),
-                  boxShadow: const [
-                    BoxShadow(color: _ink, offset: Offset(3, 3), blurRadius: 0),
-                  ],
+                  boxShadow: const [],
                 ),
                 alignment: Alignment.center,
                 child: Text(

@@ -72,9 +72,6 @@ class InvoiceAIConsentView extends ConsumerWidget {
                 color: colorScheme.surface,
                 border: Border.all(color: colorScheme.outline, width: 2),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                boxShadow: const [
-                  BoxShadow(color: TerminalTheme.neoInk, offset: Offset(4, 4)),
-                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
