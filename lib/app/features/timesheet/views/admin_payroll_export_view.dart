@@ -9,7 +9,6 @@ import 'package:carenest/app/features/documents/services/document_send_service.d
 import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../utils/payroll_export_period.dart';
 import '../viewmodels/payroll_export_viewmodel.dart';
@@ -162,7 +161,7 @@ class _AdminPayrollExportViewState
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   border: Border.all(color: colorScheme.outline, width: 2),
-                  boxShadow: const [BauhausDesign.shadowHard],
+                  boxShadow: const [],
                 ),
                 child: Column(
                   children: [
@@ -197,9 +196,9 @@ class _AdminPayrollExportViewState
 
               Text(
                 'PAY FREQUENCY',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   letterSpacing: 0.6,
                   color: colorScheme.onSurface,
                 ),
@@ -218,9 +217,9 @@ class _AdminPayrollExportViewState
 
               Text(
                 'FILE FORMAT',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   letterSpacing: 0.6,
                   color: colorScheme.onSurface,
                 ),
@@ -275,9 +274,9 @@ class _AdminPayrollExportViewState
                         )
                       : Text(
                           'GENERATE PAYROLL CSV',
-                          style: GoogleFonts.oswald(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          style: TerminalTheme.display(
+                            size: 18,
+                            weight: FontWeight.bold,
                             letterSpacing: 1.0,
                           ),
                         ),
@@ -290,9 +289,9 @@ class _AdminPayrollExportViewState
                   Expanded(
                     child: Text(
                       'GENERATED PAYROLL',
-                      style: GoogleFonts.oswald(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 17,
+                        weight: FontWeight.w700,
                         letterSpacing: 0.8,
                         color: colorScheme.onSurface,
                       ),
@@ -310,9 +309,9 @@ class _AdminPayrollExportViewState
               Text(
                 'Anomalies flag shift issues (over 12h, missing break, short '
                 'turnaround) for review before paying — they never change pay.',
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                style: TerminalTheme.display(
+                  size: 10,
+                  weight: FontWeight.w600,
                   color: colorScheme.onSurfaceVariant,
                   height: 1.35,
                 ),
@@ -329,9 +328,9 @@ class _AdminPayrollExportViewState
                   child: Text(
                     'No payroll exports yet. Generate one above and it will '
                     'be listed here to download or share.',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -514,7 +513,7 @@ class _AdminPayrollExportViewState
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -537,9 +536,9 @@ class _AdminPayrollExportViewState
                     record.filename,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w800,
                       color: headerInk,
                     ),
                   ),
@@ -556,9 +555,9 @@ class _AdminPayrollExportViewState
                   ),
                   child: Text(
                     isQuickBooks ? 'QUICKBOOKS' : 'STANDARD',
-                    style: GoogleFonts.inter(
-                      fontSize: 8,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 8,
+                      weight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: headerColor,
                     ),
@@ -575,9 +574,9 @@ class _AdminPayrollExportViewState
                 Text(
                   '${record.periodStart} → ${record.periodEnd} · '
                   '${record.payFrequency} · pay ${record.payDate}',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 11,
+                    weight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -588,9 +587,9 @@ class _AdminPayrollExportViewState
                   'PAYG ${currency.format(summary.totalTax)} · '
                   'Super ${currency.format(summary.totalSuper)} · '
                   'Net ${currency.format(summary.totalNetPay)}',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                  style: TerminalTheme.display(
+                    size: 11,
+                    weight: FontWeight.w600,
                     color: colorScheme.onSurfaceVariant,
                     height: 1.35,
                   ),
@@ -613,9 +612,9 @@ class _AdminPayrollExportViewState
                       '${summary.anomalies} shift anomal'
                       '${summary.anomalies == 1 ? 'y' : 'ies'} — review '
                       'before paying',
-                      style: GoogleFonts.inter(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
+                      style: TerminalTheme.display(
+                        size: 9,
+                        weight: FontWeight.w800,
                         color: TerminalTheme.textDark,
                       ),
                     ),
@@ -625,9 +624,9 @@ class _AdminPayrollExportViewState
                   const SizedBox(height: 6),
                   Text(
                     'Generated $created',
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -726,9 +725,9 @@ class _AdminPayrollExportViewState
                 const SizedBox(width: 4),
                 Text(
                   label,
-                  style: GoogleFonts.inter(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 9,
+                    weight: FontWeight.w800,
                     letterSpacing: 0.5,
                     color: enabled ? fg : fg.withValues(alpha: 0.4),
                   ),
@@ -761,9 +760,9 @@ class _AdminPayrollExportViewState
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Text(
               label,
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 10,
+                weight: FontWeight.w800,
                 letterSpacing: 0.5,
                 color: foreground,
               ),
@@ -795,9 +794,9 @@ class _AdminPayrollExportViewState
             child: Center(
               child: Text(
                 label,
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 10,
+                  weight: FontWeight.w800,
                   letterSpacing: 0.5,
                   color: foreground,
                 ),
@@ -839,9 +838,9 @@ class _AdminPayrollExportViewState
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: foreground,
                     ),
@@ -851,9 +850,9 @@ class _AdminPayrollExportViewState
                     hint,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 9,
+                      weight: FontWeight.w600,
                       height: 1.25,
                       color: selected
                           ? foreground.withValues(alpha: 0.78)
@@ -906,9 +905,9 @@ class _AdminPayrollExportViewState
                     'MMM dd, yyyy',
                     AppLocalizations.of(context)!.localeName,
                   ).format(date),
-                  style: GoogleFonts.oswald(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w500,
+                  style: TerminalTheme.display(
+                    size: 20,
+                    weight: FontWeight.w500,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),

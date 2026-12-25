@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 const _ink = BauhausDesign.neoInk;
 const _paper = BauhausDesign.neoPaper;
@@ -109,10 +109,10 @@ class _BauhausTimePickerDialogState extends State<_BauhausTimePickerDialog> {
           Expanded(
             child: Text(
               'SELECT TIME',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: _paper,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                size: 18,
+                weight: FontWeight.w700,
                 letterSpacing: 2,
               ),
             ),
@@ -152,10 +152,10 @@ class _BauhausTimePickerDialogState extends State<_BauhausTimePickerDialog> {
                 margin: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   ':',
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: _ink,
-                    fontSize: 36,
-                    fontWeight: FontWeight.w700,
+                    size: 36,
+                    weight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -195,10 +195,10 @@ class _BauhausTimePickerDialogState extends State<_BauhausTimePickerDialog> {
         controller: ctrl,
         keyboardType: TextInputType.number,
         textAlign: TextAlign.center,
-        style: GoogleFonts.oswald(
+        style: TerminalTheme.display(
           color: _ink,
-          fontSize: 36,
-          fontWeight: FontWeight.w700,
+          size: 36,
+          weight: FontWeight.w700,
         ),
         decoration: const InputDecoration(
           border: InputBorder.none,
@@ -230,10 +230,10 @@ class _BauhausTimePickerDialogState extends State<_BauhausTimePickerDialog> {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: GoogleFonts.oswald(
+          style: TerminalTheme.display(
             color: active ? _paper : _ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+            size: 14,
+            weight: FontWeight.w700,
             letterSpacing: 1,
           ),
         ),
@@ -264,10 +264,10 @@ class _BauhausTimePickerDialogState extends State<_BauhausTimePickerDialog> {
                 alignment: Alignment.center,
                 child: Text(
                   'CANCEL',
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    size: 13,
+                    weight: FontWeight.w700,
                     letterSpacing: 1.5,
                   ),
                 ),
@@ -299,10 +299,10 @@ class _BauhausTimePickerDialogState extends State<_BauhausTimePickerDialog> {
                     const SizedBox(width: 6),
                     Text(
                       'CONFIRM TIME',
-                      style: GoogleFonts.oswald(
+                      style: TerminalTheme.display(
                         color: _paper,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        size: 13,
+                        weight: FontWeight.w700,
                         letterSpacing: 1.5,
                       ),
                     ),

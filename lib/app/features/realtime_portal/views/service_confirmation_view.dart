@@ -6,7 +6,6 @@ import 'package:signature/signature.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/service_confirmation_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 InputDecoration _activeInputDecoration(BuildContext context, String hint) {
@@ -267,9 +266,9 @@ class _ServiceConfirmationViewState
           decoration: BauhausDesign.cardDecorationFor(context),
           child: Text(
             'No checklist items available.',
-            style: GoogleFonts.inter(
-              fontSize: BauhausDesign.fontMd,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: BauhausDesign.fontMd,
+              weight: FontWeight.w800,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -290,10 +289,10 @@ class _ServiceConfirmationViewState
         SizedBox(height: BauhausDesign.space2),
         Text(
           'Confirm completed tasks for $serviceName',
-          style: GoogleFonts.inter(
-            fontSize: BauhausDesign.fontMd,
+          style: TerminalTheme.display(
+            size: BauhausDesign.fontMd,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w500,
+            weight: FontWeight.w500,
           ),
         ),
         SizedBox(height: BauhausDesign.space6),
@@ -330,9 +329,9 @@ class _ServiceConfirmationViewState
               children: [
                 Text(
                   item.item,
-                  style: GoogleFonts.inter(
-                    fontSize: BauhausDesign.fontLg,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: BauhausDesign.fontLg,
+                    weight: FontWeight.w800,
                     color: Theme.of(context).colorScheme.onSurface,
                     decoration: item.completed == true
                         ? TextDecoration.lineThrough
@@ -374,10 +373,10 @@ class _ServiceConfirmationViewState
         SizedBox(height: BauhausDesign.space2),
         Text(
           'How satisfied are you with $workerName\'s service?',
-          style: GoogleFonts.inter(
-            fontSize: BauhausDesign.fontMd,
+          style: TerminalTheme.display(
+            size: BauhausDesign.fontMd,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w500,
+            weight: FontWeight.w500,
           ),
         ),
         SizedBox(height: BauhausDesign.space6),
@@ -431,9 +430,9 @@ class _ServiceConfirmationViewState
         SizedBox(height: BauhausDesign.space6),
         Text(
           'Additional Feedback (Optional)',
-          style: GoogleFonts.inter(
-            fontSize: BauhausDesign.fontLg,
-            fontWeight: FontWeight.w800,
+          style: TerminalTheme.display(
+            size: BauhausDesign.fontLg,
+            weight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -441,10 +440,10 @@ class _ServiceConfirmationViewState
         TextField(
           controller: _feedbackController,
           maxLines: 4,
-          style: GoogleFonts.inter(
+          style: TerminalTheme.display(
             color: Theme.of(context).colorScheme.onSurface,
-            fontSize: BauhausDesign.fontMd,
-            fontWeight: FontWeight.w500,
+            size: BauhausDesign.fontMd,
+            weight: FontWeight.w500,
           ),
           decoration: _activeInputDecoration(context, 'Share your thoughts...'),
         ),
@@ -466,10 +465,10 @@ class _ServiceConfirmationViewState
         SizedBox(height: BauhausDesign.space2),
         Text(
           'Please sign below to confirm service completion',
-          style: GoogleFonts.inter(
-            fontSize: BauhausDesign.fontMd,
+          style: TerminalTheme.display(
+            size: BauhausDesign.fontMd,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w500,
+            weight: FontWeight.w500,
           ),
         ),
         SizedBox(height: BauhausDesign.space5),
@@ -495,7 +494,7 @@ class _ServiceConfirmationViewState
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
                 ),
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: TextButton.icon(
                 onPressed: () {
@@ -511,7 +510,7 @@ class _ServiceConfirmationViewState
                 icon: Icon(Icons.clear, size: 16),
                 label: Text(
                   'CLEAR',
-                  style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+                  style: TerminalTheme.display(weight: FontWeight.bold),
                 ),
               ),
             ),
@@ -527,7 +526,7 @@ class _ServiceConfirmationViewState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: Row(
             children: [
@@ -536,10 +535,10 @@ class _ServiceConfirmationViewState
               Expanded(
                 child: Text(
                   'Your signature will be encrypted and timestamped for security',
-                  style: GoogleFonts.inter(
-                    fontSize: BauhausDesign.fontMd,
+                  style: TerminalTheme.display(
+                    size: BauhausDesign.fontMd,
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w800,
+                    weight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -578,7 +577,7 @@ class _ServiceConfirmationViewState
                     color: Theme.of(context).colorScheme.outline,
                     width: 2,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHardSm],
+                  boxShadow: const [],
                 ),
                 child: TextButton(
                   onPressed: () {
@@ -591,9 +590,9 @@ class _ServiceConfirmationViewState
                   ),
                   child: Text(
                     'BACK',
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 16,
+                      weight: FontWeight.w800,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -635,9 +634,9 @@ class _ServiceConfirmationViewState
                       )
                     : Text(
                         _currentStep == 2 ? 'SUBMIT' : 'NEXT',
-                        style: GoogleFonts.inter(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                        style: TerminalTheme.display(
+                          size: 16,
+                          weight: FontWeight.w800,
                           color: Theme.of(context).colorScheme.onPrimary,
                         ),
                       ),
@@ -676,8 +675,8 @@ class _ServiceConfirmationViewState
         SnackBar(
           content: Text(
             'Please provide your signature',
-            style: GoogleFonts.inter(
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              weight: FontWeight.w800,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
@@ -754,8 +753,8 @@ class _ServiceConfirmationViewState
         SnackBar(
           content: Text(
             'Service confirmation submitted successfully',
-            style: GoogleFonts.inter(
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              weight: FontWeight.w800,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
@@ -771,8 +770,8 @@ class _ServiceConfirmationViewState
         SnackBar(
           content: Text(
             'Failed to submit confirmation: $e',
-            style: GoogleFonts.inter(
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              weight: FontWeight.w800,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),

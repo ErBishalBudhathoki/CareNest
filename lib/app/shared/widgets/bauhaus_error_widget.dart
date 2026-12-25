@@ -1,9 +1,9 @@
 import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Standardized error widget using Bauhaus design system
 ///
@@ -101,7 +101,7 @@ class BauhausErrorWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerLow,
           border: Border.all(color: colorScheme.error, width: 2),
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -120,9 +120,9 @@ class BauhausErrorWidget extends StatelessWidget {
             // Title
             Text(
               title,
-              style: GoogleFonts.oswald(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+              style: TerminalTheme.display(
+                size: 20,
+                weight: FontWeight.bold,
                 color: colorScheme.error,
                 letterSpacing: 1,
               ),
@@ -137,9 +137,9 @@ class BauhausErrorWidget extends StatelessWidget {
             // Message
             Text(
               message,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
+              style: TerminalTheme.display(
+                size: 14,
+                weight: FontWeight.w500,
                 color: colorScheme.onSurface,
                 height: 1.5,
               ),
@@ -176,7 +176,7 @@ class BauhausErrorWidget extends StatelessWidget {
         // `shadowHardSm` show through and turns the surface black.
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.error, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -189,16 +189,16 @@ class BauhausErrorWidget extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.oswald(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 14,
+                    weight: FontWeight.bold,
                     color: colorScheme.error,
                   ),
                 ),
                 Text(
                   message,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
+                  style: TerminalTheme.display(
+                    size: 12,
                     color: colorScheme.onSurface,
                   ),
                   maxLines: 2,
@@ -261,7 +261,7 @@ class _BauhausRetryButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: colorScheme.error,
           border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -270,9 +270,9 @@ class _BauhausRetryButton extends StatelessWidget {
             const SizedBox(width: BauhausDesign.space2),
             Text(
               'TRY AGAIN',
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+              style: TerminalTheme.display(
+                size: 14,
+                weight: FontWeight.bold,
                 color: colorScheme.onError,
                 letterSpacing: 1,
               ),
@@ -299,16 +299,16 @@ class _DiagnosticsButton extends StatelessWidget {
           builder: (ctx) => AlertDialog(
             title: Text(
               'DIAGNOSTICS',
-              style: GoogleFonts.oswald(
-                fontWeight: FontWeight.bold,
+              style: TerminalTheme.display(
+                weight: FontWeight.bold,
                 color: colorScheme.onSurface,
               ),
             ),
             content: SingleChildScrollView(
               child: SelectableText(
                 info,
-                style: GoogleFonts.firaCode(
-                  fontSize: 12,
+                style: TerminalTheme.display(
+                  size: 12,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -332,9 +332,9 @@ class _DiagnosticsButton extends StatelessWidget {
       },
       child: Text(
         'VIEW DIAGNOSTICS',
-        style: GoogleFonts.inter(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+        style: TerminalTheme.display(
+          size: 12,
+          weight: FontWeight.w600,
           color: colorScheme.onSurface,
           decoration: TextDecoration.underline,
         ),

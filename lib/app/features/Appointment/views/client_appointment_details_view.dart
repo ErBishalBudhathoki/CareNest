@@ -18,7 +18,6 @@ import '../../notes/views/add_notes_view.dart';
 import 'package:carenest/app/features/realtime_portal/services/location_publisher.dart';
 import 'package:carenest/app/features/Appointment/widgets/shift_selection_dialog.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 const int kTimerDurationInSeconds = 8 * 60 * 60; // 8 hours
@@ -569,7 +568,7 @@ class _ClientAndAppointmentDetailsState
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardLg],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -577,9 +576,9 @@ class _ClientAndAppointmentDetailsState
               children: [
                 Text(
                   'TIMER ALREADY RUNNING',
-                  style: GoogleFonts.oswald(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
+                  style: TerminalTheme.display(
+                    weight: FontWeight.bold,
+                    size: 20,
                     color: TerminalTheme.primary,
                     letterSpacing: 1.0,
                   ),
@@ -590,9 +589,9 @@ class _ClientAndAppointmentDetailsState
                   'User: ${activeUserEmail ?? 'Unknown'}\n'
                   'Client: ${activeClientEmail ?? 'Unknown'}\n\n'
                   'Please stop the current timer before starting a new one.',
-                  style: GoogleFonts.inter(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
+                    size: 14,
                     height: 1.4,
                   ),
                 ),
@@ -605,7 +604,7 @@ class _ClientAndAppointmentDetailsState
                       color: Theme.of(context).colorScheme.outline,
                       width: 1.5,
                     ),
-                    boxShadow: const [BauhausDesign.shadowHardSm],
+                    boxShadow: const [],
                   ),
                   child: Material(
                     color: Colors.transparent,
@@ -616,9 +615,9 @@ class _ClientAndAppointmentDetailsState
                         child: Text(
                           'OK',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.surface,
-                            fontWeight: FontWeight.bold,
+                            weight: FontWeight.bold,
                             letterSpacing: 1.0,
                           ),
                         ),
@@ -951,7 +950,7 @@ class _ClientAndAppointmentDetailsState
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardLg],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -959,9 +958,9 @@ class _ClientAndAppointmentDetailsState
               children: [
                 Text(
                   'CONFIRM SHIFT ASSOCIATION',
-                  style: GoogleFonts.oswald(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
+                  style: TerminalTheme.display(
+                    weight: FontWeight.bold,
+                    size: 20,
                     color: TerminalTheme.secondary,
                     letterSpacing: 1.0,
                   ),
@@ -972,9 +971,9 @@ class _ClientAndAppointmentDetailsState
                   'Date: ${shift['date']}\n'
                   'Time: ${shift['startTime']} - ${shift['endTime']}\n'
                   'Break: ${shift['break'] ?? 'None'}',
-                  style: GoogleFonts.inter(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
+                    size: 14,
                     height: 1.4,
                   ),
                 ),
@@ -989,7 +988,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1000,9 +999,9 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'CONFIRM',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(context).colorScheme.surface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1020,7 +1019,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1031,11 +1030,11 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'RE-SELECT',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1055,7 +1054,7 @@ class _ClientAndAppointmentDetailsState
                       color: Theme.of(context).colorScheme.outline,
                       width: 1.5,
                     ),
-                    boxShadow: const [BauhausDesign.shadowHardSm],
+                    boxShadow: const [],
                   ),
                   child: Material(
                     color: Colors.transparent,
@@ -1066,9 +1065,9 @@ class _ClientAndAppointmentDetailsState
                         child: Text(
                           'CANCEL & KEEP TIMER RUNNING',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
+                            weight: FontWeight.bold,
                             letterSpacing: 1.0,
                           ),
                         ),
@@ -1099,7 +1098,7 @@ class _ClientAndAppointmentDetailsState
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardLg],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1107,9 +1106,9 @@ class _ClientAndAppointmentDetailsState
               children: [
                 Text(
                   'RESUME TIMER?',
-                  style: GoogleFonts.oswald(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
+                  style: TerminalTheme.display(
+                    weight: FontWeight.bold,
+                    size: 20,
                     color: TerminalTheme.primary,
                     letterSpacing: 1.0,
                   ),
@@ -1117,9 +1116,9 @@ class _ClientAndAppointmentDetailsState
                 const SizedBox(height: BauhausDesign.space4),
                 Text(
                   'You cancelled ending the shift. Do you want to resume the timer where it left off?',
-                  style: GoogleFonts.inter(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
+                    size: 14,
                     height: 1.4,
                   ),
                 ),
@@ -1134,7 +1133,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1145,9 +1144,9 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'RESUME TIMER',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(context).colorScheme.surface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1165,7 +1164,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1176,11 +1175,11 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'DISCARD TIMER',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1214,7 +1213,7 @@ class _ClientAndAppointmentDetailsState
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardLg],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1222,9 +1221,9 @@ class _ClientAndAppointmentDetailsState
               children: [
                 Text(
                   'SHIFT DETAILS INVALID',
-                  style: GoogleFonts.oswald(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
+                  style: TerminalTheme.display(
+                    weight: FontWeight.bold,
+                    size: 20,
                     color: TerminalTheme.primary,
                     letterSpacing: 1.0,
                   ),
@@ -1233,9 +1232,9 @@ class _ClientAndAppointmentDetailsState
                 Text(
                   'Selected shift is invalid.\n\nError: $errorMessage\n\n'
                   'Please select the correct shift, or resume the timer.',
-                  style: GoogleFonts.inter(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
+                    size: 14,
                     height: 1.4,
                   ),
                 ),
@@ -1248,7 +1247,7 @@ class _ClientAndAppointmentDetailsState
                       color: Theme.of(context).colorScheme.outline,
                       width: 1.5,
                     ),
-                    boxShadow: const [BauhausDesign.shadowHardSm],
+                    boxShadow: const [],
                   ),
                   child: Material(
                     color: Colors.transparent,
@@ -1259,9 +1258,9 @@ class _ClientAndAppointmentDetailsState
                         child: Text(
                           'RE-SELECT CORRECT SHIFT',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.bold,
+                            weight: FontWeight.bold,
                             letterSpacing: 1.0,
                           ),
                         ),
@@ -1280,7 +1279,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1291,9 +1290,9 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'RESUME TIMER',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(context).colorScheme.surface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1311,7 +1310,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1322,11 +1321,11 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'DISCARD TIMER',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1396,9 +1395,9 @@ class _ClientAndAppointmentDetailsState
             ),
             title: Text(
               l10n.sleepoverCheckTitle,
-              style: GoogleFonts.oswald(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
+              style: TerminalTheme.display(
+                weight: FontWeight.bold,
+                size: 18,
                 letterSpacing: 1.0,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -1594,9 +1593,9 @@ class _ClientAndAppointmentDetailsState
           ),
           title: Text(
             l10n.cancelAndBill,
-            style: GoogleFonts.oswald(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
+            style: TerminalTheme.display(
+              weight: FontWeight.bold,
+              size: 18,
               letterSpacing: 1.0,
             ),
           ),
@@ -1740,7 +1739,7 @@ class _ClientAndAppointmentDetailsState
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardLg],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1748,9 +1747,9 @@ class _ClientAndAppointmentDetailsState
               children: [
                 Text(
                   'OFFER SHIFT SWAP',
-                  style: GoogleFonts.oswald(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
+                  style: TerminalTheme.display(
+                    weight: FontWeight.bold,
+                    size: 20,
                     color: Theme.of(context).colorScheme.onSurface,
                     letterSpacing: 1.0,
                   ),
@@ -1758,9 +1757,9 @@ class _ClientAndAppointmentDetailsState
                 const SizedBox(height: BauhausDesign.space4),
                 Text(
                   '${shift['date']} (${shift['startTime']} - ${shift['endTime']})',
-                  style: GoogleFonts.robotoMono(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                  style: TerminalTheme.mono(
+                    weight: FontWeight.bold,
+                    size: 14,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -1771,17 +1770,17 @@ class _ClientAndAppointmentDetailsState
                   iconEnabledColor: Theme.of(
                     context,
                   ).colorScheme.onSurfaceVariant,
-                  style: GoogleFonts.roboto(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
+                    size: 14,
                   ),
                   decoration: BauhausDesign.inputDecoration(context, 'Urgency')
                       .copyWith(
                         labelText: 'URGENCY',
-                        labelStyle: GoogleFonts.oswald(
+                        labelStyle: TerminalTheme.display(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          weight: FontWeight.bold,
+                          size: 12,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -1791,9 +1790,9 @@ class _ClientAndAppointmentDetailsState
                           value: e,
                           child: Text(
                             e,
-                            style: GoogleFonts.roboto(
+                            style: TerminalTheme.display(
                               color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 14,
+                              size: 14,
                             ),
                           ),
                         ),
@@ -1807,10 +1806,10 @@ class _ClientAndAppointmentDetailsState
                   decoration: BauhausDesign.inputDecoration(context, 'Reason')
                       .copyWith(
                         labelText: 'REASON',
-                        labelStyle: GoogleFonts.oswald(
+                        labelStyle: TerminalTheme.display(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          weight: FontWeight.bold,
+                          size: 12,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -1834,7 +1833,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1845,11 +1844,11 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'CANCEL',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -1867,7 +1866,7 @@ class _ClientAndAppointmentDetailsState
                             color: Theme.of(context).colorScheme.outline,
                             width: 1.5,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Material(
                           color: Colors.transparent,
@@ -1950,9 +1949,9 @@ class _ClientAndAppointmentDetailsState
                               child: Text(
                                 'OFFER',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.oswald(
+                                style: TerminalTheme.display(
                                   color: Theme.of(context).colorScheme.surface,
-                                  fontWeight: FontWeight.bold,
+                                  weight: FontWeight.bold,
                                   letterSpacing: 1.0,
                                 ),
                               ),
@@ -2089,7 +2088,7 @@ class _ClientAndAppointmentDetailsState
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHard],
+              boxShadow: const [],
             ),
             child: const CircularProgressIndicator(
               valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
@@ -2099,10 +2098,10 @@ class _ClientAndAppointmentDetailsState
           const SizedBox(height: BauhausDesign.space5),
           Text(
             'LOADING APPOINTMENT DETAILS...',
-            style: GoogleFonts.oswald(
+            style: TerminalTheme.display(
               color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
+              weight: FontWeight.bold,
+              size: 14,
               letterSpacing: 1.0,
             ),
           ),
@@ -2213,10 +2212,10 @@ class _ClientAndAppointmentDetailsState
       child: Text(
         title.toUpperCase(),
         textAlign: TextAlign.center,
-        style: GoogleFonts.oswald(
-          fontWeight: FontWeight.bold,
+        style: TerminalTheme.display(
+          weight: FontWeight.bold,
           color: Theme.of(context).colorScheme.surface,
-          fontSize: 12,
+          size: 12,
           letterSpacing: 0.5,
         ),
       ),
@@ -2256,10 +2255,10 @@ class _ClientAndAppointmentDetailsState
       child: Text(
         content,
         textAlign: TextAlign.center,
-        style: GoogleFonts.robotoMono(
-          fontSize: 12,
+        style: TerminalTheme.mono(
+          size: 12,
           color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w500,
+          weight: FontWeight.w500,
         ),
       ),
     );
@@ -2290,10 +2289,10 @@ class _ClientAndAppointmentDetailsState
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 'NO CLIENT DATA FOUND',
-                style: GoogleFonts.oswald(
+                style: TerminalTheme.display(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
+                  weight: FontWeight.bold,
+                  size: 18,
                   letterSpacing: 1.0,
                 ),
               ),
@@ -2340,10 +2339,10 @@ class _ClientAndAppointmentDetailsState
               const SizedBox(height: BauhausDesign.space4),
               Text(
                 'NO CLIENT DETAILS FOUND',
-                style: GoogleFonts.oswald(
+                style: TerminalTheme.display(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
+                  weight: FontWeight.bold,
+                  size: 18,
                   letterSpacing: 1.0,
                 ),
               ),
@@ -2490,10 +2489,10 @@ class _ClientAndAppointmentDetailsState
                       children: [
                         Text(
                           'PREFERENCES & CARE',
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            size: 18,
+                            weight: FontWeight.bold,
                             letterSpacing: 1.0,
                           ),
                         ),
@@ -2696,10 +2695,10 @@ class _ClientAndAppointmentDetailsState
                   children: [
                     Text(
                       'RECENT VISITS',
-                      style: GoogleFonts.oswald(
+                      style: TerminalTheme.display(
                         color: Theme.of(context).colorScheme.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        size: 18,
+                        weight: FontWeight.bold,
                         letterSpacing: 1.0,
                       ),
                     ),
@@ -2764,20 +2763,20 @@ class _ClientAndAppointmentDetailsState
                 ),
                 title: Text(
                   visit['date'] ?? 'Unknown Date',
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    size: 14,
+                    weight: FontWeight.w600,
                   ),
                 ),
                 subtitle: Text(
                   '${visit['startTime']} - ${visit['endTime']}${isAttended ? '' : ' (NOT ATTENDED)'}',
-                  style: GoogleFonts.robotoMono(
+                  style: TerminalTheme.mono(
                     color: isAttended
                         ? Theme.of(context).colorScheme.onSurfaceVariant
                         : TerminalTheme.error,
-                    fontSize: 12,
-                    fontWeight: isAttended
+                    size: 12,
+                    weight: isAttended
                         ? FontWeight.normal
                         : FontWeight.bold,
                   ),
@@ -2824,10 +2823,10 @@ class _ClientAndAppointmentDetailsState
                       children: [
                         Text(
                           'CLIENT INFORMATION',
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            size: 18,
+                            weight: FontWeight.bold,
                             letterSpacing: 1.0,
                           ),
                         ),
@@ -2901,7 +2900,7 @@ class _ClientAndAppointmentDetailsState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,
@@ -2932,10 +2931,10 @@ class _ClientAndAppointmentDetailsState
                 (AppLocalizations.of(context)?.appointmentDetailsOpenMaps ??
                         'Get Directions')
                     .toUpperCase(),
-                style: GoogleFonts.oswald(
+                style: TerminalTheme.display(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  weight: FontWeight.bold,
+                  size: 14,
                   letterSpacing: 1.0,
                 ),
               ),
@@ -2974,20 +2973,20 @@ class _ClientAndAppointmentDetailsState
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    size: 12,
+                    weight: FontWeight.w600,
                     letterSpacing: 0.5,
                   ),
                 ),
                 const SizedBox(height: BauhausDesign.space1),
                 Text(
                   value,
-                  style: GoogleFonts.inter(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                    size: 14,
+                    weight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -3029,10 +3028,10 @@ class _ClientAndAppointmentDetailsState
                   children: [
                     Text(
                       'SCHEDULE DETAILS',
-                      style: GoogleFonts.oswald(
+                      style: TerminalTheme.display(
                         color: Theme.of(context).colorScheme.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        size: 18,
+                        weight: FontWeight.bold,
                         letterSpacing: 1.0,
                       ),
                     ),
@@ -3101,7 +3100,7 @@ class _ClientAndAppointmentDetailsState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space6),
@@ -3124,7 +3123,7 @@ class _ClientAndAppointmentDetailsState
                         color: Theme.of(context).colorScheme.outline,
                         width: 2,
                       ),
-                      boxShadow: const [BauhausDesign.shadowHardSm],
+                      boxShadow: const [],
                     ),
                     child: Text(
                       (timerService.isRunning &&
@@ -3138,9 +3137,9 @@ class _ClientAndAppointmentDetailsState
                           : timerService.getFormattedTime(
                               timerService.elapsedSeconds,
                             ),
-                      style: GoogleFonts.robotoMono(
-                        fontSize: 38,
-                        fontWeight: FontWeight.bold,
+                      style: TerminalTheme.mono(
+                        size: 38,
+                        weight: FontWeight.bold,
                         color: isRunning
                             ? TerminalTheme.success
                             : Theme.of(context).colorScheme.onSurface,
@@ -3166,7 +3165,7 @@ class _ClientAndAppointmentDetailsState
                     color: Theme.of(context).colorScheme.outline,
                     width: 2,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHard],
+                  boxShadow: const [],
                 ),
                 child: Material(
                   color: Colors.transparent,
@@ -3223,9 +3222,9 @@ class _ClientAndAppointmentDetailsState
                         Text(
                           (isRunning ? 'End Shift' : 'Start Shift')
                               .toUpperCase(),
-                          style: GoogleFonts.oswald(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          style: TerminalTheme.display(
+                            size: 18,
+                            weight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.surface,
                             letterSpacing: 1.0,
                           ),
@@ -3256,7 +3255,7 @@ class _ClientAndAppointmentDetailsState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Material(
             color: Colors.transparent,
@@ -3282,9 +3281,9 @@ class _ClientAndAppointmentDetailsState
                   const SizedBox(width: 8),
                   Text(
                     'VIEW IN MAP',
-                    style: GoogleFonts.oswald(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    style: TerminalTheme.display(
+                      size: 16,
+                      weight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
                       letterSpacing: 1.0,
                     ),
@@ -3305,7 +3304,7 @@ class _ClientAndAppointmentDetailsState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Material(
             color: Colors.transparent,
@@ -3333,9 +3332,9 @@ class _ClientAndAppointmentDetailsState
                   const SizedBox(width: 8),
                   Text(
                     'ADD NOTES',
-                    style: GoogleFonts.oswald(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    style: TerminalTheme.display(
+                      size: 16,
+                      weight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.surface,
                       letterSpacing: 1.0,
                     ),

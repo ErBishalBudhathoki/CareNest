@@ -185,7 +185,7 @@ class _AdminFamilyManagementViewState
               color: Theme.of(context).colorScheme.outline,
               width: 1.5,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(

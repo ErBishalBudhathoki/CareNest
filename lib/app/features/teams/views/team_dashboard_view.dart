@@ -2,7 +2,6 @@ import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
 import '../models/team_models.dart';
@@ -88,9 +87,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                         const SizedBox(height: 16),
                         Text(
                           'LOADING TEAMS...',
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                          style: TerminalTheme.display(
+                            size: 10,
+                            weight: FontWeight.w700,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -244,9 +243,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                     hasActive
                         ? 'ACTIVE EMERGENCY  ·  ${broadcasts.length}'
                         : 'EMERGENCY BROADCASTS',
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 11,
+                      weight: FontWeight.w800,
                       color: hasActive
                           ? colorScheme.onError
                           : colorScheme.onInverseSurface,
@@ -268,13 +267,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                 color: hasActive ? colorScheme.error : colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: hasActive ? colorScheme.error : colorScheme.outline,
-                  offset: const Offset(4, 4),
-                  blurRadius: 0,
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: [
@@ -295,9 +288,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                         Expanded(
                           child: Text(
                             'No active emergencies — all clear.',
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
+                            style: TerminalTheme.display(
+                              size: 13,
+                              weight: FontWeight.w500,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
@@ -338,9 +331,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                           const SizedBox(width: 8),
                           Text(
                             'SEND EMERGENCY BROADCAST',
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                            style: TerminalTheme.display(
+                              size: 11,
+                              weight: FontWeight.w800,
                               color: colorScheme.onPrimary,
                               letterSpacing: 1.5,
                             ),
@@ -368,9 +361,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
           Expanded(
             child: Text(
               label,
-              style: GoogleFonts.oswald(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+              style: TerminalTheme.display(
+                size: 12,
+                weight: FontWeight.w700,
                 color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: 2.5,
               ),
@@ -405,16 +398,16 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
               width: 2,
             ),
           ),
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'NO TEAMS YET',
-              style: GoogleFonts.oswald(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
+              style: TerminalTheme.display(
+                size: 20,
+                weight: FontWeight.w700,
                 color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: 1.5,
               ),
@@ -422,9 +415,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
             const SizedBox(height: 6),
             Text(
               'Tap the NEW TEAM button below to create\nyour first coordination team.',
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
+              style: TerminalTheme.display(
+                size: 13,
+                weight: FontWeight.w400,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 height: 1.6,
               ),
@@ -474,9 +467,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                style: TerminalTheme.display(
+                  size: 13,
+                  weight: FontWeight.w500,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -499,7 +492,7 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
       child: Container(
         decoration: BoxDecoration(
           color: colorScheme.secondary,
-          boxShadow: const [BauhausDesign.shadowHardLg],
+          boxShadow: const [],
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Row(
@@ -509,9 +502,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
             const SizedBox(width: 6),
             Text(
               'NEW TEAM',
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 12,
+                weight: FontWeight.w800,
                 color: colorScheme.onSecondary,
                 letterSpacing: 1.5,
               ),
@@ -606,9 +599,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                     Expanded(
                       child: Text(
                         'This will notify all team members immediately.',
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 11,
+                          weight: FontWeight.w600,
                           color: colorScheme.onTertiaryContainer,
                         ),
                       ),
@@ -653,9 +646,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                     selectedColor: colorScheme.primary,
                     checkmarkColor: colorScheme.onPrimary,
                     backgroundColor: colorScheme.surfaceContainer,
-                    labelStyle: GoogleFonts.oswald(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+                    labelStyle: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w700,
                       color: isSelected
                           ? colorScheme.onPrimary
                           : colorScheme.onSurface,
@@ -701,8 +694,8 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                               SnackBar(
                                 content: Text(
                                   'Emergency broadcast sent!',
-                                  style: GoogleFonts.inter(
-                                    fontWeight: FontWeight.w600,
+                                  style: TerminalTheme.display(
+                                    weight: FontWeight.w600,
                                     color: colorScheme.onPrimary,
                                   ),
                                 ),
@@ -717,8 +710,8 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
                               SnackBar(
                                 content: Text(
                                   'Failed to send broadcast: $e',
-                                  style: GoogleFonts.inter(
-                                    fontWeight: FontWeight.w600,
+                                  style: TerminalTheme.display(
+                                    weight: FontWeight.w600,
                                     color: colorScheme.onError,
                                   ),
                                 ),
@@ -816,15 +809,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: _expanded
-                ? _accent.withValues(alpha: 0.85)
-                : TerminalTheme.line,
-            offset: const Offset(5, 5),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         children: [
@@ -847,9 +832,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                     alignment: Alignment.center,
                     child: Text(
                       initial,
-                      style: GoogleFonts.oswald(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 22,
+                        weight: FontWeight.w700,
                         color: avatarForeground,
                       ),
                     ),
@@ -861,9 +846,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                       children: [
                         Text(
                           widget.team.name.toUpperCase(),
-                          style: GoogleFonts.oswald(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                          style: TerminalTheme.display(
+                            size: 16,
+                            weight: FontWeight.w700,
                             color: Theme.of(context).colorScheme.onSurface,
                             letterSpacing: 0.5,
                           ),
@@ -872,9 +857,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                         Text(
                           '${widget.team.members.length} '
                           'MEMBER${widget.team.members.length == 1 ? '' : 'S'}',
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                          style: TerminalTheme.display(
+                            size: 10,
+                            weight: FontWeight.w700,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -945,8 +930,8 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                     ),
                     child: Text(
                       'No members yet — invite someone below.',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
+                      style: TerminalTheme.display(
+                        size: 12,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -978,9 +963,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                         const SizedBox(width: 12),
                         Text(
                           'INVITE MEMBER',
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                          style: TerminalTheme.display(
+                            size: 11,
+                            weight: FontWeight.w800,
                             color: Theme.of(context).colorScheme.onSurface,
                             letterSpacing: 1.5,
                           ),
@@ -1043,8 +1028,8 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                   ),
                   child: Text(
                     'No available users to invite.',
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
+                    style: TerminalTheme.display(
+                      size: 13,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -1064,9 +1049,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                       value: selectedUser,
                       hint: Text(
                         'Select an organization member',
-                        style: GoogleFonts.inter(
+                        style: TerminalTheme.display(
                           color: colorScheme.onSurfaceVariant,
-                          fontSize: 13,
+                          size: 13,
                         ),
                       ),
                       icon: Icon(
@@ -1082,9 +1067,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                           value: user,
                           child: Text(
                             label,
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
+                            style: TerminalTheme.display(
+                              size: 13,
+                              weight: FontWeight.w500,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
@@ -1124,9 +1109,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                         alignment: Alignment.center,
                         child: Text(
                           r.toUpperCase(),
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
+                          style: TerminalTheme.display(
+                            size: 10,
+                            weight: FontWeight.w800,
                             color: isSelected
                                 ? accentForeground
                                 : colorScheme.onSurface,
@@ -1169,9 +1154,9 @@ class _TeamCardState extends ConsumerState<_TeamCard>
                             SnackBar(
                               content: Text(
                                 'Invite sent to $email',
-                                style: GoogleFonts.inter(
+                                style: TerminalTheme.display(
                                   color: colorScheme.onSecondary,
-                                  fontWeight: FontWeight.w600,
+                                  weight: FontWeight.w600,
                                 ),
                               ),
                               backgroundColor: colorScheme.secondary,
@@ -1252,7 +1237,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
           children: [
             Text(
               'Are you sure you want to delete ${widget.team.name}?\nThis action cannot be undone.',
-              style: GoogleFonts.inter(fontSize: 13, height: 1.5),
+              style: TerminalTheme.display(size: 13, height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -1296,7 +1281,7 @@ class _TeamCardState extends ConsumerState<_TeamCard>
           children: [
             Text(
               'Squashing will archive ${widget.team.name}. It will be hidden from the active dashboard.',
-              style: GoogleFonts.inter(fontSize: 13, height: 1.5),
+              style: TerminalTheme.display(size: 13, height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -1390,9 +1375,9 @@ class _MemberRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: TerminalTheme.display(
+                    size: 13,
+                    weight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -1400,9 +1385,9 @@ class _MemberRow extends StatelessWidget {
                 if (sublabel != null)
                   Text(
                     sublabel,
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400,
+                    style: TerminalTheme.display(
+                      size: 11,
+                      weight: FontWeight.w400,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -1416,9 +1401,9 @@ class _MemberRow extends StatelessWidget {
             color: roleColor.withValues(alpha: 0.12),
             child: Text(
               member.role.toUpperCase(),
-              style: GoogleFonts.inter(
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 9,
+                weight: FontWeight.w800,
                 color: roleColor,
                 letterSpacing: 1.2,
               ),
@@ -1453,7 +1438,7 @@ class _HistoryTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
         border: Border.all(color: colorScheme.outline, width: 1.5),
-        boxShadow: const [BauhausDesign.shadowHardXs],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -1475,9 +1460,9 @@ class _HistoryTile extends StatelessWidget {
               children: [
                 Text(
                   broadcast.message,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 13,
+                    weight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                   maxLines: 1,
@@ -1486,10 +1471,10 @@ class _HistoryTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'By $initiatorName  ·  $dateStr',
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
+                  style: TerminalTheme.display(
+                    size: 10,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+                    weight: FontWeight.w600,
                     letterSpacing: 0.2,
                   ),
                 ),
@@ -1507,9 +1492,9 @@ class _HistoryTile extends StatelessWidget {
             ),
             child: Text(
               '$ackCount ACK',
-              style: GoogleFonts.inter(
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
+              style: TerminalTheme.display(
+                size: 9,
+                weight: FontWeight.w900,
                 color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: 0.5,
               ),
@@ -1556,9 +1541,9 @@ class _BroadcastTile extends StatelessWidget {
               children: [
                 Text(
                   broadcast.message,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: TerminalTheme.display(
+                    size: 13,
+                    weight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onSurface,
                     height: 1.5,
                   ),
@@ -1566,9 +1551,9 @@ class _BroadcastTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   broadcast.type.toUpperCase(),
-                  style: GoogleFonts.inter(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 9,
+                    weight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     letterSpacing: 1.5,
                   ),
@@ -1583,13 +1568,13 @@ class _BroadcastTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: colorScheme.inverseSurface,
-                boxShadow: const [BauhausDesign.shadowHardXs],
+                boxShadow: const [],
               ),
               child: Text(
                 'ACK',
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 10,
+                  weight: FontWeight.w800,
                   color: colorScheme.onInverseSurface,
                   letterSpacing: 1.2,
                 ),
@@ -1629,13 +1614,7 @@ class _NeoBrutalistDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: colorScheme.surface,
           border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: accentColor,
-              offset: const Offset(6, 6),
-              blurRadius: 0,
-            ),
-          ],
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1656,9 +1635,9 @@ class _NeoBrutalistDialog extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     title,
-                    style: GoogleFonts.oswald(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 15,
+                      weight: FontWeight.w700,
                       color: colorScheme.onInverseSurface,
                       letterSpacing: 1.8,
                     ),
@@ -1694,9 +1673,9 @@ class _InputLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: GoogleFonts.inter(
-        fontSize: 10,
-        fontWeight: FontWeight.w800,
+      style: TerminalTheme.display(
+        size: 10,
+        weight: FontWeight.w800,
         color: Theme.of(context).colorScheme.onSurface,
         letterSpacing: 2,
       ),
@@ -1725,18 +1704,18 @@ class _NeoTextField extends StatelessWidget {
       controller: controller,
       autofocus: maxLines == 1,
       maxLines: maxLines,
-      style: GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
+      style: TerminalTheme.display(
+        size: 14,
+        weight: FontWeight.w500,
         color: Theme.of(context).colorScheme.onSurface,
       ),
       decoration: InputDecoration(
         filled: true,
         fillColor: colorScheme.surfaceContainer,
         hintText: hint,
-        hintStyle: GoogleFonts.inter(
+        hintStyle: TerminalTheme.display(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontSize: 13,
+          size: 13,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
@@ -1786,14 +1765,14 @@ class _NeoFilledButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           border: Border.all(color: colorScheme.outline, width: 1.5),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         alignment: Alignment.center,
         child: Text(
           label,
-          style: GoogleFonts.inter(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
+          style: TerminalTheme.display(
+            size: 11,
+            weight: FontWeight.w800,
             color: textColor ?? colorScheme.onInverseSurface,
             letterSpacing: 1.5,
           ),
@@ -1826,9 +1805,9 @@ class _NeoOutlineButton extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: GoogleFonts.inter(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
+          style: TerminalTheme.display(
+            size: 11,
+            weight: FontWeight.w700,
             color: Theme.of(context).colorScheme.onSurface,
             letterSpacing: 1.5,
           ),

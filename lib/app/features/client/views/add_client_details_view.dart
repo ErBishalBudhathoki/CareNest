@@ -165,7 +165,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +278,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

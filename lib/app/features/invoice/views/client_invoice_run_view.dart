@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
@@ -73,7 +73,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
 
   Future<void> _pickDate(bool isFrom) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showBauhausDatePicker(
       context: context,
       initialDate: isFrom ? _fromDate : _toDate,
       firstDate: DateTime(now.year - 3),
@@ -193,7 +193,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
               decoration: BoxDecoration(
                 color: colorScheme.surface,
                 border: Border.all(color: colorScheme.outline, width: 2),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               child: Column(
                 children: [
@@ -230,9 +230,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                       Expanded(
                         child: Text(
                           'UNREGISTERED PROVIDER OVERRIDE',
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                          style: TerminalTheme.display(
+                            size: 11,
+                            weight: FontWeight.w800,
                             letterSpacing: 0.6,
                             color: colorScheme.onSurface,
                           ),
@@ -250,9 +250,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                   Text(
                     'Include categories blocked for unregistered providers '
                     '(e.g. SIL) with a documented reason (min 10 characters).',
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                       height: 1.35,
                     ),
@@ -293,9 +293,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                           : () => _run(persist: false),
                       child: Text(
                         'PREVIEW',
-                        style: GoogleFonts.oswald(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                        style: TerminalTheme.display(
+                          size: 16,
+                          weight: FontWeight.bold,
                           letterSpacing: 1.0,
                         ),
                       ),
@@ -335,9 +335,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                             )
                           : Text(
                               'GENERATE INVOICES',
-                              style: GoogleFonts.oswald(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                              style: TerminalTheme.display(
+                                size: 16,
+                                weight: FontWeight.bold,
                                 letterSpacing: 1.0,
                               ),
                             ),
@@ -377,9 +377,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
             child: Text(
               'PREVIEW ONLY - nothing has been saved. Tap GENERATE INVOICES '
               'to create these invoices.',
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 11,
+                weight: FontWeight.w800,
                 color: TerminalTheme.textDark,
               ),
             ),
@@ -390,7 +390,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
           decoration: BoxDecoration(
             color: colorScheme.surface,
             border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,9 +400,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                   Expanded(
                     child: Text(
                       'SUMMARY ${result.from} to ${result.to}',
-                      style: GoogleFonts.oswald(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 15,
+                        weight: FontWeight.w700,
                         letterSpacing: 0.6,
                         color: colorScheme.onSurface,
                       ),
@@ -423,9 +423,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                       result.isRegistered
                           ? 'NDIS REGISTERED'
                           : 'UNREGISTERED (${result.registrationStatus})',
-                      style: GoogleFonts.inter(
-                        fontSize: 8,
-                        fontWeight: FontWeight.w800,
+                      style: TerminalTheme.display(
+                        size: 8,
+                        weight: FontWeight.w800,
                         color: BauhausDesign.readableOnColor(
                           result.isRegistered
                               ? TerminalTheme.success
@@ -444,9 +444,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                 '${summary.invoicesFailed} failed · '
                 '${summary.invoicesPreview} previewed · '
                 '${summary.silInvoices} SIL',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w600,
                   color: colorScheme.onSurfaceVariant,
                   height: 1.35,
                 ),
@@ -455,9 +455,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
               Text(
                 '${summary.lineItems} line item(s) · total ${currency.format(summary.totalAmount)} · '
                 '${summary.warnings} warning(s)',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w700,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -468,9 +468,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
           const SizedBox(height: BauhausDesign.space4),
           Text(
             'WARNINGS',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 11,
+              weight: FontWeight.w800,
               letterSpacing: 0.6,
               color: colorScheme.onSurface,
             ),
@@ -485,9 +485,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
           const SizedBox(height: BauhausDesign.space4),
           Text(
             'INVOICES',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 11,
+              weight: FontWeight.w800,
               letterSpacing: 0.6,
               color: colorScheme.onSurface,
             ),
@@ -528,9 +528,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
             ),
             child: Text(
               warning.code.toUpperCase(),
-              style: GoogleFonts.inter(
-                fontSize: 8,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 8,
+                weight: FontWeight.w800,
                 color: BauhausDesign.readableOnColor(color),
               ),
             ),
@@ -539,9 +539,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
           Expanded(
             child: Text(
               warning.message,
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 10,
+                weight: FontWeight.w600,
                 color: colorScheme.onSurfaceVariant,
                 height: 1.35,
               ),
@@ -571,7 +571,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -591,9 +591,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                     invoice.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w800,
                       color: statusInk,
                     ),
                   ),
@@ -610,9 +610,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                   ),
                   child: Text(
                     '$kindLabel · ${invoice.status.toUpperCase()}',
-                    style: GoogleFonts.inter(
-                      fontSize: 8,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 8,
+                      weight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: statusColor,
                     ),
@@ -634,9 +634,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                       invoice.invoiceNumber != null
                           ? 'Invoice ${invoice.invoiceNumber}'
                           : 'Roster of care ${invoice.rosterOfCareId}',
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w700,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -646,9 +646,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
                       invoice.error!,
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 10,
+                        weight: FontWeight.w700,
                         color: TerminalTheme.error,
                       ),
                     ),
@@ -663,9 +663,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                           child: Text(
                             '${line.timeBand.isNotEmpty ? '${line.timeBand} · ' : ''}'
                             '${line.supportItemNumber} ${line.supportItemName}',
-                            style: GoogleFonts.inter(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
+                            style: TerminalTheme.display(
+                              size: 10,
+                              weight: FontWeight.w600,
                               color: colorScheme.onSurfaceVariant,
                               height: 1.3,
                             ),
@@ -676,9 +676,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                           '${line.quantity.toStringAsFixed(2)} h × '
                           '${currency.format(line.unitPrice)} = '
                           '${currency.format(line.totalPrice)}',
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                          style: TerminalTheme.display(
+                            size: 10,
+                            weight: FontWeight.w700,
                             color: colorScheme.onSurface,
                           ),
                         ),
@@ -688,9 +688,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                 if (invoice.kind == 'sil' && invoice.status == 'preview')
                   Text(
                     'SIL invoice will be generated from the roster of care.',
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -699,9 +699,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                   alignment: Alignment.centerRight,
                   child: Text(
                     'Total ${currency.format(invoice.totalAmount)}',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w800,
                       color: colorScheme.onSurface,
                     ),
                   ),
@@ -744,9 +744,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                 children: [
                   Text(
                     label,
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -754,9 +754,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                   const SizedBox(height: 2),
                   Text(
                     DateFormat('EEE, dd MMM yyyy').format(date),
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 14,
+                      weight: FontWeight.w700,
                       color: colorScheme.onSurface,
                     ),
                   ),
@@ -794,9 +794,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Text(
               label,
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 10,
+                weight: FontWeight.w800,
                 letterSpacing: 0.5,
                 color: foreground,
               ),

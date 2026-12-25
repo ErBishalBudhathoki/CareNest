@@ -250,7 +250,7 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
           color: Theme.of(context).colorScheme.onSurface,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,7 +355,7 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
           color: Theme.of(context).colorScheme.onSurface,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       padding: const EdgeInsets.all(BauhausDesign.space4),
       child: Column(
@@ -563,7 +563,7 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
             color: Theme.of(context).colorScheme.onSurface,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

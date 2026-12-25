@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -145,7 +146,7 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                       ),
                       TextButton(
                         onPressed: () async {
-                          final picked = await showDatePicker(
+                          final picked = await showBauhausDatePicker(
                             context: dialogContext,
                             initialDate: startDate,
                             firstDate: DateTime(2020),
@@ -415,9 +416,7 @@ class _StatBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: scheme.outline.withValues(alpha: 0.3), offset: const Offset(3, 3)),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,9 +487,7 @@ class _RecurringCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: scheme.outline.withValues(alpha: 0.3), offset: const Offset(3, 3)),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -243,7 +243,7 @@ class _Field extends StatelessWidget {
           decoration: BoxDecoration(
             color: colorScheme.surface,
             border: Border.all(color: borderColor, width: 2),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: TextField(
             controller: controller,
@@ -361,13 +361,7 @@ class _BrutalistButtonState extends State<_BrutalistButton>
           decoration: BoxDecoration(
             color: colorScheme.inverseSurface,
             border: Border.all(color: colorScheme.outline, width: 2.5),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow,
-                offset: Offset(shadowOffset, shadowOffset),
-                blurRadius: 0,
-              ),
-            ],
+            boxShadow: const [],
           ),
           child: Text(
             widget.label,

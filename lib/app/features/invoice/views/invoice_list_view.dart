@@ -205,7 +205,7 @@ class _InvoiceListViewState extends ConsumerState<InvoiceListView>
               color: Theme.of(context).colorScheme.onSurface,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Material(
             color: Colors.transparent,

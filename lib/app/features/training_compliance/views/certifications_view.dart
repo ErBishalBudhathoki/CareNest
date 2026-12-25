@@ -270,7 +270,7 @@ class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
           color: Theme.of(context).colorScheme.outline,
           width: 1.5,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Text(
         status.toUpperCase(),
@@ -490,7 +490,7 @@ class _EditCertificationDialogState
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         padding: const EdgeInsets.all(BauhausDesign.space4),
         child: Form(
@@ -673,7 +673,7 @@ class _UploadCertificationDialogState
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         padding: const EdgeInsets.all(BauhausDesign.space4),
         child: SingleChildScrollView(

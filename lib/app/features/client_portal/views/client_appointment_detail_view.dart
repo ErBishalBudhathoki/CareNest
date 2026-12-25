@@ -6,7 +6,6 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
@@ -171,7 +170,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         children: [
@@ -189,9 +188,9 @@ class ClientAppointmentDetailView extends ConsumerWidget {
           const SizedBox(height: BauhausDesign.space4),
           Text(
             dayName.toUpperCase(),
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+            style: TerminalTheme.display(
+              size: 12,
+              weight: FontWeight.w600,
               color: colorScheme.onSecondary.withValues(alpha: 0.8),
               letterSpacing: 1.5,
             ),
@@ -199,9 +198,9 @@ class ClientAppointmentDetailView extends ConsumerWidget {
           const SizedBox(height: BauhausDesign.space1),
           Text(
             formattedDate,
-            style: GoogleFonts.oswald(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
+            style: TerminalTheme.display(
+              size: 28,
+              weight: FontWeight.bold,
               color: colorScheme.onSecondary,
             ),
             textAlign: TextAlign.center,
@@ -223,9 +222,9 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                 const SizedBox(width: BauhausDesign.space2),
                 Text(
                   '${appointment.startTime} - ${appointment.endTime}',
-                  style: GoogleFonts.oswald(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 18,
+                    weight: FontWeight.bold,
                     color: colorScheme.secondary,
                   ),
                 ),
@@ -244,9 +243,9 @@ class ClientAppointmentDetailView extends ConsumerWidget {
             ),
             child: Text(
               status.toUpperCase(),
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
+              style: TerminalTheme.display(
+                size: 10,
+                weight: FontWeight.bold,
                 color: statusForeground,
                 letterSpacing: 1,
               ),
@@ -616,12 +615,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
             width: 2,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
-            offset: Offset(0, -4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: SafeArea(
         top: false,
@@ -705,8 +699,8 @@ class ClientAppointmentDetailView extends ConsumerWidget {
             const SizedBox(width: BauhausDesign.space2),
             Text(
               type == 'change' ? 'Request Change' : 'Report Issue',
-              style: GoogleFonts.oswald(
-                fontWeight: FontWeight.bold,
+              style: TerminalTheme.display(
+                weight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),

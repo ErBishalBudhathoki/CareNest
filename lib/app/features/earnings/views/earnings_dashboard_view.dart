@@ -294,12 +294,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
                       color: Theme.of(context).colorScheme.onSurface,
                       width: 2,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Theme.of(context).colorScheme.outline,
-                        offset: Offset(2, 2),
-                      ),
-                    ],
+                    boxShadow: const [],
                     color: resolveEarningsToggleColors(
                       Theme.of(context).colorScheme,
                       true,
@@ -441,12 +436,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
               width: 2,
             ),
             borderRadius: BorderRadius.circular(0),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).colorScheme.outline,
-                offset: Offset(2, 2),
-              ),
-            ],
+            boxShadow: const [],
             color: Theme.of(context).colorScheme.surface,
           ),
           child: DropdownButtonHideUnderline(
@@ -594,12 +584,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      offset: Offset(2, 2),
-                    ),
-                  ],
+                  boxShadow: const [],
                 ),
                 child: Text(
                   AppLocalizations.of(context)!.activeCaps,
@@ -757,12 +742,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
             colorScheme.inverseSurface.withValues(alpha: 0.82),
           ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.inverseSurface.withValues(alpha: 0.4),
-            offset: Offset(0, 12),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Stack(
         children: [

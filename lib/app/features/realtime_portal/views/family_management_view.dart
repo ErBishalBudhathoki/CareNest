@@ -422,7 +422,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
                 ),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               padding: const EdgeInsets.all(BauhausDesign.space5),
               child: Form(
@@ -806,7 +806,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
                 ),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               padding: const EdgeInsets.all(BauhausDesign.space5),
               child: Column(
@@ -961,7 +961,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHard],
+              boxShadow: const [],
             ),
             padding: const EdgeInsets.all(BauhausDesign.space5),
             child: Column(
@@ -1224,7 +1224,7 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                 color: Theme.of(context).colorScheme.onSurface,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHard],
+              boxShadow: const [],
             ),
             child: Row(
               children: [

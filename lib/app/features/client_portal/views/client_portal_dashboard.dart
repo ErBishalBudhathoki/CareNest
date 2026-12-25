@@ -13,7 +13,6 @@ import 'package:carenest/app/shared/widgets/platform_map_widget.dart';
 import 'package:carenest/app/features/client_portal/views/client_service_history_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'client_invoice_detail_view.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
@@ -455,7 +454,7 @@ class _ClientPortalDashboardBodyState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -480,17 +479,17 @@ class _ClientPortalDashboardBodyState
               children: [
                 Text(
                   'CLIENT PORTAL',
-                  style: GoogleFonts.oswald(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 22,
+                    weight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onPrimary,
                     letterSpacing: 1,
                   ),
                 ),
                 Text(
                   'Real-time updates for your assigned services',
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
+                  style: TerminalTheme.display(
+                    size: 14,
                     color: Theme.of(
                       context,
                     ).colorScheme.onPrimary.withValues(alpha: 0.9),
@@ -591,9 +590,9 @@ class _ClientPortalDashboardBodyState
                 children: [
                   Text(
                     appointment.startTime,
-                    style: GoogleFonts.oswald(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                    style: TerminalTheme.display(
+                      size: 20,
+                      weight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -621,9 +620,9 @@ class _ClientPortalDashboardBodyState
                     ),
                     child: Text(
                       appointment.status.toUpperCase(),
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
+                      style: TerminalTheme.display(
+                        size: 10,
+                        weight: FontWeight.bold,
                         color: appointment.status.toLowerCase() == 'completed'
                             ? Theme.of(context).colorScheme.onInverseSurface
                             : Theme.of(context).colorScheme.onSecondary,

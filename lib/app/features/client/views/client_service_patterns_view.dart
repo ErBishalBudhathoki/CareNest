@@ -7,7 +7,6 @@ import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -245,7 +244,7 @@ class _ClientServicePatternsViewState
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,9 +254,9 @@ class _ClientServicePatternsViewState
               Expanded(
                 child: Text(
                   '${p['label']?.toString().isNotEmpty == true ? p['label'] : itemLabel}',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 13,
+                    weight: FontWeight.w800,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -272,9 +271,9 @@ class _ClientServicePatternsViewState
                   source == 'sil_roc'
                       ? 'SIL ROC'
                       : source.toUpperCase(),
-                  style: GoogleFonts.inter(
-                    fontSize: 8,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 8,
+                    weight: FontWeight.w800,
                     color: BauhausDesign.readableOnColor(sourceColor),
                   ),
                 ),
@@ -296,9 +295,9 @@ class _ClientServicePatternsViewState
           const SizedBox(height: 2),
           Text(
             itemLabel,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            style: TerminalTheme.display(
+              size: 11,
+              weight: FontWeight.w600,
               color: colorScheme.onSurfaceVariant,
             ),
           ),
@@ -307,9 +306,9 @@ class _ClientServicePatternsViewState
             '${p['startTime']} – ${p['endTime']} · $days · ${p['frequency'] == 'fortnightly' ? 'Fortnightly' : 'Weekly'}'
             '${(p['breakMinutes'] ?? 0) > 0 ? ' · ${p['breakMinutes']}m break' : ''}'
             '${p['highIntensity'] == true ? ' · High intensity' : ''}',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+            style: TerminalTheme.display(
+              size: 11,
+              weight: FontWeight.w700,
               color: colorScheme.onSurface,
             ),
           ),
@@ -317,9 +316,9 @@ class _ClientServicePatternsViewState
             const SizedBox(height: 2),
             Text(
               'Preferred: ${preferred.join(', ')}',
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 10,
+                weight: FontWeight.w600,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
@@ -510,9 +509,9 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
               const SizedBox(height: BauhausDesign.space3),
               Text(
                 'NDIS SUPPORT ITEM',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -530,9 +529,9 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
               const SizedBox(height: BauhausDesign.space3),
               Text(
                 'DAYS',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -607,9 +606,9 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
                   Expanded(
                     child: Text(
                       'High intensity support',
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                      style: TerminalTheme.display(
+                        size: 13,
+                        weight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -624,9 +623,9 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
               ),
               Text(
                 'FREQUENCY',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -649,9 +648,9 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
               const SizedBox(height: BauhausDesign.space3),
               Text(
                 'PREFERRED EMPLOYEES (OPTIONAL)',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -764,16 +763,16 @@ class _SupportItemPickerState extends State<_SupportItemPicker> {
                     return ListTile(
                       title: Text(
                         '${item['supportItemNumber'] ?? ''} · ${item['supportItemName'] ?? ''}',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 12,
+                          weight: FontWeight.w700,
                           color: colorScheme.onSurface,
                         ),
                       ),
                       subtitle: Text(
                         '${item['supportCategoryNumberPACE'] ?? ''} ${item['supportCategoryNamePACE'] ?? ''} · \$${item['price'] ?? ''}/${item['unit'] ?? 'H'}',
-                        style: GoogleFonts.inter(
-                          fontSize: 10,
+                        style: TerminalTheme.display(
+                          size: 10,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -960,7 +959,7 @@ class _ServiceExpectationsPickerViewState
                           decoration: BoxDecoration(
                             color: colorScheme.surface,
                             border: Border.all(color: colorScheme.outline, width: 2),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Row(
                             children: [
@@ -970,17 +969,17 @@ class _ServiceExpectationsPickerViewState
                                   children: [
                                     Text(
                                       _name(c),
-                                      style: GoogleFonts.inter(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
+                                      style: TerminalTheme.display(
+                                        size: 13,
+                                        weight: FontWeight.w800,
                                         color: colorScheme.onSurface,
                                       ),
                                     ),
                                     Text(
                                       c['clientEmail']?.toString() ?? '',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                      style: TerminalTheme.display(
+                                        size: 11,
+                                        weight: FontWeight.w600,
                                         color: colorScheme.onSurfaceVariant,
                                       ),
                                     ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
@@ -373,9 +372,9 @@ class _OnboardingStageFrame extends StatelessWidget {
                 ),
                 child: Text(
                   config.label.toUpperCase(),
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 10,
+                    weight: FontWeight.w800,
                     letterSpacing: 0.5,
                     color: foreground,
                   ),
@@ -384,9 +383,9 @@ class _OnboardingStageFrame extends StatelessWidget {
               const Spacer(),
               Text(
                 '${stepIndex + 1} / $totalSteps',
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 12,
+                  weight: FontWeight.w800,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -400,7 +399,7 @@ class _OnboardingStageFrame extends StatelessWidget {
             decoration: BoxDecoration(
               color: config.color,
               border: Border.all(color: TerminalTheme.textDark, width: 2),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,9 +419,9 @@ class _OnboardingStageFrame extends StatelessWidget {
                     children: [
                       Text(
                         config.title,
-                        style: GoogleFonts.oswald(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 19,
+                          weight: FontWeight.w700,
                           letterSpacing: 0.4,
                           height: 1.15,
                           color: foreground,
@@ -431,9 +430,9 @@ class _OnboardingStageFrame extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         config.subtitle,
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 12,
+                          weight: FontWeight.w600,
                           height: 1.4,
                           color: foreground.withValues(alpha: 0.82),
                         ),

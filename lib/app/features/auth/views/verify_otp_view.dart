@@ -95,12 +95,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
               color: TerminalTheme.accent.withValues(alpha: 0.3),
               width: 2,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: TerminalTheme.accent.withValues(alpha: 0.15),
-                offset: const Offset(3, 3),
-              ),
-            ],
+            boxShadow: const [],
           ),
           child: Icon(
             Iconsax.shield_tick,
@@ -148,12 +143,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
       decoration: defaultPinTheme.decoration!.copyWith(
         color: colorScheme.surface,
         border: Border.all(color: TerminalTheme.primary, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: TerminalTheme.primary.withValues(alpha: 0.1),
-            offset: const Offset(2, 2),
-          ),
-        ],
+        boxShadow: const [],
       ),
     );
 

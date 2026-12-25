@@ -132,12 +132,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView>
                       color: TerminalTheme.secondary.withValues(alpha: 0.3),
                       width: 2,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: TerminalTheme.secondary.withValues(alpha: 0.15),
-                        offset: const Offset(3, 3),
-                      ),
-                    ],
+                    boxShadow: const [],
                   ),
                   child: Icon(
                     Iconsax.key,

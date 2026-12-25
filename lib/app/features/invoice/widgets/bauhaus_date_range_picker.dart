@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
@@ -229,10 +228,10 @@ class _BauhausDateRangePickerDialogState
           Expanded(
             child: Text(
               'SELECT PERIOD',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: TerminalTheme.bg,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                size: 18,
+                weight: FontWeight.w700,
                 letterSpacing: 2,
               ),
             ),
@@ -304,20 +303,20 @@ class _BauhausDateRangePickerDialogState
         children: [
           Text(
             label,
-            style: GoogleFonts.robotoMono(
+            style: TerminalTheme.mono(
               color: TerminalTheme.white.withValues(alpha: 0.7),
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
+              size: 9,
+              weight: FontWeight.w700,
               letterSpacing: 1.5,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             _fmt(date),
-            style: GoogleFonts.oswald(
+            style: TerminalTheme.display(
               color: TerminalTheme.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+              size: 15,
+              weight: FontWeight.w600,
               letterSpacing: 0.8,
             ),
           ),
@@ -351,10 +350,10 @@ class _BauhausDateRangePickerDialogState
           child: Center(
             child: Text(
               _monthLabel(_viewMonth),
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: _ink,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                size: 16,
+                weight: FontWeight.w700,
                 letterSpacing: 1.5,
               ),
             ),
@@ -399,10 +398,10 @@ class _BauhausDateRangePickerDialogState
           child: Center(
             child: Text(
               _dayAbbr(i),
-              style: GoogleFonts.robotoMono(
+              style: TerminalTheme.mono(
                 color: isWeekend ? _danger : _ink.withValues(alpha: 0.55),
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
+                size: 9,
+                weight: FontWeight.w700,
                 letterSpacing: 1,
               ),
             ),
@@ -483,10 +482,10 @@ class _BauhausDateRangePickerDialogState
           children: [
             Text(
               '${day.day}',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: fg,
-                fontSize: 15,
-                fontWeight: isEndpoint ? FontWeight.w700 : FontWeight.w500,
+                size: 15,
+                weight: isEndpoint ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
             // Today indicator — yellow dot at bottom
@@ -552,10 +551,10 @@ class _BauhausDateRangePickerDialogState
               msg,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.robotoMono(
+              style: TerminalTheme.mono(
                 color: TerminalTheme.muted,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
+                size: 9,
+                weight: FontWeight.w700,
                 letterSpacing: 0.8,
               ),
             ),
@@ -601,10 +600,10 @@ class _BauhausDateRangePickerDialogState
                 alignment: Alignment.center,
                 child: Text(
                   (_start != null || _end != null) ? 'CLEAR' : 'CANCEL',
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    size: 13,
+                    weight: FontWeight.w700,
                     letterSpacing: 1.5,
                   ),
                 ),
@@ -649,12 +648,12 @@ class _BauhausDateRangePickerDialogState
                         'CONFIRM PERIOD',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.oswald(
+                        style: TerminalTheme.display(
                           color: canConfirm
                               ? TerminalTheme.bg
                               : TerminalTheme.muted,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          size: 13,
+                          weight: FontWeight.w700,
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -762,10 +761,10 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
           Expanded(
             child: Text(
               'SELECT DATE',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: TerminalTheme.bg,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                size: 18,
+                weight: FontWeight.w700,
                 letterSpacing: 2,
               ),
             ),
@@ -826,10 +825,10 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
           child: Center(
             child: Text(
               _monthLabel(_viewMonth),
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: _ink,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                size: 16,
+                weight: FontWeight.w700,
                 letterSpacing: 1.5,
               ),
             ),
@@ -875,10 +874,10 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
           child: Center(
             child: Text(
               abbr[i],
-              style: GoogleFonts.robotoMono(
+              style: TerminalTheme.mono(
                 color: i >= 5 ? _danger : _ink.withValues(alpha: 0.55),
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
+                size: 9,
+                weight: FontWeight.w700,
                 letterSpacing: 1,
               ),
             ),
@@ -945,12 +944,12 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
           children: [
             Text(
               '${day.day}',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: isSelected
                     ? _paper
                     : (isWeekend ? _danger.withValues(alpha: 0.75) : _ink),
-                fontSize: 15,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                size: 15,
+                weight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
             if (isToday && !isSelected)
@@ -992,10 +991,10 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
                 alignment: Alignment.center,
                 child: Text(
                   'CANCEL',
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: _ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    size: 13,
+                    weight: FontWeight.w700,
                     letterSpacing: 1.5,
                   ),
                 ),
@@ -1032,10 +1031,10 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
                         'CONFIRM DATE',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.oswald(
+                        style: TerminalTheme.display(
                           color: _paper,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          size: 13,
+                          weight: FontWeight.w700,
                           letterSpacing: 1.5,
                         ),
                       ),

@@ -257,9 +257,7 @@ class _ReportTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: scheme.outline.withValues(alpha: 0.3), offset: const Offset(3, 3)),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

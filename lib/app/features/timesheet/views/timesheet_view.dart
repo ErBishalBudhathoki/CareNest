@@ -13,7 +13,6 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
@@ -402,9 +401,9 @@ class _TimesheetDataBody extends StatelessWidget {
                   const SizedBox(width: BauhausDesign.space2),
                   Text(
                     'DAILY BREAKDOWN',
-                    style: GoogleFonts.oswald(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 14,
+                      weight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onSurface,
                       letterSpacing: 1.5,
                     ),
@@ -500,7 +499,7 @@ class _SummaryPanel extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -516,9 +515,9 @@ class _SummaryPanel extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 10,
+                    weight: FontWeight.w800,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     letterSpacing: 1.2,
                   ),
@@ -526,9 +525,9 @@ class _SummaryPanel extends StatelessWidget {
                 const SizedBox(height: BauhausDesign.space1),
                 Text(
                   value,
-                  style: GoogleFonts.robotoMono(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.mono(
+                    size: 22,
+                    weight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -561,7 +560,7 @@ class _TotalPanel extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -576,9 +575,9 @@ class _TotalPanel extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 10,
+                    weight: FontWeight.w800,
                     color: Theme.of(
                       context,
                     ).colorScheme.onSurface.withValues(alpha: 0.7),
@@ -588,9 +587,9 @@ class _TotalPanel extends StatelessWidget {
                 const SizedBox(height: BauhausDesign.space1),
                 Text(
                   value,
-                  style: GoogleFonts.robotoMono(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.mono(
+                    size: 22,
+                    weight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -598,9 +597,9 @@ class _TotalPanel extends StatelessWidget {
                   const SizedBox(height: BauhausDesign.space1),
                   Text(
                     '$absenceDays ABSENT',
-                    style: GoogleFonts.inter(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 9,
+                      weight: FontWeight.w700,
                       color: TerminalTheme.primary,
                       letterSpacing: 0.5,
                     ),
@@ -645,18 +644,18 @@ class _WeeklyProgressBar extends StatelessWidget {
             children: [
               Text(
                 'WEEKLY TARGET',
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 10,
+                  weight: FontWeight.w800,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   letterSpacing: 1.0,
                 ),
               ),
               Text(
                 '${hours.toStringAsFixed(1)}h / 40h',
-                style: GoogleFonts.robotoMono(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                style: TerminalTheme.mono(
+                  size: 11,
+                  weight: FontWeight.w600,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -721,7 +720,7 @@ class _DayCard extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -752,9 +751,9 @@ class _DayCard extends StatelessWidget {
                       'dd',
                       AppLocalizations.of(context)!.localeName,
                     ).format(summary.date),
-                    style: GoogleFonts.oswald(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 24,
+                      weight: FontWeight.w700,
                       color: isToday
                           ? TerminalTheme.primary
                           : Theme.of(context).colorScheme.onSurface,
@@ -765,9 +764,9 @@ class _DayCard extends StatelessWidget {
                       'EEE',
                       AppLocalizations.of(context)!.localeName,
                     ).format(summary.date).toUpperCase(),
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w800,
                       color: isToday
                           ? TerminalTheme.primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -878,9 +877,9 @@ class _DayCard extends StatelessWidget {
               ),
               child: Text(
                 _formatHoursMinutes(summary.totalSeconds),
-                style: GoogleFonts.robotoMono(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                style: TerminalTheme.mono(
+                  size: 12,
+                  weight: FontWeight.w700,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
@@ -901,9 +900,9 @@ class _DayCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   summary.primaryShiftLabel!,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                  style: TerminalTheme.display(
+                    size: 11,
+                    weight: FontWeight.w500,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -929,9 +928,9 @@ class _DayCard extends StatelessWidget {
           const SizedBox(width: BauhausDesign.space2),
           Text(
             isToday ? 'TODAY — NO HOURS YET' : 'NO HOURS',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            style: TerminalTheme.display(
+              size: 11,
+              weight: FontWeight.w600,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 0.5,
             ),
@@ -968,18 +967,18 @@ class _TimeChip extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           '$label ',
-          style: GoogleFonts.inter(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
+          style: TerminalTheme.display(
+            size: 10,
+            weight: FontWeight.w700,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 0.5,
           ),
         ),
         Text(
           value,
-          style: GoogleFonts.robotoMono(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+          style: TerminalTheme.mono(
+            size: 11,
+            weight: FontWeight.w600,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -1019,9 +1018,9 @@ class _EmptyWeekState extends StatelessWidget {
             const SizedBox(height: BauhausDesign.space2),
             Text(
               'NO WORKED TIME',
-              style: GoogleFonts.oswald(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 14,
+                weight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 letterSpacing: 1.0,
               ),
@@ -1029,8 +1028,8 @@ class _EmptyWeekState extends StatelessWidget {
             const SizedBox(height: BauhausDesign.space1),
             Text(
               '${DateFormat('dd/MM', AppLocalizations.of(context)!.localeName).format(weekStart)} – ${DateFormat('dd/MM', AppLocalizations.of(context)!.localeName).format(weekEnd)}',
-              style: GoogleFonts.inter(
-                fontSize: 12,
+              style: TerminalTheme.display(
+                size: 12,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -1060,7 +1059,7 @@ class _HistoryBanner extends StatelessWidget {
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: BauhausDesign.space4,
@@ -1077,9 +1076,9 @@ class _HistoryBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 'VIEW ALL HISTORY',
-                style: GoogleFonts.oswald(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                style: TerminalTheme.display(
+                  size: 14,
+                  weight: FontWeight.w700,
                   color: Theme.of(context).colorScheme.surface,
                   letterSpacing: 1.5,
                 ),
@@ -1100,9 +1099,9 @@ class _HistoryBanner extends StatelessWidget {
                 ),
                 child: Text(
                   '$entryCount',
-                  style: GoogleFonts.robotoMono(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.mono(
+                    size: 11,
+                    weight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),

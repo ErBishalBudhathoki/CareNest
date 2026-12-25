@@ -238,7 +238,7 @@ class _CarouselSlideState extends State<_CarouselSlide>
               decoration: BoxDecoration(
                 color: colorScheme.surface,
                 border: Border.all(color: colorScheme.outline, width: 2.5),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               child: Icon(widget.icon, size: 36, color: colorScheme.onSurface),
             ),
@@ -355,13 +355,7 @@ class _BrutalistButtonState extends State<_BrutalistButton>
           decoration: BoxDecoration(
             color: colorScheme.inverseSurface,
             border: Border.all(color: colorScheme.outline, width: 2.5),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow,
-                offset: Offset(shadowOffset, shadowOffset),
-                blurRadius: 0,
-              ),
-            ],
+            boxShadow: const [],
           ),
           alignment: Alignment.center,
           child: Text(

@@ -169,7 +169,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                     color: Theme.of(context).colorScheme.outline,
                     width: 2,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHardSm],
+                  boxShadow: const [],
                 ),
                 child: Row(
                   children: [
@@ -234,7 +234,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                     color: Theme.of(context).colorScheme.outline,
                     width: 2,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHardSm],
+                  boxShadow: const [],
                 ),
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 child: Column(
@@ -365,7 +365,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
                             ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Text(
                             _stripeActionBusy
@@ -396,7 +396,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
                             ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Text(
                             _stripeActionBusy
@@ -433,7 +433,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
                             ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Text(
                             l10n.paymentSettingsViewDashboardButton,
@@ -616,7 +616,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -683,7 +683,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
                 ),
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: Text(
                 (isActive

@@ -222,9 +222,7 @@ class _OfflineSyncDashboardState extends State<_OfflineSyncDashboardBody> {
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: scheme.outline.withValues(alpha: 0.35), offset: const Offset(4, 4)),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,9 +384,7 @@ class _OfflineSyncDashboardState extends State<_OfflineSyncDashboardBody> {
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: scheme.outline.withValues(alpha: 0.25), offset: const Offset(3, 3)),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

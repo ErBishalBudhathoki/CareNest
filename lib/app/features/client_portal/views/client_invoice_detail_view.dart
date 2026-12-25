@@ -13,7 +13,6 @@ import 'package:carenest/config/environment.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../viewmodels/client_invoice_viewmodel.dart';
 import '../models/client_portal_models.dart';
@@ -239,7 +238,7 @@ class _ClientInvoiceDetailViewState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -262,9 +261,9 @@ class _ClientInvoiceDetailViewState
               children: [
                 Text(
                   invoice.invoiceNumber,
-                  style: GoogleFonts.oswald(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 22,
+                    weight: FontWeight.w800,
                     color: colorScheme.onInverseSurface,
                     letterSpacing: 0.5,
                   ),
@@ -272,9 +271,9 @@ class _ClientInvoiceDetailViewState
                 const SizedBox(height: 4),
                 Text(
                   status.toUpperCase().replaceAll('_', ' '),
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: TerminalTheme.display(
+                    size: 12,
+                    weight: FontWeight.w600,
                     color: colorScheme.onInverseSurface.withValues(alpha: 0.9),
                     letterSpacing: 1,
                   ),
@@ -323,9 +322,9 @@ class _ClientInvoiceDetailViewState
                 const SizedBox(height: BauhausDesign.space2),
                 Text(
                   '\$${total.toStringAsFixed(2)}',
-                  style: GoogleFonts.oswald(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 40,
+                    weight: FontWeight.w800,
                     color: colorScheme.onInverseSurface,
                   ),
                 ),
@@ -773,9 +772,9 @@ class _ClientInvoiceDetailViewState
           ),
           Text(
             '\$${total.toStringAsFixed(2)}',
-            style: GoogleFonts.oswald(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 18,
+              weight: FontWeight.w800,
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
@@ -800,12 +799,7 @@ class _ClientInvoiceDetailViewState
             width: 2,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
-            offset: Offset(0, -4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: SafeArea(
         top: false,
@@ -1035,8 +1029,8 @@ class _ClientInvoiceDetailViewState
         ),
         title: Text(
           'Dispute Invoice',
-          style: GoogleFonts.oswald(
-            fontWeight: FontWeight.w800,
+          style: TerminalTheme.display(
+            weight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),

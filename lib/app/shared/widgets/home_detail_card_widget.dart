@@ -199,7 +199,7 @@ class _HomeDetailCardState extends State<HomeDetailCard>
                                 // soft ambient depth, which DESIGN.md forbids;
                                 // the design language wants a solid black
                                 // offset on both axes.
-                                boxShadow: const [BauhausDesign.shadowHardSm],
+                                boxShadow: const [],
                               ),
                               child: Material(
                                 // Fixed light button on the fixed gradient

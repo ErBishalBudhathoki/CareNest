@@ -36,13 +36,7 @@ class BauhausActionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 3),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow,
-            offset: Offset(4, 4),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,
@@ -100,13 +94,7 @@ class BauhausActionCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: actionColor,
                       border: Border.all(color: colorScheme.outline, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colorScheme.shadow,
-                          offset: Offset(2, 2),
-                          blurRadius: 0,
-                        ),
-                      ],
+                      boxShadow: const [],
                     ),
                     child: Text(
                       actionLabel.toUpperCase(),

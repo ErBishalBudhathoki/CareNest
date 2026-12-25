@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
@@ -56,7 +55,7 @@ class MessageBubble extends StatelessWidget {
                   color: colorScheme.outline,
                   width: BauhausDesign.borderThick,
                 ),
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,9 +78,9 @@ class MessageBubble extends StatelessWidget {
                     ),
                   Text(
                     message.message,
-                    style: GoogleFonts.inter(
-                      fontSize: BauhausDesign.fontMd,
-                      fontWeight: FontWeight.w500,
+                    style: TerminalTheme.display(
+                      size: BauhausDesign.fontMd,
+                      weight: FontWeight.w500,
                       color: isMe
                           ? colorScheme.onTertiaryContainer
                           : colorScheme.onSurface,

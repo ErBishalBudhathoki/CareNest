@@ -7,7 +7,6 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
@@ -67,9 +66,9 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
         ),
         title: Text(
           'Service Confirmation Ledger',
-          style: GoogleFonts.oswald(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
+          style: TerminalTheme.display(
+            size: 18,
+            weight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
             letterSpacing: 1.1,
           ),
@@ -184,9 +183,9 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
           SizedBox(height: 4),
           Text(
             clientName,
-            style: GoogleFonts.oswald(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 24,
+              weight: FontWeight.w800,
               color: TerminalTheme.primary,
               letterSpacing: 0.5,
             ),
@@ -194,10 +193,10 @@ class AdminServiceConfirmationsView extends ConsumerWidget {
           SizedBox(height: 4),
           Text(
             'Client: ${resolveClientIdentifier(ref, clientId: clientId, clientEmail: clientEmail, fallbackName: clientName)}',
-            style: GoogleFonts.shareTechMono(
-              fontSize: 11,
+            style: TerminalTheme.display(
+              size: 11,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w800,
+              weight: FontWeight.w800,
             ),
           ),
         ],
@@ -226,7 +225,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -250,9 +249,9 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                   ),
                   child: Text(
                     service.date,
-                    style: GoogleFonts.shareTechMono(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
+                    style: TerminalTheme.display(
+                      weight: FontWeight.w800,
+                      size: 12,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -293,9 +292,9 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
             SizedBox(height: BauhausDesign.space3),
             Text(
               service.serviceName.toUpperCase(),
-              style: GoogleFonts.oswald(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 18,
+                weight: FontWeight.w800,
                 color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: 0.5,
               ),
@@ -303,10 +302,10 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
             SizedBox(height: 2),
             Text(
               '${service.startTime} - ${service.endTime} • Worker: ${service.workerName}',
-              style: GoogleFonts.inter(
-                fontSize: BauhausDesign.fontSm,
+              style: TerminalTheme.display(
+                size: BauhausDesign.fontSm,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
+                weight: FontWeight.w500,
               ),
             ),
             if (hasVerification) ...[
@@ -328,8 +327,8 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         '"${service.feedback}"',
-                        style: GoogleFonts.inter(
-                          fontSize: BauhausDesign.fontSm,
+                        style: TerminalTheme.display(
+                          size: BauhausDesign.fontSm,
                           fontStyle: FontStyle.italic,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -401,9 +400,9 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                     child: Text(
                       'No submission record found: $error',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
-                        fontSize: BauhausDesign.fontMd,
-                        fontWeight: FontWeight.w800,
+                      style: TerminalTheme.display(
+                        size: BauhausDesign.fontMd,
+                        weight: FontWeight.w800,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -417,9 +416,9 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                     child: Center(
                       child: Text(
                         'Detailed confirmation data is pending client submission.',
-                        style: GoogleFonts.inter(
-                          fontSize: BauhausDesign.fontMd,
-                          fontWeight: FontWeight.w800,
+                        style: TerminalTheme.display(
+                          size: BauhausDesign.fontMd,
+                          weight: FontWeight.w800,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -456,9 +455,9 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                           children: [
                             Text(
                               'VERIFICATION INSIGHTS',
-                              style: GoogleFonts.oswald(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
+                              style: TerminalTheme.display(
+                                size: 22,
+                                weight: FontWeight.w800,
                                 color: TerminalTheme.primary,
                                 letterSpacing: 1.1,
                               ),
@@ -540,8 +539,8 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                     SizedBox(height: BauhausDesign.space3),
                                     Text(
                                       '"${confirmation.feedback}"',
-                                      style: GoogleFonts.inter(
-                                        fontSize: BauhausDesign.fontMd,
+                                      style: TerminalTheme.display(
+                                        size: BauhausDesign.fontMd,
                                         fontStyle: FontStyle.italic,
                                         color: Theme.of(
                                           context,
@@ -569,7 +568,7 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                 confirmation.checklist!.isEmpty)
                               Text(
                                 'No tasks configured for this shift.',
-                                style: GoogleFonts.inter(
+                                style: TerminalTheme.display(
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurfaceVariant,
@@ -612,9 +611,9 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                       ),
                                       title: Text(
                                         item.item,
-                                        style: GoogleFonts.inter(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 14,
+                                        style: TerminalTheme.display(
+                                          weight: FontWeight.w800,
+                                          size: 14,
                                           decoration: completed
                                               ? TextDecoration.lineThrough
                                               : null,
@@ -646,9 +645,9 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                               child: Text(
                                                 'REQ',
                                                 style:
-                                                    GoogleFonts.shareTechMono(
-                                                      fontSize: 9,
-                                                      fontWeight:
+                                                    TerminalTheme.display(
+                                                      size: 9,
+                                                      weight:
                                                           FontWeight.bold,
                                                       color: BauhausDesign
                                                           .primaryBlue,
@@ -694,17 +693,17 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                   SizedBox(height: 8),
                                   Text(
                                     'ELECTRONIC SIGNATURE SECURED',
-                                    style: GoogleFonts.shareTechMono(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
+                                    style: TerminalTheme.display(
+                                      size: 13,
+                                      weight: FontWeight.w800,
                                       color: TerminalTheme.success,
                                     ),
                                   ),
                                   SizedBox(height: 2),
                                   Text(
                                     'Signature ID: ${confirmation.signatureId} • Secured: ${DateFormat('dd/MM/yyyy HH:mm').format(confirmation.timestamp)}',
-                                    style: GoogleFonts.shareTechMono(
-                                      fontSize: 9,
+                                    style: TerminalTheme.display(
+                                      size: 9,
                                       color: Theme.of(
                                         context,
                                       ).colorScheme.onSurfaceVariant,
@@ -756,8 +755,8 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                           SizedBox(width: 8),
                                           Text(
                                             '${incident.category.toUpperCase()} (${incident.severity.toUpperCase()})',
-                                            style: GoogleFonts.shareTechMono(
-                                              fontWeight: FontWeight.w800,
+                                            style: TerminalTheme.display(
+                                              weight: FontWeight.w800,
                                               color: TerminalTheme.warning,
                                             ),
                                           ),
@@ -766,8 +765,8 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
                                       SizedBox(height: 4),
                                       Text(
                                         incident.description,
-                                        style: GoogleFonts.inter(
-                                          fontSize: 13,
+                                        style: TerminalTheme.display(
+                                          size: 13,
                                           color: Theme.of(
                                             context,
                                           ).colorScheme.onSurface,
@@ -802,8 +801,8 @@ class _AdminServiceHistoryCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: RichText(
         text: TextSpan(
-          style: GoogleFonts.inter(
-            fontSize: 14,
+          style: TerminalTheme.display(
+            size: 14,
             color: Theme.of(context).colorScheme.onSurface,
           ),
           children: [

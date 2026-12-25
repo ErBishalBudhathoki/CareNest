@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ButtonWidget extends StatelessWidget {
   final String buttonText;
@@ -76,12 +76,12 @@ class ButtonWidget extends StatelessWidget {
                       buttonText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: TerminalTheme.display(
                         color: isDisabled
                             ? colorScheme.onSurfaceVariant
                             : effectiveTextColor,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
+                        weight: FontWeight.w600,
+                        size: 16,
                       ),
                       textAlign: TextAlign.center,
                     ),

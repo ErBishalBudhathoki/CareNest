@@ -55,7 +55,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
         color: borderColor ?? colorScheme.outline,
         width: borderWidth,
       ),
-      boxShadow: const [BauhausDesign.shadowHardXs],
+      boxShadow: const [],
     );
   }
 
@@ -81,7 +81,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
       decoration: BoxDecoration(
         color: bg,
         border: Border.all(color: border, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,

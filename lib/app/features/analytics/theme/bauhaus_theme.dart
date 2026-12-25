@@ -1,6 +1,5 @@
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Legacy compatibility surface for the analytics-era Bauhaus theme.
@@ -26,17 +25,17 @@ class BauhausTheme {
 
   // Text Styles
   static TextStyle get headerStyle =>
-      GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w900, height: 1.2);
+      TerminalTheme.display(size: 24, weight: FontWeight.w900, height: 1.2);
 
   static TextStyle get subHeaderStyle =>
-      GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold);
+      TerminalTheme.display(size: 18, weight: FontWeight.bold);
 
   static TextStyle get bodyStyle =>
-      GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600);
+      TerminalTheme.display(size: 14, weight: FontWeight.w600);
 
-  static TextStyle get labelStyle => GoogleFonts.inter(
-    fontSize: 12,
-    fontWeight: FontWeight.bold,
+  static TextStyle get labelStyle => TerminalTheme.display(
+    size: 12,
+    weight: FontWeight.bold,
     letterSpacing: 0.5,
   );
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
 import '../models/document_send_result.dart';
@@ -143,7 +142,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
           decoration: BoxDecoration(
             color: colorScheme.surface,
             border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(BauhausDesign.space5),
@@ -156,9 +155,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                     Expanded(
                       child: Text(
                         'SEND DOCUMENT',
-                        style: GoogleFonts.oswald(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 20,
+                          weight: FontWeight.w700,
                           letterSpacing: 0.8,
                           color: colorScheme.onSurface,
                         ),
@@ -271,9 +270,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                             : (result != null && !result.success
                                   ? 'RETRY SEND'
                                   : widget.sendLabel),
-                        style: GoogleFonts.oswald(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                        style: TerminalTheme.display(
+                          size: 16,
+                          weight: FontWeight.bold,
                           letterSpacing: 1.0,
                         ),
                       ),
@@ -288,9 +287,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
     );
   }
 
-  TextStyle? _labelStyle(ColorScheme colorScheme) => GoogleFonts.inter(
-    fontSize: 11,
-    fontWeight: FontWeight.w800,
+  TextStyle? _labelStyle(ColorScheme colorScheme) => TerminalTheme.display(
+    size: 11,
+    weight: FontWeight.w800,
     letterSpacing: 0.6,
     color: colorScheme.onSurface,
   );
@@ -315,9 +314,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
               children: [
                 Text(
                   widget.documentTitle,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 13,
+                    weight: FontWeight.w800,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -325,9 +324,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                   const SizedBox(height: 3),
                   Text(
                     widget.contextSummary,
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 11,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                       height: 1.35,
                     ),
@@ -338,9 +337,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                   sizeLabel.isEmpty
                       ? widget.attachmentName
                       : '${widget.attachmentName} · $sizeLabel',
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 10,
+                    weight: FontWeight.w700,
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -372,9 +371,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
         ),
         child: Text(
           '${suggestion.label}: ${suggestion.email}',
-          style: GoogleFonts.inter(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
+          style: TerminalTheme.display(
+            size: 10,
+            weight: FontWeight.w700,
             color: colorScheme.onSurface,
           ),
         ),
@@ -415,9 +414,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                   children: [
                     Text(
                       duplicate ? 'ALREADY SENT' : 'SENT',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                      style: TerminalTheme.display(
+                        size: 12,
+                        weight: FontWeight.w800,
                         letterSpacing: 0.5,
                         color: colorScheme.onSurface,
                       ),
@@ -427,9 +426,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                       duplicate
                           ? 'This exact document was already emailed to ${result.sentTo}. It was not sent again.'
                           : 'Emailed to ${result.sentTo}.',
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w600,
                         color: colorScheme.onSurface,
                         height: 1.35,
                       ),
@@ -486,9 +485,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
               Expanded(
                 child: Text(
                   message,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 11,
+                    weight: FontWeight.w700,
                     color: colorScheme.onSurface,
                     height: 1.35,
                   ),

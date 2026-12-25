@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/core/providers/app_providers.dart' as app_providers;
 import 'package:carenest/app/features/documents/services/document_send_service.dart';
@@ -124,9 +124,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                   Expanded(
                     child: Text(
                       widget.isAdmin ? 'GENERATED PAYSLIPS' : 'PAYSLIPS',
-                      style: GoogleFonts.oswald(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 17,
+                        weight: FontWeight.w700,
                         letterSpacing: 0.8,
                         color: colorScheme.onSurface,
                       ),
@@ -154,9 +154,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                         ? 'No payslips yet. Generate payslips for a pay period '
                               'above and they will be listed here.'
                         : 'No payslips have been issued to you yet.',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -207,7 +207,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
         decoration: BoxDecoration(
           color: colorScheme.surface,
           border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: Column(
           children: [
@@ -226,9 +226,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
       const SizedBox(height: BauhausDesign.space5),
       Text(
         'PAY FREQUENCY',
-        style: GoogleFonts.inter(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
+        style: TerminalTheme.display(
+          size: 11,
+          weight: FontWeight.w800,
           letterSpacing: 0.6,
           color: colorScheme.onSurface,
         ),
@@ -264,9 +264,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                 )
               : Text(
                   'GENERATE PAYSLIPS',
-                  style: GoogleFonts.oswald(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 18,
+                    weight: FontWeight.bold,
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -296,7 +296,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
 
   Future<void> _pickDate(bool isStart) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showBauhausDatePicker(
       context: context,
       initialDate: isStart ? _startDate : _endDate,
       firstDate: DateTime(now.year - 3),
@@ -318,7 +318,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
 
   Future<void> _pickPayDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showBauhausDatePicker(
       context: context,
       initialDate: _payDate,
       firstDate: DateTime(now.year - 3),
@@ -354,9 +354,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                 children: [
                   Text(
                     label,
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 10,
+                      weight: FontWeight.w800,
                       letterSpacing: 0.5,
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -364,9 +364,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                   const SizedBox(height: 2),
                   Text(
                     DateFormat('EEE, dd MMM yyyy').format(date),
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 14,
+                      weight: FontWeight.w700,
                       color: colorScheme.onSurface,
                     ),
                   ),
@@ -400,9 +400,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Text(
               label,
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 10,
+                weight: FontWeight.w800,
                 letterSpacing: 0.5,
                 color: foreground,
               ),
@@ -433,9 +433,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
             child: Center(
               child: Text(
                 label,
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 10,
+                  weight: FontWeight.w800,
                   letterSpacing: 0.5,
                   color: foreground,
                 ),
@@ -463,7 +463,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
           decoration: BoxDecoration(
             color: colorScheme.surface,
             border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -486,9 +486,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                         name.isNotEmpty ? name : payslip.employeeEmail,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                        style: TerminalTheme.display(
+                          size: 12,
+                          weight: FontWeight.w800,
                           color: BauhausDesign.readableOnColor(TerminalTheme.secondary),
                         ),
                       ),
@@ -502,9 +502,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                       ),
                       child: Text(
                         payslip.status.toUpperCase(),
-                        style: GoogleFonts.inter(
-                          fontSize: 8,
-                          fontWeight: FontWeight.w800,
+                        style: TerminalTheme.display(
+                          size: 8,
+                          weight: FontWeight.w800,
                           letterSpacing: 0.5,
                           color: badgeColor,
                         ),
@@ -520,9 +520,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                   children: [
                     Text(
                       '${payslip.periodLabel} · ${payslip.payFrequency} · pay ${payslip.payDate}',
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w700,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -532,9 +532,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                       'PAYG ${currency.format(payslip.paygTax)} · '
                       'Super ${currency.format(payslip.superannuation)} · '
                       'Net ${currency.format(payslip.netPay)}',
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w600,
                         color: colorScheme.onSurfaceVariant,
                         height: 1.35,
                       ),
@@ -550,9 +550,9 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
                         child: Text(
                           '${payslip.anomalies.length} shift note'
                           '${payslip.anomalies.length == 1 ? '' : 's'}',
-                          style: GoogleFonts.inter(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
+                          style: TerminalTheme.display(
+                            size: 9,
+                            weight: FontWeight.w800,
                             color: TerminalTheme.textDark,
                           ),
                         ),
@@ -697,9 +697,9 @@ class _PayslipDetailSheet extends StatelessWidget {
                 Expanded(
                   child: Text(
                     name.isNotEmpty ? name : payslip.employeeEmail,
-                    style: GoogleFonts.oswald(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 20,
+                      weight: FontWeight.w700,
                       color: colorScheme.onSurface,
                     ),
                   ),
@@ -712,9 +712,9 @@ class _PayslipDetailSheet extends StatelessWidget {
             ),
             Text(
               '${payslip.periodLabel} · pay date ${payslip.payDate}',
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 12,
+                weight: FontWeight.w600,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
@@ -777,9 +777,9 @@ class _PayslipDetailSheet extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
                     '- $note',
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 11,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -830,9 +830,9 @@ class _PayslipDetailSheet extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         label,
-        style: GoogleFonts.inter(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
+        style: TerminalTheme.display(
+          size: 11,
+          weight: FontWeight.w800,
           letterSpacing: 0.6,
           color: Theme.of(context).colorScheme.onSurface,
         ),
@@ -843,9 +843,9 @@ class _PayslipDetailSheet extends StatelessWidget {
   Widget _emptyLine(BuildContext context, String text) {
     return Text(
       text,
-      style: GoogleFonts.inter(
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
+      style: TerminalTheme.display(
+        size: 11,
+        weight: FontWeight.w600,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
@@ -870,18 +870,18 @@ class _PayslipDetailSheet extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: GoogleFonts.inter(
-                fontSize: emphasize ? 14 : 12,
-                fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
+              style: TerminalTheme.display(
+                size: emphasize ? 14 : 12,
+                weight: emphasize ? FontWeight.w800 : FontWeight.w600,
                 color: colorScheme.onSurface,
               ),
             ),
           ),
           Text(
             value,
-            style: GoogleFonts.inter(
-              fontSize: emphasize ? 15 : 12,
-              fontWeight: emphasize ? FontWeight.w800 : FontWeight.w700,
+            style: TerminalTheme.display(
+              size: emphasize ? 15 : 12,
+              weight: emphasize ? FontWeight.w800 : FontWeight.w700,
               color: colorScheme.onSurface,
             ),
           ),
@@ -905,9 +905,9 @@ class _PayslipDetailSheet extends StatelessWidget {
             flex: 4,
             child: Text(
               label,
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 11,
+                weight: FontWeight.w600,
                 color: colorScheme.onSurface,
               ),
             ),
@@ -916,18 +916,18 @@ class _PayslipDetailSheet extends StatelessWidget {
             flex: 3,
             child: Text(
               detail,
-              style: GoogleFonts.inter(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 10,
+                weight: FontWeight.w600,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
           ),
           Text(
             value,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+            style: TerminalTheme.display(
+              size: 11,
+              weight: FontWeight.w700,
               color: colorScheme.onSurface,
             ),
           ),
@@ -959,9 +959,9 @@ class _PayslipDetailSheet extends StatelessWidget {
       icon: Icon(icon, size: 18),
       label: Text(
         label,
-        style: GoogleFonts.inter(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
+        style: TerminalTheme.display(
+          size: 11,
+          weight: FontWeight.w800,
           letterSpacing: 0.5,
         ),
       ),

@@ -23,13 +23,7 @@ Future<void> showAlertDialog(
             decoration: BoxDecoration(
               color: colorScheme.surface,
               border: Border.all(color: colorScheme.outline, width: 3.0),
-              boxShadow: [
-                BoxShadow(
-                  color: colorScheme.shadow,
-                  offset: Offset(4, 4),
-                  blurRadius: 0,
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -112,13 +106,7 @@ Future<void> showBauhausConfirmDialog({
           decoration: BoxDecoration(
             color: colorScheme.surface,
             border: Border.all(color: colorScheme.outline, width: 3.0),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow,
-                offset: Offset(4, 4),
-                blurRadius: 0,
-              ),
-            ],
+            boxShadow: const [],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -198,13 +186,7 @@ Future<void> showBauhausConfirmDialog({
                             color: colorScheme.outline,
                             width: 2.5,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: colorScheme.shadow,
-                              offset: Offset(2, 2),
-                              blurRadius: 0,
-                            ),
-                          ],
+                          boxShadow: const [],
                         ),
                         child: Text(
                           confirmText,

@@ -167,12 +167,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: BauhausDesign.primaryBlue.withValues(alpha: 0.3),
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -261,12 +256,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: BauhausDesign.shadowColor,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: state.forecast.take(7).map((forecast) {
@@ -371,12 +361,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: BauhausDesign.shadowColor,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: state.turnoverPredictions.take(5).map((prediction) {
@@ -476,12 +461,7 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: BauhausDesign.shadowColor,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: state.skillGaps.take(5).map((gap) {

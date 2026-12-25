@@ -148,12 +148,7 @@ class _ResourceAllocationViewState
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: TerminalTheme.secondaryDeep.withValues(alpha: 0.3),
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -220,12 +215,7 @@ class _ResourceAllocationViewState
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: BauhausDesign.shadowColor,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: [
@@ -304,12 +294,7 @@ class _ResourceAllocationViewState
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: BauhausDesign.shadowColor,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: state.recommendations.take(5).map((rec) {

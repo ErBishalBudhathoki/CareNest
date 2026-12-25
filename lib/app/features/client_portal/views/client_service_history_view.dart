@@ -6,7 +6,6 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ClientServiceHistoryView extends ConsumerStatefulWidget {
@@ -59,9 +58,9 @@ class _ClientServiceHistoryViewState
         elevation: 0,
         title: Text(
           'Service History',
-          style: GoogleFonts.oswald(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
+          style: TerminalTheme.display(
+            size: 20,
+            weight: FontWeight.w800,
             color: Theme.of(context).colorScheme.onPrimary,
             letterSpacing: 1.1,
           ),
@@ -219,9 +218,9 @@ class _ClientServiceHistoryViewState
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          style: TerminalTheme.display(
+            size: 12,
+            weight: isSelected ? FontWeight.bold : FontWeight.w500,
             color: isSelected
                 ? Theme.of(context).colorScheme.onPrimary
                 : Theme.of(context).colorScheme.onSurface,

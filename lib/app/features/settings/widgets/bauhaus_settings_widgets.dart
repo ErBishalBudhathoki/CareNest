@@ -102,7 +102,7 @@ class BauhausProfileCard extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2.0,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -345,7 +345,7 @@ class BauhausSettingsTile extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2.0,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,
@@ -460,7 +460,7 @@ class BauhausSettingsSwitchTile extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2.0,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,
@@ -533,7 +533,7 @@ class BauhausSettingsSwitchTile extends StatelessWidget {
                           color: Theme.of(context).colorScheme.outline,
                           width: 2,
                         ),
-                        boxShadow: const [BauhausDesign.shadowHardXs],
+                        boxShadow: const [],
                       ),
                       child: Stack(
                         children: [

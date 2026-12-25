@@ -223,7 +223,7 @@ class _TrainingDetailViewBody extends ConsumerWidget {
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                 ),
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: Center(
                 child: Icon(

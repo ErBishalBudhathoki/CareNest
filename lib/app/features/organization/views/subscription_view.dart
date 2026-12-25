@@ -242,7 +242,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
               width: 2,
             ),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           padding: const EdgeInsets.all(BauhausDesign.space4),
           child: Column(
@@ -648,7 +648,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(color: color, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -685,7 +685,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -746,7 +746,7 @@ class _SubscriptionViewState extends ConsumerState<SubscriptionView> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

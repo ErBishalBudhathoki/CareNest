@@ -1642,14 +1642,7 @@ class _EnhancedInvoiceGenerationViewState
                         color: Theme.of(context).colorScheme.onSurface,
                         width: 1,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.15),
-                          offset: const Offset(2, 2),
-                        ),
-                      ],
+                      boxShadow: const [],
                     ),
                     child: Row(
                       children: [
@@ -2697,12 +2690,7 @@ class _EnhancedInvoiceGenerationViewState
                     ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                     width: 1.5,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      offset: const Offset(4, 4),
-                    ),
-                  ],
+                  boxShadow: const [],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -3591,7 +3579,7 @@ class _EnhancedInvoiceGenerationViewState
                                 color: colorScheme.onSurface,
                                 width: BauhausDesign.neoInnerBorderWidth,
                               ),
-                              boxShadow: const [BauhausDesign.shadowHardSm],
+                              boxShadow: const [],
                             ),
                             child: Row(
                               children: [
@@ -3668,7 +3656,7 @@ class _EnhancedInvoiceGenerationViewState
                                     color: colorScheme.onSurface,
                                     width: BauhausDesign.neoInnerBorderWidth,
                                   ),
-                                  boxShadow: const [BauhausDesign.shadowHardXs],
+                                  boxShadow: const [],
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3775,7 +3763,7 @@ class _EnhancedInvoiceGenerationViewState
                                     color: colorScheme.onSurface,
                                     width: BauhausDesign.neoInnerBorderWidth,
                                   ),
-                                  boxShadow: const [BauhausDesign.shadowHardXs],
+                                  boxShadow: const [],
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3925,7 +3913,7 @@ class _EnhancedInvoiceGenerationViewState
                             // deepest surface in dark), matching the status bar
                             // above it.
                             color: colorScheme.inverseSurface,
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Material(
                             color: Colors.transparent,
@@ -4008,7 +3996,7 @@ class _EnhancedInvoiceGenerationViewState
               color: colorScheme.onSurface,
               width: BauhausDesign.neoInnerBorderWidth,
             ),
-            boxShadow: const [BauhausDesign.shadowHardXs],
+            boxShadow: const [],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

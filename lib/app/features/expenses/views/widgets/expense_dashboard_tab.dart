@@ -178,9 +178,7 @@ class _BauhausPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: scheme.outline.withValues(alpha: 0.35), offset: const Offset(4, 4)),
-        ],
+        boxShadow: const [],
       ),
       child: child,
     );

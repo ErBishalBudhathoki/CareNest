@@ -7,7 +7,6 @@ import 'package:carenest/app/features/scheduling/viewmodels/auto_schedule_viewmo
 import 'package:carenest/app/features/schedule/views/schedule_dashboard_screen.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Smart Scheduling: generates a draft schedule from clients' service
@@ -245,9 +244,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
             children: [
               Text(
                 'PLANNING WINDOW',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   letterSpacing: 0.6,
                   color: colorScheme.onSurface,
                 ),
@@ -268,9 +267,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                   const SizedBox(width: BauhausDesign.space2),
                   Text(
                     'to ${_iso(_endDate)}',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w700,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -396,7 +395,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
         decoration: BoxDecoration(
           color: colorScheme.surface,
           border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Row(
           children: [
@@ -406,18 +405,18 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                 children: [
                   Text(
                     draft.periodLabel,
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 13,
+                      weight: FontWeight.w800,
                       color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${draft.filledSlots} assigned · ${draft.unfilledSlots} unfilled · ${draft.approvedSlots} approved',
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 11,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -432,9 +431,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
               ),
               child: Text(
                 draft.status.replaceAll('_', ' ').toUpperCase(),
-                style: GoogleFonts.inter(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 9,
+                  weight: FontWeight.w800,
                   color: BauhausDesign.readableOnColor(statusColor),
                 ),
               ),
@@ -488,9 +487,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                     ),
                     child: Text(
                       draft.status.replaceAll('_', ' ').toUpperCase(),
-                      style: GoogleFonts.inter(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
+                      style: TerminalTheme.display(
+                        size: 9,
+                        weight: FontWeight.w800,
                         color: BauhausDesign.readableOnColor(
                           draft.status == 'approved'
                               ? TerminalTheme.success
@@ -678,7 +677,7 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
         decoration: BoxDecoration(
           color: colorScheme.surface,
           border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -704,9 +703,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                     children: [
                       Text(
                         '${slot.startTime} – ${slot.endTime}',
-                        style: GoogleFonts.inter(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                        style: TerminalTheme.display(
+                          size: 13,
+                          weight: FontWeight.w800,
                           color: colorScheme.onSurface,
                         ),
                       ),
@@ -721,9 +720,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                         ),
                         child: Text(
                           slot.isSil ? 'SIL' : 'CORE',
-                          style: GoogleFonts.inter(
-                            fontSize: 8,
-                            fontWeight: FontWeight.w800,
+                          style: TerminalTheme.display(
+                            size: 8,
+                            weight: FontWeight.w800,
                             color: BauhausDesign.readableOnColor(
                               slot.isSil
                                   ? TerminalTheme.secondary
@@ -736,9 +735,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                         const SizedBox(width: 4),
                         Text(
                           'HIGH INTENSITY',
-                          style: GoogleFonts.inter(
-                            fontSize: 8,
-                            fontWeight: FontWeight.w800,
+                          style: TerminalTheme.display(
+                            size: 8,
+                            weight: FontWeight.w800,
                             color: TerminalTheme.error,
                           ),
                         ),
@@ -752,9 +751,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                         ),
                         child: Text(
                           slot.status.toUpperCase(),
-                          style: GoogleFonts.inter(
-                            fontSize: 8,
-                            fontWeight: FontWeight.w800,
+                          style: TerminalTheme.display(
+                            size: 8,
+                            weight: FontWeight.w800,
                             color: BauhausDesign.readableOnColor(statusColor),
                           ),
                         ),
@@ -764,17 +763,17 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                   const SizedBox(height: 3),
                   Text(
                     slot.clientName.isNotEmpty ? slot.clientName : slot.clientEmail,
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w700,
                       color: colorScheme.onSurface,
                     ),
                   ),
                   Text(
                     slot.supportLabel,
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 11,
+                      weight: FontWeight.w600,
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -787,9 +786,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                         Expanded(
                           child: Text(
                             slot.employeeName ?? slot.employeeEmail!,
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                            style: TerminalTheme.display(
+                              size: 12,
+                              weight: FontWeight.w800,
                               color: colorScheme.onSurface,
                             ),
                           ),
@@ -797,9 +796,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                         if (slot.score != null)
                           Text(
                             '${slot.score!.toStringAsFixed(0)}% match',
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                            style: TerminalTheme.display(
+                              size: 11,
+                              weight: FontWeight.w800,
                               color: TerminalTheme.success,
                             ),
                           ),
@@ -813,9 +812,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                             .map((f) => f.name)
                             .take(3)
                             .join(' · '),
-                        style: GoogleFonts.inter(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 10,
+                          weight: FontWeight.w600,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -823,9 +822,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                   ] else if (slot.isApproved) ...[
                     Text(
                       'Assigned to ${slot.employeeName ?? slot.employeeEmail ?? 'employee'}',
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w700,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -834,9 +833,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                       slot.isSkipped
                           ? 'Skipped${slot.skipReason.isNotEmpty ? ' — ${slot.skipReason}' : ''}'
                           : 'Unfilled${slot.skipReason.isNotEmpty ? ' — ${slot.skipReason}' : ''}',
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w700,
                         color: TerminalTheme.error,
                       ),
                     ),
@@ -845,9 +844,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
                     const SizedBox(height: 3),
                     Text(
                       slot.warnings.join(' · '),
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 10,
+                        weight: FontWeight.w700,
                         color: TerminalTheme.error,
                       ),
                     ),
@@ -877,9 +876,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
         children: [
           Text(
             'Approved ${result.approvedCount} shift(s)',
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 12,
+              weight: FontWeight.w800,
               color: colorScheme.onSurface,
             ),
           ),
@@ -888,9 +887,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 '${failure.employeeEmail}: ${failure.reasons.join(', ')}',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w600,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -909,9 +908,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
       ),
       child: Text(
         message,
-        style: GoogleFonts.inter(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
+        style: TerminalTheme.display(
+          size: 12,
+          weight: FontWeight.w700,
           color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
@@ -925,9 +924,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
       children: [
         Text(
           label.toUpperCase(),
-          style: GoogleFonts.inter(
-            fontSize: 9,
-            fontWeight: FontWeight.w800,
+          style: TerminalTheme.display(
+            size: 9,
+            weight: FontWeight.w800,
             letterSpacing: 0.5,
             color: colorScheme.onSurfaceVariant,
           ),
@@ -935,9 +934,9 @@ class _AutoScheduleDashboardState extends ConsumerState<AutoScheduleDashboard> {
         const SizedBox(height: 2),
         Text(
           value,
-          style: GoogleFonts.oswald(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
+          style: TerminalTheme.display(
+            size: 22,
+            weight: FontWeight.w700,
             color: colorScheme.onSurface,
           ),
         ),
@@ -1043,9 +1042,9 @@ class _SlotSheetState extends State<_SlotSheet> {
               ],
               Text(
                 'CANDIDATES',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w800,
                   letterSpacing: 0.6,
                   color: colorScheme.onSurface,
                 ),
@@ -1072,9 +1071,9 @@ class _SlotSheetState extends State<_SlotSheet> {
                       _result?.rejectionSummary.isNotEmpty == true
                           ? 'No eligible employee: ${_result!.rejectionSummary}'
                           : 'No eligible employee available for this slot.',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 12,
+                        weight: FontWeight.w700,
                         color: TerminalTheme.error,
                       ),
                     ),
@@ -1104,17 +1103,17 @@ class _SlotSheetState extends State<_SlotSheet> {
                                       children: [
                                         Text(
                                           c.employeeName,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w800,
+                                          style: TerminalTheme.display(
+                                            size: 13,
+                                            weight: FontWeight.w800,
                                             color: colorScheme.onSurface,
                                           ),
                                         ),
                                         Text(
                                           c.employeeEmail,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
+                                          style: TerminalTheme.display(
+                                            size: 11,
+                                            weight: FontWeight.w600,
                                             color: colorScheme.onSurfaceVariant,
                                           ),
                                         ),
@@ -1123,9 +1122,9 @@ class _SlotSheetState extends State<_SlotSheet> {
                                           c.factors
                                               .map((f) => '${f.name}: ${f.detail}')
                                               .join(' · '),
-                                          style: GoogleFonts.inter(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w600,
+                                          style: TerminalTheme.display(
+                                            size: 10,
+                                            weight: FontWeight.w600,
                                             color: colorScheme.onSurfaceVariant,
                                           ),
                                         ),
@@ -1135,9 +1134,9 @@ class _SlotSheetState extends State<_SlotSheet> {
                                   const SizedBox(width: 8),
                                   Text(
                                     '${c.score.toStringAsFixed(0)}%',
-                                    style: GoogleFonts.oswald(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
+                                    style: TerminalTheme.display(
+                                      size: 18,
+                                      weight: FontWeight.w700,
                                       color: TerminalTheme.success,
                                     ),
                                   ),

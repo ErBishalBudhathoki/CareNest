@@ -155,7 +155,7 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardXs],
+            boxShadow: const [],
           ),
           child: Column(
             children: [
@@ -206,7 +206,7 @@ class _AnimatedSuccessHeaderState extends State<AnimatedSuccessHeader>
                   color: Theme.of(context).colorScheme.outline,
                   width: 3,
                 ),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               child: Icon(
                 Icons.check_rounded,

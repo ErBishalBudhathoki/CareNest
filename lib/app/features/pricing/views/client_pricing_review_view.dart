@@ -1467,7 +1467,7 @@ class _ClientPricingDetailPageState
                     color: Theme.of(context).colorScheme.onSurface,
                     width: 2,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHardSm],
+                  boxShadow: const [],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

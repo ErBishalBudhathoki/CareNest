@@ -158,7 +158,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               border: Border.all(color: TerminalTheme.accent, width: 1.5),
-              boxShadow: const [BauhausDesign.shadowHardXs],
+              boxShadow: const [],
             ),
             child: const Icon(
               Icons.auto_awesome,

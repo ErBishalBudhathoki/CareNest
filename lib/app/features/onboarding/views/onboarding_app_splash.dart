@@ -114,7 +114,7 @@ class _LogoMark extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.primary,
         border: Border.all(color: colorScheme.outline, width: 3),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Text(
         OnboardingContent.appName[0],

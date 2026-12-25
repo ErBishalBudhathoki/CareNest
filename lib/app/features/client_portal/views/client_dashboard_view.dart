@@ -6,7 +6,6 @@ import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
@@ -304,9 +303,9 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
               const SizedBox(height: BauhausDesign.space1),
               Text(
                 label,
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: isSelected ? FontWeight.bold : FontWeight.w500,
                   color: isSelected
                       ? Theme.of(context).colorScheme.onPrimary
                       : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -337,9 +336,9 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
               ),
               title: Text(
                 'Delete Account',
-                style: GoogleFonts.oswald(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                style: TerminalTheme.display(
+                  size: 24,
+                  weight: FontWeight.bold,
                   color: TerminalTheme.tertiary,
                   letterSpacing: 1.0,
                 ),
@@ -350,9 +349,9 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                 children: [
                   Text(
                     'Are you sure you want to start account deletion?',
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: 16,
+                      weight: FontWeight.w600,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -381,8 +380,8 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                         Expanded(
                           child: Text(
                             'After approval, your account is deactivated and records required for payroll, tax, audit, and care obligations are retained for up to 90 days before permanent deletion.',
-                            style: GoogleFonts.spaceMono(
-                              fontSize: 13,
+                            style: TerminalTheme.mono(
+                              size: 13,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
@@ -398,8 +397,8 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
                       'Cancel',
-                      style: GoogleFonts.inter(
-                        fontWeight: FontWeight.bold,
+                      style: TerminalTheme.display(
+                        weight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),

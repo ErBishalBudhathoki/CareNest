@@ -82,7 +82,7 @@ class _ConfirmationAlertDialogState extends State<ConfirmationAlertDialog>
                         BauhausDesign.radiusMd,
                       ),
                       border: Border.all(color: colorScheme.outline, width: 2),
-                      boxShadow: const [BauhausDesign.shadowHard],
+                      boxShadow: const [],
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -104,7 +104,7 @@ class _ConfirmationAlertDialogState extends State<ConfirmationAlertDialog>
                                 color: Theme.of(context).colorScheme.onSurface,
                                 width: 2,
                               ),
-                              boxShadow: const [BauhausDesign.shadowHardSm],
+                              boxShadow: const [],
                             ),
                             child: Icon(
                               Icons.help_outline,

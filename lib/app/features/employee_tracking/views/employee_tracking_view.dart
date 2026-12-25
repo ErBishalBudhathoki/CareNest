@@ -241,7 +241,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,7 +304,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Icon(
               Icons.track_changes,
@@ -355,7 +355,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,7 +402,9 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   '+$activePct%',
                   style: TerminalTheme.textTheme(context).labelSmall
                       ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSecondary,
+                        // Lime fill carries dark ink (onPrimary); white here
+                        // failed the 3.6 contrast floor.
+                        color: Theme.of(context).colorScheme.onPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                 ),
@@ -458,7 +460,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,7 +534,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,7 +606,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                             color: Theme.of(context).colorScheme.outline,
                             width: 2,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Center(
                           child: Container(
@@ -697,7 +699,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardXs],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -808,7 +810,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -939,7 +941,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Column(
               children: recentEmployees
@@ -962,7 +964,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Container(
               decoration: const BoxDecoration(
@@ -1053,7 +1055,9 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   title: 'DEPLOY\nSHIFT',
                   icon: Icons.schedule,
                   color: TerminalTheme.accent,
-                  textColor: Theme.of(context).colorScheme.onError,
+                  // Safety orange carries dark ink in both modes (DESIGN.md
+                  // on-tertiary); white here failed the 3.6 contrast floor.
+                  textColor: TerminalTheme.bg,
                   onTap: () => debugPrint('Deploy Shift tapped'),
                 ),
                 _buildActionTile(
@@ -1099,7 +1103,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1481,7 +1485,7 @@ class _LiveZoneMapState extends State<_LiveZoneMap> {
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: defaultTargetPlatform == TargetPlatform.iOS
             ? _buildAppleMap(center)

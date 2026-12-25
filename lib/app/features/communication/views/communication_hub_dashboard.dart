@@ -260,7 +260,7 @@ class _CommunicationHubDashboardState
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
                 ),
-                boxShadow: const [BauhausDesign.shadowHardXs],
+                boxShadow: const [],
               ),
               child: const Icon(
                 Icons.person_outline,
@@ -717,15 +717,7 @@ class _CommunicationHubDashboardState
                         : Theme.of(context).colorScheme.outline,
                     width: 2,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: hasActive
-                          ? TerminalTheme.secondary
-                          : Theme.of(context).colorScheme.outline,
-                      offset: const Offset(4, 4),
-                      blurRadius: 0,
-                    ),
-                  ],
+                  boxShadow: const [],
                 ),
                 child: Column(
                   children: [

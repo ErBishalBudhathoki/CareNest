@@ -1112,7 +1112,7 @@ class BauhausEmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerLow,
                 border: Border.all(color: colorScheme.outline, width: 2.5),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               child: Icon(icon, size: 48, color: colorScheme.onSurfaceVariant),
             ),
@@ -1506,7 +1506,7 @@ class BauhausDialog extends StatelessWidget {
             color: colorScheme.outline,
             width: BauhausDesign.borderThick,
           ),
-          boxShadow: const [BauhausDesign.shadowHardLg],
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

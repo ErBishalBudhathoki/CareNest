@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
@@ -196,19 +195,13 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).colorScheme.outline,
-                  offset: Offset(2, 2),
-                  blurRadius: 0,
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Text(
               monthYear.toUpperCase(),
-              style: GoogleFonts.oswald(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+              style: TerminalTheme.display(
+                size: 14,
+                weight: FontWeight.w700,
                 color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: 1.5,
               ),
@@ -282,13 +275,7 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.outline,
-            offset: Offset(6, 6),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -313,9 +300,9 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
                             children: [
                               Text(
                                 '${dateFormat.format(start).toUpperCase()} – ${dateFormat.format(end).toUpperCase()}, ${yearFormat.format(end)}',
-                                style: GoogleFonts.oswald(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
+                                style: TerminalTheme.display(
+                                  size: 16,
+                                  weight: FontWeight.w700,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
@@ -345,9 +332,9 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
                                       AppLocalizations.of(context)!
                                           .shiftsCount(entries.length)
                                           .toUpperCase(),
-                                      style: GoogleFonts.inter(
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w800,
+                                      style: TerminalTheme.display(
+                                        size: 9,
+                                        weight: FontWeight.w800,
                                         color: Theme.of(
                                           context,
                                         ).colorScheme.onSurface,
@@ -372,13 +359,13 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
                             ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Text(
                             totalStr,
-                            style: GoogleFonts.robotoMono(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 14,
+                            style: TerminalTheme.mono(
+                              weight: FontWeight.w900,
+                              size: 14,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
@@ -487,9 +474,9 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
       children: [
         Text(
           dayAbbr,
-          style: GoogleFonts.inter(
-            fontSize: 9,
-            fontWeight: FontWeight.w800,
+          style: TerminalTheme.display(
+            size: 9,
+            weight: FontWeight.w800,
             color: hasWork
                 ? TerminalTheme.secondary
                 : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -517,9 +504,9 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
           ),
           child: Text(
             dayNum.toString(),
-            style: GoogleFonts.robotoMono(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+            style: TerminalTheme.mono(
+              size: 12,
+              weight: FontWeight.w700,
               color: hasWork
                   ? Theme.of(context).colorScheme.onSecondary
                   : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -529,9 +516,9 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
         const SizedBox(height: 4),
         Text(
           hasWork ? '${hours.toStringAsFixed(1)}h' : '-',
-          style: GoogleFonts.robotoMono(
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
+          style: TerminalTheme.mono(
+            size: 9,
+            weight: FontWeight.w700,
             color: hasWork
                 ? Theme.of(context).colorScheme.onSurface
                 : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -590,9 +577,9 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
               children: [
                 Text(
                   entryDateStr.toUpperCase(),
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 10,
+                    weight: FontWeight.w800,
                     color: Theme.of(context).colorScheme.onSurface,
                     letterSpacing: 0.5,
                   ),
@@ -636,9 +623,9 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
             ),
             child: Text(
               durationStr,
-              style: GoogleFonts.robotoMono(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+              style: TerminalTheme.mono(
+                size: 11,
+                weight: FontWeight.w700,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),

@@ -151,12 +151,7 @@ class _BusinessIntelligenceViewState
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: TerminalTheme.tertiary.withValues(alpha: 0.3),
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -291,12 +286,7 @@ class _BusinessIntelligenceViewState
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(color: color.withValues(alpha: 0.2), width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: BauhausDesign.shadowColor,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,12 +360,7 @@ class _BusinessIntelligenceViewState
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: BauhausDesign.shadowColor,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: state.revenueForecast.take(5).map((forecast) {
@@ -468,12 +453,7 @@ class _BusinessIntelligenceViewState
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: BauhausDesign.shadowColor,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Column(
               children: state.churnPredictions.take(5).map((prediction) {

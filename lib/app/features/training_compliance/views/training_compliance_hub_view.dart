@@ -106,7 +106,7 @@ class _TrainingComplianceHubViewBody extends ConsumerWidget {
             width: 2,
           ),
           color: Theme.of(context).colorScheme.surface,
-          boxShadow: const [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: IntrinsicHeight(
           child: Row(

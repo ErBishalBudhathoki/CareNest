@@ -292,7 +292,7 @@ class _ClockInAndOutViewState extends ConsumerState<_ClockInAndOutViewBody> {
             width: 2,
           ),
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       padding: const EdgeInsets.all(BauhausDesign.space3),
       child: Column(
@@ -354,7 +354,7 @@ class _ClockInAndOutViewState extends ConsumerState<_ClockInAndOutViewBody> {
                   color: Theme.of(context).colorScheme.outline,
                   width: BauhausDesign.borderThick,
                 ),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -396,7 +396,7 @@ class _ClockInAndOutViewState extends ConsumerState<_ClockInAndOutViewBody> {
                   color: Theme.of(context).colorScheme.outline,
                   width: BauhausDesign.borderThick,
                 ),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// The admin Command Desk: a full-screen launcher for every admin workflow,
 /// grouped into seven domains with a recents strip, domain filter and
@@ -137,9 +137,9 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
         shape: Border(bottom: BorderSide(color: colorScheme.outline, width: 2)),
         title: Text(
           'COMMAND DESK',
-          style: GoogleFonts.oswald(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
+          style: TerminalTheme.display(
+            size: 20,
+            weight: FontWeight.w700,
             letterSpacing: 1.0,
             color: colorScheme.onSurface,
           ),
@@ -189,7 +189,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -210,16 +210,16 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
             child: TextField(
               controller: _searchController,
               textInputAction: TextInputAction.search,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 14,
+                weight: FontWeight.w600,
                 color: colorScheme.onSurface,
               ),
               decoration: InputDecoration(
                 hintText: 'Search ${_items.length} actions…',
-                hintStyle: GoogleFonts.inter(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                hintStyle: TerminalTheme.display(
+                  size: 14,
+                  weight: FontWeight.w600,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 border: InputBorder.none,
@@ -297,9 +297,9 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
               child: Center(
                 child: Text(
                   label,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 11,
+                    weight: FontWeight.w800,
                     letterSpacing: 0.6,
                     color: foreground,
                   ),
@@ -326,9 +326,9 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
             padding: const EdgeInsets.only(right: 24),
             child: Text(
               'RECENT',
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 11,
+                weight: FontWeight.w800,
                 letterSpacing: 0.8,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -390,9 +390,9 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
               Expanded(
                 child: Text(
                   domain.title.toUpperCase(),
-                  style: GoogleFonts.oswald(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 16,
+                    weight: FontWeight.w700,
                     letterSpacing: 0.8,
                     color: colorScheme.onSurface,
                   ),
@@ -400,9 +400,9 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
               ),
               Text(
                 '${items.length}',
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                style: TerminalTheme.display(
+                  size: 12,
+                  weight: FontWeight.w700,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -454,9 +454,9 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
           const SizedBox(height: BauhausDesign.space3),
           Text(
             'No actions match "$_query"',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 13,
+              weight: FontWeight.w800,
               color: colorScheme.onSurface,
             ),
             textAlign: TextAlign.center,
@@ -466,9 +466,9 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
             onPressed: _searchController.clear,
             child: Text(
               'CLEAR SEARCH',
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+              style: TerminalTheme.display(
+                size: 11,
+                weight: FontWeight.w800,
                 letterSpacing: 0.6,
                 color: colorScheme.onSurface,
               ),
@@ -527,9 +527,9 @@ class _RecentPill extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   item.title,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 12,
+                    weight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
                 ),

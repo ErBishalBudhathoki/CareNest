@@ -97,7 +97,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
             const SizedBox(height: BauhausDesign.space2),
             Container(
               decoration: BoxDecoration(
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: TextField(
                 controller: _rateController,

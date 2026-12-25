@@ -115,7 +115,7 @@ class _AddUpdateInvoicingEmailViewState
                           color: Theme.of(context).colorScheme.onSurface,
                           width: 2,
                         ),
-                        boxShadow: const [BauhausDesign.shadowHardSm],
+                        boxShadow: const [],
                       ),
                       child: Image.asset(
                         'assets/icons/3D Icons/business.png',
@@ -329,7 +329,7 @@ class _AddUpdateInvoicingEmailViewState
                           color: Theme.of(context).colorScheme.onSurface,
                           width: 2,
                         ),
-                        boxShadow: const [BauhausDesign.shadowHardSm],
+                        boxShadow: const [],
                       ),
                       child: _submitting
                           ? Center(

@@ -654,7 +654,7 @@ class _AgreementWizardDialogState
         color: colorScheme.surface,
         borderRadius: BorderRadius.zero,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,

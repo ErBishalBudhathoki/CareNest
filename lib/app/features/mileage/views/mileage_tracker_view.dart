@@ -82,7 +82,7 @@ class _MileageTrackerViewBody extends ConsumerWidget {
                   color: Theme.of(context).colorScheme.outline,
                   width: 2,
                 ),
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: Row(
                 children: [

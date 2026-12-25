@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/features/admin/models/invoicing_email_setup_state.dart';
 import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// True only when the server positively reported that no invoicing email key
@@ -36,7 +35,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHard],
+              boxShadow: const [],
             ),
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -82,7 +81,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                             color: Theme.of(context).colorScheme.outline,
                             width: 2,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Icon(
                           Icons.email_outlined,

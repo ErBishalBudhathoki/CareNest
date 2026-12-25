@@ -738,15 +738,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
             width: 2,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.1),
-            blurRadius: 0,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Row(
         children: [

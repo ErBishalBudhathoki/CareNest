@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/messaging_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/widgets/message_bubble.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
@@ -568,9 +567,9 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                   Text(
                     _identityError!,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
-                      fontSize: BauhausDesign.fontMd,
-                      fontWeight: FontWeight.w600,
+                    style: TerminalTheme.display(
+                      size: BauhausDesign.fontMd,
+                      weight: FontWeight.w600,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -595,7 +594,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                     ),
                     child: Text(
                       'Retry',
-                      style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+                      style: TerminalTheme.display(weight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -715,8 +714,8 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
               Text(
                 'Messages for active service shifts will appear here.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  fontSize: BauhausDesign.fontMd,
+                style: TerminalTheme.display(
+                  size: BauhausDesign.fontMd,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -778,17 +777,17 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                     children: [
                       Text(
                         _conversationTitle(conversation),
-                        style: GoogleFonts.inter(
-                          fontSize: BauhausDesign.fontLg,
-                          fontWeight: FontWeight.bold,
+                        style: TerminalTheme.display(
+                          size: BauhausDesign.fontLg,
+                          weight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       SizedBox(height: BauhausDesign.space1),
                       Text(
                         _sanitizePreview(conversation.lastMessage),
-                        style: GoogleFonts.inter(
-                          fontSize: BauhausDesign.fontMd,
+                        style: TerminalTheme.display(
+                          size: BauhausDesign.fontMd,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         maxLines: 1,
@@ -874,9 +873,9 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                     decoration: BauhausDesign.cardDecorationFor(context),
                     child: Text(
                       'No messages yet',
-                      style: GoogleFonts.inter(
-                        fontSize: BauhausDesign.fontMd,
-                        fontWeight: FontWeight.w600,
+                      style: TerminalTheme.display(
+                        size: BauhausDesign.fontMd,
+                        weight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -945,10 +944,10 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                 Expanded(
                   child: TextField(
                     controller: _messageController,
-                    style: GoogleFonts.inter(
+                    style: TerminalTheme.display(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: BauhausDesign.fontMd,
-                      fontWeight: FontWeight.w500,
+                      size: BauhausDesign.fontMd,
+                      weight: FontWeight.w500,
                     ),
                     cursorColor: Theme.of(context).colorScheme.onSurface,
                     decoration: BauhausDesign.inputDecoration(
@@ -967,7 +966,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                       color: Theme.of(context).colorScheme.outline,
                       width: BauhausDesign.borderThick,
                     ),
-                    boxShadow: const [BauhausDesign.shadowHardSm],
+                    boxShadow: const [],
                   ),
                   child: IconButton(
                     icon: Icon(
@@ -1018,9 +1017,9 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           children: [
             Text(
               'Current secure messaging protection:',
-              style: GoogleFonts.inter(
-                fontSize: BauhausDesign.fontMd,
-                fontWeight: FontWeight.bold,
+              style: TerminalTheme.display(
+                size: BauhausDesign.fontMd,
+                weight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
@@ -1036,7 +1035,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
             onPressed: () => Navigator.pop(context),
             style: TextButton.styleFrom(
               foregroundColor: TerminalTheme.primary,
-              textStyle: GoogleFonts.inter(fontWeight: FontWeight.bold),
+              textStyle: TerminalTheme.display(weight: FontWeight.bold),
             ),
             child: Text(AppLocalizations.of(context)!.closeCaps),
           ),
@@ -1055,10 +1054,10 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           Expanded(
             child: Text(
               text,
-              style: GoogleFonts.inter(
-                fontSize: BauhausDesign.fontMd,
+              style: TerminalTheme.display(
+                size: BauhausDesign.fontMd,
                 color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w500,
+                weight: FontWeight.w500,
               ),
             ),
           ),

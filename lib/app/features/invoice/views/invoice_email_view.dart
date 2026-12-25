@@ -305,7 +305,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                 color: Theme.of(context).colorScheme.onSurface,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Text(
               label,
@@ -396,7 +396,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                       color: Theme.of(context).colorScheme.onSurface,
                       width: 1.5,
                     ),
-                    boxShadow: const [BauhausDesign.shadowHardXs],
+                    boxShadow: const [],
                   ),
                   child: Text(
                     'ACTIVE',
@@ -494,7 +494,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
           color: Theme.of(context).colorScheme.onSurface,
           width: 1.5, // Thicker border
         ),
-        boxShadow: const [BauhausDesign.shadowHardXs], // Subtle depth
+        boxShadow: const [], // Subtle depth
       ),
       child: Row(
         children: [
@@ -565,7 +565,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
         color: Theme.of(context).colorScheme.onSurface,
         width: 2,
       ),
-      boxShadow: const [BauhausDesign.shadowHardSm],
+      boxShadow: const [],
     );
   }
 }

@@ -7,7 +7,6 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
@@ -238,9 +237,9 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
           SizedBox(height: 4),
           Text(
             _resolvedClientName ?? 'Client',
-            style: GoogleFonts.oswald(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 24,
+              weight: FontWeight.w800,
               color: TerminalTheme.primary,
               letterSpacing: 0.5,
             ),
@@ -248,10 +247,10 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
           SizedBox(height: 4),
           Text(
             'Client: ${resolveClientIdentifier(ref, clientId: _resolvedClientId, clientEmail: _resolvedClientEmail, fallbackName: _resolvedClientName)}',
-            style: GoogleFonts.shareTechMono(
-              fontSize: 11,
+            style: TerminalTheme.display(
+              size: 11,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.bold,
+              weight: FontWeight.bold,
             ),
           ),
         ],
@@ -302,7 +301,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: Material(
             color: Colors.transparent,
@@ -335,17 +334,17 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                         children: [
                           Text(
                             workerName,
-                            style: GoogleFonts.inter(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                            style: TerminalTheme.display(
+                              weight: FontWeight.bold,
+                              size: 15,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           SizedBox(height: 2),
                           Text(
                             thread.lastMessage ?? 'No messages yet',
-                            style: GoogleFonts.inter(
-                              fontSize: 13,
+                            style: TerminalTheme.display(
+                              size: 13,
                               color: Theme.of(
                                 context,
                               ).colorScheme.onSurfaceVariant,
@@ -372,9 +371,9 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                         ),
                         child: Text(
                           '$unread UNREAD',
-                          style: GoogleFonts.shareTechMono(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
+                          style: TerminalTheme.display(
+                            size: 9,
+                            weight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.onPrimary,
                           ),
                         ),
@@ -415,17 +414,17 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
             children: [
               Text(
                 'AUDITING TRANSCRIPT',
-                style: GoogleFonts.shareTechMono(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.bold,
                   color: TerminalTheme.success,
                 ),
               ),
               Text(
                 'Worker: $workerName',
-                style: GoogleFonts.shareTechMono(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -495,9 +494,9 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                                   msg.senderName.isNotEmpty
                                       ? msg.senderName.toUpperCase()
                                       : (isClient ? 'CLIENT' : 'WORKER'),
-                                  style: GoogleFonts.shareTechMono(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
+                                  style: TerminalTheme.display(
+                                    size: 10,
+                                    weight: FontWeight.bold,
                                     color: isClient
                                         ? TerminalTheme.primary
                                         : TerminalTheme.secondary,
@@ -506,8 +505,8 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                                 SizedBox(width: 16),
                                 Text(
                                   DateFormat('HH:mm').format(msg.timestamp),
-                                  style: GoogleFonts.shareTechMono(
-                                    fontSize: 10,
+                                  style: TerminalTheme.display(
+                                    size: 10,
                                     color: Theme.of(
                                       context,
                                     ).colorScheme.onSurfaceVariant,
@@ -518,11 +517,11 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
                             SizedBox(height: 6),
                             Text(
                               msg.message,
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
+                              style: TerminalTheme.display(
+                                size: 14,
                                 height: 1.35,
                                 color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w500,
+                                weight: FontWeight.w500,
                               ),
                             ),
                           ],

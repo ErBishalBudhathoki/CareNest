@@ -144,7 +144,7 @@ class BusinessOverviewSection extends StatelessWidget {
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Padding(
             padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -161,7 +161,7 @@ class BusinessOverviewSection extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onSurface,
                       width: 1.5,
                     ),
-                    boxShadow: const [BauhausDesign.shadowHardSm],
+                    boxShadow: const [],
                   ),
                   child: Icon(
                     icon,

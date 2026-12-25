@@ -360,7 +360,7 @@ class _AdvancedPayrollDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -737,7 +737,7 @@ class _AdvancedPayrollDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.4,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -852,7 +852,7 @@ class _AdvancedPayrollDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.4,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       padding: const EdgeInsets.all(BauhausDesign.space4),
       child: Column(
@@ -1030,7 +1030,7 @@ class _AdvancedPayrollDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.4,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space3),
@@ -1116,7 +1116,7 @@ class _AdvancedPayrollDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.4,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       padding: const EdgeInsets.all(BauhausDesign.space4),
       child: Column(
@@ -1252,7 +1252,7 @@ class _AdvancedPayrollDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.4,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       padding: const EdgeInsets.all(BauhausDesign.space3),
       child: Column(

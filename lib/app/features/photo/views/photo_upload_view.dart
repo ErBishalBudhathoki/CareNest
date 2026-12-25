@@ -348,7 +348,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
       width: 220,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
           width: 2,

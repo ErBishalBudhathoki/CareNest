@@ -105,7 +105,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                   color: Theme.of(context).colorScheme.outline,
                   width: 1.5,
                 ),
-                boxShadow: const [BauhausDesign.shadowHard],
+                boxShadow: const [],
               ),
               child: Material(
                 color: Colors.transparent,

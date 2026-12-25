@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
@@ -49,9 +48,9 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
                       const SizedBox(height: BauhausDesign.space4),
                       Text(
                         'Add your payroll, tax, superannuation, and compliance details so your account can be approved and ready for work.',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 14,
+                          weight: FontWeight.w600,
                           height: 1.45,
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -107,7 +106,7 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
       decoration: BoxDecoration(
         color: TerminalTheme.primary,
         border: Border.all(color: TerminalTheme.textDark, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -125,9 +124,9 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
               children: [
                 Text(
                   'EMPLOYEE ONBOARDING',
-                  style: GoogleFonts.oswald(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 20,
+                    weight: FontWeight.w700,
                     letterSpacing: 0.8,
                     color: TerminalTheme.textDark,
                   ),
@@ -135,9 +134,9 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
                 const SizedBox(height: 2),
                 Text(
                   'Complete your profile before your first shift',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 13,
+                    weight: FontWeight.w700,
                     color: TerminalTheme.textDark.withValues(alpha: 0.78),
                   ),
                 ),
@@ -156,7 +155,7 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: SvgPicture.asset(
         'assets/ui_assets_svg/onboarding_welcome.svg',
@@ -201,18 +200,18 @@ class _WelcomePoint extends StatelessWidget {
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                style: TerminalTheme.display(
+                  size: 12,
+                  weight: FontWeight.w600,
                   color: colorScheme.onSurfaceVariant,
                   height: 1.4,
                 ),
                 children: [
                   TextSpan(
                     text: '$title. ',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 12,
+                      weight: FontWeight.w800,
                       color: colorScheme.onSurface,
                     ),
                   ),

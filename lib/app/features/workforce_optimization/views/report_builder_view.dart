@@ -106,12 +106,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: TerminalTheme.secondary.withValues(alpha: 0.3),
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -427,12 +422,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
                 : color.withValues(alpha: 0.2),
             width: selected ? 3 : 2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: BauhausDesign.shadowColor,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

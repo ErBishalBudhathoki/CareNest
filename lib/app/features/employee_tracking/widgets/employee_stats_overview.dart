@@ -37,7 +37,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,7 +68,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                           color: Theme.of(context).colorScheme.outline,
                           width: 2,
                         ),
-                        boxShadow: const [BauhausDesign.shadowHardXs],
+                        boxShadow: const [],
                       ),
                       child: Text(
                         isLoading ? 'SYNCING' : 'LIVE',
@@ -200,7 +200,7 @@ class _NeoStatTile extends StatelessWidget {
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +267,7 @@ class _NeoStatusStrip extends StatelessWidget {
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Row(
           children: [
@@ -306,7 +306,7 @@ class _NeoStatusStrip extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/onboarding/utils/australian_validators.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
@@ -202,9 +201,9 @@ class _SuperannuationDetailsFormState
         children: [
           Text(
             'FUND TYPE',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 11,
+              weight: FontWeight.w800,
               letterSpacing: 0.6,
               color: colorScheme.onSurface,
             ),
@@ -242,9 +241,9 @@ class _SuperannuationDetailsFormState
               ),
               child: Text(
                 _saveError!,
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: TerminalTheme.display(
+                  size: 11,
+                  weight: FontWeight.w700,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -273,9 +272,9 @@ class _SuperannuationDetailsFormState
                     )
                   : Text(
                       widget.saveLabel,
-                      style: GoogleFonts.oswald(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: TerminalTheme.display(
+                        size: 16,
+                        weight: FontWeight.bold,
                         letterSpacing: 1.0,
                       ),
                     ),
@@ -308,9 +307,9 @@ class _SuperannuationDetailsFormState
               const SizedBox(width: 8),
               Text(
                 label,
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 12,
+                  weight: FontWeight.w800,
                   color: foreground,
                 ),
               ),

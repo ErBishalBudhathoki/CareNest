@@ -12,7 +12,6 @@ import 'package:carenest/app/features/expenses/views/widgets/expense_dashboard_t
 import 'package:carenest/app/features/expenses/views/widgets/expense_list_tab.dart';
 import 'package:carenest/app/features/expenses/views/widgets/expense_recurring_tab.dart';
 import 'package:carenest/app/features/expenses/views/widgets/expense_reports_tab.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
@@ -709,9 +708,7 @@ class _ExpenseManagementViewState extends ConsumerState<_ExpenseManagementViewBo
       decoration: BoxDecoration(
         color: backgroundColor ?? scheme.surface,
         border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(color: scheme.outline.withValues(alpha: 0.35), offset: const Offset(4, 4)),
-        ],
+        boxShadow: const [],
       ),
       child: child,
     );
@@ -744,7 +741,7 @@ class _ExpenseManagementViewState extends ConsumerState<_ExpenseManagementViewBo
           decoration: BoxDecoration(
             color: scheme.surface,
             border: Border.all(color: scheme.onSurface, width: 2),
-            boxShadow: const [BauhausDesign.shadowHardXs],
+            boxShadow: const [],
           ),
           child: Icon(icon, size: 18, color: scheme.onSurface),
         ),

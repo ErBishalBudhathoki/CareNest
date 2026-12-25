@@ -94,7 +94,7 @@ class _OnboardingAppCompleteState extends State<OnboardingAppComplete>
                   decoration: BoxDecoration(
                     color: colorScheme.secondary,
                     border: Border.all(color: colorScheme.outline, width: 3),
-                    boxShadow: const [BauhausDesign.shadowHard],
+                    boxShadow: const [],
                   ),
                   child: Icon(
                     Icons.check,
@@ -223,13 +223,7 @@ class _BrutalistButtonState extends State<_BrutalistButton>
           decoration: BoxDecoration(
             color: colorScheme.inverseSurface,
             border: Border.all(color: colorScheme.outline, width: 2.5),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow,
-                offset: Offset(shadowOffset, shadowOffset),
-                blurRadius: 0,
-              ),
-            ],
+            boxShadow: const [],
           ),
           child: Text(
             widget.label,

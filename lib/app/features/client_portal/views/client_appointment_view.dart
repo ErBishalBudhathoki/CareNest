@@ -3,7 +3,6 @@ import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../viewmodels/client_appointment_viewmodel.dart';
 import '../models/client_portal_models.dart';
@@ -217,9 +216,9 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 label,
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                style: TerminalTheme.display(
+                  size: 13,
+                  weight: isSelected ? FontWeight.bold : FontWeight.w500,
                   color: isSelected
                       ? Theme.of(context).colorScheme.onPrimary
                       : Theme.of(context).colorScheme.onSurface,
@@ -345,8 +344,8 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
         ),
         title: Text(
           'Request Appointment',
-          style: GoogleFonts.oswald(
-            fontWeight: FontWeight.bold,
+          style: TerminalTheme.display(
+            weight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -486,18 +485,18 @@ class _AppointmentCard extends StatelessWidget {
               children: [
                 Text(
                   dayName.toUpperCase(),
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                  style: TerminalTheme.display(
+                    size: 11,
+                    weight: FontWeight.w600,
                     color: headerForeground.withValues(alpha: 0.8),
                     letterSpacing: 1,
                   ),
                 ),
                 Text(
                   formattedDate,
-                  style: GoogleFonts.oswald(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 20,
+                    weight: FontWeight.bold,
                     color: headerForeground,
                   ),
                 ),
@@ -516,9 +515,9 @@ class _AppointmentCard extends StatelessWidget {
               ),
               child: Text(
                 'SCHEDULED',
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
+                style: TerminalTheme.display(
+                  size: 10,
+                  weight: FontWeight.bold,
                   color: colorScheme.onSecondary,
                   letterSpacing: 0.5,
                 ),

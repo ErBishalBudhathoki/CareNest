@@ -2,7 +2,6 @@ import 'package:carenest/app/features/admin/setup_checklist/admin_setup_checklis
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// The "Finish setup" onboarding card on the admin home.
@@ -91,7 +90,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,9 +129,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                     children: [
                       Text(
                         'FINISH SETUP',
-                        style: GoogleFonts.oswald(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 18,
+                          weight: FontWeight.w700,
                           letterSpacing: 0.8,
                           color: TerminalTheme.textDark,
                         ),
@@ -140,9 +139,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                       const SizedBox(height: 2),
                       Text(
                         '${checklist.completedCount} of ${checklist.total} steps done',
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 11,
+                          weight: FontWeight.w700,
                           color: TerminalTheme.textDark.withValues(alpha: 0.75),
                         ),
                       ),
@@ -206,9 +205,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                   children: [
                     Text(
                       'NEXT: ${step.title.toUpperCase()}',
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w800,
                         letterSpacing: 0.5,
                         color: foreground,
                       ),
@@ -218,9 +217,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                     const SizedBox(height: 2),
                     Text(
                       step.subtitle,
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: TerminalTheme.display(
+                        size: 11,
+                        weight: FontWeight.w600,
                         color: foreground.withValues(alpha: 0.8),
                       ),
                       maxLines: 1,
@@ -297,9 +296,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                     children: [
                       Text(
                         step.title,
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                        style: TerminalTheme.display(
+                          size: 12,
+                          weight: FontWeight.w800,
                           color: titleColor,
                           height: 1.2,
                         ),
@@ -309,9 +308,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                         unknown
                             ? 'Could not check — open to review'
                             : step.subtitle,
-                        style: GoogleFonts.inter(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 10,
+                          weight: FontWeight.w600,
                           color: colorScheme.onSurfaceVariant,
                           height: 1.2,
                         ),

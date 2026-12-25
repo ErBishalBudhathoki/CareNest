@@ -77,7 +77,7 @@ class AdminMileageDashboard extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Row(
               children: [
@@ -129,7 +129,7 @@ class AdminMileageDashboard extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.outline,
                 width: 2,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Row(
               children: [
@@ -181,7 +181,7 @@ class AdminMileageDashboard extends ConsumerWidget {
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
                             ),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -276,7 +276,7 @@ class AdminMileageDashboard extends ConsumerWidget {
                                 color: Theme.of(context).colorScheme.outline,
                                 width: 2,
                               ),
-                              boxShadow: const [BauhausDesign.shadowHardSm],
+                              boxShadow: const [],
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(

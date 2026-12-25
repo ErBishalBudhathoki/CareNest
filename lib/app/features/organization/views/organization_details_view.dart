@@ -317,7 +317,7 @@ class _OrganizationDetailsViewState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardXs],
+        boxShadow: const [],
       ),
       child: Container(
         padding: const EdgeInsets.all(BauhausDesign.space3),
@@ -1540,7 +1540,7 @@ $appLink
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1777,7 +1777,7 @@ $appLink
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1823,7 +1823,7 @@ $appLink
             color: Theme.of(context).colorScheme.outline,
             width: 1.5,
           ),
-          boxShadow: const [BauhausDesign.shadowHardXs],
+          boxShadow: const [],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1858,7 +1858,7 @@ $appLink
           width: 2,
         ),
         color: Theme.of(context).colorScheme.surfaceContainer,
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -2440,7 +2440,7 @@ $appLink
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2796,7 +2796,7 @@ $appLink
           color: color,
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
           border: Border.all(color: Theme.of(context).colorScheme.outline),
-          boxShadow: const [BauhausDesign.shadowHardXs],
+          boxShadow: const [],
         ),
         alignment: Alignment.center,
         child: Icon(

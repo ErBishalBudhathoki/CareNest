@@ -7,7 +7,6 @@ import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 const _dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -303,9 +302,9 @@ class _EmployeeAvailabilityViewState
                     ),
                     child: Text(
                       _error!,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 12,
+                        weight: FontWeight.w700,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -319,9 +318,9 @@ class _EmployeeAvailabilityViewState
                     children: [
                       Text(
                         'MAX WEEKLY HOURS',
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                        style: TerminalTheme.display(
+                          size: 11,
+                          weight: FontWeight.w800,
                           letterSpacing: 0.6,
                           color: colorScheme.onSurface,
                         ),
@@ -393,9 +392,9 @@ class _EmployeeAvailabilityViewState
               Expanded(
                 child: Text(
                   _dayLabels[day],
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 13,
+                    weight: FontWeight.w800,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -410,9 +409,9 @@ class _EmployeeAvailabilityViewState
           if (dayWindows.isEmpty)
             Text(
               'No windows — any time (unless you add windows for other days)',
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: TerminalTheme.display(
+                size: 11,
+                weight: FontWeight.w600,
                 color: colorScheme.onSurfaceVariant,
               ),
             )
@@ -439,9 +438,9 @@ class _EmployeeAvailabilityViewState
                           ),
                           child: Text(
                             '${w.startTime} – ${w.endTime}',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                            style: TerminalTheme.display(
+                              size: 12,
+                              weight: FontWeight.w800,
                               color: colorScheme.onSurface,
                             ),
                           ),
@@ -477,18 +476,18 @@ class _EmployeeAvailabilityViewState
               Expanded(
                 child: Text(
                   ex.date,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                  style: TerminalTheme.display(
+                    size: 12,
+                    weight: FontWeight.w800,
                     color: colorScheme.onSurface,
                   ),
                 ),
               ),
               Text(
                 ex.available ? 'AVAILABLE' : 'UNAVAILABLE',
-                style: GoogleFonts.inter(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 9,
+                  weight: FontWeight.w800,
                   color: ex.available ? TerminalTheme.success : TerminalTheme.error,
                 ),
               ),
@@ -703,7 +702,7 @@ class _AdminAvailabilityListViewState
                           decoration: BoxDecoration(
                             color: colorScheme.surface,
                             border: Border.all(color: colorScheme.outline, width: 2),
-                            boxShadow: const [BauhausDesign.shadowHardSm],
+                            boxShadow: const [],
                           ),
                           child: Row(
                             children: [
@@ -713,17 +712,17 @@ class _AdminAvailabilityListViewState
                                   children: [
                                     Text(
                                       _name(e),
-                                      style: GoogleFonts.inter(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
+                                      style: TerminalTheme.display(
+                                        size: 13,
+                                        weight: FontWeight.w800,
                                         color: colorScheme.onSurface,
                                       ),
                                     ),
                                     Text(
                                       e['email']?.toString() ?? '',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                      style: TerminalTheme.display(
+                                        size: 11,
+                                        weight: FontWeight.w600,
                                         color: colorScheme.onSurfaceVariant,
                                       ),
                                     ),

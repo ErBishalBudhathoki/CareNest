@@ -6,7 +6,6 @@ import 'package:carenest/app/shared/widgets/profile_image_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/features/pricing/viewmodels/employee_pay_rate_viewmodel.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/pricing/constants/schads_rate_constants.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
@@ -353,12 +352,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                     color: Theme.of(context).colorScheme.onSurface,
                     width: 2,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      offset: Offset(4, 4),
-                    ),
-                  ],
+                  boxShadow: const [],
                 ),
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -377,7 +371,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                             AppLocalizations.of(
                               dialogContext,
                             )!.cancelAction.toUpperCase(),
-                            style: GoogleFonts.oswald(
+                            style: TerminalTheme.display(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
@@ -395,7 +389,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                             AppLocalizations.of(
                               dialogContext,
                             )!.saveRatesAction.toUpperCase(),
-                            style: GoogleFonts.oswald(
+                            style: TerminalTheme.display(
                               color: Theme.of(context).colorScheme.onSecondary,
                             ),
                           ),
@@ -422,10 +416,10 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
         Expanded(
           child: Text(
             l10n.setPayRatesTitle(_selectedUser!.name.toUpperCase()),
-            style: GoogleFonts.oswald(
+            style: TerminalTheme.display(
               color: Theme.of(context).colorScheme.onSurface,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+              size: 22,
+              weight: FontWeight.bold,
             ),
           ),
         ),
@@ -465,7 +459,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                   value: s,
                   child: Text(
                     s,
-                    style: GoogleFonts.inter(
+                    style: TerminalTheme.display(
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -495,7 +489,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                   value: t,
                   child: Text(
                     t,
-                    style: GoogleFonts.inter(
+                    style: TerminalTheme.display(
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -556,7 +550,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                                   value: level,
                                   child: Text(
                                     level,
-                                    style: GoogleFonts.inter(
+                                    style: TerminalTheme.display(
                                       color: Theme.of(
                                         context,
                                       ).colorScheme.onSurface,
@@ -604,7 +598,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                               value: pp,
                               child: Text(
                                 pp,
-                                style: GoogleFonts.inter(
+                                style: TerminalTheme.display(
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
@@ -646,9 +640,9 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                       Expanded(
                         child: Text(
                           _rateWarning!,
-                          style: GoogleFonts.inter(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.error,
-                            fontSize: 12,
+                            size: 12,
                           ),
                         ),
                       ),
@@ -680,9 +674,9 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                     ),
-                    style: GoogleFonts.inter(
+                    style: TerminalTheme.display(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w500,
+                      weight: FontWeight.w500,
                     ),
                     dropdownColor: Theme.of(context).colorScheme.surface,
                     isExpanded: true,
@@ -691,7 +685,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                         value: 'Hourly',
                         child: Text(
                           l10n.hourlyLabel,
-                          style: GoogleFonts.inter(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -701,7 +695,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                         value: 'Salary',
                         child: Text(
                           l10n.salaryLabel,
-                          style: GoogleFonts.inter(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -793,16 +787,16 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     allowance,
-                    style: GoogleFonts.inter(
+                    style: TerminalTheme.display(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 14,
+                      size: 14,
                     ),
                   ),
                   subtitle: Text(
                     '\$${rate?.toStringAsFixed(2)}',
-                    style: GoogleFonts.inter(
+                    style: TerminalTheme.display(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 12,
+                      size: 12,
                     ),
                   ),
                   value: isSelected,
@@ -831,9 +825,9 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: GoogleFonts.inter(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
+        style: TerminalTheme.display(
+          size: 12,
+          weight: FontWeight.bold,
           color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
@@ -848,15 +842,15 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
     return TextFormField(
       controller: controller,
       onChanged: onChanged,
-      style: GoogleFonts.inter(
+      style: TerminalTheme.display(
         color: Theme.of(context).colorScheme.onSurface,
-        fontWeight: FontWeight.w500,
+        weight: FontWeight.w500,
       ),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: GoogleFonts.inter(
+        labelStyle: TerminalTheme.display(
           color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 12, // Reduced size
+          size: 12, // Reduced size
         ),
         // Removed prefixText to save space, or keep it minimal
         // prefixText: '\$ ',
@@ -956,9 +950,9 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                   AppLocalizations.of(
                     context,
                   )!.employeePayRatesTitle.toUpperCase(),
-                  style: GoogleFonts.oswald(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 24,
+                    weight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -990,12 +984,7 @@ class _EmployeeCard extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurface,
             width: 2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context).colorScheme.onSurface,
-              offset: Offset(4, 4),
-            ),
-          ],
+          boxShadow: const [],
         ),
         child: Row(
           children: [
@@ -1015,16 +1004,16 @@ class _EmployeeCard extends StatelessWidget {
                 children: [
                   Text(
                     user.name.toUpperCase(),
-                    style: GoogleFonts.oswald(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                    style: TerminalTheme.display(
+                      size: 18,
+                      weight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   Text(
                     user.email,
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
+                    style: TerminalTheme.display(
+                      size: 12,
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -1038,9 +1027,9 @@ class _EmployeeCard extends StatelessWidget {
                   user.payRate != 0.0
                       ? '\$${user.payRate.toStringAsFixed(2)}'
                       : AppLocalizations.of(context)!.notSetLabel.toUpperCase(),
-                  style: GoogleFonts.oswald(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 20,
+                    weight: FontWeight.bold,
                     color: user.payRate != 0.0
                         ? TerminalTheme.success
                         : Theme.of(context).colorScheme.onSurface,
@@ -1054,9 +1043,9 @@ class _EmployeeCard extends StatelessWidget {
                       : AppLocalizations.of(
                           context,
                         )!.perHourLabel.toUpperCase(),
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                  style: TerminalTheme.display(
+                    size: 10,
+                    weight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),

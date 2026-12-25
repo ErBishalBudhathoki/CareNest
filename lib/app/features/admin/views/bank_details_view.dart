@@ -177,7 +177,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         children: [
@@ -247,7 +247,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,7 +375,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Column(
             children: [
@@ -465,7 +465,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           padding: const EdgeInsets.all(BauhausDesign.space4),
           child: Row(
@@ -523,7 +523,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardXs],
+            boxShadow: const [],
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: BauhausDesign.space3,
@@ -548,7 +548,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: TextFormField(
             controller: controller,

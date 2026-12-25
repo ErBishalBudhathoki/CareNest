@@ -42,7 +42,7 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
         color: borderColor ?? Theme.of(context).colorScheme.outline,
         width: borderWidth,
       ),
-      boxShadow: const [BauhausDesign.shadowHardXs],
+      boxShadow: const [],
     );
   }
 
@@ -472,7 +472,7 @@ class _EnhancedAssignmentCardState
         color: borderColor ?? Theme.of(context).colorScheme.outline,
         width: borderWidth,
       ),
-      boxShadow: const [BauhausDesign.shadowHardXs],
+      boxShadow: const [],
     );
   }
 
@@ -586,7 +586,7 @@ class _EnhancedAssignmentCardState
           width: 2,
         ),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: IntrinsicHeight(
         child: Row(

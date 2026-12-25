@@ -557,7 +557,7 @@ class _ScheduleDashboardScreenState
           decoration: BoxDecoration(
             color: isToday ? TerminalTheme.primary : TerminalTheme.secondary,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-            boxShadow: const [BauhausDesign.shadowHardXs],
+            boxShadow: const [],
           ),
           child: Text(
             DateFormat(

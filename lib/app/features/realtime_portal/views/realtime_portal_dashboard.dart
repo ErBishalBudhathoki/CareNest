@@ -479,7 +479,7 @@ class _RealtimePortalDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -768,7 +768,7 @@ class _RealtimePortalDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -1046,7 +1046,7 @@ class _RealtimePortalDashboardState
             color: Theme.of(context).colorScheme.outline,
             width: 1.6,
           ),
-          boxShadow: const [BauhausDesign.shadowHardSm],
+          boxShadow: const [],
         ),
         child: Padding(
           padding: const EdgeInsets.all(BauhausDesign.space3),
@@ -1162,7 +1162,7 @@ class _RealtimePortalDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.8,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space4),

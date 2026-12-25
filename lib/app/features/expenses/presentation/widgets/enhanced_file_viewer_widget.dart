@@ -597,12 +597,7 @@ class EnhancedFileViewerWidget extends ConsumerWidget {
                               context,
                             ).colorScheme.error.withValues(alpha: 0.1),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    boxShadow: const [],
                   ),
                   child: Column(
                     children: [

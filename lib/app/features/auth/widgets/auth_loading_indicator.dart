@@ -122,7 +122,7 @@ class _AuthLoadingIndicatorState extends State<AuthLoadingIndicator>
                   color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
                   border: Border.all(color: colorScheme.onSurface, width: 2),
-                  boxShadow: const [BauhausDesign.shadowHard],
+                  boxShadow: const [],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

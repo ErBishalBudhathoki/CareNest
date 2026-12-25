@@ -434,7 +434,7 @@ class _ChangePasswordViewState extends ConsumerState<_ChangePasswordViewBody> {
         color: TerminalTheme.secondary,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
         border: Border.all(color: _colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,7 +525,7 @@ class _ChangePasswordViewState extends ConsumerState<_ChangePasswordViewBody> {
         color: _colorScheme.surface,
         borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
         border: Border.all(color: _colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

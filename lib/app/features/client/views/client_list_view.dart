@@ -175,7 +175,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                 color: Theme.of(context).colorScheme.outline,
                 width: 3,
               ),
-              boxShadow: const [BauhausDesign.shadowHard],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -282,7 +282,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                 color: Theme.of(context).colorScheme.outline,
                 width: 3,
               ),
-              boxShadow: const [BauhausDesign.shadowHard],
+              boxShadow: const [],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -468,7 +468,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                     color: Theme.of(context).colorScheme.outline,
                     width: 3,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHard],
+                  boxShadow: const [],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -968,7 +968,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                     color: Theme.of(context).colorScheme.outline,
                     width: 3,
                   ),
-                  boxShadow: const [BauhausDesign.shadowHard],
+                  boxShadow: const [],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

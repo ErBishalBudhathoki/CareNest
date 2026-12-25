@@ -373,7 +373,7 @@ class _WorkforceOptimizationDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -660,7 +660,7 @@ class _WorkforceOptimizationDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 1.5,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -776,7 +776,7 @@ class _WorkforceOptimizationDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -922,7 +922,7 @@ class _WorkforceOptimizationDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Column(
             children: [
@@ -1059,7 +1059,7 @@ class _WorkforceOptimizationDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {

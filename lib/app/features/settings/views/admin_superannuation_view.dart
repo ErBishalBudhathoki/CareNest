@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/settings/widgets/superannuation_details_form.dart';
@@ -207,7 +206,7 @@ class _AdminSuperannuationViewState
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,
@@ -242,9 +241,9 @@ class _AdminSuperannuationViewState
                   ),
                   child: Text(
                     name.isNotEmpty ? name[0].toUpperCase() : 'E',
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      size: 16,
+                      weight: FontWeight.w800,
                       color: accentInk,
                     ),
                   ),
@@ -261,9 +260,9 @@ class _AdminSuperannuationViewState
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
+                              style: TerminalTheme.display(
+                                size: 13,
+                                weight: FontWeight.w800,
                                 color: colorScheme.onSurface,
                               ),
                             ),
@@ -284,9 +283,9 @@ class _AdminSuperannuationViewState
                               ),
                               child: Text(
                                 'YOU',
-                                style: GoogleFonts.inter(
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w800,
+                                style: TerminalTheme.display(
+                                  size: 8,
+                                  weight: FontWeight.w800,
                                   letterSpacing: 0.4,
                                   color: BauhausDesign.readableOnColor(
                                     TerminalTheme.info,
@@ -302,9 +301,9 @@ class _AdminSuperannuationViewState
                         email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 11,
+                          weight: FontWeight.w600,
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -324,9 +323,9 @@ class _AdminSuperannuationViewState
                           ),
                           child: Text(
                             role.toUpperCase(),
-                            style: GoogleFonts.inter(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
+                            style: TerminalTheme.display(
+                              size: 9,
+                              weight: FontWeight.w800,
                               letterSpacing: 0.5,
                               color: accentInk,
                             ),

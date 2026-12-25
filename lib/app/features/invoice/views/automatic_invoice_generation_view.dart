@@ -198,7 +198,7 @@ class _AutomaticInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,7 +293,7 @@ class _AutomaticInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -731,7 +731,7 @@ class _AutomaticInvoiceGenerationViewState
                 : Theme.of(context).colorScheme.onSurface,
             width: value ? 2 : 1.5,
           ),
-          boxShadow: const [BauhausDesign.shadowHardXs],
+          boxShadow: const [],
         ),
         child: Row(
           children: [
@@ -800,7 +800,7 @@ class _AutomaticInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: 1.5,
         ),
-        boxShadow: const [BauhausDesign.shadowHardXs],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1052,13 +1052,7 @@ class _AutomaticInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: 2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface,
-            offset: const Offset(2, 2),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -1825,7 +1819,7 @@ class _AutomaticInvoiceGenerationViewState
                   color: Theme.of(context).colorScheme.onSurface,
                   width: 1.5,
                 ),
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: Material(
                 color: Colors.transparent,

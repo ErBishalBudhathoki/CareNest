@@ -202,14 +202,7 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
                         topLeft: Radius.circular(24),
                         topRight: Radius.circular(24),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.inverseSurface.withValues(alpha: 0.1),
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
+                      boxShadow: const [],
                     ),
                     child: state.liveLocation != null
                         ? _buildLocationInfo(state)

@@ -1,7 +1,6 @@
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../viewmodels/client_invoice_viewmodel.dart';
 import '../models/client_portal_models.dart';
@@ -183,9 +182,9 @@ class _ClientInvoiceListViewState extends ConsumerState<ClientInvoiceListView> {
                         const SizedBox(width: BauhausDesign.space1),
                         Text(
                           filter['label'] as String,
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            fontWeight: isSelected
+                          style: TerminalTheme.display(
+                            size: 12,
+                            weight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.w500,
                             color: isSelected
@@ -326,9 +325,9 @@ class _InvoiceCard extends StatelessWidget {
                       Flexible(
                         child: Text(
                           invoice.invoiceNumber,
-                          style: GoogleFonts.oswald(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          style: TerminalTheme.display(
+                            size: 18,
+                            weight: FontWeight.bold,
                             color: Theme.of(
                               context,
                             ).colorScheme.onInverseSurface,
@@ -360,10 +359,10 @@ class _InvoiceCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         status.toUpperCase(),
-                        style: GoogleFonts.inter(
+                        style: TerminalTheme.display(
                           color: Theme.of(context).colorScheme.onInverseSurface,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10,
+                          weight: FontWeight.bold,
+                          size: 10,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -397,9 +396,9 @@ class _InvoiceCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '\$${total.toStringAsFixed(2)}',
-                          style: GoogleFonts.oswald(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
+                          style: TerminalTheme.display(
+                            size: 28,
+                            weight: FontWeight.bold,
                             color: TerminalTheme.primary,
                           ),
                         ),

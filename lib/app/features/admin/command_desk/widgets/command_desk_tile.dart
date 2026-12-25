@@ -3,7 +3,6 @@ import 'package:carenest/app/features/admin/command_desk/command_desk_registry.d
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum CommandDeskTileVariant {
@@ -115,9 +114,9 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
                 widget.item.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 13,
+                  weight: FontWeight.w800,
                   height: 1.2,
                   color: foreground,
                 ),
@@ -134,9 +133,9 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
           widget.item.subtitle,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.inter(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+          style: TerminalTheme.display(
+            size: 11,
+            weight: FontWeight.w600,
             height: 1.2,
             color: muted,
           ),
@@ -166,9 +165,9 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
                 widget.item.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                style: TerminalTheme.display(
+                  size: 12,
+                  weight: FontWeight.w800,
                   height: 1.2,
                   color: foreground,
                 ),
@@ -178,9 +177,9 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
                 widget.item.subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
+                style: TerminalTheme.display(
+                  size: 10.5,
+                  weight: FontWeight.w600,
                   height: 1.2,
                   color: muted,
                 ),
@@ -230,9 +229,9 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
           ],
           Text(
             isLocked ? 'NDIA' : 'SETUP',
-            style: GoogleFonts.inter(
-              fontSize: 8,
-              fontWeight: FontWeight.w800,
+            style: TerminalTheme.display(
+              size: 8,
+              weight: FontWeight.w800,
               letterSpacing: 0.4,
               color: background,
             ),

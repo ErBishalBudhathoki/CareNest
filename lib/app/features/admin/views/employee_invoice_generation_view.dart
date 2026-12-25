@@ -15,7 +15,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
@@ -904,13 +903,7 @@ class _EmployeeInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: _neoBorderWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface,
-            offset: Offset(8, 8),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -922,20 +915,14 @@ class _EmployeeInvoiceGenerationViewState
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.onSurface,
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).colorScheme.surface,
-                  offset: Offset(4, 4),
-                  blurRadius: 0,
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Text(
               '1) SELECT EMPLOYEES & CLIENTS',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: Theme.of(context).colorScheme.surface,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                size: 18,
+                weight: FontWeight.w700,
                 letterSpacing: 1.0,
               ),
             ),
@@ -969,10 +956,10 @@ class _EmployeeInvoiceGenerationViewState
         const SizedBox(width: 12),
         Text(
           title,
-          style: GoogleFonts.oswald(
+          style: TerminalTheme.display(
             color: Theme.of(context).colorScheme.surface,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
+            size: 20,
+            weight: FontWeight.w700,
             letterSpacing: 1.2,
           ),
         ),
@@ -1022,21 +1009,21 @@ class _EmployeeInvoiceGenerationViewState
                       children: [
                         Text(
                           (name.isNotEmpty ? name : 'UNKNOWN').toUpperCase(),
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                            size: 16,
+                            weight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           email,
-                          style: GoogleFonts.robotoMono(
+                          style: TerminalTheme.mono(
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurface.withValues(alpha: 0.6),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                            size: 12,
+                            weight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -1103,13 +1090,7 @@ class _EmployeeInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: _neoBorderWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface,
-            offset: Offset(4, 4),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Stack(
         children: [
@@ -1129,20 +1110,20 @@ class _EmployeeInvoiceGenerationViewState
                 title: Text(
                   (employee.name.isNotEmpty ? employee.name : employee.email)
                       .toUpperCase(),
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    size: 16,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 subtitle: Text(
                   employee.email,
-                  style: GoogleFonts.robotoMono(
+                  style: TerminalTheme.mono(
                     color: Theme.of(
                       context,
                     ).colorScheme.onSurface.withValues(alpha: 0.6),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                    size: 12,
+                    weight: FontWeight.w500,
                   ),
                 ),
                 trailing: Row(
@@ -1317,20 +1298,20 @@ class _EmployeeInvoiceGenerationViewState
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    size: 14,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   subtitle,
-                  style: GoogleFonts.robotoMono(
+                  style: TerminalTheme.mono(
                     color: Theme.of(
                       context,
                     ).colorScheme.onSurface.withValues(alpha: 0.6),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                    size: 10,
+                    weight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -1395,28 +1376,28 @@ class _EmployeeInvoiceGenerationViewState
                       children: [
                         Text(
                           (name.isNotEmpty ? name : 'UNKNOWN').toUpperCase(),
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: isDisabled
                                 ? Theme.of(
                                     context,
                                   ).colorScheme.onSurface.withValues(alpha: 0.4)
                                 : Theme.of(context).colorScheme.onSurface,
-                            fontSize: 14,
-                            fontWeight: isSelected
+                            size: 14,
+                            weight: isSelected
                                 ? FontWeight.w700
                                 : FontWeight.w500,
                           ),
                         ),
                         Text(
                           email,
-                          style: GoogleFonts.robotoMono(
+                          style: TerminalTheme.mono(
                             color: isDisabled
                                 ? Theme.of(
                                     context,
                                   ).colorScheme.onSurface.withValues(alpha: 0.3)
                                 : Theme.of(context).colorScheme.onSurface
                                       .withValues(alpha: 0.6),
-                            fontSize: 10,
+                            size: 10,
                           ),
                         ),
                       ],
@@ -1460,10 +1441,10 @@ class _EmployeeInvoiceGenerationViewState
       ),
       child: Text(
         text,
-        style: GoogleFonts.robotoMono(
+        style: TerminalTheme.mono(
           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          size: 12,
+          weight: FontWeight.w600,
         ),
         textAlign: TextAlign.center,
       ),
@@ -1492,10 +1473,10 @@ class _EmployeeInvoiceGenerationViewState
           Expanded(
             child: Text(
               text.toUpperCase(),
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: Theme.of(context).colorScheme.surface,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                size: 12,
+                weight: FontWeight.w700,
               ),
             ),
           ),
@@ -1534,10 +1515,10 @@ class _EmployeeInvoiceGenerationViewState
               Expanded(
                 child: Text(
                   text,
-                  style: GoogleFonts.robotoMono(
+                  style: TerminalTheme.mono(
                     color: Theme.of(context).colorScheme.surface,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    size: 11,
+                    weight: FontWeight.w700,
                     height: 1.4,
                   ),
                 ),
@@ -1562,10 +1543,10 @@ class _EmployeeInvoiceGenerationViewState
                     child: Text(
                       'SET NOW',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.oswald(
+                      style: TerminalTheme.display(
                         color: Theme.of(context).colorScheme.onSurface,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        size: 12,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -1591,10 +1572,10 @@ class _EmployeeInvoiceGenerationViewState
                     child: Text(
                       'LATER',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.oswald(
+                      style: TerminalTheme.display(
                         color: Theme.of(context).colorScheme.surface,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        size: 12,
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -1616,13 +1597,7 @@ class _EmployeeInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: _neoBorderWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface,
-            offset: Offset(8, 8),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1633,10 +1608,10 @@ class _EmployeeInvoiceGenerationViewState
             color: Theme.of(context).colorScheme.primary,
             child: Text(
               '2) CONFIGURE & GENERATE',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: Theme.of(context).colorScheme.onSurface,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                size: 18,
+                weight: FontWeight.w700,
               ),
             ),
           ),
@@ -1654,10 +1629,10 @@ class _EmployeeInvoiceGenerationViewState
             color: Theme.of(context).colorScheme.onSurface,
             child: Text(
               'INVOICE OPTIONS',
-              style: GoogleFonts.oswald(
+              style: TerminalTheme.display(
                 color: Theme.of(context).colorScheme.surface,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                size: 16,
+                weight: FontWeight.w700,
                 letterSpacing: 1.0,
               ),
             ),
@@ -1716,10 +1691,10 @@ class _EmployeeInvoiceGenerationViewState
             children: [
               Text(
                 'SELECTION SUMMARY',
-                style: GoogleFonts.oswald(
+                style: TerminalTheme.display(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  size: 16,
+                  weight: FontWeight.w700,
                 ),
               ),
               Container(
@@ -1727,10 +1702,10 @@ class _EmployeeInvoiceGenerationViewState
                 color: Theme.of(context).colorScheme.onSurface,
                 child: Text(
                   '${selected.length} Selected',
-                  style: GoogleFonts.robotoMono(
+                  style: TerminalTheme.mono(
                     color: Theme.of(context).colorScheme.surface,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                    size: 10,
+                    weight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -1740,7 +1715,7 @@ class _EmployeeInvoiceGenerationViewState
           if (selected.isEmpty)
             Text(
               'No employees selected',
-              style: GoogleFonts.robotoMono(
+              style: TerminalTheme.mono(
                 color: Theme.of(
                   context,
                 ).colorScheme.onSurface.withValues(alpha: 0.6),
@@ -1769,9 +1744,9 @@ class _EmployeeInvoiceGenerationViewState
                     Expanded(
                       child: RichText(
                         text: TextSpan(
-                          style: GoogleFonts.robotoMono(
+                          style: TerminalTheme.mono(
                             color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 12,
+                            size: 12,
                           ),
                           children: [
                             TextSpan(
@@ -1853,10 +1828,10 @@ class _EmployeeInvoiceGenerationViewState
                 Expanded(
                   child: Text(
                     'Tax Rate',
-                    style: GoogleFonts.oswald(
+                    style: TerminalTheme.display(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      size: 14,
+                      weight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -1867,9 +1842,9 @@ class _EmployeeInvoiceGenerationViewState
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    style: GoogleFonts.robotoMono(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                    style: TerminalTheme.mono(
+                      size: 14,
+                      weight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
                       suffixText: '%',
@@ -1934,21 +1909,21 @@ class _EmployeeInvoiceGenerationViewState
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    size: 14,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: GoogleFonts.robotoMono(
+                    style: TerminalTheme.mono(
                       color: Theme.of(
                         context,
                       ).colorScheme.onSurface.withValues(alpha: 0.6),
-                      fontSize: 10,
+                      size: 10,
                     ),
                   ),
                 ],
@@ -2019,32 +1994,32 @@ class _EmployeeInvoiceGenerationViewState
               children: [
                 Text(
                   'DATE RANGE',
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(
                       context,
                     ).colorScheme.surface.withValues(alpha: 0.8),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                    size: 10,
+                    weight: FontWeight.w700,
                     letterSpacing: 1.5,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   startText,
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.surface,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
+                    size: 24,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   'to $endText',
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(
                       context,
                     ).colorScheme.surface.withValues(alpha: 0.9),
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
+                    size: 24,
+                    weight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -2084,20 +2059,20 @@ class _EmployeeInvoiceGenerationViewState
           collapsedIconColor: Theme.of(context).colorScheme.onSurface,
           title: Text(
             'Employee Bank Details',
-            style: GoogleFonts.oswald(
+            style: TerminalTheme.display(
               color: Theme.of(context).colorScheme.onSurface,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              size: 16,
+              weight: FontWeight.w700,
             ),
           ),
           subtitle: Text(
             'ADMIN BANK DETAILS WILL NOT BE USED.',
-            style: GoogleFonts.robotoMono(
+            style: TerminalTheme.mono(
               color: Theme.of(
                 context,
               ).colorScheme.onSurface.withValues(alpha: 0.5),
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+              size: 10,
+              weight: FontWeight.w700,
             ),
           ),
           children: [
@@ -2143,9 +2118,9 @@ class _EmployeeInvoiceGenerationViewState
                 Text(
                   e.name.toUpperCase(),
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.oswald(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  style: TerminalTheme.display(
+                    size: 16,
+                    weight: FontWeight.w700,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -2154,39 +2129,39 @@ class _EmployeeInvoiceGenerationViewState
                   Text(
                     'No bank details found',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.robotoMono(
+                    style: TerminalTheme.mono(
                       color: Theme.of(context).colorScheme.error,
-                      fontWeight: FontWeight.w500,
+                      weight: FontWeight.w500,
                     ),
                   )
                 else ...[
                   Text(
                     'Bank: ${bank['bankName']}',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.robotoMono(
-                      fontSize: 12,
+                    style: TerminalTheme.mono(
+                      size: 12,
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w500,
+                      weight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'BSB: ${bank['bsb']}',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.robotoMono(
-                      fontSize: 12,
+                    style: TerminalTheme.mono(
+                      size: 12,
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w500,
+                      weight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'ACC: ${bank['accountNumber']}',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.robotoMono(
-                      fontSize: 12,
+                    style: TerminalTheme.mono(
+                      size: 12,
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w500,
+                      weight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -2214,10 +2189,10 @@ class _EmployeeInvoiceGenerationViewState
       children: [
         Text(
           'GENERATE',
-          style: GoogleFonts.oswald(
+          style: TerminalTheme.display(
             color: Theme.of(context).colorScheme.onSurface,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+            size: 12,
+            weight: FontWeight.w700,
             letterSpacing: 1.5,
           ),
         ),
@@ -2237,13 +2212,7 @@ class _EmployeeInvoiceGenerationViewState
                 color: Theme.of(context).colorScheme.onSurface,
                 width: _neoBorderWidth,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  offset: Offset(4, 4),
-                  blurRadius: 0,
-                ),
-              ],
+              boxShadow: const [],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -2262,10 +2231,10 @@ class _EmployeeInvoiceGenerationViewState
                 Text(
                   _isGenerating ? 'GENERATING PDF...' : 'GENERATE PDF',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.oswald(
+                  style: TerminalTheme.display(
                     color: Theme.of(context).colorScheme.surface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    size: 16,
+                    weight: FontWeight.w700,
                     letterSpacing: 1.0,
                     height: 1.2,
                   ),
@@ -2285,12 +2254,12 @@ class _EmployeeInvoiceGenerationViewState
           const SizedBox(height: 10),
           Text(
             'Building invoices and generating PDFs. Please wait...',
-            style: GoogleFonts.robotoMono(
+            style: TerminalTheme.mono(
               color: Theme.of(
                 context,
               ).colorScheme.onSurface.withValues(alpha: 0.7),
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+              size: 11,
+              weight: FontWeight.w600,
             ),
           ),
         ],
@@ -2306,13 +2275,7 @@ class _EmployeeInvoiceGenerationViewState
           color: Theme.of(context).colorScheme.onSurface,
           width: _neoBorderWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface,
-            offset: Offset(8, 8),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -2324,10 +2287,10 @@ class _EmployeeInvoiceGenerationViewState
             children: [
               Text(
                 'GENERATED PDFS',
-                style: GoogleFonts.oswald(
+                style: TerminalTheme.display(
                   color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
+                  size: 24,
+                  weight: FontWeight.w700,
                   letterSpacing: 1.0,
                 ),
               ),
@@ -2380,21 +2343,21 @@ class _EmployeeInvoiceGenerationViewState
                         children: [
                           Text(
                             name,
-                            style: GoogleFonts.robotoMono(
+                            style: TerminalTheme.mono(
                               color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              size: 14,
+                              weight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             size,
-                            style: GoogleFonts.robotoMono(
+                            style: TerminalTheme.mono(
                               color: Theme.of(
                                 context,
                               ).colorScheme.onSurface.withValues(alpha: 0.5),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                              size: 12,
+                              weight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -2424,20 +2387,14 @@ class _EmployeeInvoiceGenerationViewState
                             color: Theme.of(context).colorScheme.onSurface,
                             width: 1.5,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              offset: Offset(2, 2),
-                              blurRadius: 0,
-                            ),
-                          ],
+                          boxShadow: const [],
                         ),
                         child: Text(
                           'PDF',
-                          style: GoogleFonts.oswald(
+                          style: TerminalTheme.display(
                             color: Theme.of(context).colorScheme.surface,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            size: 12,
+                            weight: FontWeight.w700,
                             letterSpacing: 1.0,
                           ),
                         ),

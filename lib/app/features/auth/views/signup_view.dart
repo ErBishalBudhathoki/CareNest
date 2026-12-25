@@ -249,7 +249,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
             color: TerminalTheme.secondary,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
             border: Border.all(color: _colorScheme.outline, width: 2),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Icon(
             Iconsax.user_add,

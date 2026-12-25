@@ -907,7 +907,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Column(
         children: [
@@ -1115,7 +1115,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

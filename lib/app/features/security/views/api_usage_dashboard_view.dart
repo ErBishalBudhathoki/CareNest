@@ -552,7 +552,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -634,7 +634,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardXs],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -697,7 +697,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

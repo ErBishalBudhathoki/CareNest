@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
 import 'package:carenest/app/features/worker/viewmodels/worker_dashboard_viewmodel.dart';
 import 'package:carenest/app/features/worker/views/widgets/worker_shift_card.dart';
@@ -279,10 +278,10 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       'EMERGENCY ALERT',
-                      style: GoogleFonts.outfit(
+                      style: TerminalTheme.display(
                         color: colorScheme.onError,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                        size: 18,
+                        weight: FontWeight.w900,
                         letterSpacing: 1.5,
                       ),
                     ),
@@ -292,10 +291,10 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
               const SizedBox(height: 12),
               Text(
                 b.message,
-                style: GoogleFonts.inter(
+                style: TerminalTheme.display(
                   color: colorScheme.onError,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  size: 15,
+                  weight: FontWeight.w600,
                   height: 1.4,
                 ),
               ),
@@ -320,8 +319,8 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
                   ),
                   child: Text(
                     'ACKNOWLEDGE',
-                    style: GoogleFonts.inter(
-                      fontWeight: FontWeight.w800,
+                    style: TerminalTheme.display(
+                      weight: FontWeight.w800,
                       letterSpacing: 1,
                     ),
                   ),

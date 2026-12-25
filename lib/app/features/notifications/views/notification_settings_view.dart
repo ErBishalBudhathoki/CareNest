@@ -182,7 +182,7 @@ class _NotificationSettingsViewBody extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.outline,
                 width: BauhausDesign.borderThick,
               ),
-              boxShadow: const [BauhausDesign.shadowHardSm],
+              boxShadow: const [],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -6,7 +6,6 @@ import 'package:carenest/app/shared/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
@@ -69,9 +68,9 @@ class _EnhancedPredictiveInsightsViewState
               ).colorScheme.onSurfaceVariant,
               indicatorColor: TerminalTheme.primary,
               indicatorWeight: 3,
-              labelStyle: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+              labelStyle: TerminalTheme.display(
+                size: 12,
+                weight: FontWeight.w700,
                 letterSpacing: 0.5,
               ),
               tabs: const [
@@ -151,17 +150,17 @@ class _EnhancedPredictiveInsightsViewState
                     children: [
                       Text(
                         'Revenue Trend',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 14,
+                          weight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       Text(
                         isUp ? 'Growing' : 'Declining',
-                        style: GoogleFonts.inter(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 24,
+                          weight: FontWeight.w700,
                           color: trendColor,
                         ),
                       ),
@@ -183,9 +182,9 @@ class _EnhancedPredictiveInsightsViewState
                     ),
                     child: Text(
                       '${(growthRate * 100).abs().toStringAsFixed(1)}%',
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                      style: TerminalTheme.display(
+                        size: 16,
+                        weight: FontWeight.w700,
                         color: _foregroundFor(trendColor),
                       ),
                     ),
@@ -196,9 +195,9 @@ class _EnhancedPredictiveInsightsViewState
           const SizedBox(height: BauhausDesign.space6),
           Text(
             'FORECAST',
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+            style: TerminalTheme.display(
+              size: 16,
+              weight: FontWeight.w700,
               color: Theme.of(context).colorScheme.onSurface,
               letterSpacing: 0.5,
             ),
@@ -221,17 +220,17 @@ class _EnhancedPredictiveInsightsViewState
                       children: [
                         Text(
                           dateStr,
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
+                          style: TerminalTheme.display(
+                            size: 14,
+                            weight: FontWeight.w600,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                         Text(
                           '\$${item.predictedRevenue.toStringAsFixed(2)}',
-                          style: GoogleFonts.inter(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
+                          style: TerminalTheme.display(
+                            size: 18,
+                            weight: FontWeight.w700,
                             color: TerminalTheme.primary,
                           ),
                         ),
@@ -243,8 +242,8 @@ class _EnhancedPredictiveInsightsViewState
                       children: [
                         Text(
                           'Confidence',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
+                          style: TerminalTheme.display(
+                            size: 12,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -266,9 +265,9 @@ class _EnhancedPredictiveInsightsViewState
                           ),
                           child: Text(
                             '${(item.confidence * 100).toStringAsFixed(0)}%',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                            style: TerminalTheme.display(
+                              size: 12,
+                              weight: FontWeight.w700,
                               color: _getConfidenceColor(item.confidence),
                             ),
                           ),
@@ -296,17 +295,17 @@ class _EnhancedPredictiveInsightsViewState
             const SizedBox(height: BauhausDesign.space4),
             Text(
               'No High-Risk Workers',
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+              style: TerminalTheme.display(
+                size: 18,
+                weight: FontWeight.w700,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: BauhausDesign.space2),
             Text(
               'All workers have low churn risk',
-              style: GoogleFonts.inter(
-                fontSize: 14,
+              style: TerminalTheme.display(
+                size: 14,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -347,17 +346,17 @@ class _EnhancedPredictiveInsightsViewState
                     children: [
                       Text(
                         'At-Risk Workers',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                        style: TerminalTheme.display(
+                          size: 14,
+                          weight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       Text(
                         '${sortedPredictions.where((p) => p.riskLevel == 'high').length} High Risk',
-                        style: GoogleFonts.inter(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 24,
+                          weight: FontWeight.w700,
                           color: TerminalTheme.warning,
                         ),
                       ),
@@ -370,9 +369,9 @@ class _EnhancedPredictiveInsightsViewState
           const SizedBox(height: BauhausDesign.space6),
           Text(
             'WORKER CHURN PREDICTIONS',
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+            style: TerminalTheme.display(
+              size: 16,
+              weight: FontWeight.w700,
               color: Theme.of(context).colorScheme.onSurface,
               letterSpacing: 0.5,
             ),
@@ -401,9 +400,9 @@ class _EnhancedPredictiveInsightsViewState
                               prediction.workerName
                                   .substring(0, 1)
                                   .toUpperCase(),
-                              style: GoogleFonts.inter(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                              style: TerminalTheme.display(
+                                size: 18,
+                                weight: FontWeight.w700,
                                 color: riskColor,
                               ),
                             ),
@@ -416,9 +415,9 @@ class _EnhancedPredictiveInsightsViewState
                             children: [
                               Text(
                                 prediction.workerName,
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                style: TerminalTheme.display(
+                                  size: 14,
+                                  weight: FontWeight.w600,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
@@ -426,8 +425,8 @@ class _EnhancedPredictiveInsightsViewState
                               ),
                               Text(
                                 prediction.workerEmail,
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
+                                style: TerminalTheme.display(
+                                  size: 12,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurfaceVariant,
@@ -450,9 +449,9 @@ class _EnhancedPredictiveInsightsViewState
                           ),
                           child: Text(
                             '${prediction.churnScore.toStringAsFixed(0)}%',
-                            style: GoogleFonts.inter(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                            style: TerminalTheme.display(
+                              size: 16,
+                              weight: FontWeight.w700,
                               color: _foregroundFor(riskColor),
                             ),
                           ),
@@ -475,9 +474,9 @@ class _EnhancedPredictiveInsightsViewState
                           children: [
                             Text(
                               'Risk Factors:',
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                              style: TerminalTheme.display(
+                                size: 12,
+                                weight: FontWeight.w700,
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
@@ -501,8 +500,8 @@ class _EnhancedPredictiveInsightsViewState
                                         Expanded(
                                           child: Text(
                                             factor.description,
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
+                                            style: TerminalTheme.display(
+                                              size: 11,
                                               color: Theme.of(
                                                 context,
                                               ).colorScheme.onSurface,
@@ -539,8 +538,8 @@ class _EnhancedPredictiveInsightsViewState
                             Expanded(
                               child: Text(
                                 prediction.recommendations.first,
-                                style: GoogleFonts.inter(
-                                  fontSize: 11,
+                                style: TerminalTheme.display(
+                                  size: 11,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
@@ -576,9 +575,9 @@ class _EnhancedPredictiveInsightsViewState
         children: [
           Text(
             'DEMAND FORECAST',
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+            style: TerminalTheme.display(
+              size: 16,
+              weight: FontWeight.w700,
               color: Theme.of(context).colorScheme.onSurface,
               letterSpacing: 0.5,
             ),
@@ -609,9 +608,9 @@ class _EnhancedPredictiveInsightsViewState
                           ),
                           child: Text(
                             '${forecast.predictedAppointments.toStringAsFixed(0)} appointments',
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                            style: TerminalTheme.display(
+                              size: 14,
+                              weight: FontWeight.w700,
                               color: _foregroundFor(TerminalTheme.primary),
                             ),
                           ),
@@ -623,9 +622,9 @@ class _EnhancedPredictiveInsightsViewState
                             children: [
                               Text(
                                 dateStr,
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                style: TerminalTheme.display(
+                                  size: 14,
+                                  weight: FontWeight.w600,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
@@ -642,9 +641,9 @@ class _EnhancedPredictiveInsightsViewState
                             Expanded(
                               child: Text(
                                 dateStr,
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                style: TerminalTheme.display(
+                                  size: 14,
+                                  weight: FontWeight.w600,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
@@ -663,8 +662,8 @@ class _EnhancedPredictiveInsightsViewState
                       const SizedBox(height: BauhausDesign.space2),
                       Text(
                         'Peak Hours: ${forecast.peakHours.map((h) => '$h:00').join(', ')}',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
+                        style: TerminalTheme.display(
+                          size: 12,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -691,8 +690,8 @@ class _EnhancedPredictiveInsightsViewState
                             Expanded(
                               child: Text(
                                 forecast.capacityRecommendation,
-                                style: GoogleFonts.inter(
-                                  fontSize: 11,
+                                style: TerminalTheme.display(
+                                  size: 11,
                                   color: Theme.of(
                                     context,
                                   ).colorScheme.onSurface,
@@ -757,17 +756,17 @@ class _EnhancedPredictiveInsightsViewState
                         children: [
                           Text(
                             'Compliance Score',
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                            style: TerminalTheme.display(
+                              size: 14,
+                              weight: FontWeight.w600,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           Text(
                             '${risk.overallScore.toStringAsFixed(0)}%',
-                            style: GoogleFonts.inter(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w700,
+                            style: TerminalTheme.display(
+                              size: 32,
+                              weight: FontWeight.w700,
                               color: riskColor,
                             ),
                           ),
@@ -788,9 +787,9 @@ class _EnhancedPredictiveInsightsViewState
                       ),
                       child: Text(
                         risk.riskLevel.toUpperCase(),
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                        style: TerminalTheme.display(
+                          size: 12,
+                          weight: FontWeight.w700,
                           color: _foregroundFor(riskColor),
                         ),
                       ),
@@ -839,9 +838,9 @@ class _EnhancedPredictiveInsightsViewState
             const SizedBox(height: BauhausDesign.space6),
             Text(
               'COMPLIANCE ISSUES',
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+              style: TerminalTheme.display(
+                size: 16,
+                weight: FontWeight.w700,
                 color: Theme.of(context).colorScheme.onSurface,
                 letterSpacing: 0.5,
               ),
@@ -865,9 +864,9 @@ class _EnhancedPredictiveInsightsViewState
                         child: Center(
                           child: Text(
                             issue.count.toString(),
-                            style: GoogleFonts.inter(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                            style: TerminalTheme.display(
+                              size: 18,
+                              weight: FontWeight.w700,
                               color: severityColor,
                             ),
                           ),
@@ -880,17 +879,17 @@ class _EnhancedPredictiveInsightsViewState
                           children: [
                             Text(
                               issue.description,
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                              style: TerminalTheme.display(
+                                size: 14,
+                                weight: FontWeight.w600,
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Text(
                               issue.type.toUpperCase(),
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                              style: TerminalTheme.display(
+                                size: 11,
+                                weight: FontWeight.w700,
                                 color: Theme.of(
                                   context,
                                 ).colorScheme.onSurfaceVariant,
@@ -914,9 +913,9 @@ class _EnhancedPredictiveInsightsViewState
                         ),
                         child: Text(
                           issue.severity.toUpperCase(),
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                          style: TerminalTheme.display(
+                            size: 10,
+                            weight: FontWeight.w700,
                             color: _foregroundFor(severityColor),
                           ),
                         ),
@@ -937,17 +936,17 @@ class _EnhancedPredictiveInsightsViewState
       children: [
         Text(
           value,
-          style: GoogleFonts.inter(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
+          style: TerminalTheme.display(
+            size: 20,
+            weight: FontWeight.w700,
             color: TerminalTheme.primary,
           ),
         ),
         Text(
           label,
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
-            fontSize: 11,
+          style: TerminalTheme.display(
+            size: 11,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           maxLines: 2,

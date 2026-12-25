@@ -161,7 +161,7 @@ class _LoginViewState extends ConsumerState<LoginView>
             color: _colorScheme.surface,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
             border: Border.all(color: _colorScheme.outline, width: 2),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -207,13 +207,7 @@ class _LoginViewState extends ConsumerState<LoginView>
       decoration: BoxDecoration(
         color: _colorScheme.surface,
         border: Border.all(color: _colorScheme.outline, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: _colorScheme.shadow,
-            offset: const Offset(4, 4),
-            blurRadius: 0,
-          ),
-        ],
+        boxShadow: const [],
       ),
       child: Form(
         key: _formKey,
@@ -422,7 +416,7 @@ class _LoginViewState extends ConsumerState<LoginView>
                 decoration: BoxDecoration(
                   color: _colorScheme.secondary,
                   border: Border.all(color: _colorScheme.outline, width: 2),
-                  boxShadow: const [BauhausDesign.shadowHardSm],
+                  boxShadow: const [],
                 ),
                 child: Icon(
                   Iconsax.shield_tick,

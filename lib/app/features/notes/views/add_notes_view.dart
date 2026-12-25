@@ -247,7 +247,7 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
                             color: Theme.of(context).colorScheme.outline,
                             width: 2,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHard],
+                          boxShadow: const [],
                         ),
                         child: Center(
                           child: Icon(

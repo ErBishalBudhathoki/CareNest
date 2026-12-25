@@ -67,13 +67,15 @@ class TerminalTheme {
     Color color = text,
     double? letterSpacing,
     double? height,
+    FontStyle? fontStyle,
+    TextDecoration? decoration,
   }) => GoogleFonts.archivo(
     fontSize: size,
     fontWeight: weight,
     color: color,
     letterSpacing: letterSpacing,
     height: height,
-  );
+  ).copyWith(fontStyle: fontStyle, decoration: decoration);
 
   /// JetBrains Mono — labels, chips, timers and body copy.
   static TextStyle mono({
@@ -82,13 +84,15 @@ class TerminalTheme {
     Color color = text,
     double? letterSpacing,
     double? height,
+    FontStyle? fontStyle,
+    TextDecoration? decoration,
   }) => GoogleFonts.jetBrainsMono(
     fontSize: size,
     fontWeight: weight,
     color: color,
     letterSpacing: letterSpacing,
     height: height,
-  );
+  ).copyWith(fontStyle: fontStyle, decoration: decoration);
 
   /// Drop-in replacement for `BauhausDesign.getTextTheme(context)` on terminal
   /// screens: same scale, Archivo headings + JetBrains Mono body/labels, with

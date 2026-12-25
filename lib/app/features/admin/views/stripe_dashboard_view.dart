@@ -203,7 +203,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,7 +458,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
                         color: Theme.of(context).colorScheme.outline,
                         width: 2,
                       ),
-                      boxShadow: const [BauhausDesign.shadowHardSm],
+                      boxShadow: const [],
                     ),
                     child: Text(
                       l10n.stripeCompleteVerification,

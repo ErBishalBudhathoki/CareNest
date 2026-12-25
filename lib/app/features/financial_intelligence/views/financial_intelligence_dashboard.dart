@@ -437,7 +437,7 @@ class _FinancialIntelligenceDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Stack(
         children: [
@@ -745,7 +745,7 @@ class _FinancialIntelligenceDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -1124,7 +1124,7 @@ class _FinancialIntelligenceDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1261,7 +1261,7 @@ class _FinancialIntelligenceDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Column(
             children: [
@@ -1446,7 +1446,7 @@ class _FinancialIntelligenceDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,

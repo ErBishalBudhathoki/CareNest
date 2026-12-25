@@ -182,12 +182,7 @@ class _BauhausSwitchState extends State<BauhausSwitch>
                                   color: thumbBorderColor,
                                   width: 2.0,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: colorScheme.shadow,
-                                    offset: const Offset(2, 2),
-                                  ),
-                                ],
+                                boxShadow: const [],
                               ),
                             ),
                           ),

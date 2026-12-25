@@ -71,7 +71,7 @@ class AnalyticsDashboardView extends ConsumerWidget {
                         color: Theme.of(context).colorScheme.outline,
                         width: 2,
                       ),
-                      boxShadow: const [BauhausDesign.shadowHardSm],
+                      boxShadow: const [],
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -108,7 +108,7 @@ class AnalyticsDashboardView extends ConsumerWidget {
                             color: TerminalTheme.error,
                             width: 2,
                           ),
-                          boxShadow: const [BauhausDesign.shadowHardSm],
+                          boxShadow: const [],
                         ),
                         child: Row(
                           children: [
@@ -292,7 +292,7 @@ class _DashboardStatusStrip extends StatelessWidget {
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Row(
         children: [

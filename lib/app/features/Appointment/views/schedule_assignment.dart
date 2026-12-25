@@ -139,7 +139,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         color: borderColor ?? Theme.of(context).colorScheme.outline,
         width: borderWidth,
       ),
-      boxShadow: const [BauhausDesign.shadowHardXs],
+      boxShadow: const [],
     );
   }
 

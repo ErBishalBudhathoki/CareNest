@@ -89,7 +89,7 @@ class _PayrollAdjustmentsViewState extends ConsumerState<PayrollAdjustmentsView>
               decoration: BoxDecoration(
                 color: cs.surface,
                 border: Border.all(color: cs.onSurface, width: 2),
-                boxShadow: const [BauhausDesign.shadowHardSm],
+                boxShadow: const [],
               ),
               child: Container(
                 decoration: BoxDecoration(

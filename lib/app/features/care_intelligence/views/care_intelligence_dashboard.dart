@@ -365,7 +365,7 @@ class _CareIntelligenceDashboardState
           color: Theme.of(context).colorScheme.outline,
           width: 2,
         ),
-        boxShadow: const [BauhausDesign.shadowHard],
+        boxShadow: const [],
       ),
       child: Padding(
         padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -692,7 +692,7 @@ class _CareIntelligenceDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -845,7 +845,7 @@ class _CareIntelligenceDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Column(
             children: [
@@ -991,7 +991,7 @@ class _CareIntelligenceDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHardSm],
+            boxShadow: const [],
           ),
           child: Column(
             children: [
@@ -1181,7 +1181,7 @@ class _CareIntelligenceDashboardState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: const [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Column(
             children: [
