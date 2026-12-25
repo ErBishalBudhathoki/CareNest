@@ -455,7 +455,9 @@ class _BauhausDateRangePickerDialogState
       fg = TerminalTheme.white;
     } else if (inRange) {
       bg = Theme.of(context).colorScheme.primaryContainer;
-      fg = _highlight;
+      // Lime reads poorly on the light variant's pale container; follow the
+      // theme foreground so the range highlight stays legible in both modes.
+      fg = Theme.of(context).colorScheme.onSurface;
     }
 
     Widget cell = GestureDetector(
