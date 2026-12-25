@@ -3,6 +3,7 @@ import 'package:carenest/app/features/admin/widgets/admin_setup_checklist_card.d
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/constants/themes/app_themes.dart';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 AdminSetupChecklist _checklist(List<AdminSetupStepStatus> statuses) =>
@@ -172,10 +173,10 @@ void main() {
                 .first,
           );
           final headerDecoration = header.decoration as BoxDecoration;
-          expect(headerDecoration.color, BauhausDesign.primary);
+          expect(headerDecoration.color, TerminalTheme.primary);
           expect(
             tester.widget<Text>(find.text('FINISH SETUP')).style?.color,
-            BauhausDesign.textDark,
+            TerminalTheme.bg,
           );
 
           // Next step is bank-details (deep gold role colour), text picks
@@ -188,10 +189,10 @@ void main() {
                 )
                 .first,
           );
-          expect(cta.color, BauhausDesign.primaryDeep);
+          expect(cta.color, TerminalTheme.secondary);
           expect(
             tester.widget<Text>(find.text('NEXT: BANK DETAILS')).style?.color,
-            BauhausDesign.readableOnColor(BauhausDesign.primaryDeep),
+            BauhausDesign.readableOnColor(TerminalTheme.secondary),
           );
 
           // 3D icon assets render on the card.

@@ -6,6 +6,7 @@ import 'package:carenest/app/shared/constants/themes/app_themes.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _StubOnboardingViewModel extends OnboardingViewModel {
@@ -58,10 +59,10 @@ void main() {
               .first,
         );
         final decoration = header.decoration as BoxDecoration;
-        expect(decoration.color, BauhausDesign.primary);
+        expect(decoration.color, TerminalTheme.primary);
         expect(
           tester.widget<Text>(find.text('EMPLOYEE ONBOARDING')).style?.color,
-          BauhausDesign.textDark,
+          TerminalTheme.bg,
         );
 
         // 3D icon assets are rendered on the welcome screen.

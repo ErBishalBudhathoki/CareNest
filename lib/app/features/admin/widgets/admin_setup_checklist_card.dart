@@ -47,7 +47,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
     ),
     'bank-details' => const _StepVisual(
       'assets/icons/command_desk_3d/bank.png',
-      TerminalTheme.muted,
+      // Cobalt keeps the step block and its CTA legible with white ink on
+      // both terminal modes (muted grey failed the contrast floor).
+      TerminalTheme.secondary,
     ),
     'invoicing-email' => const _StepVisual(
       'assets/icons/command_desk_3d/mail.png',

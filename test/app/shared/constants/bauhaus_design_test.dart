@@ -1,6 +1,7 @@
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/constants/themes/app_themes.dart';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -405,13 +406,14 @@ void main() {
     });
 
     test('keeps AppTheme aliases on the canonical theme', () {
+      // AppTheme now delegates to the Dark Kinetic Terminal system.
       expect(
         AppTheme.lightTheme.colorScheme,
-        BauhausDesign.lightTheme.colorScheme,
+        TerminalTheme.lightThemeData.colorScheme,
       );
       expect(
         AppTheme.darkTheme.colorScheme,
-        BauhausDesign.darkTheme.colorScheme,
+        TerminalTheme.themeData.colorScheme,
       );
     });
   });

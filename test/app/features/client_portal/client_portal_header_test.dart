@@ -96,10 +96,11 @@ void main() {
     final style = tester.widget<Text>(find.text('CLIENT DASHBOARD')).style;
     expect(
       style?.fontFamily,
-      contains('BricolageGrotesque'),
+      contains('Archivo'),
       reason:
-          'DESIGN.md sets Bricolage Grotesque for headings. The header was '
-          'calling GoogleFonts.oswald directly, bypassing the text theme.',
+          'DESIGN.md (Dark Kinetic Terminal) sets Archivo for headings. '
+          'The header was calling GoogleFonts.oswald directly, bypassing '
+          'the text theme.',
     );
     await disposeHeader(tester);
   });

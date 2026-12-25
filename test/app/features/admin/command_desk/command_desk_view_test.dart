@@ -10,6 +10,7 @@ import 'package:carenest/app/shared/constants/themes/app_themes.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -221,7 +222,7 @@ void main() {
           );
           final decoration = tile.decoration as BoxDecoration;
           final fill = CommandDeskDomain.invoicingClaims.color;
-          expect(fill, BauhausDesign.primary);
+          expect(fill, TerminalTheme.primary);
           expect(decoration.color, fill);
           expect(decoration.border, isNotNull);
           final text = tester.widget<Text>(find.text('Generate Invoices'));

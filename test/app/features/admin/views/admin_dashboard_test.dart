@@ -1,6 +1,6 @@
 import 'package:carenest/app/features/admin/command_desk/command_desk_registry.dart';
-import 'package:carenest/app/features/admin/command_desk/widgets/command_desk_tile.dart';
 import 'package:carenest/app/features/admin/models/invoicing_email_setup_state.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
 import 'package:carenest/app/features/admin/views/admin_dashboard_view.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
@@ -57,15 +57,16 @@ void main() {
     (tester) async {
       await _pumpDashboard(tester);
 
-      expect(find.text('Get Started'), findsOneWidget);
-      expect(find.text('Quick Actions'), findsOneWidget);
-      // Quick action tiles.
-      expect(find.text('Generate Invoices'), findsOneWidget);
-      expect(find.text('NDIS Claiming'), findsOneWidget);
-      expect(find.text('Payroll Export'), findsOneWidget);
-      expect(find.text('Client List'), findsOneWidget);
-      // Setup checklist + launcher entry.
-      expect(find.text('FINISH SETUP'), findsOneWidget);
+      // Terminal dashboard sections (rebuilt on the Stitch design).
+      expect(find.text('GET STARTED'), findsOneWidget);
+      expect(find.textContaining('QUICK ACTIONS'), findsOneWidget);
+      // Quick action rows (uppercased titles per the design).
+      expect(find.text('GENERATE INVOICES'), findsOneWidget);
+      expect(find.text('NDIS CLAIMING'), findsOneWidget);
+      expect(find.text('PAYROLL EXPORT'), findsOneWidget);
+      expect(find.text('CLIENT LIST'), findsOneWidget);
+      // Setup telemetry strip + launcher row.
+      expect(find.textContaining('FINISH SETUP'), findsOneWidget);
       expect(find.text('COMMAND DESK'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -79,9 +80,9 @@ void main() {
       emailState: InvoicingEmailSetupState.unconfigured,
     );
 
-    expect(find.text('SETUP'), findsOneWidget);
+    expect(find.textContaining('FINISH SETUP'), findsOneWidget);
 
-    await tester.tap(find.text('Generate Invoices'));
+    await tester.tap(find.text('GENERATE INVOICES'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Complete email setup first'), findsOneWidget);
@@ -101,45 +102,45 @@ void main() {
       'dark': AppTheme.darkTheme,
     }.entries) {
       testWidgets(
-        'quick action cards use Bauhaus role colours with contrast text and 3D icons in ${entry.key} theme',
+        'quick action rows use terminal stripes and theme ink in ${entry.key} theme',
         (tester) async {
           await _pumpDashboard(tester, theme: entry.value);
 
-          BoxDecoration tileDecorationOf(String label) {
-            final tile = tester.widget<Container>(
-              find
-                  .ancestor(
-                    of: find.text(label),
-                    matching: find.byType(Container),
-                  )
-                  .first,
-            );
-            return tile.decoration as BoxDecoration;
-          }
-
-          // Cards are filled with the DESIGN.md role colours in both themes;
-          // text uses the contrast-picked ink or paper.
-          final invoicing = CommandDeskDomain.invoicingClaims.color;
-          expect(invoicing, BauhausDesign.primary);
-          expect(tileDecorationOf('Generate Invoices').color, invoicing);
-          expect(
-            tester.widget<Text>(find.text('Generate Invoices')).style?.color,
-            BauhausDesign.readableOnColor(invoicing),
+          // The rebuilt dashboard renders quick actions as striped terminal
+          // rows: a 6px category stripe plus an uppercased display title in
+          // the theme foreground.
+          final row = tester.widget<Container>(
+            find
+                .ancestor(
+                  of: find.text('GENERATE INVOICES'),
+                  matching: find.byType(Container),
+                )
+                .first,
           );
-          final rostering = CommandDeskDomain.rosteringShifts.color;
-          expect(rostering, BauhausDesign.info);
-          expect(tileDecorationOf('Schedule').color, rostering);
+          expect(row.decoration, isNotNull);
+          // The row carries a 6px category stripe in the billing accent.
+          final rowFinder = find
+              .ancestor(
+                of: find.text('GENERATE INVOICES'),
+                matching: find.byWidgetPredicate(
+                  (w) => w is Container && w.decoration != null,
+                ),
+              )
+              .first;
           expect(
-            tester.widget<Text>(find.text('Schedule')).style?.color,
-            BauhausDesign.readableOnColor(rostering),
-          );
-          final images = tester.widgetList<Image>(
             find.descendant(
-              of: find.byType(CommandDeskTile),
-              matching: find.byType(Image),
+              of: rowFinder,
+              matching: find.byWidgetPredicate(
+                (w) => w is Container && w.color == TerminalTheme.lime,
+              ),
             ),
+            findsOneWidget,
           );
-          expect(images, isNotEmpty);
+          final title = tester.widget<Text>(find.text('GENERATE INVOICES'));
+          expect(
+            title.style?.color,
+            entry.value.colorScheme.onSurface,
+          );
 
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();
