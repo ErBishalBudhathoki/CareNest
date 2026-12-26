@@ -897,10 +897,12 @@ class _EmployeeInvoiceGenerationViewState
     return Container(
       margin: const EdgeInsets.only(right: 8, bottom: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
+        // Terminal panel with a lime frame; the old full-lime fill made the
+        // inner ink labels unreadable in light mode.
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(0), // Sharp corners
         border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
+          color: Theme.of(context).colorScheme.primary,
           width: _neoBorderWidth,
         ),
         boxShadow: const [],
@@ -957,7 +959,8 @@ class _EmployeeInvoiceGenerationViewState
         Text(
           title,
           style: TerminalTheme.display(
-            color: Theme.of(context).colorScheme.surface,
+            // Section labels sit on the panel now, so follow the ink.
+            color: Theme.of(context).colorScheme.onSurface,
             size: 20,
             weight: FontWeight.w700,
             letterSpacing: 1.2,

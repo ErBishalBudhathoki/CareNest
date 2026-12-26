@@ -722,13 +722,15 @@ class _AutomaticInvoiceGenerationViewState
       child: Container(
         padding: const EdgeInsets.all(BauhausDesign.space3),
         decoration: BoxDecoration(
+          // Theme-aware panel fill: the dark card constant read as
+          // dark-on-dark against light-mode ink.
           color: value
-              ? TerminalTheme.surfaceOffWhite
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
               : Theme.of(context).colorScheme.surface,
           border: Border.all(
             color: value
-                ? TerminalTheme.primary
-                : Theme.of(context).colorScheme.onSurface,
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outline,
             width: value ? 2 : 1.5,
           ),
           boxShadow: const [],
