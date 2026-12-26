@@ -107,7 +107,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          boxShadow: [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

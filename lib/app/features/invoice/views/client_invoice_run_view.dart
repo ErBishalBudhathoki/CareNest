@@ -784,7 +784,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
       decoration: BoxDecoration(
         color: selected ? TerminalTheme.info : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
+        boxShadow: const [],
       ),
       child: Material(
         color: Colors.transparent,

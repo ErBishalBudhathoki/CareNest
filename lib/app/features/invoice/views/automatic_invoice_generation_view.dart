@@ -933,7 +933,7 @@ class _AutomaticInvoiceGenerationViewState
 
   Widget _buildGenerateButton() {
     return Container(
-      decoration: BoxDecoration(boxShadow: const [BauhausDesign.shadowHard]),
+      decoration: BoxDecoration(boxShadow: const []),
       child: BauhausActionButton(
         text: AppLocalizations.of(
           context,

@@ -250,7 +250,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
                 color: Theme.of(context).colorScheme.outline,
                 width: 1.5,
               ),
-              boxShadow: const [BauhausDesign.shadowSoft],
+              boxShadow: const [],
             ),
             child: TextField(
               controller: _searchController,
@@ -307,7 +307,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
               color: Theme.of(context).colorScheme.outline,
               width: 1.5,
             ),
-            boxShadow: const [BauhausDesign.shadowSoft],
+            boxShadow: const [],
           ),
           child: IconButton(
             icon: const Icon(Icons.sort_by_alpha),
@@ -382,7 +382,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
                 // black card with black text).
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                boxShadow: const [BauhausDesign.shadowSoft],
+                boxShadow: const [],
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline,
                   width: 1,

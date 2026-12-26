@@ -240,7 +240,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                     color: Theme.of(context).colorScheme.outline,
                     width: 1.5,
                   ),
-                  boxShadow: const [BauhausDesign.shadowSoft],
+                  boxShadow: const [],
                 ),
                 child: TextField(
                   controller: _searchController,
@@ -300,7 +300,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                   color: Theme.of(context).colorScheme.outline,
                   width: 1.5,
                 ),
-                boxShadow: const [BauhausDesign.shadowSoft],
+                boxShadow: const [],
               ),
               child: IconButton(
                 icon: const Icon(Icons.sort_by_alpha),

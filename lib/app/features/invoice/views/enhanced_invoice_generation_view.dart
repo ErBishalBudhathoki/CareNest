@@ -2252,7 +2252,7 @@ class _EnhancedInvoiceGenerationViewState
                       : TerminalTheme.line,
                   width: BauhausDesign.neoBorderWidth,
                 ),
-                boxShadow: const [BauhausDesign.shadowNeoButton],
+                boxShadow: const [],
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,

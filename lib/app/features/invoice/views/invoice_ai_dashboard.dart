@@ -149,7 +149,7 @@ class InvoiceAIDashboard extends ConsumerWidget {
           width: 2,
         ),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        boxShadow: [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         children: [
@@ -310,7 +310,7 @@ class InvoiceAIDashboard extends ConsumerWidget {
           width: 2,
         ),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        boxShadow: [BauhausDesign.shadowHardXs],
+        boxShadow: const [],
       ),
       child: Row(
         children: [
@@ -371,7 +371,7 @@ class InvoiceAIDashboard extends ConsumerWidget {
             width: 2,
           ),
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          boxShadow: [BauhausDesign.shadowHardXs],
+          boxShadow: const [],
         ),
         child: IntrinsicHeight(
           child: Row(
@@ -726,7 +726,7 @@ class _QuickGenerateWidgetState extends ConsumerState<_QuickGenerateWidget> {
           width: 2,
         ),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        boxShadow: [BauhausDesign.shadowHardSm],
+        boxShadow: const [],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

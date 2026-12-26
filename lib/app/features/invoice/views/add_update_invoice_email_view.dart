@@ -428,7 +428,7 @@ class _AddUpdateInvoicingEmailViewState
       border: Border.fromBorderSide(
         BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 2),
       ),
-      boxShadow: [BauhausDesign.shadowHardSm],
+      boxShadow: const [],
     );
   }
 

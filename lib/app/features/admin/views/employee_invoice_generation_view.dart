@@ -756,7 +756,7 @@ class _EmployeeInvoiceGenerationViewState
             color: Theme.of(context).colorScheme.outline,
             width: 2,
           ),
-          boxShadow: [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -807,7 +807,7 @@ class _EmployeeInvoiceGenerationViewState
               color: Theme.of(context).colorScheme.outline,
               width: 2,
             ),
-            boxShadow: [BauhausDesign.shadowHard],
+            boxShadow: const [],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

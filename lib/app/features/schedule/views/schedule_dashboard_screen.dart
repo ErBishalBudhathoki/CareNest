@@ -1548,7 +1548,7 @@ class _CreateShiftDialogState extends ConsumerState<_CreateShiftDialog> {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          boxShadow: [BauhausDesign.shadowHard],
+          boxShadow: const [],
         ),
         child: Form(
           key: _formKey,
