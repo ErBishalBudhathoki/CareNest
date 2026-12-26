@@ -127,19 +127,22 @@ class _PriceChangeConsentsViewState
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(16),
-                      itemCount: state.campaigns.length,
+                      itemCount: state.campaigns.length + 1,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) => _CampaignCard(
-                        campaign: state.campaigns[index],
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => PriceChangeCampaignDetailView(
-                              campaignId: state.campaigns[index].id,
+                      itemBuilder: (context, index) => index == 0
+                          ? _ConsentTelemetry(campaigns: state.campaigns)
+                          : _CampaignCard(
+                              campaign: state.campaigns[index - 1],
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      PriceChangeCampaignDetailView(
+                                        campaignId: state.campaigns[index - 1].id,
+                                      ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
                     ),
                   ),
           ),
@@ -173,67 +176,180 @@ class _CampaignCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final s = campaign.consentSummary;
-    return BauhausCard(
-      onTap: onTap,
+    return Material(
+      color: cs.surface,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(border: Border.all(color: cs.outline)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                color: cs.surfaceContainerHighest,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: cs.outline)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        campaign.title.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TerminalTheme.mono(
+                          size: 12,
+                          weight: FontWeight.w700,
+                          color: cs.primary,
+                        ),
+                      ),
+                    ),
+                    _StatusChip(status: campaign.status),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${l10n.priceConsentsEffective}: '
+                            '${campaign.effectiveDate != null ? DateFormat.yMMMd().format(campaign.effectiveDate!.toLocal()).toUpperCase() : '—'}',
+                            style: TerminalTheme.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'CONSENTED ${s.consented}  •  DECLINED ${s.declined}  •  PENDING ${s.pending}  •  TOTAL ${s.total}',
+                            style: TerminalTheme.mono(
+                              size: 10,
+                              weight: FontWeight.w700,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: cs.primary),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConsentTelemetry extends StatelessWidget {
+  final List<PriceChangeCampaignItem> campaigns;
+  const _ConsentTelemetry({required this.campaigns});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final pending = campaigns.fold<int>(
+      0,
+      (sum, c) => sum + c.consentSummary.pending,
+    );
+    final dates = campaigns
+        .map((c) => c.effectiveDate)
+        .whereType<DateTime>()
+        .toList();
+    dates.sort();
+    final effective = dates.isEmpty
+        ? '—'
+        : DateFormat('dd MMM yyyy')
+              .format(dates.first.toLocal())
+              .toUpperCase();
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border.all(color: cs.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: cs.surfaceContainerHighest,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: cs.outline)),
+            ),
+            child: Text(
+              'CONSENT TELEMETRY',
+              style: TerminalTheme.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                color: cs.primary,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _tile(context, 'PENDING', '$pending'),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _tile(context, 'CAMPAIGNS', '${campaigns.length}'),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _tile(context, 'EFFECTIVE', effective, highlight: true),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext context, String label, String value,
+      {bool highlight = false}) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLowest,
+        border: Border.all(color: highlight ? cs.primary : cs.outline),
+      ),
+      padding: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              _StatusChip(status: campaign.status),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  campaign.title,
-                  style: TerminalTheme.textTheme(context).titleMedium
-                      ?.copyWith(
-                        color: cs.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
           Text(
-            '${l10n.priceConsentsEffective}: '
-            '${campaign.effectiveDate != null ? DateFormat.yMMMd().format(campaign.effectiveDate!.toLocal()) : '—'}'
-            '  •  ${s.total} ${l10n.priceConsentsParticipants}',
-            style: TerminalTheme.neoMonoStyle(
-              context,
-              color: cs.onSurfaceVariant,
-              fontSize: 12,
+            label,
+            style: TerminalTheme.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: highlight ? cs.primary : cs.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              BauhausChip(
-                label: '${l10n.priceConsentsAgreed} ${s.consented}',
-                variant: BauhausChipVariant.success,
-                size: BauhausChipSize.small,
-              ),
-              BauhausChip(
-                label: '${l10n.priceConsentsDeclined} ${s.declined}',
-                variant: BauhausChipVariant.error,
-                size: BauhausChipSize.small,
-              ),
-              BauhausChip(
-                label: '${l10n.priceConsentsPending} ${s.pending}',
-                variant: BauhausChipVariant.warning,
-                size: BauhausChipSize.small,
-              ),
-              if (s.noResponse > 0)
-                BauhausChip(
-                  label: '${l10n.priceConsentsNoResponse} ${s.noResponse}',
-                  variant: BauhausChipVariant.neutral,
-                  size: BauhausChipSize.small,
-                ),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TerminalTheme.mono(
+              size: 16,
+              weight: FontWeight.w700,
+              color: highlight ? cs.primary : cs.onSurface,
+            ),
           ),
         ],
       ),
@@ -659,91 +775,152 @@ class _ConsentRowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final (label, variant) = switch (row.status) {
-      'consented' => (l10n.priceConsentsAgreed, BauhausChipVariant.success),
-      'declined' => (l10n.priceConsentsDeclined, BauhausChipVariant.error),
-      'no_response' => (
-        l10n.priceConsentsNoResponse,
-        BauhausChipVariant.neutral,
+    final (label, fg, bg) = switch (row.status) {
+      'consented' => (
+        l10n.priceConsentsAgreed.toUpperCase(),
+        cs.onPrimary,
+        cs.primary,
       ),
-      _ => (l10n.priceConsentsPending, BauhausChipVariant.warning),
+      'declined' => (
+        l10n.priceConsentsDeclined.toUpperCase(),
+        cs.onError,
+        cs.error,
+      ),
+      'no_response' => (
+        l10n.priceConsentsNoResponse.toUpperCase(),
+        cs.onSurfaceVariant,
+        cs.surfaceContainerHighest,
+      ),
+      _ => (
+        l10n.priceConsentsPending.toUpperCase(),
+        cs.onTertiary,
+        cs.tertiary,
+      ),
     };
-    return BauhausCard(
-      padding: const EdgeInsets.all(12),
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border.all(color: cs.outline),
+      ),
       margin: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  // Name (first + last) only — never ids or emails.
-                  row.clientName ?? l10n.priceConsentsUnknownParticipant,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: cs.onSurface,
-                        fontWeight: FontWeight.w700,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 6, color: bg),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            // Name (first + last) only — never ids or emails.
+                            (row.clientName ??
+                                    l10n.priceConsentsUnknownParticipant)
+                                .toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TerminalTheme.display(
+                              size: 14,
+                              weight: FontWeight.w700,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            [
+                              if (row.method != null) row.method!,
+                              if (row.recordedBy?.name != null)
+                                row.recordedBy!.name!,
+                              if (row.respondedAt != null)
+                                DateFormat.yMMMd()
+                                    .add_jm()
+                                    .format(row.respondedAt!.toLocal()),
+                            ].where((s) => s.isNotEmpty).join('  •  '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TerminalTheme.mono(
+                              size: 10,
+                              weight: FontWeight.w500,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                          if (row.evidenceNote != null &&
+                              row.evidenceNote!.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              row.evidenceNote!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TerminalTheme.mono(
+                                size: 10,
+                                weight: FontWeight.w500,
+                                color: cs.onSurfaceVariant.withValues(
+                                  alpha: 0.7,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  [
-                    if (row.method != null) row.method!,
-                    if (row.recordedBy?.name != null) row.recordedBy!.name!,
-                    if (row.respondedAt != null)
-                      DateFormat.yMMMd().add_jm().format(
-                        row.respondedAt!.toLocal(),
-                      ),
-                  ].where((s) => s.isNotEmpty).join('  •  '),
-                  style: TerminalTheme.neoMonoStyle(
-                    context,
-                    color: cs.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (row.evidenceNote != null &&
-                    row.evidenceNote!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    row.evidenceNote!,
-                    style: TerminalTheme.neoMonoStyle(
-                      context,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.7),
-                      fontSize: 11,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              BauhausChip(
-                label: label,
-                variant: variant,
-                size: BauhausChipSize.small,
-              ),
-              if (onRecord != null) ...[
-                const SizedBox(height: 6),
-                BauhausActionButton(
-                  text: l10n.priceConsentsRecord,
-                  isOutlined: true,
-                  isSmall: true,
-                  onPressed: onRecord,
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          color: bg,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          child: Text(
+                            label,
+                            style: TerminalTheme.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: fg,
+                            ),
+                          ),
+                        ),
+                        if (onRecord != null) ...[
+                          const SizedBox(height: 6),
+                          Material(
+                            color: cs.surfaceContainerHighest,
+                            child: InkWell(
+                              onTap: onRecord,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: cs.outline),
+                                ),
+                                child: Text(
+                                  l10n.priceConsentsRecord.toUpperCase(),
+                                  style: TerminalTheme.mono(
+                                    size: 10,
+                                    weight: FontWeight.w700,
+                                    color: cs.onSurface,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ],
-          ),
-        ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
