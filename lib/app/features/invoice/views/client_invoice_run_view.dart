@@ -161,60 +161,31 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Select Billing Period',
-              style: TerminalTheme.textTheme(context).headlineMedium,
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            Text(
-              'Worked shifts are split into NDIS time bands (weekday day, '
-              'evening, night, Saturday, Sunday, public holiday) with breaks '
-              'deducted, priced against band-specific support items and NDIS '
-              'caps. SIL clients are billed from their roster of care.',
-              style: TerminalTheme.textTheme(context).bodyMedium,
-            ),
-            const SizedBox(height: BauhausDesign.space5),
+            _buildPeriodStrip(context, colorScheme),
+            const SizedBox(height: BauhausDesign.space3),
             Wrap(
               spacing: BauhausDesign.space2,
               runSpacing: BauhausDesign.space2,
               children: [
                 _presetChip('THIS WEEK', PayrollExportPreset.thisWeek),
                 _presetChip('LAST WEEK', PayrollExportPreset.lastWeek),
-                _presetChip('THIS FORTNIGHT', PayrollExportPreset.thisFortnight),
-                _presetChip('LAST FORTNIGHT', PayrollExportPreset.lastFortnight),
+                _presetChip(
+                  'THIS FORTNIGHT',
+                  PayrollExportPreset.thisFortnight,
+                ),
+                _presetChip(
+                  'LAST FORTNIGHT',
+                  PayrollExportPreset.lastFortnight,
+                ),
                 _presetChip('THIS MONTH', PayrollExportPreset.thisMonth),
                 _presetChip('LAST MONTH', PayrollExportPreset.lastMonth),
                 _presetChip('CUSTOM', PayrollExportPreset.custom),
               ],
             ),
             const SizedBox(height: BauhausDesign.space5),
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space5),
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                border: Border.all(color: colorScheme.outline, width: 2),
-                boxShadow: const [],
-              ),
-              child: Column(
-                children: [
-                  _dateSelector(
-                    context,
-                    'FROM',
-                    _fromDate,
-                    () => _pickDate(true),
-                  ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  Icon(Icons.arrow_downward, color: colorScheme.onSurface),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _dateSelector(
-                    context,
-                    'TO',
-                    _toDate,
-                    () => _pickDate(false),
-                  ),
-                ],
-              ),
-            ),
+            _buildTelemetry(context, colorScheme, result),
+            const SizedBox(height: BauhausDesign.space4),
+            _buildClientRows(context, colorScheme, result),
             const SizedBox(height: BauhausDesign.space5),
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space4),
@@ -309,10 +280,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                     height: 52,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: TerminalTheme.info,
-                        foregroundColor: BauhausDesign.readableOnColor(
-                          TerminalTheme.info,
-                        ),
+                        backgroundColor: TerminalTheme.primary,
+                        foregroundColor: TerminalTheme.bg,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
@@ -333,22 +302,33 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                                 TerminalTheme.info,
                               ),
                             )
-                          : Text(
-                              'GENERATE INVOICES',
-                              style: TerminalTheme.display(
-                                size: 16,
-                                weight: FontWeight.bold,
-                                letterSpacing: 1.0,
-                              ),
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.receipt_long, size: 18),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'GENERATE INVOICES',
+                                  style: TerminalTheme.display(
+                                    size: 14,
+                                    weight: FontWeight.w800,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                              ],
                             ),
                     ),
                   ),
                 ),
               ],
             ),
-            if (result != null) ...[
-              const SizedBox(height: BauhausDesign.space6),
-              _buildResult(context, result),
+            if (result != null && result.warnings.isNotEmpty) ...[
+              const SizedBox(height: BauhausDesign.space5),
+              for (final warning in result.warnings)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
+                  child: _buildWarningCard(context, warning),
+                ),
             ],
             const SizedBox(height: BauhausDesign.space6),
           ],
@@ -357,148 +337,339 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
     );
   }
 
-  Widget _buildResult(BuildContext context, ClientInvoiceRunResult result) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
-    final summary = result.summary;
+  // ── Terminal redesign (Stitch: CLIENT INVOICE RUN) ───────────────────────
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (result.preview)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            margin: const EdgeInsets.only(bottom: BauhausDesign.space3),
-            decoration: BoxDecoration(
-              color: TerminalTheme.warning,
-              border: Border.all(color: TerminalTheme.textDark, width: 2),
-            ),
-            child: Text(
-              'PREVIEW ONLY - nothing has been saved. Tap GENERATE INVOICES '
-              'to create these invoices.',
-              style: TerminalTheme.display(
-                size: 11,
-                weight: FontWeight.w800,
-                color: TerminalTheme.textDark,
-              ),
-            ),
+  void _shiftPeriod(int direction) {
+    setState(() {
+      final span = _toDate.difference(_fromDate).inDays + 1;
+      final shift = Duration(days: direction * span);
+      _fromDate = _fromDate.add(shift);
+      _toDate = _toDate.add(shift);
+    });
+  }
+
+  Widget _buildPeriodStrip(BuildContext context, ColorScheme scheme) {
+    final fmt = DateFormat('dd MMM yyyy').format;
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border.all(color: scheme.outline),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Row(
+        children: [
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _shiftPeriod(-1),
+            icon: Icon(Icons.chevron_left, color: scheme.primary),
           ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: const [],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          Expanded(
+            child: InkWell(
+              onTap: () => _pickDate(true),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'SUMMARY ${result.from} to ${result.to}',
-                      style: TerminalTheme.display(
-                        size: 15,
-                        weight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                        color: colorScheme.onSurface,
-                      ),
+                  Text(
+                    '${fmt(_fromDate).toUpperCase()} - ${fmt(_toDate).toUpperCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TerminalTheme.mono(
+                      size: 13,
+                      weight: FontWeight.w700,
+                      color: scheme.onSurface,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: result.isRegistered
-                          ? TerminalTheme.success
-                          : TerminalTheme.warning,
-                      border: Border.all(color: colorScheme.outline, width: 1),
-                    ),
-                    child: Text(
-                      result.isRegistered
-                          ? 'NDIS REGISTERED'
-                          : 'UNREGISTERED (${result.registrationStatus})',
-                      style: TerminalTheme.display(
-                        size: 8,
-                        weight: FontWeight.w800,
-                        color: BauhausDesign.readableOnColor(
-                          result.isRegistered
-                              ? TerminalTheme.success
-                              : TerminalTheme.warning,
-                        ),
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'BILLING PERIOD // TAP TO EDIT',
+                    style: TerminalTheme.mono(
+                      size: 9,
+                      weight: FontWeight.w700,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: BauhausDesign.space2),
-              Text(
-                '${summary.clientsConsidered} client(s) considered · '
-                '${summary.invoicesGenerated} generated · '
-                '${summary.invoicesExisting} already billed · '
-                '${summary.invoicesFailed} failed · '
-                '${summary.invoicesPreview} previewed · '
-                '${summary.silInvoices} SIL',
-                style: TerminalTheme.display(
-                  size: 11,
-                  weight: FontWeight.w600,
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.35,
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _shiftPeriod(1),
+            icon: Icon(Icons.chevron_right, color: scheme.primary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTelemetry(
+    BuildContext context,
+    ColorScheme scheme,
+    ClientInvoiceRunResult? result,
+  ) {
+    final summary = result?.summary;
+    final registered = result?.isRegistered ?? false;
+    final shifts = summary?.lineItems ?? 0;
+    final clients = summary?.clientsWithInvoices ?? 0;
+    final total = summary?.totalAmount ?? 0;
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border.all(color: scheme.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              border: Border(bottom: BorderSide(color: scheme.outline)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'BATCH TELEMETRY SUMMARY',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TerminalTheme.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: scheme.primary,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${summary.lineItems} line item(s) · total ${currency.format(summary.totalAmount)} · '
-                '${summary.warnings} warning(s)',
-                style: TerminalTheme.display(
+                Container(
+                  color: registered ? scheme.primary : scheme.tertiary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    registered ? 'NDIS_PROD_A' : 'UNREGISTERED',
+                    style: TerminalTheme.mono(
+                      size: 9,
+                      weight: FontWeight.w700,
+                      color: registered ? scheme.onPrimary : scheme.onTertiary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _telemetryTile(context, 'CLIENTS', '$clients'),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _telemetryTile(context, 'SHIFTS', '$shifts'),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _telemetryTile(
+                    context,
+                    'EST. TOTAL',
+                    currency.format(total),
+                    highlight: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _telemetryTile(
+    BuildContext context,
+    String label,
+    String value, {
+    bool highlight = false,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        border: Border.all(color: highlight ? scheme.primary : scheme.outline),
+      ),
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TerminalTheme.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: highlight ? scheme.primary : scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TerminalTheme.mono(
+              size: 18,
+              weight: FontWeight.w700,
+              color: highlight ? scheme.primary : scheme.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClientRows(
+    BuildContext context,
+    ColorScheme scheme,
+    ClientInvoiceRunResult? result,
+  ) {
+    final invoices = result?.invoices ?? const <ClientInvoiceRunInvoice>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'BILLABLE CLIENTS [${invoices.length.toString().padLeft(2, '0')}]',
+                style: TerminalTheme.mono(
                   size: 11,
                   weight: FontWeight.w700,
-                  color: colorScheme.onSurface,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        if (result.warnings.isNotEmpty) ...[
-          const SizedBox(height: BauhausDesign.space4),
-          Text(
-            'WARNINGS',
-            style: TerminalTheme.display(
-              size: 11,
-              weight: FontWeight.w800,
-              letterSpacing: 0.6,
-              color: colorScheme.onSurface,
+        const SizedBox(height: 8),
+        if (invoices.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              border: Border.all(color: scheme.outline),
             ),
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          for (final warning in result.warnings) ...[
-            _buildWarningCard(context, warning),
-            const SizedBox(height: BauhausDesign.space2),
-          ],
-        ],
-        if (result.invoices.isNotEmpty) ...[
-          const SizedBox(height: BauhausDesign.space4),
-          Text(
-            'INVOICES',
-            style: TerminalTheme.display(
-              size: 11,
-              weight: FontWeight.w800,
-              letterSpacing: 0.6,
-              color: colorScheme.onSurface,
+            child: Text(
+              'Run a preview to populate billable clients for the period.',
+              style: TerminalTheme.display(
+                size: 12,
+                weight: FontWeight.w500,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          for (final invoice in result.invoices) ...[
-            _buildInvoiceCard(context, invoice),
-            const SizedBox(height: BauhausDesign.space3),
+          )
+        else
+          for (final invoice in invoices) ...[
+            _clientRow(context, invoice),
+            const SizedBox(height: 8),
           ],
-        ],
       ],
+    );
+  }
+
+  Widget _clientRow(BuildContext context, ClientInvoiceRunInvoice invoice) {
+    final scheme = Theme.of(context).colorScheme;
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+    final hours = invoice.lineItems.fold<double>(
+      0,
+      (sum, line) => sum + line.quantity,
+    );
+    final stripe = switch (invoice.status) {
+      'generated' => scheme.primary,
+      'preview' => scheme.secondary,
+      'failed' => scheme.error,
+      _ => scheme.onSurfaceVariant,
+    };
+    final label = switch (invoice.status) {
+      'generated' => 'GENERATED',
+      'preview' => 'PREVIEW',
+      'failed' => 'FAILED',
+      _ => invoice.status.toUpperCase(),
+    };
+    return Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border.all(color: scheme.outline),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 6, color: stripe),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            invoice.clientName.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TerminalTheme.display(
+                              size: 14,
+                              weight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${invoice.clientEmail} // ${invoice.kind == 'sil' ? 'SIL' : 'NDIS'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TerminalTheme.mono(
+                              size: 10,
+                              weight: FontWeight.w500,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${hours.toStringAsFixed(1)} SHIFTS',
+                          style: TerminalTheme.mono(
+                            size: 10,
+                            weight: FontWeight.w700,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          currency.format(invoice.totalAmount),
+                          style: TerminalTheme.mono(
+                            size: 14,
+                            weight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -545,168 +716,6 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                 color: colorScheme.onSurfaceVariant,
                 height: 1.35,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInvoiceCard(
-    BuildContext context,
-    ClientInvoiceRunInvoice invoice,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
-    final statusColor = switch (invoice.status) {
-      'generated' => TerminalTheme.success,
-      'existing' => TerminalTheme.info,
-      'failed' => TerminalTheme.error,
-      _ => TerminalTheme.warning,
-    };
-    final statusInk = BauhausDesign.readableOnColor(statusColor);
-    final kindLabel = invoice.kind == 'sil' ? 'SIL' : 'NDIS';
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: BoxDecoration(
-              color: statusColor,
-              border: Border(
-                bottom: BorderSide(color: statusInk, width: 2),
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    invoice.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.display(
-                      size: 12,
-                      weight: FontWeight.w800,
-                      color: statusInk,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space2),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusInk,
-                    border: Border.all(color: statusInk, width: 1.5),
-                  ),
-                  child: Text(
-                    '$kindLabel · ${invoice.status.toUpperCase()}',
-                    style: TerminalTheme.display(
-                      size: 8,
-                      weight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (invoice.invoiceNumber != null ||
-                    invoice.rosterOfCareId != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      invoice.invoiceNumber != null
-                          ? 'Invoice ${invoice.invoiceNumber}'
-                          : 'Roster of care ${invoice.rosterOfCareId}',
-                      style: TerminalTheme.display(
-                        size: 11,
-                        weight: FontWeight.w700,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                if (invoice.error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      invoice.error!,
-                      style: TerminalTheme.display(
-                        size: 10,
-                        weight: FontWeight.w700,
-                        color: TerminalTheme.error,
-                      ),
-                    ),
-                  ),
-                for (final line in invoice.lineItems)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${line.timeBand.isNotEmpty ? '${line.timeBand} · ' : ''}'
-                            '${line.supportItemNumber} ${line.supportItemName}',
-                            style: TerminalTheme.display(
-                              size: 10,
-                              weight: FontWeight.w600,
-                              color: colorScheme.onSurfaceVariant,
-                              height: 1.3,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: BauhausDesign.space2),
-                        Text(
-                          '${line.quantity.toStringAsFixed(2)} h × '
-                          '${currency.format(line.unitPrice)} = '
-                          '${currency.format(line.totalPrice)}',
-                          style: TerminalTheme.display(
-                            size: 10,
-                            weight: FontWeight.w700,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (invoice.kind == 'sil' && invoice.status == 'preview')
-                  Text(
-                    'SIL invoice will be generated from the roster of care.',
-                    style: TerminalTheme.display(
-                      size: 10,
-                      weight: FontWeight.w600,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                const SizedBox(height: 4),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'Total ${currency.format(invoice.totalAmount)}',
-                    style: TerminalTheme.display(
-                      size: 12,
-                      weight: FontWeight.w800,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
         ],

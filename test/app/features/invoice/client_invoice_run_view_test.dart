@@ -116,11 +116,12 @@ void main() {
 
     expect(fake.calls, hasLength(1));
     expect(fake.calls.first['persist'], false);
-    expect(find.textContaining('PREVIEW ONLY'), findsOneWidget);
-    expect(find.text('Ada Nguyen'), findsOneWidget);
-    expect(find.textContaining('Saturday'), findsWidgets);
+    // Redesigned layout: telemetry strip, billable client rows, warnings.
+    expect(find.text('BATCH TELEMETRY SUMMARY'), findsOneWidget);
+    expect(find.text('ADA NGUYEN'), findsOneWidget);
+    expect(find.textContaining('ada@example.com'), findsWidgets);
     expect(find.text('PRICE_CAPPED'), findsOneWidget);
-    expect(find.textContaining('UNREGISTERED (unregistered)'), findsOneWidget);
+    expect(find.text('UNREGISTERED'), findsOneWidget);
   });
 
   testWidgets('generate uses persist=true and passes the override reason', (
