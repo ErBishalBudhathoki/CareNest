@@ -202,8 +202,8 @@ class _ClientPortalDashboardBodyState
       SnackBar(
         content: Text(message),
         backgroundColor: isSuccess
-            ? TerminalTheme.success
-            : TerminalTheme.error,
+            ? TerminalTheme.successFor(context)
+            : TerminalTheme.errorFor(context),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -240,7 +240,7 @@ class _ClientPortalDashboardBodyState
             ),
           )
         : RefreshIndicator(
-            color: TerminalTheme.primary,
+            color: TerminalTheme.primaryFor(context),
             backgroundColor: Theme.of(context).colorScheme.surface,
             onRefresh: () async {
               if (widget.clientId != null) {
@@ -260,6 +260,19 @@ class _ClientPortalDashboardBodyState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildStatusHero(
+                    context,
+                    todayAppointments,
+                    upcomingAppointments,
+                  ),
+                  const SizedBox(height: BauhausDesign.space4),
+                  _buildClientMetricsGrid(
+                    context,
+                    todayAppointments,
+                    upcomingAppointments,
+                    invoicesState,
+                  ),
+                  const SizedBox(height: BauhausDesign.space6),
                   if (widget.showHeroHeader) ...[
                     _buildHeader(context),
                     const SizedBox(height: BauhausDesign.space6),
@@ -276,6 +289,9 @@ class _ClientPortalDashboardBodyState
                   if (_perm((p) => p.viewAppointments))
                     _buildTodayAppointmentsSection(context, todayAppointments),
                   if (_perm((p) => p.viewAppointments))
+                    const SizedBox(height: BauhausDesign.space6),
+                  _buildRecentActivityPanel(context, state.dashboard),
+                  if (_perm((p) => p.viewLocation))
                     const SizedBox(height: BauhausDesign.space6),
                   if (_perm((p) => p.viewLocation))
                     _buildWorkerLocationSection(
@@ -322,6 +338,331 @@ class _ClientPortalDashboardBodyState
     return SafeArea(child: content);
   }
 
+  /// Stitch design status hero: primary-container card with the live visit
+  /// state, worker name and an ACTIVE/SCHEDULED/IDLE chip.
+  Widget _buildStatusHero(
+    BuildContext context,
+    List<TodayAppointment> todayAppointments,
+    List<UpcomingAppointment> upcomingAppointments,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final inProgress = todayAppointments.where(
+      (a) => a.status.toLowerCase() == 'in_progress',
+    );
+    final scheduledToday = todayAppointments.where(
+      (a) => a.status.toLowerCase() == 'scheduled',
+    );
+
+    String title;
+    String subtitle;
+    String chip;
+    Color chipBg;
+
+    if (inProgress.isNotEmpty) {
+      final appt = inProgress.first;
+      title = 'SERVICE IN PROGRESS';
+      subtitle = '${appt.workerName} • ${appt.serviceName}';
+      chip = 'ACTIVE';
+      chipBg = t.lime;
+    } else if (scheduledToday.isNotEmpty) {
+      final appt = scheduledToday.first;
+      title = 'NEXT VISIT TODAY';
+      subtitle = '${appt.startTime} • ${appt.workerName}';
+      chip = 'SCHEDULED';
+      chipBg = t.lime;
+    } else if (upcomingAppointments.isNotEmpty) {
+      final appt = upcomingAppointments.first;
+      title = 'NEXT VISIT';
+      subtitle = '${appt.date} ${appt.startTime} • ${appt.workerName}';
+      chip = 'SCHEDULED';
+      chipBg = t.lime;
+    } else {
+      title = 'NO ACTIVE VISIT';
+      subtitle = 'Newly assigned shifts appear here automatically';
+      chip = 'IDLE';
+      chipBg = t.muted;
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: t.primaryContainer,
+        border: Border.all(color: t.lime, width: 1),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.local_shipping, color: t.lime, size: 26),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(size: 14, weight: FontWeight.w800),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w700,
+                    color: t.lime,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            color: chipBg,
+            child: Text(
+              chip,
+              style: t.mono(
+                size: 10,
+                weight: FontWeight.w800,
+                color: t.onPrimary,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Stitch design 2×2 metric grid — same card anatomy as the concept,
+  /// populated with real client-portal data only.
+  Widget _buildClientMetricsGrid(
+    BuildContext context,
+    List<TodayAppointment> todayAppointments,
+    List<UpcomingAppointment> upcomingAppointments,
+    AsyncValue<List<ClientInvoice>> invoicesState,
+  ) {
+    final t = TerminalTheme.forContext(context);
+
+    final nextToday = todayAppointments.where(
+      (a) => a.status.toLowerCase() != 'completed',
+    );
+    final nextVisitValue = nextToday.isNotEmpty
+        ? nextToday.first.startTime
+        : (upcomingAppointments.isNotEmpty
+              ? upcomingAppointments.first.startTime
+              : '--:--');
+    final nextVisitLabel = nextToday.isNotEmpty
+        ? 'TODAY'
+        : (upcomingAppointments.isNotEmpty
+              ? upcomingAppointments.first.date
+              : 'NO VISITS');
+    final nextVisitService = nextToday.isNotEmpty
+        ? nextToday.first.serviceName
+        : (upcomingAppointments.isNotEmpty
+              ? upcomingAppointments.first.serviceName
+              : '—');
+
+    const unpaidStatuses = {'pending', 'unpaid', 'overdue', 'due'};
+    double outstanding = 0;
+    for (final invoice in invoicesState.value ?? const <ClientInvoice>[]) {
+      final status = (invoice.financialSummary['status'] ?? '')
+          .toString()
+          .toLowerCase();
+      if (unpaidStatuses.contains(status)) {
+        outstanding +=
+            double.tryParse(
+              invoice.financialSummary['totalAmount']?.toString() ?? '',
+            ) ??
+            0;
+      }
+    }
+
+    Widget card({
+      required String label,
+      required IconData icon,
+      required String value,
+      required String caption,
+      String? footer,
+    }) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: t.card,
+          border: Border.all(color: t.line, width: 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      letterSpacing: 0.9,
+                      color: t.muted,
+                    ),
+                  ),
+                ),
+                Icon(icon, size: 14, color: t.lime),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.display(size: 20, weight: FontWeight.w800),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(size: 9, color: t.muted),
+            ),
+            if (footer != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                footer.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(size: 9, weight: FontWeight.w700, color: t.lime),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: card(
+                label: 'NEXT VISIT',
+                icon: Icons.schedule,
+                value: nextVisitValue,
+                caption: nextVisitLabel,
+                footer: nextVisitService,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: card(
+                label: 'TODAY',
+                icon: Icons.event_available,
+                value: '${todayAppointments.length}',
+                caption: 'VISITS SCHEDULED',
+                footer: todayAppointments.isEmpty
+                    ? 'CLEAR'
+                    : '${todayAppointments.where((a) => a.status.toLowerCase() == 'completed').length} DONE',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: card(
+                label: 'UPCOMING',
+                icon: Icons.date_range,
+                value: '${upcomingAppointments.length}',
+                caption: 'SCHEDULED',
+                footer: upcomingAppointments.isEmpty
+                    ? 'NONE'
+                    : 'NEXT: ${upcomingAppointments.first.date}',
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: card(
+                label: 'OUTSTANDING',
+                icon: Icons.payments_outlined,
+                value: '\$${outstanding.toStringAsFixed(0)}',
+                caption: 'INVOICES DUE',
+                footer: outstanding > 0 ? 'ACTION REQ' : 'ALL CLEAR',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Stitch design "Recent Service Log" panel: completed visits in the
+  /// telemetry-log row anatomy.
+  Widget _buildRecentActivityPanel(
+    BuildContext context,
+    ClientDashboard? dashboard,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final activity = dashboard?.recentActivity ?? const <RecentActivity>[];
+    if (activity.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'RECENT SERVICE LOG',
+                  style: t.display(size: 13, weight: FontWeight.w800),
+                ),
+              ),
+              Text(
+                '${activity.length} RECORDS',
+                style: t.mono(size: 10, color: t.lime, letterSpacing: 0.8),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (final entry in activity.take(5))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(top: 5, right: 10),
+                    color: t.lime,
+                  ),
+                  Expanded(
+                    child: Text(
+                      entry.message,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(size: 11, color: t.text),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildFamilyAccessSection(BuildContext context) {
     final hasClientContext =
         widget.clientId != null && widget.clientId!.trim().isNotEmpty;
@@ -344,18 +685,22 @@ class _ClientPortalDashboardBodyState
                   Container(
                     padding: const EdgeInsets.all(BauhausDesign.space3),
                     decoration: BoxDecoration(
-                      color: TerminalTheme.warning.withValues(alpha: 0.14),
+                      color: TerminalTheme.warningFor(
+                        context,
+                      ).withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(
                         BauhausDesign.radiusSm,
                       ),
                       border: Border.all(
-                        color: TerminalTheme.warning.withValues(alpha: 0.35),
+                        color: TerminalTheme.warningFor(
+                          context,
+                        ).withValues(alpha: 0.35),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.family_restroom_outlined,
                       size: 24,
-                      color: TerminalTheme.warning,
+                      color: TerminalTheme.warningFor(context),
                     ),
                   ),
                   const SizedBox(width: BauhausDesign.space3),
@@ -448,7 +793,7 @@ class _ClientPortalDashboardBodyState
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space4),
       decoration: BoxDecoration(
-        color: TerminalTheme.primary,
+        color: TerminalTheme.primaryFor(context),
         borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline,
@@ -563,75 +908,105 @@ class _ClientPortalDashboardBodyState
     BuildContext context,
     TodayAppointment appointment,
   ) {
+    // Stitch design visit card: time + status chip, initials avatar,
+    // worker + service, hairline divider.
+    final t = TerminalTheme.forContext(context);
+    final status = appointment.status.toLowerCase();
+    final completed = status == 'completed';
+    final active = status == 'in_progress';
+    final initials = appointment.workerName
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+
     return Padding(
       padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-      child: BauhausCard(
-        child: Row(
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: t.card,
+          border: Border.all(
+            color: active ? t.lime : t.line,
+            width: active ? 1.5 : 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              decoration: BoxDecoration(
-                color: TerminalTheme.success.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(
-                  color: TerminalTheme.success.withValues(alpha: 0.3),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${appointment.startTime} - ${appointment.endTime}',
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: active ? t.lime : t.muted,
+                    ),
+                  ),
                 ),
-              ),
-              child: Icon(
-                Icons.access_time,
-                color: TerminalTheme.success,
-                size: 24,
-              ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  color: completed ? t.line : t.lime,
+                  child: Text(
+                    completed ? 'DONE' : (active ? 'IN PROGRESS' : 'SCHEDULED'),
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                      color: completed ? t.text : t.onPrimary,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: BauhausDesign.space4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    appointment.startTime,
-                    style: TerminalTheme.display(
-                      size: 20,
-                      weight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: active ? t.primaryContainer : t.line,
+                    border: active ? Border.all(color: t.lime, width: 1) : null,
+                  ),
+                  child: Text(
+                    initials.isEmpty ? '?' : initials,
+                    style: t.display(
+                      size: 14,
+                      weight: FontWeight.w800,
+                      color: active ? t.lime : t.text,
                     ),
                   ),
-                  Text(
-                    '${appointment.workerName} - ${appointment.serviceName}',
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: BauhausDesign.space1),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: BauhausDesign.space2,
-                      vertical: BauhausDesign.space1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: appointment.status.toLowerCase() == 'completed'
-                          ? Theme.of(context).colorScheme.inverseSurface
-                          : Theme.of(context).colorScheme.secondary,
-                      borderRadius: BorderRadius.circular(
-                        BauhausDesign.radiusXs,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        appointment.workerName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(size: 13, weight: FontWeight.w800),
                       ),
-                    ),
-                    child: Text(
-                      appointment.status.toUpperCase(),
-                      style: TerminalTheme.display(
-                        size: 10,
-                        weight: FontWeight.bold,
-                        color: appointment.status.toLowerCase() == 'completed'
-                            ? Theme.of(context).colorScheme.onInverseSurface
-                            : Theme.of(context).colorScheme.onSecondary,
-                        letterSpacing: 0.5,
+                      const SizedBox(height: 2),
+                      Text(
+                        appointment.serviceName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.mono(size: 11, color: t.muted),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
@@ -678,15 +1053,19 @@ class _ClientPortalDashboardBodyState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: TerminalTheme.secondary.withValues(alpha: 0.1),
+                  color: TerminalTheme.secondaryFor(
+                    context,
+                  ).withValues(alpha: 0.1),
                   border: Border.all(
-                    color: TerminalTheme.secondary.withValues(alpha: 0.3),
+                    color: TerminalTheme.secondaryFor(
+                      context,
+                    ).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.location_on_outlined,
                   size: 40,
-                  color: TerminalTheme.secondary,
+                  color: TerminalTheme.secondaryFor(context),
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
@@ -703,7 +1082,7 @@ class _ClientPortalDashboardBodyState
                       hasAppointment &&
                           !hasVisibleLocation &&
                           statusMessage.isNotEmpty
-                      ? TerminalTheme.error
+                      ? TerminalTheme.errorFor(context)
                       : Theme.of(context).colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
@@ -846,15 +1225,19 @@ class _ClientPortalDashboardBodyState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: TerminalTheme.warning.withValues(alpha: 0.1),
+                  color: TerminalTheme.warningFor(
+                    context,
+                  ).withValues(alpha: 0.1),
                   border: Border.all(
-                    color: TerminalTheme.warning.withValues(alpha: 0.3),
+                    color: TerminalTheme.warningFor(
+                      context,
+                    ).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.message_outlined,
                   size: 40,
-                  color: TerminalTheme.warning,
+                  color: TerminalTheme.warningFor(context),
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
@@ -922,15 +1305,19 @@ class _ClientPortalDashboardBodyState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space4),
                 decoration: BoxDecoration(
-                  color: TerminalTheme.accent.withValues(alpha: 0.1),
+                  color: TerminalTheme.accentFor(
+                    context,
+                  ).withValues(alpha: 0.1),
                   border: Border.all(
-                    color: TerminalTheme.accent.withValues(alpha: 0.3),
+                    color: TerminalTheme.accentFor(
+                      context,
+                    ).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Icon(
                   Icons.star_outline,
                   size: 40,
-                  color: TerminalTheme.accent,
+                  color: TerminalTheme.accentFor(context),
                 ),
               ),
               const SizedBox(height: BauhausDesign.space4),
@@ -987,9 +1374,9 @@ class _ClientPortalDashboardBodyState
               children: [
                 Text(
                   'Unable to load invoices.',
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).bodyMedium?.copyWith(color: TerminalTheme.error),
+                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
+                    color: TerminalTheme.errorFor(context),
+                  ),
                 ),
                 const SizedBox(height: BauhausDesign.space3),
                 BauhausActionButton(
@@ -1035,20 +1422,22 @@ class _ClientPortalDashboardBodyState
                         Container(
                           padding: const EdgeInsets.all(BauhausDesign.space3),
                           decoration: BoxDecoration(
-                            color: TerminalTheme.primary.withValues(alpha: 0.1),
+                            color: TerminalTheme.primaryFor(
+                              context,
+                            ).withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(
                               BauhausDesign.radiusSm,
                             ),
                             border: Border.all(
-                              color: TerminalTheme.primary.withValues(
-                                alpha: 0.3,
-                              ),
+                              color: TerminalTheme.primaryFor(
+                                context,
+                              ).withValues(alpha: 0.3),
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.receipt_long_outlined,
                             size: 22,
-                            color: TerminalTheme.primary,
+                            color: TerminalTheme.primaryFor(context),
                           ),
                         ),
                         const SizedBox(width: BauhausDesign.space3),
@@ -1082,15 +1471,14 @@ class _ClientPortalDashboardBodyState
                             vertical: BauhausDesign.space1,
                           ),
                           decoration: BoxDecoration(
-                            color: TerminalTheme.secondary,
+                            color: TerminalTheme.secondaryFor(context),
                             borderRadius: BorderRadius.circular(
                               BauhausDesign.radiusXs,
                             ),
                           ),
                           child: Text(
                             status.toUpperCase(),
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
+                            style: TerminalTheme.textTheme(context).labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,
@@ -1144,15 +1532,19 @@ class _ClientPortalDashboardBodyState
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space3),
               decoration: BoxDecoration(
-                color: TerminalTheme.secondary.withValues(alpha: 0.1),
+                color: TerminalTheme.secondaryFor(
+                  context,
+                ).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
-                  color: TerminalTheme.secondary.withValues(alpha: 0.3),
+                  color: TerminalTheme.secondaryFor(
+                    context,
+                  ).withValues(alpha: 0.3),
                 ),
               ),
               child: Icon(
                 Icons.calendar_today_outlined,
-                color: TerminalTheme.secondary,
+                color: TerminalTheme.secondaryFor(context),
                 size: 20,
               ),
             ),
@@ -1169,10 +1561,9 @@ class _ClientPortalDashboardBodyState
                   ),
                   Text(
                     '${appointment.workerName} - ${appointment.serviceName}',
-                    style: TerminalTheme.textTheme(context).bodySmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
@@ -1257,7 +1648,7 @@ class _ClientPortalDashboardBodyState
                             (index) => Icon(
                               index < rating ? Icons.star : Icons.star_border,
                               size: 16,
-                              color: TerminalTheme.accent,
+                              color: TerminalTheme.accentFor(context),
                             ),
                           ),
                         ),
@@ -1506,11 +1897,10 @@ class _PriceChangeConsentCard extends ConsumerWidget {
               Expanded(
                 child: Text(
                   change.title,
-                  style: TerminalTheme.textTheme(context).titleSmall
-                      ?.copyWith(
-                        color: cs.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: TerminalTheme.textTheme(context).titleSmall?.copyWith(
+                    color: cs.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),

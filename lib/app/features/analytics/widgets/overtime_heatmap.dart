@@ -149,13 +149,17 @@ class OvertimeHeatmap extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: TerminalTheme.error.withValues(alpha: 0.1),
-                              border: Border.all(color: TerminalTheme.error),
+                              color: TerminalTheme.errorFor(
+                                context,
+                              ).withValues(alpha: 0.1),
+                              border: Border.all(
+                                color: TerminalTheme.errorFor(context),
+                              ),
                             ),
                             child: Text(
                               '+${metric.overtimeHours.toStringAsFixed(1)}h OT',
                               style: TextStyle(
-                                color: TerminalTheme.error,
+                                color: TerminalTheme.errorFor(context),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -179,8 +183,8 @@ class OvertimeHeatmap extends StatelessWidget {
   }
 
   Color _getColor(BuildContext context, double hours) {
-    if (hours > 40) return TerminalTheme.error;
-    if (hours >= 35) return TerminalTheme.warning;
+    if (hours > 40) return TerminalTheme.errorFor(context);
+    if (hours >= 35) return TerminalTheme.warningFor(context);
     return Theme.of(context).colorScheme.surface;
   }
 
@@ -227,7 +231,9 @@ class _DayBar extends StatelessWidget {
           width: 20,
           height: 60 * heightFactor,
           decoration: BoxDecoration(
-            color: isWeekend ? TerminalTheme.secondary : TerminalTheme.primary,
+            color: isWeekend
+                ? TerminalTheme.secondaryFor(context)
+                : TerminalTheme.primaryFor(context),
           ),
         ),
         const SizedBox(height: 4),
@@ -237,7 +243,7 @@ class _DayBar extends StatelessWidget {
             fontSize: 10,
             fontWeight: FontWeight.bold,
             color: isWeekend
-                ? TerminalTheme.secondary
+                ? TerminalTheme.secondaryFor(context)
                 : Theme.of(context).colorScheme.onSurface,
           ),
         ),

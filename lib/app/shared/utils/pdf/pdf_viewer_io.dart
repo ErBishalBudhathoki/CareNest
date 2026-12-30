@@ -16,6 +16,7 @@ import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum _PdfLoadError { unsupported, failed }
 
@@ -388,9 +389,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
       );
       if (!mounted) return;
       if (savedPath == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Save cancelled')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Save cancelled')));
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -402,9 +403,9 @@ class _PdfViewPageState extends State<PdfViewPage> {
     } catch (e) {
       if (mounted) {
         if (_isPickerCancel(e)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Save cancelled')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Save cancelled')));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -471,7 +472,7 @@ class _PdfViewPageState extends State<PdfViewPage> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,

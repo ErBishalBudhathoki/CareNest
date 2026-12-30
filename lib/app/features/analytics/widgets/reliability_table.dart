@@ -138,7 +138,7 @@ class _DataCell extends StatelessWidget {
         textAlign: align,
         style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
           color: isAlert
-              ? TerminalTheme.error
+              ? TerminalTheme.errorFor(context)
               : Theme.of(context).colorScheme.onSurface,
           fontWeight: isAlert ? FontWeight.bold : FontWeight.normal,
         ),

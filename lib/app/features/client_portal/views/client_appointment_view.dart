@@ -192,12 +192,12 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
           padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space3),
           decoration: BoxDecoration(
             color: isSelected
-                ? TerminalTheme.primary
+                ? TerminalTheme.primaryFor(context)
                 : Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
               color: isSelected
-                  ? TerminalTheme.primary
+                  ? TerminalTheme.primaryFor(context)
                   : Theme.of(context).colorScheme.outline,
               width: 1.5,
             ),
@@ -297,7 +297,7 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
         .serviceHistory;
 
     return RefreshIndicator(
-      color: TerminalTheme.primary,
+      color: TerminalTheme.primaryFor(context),
       backgroundColor: Theme.of(context).colorScheme.surface,
       onRefresh: () async {
         ref.invalidate(clientAppointmentsProvider);
@@ -355,15 +355,22 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
             Container(
               padding: const EdgeInsets.all(BauhausDesign.space4),
               decoration: BoxDecoration(
-                color: TerminalTheme.secondary.withValues(alpha: 0.1),
+                color: TerminalTheme.secondaryFor(
+                  context,
+                ).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                 border: Border.all(
-                  color: TerminalTheme.secondary.withValues(alpha: 0.3),
+                  color: TerminalTheme.secondaryFor(
+                    context,
+                  ).withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: TerminalTheme.secondary),
+                  Icon(
+                    Icons.info_outline,
+                    color: TerminalTheme.secondaryFor(context),
+                  ),
                   const SizedBox(width: BauhausDesign.space3),
                   Expanded(
                     child: Text(
@@ -381,7 +388,7 @@ class _ClientAppointmentViewState extends ConsumerState<ClientAppointmentView> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'GOT IT',
-              style: TextStyle(color: TerminalTheme.primary),
+              style: TextStyle(color: TerminalTheme.primaryFor(context)),
             ),
           ),
         ],
@@ -510,7 +517,7 @@ class _AppointmentCard extends StatelessWidget {
                 vertical: BauhausDesign.space1,
               ),
               decoration: BoxDecoration(
-                color: TerminalTheme.success,
+                color: TerminalTheme.primaryFor(context),
                 borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
               ),
               child: Text(
@@ -518,7 +525,11 @@ class _AppointmentCard extends StatelessWidget {
                 style: TerminalTheme.display(
                   size: 10,
                   weight: FontWeight.bold,
-                  color: colorScheme.onSecondary,
+                  // Lime/olive fill needs the terminal on-primary ink:
+                  // dark ink on lime (dark mode), white on olive (light).
+                  // colorScheme.onSecondary is white in dark mode and was
+                  // invisible on the lime fill.
+                  color: TerminalTheme.onPrimaryFor(context),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -534,15 +545,15 @@ class _AppointmentCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(BauhausDesign.space2),
           decoration: BoxDecoration(
-            color: TerminalTheme.primary.withValues(alpha: 0.1),
+            color: TerminalTheme.primaryFor(context).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
-              color: TerminalTheme.primary.withValues(alpha: 0.3),
+              color: TerminalTheme.primaryFor(context).withValues(alpha: 0.3),
             ),
           ),
           child: Icon(
             Icons.access_time,
-            color: TerminalTheme.primary,
+            color: TerminalTheme.primaryFor(context),
             size: 18,
           ),
         ),
@@ -574,15 +585,15 @@ class _AppointmentCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(BauhausDesign.space2),
           decoration: BoxDecoration(
-            color: TerminalTheme.secondary.withValues(alpha: 0.1),
+            color: TerminalTheme.secondaryFor(context).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
             border: Border.all(
-              color: TerminalTheme.secondary.withValues(alpha: 0.3),
+              color: TerminalTheme.secondaryFor(context).withValues(alpha: 0.3),
             ),
           ),
           child: Icon(
             Icons.person_outline,
-            color: TerminalTheme.secondary,
+            color: TerminalTheme.secondaryFor(context),
             size: 18,
           ),
         ),
@@ -725,7 +736,7 @@ class _ServiceHistoryFooter extends ConsumerWidget {
                             (index) => Icon(
                               index < rating ? Icons.star : Icons.star_border,
                               size: 16,
-                              color: TerminalTheme.accent,
+                              color: TerminalTheme.tertiaryFor(context),
                             ),
                           ),
                         ),

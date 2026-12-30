@@ -13,13 +13,15 @@ import 'package:intl/intl.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 class _LeaveTrackerViewBody extends ConsumerStatefulWidget {
   final String userEmail;
 
   const _LeaveTrackerViewBody({required this.userEmail});
 
   @override
-  ConsumerState<_LeaveTrackerViewBody> createState() => _LeaveTrackerViewState();
+  ConsumerState<_LeaveTrackerViewBody> createState() =>
+      _LeaveTrackerViewState();
 }
 
 class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
@@ -58,7 +60,7 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -82,13 +84,71 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
         onRefresh: ref
             .read(leaveViewModelProvider(widget.userEmail).notifier)
             .refresh,
-        color: TerminalTheme.primary,
+        color: TerminalTheme.primaryFor(context),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(BauhausDesign.space6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ── TELEMETRY HERO ──
+              balancesAsync.when(
+                data: (balances) {
+                  final t = TerminalTheme.forContext(context);
+                  final total =
+                      (balances?.annualLeave ?? 0.0) +
+                      (balances?.personalLeave ?? 0.0) +
+                      (balances?.sickLeave ?? 0.0) +
+                      (balances?.longServiceLeave ?? 0.0);
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: t.card,
+                      border: Border.all(color: t.line, width: 2),
+                      boxShadow: [
+                        BoxShadow(color: t.line, offset: const Offset(4, 4)),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'LEAVE TELEMETRY',
+                          style: t.mono(
+                            size: 11,
+                            color: t.muted,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${total.toStringAsFixed(1)} HRS',
+                          style: t
+                              .mono(size: 32, color: t.lime)
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                                height: 1.0,
+                              ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'TOTAL AVAILABLE ACROSS ALL BALANCE TYPES',
+                          style: t.mono(
+                            size: 11,
+                            color: t.muted,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
+              ),
+              const SizedBox(height: BauhausDesign.space6),
               // ── BALANCES ──
               _buildSectionHeader(l10n.currentBalances),
               const SizedBox(height: BauhausDesign.space4),
@@ -99,7 +159,7 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
                       'Annual Leave',
                       balances?.annualLeave ?? 0.0,
                       Icons.beach_access_outlined,
-                      TerminalTheme.secondary,
+                      TerminalTheme.secondaryFor(context),
                     ),
                     const SizedBox(height: BauhausDesign.space3),
                     _buildBalanceCard(
@@ -107,14 +167,14 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
                       (balances?.personalLeave ?? 0.0) +
                           (balances?.sickLeave ?? 0.0),
                       Icons.healing_outlined,
-                      TerminalTheme.accent,
+                      TerminalTheme.tertiaryFor(context),
                     ),
                     const SizedBox(height: BauhausDesign.space3),
                     _buildBalanceCard(
                       'Long Service Leave',
                       balances?.longServiceLeave ?? 0.0,
                       Icons.workspace_premium_outlined,
-                      TerminalTheme.error,
+                      TerminalTheme.errorFor(context),
                     ),
                   ],
                 ),
@@ -217,9 +277,9 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
   Widget _buildSectionHeader(String title) {
     return Container(
       padding: const EdgeInsets.only(left: BauhausDesign.space2),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          left: BorderSide(color: TerminalTheme.primary, width: 4),
+          left: BorderSide(color: TerminalTheme.primaryFor(context), width: 4),
         ),
       ),
       child: Text(
@@ -497,7 +557,7 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
               ),
               error: (e, _) => Text(
                 'Error loading forecast',
-                style: const TextStyle(color: TerminalTheme.error),
+                style: TextStyle(color: TerminalTheme.errorFor(context)),
               ),
             ),
           ),
@@ -543,11 +603,11 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
     final isPending = req.status == 'Pending';
 
     final Color statusColor = isApproved
-        ? TerminalTheme.success
+        ? TerminalTheme.primaryFor(context)
         : isRejected
-        ? TerminalTheme.error
+        ? TerminalTheme.errorFor(context)
         : isPending
-        ? TerminalTheme.warning
+        ? TerminalTheme.tertiaryFor(context)
         : Theme.of(context).colorScheme.outline;
 
     final String statusLabel = req.status.toUpperCase();
@@ -702,19 +762,18 @@ class _LeaveTrackerViewState extends ConsumerState<_LeaveTrackerViewBody> {
       padding: const EdgeInsets.all(BauhausDesign.space4),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: TerminalTheme.error, width: 2),
+        border: Border.all(color: TerminalTheme.errorFor(context), width: 2),
       ),
       child: Text(
         message,
-        style: const TextStyle(
-          color: TerminalTheme.error,
+        style: TextStyle(
+          color: TerminalTheme.errorFor(context),
           fontWeight: FontWeight.w600,
         ),
       ),
     );
   }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [LeaveTrackerView] so the screen and anything it opens (dialogs, sheets) render in

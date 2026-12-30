@@ -260,5 +260,13 @@ void main() {
         );
       }
     });
+
+    test('admin route aliases assignClients and pricingOptimization are gated', () {
+      expect(AppPages.adminOnlyRoutes.contains(Routes.assignClients), isTrue);
+      expect(
+        AppPages.adminOnlyRoutes.contains(Routes.pricingOptimization),
+        isTrue,
+      );
+    });
   });
 }

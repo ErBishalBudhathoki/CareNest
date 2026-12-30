@@ -78,7 +78,11 @@ class AutoScheduleViewModel extends Notifier<AutoScheduleState> {
     bool includeSil = true,
     bool includeNonSil = true,
   }) async {
-    state = state.copyWith(isLoading: true, clearError: true, clearDemand: true);
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      clearDemand: true,
+    );
     try {
       final demand = await _repository.previewDemand(
         from: from,
@@ -109,7 +113,11 @@ class AutoScheduleViewModel extends Notifier<AutoScheduleState> {
         to: to,
         options: {'includeSil': includeSil, 'includeNonSil': includeNonSil},
       );
-      state = state.copyWith(isGenerating: false, draft: draft, clearDemand: true);
+      state = state.copyWith(
+        isGenerating: false,
+        draft: draft,
+        clearDemand: true,
+      );
       await loadRecentDrafts();
       return draft;
     } catch (e) {

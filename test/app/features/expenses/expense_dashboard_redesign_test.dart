@@ -158,7 +158,12 @@ void main() {
     expect(find.text('APPROVALS WAITING'), findsNothing);
     expect(find.text('Top submitters'), findsNothing);
     expect(find.text('By client'), findsNothing);
-    expect(find.text('Recent Expenses'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('RECENT TRANSACTIONS'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('RECENT TRANSACTIONS'), findsOneWidget);
   });
 
   testWidgets('period selector reports the chosen window', (tester) async {

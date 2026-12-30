@@ -19,7 +19,8 @@ class PayrollExportPeriod {
   const PayrollExportPeriod({required this.start, required this.end});
 }
 
-DateTime dateOnly(DateTime value) => DateTime(value.year, value.month, value.day);
+DateTime dateOnly(DateTime value) =>
+    DateTime(value.year, value.month, value.day);
 
 DateTime mondayOfWeek(DateTime value) {
   final day = dateOnly(value);
@@ -63,7 +64,9 @@ PayrollExportPeriod resolvePayrollPreset(
       );
     case PayrollExportPreset.lastMonth:
       final firstOfThisMonth = DateTime(today.year, today.month, 1);
-      final lastOfPrevMonth = firstOfThisMonth.subtract(const Duration(days: 1));
+      final lastOfPrevMonth = firstOfThisMonth.subtract(
+        const Duration(days: 1),
+      );
       return PayrollExportPeriod(
         start: DateTime(lastOfPrevMonth.year, lastOfPrevMonth.month, 1),
         end: lastOfPrevMonth,

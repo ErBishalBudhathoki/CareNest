@@ -32,21 +32,31 @@ class PayslipPdfService {
           _employeeBlock(payslip),
           pw.SizedBox(height: 16),
           _sectionTitle('EARNINGS'),
-          _lineTable([
-            for (final line in payslip.earningLines)
-              (
-                label: line.label,
-                detail: line.hours > 0 ? '${line.hours.toStringAsFixed(2)} hrs' : '',
-                amount: line.amount,
-              ),
-          ], totalLabel: 'Gross pay', totalAmount: payslip.grossPay),
+          _lineTable(
+            [
+              for (final line in payslip.earningLines)
+                (
+                  label: line.label,
+                  detail: line.hours > 0
+                      ? '${line.hours.toStringAsFixed(2)} hrs'
+                      : '',
+                  amount: line.amount,
+                ),
+            ],
+            totalLabel: 'Gross pay',
+            totalAmount: payslip.grossPay,
+          ),
           if (payslip.allowanceLines.isNotEmpty) ...[
             pw.SizedBox(height: 12),
             _sectionTitle('ALLOWANCES'),
-            _lineTable([
-              for (final line in payslip.allowanceLines)
-                (label: line.label, detail: '', amount: line.amount),
-            ], totalLabel: 'Total allowances', totalAmount: payslip.allowances['total'] as double? ?? 0),
+            _lineTable(
+              [
+                for (final line in payslip.allowanceLines)
+                  (label: line.label, detail: '', amount: line.amount),
+              ],
+              totalLabel: 'Total allowances',
+              totalAmount: payslip.allowances['total'] as double? ?? 0,
+            ),
           ],
           pw.SizedBox(height: 12),
           _sectionTitle('DEDUCTIONS & SUPERANNUATION'),
@@ -58,8 +68,8 @@ class PayslipPdfService {
                 detail: payslip.superFund.isNotEmpty
                     ? '${payslip.superFund}${payslip.superMemberNumber.isNotEmpty ? ' · Member ${payslip.superMemberNumber}' : ''}'
                     : (payslip.superMemberNumber.isNotEmpty
-                        ? 'Member ${payslip.superMemberNumber}'
-                        : ''),
+                          ? 'Member ${payslip.superMemberNumber}'
+                          : ''),
                 amount: payslip.superannuation,
               ),
             ],
@@ -95,7 +105,10 @@ class PayslipPdfService {
                 for (final note in payslip.anomalies)
                   pw.Padding(
                     padding: const pw.EdgeInsets.only(bottom: 3),
-                    child: pw.Text('- $note', style: const pw.TextStyle(fontSize: 9)),
+                    child: pw.Text(
+                      '- $note',
+                      style: const pw.TextStyle(fontSize: 9),
+                    ),
                   ),
               ],
             ),
@@ -123,7 +136,8 @@ class PayslipPdfService {
     final safeName = payslip.employeeName.isEmpty
         ? 'payslip'
         : payslip.employeeName.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
-    final filename = 'Payslip_${safeName}_${payslip.periodStart}_${payslip.periodEnd}.pdf';
+    final filename =
+        'Payslip_${safeName}_${payslip.periodStart}_${payslip.periodEnd}.pdf';
     return PayslipPdf(bytes: bytes, filename: filename);
   }
 
@@ -140,7 +154,10 @@ class PayslipPdfService {
               style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
             ),
             if (payslip.employerAbn.isNotEmpty)
-              pw.Text('ABN ${payslip.employerAbn}', style: const pw.TextStyle(fontSize: 9)),
+              pw.Text(
+                'ABN ${payslip.employerAbn}',
+                style: const pw.TextStyle(fontSize: 9),
+              ),
           ],
         ),
         pw.Column(
@@ -184,7 +201,10 @@ class PayslipPdfService {
                 pw.Expanded(
                   child: pw.Text(
                     value.isEmpty ? '-' : value,
-                    style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+                    style: pw.TextStyle(
+                      fontSize: 9,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -222,11 +242,17 @@ class PayslipPdfService {
             children: [
               pw.Padding(
                 padding: const pw.EdgeInsets.all(5),
-                child: pw.Text(row.label, style: const pw.TextStyle(fontSize: 9)),
+                child: pw.Text(
+                  row.label,
+                  style: const pw.TextStyle(fontSize: 9),
+                ),
               ),
               pw.Padding(
                 padding: const pw.EdgeInsets.all(5),
-                child: pw.Text(row.detail, style: const pw.TextStyle(fontSize: 9)),
+                child: pw.Text(
+                  row.detail,
+                  style: const pw.TextStyle(fontSize: 9),
+                ),
               ),
               pw.Padding(
                 padding: const pw.EdgeInsets.all(5),
@@ -246,16 +272,25 @@ class PayslipPdfService {
                 padding: const pw.EdgeInsets.all(5),
                 child: pw.Text(
                   totalLabel,
-                  style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                    fontSize: 9,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
               ),
-              pw.Padding(padding: const pw.EdgeInsets.all(5), child: pw.Text('')),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(5),
+                child: pw.Text(''),
+              ),
               pw.Padding(
                 padding: const pw.EdgeInsets.all(5),
                 child: pw.Text(
                   _currency.format(totalAmount),
                   textAlign: pw.TextAlign.right,
-                  style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                    fontSize: 9,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -282,7 +317,10 @@ class PayslipPdfService {
                 padding: const pw.EdgeInsets.all(5),
                 child: pw.Text(
                   heading,
-                  style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(
+                    fontSize: 9,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
               ),
           ],

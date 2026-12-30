@@ -121,7 +121,7 @@ class SignupViewModel extends Notifier<int> {
                 success: false,
                 title: l10n.errorTitle,
                 message: l10n.signupInvalidOrganizationCode,
-                surfaceColor: TerminalTheme.error,
+                surfaceColor: TerminalTheme.errorFor(context),
               );
             }
           }
@@ -158,7 +158,7 @@ class SignupViewModel extends Notifier<int> {
               success: false,
               title: l10n.errorTitle,
               message: l10n.signupInvalidResponse,
-              surfaceColor: TerminalTheme.error,
+              surfaceColor: TerminalTheme.errorFor(context),
             );
           } else if (success.containsKey('success') ||
               success.containsKey('userId')) {
@@ -198,7 +198,7 @@ class SignupViewModel extends Notifier<int> {
               success: true,
               title: l10n.successTitle,
               message: message,
-              surfaceColor: TerminalTheme.success,
+              surfaceColor: TerminalTheme.successFor(context),
             );
           } else {
             debugPrint(
@@ -208,7 +208,7 @@ class SignupViewModel extends Notifier<int> {
               success: false,
               title: l10n.errorTitle,
               message: l10n.signupInvalidResponse,
-              surfaceColor: TerminalTheme.error,
+              surfaceColor: TerminalTheme.errorFor(context),
             );
           }
         } else {
@@ -216,7 +216,7 @@ class SignupViewModel extends Notifier<int> {
             success: false,
             title: l10n.errorTitle,
             message: l10n.passwordsDoNotMatch,
-            surfaceColor: TerminalTheme.error,
+            surfaceColor: TerminalTheme.errorFor(context),
           );
         }
       } else {
@@ -224,7 +224,7 @@ class SignupViewModel extends Notifier<int> {
           success: false,
           title: l10n.errorTitle,
           message: l10n.signupFormInvalid,
-          surfaceColor: TerminalTheme.error,
+          surfaceColor: TerminalTheme.errorFor(context),
         );
       }
     } finally {

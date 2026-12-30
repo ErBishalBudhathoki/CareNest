@@ -187,7 +187,10 @@ class _BauhausDateRangePickerDialogState
         width: dialogW,
         decoration: BoxDecoration(
           color: _paper,
-          border: Border.all(color: _border, width: BauhausDesign.neoBorderWidth),
+          border: Border.all(
+            color: _border,
+            width: BauhausDesign.neoBorderWidth,
+          ),
           boxShadow: const [],
         ),
         child: Column(
@@ -276,7 +279,10 @@ class _BauhausDateRangePickerDialogState
       decoration: BoxDecoration(
         color: _signal,
         border: Border(
-          bottom: BorderSide(color: TerminalTheme.bg, width: BauhausDesign.neoBorderWidth),
+          bottom: BorderSide(
+            color: TerminalTheme.bg,
+            width: BauhausDesign.neoBorderWidth,
+          ),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -495,7 +501,7 @@ class _BauhausDateRangePickerDialogState
                 child: Container(
                   width: 4,
                   height: 4,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: _highlight,
                     shape: BoxShape.circle,
                   ),
@@ -526,9 +532,7 @@ class _BauhausDateRangePickerDialogState
             ? _highlight.withValues(alpha: 0.18)
             : TerminalTheme.card,
         border: Border.all(
-          color: _start != null && _end != null
-              ? _highlight
-              : _border,
+          color: _start != null && _end != null ? _highlight : _border,
           width: 1.5,
         ),
       ),
@@ -725,7 +729,10 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
         width: dialogW,
         decoration: BoxDecoration(
           color: _paper,
-          border: Border.all(color: _border, width: BauhausDesign.neoBorderWidth),
+          border: Border.all(
+            color: _border,
+            width: BauhausDesign.neoBorderWidth,
+          ),
           boxShadow: const [],
         ),
         child: Column(
@@ -958,7 +965,7 @@ class _BauhausDatePickerDialogState extends State<_BauhausDatePickerDialog> {
                 child: Container(
                   width: 4,
                   height: 4,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: _highlight,
                     shape: BoxShape.circle,
                   ),

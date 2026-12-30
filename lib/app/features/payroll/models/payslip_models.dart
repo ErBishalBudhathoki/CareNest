@@ -93,9 +93,8 @@ class Payslip {
       employerAbn: employer['abn']?.toString() ?? '',
       ytd: map_(json['ytd']),
       leave: map_(json['leave']),
-      anomalies: (json['anomalies'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
+      anomalies:
+          (json['anomalies'] as List?)?.map((e) => e.toString()).toList() ??
           const [],
       status: json['status']?.toString() ?? 'issued',
       generatedBy: json['generatedBy']?.toString() ?? '',
@@ -120,10 +119,20 @@ class Payslip {
       ('night', 'Night shift', 'nightHours', 'nightPay'),
       ('saturday', 'Saturday', 'saturdayHours', 'saturdayPay'),
       ('sunday', 'Sunday', 'sundayHours', 'sundayPay'),
-      ('publicHoliday', 'Public holiday', 'publicHolidayHours', 'publicHolidayPay'),
+      (
+        'publicHoliday',
+        'Public holiday',
+        'publicHolidayHours',
+        'publicHolidayPay',
+      ),
       ('overtime15', 'Overtime (first 2h)', 'overtime15Hours', 'overtime15Pay'),
       ('overtime20', 'Overtime (after 2h)', 'overtime20Hours', 'overtime20Pay'),
-      ('weeklyOvertime', 'Weekly overtime', 'weeklyOvertimeHours', 'weeklyOvertimePay'),
+      (
+        'weeklyOvertime',
+        'Weekly overtime',
+        'weeklyOvertimeHours',
+        'weeklyOvertimePay',
+      ),
     ];
     return [
       for (final (_, label, hoursKey, payKey) in categories)
@@ -137,13 +146,16 @@ class Payslip {
   }
 
   List<PayslipLine> get allowanceLines => [
-        if (_allowance('meal') > 0)
-          PayslipLine(label: 'Meal allowance', amount: _allowance('meal')),
-        if (_allowance('sleepover') > 0)
-          PayslipLine(label: 'Sleepover allowance', amount: _allowance('sleepover')),
-        if (_allowance('firstAid') > 0)
-          PayslipLine(label: 'First aid allowance', amount: _allowance('firstAid')),
-      ];
+    if (_allowance('meal') > 0)
+      PayslipLine(label: 'Meal allowance', amount: _allowance('meal')),
+    if (_allowance('sleepover') > 0)
+      PayslipLine(
+        label: 'Sleepover allowance',
+        amount: _allowance('sleepover'),
+      ),
+    if (_allowance('firstAid') > 0)
+      PayslipLine(label: 'First aid allowance', amount: _allowance('firstAid')),
+  ];
 
   double get totalHours => _earning('totalHours');
   double get ytdGross => _ytd('gross');
@@ -173,7 +185,11 @@ class PayslipLine {
   final double hours;
   final double amount;
 
-  const PayslipLine({required this.label, this.hours = 0, required this.amount});
+  const PayslipLine({
+    required this.label,
+    this.hours = 0,
+    required this.amount,
+  });
 }
 
 class PayslipGenerationSummary {

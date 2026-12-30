@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/admin/views/bank_details_view.dart';
+import 'package:carenest/app/features/clockInandOut/providers/today_work_hours_provider.dart';
 import 'package:carenest/app/features/clockInandOut/views/clockInAndOut_view.dart';
 import 'package:carenest/app/features/expenses/views/expense_management_view.dart';
 import 'package:carenest/app/features/home/models/home_dashboard_data.dart';
@@ -58,6 +59,7 @@ class EmployeeHomeView extends ConsumerStatefulWidget {
 
 class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
   ColorScheme get _colorScheme => Theme.of(context).colorScheme;
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
 
   Timer? _broadcastPollTimer;
   dynamic eml;
@@ -403,13 +405,13 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
     });
 
     return Scaffold(
-      backgroundColor: TerminalTheme.bg,
+      backgroundColor: t.bg,
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
           onRefresh: _refreshData,
-          color: TerminalTheme.lime,
-          backgroundColor: TerminalTheme.panel,
+          color: t.lime,
+          backgroundColor: t.panel,
           strokeWidth: 3,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -430,7 +432,9 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
                   timerService: timerService,
                   homeState: homeState,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                _buildTodayMetricsGrid(context, homeState),
+                const SizedBox(height: 12),
                 homeState.when(
                   data: (data) {
                     final currentUserId = ref.watch(userIdProvider);
@@ -462,20 +466,6 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
   // HUD top bar
   // ---------------------------------------------------------------------------
 
-  String _orgInitials() {
-    final name = (widget.organizationName ?? '').trim();
-    if (name.isEmpty) return 'CN';
-    final words = name
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .toList();
-    if (words.length == 1) {
-      final w = words.first;
-      return w.substring(0, w.length >= 3 ? 3 : w.length).toUpperCase();
-    }
-    return words.take(3).map((w) => w[0]).join().toUpperCase();
-  }
-
   Widget _buildHudBar(
     BuildContext context, {
     required String displayUserName,
@@ -483,24 +473,43 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
   }) {
     final trimmed = displayUserName.trim();
     final initial = trimmed.isEmpty ? 'U' : trimmed[0].toUpperCase();
+    final userId = ref.watch(userIdProvider);
+    final shortId = (userId != null && userId.length >= 4)
+        ? userId.substring(userId.length - 4).toUpperCase()
+        : '----';
+    // Stitch TopAppBar: brand mark + CARENEST wordmark + ID chip. No LED —
+    // the status LED lives in the shift telemetry hero.
     return Container(
-      decoration: TerminalTheme.panelDecoration(),
+      decoration: t.panelDecoration(),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       child: Row(
         children: [
-          const _BlinkLed(),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              '${_orgInitials()} // TERMINAL',
-              style: TerminalTheme.mono(size: 11, letterSpacing: 1.2),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          Icon(Icons.medical_services_rounded, size: 20, color: t.lime),
+          const SizedBox(width: 8),
+          Text(
+            'CARENEST',
+            style: t.display(
+              size: 16,
+              weight: FontWeight.w800,
+              letterSpacing: -0.3,
             ),
           ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line),
+            ),
+            child: Text(
+              'ID: $shortId',
+              style: t.mono(size: 10, color: t.muted, letterSpacing: 0.6),
+            ),
+          ),
+          const Spacer(),
           _HudChip(
             label: isOnline ? 'SYNC: OK' : 'SYNC: OFF',
-            color: isOnline ? TerminalTheme.lime : TerminalTheme.orange,
+            color: isOnline ? t.lime : t.orange,
             onTap: _openOfflineMode,
           ),
           const SizedBox(width: 8),
@@ -511,12 +520,9 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
               onTap: widget.onOpenSettings,
               child: Container(
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                color: TerminalTheme.lime,
+                color: t.lime,
                 alignment: Alignment.center,
-                child: Text(
-                  initial,
-                  style: TerminalTheme.mono(size: 13, color: TerminalTheme.bg),
-                ),
+                child: Text(initial, style: t.mono(size: 13, color: t.bg)),
               ),
             ),
           ),
@@ -552,6 +558,56 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
     return null;
   }
 
+  /// Resolve the client display name from an appointment map (clientName →
+  /// clientDetails → first/last). Never returns an id or raw email.
+  static String _clientNameOf(Map<String, dynamic> appointment) {
+    Map<String, dynamic>? clientDetails;
+    final rawDetails = appointment['clientDetails'];
+    if (rawDetails is Map) {
+      clientDetails = Map<String, dynamic>.from(rawDetails);
+    } else if (rawDetails is List &&
+        rawDetails.isNotEmpty &&
+        rawDetails.first is Map) {
+      clientDetails = Map<String, dynamic>.from(rawDetails.first as Map);
+    }
+
+    String clientName = appointment['clientName']?.toString() ?? '';
+    if (clientName.isEmpty && clientDetails != null) {
+      clientName =
+          clientDetails['clientName']?.toString() ??
+          '${clientDetails['clientFirstName'] ?? ''} ${clientDetails['clientLastName'] ?? ''}'
+              .trim();
+    }
+    if (clientName.isEmpty) {
+      clientName =
+          '${appointment['clientFirstName'] ?? ''} ${appointment['clientLastName'] ?? ''}'
+              .trim();
+    }
+    return clientName;
+  }
+
+  /// "HH:mm – HH:mm" from the first schedule item, '' when unavailable.
+  static String _timeRangeOf(Map<String, dynamic> appointment) {
+    final schedule = appointment['schedule'];
+    if (schedule is! List || schedule.isEmpty || schedule.first is! Map) {
+      return '';
+    }
+    final first = schedule.first as Map;
+    final start = first['startTime']?.toString() ?? '';
+    final end = first['endTime']?.toString() ?? '';
+    if (start.isEmpty || end.isEmpty) return '';
+    return '$start – $end';
+  }
+
+  /// Schedule date (yyyy-MM-dd) of the first schedule item.
+  static String _scheduleDateOf(Map<String, dynamic> appointment) {
+    final schedule = appointment['schedule'];
+    if (schedule is! List || schedule.isEmpty || schedule.first is! Map) {
+      return '';
+    }
+    return (schedule.first as Map)['date']?.toString() ?? '';
+  }
+
   int _activeShiftSegments(
     Map<String, dynamic>? appointment,
     TimerService timer,
@@ -580,113 +636,102 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
     required AsyncValue<HomeDashboardData> homeState,
   }) {
     final running = timerService.isRunning;
-    final dateLabel = DateFormat('EEE d MMM').format(DateTime.now()).toUpperCase();
+    final dateLabel = DateFormat(
+      'EEE d MMM',
+    ).format(DateTime.now()).toUpperCase();
     final appointments =
         homeState.value?.upcomingAppointments ?? const <Map<String, dynamic>>[];
     final active = _activeAppointmentFor(appointments, timerService);
-    final filled = _activeShiftSegments(active, timerService);
-    final shortId = (userId != null && userId.length >= 4)
-        ? userId.substring(userId.length - 4).toUpperCase()
-        : '----';
+    final activeClient = _clientNameOf(active ?? const {});
     final clock = _formatClock(running ? timerService.elapsedSeconds : 0);
 
+    // Stitch "Shift Telemetry Header": surface panel, 2px outline, hard
+    // offset shadow; LED + status badge left, date/client readout right;
+    // ACTIVE SHIFT TELEMETRY timer with CLOCK IN / CLOCK OUT pair.
     return Container(
-      decoration: TerminalTheme.panelDecoration(
-        border: TerminalTheme.lime,
-        width: 1.5,
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 2),
+        boxShadow: [BoxShadow(color: t.line, offset: const Offset(4, 4))],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  '$dateLabel • ${running ? 'SESSION ACTIVE' : 'SHIFT READY'}',
-                  style: TerminalTheme.mono(
-                    size: 11,
-                    color: TerminalTheme.lime,
-                    letterSpacing: 1.4,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+              Container(
+                width: 10,
+                height: 10,
+                color: running ? t.lime : t.muted,
               ),
               const SizedBox(width: 8),
-              Text(
-                'ID: $shortId',
-                style: TerminalTheme.mono(size: 11, color: TerminalTheme.muted),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: t.primaryContainer,
+                  border: Border.all(color: t.line),
+                ),
+                child: Text(
+                  running ? 'ON SHIFT' : 'SHIFT READY',
+                  style: t.mono(
+                    size: 11,
+                    color: t.onPrimaryContainer,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Flexible(
+                child: Text(
+                  activeClient.isNotEmpty
+                      ? '$dateLabel • $activeClient'
+                      : dateLabel,
+                  style: t.mono(size: 11, color: t.muted, letterSpacing: 0.8),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           Text(
-            'HELLO, ${displayUserName.toUpperCase()}',
-            style: TerminalTheme.display(
-              size: 26,
-              weight: FontWeight.w800,
-              letterSpacing: -0.6,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            'ACTIVE SHIFT TELEMETRY',
+            style: t.mono(size: 11, color: t.muted, letterSpacing: 1.4),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            clock,
+            style: t
+                .mono(size: 34, color: t.lime)
+                .copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  height: 1.0,
+                ),
           ),
           const SizedBox(height: 12),
           Row(
-            children: List.generate(6, (i) {
-              return Expanded(
-                child: Container(
-                  height: 5,
-                  margin: EdgeInsets.only(right: i == 5 ? 0 : 4),
-                  color: i < filled ? TerminalTheme.lime : TerminalTheme.line,
+            children: [
+              Expanded(
+                child: _HeroClockButton(
+                  label: 'CLOCK IN',
+                  icon: Icons.play_arrow_rounded,
+                  enabled: !running,
+                  onTap: _openTimeClock,
                 ),
-              );
-            }),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: TerminalTheme.bg,
-              border: Border.all(color: TerminalTheme.line),
-            ),
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        running ? 'SESSION ACTIVE' : 'ELAPSED SHIFT TIME',
-                        style: TerminalTheme.mono(
-                          size: 11,
-                          weight: FontWeight.w500,
-                          color: TerminalTheme.muted,
-                          letterSpacing: 0.6,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        clock,
-                        style: TerminalTheme.mono(
-                          size: 24,
-                          color: TerminalTheme.lime,
-                        ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-                      ),
-                    ],
-                  ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _HeroClockButton(
+                  label: 'CLOCK OUT',
+                  icon: Icons.stop_rounded,
+                  enabled: running,
+                  accent: true,
+                  onTap: _openActiveShift,
                 ),
-                const SizedBox(width: 12),
-                _HudButton(
-                  label: running ? 'CLOCK OUT' : 'CLOCK IN',
-                  icon: running ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                  color: running ? TerminalTheme.orange : TerminalTheme.lime,
-                  onTap: running ? _openActiveShift : _openTimeClock,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -694,16 +739,128 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
   }
 
   // ---------------------------------------------------------------------------
-  // Upcoming shifts — horizontal snap deck
+  // Today's metrics grid (Stitch: 2×2 modular panels with progress bars)
+  // ---------------------------------------------------------------------------
+
+  Widget _buildTodayMetricsGrid(
+    BuildContext context,
+    AsyncValue<HomeDashboardData> homeState,
+  ) {
+    final hoursAsync = ref.watch(todayWorkHoursProvider(widget.email));
+    final hours = hoursAsync.value ?? 0.0;
+
+    final data = homeState.value;
+    final appointments =
+        data?.upcomingAppointments ?? const <Map<String, dynamic>>[];
+    final now = DateTime.now();
+    final todayKey =
+        '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+
+    final todayVisits = appointments
+        .where((a) => _scheduleDateOf(a) == todayKey)
+        .toList();
+    final completed = todayVisits
+        .where((a) => (_shiftStatusOf(a) == 'completed'))
+        .length;
+    final pending = todayVisits.length - completed;
+
+    Map<String, dynamic>? next;
+    for (final a in appointments) {
+      final d = _scheduleDateOf(a);
+      if (d.isNotEmpty && d.compareTo(todayKey) > 0) {
+        next = a;
+        break;
+      }
+    }
+    final nextTime = next == null
+        ? ''
+        : _timeRangeOf(next).split('–').first.trim();
+    final nextDate = next == null
+        ? ''
+        : _formatShortDate(_scheduleDateOf(next));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _MetricTile(
+                label: 'HOURS LOGGED',
+                icon: Icons.schedule_rounded,
+                iconColor: t.lime,
+                value: '${hours.toStringAsFixed(1)}h',
+                barFraction: (hours / 8).clamp(0.0, 1.0),
+                barColor: t.lime,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MetricTile(
+                label: 'COMPLETED VISITS',
+                icon: Icons.verified_rounded,
+                iconColor: t.cobalt,
+                value: '$completed/${todayVisits.length}',
+                barFraction: todayVisits.isEmpty
+                    ? 0
+                    : (completed / todayVisits.length).clamp(0.0, 1.0),
+                barColor: t.cobalt,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _MetricTile(
+                label: 'PENDING TASKS',
+                icon: Icons.warning_amber_rounded,
+                iconColor: t.orange,
+                value: '$pending',
+                caption: 'PRIORITY QUEUE',
+                captionColor: t.orange,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MetricTile(
+                label: 'NEXT SHIFT',
+                icon: Icons.event_rounded,
+                iconColor: t.muted,
+                value: nextTime.isEmpty ? '--:--' : nextTime,
+                caption: nextDate.isEmpty ? 'NOTHING SCHEDULED' : nextDate,
+                captionColor: t.muted,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static String _shiftStatusOf(Map<String, dynamic> appointment) =>
+      appointment['_shiftStatus']?.toString() ?? 'scheduled';
+
+  static String _formatShortDate(String yyyyMMdd) {
+    if (yyyyMMdd.length < 10) return yyyyMMdd.toUpperCase();
+    try {
+      final d = DateTime.parse(yyyyMMdd);
+      return DateFormat('EEE d MMM').format(d).toUpperCase();
+    } catch (_) {
+      return yyyyMMdd.toUpperCase();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Upcoming shifts — vertical visit cards (Stitch design)
   // ---------------------------------------------------------------------------
 
   Widget _sectionLabel(String text) => Text(
     text,
-    style: TerminalTheme.mono(
-      size: 11,
-      color: TerminalTheme.muted,
-      letterSpacing: 1.2,
-    ),
+    style: t.mono(size: 11, color: t.muted, letterSpacing: 1.2),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
   );
@@ -721,11 +878,11 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _sectionLabel('UPCOMING SHIFTS [--]'),
+                _sectionLabel('CLIENT VISITS [--]'),
                 const SizedBox(height: 8),
                 _TerminalNotice(
                   icon: Icons.cloud_off_outlined,
-                  color: TerminalTheme.orange,
+                  color: t.orange,
                   title: AppLocalizations.of(context)!.errorLoadingDashboard,
                   message:
                       data.shiftsErrorMessage ??
@@ -741,11 +898,11 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _sectionLabel('UPCOMING SHIFTS [00]'),
+              _sectionLabel('CLIENT VISITS [00]'),
               const SizedBox(height: 8),
               _TerminalNotice(
                 icon: Icons.calendar_today_outlined,
-                color: TerminalTheme.lime,
+                color: t.lime,
                 title: AppLocalizations.of(context)!.noUpcomingAppointments,
                 message: AppLocalizations.of(context)!.noUpcomingShiftsMessage,
               ),
@@ -761,24 +918,43 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
             ],
             Row(
               children: [
-                Expanded(child: _sectionLabel('UPCOMING SHIFTS [$count]')),
+                Expanded(
+                  child: Text(
+                    'ACTIVE CLIENT VISITS & CARE TASKS',
+                    style: t.display(
+                      size: 13,
+                      weight: FontWeight.w800,
+                      letterSpacing: 1.0,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 const SizedBox(width: 8),
-                Text(
-                  'SWIPE →',
-                  style: TerminalTheme.mono(size: 11, color: TerminalTheme.lime),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.panel,
+                    border: Border.all(color: t.line),
+                  ),
+                  child: Text(
+                    '${appointments.length} ACTIVE',
+                    style: t.mono(size: 11, color: t.lime),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 132,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                itemCount: appointments.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) =>
-                    _buildShiftCard(context, appointments[index], index),
+            const SizedBox(height: 10),
+            ...List.generate(
+              appointments.length,
+              (index) => Padding(
+                padding: EdgeInsets.only(
+                  bottom: index == appointments.length - 1 ? 0 : 10,
+                ),
+                child: _buildVisitCard(context, appointments[index]),
               ),
             ),
           ],
@@ -787,7 +963,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
       loading: () => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sectionLabel('UPCOMING SHIFTS [..]'),
+          _sectionLabel('CLIENT VISITS [..]'),
           const SizedBox(height: 8),
           _buildTerminalSkeleton(),
         ],
@@ -795,129 +971,131 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
       error: (e, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _sectionLabel('UPCOMING SHIFTS [--]'),
+          _sectionLabel('CLIENT VISITS [--]'),
           const SizedBox(height: 8),
           _TerminalNotice(
             icon: Icons.error_outline,
-            color: TerminalTheme.orange,
+            color: t.orange,
             title: AppLocalizations.of(context)!.errorLoadingDashboard,
             message: e.toString(),
             actionLabel: AppLocalizations.of(context)!.retryButton,
-            onAction: () =>
-                ref.read(homeViewModelProvider.notifier).loadDashboard(widget.email),
+            onAction: () => ref
+                .read(homeViewModelProvider.notifier)
+                .loadDashboard(widget.email),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildShiftCard(
+  /// Stitch "Client Visit Card": status badge + time window, client name,
+  /// address, and a hard-shadowed surface panel with the shift action.
+  Widget _buildVisitCard(
     BuildContext context,
     Map<String, dynamic> appointment,
-    int index,
   ) {
-    Map<String, dynamic>? clientDetails;
-    final rawDetails = appointment['clientDetails'];
-    if (rawDetails is Map) {
-      clientDetails = Map<String, dynamic>.from(rawDetails);
-    } else if (rawDetails is List && rawDetails.isNotEmpty && rawDetails.first is Map) {
-      clientDetails = Map<String, dynamic>.from(rawDetails.first as Map);
-    }
+    final clientName = _clientNameOf(appointment);
+    final timeRange = _timeRangeOf(appointment);
+    final dateLabel = _formatShortDate(_scheduleDateOf(appointment));
+    final status = _shiftStatusOf(appointment);
 
-    String clientName = appointment['clientName']?.toString() ?? '';
-    if (clientName.isEmpty && clientDetails != null) {
-      clientName =
-          clientDetails['clientName']?.toString() ??
-          '${clientDetails['clientFirstName'] ?? ''} ${clientDetails['clientLastName'] ?? ''}'
-              .trim();
-    }
-    if (clientName.isEmpty) {
-      clientName =
-          '${appointment['clientFirstName'] ?? ''} ${appointment['clientLastName'] ?? ''}'
-              .trim();
-    }
-    if (clientName.isEmpty) clientName = 'Client';
+    final (String badgeLabel, Color badgeBg, Color badgeFg) = switch (status) {
+      'in_progress' || 'overtime' => (
+        status == 'overtime' ? 'OVERTIME' : 'IN PROGRESS',
+        t.cobalt,
+        Colors.white,
+      ),
+      'completed' => ('COMPLETED', t.muted, Colors.white),
+      _ => ('SCHEDULED', t.lime, t.textDark),
+    };
 
-    String date = '';
-    String time = '';
-    final schedule = appointment['schedule'];
-    if (schedule is List && schedule.isNotEmpty && schedule.first is Map) {
-      final first = schedule.first as Map;
-      date = first['date']?.toString() ?? '';
-      time = '${first['startTime'] ?? ''} - ${first['endTime'] ?? ''}';
-    }
-    final status = appointment['_shiftStatus']?.toString();
-    final badgeColors = [
-      TerminalTheme.cobalt,
-      TerminalTheme.orange,
-      TerminalTheme.lime,
-    ];
-    final badgeBg = badgeColors[index % badgeColors.length];
-    final badgeFg = badgeBg == TerminalTheme.lime
-        ? TerminalTheme.bg
-        : Colors.white;
-
-    return SizedBox(
-      width: 230,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _openShiftDetails(appointment),
-          child: Container(
-            decoration: TerminalTheme.tileDecoration(),
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      color: badgeBg,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openShiftDetails(appointment),
+        child: Container(
+          decoration: BoxDecoration(
+            color: t.card,
+            border: Border.all(color: t.line, width: 2),
+            boxShadow: [BoxShadow(color: t.line, offset: const Offset(3, 3))],
+          ),
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    color: badgeBg,
+                    child: Text(
+                      badgeLabel,
+                      style: t.mono(
+                        size: 10,
+                        color: badgeFg,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      [
+                        if (dateLabel.isNotEmpty) dateLabel,
+                        if (timeRange.isNotEmpty) timeRange,
+                      ].join(' • '),
+                      style: t.mono(size: 11, color: t.muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(Icons.directions_outlined, size: 18, color: t.muted),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                clientName.isEmpty ? 'Client' : clientName,
+                style: t.display(size: 18, weight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if ((appointment['clientAddress']?.toString() ?? '')
+                  .isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  appointment['clientAddress'].toString(),
+                  style: t.mono(size: 11, color: t.muted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        color: status == 'completed' ? t.panel : t.lime,
+                        border: Border.all(color: t.line),
                       ),
                       child: Text(
-                        date.toUpperCase(),
-                        style: TerminalTheme.mono(size: 11, color: badgeFg),
-                        maxLines: 1,
+                        status == 'completed' ? 'VIEW SHIFT' : 'VIEW VISIT',
+                        textAlign: TextAlign.center,
+                        style: t.mono(
+                          size: 11,
+                          color: status == 'completed' ? t.text : t.textDark,
+                          letterSpacing: 1.0,
+                        ),
                       ),
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_outward,
-                      size: 16,
-                      color: TerminalTheme.muted,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  clientName.toUpperCase(),
-                  style: TerminalTheme.display(size: 16, weight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  time,
-                  style: TerminalTheme.mono(size: 12, color: TerminalTheme.lime),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (status == 'in_progress' || status == 'overtime') ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    status == 'overtime' ? 'OVERTIME' : 'IN PROGRESS',
-                    style: TerminalTheme.mono(
-                      size: 10,
-                      color: TerminalTheme.orange,
-                      letterSpacing: 0.8,
                     ),
                   ),
                 ],
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -929,10 +1107,10 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
     if (clientEmail.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: TerminalTheme.panel,
+          backgroundColor: t.panel,
           content: Text(
             AppLocalizations.of(context)!.clientDetailsUnavailable,
-            style: TerminalTheme.mono(size: 12, color: TerminalTheme.text),
+            style: t.mono(size: 12, color: t.text),
           ),
         ),
       );
@@ -968,7 +1146,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
       _KeypadTile(
         label: 'TIME CLOCK',
         icon: Icons.timer_outlined,
-        iconColor: TerminalTheme.lime,
+        iconColor: t.lime,
         onTap: _openTimeClock,
       ),
       _KeypadTile(
@@ -989,8 +1167,8 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
       _KeypadTile(
         label: 'EXCHANGE',
         icon: Icons.swap_horiz,
-        background: TerminalTheme.orange,
-        foreground: TerminalTheme.bg,
+        background: t.orange,
+        foreground: t.bg,
         onTap: _openShiftExchange,
       ),
       _KeypadTile(
@@ -1023,7 +1201,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
         ),
         const SizedBox(height: 8),
         Container(
-          decoration: TerminalTheme.panelDecoration(),
+          decoration: t.panelDecoration(),
           child: Column(
             children: [
               _PanelRow(
@@ -1032,7 +1210,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
                 onTap: _openPayslips,
               ),
               if (hasActiveShift) ...[
-                Container(height: 1, color: TerminalTheme.line),
+                Container(height: 1, color: t.line),
                 _PanelRow(
                   label: 'IN-SHIFT MESSAGING',
                   action: 'OPEN →',
@@ -1052,7 +1230,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
 
   Widget _buildSettingsPanel(BuildContext context, {required bool isOnline}) {
     return Container(
-      decoration: TerminalTheme.panelDecoration(),
+      decoration: t.panelDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1061,26 +1239,26 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
             action: 'MANAGE →',
             onTap: _openAvailability,
           ),
-          Container(height: 1, color: TerminalTheme.line),
+          Container(height: 1, color: t.line),
           _PanelRow(
             label: 'SUPERANNUATION',
             action: 'MANAGE →',
             onTap: _openSuperannuation,
           ),
-          Container(height: 1, color: TerminalTheme.line),
+          Container(height: 1, color: t.line),
           _PanelRow(
             label: 'SMART NOTIFICATIONS',
             action: 'SETTINGS →',
             onTap: _openNotifications,
           ),
-          Container(height: 1, color: TerminalTheme.line),
+          Container(height: 1, color: t.line),
           _PanelRow(
             label: 'OFFLINE MODE',
             badge: isOnline ? 'ACTIVE' : 'OFFLINE',
-            badgeColor: isOnline ? TerminalTheme.lime : TerminalTheme.orange,
+            badgeColor: isOnline ? t.lime : t.orange,
             onTap: _openOfflineMode,
           ),
-          Container(height: 1, color: TerminalTheme.line),
+          Container(height: 1, color: t.line),
           _buildBankingBlock(context),
         ],
       ),
@@ -1101,17 +1279,17 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
     }
 
     return Container(
-      color: TerminalTheme.card,
+      color: t.card,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'BANKING & PAYOUTS // PRIMARY ACCOUNT',
-            style: TerminalTheme.mono(
+            style: t.mono(
               size: 11,
               weight: FontWeight.w500,
-              color: TerminalTheme.muted,
+              color: t.muted,
               letterSpacing: 0.6,
             ),
             maxLines: 1,
@@ -1119,46 +1297,36 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
           ),
           const SizedBox(height: 6),
           if (_bankDetailsLoading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: SizedBox(
                 width: 16,
                 height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: TerminalTheme.lime,
-                ),
+                child: CircularProgressIndicator(strokeWidth: 2, color: t.lime),
               ),
             )
           else if (!_hasBankDetails) ...[
             Text(
               AppLocalizations.of(context)!.noBankDetails,
-              style: TerminalTheme.mono(
-                size: 12,
-                weight: FontWeight.w500,
-                color: TerminalTheme.text,
-              ),
+              style: t.mono(size: 12, weight: FontWeight.w500, color: t.text),
             ),
             const SizedBox(height: 10),
             _OutlineLimeButton(
-              label: '+ ${AppLocalizations.of(context)!.addBankDetails.toUpperCase()}',
+              label:
+                  '+ ${AppLocalizations.of(context)!.addBankDetails.toUpperCase()}',
               onTap: _openBankDetails,
             ),
           ] else ...[
             Text(
               bankName.toUpperCase(),
-              style: TerminalTheme.display(size: 14, weight: FontWeight.w700),
+              style: t.display(size: 14, weight: FontWeight.w700),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 2),
             Text(
               maskedAccount,
-              style: TerminalTheme.mono(
-                size: 12,
-                weight: FontWeight.w500,
-                color: TerminalTheme.muted,
-              ),
+              style: t.mono(size: 12, weight: FontWeight.w500, color: t.muted),
             ),
             const SizedBox(height: 10),
             _OutlineLimeButton(
@@ -1185,25 +1353,17 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: TerminalTheme.panel,
-        border: Border.all(color: TerminalTheme.orange),
+        color: t.panel,
+        border: Border.all(color: t.orange),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.cloud_off_outlined,
-            size: 16,
-            color: TerminalTheme.orange,
-          ),
+          Icon(Icons.cloud_off_outlined, size: 16, color: t.orange),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               time,
-              style: TerminalTheme.mono(
-                size: 11,
-                weight: FontWeight.w500,
-                color: TerminalTheme.text,
-              ),
+              style: t.mono(size: 11, weight: FontWeight.w500, color: t.text),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1216,12 +1376,12 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
   Widget _buildTerminalSkeleton() {
     return Container(
       height: 120,
-      decoration: TerminalTheme.panelDecoration(),
-      child: const Center(
+      decoration: t.panelDecoration(),
+      child: Center(
         child: SizedBox(
           width: 18,
           height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2, color: TerminalTheme.lime),
+          child: CircularProgressIndicator(strokeWidth: 2, color: t.lime),
         ),
       ),
     );
@@ -1238,27 +1398,23 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: TerminalTheme.orange,
-            border: Border.all(color: TerminalTheme.orange),
+            color: t.orange,
+            border: Border.all(color: t.orange),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    color: TerminalTheme.bg,
-                    size: 24,
-                  ),
+                  Icon(Icons.warning_amber_rounded, color: t.bg, size: 24),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'EMERGENCY ALERT',
-                      style: TerminalTheme.display(
+                      style: t.display(
                         size: 18,
                         weight: FontWeight.w800,
-                        color: TerminalTheme.bg,
+                        color: t.bg,
                         letterSpacing: 1.0,
                       ),
                     ),
@@ -1268,10 +1424,10 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
               const SizedBox(height: 10),
               Text(
                 b.message,
-                style: TerminalTheme.mono(
+                style: t.mono(
                   size: 12,
                   weight: FontWeight.w500,
-                  color: TerminalTheme.bg,
+                  color: t.bg,
                   height: 1.45,
                 ),
               ),
@@ -1290,15 +1446,12 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            backgroundColor: TerminalTheme.panel,
+                            backgroundColor: t.panel,
                             content: Text(
                               AppLocalizations.of(
                                 context,
                               )!.acknowledgeFailed(e.toString()),
-                              style: TerminalTheme.mono(
-                                size: 12,
-                                color: TerminalTheme.text,
-                              ),
+                              style: t.mono(size: 12, color: t.text),
                             ),
                           ),
                         );
@@ -1306,8 +1459,8 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: TerminalTheme.bg,
-                    foregroundColor: TerminalTheme.lime,
+                    backgroundColor: t.bg,
+                    foregroundColor: t.lime,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.zero,
@@ -1316,11 +1469,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
                   ),
                   child: Text(
                     'ACKNOWLEDGE',
-                    style: TerminalTheme.mono(
-                      size: 12,
-                      color: TerminalTheme.lime,
-                      letterSpacing: 1.0,
-                    ),
+                    style: t.mono(size: 12, color: t.lime, letterSpacing: 1.0),
                   ),
                 ),
               ),
@@ -1388,9 +1537,8 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
     ),
   );
 
-  void _openMessaging() => _push(
-    SecureMessagingView(userId: widget.email, userType: 'employee'),
-  );
+  void _openMessaging() =>
+      _push(SecureMessagingView(userId: widget.email, userType: 'employee'));
 
   void _openAvailability() => _push(const EmployeeAvailabilityView());
 
@@ -1398,8 +1546,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
 
   void _openNotifications() => _push(const NotificationSettingsView());
 
-  void _openOfflineMode() =>
-      _push(OfflineSyncDashboard(userId: widget.email));
+  void _openOfflineMode() => _push(OfflineSyncDashboard(userId: widget.email));
 
   Future<void> _openBankDetails() async {
     await _push(const BankDetailsView());
@@ -1412,49 +1559,6 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
 // -----------------------------------------------------------------------------
 
 /// Blinking lime LED on the HUD bar.
-class _BlinkLed extends StatefulWidget {
-  const _BlinkLed();
-
-  @override
-  State<_BlinkLed> createState() => _BlinkLedState();
-}
-
-class _BlinkLedState extends State<_BlinkLed>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        // Hard on/off steps like a hardware LED.
-        final on = (_controller.value * 2).floor().isEven;
-        return Container(
-          width: 10,
-          height: 10,
-          color: on ? TerminalTheme.lime : TerminalTheme.lime.withValues(alpha: 0.25),
-        );
-      },
-    );
-  }
-}
-
 class _HudChip extends StatelessWidget {
   final String label;
   final Color color;
@@ -1464,19 +1568,20 @@ class _HudChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            color: TerminalTheme.card,
-            border: Border.all(color: TerminalTheme.line),
+            color: t.card,
+            border: Border.all(color: t.line),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Text(
             label,
-            style: TerminalTheme.mono(size: 11, color: color),
+            style: t.mono(size: 11, color: color),
             maxLines: 1,
           ),
         ),
@@ -1500,6 +1605,7 @@ class _HudButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1510,12 +1616,9 @@ class _HudButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: TerminalTheme.bg),
+              Icon(icon, size: 16, color: t.bg),
               const SizedBox(width: 6),
-              Text(
-                label,
-                style: TerminalTheme.mono(size: 11, color: TerminalTheme.bg),
-              ),
+              Text(label, style: t.mono(size: 11, color: t.bg)),
             ],
           ),
         ),
@@ -1543,15 +1646,16 @@ class _KeypadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = foreground ?? TerminalTheme.text;
+    final t = TerminalTheme.forContext(context);
+    final fg = foreground ?? t.text;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            color: background ?? TerminalTheme.panel,
-            border: Border.all(color: background ?? TerminalTheme.line),
+            color: background ?? t.panel,
+            border: Border.all(color: background ?? t.line),
           ),
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -1561,11 +1665,7 @@ class _KeypadTile extends StatelessWidget {
               const Spacer(),
               Text(
                 label,
-                style: TerminalTheme.mono(
-                  size: 11,
-                  color: fg,
-                  height: 1.15,
-                ),
+                style: t.mono(size: 11, color: fg, height: 1.15),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1592,12 +1692,13 @@ class _CobaltButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          color: TerminalTheme.cobalt,
+          color: t.cobalt,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
             children: [
@@ -1606,7 +1707,7 @@ class _CobaltButton extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: TerminalTheme.mono(
+                  style: t.mono(
                     size: 11,
                     color: Colors.white,
                     letterSpacing: 1.0,
@@ -1616,10 +1717,7 @@ class _CobaltButton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                trailing,
-                style: TerminalTheme.mono(size: 11, color: Colors.white),
-              ),
+              Text(trailing, style: t.mono(size: 11, color: Colors.white)),
             ],
           ),
         ),
@@ -1645,6 +1743,7 @@ class _PanelRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1657,7 +1756,7 @@ class _PanelRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: TerminalTheme.mono(size: 11, letterSpacing: 0.6),
+                  style: t.mono(size: 11, letterSpacing: 0.6),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1665,24 +1764,15 @@ class _PanelRow extends StatelessWidget {
               const SizedBox(width: 8),
               if (badge != null)
                 Container(
-                  color: badgeColor ?? TerminalTheme.lime,
+                  color: badgeColor ?? t.lime,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
                     vertical: 2,
                   ),
-                  child: Text(
-                    badge!,
-                    style: TerminalTheme.mono(size: 10, color: TerminalTheme.bg),
-                  ),
+                  child: Text(badge!, style: t.mono(size: 10, color: t.bg)),
                 )
               else
-                Text(
-                  action ?? '→',
-                  style: TerminalTheme.mono(
-                    size: 11,
-                    color: TerminalTheme.lime,
-                  ),
-                ),
+                Text(action ?? '→', style: t.mono(size: 11, color: t.lime)),
             ],
           ),
         ),
@@ -1699,6 +1789,7 @@ class _OutlineLimeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1707,13 +1798,11 @@ class _OutlineLimeButton extends StatelessWidget {
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border.all(color: TerminalTheme.lime),
-          ),
+          decoration: BoxDecoration(border: Border.all(color: t.lime)),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
           child: Text(
             label,
-            style: TerminalTheme.mono(size: 11, color: TerminalTheme.lime),
+            style: t.mono(size: 11, color: t.lime),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1743,8 +1832,9 @@ class _TerminalNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Container(
-      decoration: TerminalTheme.panelDecoration(),
+      decoration: t.panelDecoration(),
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1756,7 +1846,7 @@ class _TerminalNotice extends StatelessWidget {
               Expanded(
                 child: Text(
                   title.toUpperCase(),
-                  style: TerminalTheme.mono(size: 12, color: TerminalTheme.text),
+                  style: t.mono(size: 12, color: t.text),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1766,10 +1856,10 @@ class _TerminalNotice extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             message,
-            style: TerminalTheme.mono(
+            style: t.mono(
               size: 11,
               weight: FontWeight.w500,
-              color: TerminalTheme.muted,
+              color: t.muted,
               height: 1.4,
             ),
             maxLines: 3,
@@ -1780,6 +1870,157 @@ class _TerminalNotice extends StatelessWidget {
             _OutlineLimeButton(label: actionLabel!, onTap: onAction!),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Stitch metric panel: mono label + icon, big tabular value, optional
+/// progress bar or caption line.
+class _MetricTile extends StatelessWidget {
+  const _MetricTile({
+    required this.label,
+    required this.icon,
+    required this.iconColor,
+    required this.value,
+    this.barFraction,
+    this.barColor,
+    this.caption,
+    this.captionColor,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color iconColor;
+  final String value;
+  final double? barFraction;
+  final Color? barColor;
+  final String? caption;
+  final Color? captionColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: t.mono(size: 11, color: t.muted, letterSpacing: 0.8),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(icon, size: 16, color: iconColor),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: t
+                .mono(size: 22)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (barFraction != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              height: 6,
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(color: t.line),
+              ),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: barFraction!.clamp(0.0, 1.0),
+                child: Container(color: barColor ?? t.lime),
+              ),
+            ),
+          ],
+          if (caption != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              caption!,
+              style: t.mono(
+                size: 10,
+                color: captionColor ?? t.muted,
+                letterSpacing: 0.8,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Stitch hero clock button: CLOCK IN (surface, dimmed when disabled) /
+/// CLOCK OUT (tertiary with hard shadow when enabled).
+class _HeroClockButton extends StatelessWidget {
+  const _HeroClockButton({
+    required this.label,
+    required this.icon,
+    required this.enabled,
+    this.accent = false,
+    this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool enabled;
+  final bool accent;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final bg = !enabled
+        ? t.panel
+        : accent
+        ? t.orange
+        : t.lime;
+    final fg = !enabled
+        ? t.muted
+        : accent
+        ? Colors.white
+        : t.textDark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: bg,
+            border: Border.all(color: t.line),
+            boxShadow: enabled && accent
+                ? [BoxShadow(color: t.line, offset: const Offset(2, 2))]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: fg),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: t.mono(size: 11, color: fg, letterSpacing: 0.8),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

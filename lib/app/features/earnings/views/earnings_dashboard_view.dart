@@ -22,6 +22,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 /// and was not visible at all. Public so a test can assert the pairing rather
 /// than the pixels, the same reasoning as resolveActionButtonColors.
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 ({Color track, Color fill, Color label}) resolveEarningsToggleColors(
   ColorScheme colorScheme,
   bool isSelected,
@@ -68,7 +69,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
@@ -127,6 +128,8 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      _buildEarningsHero(context, state, rangeLabel),
+                      const SizedBox(height: 12),
                       _buildPeriodControls(
                         context: context,
                         period: state.period,
@@ -137,50 +140,9 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
                         onRefresh: viewModel.refresh,
                       ),
                       const SizedBox(height: 16),
-                      if (isWide)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: state.summary != null
-                                  ? _buildSummaryCard(
-                                      state.summary!,
-                                      context,
-                                      title:
-                                          state.period == EarningsPeriod.weekly
-                                          ? (l10n?.weeklySummary ??
-                                                'Weekly summary')
-                                          : (l10n?.monthlySummary ??
-                                                'Monthly summary'),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: state.projection != null
-                                  ? _buildProjectedPayCard(
-                                      state.projection!,
-                                      context,
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                          ],
-                        )
-                      else ...[
-                        if (state.summary != null)
-                          _buildSummaryCard(
-                            state.summary!,
-                            context,
-                            title: state.period == EarningsPeriod.weekly
-                                ? (l10n?.weeklySummary ?? 'Weekly summary')
-                                : (l10n?.monthlySummary ?? 'Monthly summary'),
-                          ),
-                        const SizedBox(height: 20),
-                        if (state.projection != null)
-                          _buildProjectedPayCard(state.projection!, context),
-                      ],
-                      const SizedBox(height: 20),
-                      _buildPayHistory(state.periodHistory, context),
+                      _buildFinancialBreakdown(context, state),
+                      const SizedBox(height: 16),
+                      _buildPayoutHistory(context, state),
                       const SizedBox(height: 20),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -200,8 +162,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
                               ? (l10n?.earningsHistoryThisWeek ?? 'This week')
                               : (l10n?.earningsHistoryThisMonth ??
                                     'This month'),
-                          style: TerminalTheme.textTheme(context)
-                              .headlineSmall
+                          style: TerminalTheme.textTheme(context).headlineSmall
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -240,6 +201,222 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
     );
   }
 
+  /// Stitch earnings hero: hard-shadowed HUD with the cycle total, period
+  /// caption and hours logged.
+  Widget _buildEarningsHero(
+    BuildContext context,
+    dynamic state,
+    String rangeLabel,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final summary = state.summary;
+    final currency = _audCurrencyFormat();
+    return Container(
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 2),
+        boxShadow: [BoxShadow(color: t.line, offset: const Offset(4, 4))],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'EARNINGS COMMAND',
+            style: t.mono(size: 11, color: t.muted, letterSpacing: 1.2),
+          ),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              currency.format(summary?.totalEarnings ?? 0),
+              style: t
+                  .mono(size: 36, color: t.lime)
+                  .copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    height: 1.0,
+                  ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'PERIOD: ${rangeLabel.toUpperCase()}',
+            style: t.mono(size: 11, color: t.muted, letterSpacing: 0.8),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${(summary?.totalHours ?? 0).toStringAsFixed(1)} HRS LOGGED',
+            style: t.mono(size: 11, color: t.muted, letterSpacing: 0.8),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Stitch "FINANCIAL BREAKDOWN / CURRENT CYCLE" rows. Only real fields are
+  /// shown: hours @ pay rate for the cycle and the projected pay line.
+  Widget _buildFinancialBreakdown(BuildContext context, dynamic state) {
+    final t = TerminalTheme.forContext(context);
+    final summary = state.summary;
+    final projection = state.projection;
+    final currency = _audCurrencyFormat();
+
+    final rows = <(String, String, String, Color)>[
+      (
+        'Hours logged',
+        '${(summary?.totalHours ?? 0).toStringAsFixed(1)} hrs @ ${currency.format(summary?.payRate ?? 0)}/HR',
+        currency.format(summary?.totalEarnings ?? 0),
+        t.lime,
+      ),
+      if (projection != null)
+        (
+          'Projected pay',
+          '${projection.projectedHours.toStringAsFixed(1)} hrs scheduled',
+          currency.format(projection.projectedEarnings),
+          t.cobalt,
+        ),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line),
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'FINANCIAL BREAKDOWN',
+                  style: t.display(
+                    size: 13,
+                    weight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: t.panel,
+                  border: Border.all(color: t.line),
+                ),
+                child: Text(
+                  'CURRENT CYCLE',
+                  style: t.mono(size: 10, color: t.muted, letterSpacing: 0.8),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) Container(height: 1, color: t.line),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        rows[i].$1,
+                        style: t.display(size: 13, weight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(rows[i].$2, style: t.mono(size: 11, color: t.muted)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  rows[i].$3,
+                  style: t
+                      .mono(size: 15, color: rows[i].$4)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Stitch "RECENT PAYOUT HISTORY": per-period rows with hours and earnings.
+  Widget _buildPayoutHistory(BuildContext context, dynamic state) {
+    final t = TerminalTheme.forContext(context);
+    final history = state.periodHistory;
+    final currency = _audCurrencyFormat();
+    final items = (history?.items ?? const []).take(5).toList();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line),
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'RECENT PAYOUT HISTORY',
+            style: t.display(
+              size: 13,
+              weight: FontWeight.w800,
+              letterSpacing: 1.0,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (items.isEmpty)
+            Text(
+              'No payout history for this bucket.',
+              style: t.mono(size: 11, color: t.muted),
+            )
+          else
+            for (final item in items) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${item.periodStart} → ${item.periodEnd}',
+                          style: t.display(size: 12, weight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${item.hours.toStringAsFixed(1)} hrs @ ${currency.format(history?.payRate ?? 0)}/HR',
+                          style: t.mono(size: 10, color: t.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    currency.format(item.earnings),
+                    style: t
+                        .mono(size: 14, color: t.lime)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Container(height: 1, color: t.line),
+              const SizedBox(height: 8),
+            ],
+        ],
+      ),
+    );
+  }
+
   _Range _calculateRange(EarningsPeriod period, DateTime anchor) {
     final normalized = DateTime(anchor.year, anchor.month, anchor.day);
     if (period == EarningsPeriod.weekly) {
@@ -262,6 +439,47 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
       return '${df.format(start)} – ${df.format(end)}';
     }
     return DateFormat('MMMM yyyy').format(start);
+  }
+
+  /// Stitch design strip: "EARNINGS COMMAND" with the active period label.
+  Widget _buildEarningsTelemetryStrip(BuildContext context, String rangeLabel) {
+    final t = TerminalTheme.forContext(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(width: 8, height: 8, color: t.lime),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'EARNINGS COMMAND',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                letterSpacing: 1.1,
+                color: t.text,
+              ),
+            ),
+          ),
+          Flexible(
+            child: Text(
+              rangeLabel.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: t.mono(size: 11, color: t.muted, letterSpacing: 0.8),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildPeriodControls({
@@ -477,123 +695,96 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
     EarningsSummary summary,
     BuildContext context, {
     required String title,
+    String? periodLabel,
   }) {
     final currencyFormat = _audCurrencyFormat();
+    final t = TerminalTheme.forContext(context);
 
+    // Stitch earnings hero: hard-shadowed HUD panel, mono readouts,
+    // period caption under the big amount.
     return Container(
-      decoration: BauhausDesign.cardDecorationFor(context),
-      padding: const EdgeInsets.all(24.0),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 2),
+        boxShadow: [BoxShadow(color: t.line, offset: const Offset(4, 4))],
+      ),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title.toUpperCase(),
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.outline,
+            style: t.mono(size: 11, color: t.muted, letterSpacing: 1.2),
+          ),
+          const SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              currencyFormat.format(summary.totalEarnings),
+              style: t
+                  .mono(size: 34, color: t.lime)
+                  .copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    height: 1.0,
+                  ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 4),
+          Text(
+            AppLocalizations.of(context)!.totalEarningsTitle.toUpperCase(),
+            style: t.mono(size: 10, color: t.muted, letterSpacing: 1.0),
+          ),
+          if (periodLabel != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              'PERIOD: ${periodLabel.toUpperCase()}',
+              style: t.mono(size: 10, color: t.muted, letterSpacing: 1.0),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          const SizedBox(height: 14),
+          Container(height: 1, color: t.line),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        currencyFormat.format(summary.totalEarnings),
-                        style: TerminalTheme.textTheme(context).displayLarge
-                            ?.copyWith(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: TerminalTheme.success,
-                            ),
-                      ),
-                    ),
                     Text(
-                      AppLocalizations.of(context)!.totalEarningsTitle,
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
+                      '${summary.totalHours.toStringAsFixed(1)} ${AppLocalizations.of(context)!.hoursAbbrev} LOGGED',
+                      style: t.mono(size: 12, color: t.text),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      AppLocalizations.of(context)!.payRateTitle(
+                        currencyFormat.format(summary.payRate),
+                        summary.payType == 'Hourly' ? 'HR' : 'YR',
+                      ),
+                      style: t.mono(size: 11, color: t.muted),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '${summary.totalHours.toStringAsFixed(1)} ${AppLocalizations.of(context)!.hoursAbbrev}',
-                        style: TerminalTheme.textTheme(context).displaySmall
-                            ?.copyWith(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                      ),
-                    ),
-                    Text(
-                      AppLocalizations.of(context)!.totalHoursTitle,
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Divider(
-            height: 32,
-            color: Theme.of(context).colorScheme.onSurface,
-            thickness: 1,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context)!.payRateTitle(
-                    currencyFormat.format(summary.payRate),
-                    summary.payType == 'Hourly' ? 'HR' : 'YR',
-                  ),
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: TerminalTheme.success,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  boxShadow: const [],
+                  color: t.primaryContainer,
+                  border: Border.all(color: t.line),
                 ),
                 child: Text(
                   AppLocalizations.of(context)!.activeCaps,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+                  style: t.mono(
+                    size: 11,
+                    color: t.onPrimaryContainer,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
             ],
@@ -619,7 +810,10 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.trending_up, color: TerminalTheme.secondary),
+              Icon(
+                Icons.trending_up,
+                color: TerminalTheme.secondaryFor(context),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -637,22 +831,20 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
             children: [
               Text(
                 currencyFormat.format(projection.projectedEarnings),
-                style: TerminalTheme.textTheme(context).displayMedium
-                    ?.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: TerminalTheme.secondary,
-                    ),
+                style: TerminalTheme.textTheme(context).displayMedium?.copyWith(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: TerminalTheme.secondaryFor(context),
+                ),
               ),
               const SizedBox(width: 12),
               Flexible(
                 child: Text(
                   '${projection.projectedHours.toStringAsFixed(1)} ${AppLocalizations.of(context)!.hoursAbbrev} ${AppLocalizations.of(context)!.scheduledSuffix}',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
                 ),
@@ -663,8 +855,10 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.upcomingShifts,
-              style: TerminalTheme.textTheme(context).headlineMedium
-                  ?.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+              style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             ...projection.breakdown
@@ -774,8 +968,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
                             );
                             return Text(
                               DateFormat('dd').format(date),
-                              style: TerminalTheme.textTheme(context)
-                                  .labelSmall
+                              style: TerminalTheme.textTheme(context).labelSmall
                                   ?.copyWith(
                                     color: colorScheme.onInverseSurface
                                         .withValues(alpha: 0.7),
@@ -877,13 +1070,10 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
               children: [
                 Text(
                   'EXPENSES',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: colorScheme.onInverseSurface.withValues(
-                          alpha: 0.7,
-                        ),
-                        letterSpacing: 1.5,
-                      ),
+                  style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                    color: colorScheme.onInverseSurface.withValues(alpha: 0.7),
+                    letterSpacing: 1.5,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -942,7 +1132,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
                       style: TerminalTheme.textTheme(context).bodyMedium
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: TerminalTheme.success,
+                            color: TerminalTheme.primaryFor(context),
                           ),
                     ),
                   ],
@@ -1094,7 +1284,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
             AppLocalizations.of(context)!.estimatedTax,
             estimated['tax']!,
             currencyFormat,
-            color: TerminalTheme.error,
+            color: TerminalTheme.errorFor(context),
           ),
           Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
           _buildTaxRow(
@@ -1102,7 +1292,7 @@ class _EarningsDashboardViewBody extends ConsumerWidget {
             AppLocalizations.of(context)!.netPay,
             estimated['net']!,
             currencyFormat,
-            color: TerminalTheme.success,
+            color: TerminalTheme.primaryFor(context),
             isBold: true,
           ),
         ],
@@ -1153,7 +1343,6 @@ class _Range {
   const _Range({required this.start, required this.end});
 }
 
-
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [EarningsDashboardView] so the screen and anything it opens (dialogs, sheets) render in
 /// the terminal palette.
@@ -1161,13 +1350,20 @@ class EarningsDashboardView extends StatelessWidget {
   final String? organizationId;
   final String? organizationName;
 
-  const EarningsDashboardView({super.key, this.organizationId, this.organizationName});
+  const EarningsDashboardView({
+    super.key,
+    this.organizationId,
+    this.organizationName,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _EarningsDashboardViewBody(organizationId: organizationId, organizationName: organizationName),
+      child: _EarningsDashboardViewBody(
+        organizationId: organizationId,
+        organizationName: organizationName,
+      ),
     );
   }
 }

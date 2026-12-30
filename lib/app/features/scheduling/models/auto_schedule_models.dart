@@ -88,10 +88,12 @@ class AutoScheduleSlot {
       ndisItem: json['ndisItem'] is Map
           ? Map<String, dynamic>.from(json['ndisItem'] as Map)
           : null,
-      employeeEmail: (json['employeeEmail']?.toString().trim().isNotEmpty ?? false)
+      employeeEmail:
+          (json['employeeEmail']?.toString().trim().isNotEmpty ?? false)
           ? json['employeeEmail'].toString()
           : null,
-      employeeName: (json['employeeName']?.toString().trim().isNotEmpty ?? false)
+      employeeName:
+          (json['employeeName']?.toString().trim().isNotEmpty ?? false)
           ? json['employeeName'].toString()
           : null,
       score: (json['score'] as num?)?.toDouble(),
@@ -190,7 +192,9 @@ class AutoScheduleDraftModel {
   }
 
   String get periodLabel {
-    final start = periodStart.length >= 10 ? periodStart.substring(0, 10) : periodStart;
+    final start = periodStart.length >= 10
+        ? periodStart.substring(0, 10)
+        : periodStart;
     final end = periodEnd.length >= 10 ? periodEnd.substring(0, 10) : periodEnd;
     return '$start → $end';
   }
@@ -290,11 +294,14 @@ class ApprovalFailure {
     required this.reasons,
   });
 
-  factory ApprovalFailure.fromJson(Map<String, dynamic> json) => ApprovalFailure(
-    slotId: json['slotId']?.toString() ?? '',
-    employeeEmail: json['employeeEmail']?.toString() ?? '',
-    reasons: (json['reasons'] as List? ?? []).map((r) => r.toString()).toList(),
-  );
+  factory ApprovalFailure.fromJson(Map<String, dynamic> json) =>
+      ApprovalFailure(
+        slotId: json['slotId']?.toString() ?? '',
+        employeeEmail: json['employeeEmail']?.toString() ?? '',
+        reasons: (json['reasons'] as List? ?? [])
+            .map((r) => r.toString())
+            .toList(),
+      );
 }
 
 @immutable

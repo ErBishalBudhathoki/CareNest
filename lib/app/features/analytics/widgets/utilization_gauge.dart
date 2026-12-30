@@ -24,8 +24,10 @@ class UtilizationGauge extends StatelessWidget {
     final isOverutilized = avgUtilization > 90;
     final isUnderutilized = avgUtilization < 60;
     final statusColor = isOverutilized
-        ? TerminalTheme.error
-        : (isUnderutilized ? TerminalTheme.secondary : TerminalTheme.success);
+        ? TerminalTheme.errorFor(context)
+        : (isUnderutilized
+              ? TerminalTheme.secondaryFor(context)
+              : TerminalTheme.successFor(context));
     final statusText = isOverutilized
         ? 'OVERLOADED'
         : (isUnderutilized ? 'UNDERUTILIZED' : 'HEALTHY');
@@ -39,11 +41,10 @@ class UtilizationGauge extends StatelessWidget {
             children: [
               Text(
                 'RESOURCE UTILIZATION',
-                style: TerminalTheme.textTheme(context).headlineSmall
-                    ?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -67,22 +68,20 @@ class UtilizationGauge extends StatelessWidget {
             children: [
               Text(
                 '${avgUtilization.toStringAsFixed(1)}%',
-                style: TerminalTheme.textTheme(context).displayMedium
-                    ?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 48,
-                    ),
+                style: TerminalTheme.textTheme(context).displayMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: 48,
+                ),
               ),
               const SizedBox(width: 8),
               Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: Text(
                   'AVG. RATE',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                  style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -144,10 +143,14 @@ class UtilizationGauge extends StatelessWidget {
                                 height: 8,
                                 decoration: BoxDecoration(
                                   color: m.utilizationRate > 90
-                                      ? TerminalTheme.error
+                                      ? TerminalTheme.errorFor(context)
                                       : (m.utilizationRate < 50
-                                            ? TerminalTheme.secondary
-                                            : TerminalTheme.success),
+                                            ? TerminalTheme.secondaryFor(
+                                                context,
+                                              )
+                                            : TerminalTheme.successFor(
+                                                context,
+                                              )),
                                 ),
                               ),
                             ),

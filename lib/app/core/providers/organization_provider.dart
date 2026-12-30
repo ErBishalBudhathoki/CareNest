@@ -4,6 +4,7 @@ import 'package:carenest/app/features/organization/models/organization_branding.
 import 'package:carenest/app/features/organization/repositories/organization_repository.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/core/providers/core_providers.dart';
+import 'package:carenest/backend/api_method.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
 // State class for Organization
@@ -85,6 +86,7 @@ class OrganizationNotifier extends Notifier<OrganizationState> {
     try {
       final result = await _repository.switchOrganization(orgId);
       if (result != null) {
+        ApiMethod.clearSessionCaches();
         await _prefs.setOrganizationId(orgId);
         await loadUserOrganizations();
         // Optionally load branding

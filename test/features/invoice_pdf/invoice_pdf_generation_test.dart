@@ -139,4 +139,62 @@ void main() {
     print('📂 File Path: $filePath');
     print('----------------------------------------------------------------\n');
   });
+
+  test(
+    'PDF totals do not zero out when stale rate/amount are 0.0 and price/total hold resolved values',
+    () async {
+      final generator = InvoicePdfGenerator(api: mockApi);
+      final clientData = <String, dynamic>{
+        'clientFirstName': 'Resolved',
+        'clientLastName': 'Client',
+        'invoiceNumber': 'INV-RESOLVED-001',
+        'startDate': '2026-10-01',
+        'endDate': '2026-10-01',
+        'adminProfile': {
+          'businessName': 'Test Care Services',
+          'abn': '12 345 678 901',
+        },
+        'billTo': {
+          'name': 'Resolved Client',
+          'email': 'resolved@test.com',
+          'address': '1 Test St, Sydney NSW 2000',
+        },
+        'items': [
+          {
+            'date': '2026-10-01',
+            'hours': 2.0,
+            'rate': 0.0,
+            'unitPrice': 0.0,
+            'price': 65.0,
+            'amount': 0.0,
+            'total': 130.0,
+            'ndisItem': {
+              'itemNumber': '01_011_0107_1_1',
+              'itemName': 'Self-Care',
+            },
+          },
+        ],
+        'expenses': <dynamic>[],
+        'bankName': 'Test Bank',
+        'accountName': 'Test User',
+        'bsb': '123-456',
+        'accountNumber': '987654321',
+        'useAdminBankDetails': false,
+      };
+
+      final paths = await generator.generatePdfs(
+        {
+          'clients': [clientData],
+        },
+        showTax: true,
+        taxRate: 0.1,
+      );
+
+      expect(paths, isNotEmpty);
+      expect(clientData['itemsSubtotal'], 130.0);
+      expect(clientData['subtotal'], 130.0);
+      expect(clientData['taxAmount'], 13.0);
+      expect(clientData['total'], 143.0);
+    },
+  );
 }

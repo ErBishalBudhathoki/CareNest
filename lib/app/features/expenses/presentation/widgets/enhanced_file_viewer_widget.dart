@@ -18,6 +18,7 @@ import 'package:carenest/generated/l10n/app_localizations.dart';
 /// Enhanced file viewer widget that supports multiple file types
 /// including images, PDFs, and Word documents with proper error handling
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 class EnhancedFileViewerWidget extends ConsumerWidget {
   final List<String> filePaths;
   final String? description;
@@ -933,7 +934,7 @@ class _FullScreenImageViewer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,

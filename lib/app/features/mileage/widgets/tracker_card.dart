@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/bauhaus_design.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 class TrackerCard extends StatelessWidget {
   final bool isTracking;
   final DateTime? trackingStartTime;
@@ -69,7 +70,7 @@ class TrackerCard extends StatelessWidget {
           style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: isTracking
-                ? TerminalTheme.primary
+                ? TerminalTheme.primaryFor(context)
                 : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

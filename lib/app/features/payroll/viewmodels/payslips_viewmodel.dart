@@ -55,7 +55,8 @@ class PayslipsViewModel extends AsyncNotifier<PayslipsState> {
   Future<PayslipsState> _fetchPayslips() async {
     final response = await _apiMethod.listPayslipRecords();
     if (response['success'] == true) {
-      final data = (response['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+      final data =
+          (response['data'] as Map?)?.cast<String, dynamic>() ?? const {};
       final list = (data['payslips'] as List?) ?? const [];
       return PayslipsState(
         payslips: list
@@ -97,7 +98,8 @@ class PayslipsViewModel extends AsyncNotifier<PayslipsState> {
       state = AsyncValue.data(
         current.copyWith(
           isGenerating: false,
-          error: response['message']?.toString() ?? 'Failed to generate payslips',
+          error:
+              response['message']?.toString() ?? 'Failed to generate payslips',
         ),
       );
       return false;
@@ -121,7 +123,8 @@ class PayslipsViewModel extends AsyncNotifier<PayslipsState> {
   }
 
   /// Renders the payslip PDF (used for saving, sharing and emailing).
-  Future<PayslipPdf> renderPdf(Payslip payslip) => _pdfService.generate(payslip);
+  Future<PayslipPdf> renderPdf(Payslip payslip) =>
+      _pdfService.generate(payslip);
 
   /// Renders the payslip PDF and opens the system "Save to" picker. Returns
   /// the saved location, or null when the user cancelled (never an error).

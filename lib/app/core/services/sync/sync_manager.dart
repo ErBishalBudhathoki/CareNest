@@ -68,6 +68,13 @@ class SyncManager {
   final StreamController<bool> _isSyncingController =
       StreamController<bool>.broadcast();
   bool _isSyncing = false;
+  int _sessionGeneration = 0;
+
+  /// Invalidates any in-flight queue replay on logout so remaining items from
+  /// the prior session are not sent under the next user's credentials.
+  void prepareForLogout() {
+    _sessionGeneration++;
+  }
 
   // Callback for executing requests - allows testing and dependency injection
   Future<bool> Function(SyncQueueItem)? requestPerformer;
@@ -132,6 +139,7 @@ class SyncManager {
     if (_isSyncing || _queueBox == null || _queueBox!.isEmpty) return;
 
     _isSyncing = true;
+    final generation = _sessionGeneration;
     _isSyncingController.add(true);
     debugPrint('🔄 SyncManager: Starting sync process...');
 
@@ -140,7 +148,9 @@ class SyncManager {
     items.sort((a, b) => a.timestamp.compareTo(b.timestamp));
 
     for (final item in items) {
+      if (generation != _sessionGeneration) break;
       bool success = await _replayRequest(item);
+      if (generation != _sessionGeneration) break;
       if (success) {
         await _queueBox!.delete(item.id);
         debugPrint('✅ SyncManager: Request ${item.id} synced successfully');

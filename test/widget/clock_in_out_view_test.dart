@@ -154,12 +154,14 @@ void main() {
   });
 
   group('ClockInAndOutView', () {
-    testWidgets('renders total hours hero section', (tester) async {
+    testWidgets('renders active HUD and weekly telemetry sections', (tester) async {
       await tester.pumpWidget(buildTestApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('TOTAL TODAY'), findsOneWidget);
-      expect(find.text('HOURS WORKED'), findsOneWidget);
+      expect(find.text('CURRENT OPERATION'), findsOneWidget);
+      expect(find.text('ELAPSED SHIFT TIME'), findsOneWidget);
+      expect(find.text('WEEKLY HOURS TELEMETRY'), findsOneWidget);
+      expect(find.text('RECENT PUNCH LOGS'), findsOneWidget);
     });
 
     testWidgets('renders day navigation with arrows', (tester) async {
@@ -178,12 +180,12 @@ void main() {
       expect(find.text('TIMESHEET'), findsOneWidget);
     });
 
-    testWidgets('does not render clock in/out button', (tester) async {
+    testWidgets('renders clock in/out action pair (Stitch design)', (tester) async {
       await tester.pumpWidget(buildTestApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('Clock in'), findsNothing);
-      expect(find.text('Clock out'), findsNothing);
+      expect(find.text('CLOCK IN'), findsOneWidget);
+      expect(find.text('CLOCK OUT'), findsOneWidget);
     });
 
     testWidgets('renders back button', (tester) async {

@@ -104,6 +104,14 @@ Future<void> _pump(WidgetTester tester, _FakeRunViewModel notifier) async {
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('preview renders summary, invoice lines and warnings', (
     tester,
@@ -112,7 +120,7 @@ void main() {
     await _pump(tester, fake);
 
     await tester.tap(find.text('PREVIEW'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(fake.calls, hasLength(1));
     expect(fake.calls.first['persist'], false);
@@ -131,14 +139,14 @@ void main() {
     await _pump(tester, fake);
 
     await tester.tap(find.byType(BauhausSwitch));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     await tester.enterText(
       find.byType(TextField),
       'Approved by director for legacy supports',
     );
     await tester.pump();
     await tester.tap(find.text('GENERATE INVOICES'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(fake.calls, hasLength(1));
     expect(fake.calls.first['persist'], true);
@@ -149,23 +157,24 @@ void main() {
     );
   });
 
-  testWidgets('override with a short reason is blocked before calling the API', (
-    tester,
-  ) async {
-    final fake = _FakeRunViewModel();
-    await _pump(tester, fake);
+  testWidgets(
+    'override with a short reason is blocked before calling the API',
+    (tester) async {
+      final fake = _FakeRunViewModel();
+      await _pump(tester, fake);
 
-    await tester.tap(find.byType(BauhausSwitch));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'short');
-    await tester.pump();
-    await tester.tap(find.text('GENERATE INVOICES'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(BauhausSwitch));
+      await settleBounded(tester);
+      await tester.enterText(find.byType(TextField), 'short');
+      await tester.pump();
+      await tester.tap(find.text('GENERATE INVOICES'));
+      await settleBounded(tester);
 
-    expect(fake.calls, isEmpty);
-    expect(
-      find.text('Enter an override reason of at least 10 characters'),
-      findsOneWidget,
-    );
-  });
+      expect(fake.calls, isEmpty);
+      expect(
+        find.text('Enter an override reason of at least 10 characters'),
+        findsOneWidget,
+      );
+    },
+  );
 }

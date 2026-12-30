@@ -28,42 +28,42 @@ class _StepVisual {
   final String asset;
   final Color color;
 
-  const _StepVisual(this.asset, this.color);
+  _StepVisual(this.asset, this.color);
 }
 
 class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   bool _expanded = false;
 
   static const _rocketAsset = 'assets/icons/command_desk_3d/rocket.png';
 
-  static _StepVisual _visualFor(String stepId) => switch (stepId) {
-    'org-profile' => const _StepVisual(
-      'assets/icons/command_desk_3d/business.png',
-      TerminalTheme.info,
-    ),
-    'ndis-status' => const _StepVisual(
-      'assets/icons/command_desk_3d/shield.png',
-      TerminalTheme.secondary,
-    ),
-    'bank-details' => const _StepVisual(
-      'assets/icons/command_desk_3d/bank.png',
-      // Cobalt keeps the step block and its CTA legible with white ink on
-      // both terminal modes (muted grey failed the contrast floor).
-      TerminalTheme.secondary,
-    ),
-    'invoicing-email' => const _StepVisual(
-      'assets/icons/command_desk_3d/mail.png',
-      TerminalTheme.accent,
-    ),
-    'first-client' => const _StepVisual(
-      'assets/icons/command_desk_3d/bust.png',
-      TerminalTheme.primary,
-    ),
-    _ => const _StepVisual(
-      'assets/icons/command_desk_3d/tools.png',
-      TerminalTheme.primary,
-    ),
-  };
+  _StepVisual _visualFor(TerminalThemeContext t, String stepId) =>
+      switch (stepId) {
+        'org-profile' => _StepVisual(
+          'assets/icons/command_desk_3d/business.png',
+          t.info,
+        ),
+        'ndis-status' => _StepVisual(
+          'assets/icons/command_desk_3d/shield.png',
+          t.secondary,
+        ),
+        'bank-details' => _StepVisual(
+          'assets/icons/command_desk_3d/bank.png',
+          // Cobalt keeps the step block and its CTA legible with white ink on
+          // both terminal modes (muted grey failed the contrast floor).
+          t.secondary,
+        ),
+        'invoicing-email' => _StepVisual(
+          'assets/icons/command_desk_3d/mail.png',
+          t.accent,
+        ),
+        'first-client' => _StepVisual(
+          'assets/icons/command_desk_3d/bust.png',
+          t.primary,
+        ),
+        _ => _StepVisual('assets/icons/command_desk_3d/tools.png', t.primary),
+      };
 
   AdminSetupStep? get _nextStep {
     for (final step in widget.checklist.steps) {
@@ -109,11 +109,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
 
   Widget _buildHeader(ColorScheme colorScheme, AdminSetupChecklist checklist) {
     return Container(
-      decoration: const BoxDecoration(
-        color: TerminalTheme.primary,
-        border: Border(
-          bottom: BorderSide(color: TerminalTheme.textDark, width: 2),
-        ),
+      decoration: BoxDecoration(
+        color: t.accentLime,
+        border: Border(bottom: BorderSide(color: t.textDark, width: 2)),
       ),
       child: Material(
         color: Colors.transparent,
@@ -131,20 +129,20 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                     children: [
                       Text(
                         'FINISH SETUP',
-                        style: TerminalTheme.display(
+                        style: t.display(
                           size: 18,
                           weight: FontWeight.w700,
                           letterSpacing: 0.8,
-                          color: TerminalTheme.textDark,
+                          color: t.textDark,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         '${checklist.completedCount} of ${checklist.total} steps done',
-                        style: TerminalTheme.display(
+                        style: t.display(
                           size: 11,
                           weight: FontWeight.w700,
-                          color: TerminalTheme.textDark.withValues(alpha: 0.75),
+                          color: t.textDark.withValues(alpha: 0.75),
                         ),
                       ),
                     ],
@@ -156,7 +154,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                   _expanded
                       ? Icons.expand_less_rounded
                       : Icons.expand_more_rounded,
-                  color: TerminalTheme.textDark,
+                  color: t.textDark,
                 ),
               ],
             ),
@@ -179,9 +177,9 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
             margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
             decoration: BoxDecoration(
               color: i < checklist.completedCount
-                  ? TerminalTheme.secondary
-                  : TerminalTheme.surfaceWhite,
-              border: Border.all(color: TerminalTheme.line, width: 1.5),
+                  ? t.secondary
+                  : t.surfaceWhite,
+              border: Border.all(color: t.line, width: 1.5),
             ),
           ),
       ],
@@ -189,7 +187,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
   }
 
   Widget _buildNextCta(ColorScheme colorScheme, AdminSetupStep step) {
-    final visual = _visualFor(step.id);
+    final visual = _visualFor(t, step.id);
     final foreground = BauhausDesign.readableOnColor(visual.color);
     return Material(
       color: visual.color,
@@ -207,7 +205,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                   children: [
                     Text(
                       'NEXT: ${step.title.toUpperCase()}',
-                      style: TerminalTheme.display(
+                      style: t.display(
                         size: 11,
                         weight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -219,7 +217,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                     const SizedBox(height: 2),
                     Text(
                       step.subtitle,
-                      style: TerminalTheme.display(
+                      style: t.display(
                         size: 11,
                         weight: FontWeight.w600,
                         color: foreground.withValues(alpha: 0.8),
@@ -269,7 +267,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
   Widget _buildStepRow(ColorScheme colorScheme, AdminSetupStep step) {
     final done = step.status == AdminSetupStepStatus.done;
     final unknown = step.status == AdminSetupStepStatus.unknown;
-    final visual = _visualFor(step.id);
+    final visual = _visualFor(t, step.id);
     final titleColor = done
         ? colorScheme.onSurfaceVariant
         : colorScheme.onSurface;
@@ -298,7 +296,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                     children: [
                       Text(
                         step.title,
-                        style: TerminalTheme.display(
+                        style: t.display(
                           size: 12,
                           weight: FontWeight.w800,
                           color: titleColor,
@@ -310,7 +308,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
                         unknown
                             ? 'Could not check — open to review'
                             : step.subtitle,
-                        style: TerminalTheme.display(
+                        style: t.display(
                           size: 10,
                           weight: FontWeight.w600,
                           color: colorScheme.onSurfaceVariant,
@@ -339,16 +337,16 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
     final Color foreground;
     final IconData icon;
     if (done) {
-      background = TerminalTheme.secondary;
-      foreground = TerminalTheme.surfaceWhite;
+      background = t.secondary;
+      foreground = t.surfaceWhite;
       icon = Icons.check_rounded;
     } else if (unknown) {
-      background = TerminalTheme.warning;
-      foreground = TerminalTheme.textDark;
+      background = t.warning;
+      foreground = t.textDark;
       icon = Icons.help_outline_rounded;
     } else {
-      background = TerminalTheme.card;
-      foreground = TerminalTheme.surfaceWhite;
+      background = t.card;
+      foreground = t.surfaceWhite;
       icon = Icons.arrow_outward_rounded;
     }
     return Container(
@@ -356,7 +354,7 @@ class _AdminSetupChecklistCardState extends State<AdminSetupChecklistCard> {
       height: 26,
       decoration: BoxDecoration(
         color: background,
-        border: Border.all(color: TerminalTheme.textDark, width: 1.5),
+        border: Border.all(color: t.textDark, width: 1.5),
       ),
       alignment: Alignment.center,
       child: Icon(icon, size: 15, color: foreground),

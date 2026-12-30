@@ -71,6 +71,14 @@ Future<void> _pump(
   await tester.pump(const Duration(milliseconds: 300));
 }
 
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('admin view shows generate controls and the payslip list', (
     tester,
@@ -83,15 +91,16 @@ void main() {
     expect(find.textContaining('Gross \$1,300.00'), findsOneWidget);
   });
 
-  testWidgets('employee view hides generation controls and titles My Payslips', (
-    tester,
-  ) async {
-    final fake = _FakePayslipsViewModel();
-    await _pump(tester, fake, isAdmin: false);
-    expect(find.text('MY PAYSLIPS'), findsOneWidget);
-    expect(find.text('GENERATE PAYSLIPS'), findsNothing);
-    expect(find.text('Grace Hopper'), findsOneWidget);
-  });
+  testWidgets(
+    'employee view hides generation controls and titles My Payslips',
+    (tester) async {
+      final fake = _FakePayslipsViewModel();
+      await _pump(tester, fake, isAdmin: false);
+      expect(find.text('MY PAYSLIPS'), findsOneWidget);
+      expect(find.text('GENERATE PAYSLIPS'), findsNothing);
+      expect(find.text('Grace Hopper'), findsOneWidget);
+    },
+  );
 
   testWidgets('tapping a payslip opens the detail sheet and downloads a PDF', (
     tester,
@@ -99,11 +108,11 @@ void main() {
     final fake = _FakePayslipsViewModel();
     await _pump(tester, fake);
     await tester.tap(find.text('Grace Hopper'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('EARNINGS'), findsOneWidget);
     expect(find.text('Ordinary'), findsOneWidget);
     await tester.tap(find.text('DOWNLOAD PDF'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(fake.downloadCalls, 1);
     expect(find.text('Payslip PDF saved'), findsOneWidget);
   });
@@ -114,34 +123,35 @@ void main() {
     final fake = _FakePayslipsViewModel(downloadResult: null);
     await _pump(tester, fake);
     await tester.tap(find.text('Grace Hopper'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     await tester.tap(find.text('DOWNLOAD PDF'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('Download cancelled'), findsOneWidget);
   });
 
-  testWidgets('admin detail sheet offers Send to employee with prefilled email', (
-    tester,
-  ) async {
-    final fake = _FakePayslipsViewModel();
-    await _pump(tester, fake);
-    await tester.tap(find.text('Grace Hopper'));
-    await tester.pumpAndSettle();
-    expect(find.text('SEND TO EMPLOYEE'), findsOneWidget);
-    await tester.tap(find.text('SEND TO EMPLOYEE'));
-    await tester.pumpAndSettle();
-    expect(find.text('SEND DOCUMENT'), findsOneWidget);
-    final field = tester.widget<TextField>(
-      find.byKey(const Key('send-document-recipient')),
-    );
-    expect(field.controller?.text, 'grace@example.com');
-  });
+  testWidgets(
+    'admin detail sheet offers Send to employee with prefilled email',
+    (tester) async {
+      final fake = _FakePayslipsViewModel();
+      await _pump(tester, fake);
+      await tester.tap(find.text('Grace Hopper'));
+      await settleBounded(tester);
+      expect(find.text('SEND TO EMPLOYEE'), findsOneWidget);
+      await tester.tap(find.text('SEND TO EMPLOYEE'));
+      await settleBounded(tester);
+      expect(find.text('SEND DOCUMENT'), findsOneWidget);
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('send-document-recipient')),
+      );
+      expect(field.controller?.text, 'grace@example.com');
+    },
+  );
 
   testWidgets('employee detail sheet hides Send to employee', (tester) async {
     final fake = _FakePayslipsViewModel();
     await _pump(tester, fake, isAdmin: false);
     await tester.tap(find.text('Grace Hopper'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('SEND TO EMPLOYEE'), findsNothing);
   });
 }

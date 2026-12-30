@@ -57,9 +57,6 @@ class PiiUrlScrubber {
       queryParameters: newQuery,
     );
     final payload = jsonEncode({'path': pathValues, 'query': queryValues});
-    return (
-      uri: scrubbed,
-      headerValue: base64Url.encode(utf8.encode(payload)),
-    );
+    return (uri: scrubbed, headerValue: base64Url.encode(utf8.encode(payload)));
   }
 }

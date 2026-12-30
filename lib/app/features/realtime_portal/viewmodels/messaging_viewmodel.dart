@@ -108,7 +108,6 @@ class MessagingViewModel extends Notifier<MessagingState> {
     DateTime? before,
     bool silent = false,
   }) async {
-    final wasLoading = state.isLoading;
     if (silent) {
       state = state.copyWith(error: null);
     } else {
@@ -123,13 +122,17 @@ class MessagingViewModel extends Notifier<MessagingState> {
       );
 
       state = state.copyWith(
-        isLoading: silent ? wasLoading : false,
+        // Silent polls must never write isLoading: a poll that started while
+        // a non-silent load was in flight used to capture `wasLoading: true`
+        // and restore it on completion, re-sticking the spinner after the
+        // real load had already cleared it.
+        isLoading: silent ? null : false,
         messages: messages,
       );
     } catch (e) {
       debugPrint('Error getting messages: $e');
       state = state.copyWith(
-        isLoading: silent ? wasLoading : false,
+        isLoading: silent ? null : false,
         error: e.toString(),
       );
     }
@@ -174,8 +177,7 @@ class MessagingViewModel extends Notifier<MessagingState> {
       // Total unread for the requesting user only (not every participant).
       int totalUnread = 0;
       for (final conv in conversations) {
-        totalUnread +=
-            conv.unreadForUser ?? conv.unreadCount?[userId] ?? 0;
+        totalUnread += conv.unreadForUser ?? conv.unreadCount?[userId] ?? 0;
       }
 
       state = state.copyWith(

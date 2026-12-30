@@ -174,9 +174,12 @@ void main() {
           );
           final headerDecoration = header.decoration as BoxDecoration;
           expect(headerDecoration.color, TerminalTheme.primary);
+          final expectedInk = entry.key == 'light'
+              ? AppTheme.lightTheme.colorScheme.onPrimaryContainer
+              : AppTheme.darkTheme.colorScheme.onPrimary;
           expect(
             tester.widget<Text>(find.text('FINISH SETUP')).style?.color,
-            TerminalTheme.bg,
+            expectedInk,
           );
 
           // Next step is bank-details (deep gold role colour), text picks
@@ -189,10 +192,11 @@ void main() {
                 )
                 .first,
           );
-          expect(cta.color, TerminalTheme.secondary);
+          final expectedSecondary = entry.value.colorScheme.secondary;
+          expect(cta.color, expectedSecondary);
           expect(
             tester.widget<Text>(find.text('NEXT: BANK DETAILS')).style?.color,
-            BauhausDesign.readableOnColor(TerminalTheme.secondary),
+            BauhausDesign.readableOnColor(expectedSecondary),
           );
 
           // 3D icon assets render on the card.

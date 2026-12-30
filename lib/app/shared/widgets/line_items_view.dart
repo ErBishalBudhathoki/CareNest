@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class LineItemsView extends ConsumerStatefulWidget {
   const LineItemsView({super.key});
@@ -73,7 +74,7 @@ class _LineItemsControllerState extends ConsumerState<LineItemsView> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: BauhausDesign.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,

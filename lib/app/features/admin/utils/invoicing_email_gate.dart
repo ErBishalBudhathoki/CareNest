@@ -20,6 +20,8 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
   String? organizationName,
   Future<void> Function()? onSetUpNow,
 }) async {
+  final t = TerminalTheme.forContext(context);
+
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -52,7 +54,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: TerminalTheme.warning,
+                            color: t.warning,
                             border: Border.all(
                               color: Theme.of(context).colorScheme.outline,
                               width: 2,
@@ -76,7 +78,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: TerminalTheme.primary,
+                          color: t.primary,
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outline,
                             width: 2,
@@ -132,7 +134,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                               height: 10,
                               margin: const EdgeInsets.only(top: 4),
                               decoration: BoxDecoration(
-                                color: TerminalTheme.accent,
+                                color: t.accent,
                                 border: Border.all(
                                   color: Theme.of(context).colorScheme.outline,
                                   width: 1.5,
@@ -180,7 +182,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                             },
                             icon: const Icon(Icons.settings_outlined),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: TerminalTheme.primary,
+                              backgroundColor: t.primary,
                               foregroundColor: Theme.of(
                                 context,
                               ).colorScheme.onInverseSurface,
@@ -235,7 +237,7 @@ Future<void> showInvoicingEmailSetupRequiredSheet(
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: TerminalTheme.success.withValues(alpha: 0.08),
+                      color: t.success.withValues(alpha: 0.08),
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outline,
                         width: 1.5,

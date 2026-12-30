@@ -59,12 +59,20 @@ Future<void> _pumpDesk(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await settleBounded(tester);
 }
 
 Future<void> _search(WidgetTester tester, String query) async {
   await tester.enterText(find.byType(TextField), query);
-  await tester.pumpAndSettle();
+  await settleBounded(tester);
+}
+
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 void main() {
@@ -104,9 +112,9 @@ void main() {
       find.byType(ListView).first,
       const Offset(-150, 0),
     );
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     await tester.tap(find.text('EXPENSES'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('Expense Management'), findsOneWidget);
     expect(find.text('Generate Invoices'), findsNothing);
   });
@@ -119,11 +127,11 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
 
     await tester.tap(find.text('SIL Management'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('NDIA registration required'), findsOneWidget);
 
     await tester.tap(find.text('NOT NOW'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('NDIA registration required'), findsNothing);
   });
 
@@ -142,7 +150,7 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsNothing);
 
     await tester.tap(find.text('NDIS Claiming'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('claim dashboard probe'), findsOneWidget);
   });
 
@@ -158,11 +166,11 @@ void main() {
 
     await tester.ensureVisible(find.text('Generate Invoices'));
     await tester.tap(find.text('Generate Invoices'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('Complete email setup first'), findsOneWidget);
 
     await tester.tap(find.text('LATER'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('Complete email setup first'), findsNothing);
   });
 
@@ -239,7 +247,7 @@ void main() {
             theme: theme,
           );
           await tester.tap(find.text('CARE & CLIENTS').first);
-          await tester.pumpAndSettle();
+          await settleBounded(tester);
           final chip = tester.widget<Container>(
             find
                 .ancestor(

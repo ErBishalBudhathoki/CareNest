@@ -59,9 +59,8 @@ class AutoScheduleRepository {
       return (response['data'] as List)
           .whereType<Map>()
           .map(
-            (d) => AutoScheduleDraftModel.fromJson(
-              Map<String, dynamic>.from(d),
-            ),
+            (d) =>
+                AutoScheduleDraftModel.fromJson(Map<String, dynamic>.from(d)),
           )
           .toList();
     }
@@ -92,9 +91,7 @@ class AutoScheduleRepository {
       final data = Map<String, dynamic>.from(response['data'] as Map);
       final candidates = (data['candidates'] as List? ?? [])
           .whereType<Map>()
-          .map(
-            (c) => CandidateMatch.fromJson(Map<String, dynamic>.from(c)),
-          )
+          .map((c) => CandidateMatch.fromJson(Map<String, dynamic>.from(c)))
           .toList();
       return SlotCandidatesResult(
         candidates: candidates,
@@ -135,9 +132,7 @@ class AutoScheduleRepository {
       final approved = (data['approved'] as List? ?? []).length;
       final failures = (data['failed'] as List? ?? [])
           .whereType<Map>()
-          .map(
-            (f) => ApprovalFailure.fromJson(Map<String, dynamic>.from(f)),
-          )
+          .map((f) => ApprovalFailure.fromJson(Map<String, dynamic>.from(f)))
           .toList();
       final draft = data['draft'] is Map
           ? AutoScheduleDraftModel.fromJson(

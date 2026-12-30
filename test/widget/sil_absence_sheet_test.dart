@@ -110,6 +110,14 @@ Widget pumpSheet(_FakeAbsenceRepository repo) {
   );
 }
 
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('lists existing absences with remaining leave allowance', (
     tester,
@@ -117,7 +125,7 @@ void main() {
     final repo = _FakeAbsenceRepository(rows: [hospitalAbsence()]);
 
     await tester.pumpWidget(pumpSheet(repo));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(find.text('Hospital'), findsOneWidget);
     expect(find.text('Claimed 3 of 28 days'), findsOneWidget);
@@ -131,7 +139,7 @@ void main() {
     final repo = _FakeAbsenceRepository();
 
     await tester.pumpWidget(pumpSheet(repo));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(
       find.text('No absences recorded for this resident.'),
@@ -141,11 +149,11 @@ void main() {
     await tester.tap(
       find.widgetWithText(BauhausActionButton, 'Record absence'),
     );
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     // Save with the defaults (hospital, ongoing, 28 days).
     await tester.tap(find.widgetWithText(BauhausActionButton, 'Save'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(repo.recordedWith, hasLength(1));
     expect(repo.recordedWith.first['reason'], equals('hospital'));
@@ -160,10 +168,10 @@ void main() {
     final repo = _FakeAbsenceRepository(rows: [hospitalAbsence()]);
 
     await tester.pumpWidget(pumpSheet(repo));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     await tester.tap(find.widgetWithText(BauhausActionButton, 'End absence'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     // Confirm in the dialog.
     final dialog = find.byType(BauhausDialog);
@@ -174,7 +182,7 @@ void main() {
         matching: find.widgetWithText(BauhausActionButton, 'End absence'),
       ),
     );
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(repo.endedWith, hasLength(1));
     expect(repo.endedWith.first['absenceId'], equals('abs_1'));
@@ -185,7 +193,7 @@ void main() {
     final repo = _FakeAbsenceRepository(throwOnLoad: true);
 
     await tester.pumpWidget(pumpSheet(repo));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(find.textContaining('Could not load absences'), findsOneWidget);
     expect(find.widgetWithText(BauhausActionButton, 'Retry'), findsOneWidget);

@@ -69,10 +69,7 @@ class WorkerLocationPublisher {
     }
 
     await _publishOnce(api);
-    _timer = Timer.periodic(
-      _publishInterval,
-      (_) => _publishOnce(api),
-    );
+    _timer = Timer.periodic(_publishInterval, (_) => _publishOnce(api));
   }
 
   Future<void> _publishOnce(ApiMethod api) async {

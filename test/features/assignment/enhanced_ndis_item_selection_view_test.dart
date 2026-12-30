@@ -123,18 +123,26 @@ Future<void> pumpSelector(WidgetTester tester, SelectorPricingApi api) async {
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await settleBounded(tester);
 }
 
 Future<void> openOverride(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Set custom price'));
-  await tester.pumpAndSettle();
+  await settleBounded(tester);
   await tester.ensureVisible(
     find.text('Enable custom price for this support item'),
   );
-  await tester.pumpAndSettle();
+  await settleBounded(tester);
   await tester.tap(find.text('Enable custom price for this support item'));
-  await tester.pumpAndSettle();
+  await settleBounded(tester);
+}
+
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 void main() {
@@ -153,7 +161,7 @@ void main() {
     expect(find.text('\$160.00/hr'), findsOneWidget);
 
     await tester.tap(find.text('ORG PRICE'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(find.text('ORG-WIDE'), findsOneWidget);
     expect(find.text('60.00'), findsOneWidget);
@@ -169,12 +177,12 @@ void main() {
 
     await openOverride(tester);
     await tester.tap(find.text('ORG PRICE'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     await tester.tap(find.text('Remote'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     await tester.tap(find.text('National').last);
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
     expect(find.text('\$80.00/hr'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField), '90.00');

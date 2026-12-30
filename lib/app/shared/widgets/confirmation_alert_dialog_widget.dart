@@ -2,6 +2,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ConfirmationAlertDialog extends StatefulWidget {
   final String title;
@@ -99,7 +100,8 @@ class _ConfirmationAlertDialogState extends State<ConfirmationAlertDialog>
                               // translucency here lets it show through and the
                               // tile renders black in light mode.
                               color:
-                                  widget.confirmColor ?? BauhausDesign.primary,
+                                  widget.confirmColor ??
+                                  TerminalTheme.primaryFor(context),
                               border: Border.all(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 width: 2,
@@ -110,7 +112,8 @@ class _ConfirmationAlertDialogState extends State<ConfirmationAlertDialog>
                               Icons.help_outline,
                               size: 32,
                               color: BauhausDesign.readableOnColor(
-                                widget.confirmColor ?? BauhausDesign.primary,
+                                widget.confirmColor ??
+                                    TerminalTheme.primaryFor(context),
                               ),
                               semanticLabel: 'Confirmation',
                             ),

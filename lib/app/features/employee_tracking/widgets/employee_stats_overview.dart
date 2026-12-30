@@ -47,8 +47,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'EMPLOYEE OVERVIEW',
-                        style: TerminalTheme.textTheme(context)
-                            .headlineMedium
+                        style: TerminalTheme.textTheme(context).headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -63,7 +62,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                         vertical: BauhausDesign.space1,
                       ),
                       decoration: BoxDecoration(
-                        color: TerminalTheme.accent,
+                        color: TerminalTheme.tertiaryFor(context),
                         border: Border.all(
                           color: Theme.of(context).colorScheme.outline,
                           width: 2,
@@ -94,11 +93,10 @@ class EmployeeStatsOverview extends StatelessWidget {
                 const SizedBox(height: BauhausDesign.space3),
                 Text(
                   'TOTAL HEADCOUNT',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        letterSpacing: 1.0,
-                      ),
+                  style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    letterSpacing: 1.0,
+                  ),
                 ),
                 const SizedBox(height: BauhausDesign.space1),
                 FittedBox(
@@ -108,7 +106,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                     total.toString(),
                     style: TerminalTheme.textTheme(context).displayMedium
                         ?.copyWith(
-                          color: TerminalTheme.primary,
+                          color: TerminalTheme.primaryFor(context),
                           fontWeight: FontWeight.bold,
                         ),
                   ),
@@ -133,14 +131,14 @@ class EmployeeStatsOverview extends StatelessWidget {
                     label: 'Active',
                     value: active.toString(),
                     icon: Icons.work,
-                    accentColor: TerminalTheme.success,
+                    accentColor: TerminalTheme.primaryFor(context),
                   ),
                   _NeoStatTile(
                     width: tileWidth,
                     label: 'On Break',
                     value: onBreak.toString(),
                     icon: Icons.coffee,
-                    accentColor: TerminalTheme.warning,
+                    accentColor: TerminalTheme.tertiaryFor(context),
                   ),
                   _NeoStatTile(
                     width: tileWidth,
@@ -154,7 +152,7 @@ class EmployeeStatsOverview extends StatelessWidget {
                     label: 'Total',
                     value: total.toString(),
                     icon: Icons.people,
-                    accentColor: TerminalTheme.primary,
+                    accentColor: TerminalTheme.primaryFor(context),
                   ),
                 ],
               ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.06, end: 0);
@@ -323,12 +321,18 @@ class _NeoStatusStrip extends StatelessWidget {
             children: [
               Expanded(
                 flex: safeFlex(active),
-                child: Container(height: 10, color: TerminalTheme.success),
+                child: Container(
+                  height: 10,
+                  color: TerminalTheme.primaryFor(context),
+                ),
               ),
               const SizedBox(width: 2),
               Expanded(
                 flex: safeFlex(onBreak),
-                child: Container(height: 10, color: TerminalTheme.warning),
+                child: Container(
+                  height: 10,
+                  color: TerminalTheme.tertiaryFor(context),
+                ),
               ),
               const SizedBox(width: 2),
               Expanded(
@@ -346,12 +350,12 @@ class _NeoStatusStrip extends StatelessWidget {
             runSpacing: BauhausDesign.space1,
             children: [
               _LegendChip(
-                color: TerminalTheme.success,
+                color: TerminalTheme.primaryFor(context),
                 label: 'Active',
                 value: active,
               ),
               _LegendChip(
-                color: TerminalTheme.warning,
+                color: TerminalTheme.tertiaryFor(context),
                 label: 'On Break',
                 value: onBreak,
               ),

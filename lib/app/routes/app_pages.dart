@@ -84,6 +84,7 @@ import 'package:carenest/app/shared/widgets/bottom_nav_bar_widget.dart';
 import 'package:carenest/app/shared/widgets/nav_bar_widget.dart';
 import 'package:carenest/app/shared/widgets/splash_screen_widget.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 part 'app_routes.dart';
 
 /// Central named-route table shared by every entrypoint
@@ -134,6 +135,7 @@ class AppPages {
     Routes.clientList,
     Routes.addClientDetails,
     Routes.assignC2E,
+    Routes.assignClients,
     // AssignmentListView loads *all* assignments for an organisation
     // (loadOrganizationAssignments) and is only opened from the admin Command
     // Desk / shift-assignment success flow. BulkActionsView is the admin bulk
@@ -150,6 +152,7 @@ class AppPages {
     Routes.silRoster,
     Routes.claimDashboard,
     Routes.financialIntelligence,
+    Routes.pricingOptimization,
     Routes.billingAutomation,
     Routes.cashFlowManagement,
     Routes.financialAnalytics,
@@ -414,7 +417,7 @@ class AppPages {
               ),
             ),
             centerTitle: true,
-            backgroundColor: BauhausDesign.primary,
+            backgroundColor: TerminalTheme.primaryFor(context),
             foregroundColor: Theme.of(context).colorScheme.onPrimary,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,

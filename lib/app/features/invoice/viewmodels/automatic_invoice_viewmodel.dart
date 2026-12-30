@@ -188,7 +188,9 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
             ),
           );
           skippedEmployees.add({
-            'name': '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'.trim(),
+            'name':
+                '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'
+                    .trim(),
             'email': employeeEmail,
             'reason':
                 'Could not load assignments: ${assignmentsResponse['message']?.toString() ?? 'unknown error'}',
@@ -201,7 +203,9 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
         if (assignments.isEmpty) {
           debugPrint(l10n.noAssignmentsFoundLog(employeeEmail));
           skippedEmployees.add({
-            'name': '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'.trim(),
+            'name':
+                '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'
+                    .trim(),
             'email': employeeEmail,
             'reason': 'No client assignments found',
           });
@@ -236,7 +240,9 @@ class AutomaticInvoiceViewModel extends Notifier<AutomaticInvoiceState> {
         // Add employee-client pair if there are clients
         if (employeeClients.isEmpty) {
           skippedEmployees.add({
-            'name': '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'.trim(),
+            'name':
+                '${employeeData['firstName'] ?? ''} ${employeeData['lastName'] ?? ''}'
+                    .trim(),
             'email': employeeEmail,
             'reason': 'No assigned clients matched the selected clients',
           });

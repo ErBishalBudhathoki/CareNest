@@ -488,7 +488,7 @@ class AuthErrorHandler {
               localizations?.verificationLinkSent(targetEmail) ??
                   'Verification link sent.',
             ),
-            backgroundColor: TerminalTheme.success,
+            backgroundColor: TerminalTheme.successFor(context),
           ),
         );
       }

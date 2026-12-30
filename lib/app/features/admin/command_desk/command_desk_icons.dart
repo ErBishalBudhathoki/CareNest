@@ -36,6 +36,8 @@ const Map<String, String> commandDesk3dIcons = {
   'compliance-management': 'assets/icons/command_desk_3d/check-button.png',
   'compliance-automation': 'assets/icons/command_desk_3d/robot.png',
   'requests-dashboard': 'assets/icons/command_desk_3d/inbox-tray.png',
+  'leave-tracker': 'assets/icons/command_desk_3d/calendar.png',
+  'shift-exchange': 'assets/icons/command_desk_3d/handshake.png',
   'advanced-payroll': 'assets/icons/command_desk_3d/money-bag.png',
   'payroll-adjustments': 'assets/icons/command_desk_3d/chart-increasing.png',
   'payroll-export': 'assets/icons/command_desk_3d/outbox-tray.png',

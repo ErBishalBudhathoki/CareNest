@@ -10,7 +10,11 @@ class ClientInvoiceRunState {
   final bool isLoading;
   final String? error;
 
-  const ClientInvoiceRunState({this.result, this.isLoading = false, this.error});
+  const ClientInvoiceRunState({
+    this.result,
+    this.isLoading = false,
+    this.error,
+  });
 
   ClientInvoiceRunState copyWith({
     ClientInvoiceRunResult? result,

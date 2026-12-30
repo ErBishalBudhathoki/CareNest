@@ -87,6 +87,14 @@ Widget _buildApp(SILRepository repo) {
   );
 }
 
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets(
     'renders title, week, entries and understaffed ratio warning for a draft roster',
@@ -103,7 +111,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(_buildApp(repo));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       // AppBar header uses the property name.
       expect(find.text('Roster · Mock House'), findsOneWidget);
@@ -142,7 +150,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(_buildApp(repo));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       expect(find.text('Publish'), findsNothing);
       expect(find.textContaining('staff 1/1'), findsOneWidget);
@@ -153,7 +161,7 @@ void main() {
   testWidgets('empty week shows the build-from-shifts hint', (tester) async {
     final repo = _FakeSILRepository(null);
     await tester.pumpWidget(_buildApp(repo));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(find.textContaining('No roster for this week'), findsOneWidget);
     expect(find.text('Publish'), findsNothing);

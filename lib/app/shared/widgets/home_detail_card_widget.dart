@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class HomeDetailCard extends StatefulWidget {
   final String buttonLabel;
@@ -168,9 +169,9 @@ class _HomeDetailCardState extends State<HomeDetailCard>
                                     ?.copyWith(
                                       // The card gradients are fixed saturated
                                       // planes, so the heading stays light in
-                                      // both themes (colorScheme.surface turns
-                                      // dark grey in dark mode).
-                                      color: BauhausDesign.surfaceWhite,
+                                      // both themes — a constant white, never
+                                      // a theme-aware surface.
+                                      color: TerminalTheme.white,
                                       letterSpacing: -0.5,
                                       height: 1.1,
                                       shadows: [
@@ -204,7 +205,7 @@ class _HomeDetailCardState extends State<HomeDetailCard>
                               child: Material(
                                 // Fixed light button on the fixed gradient
                                 // plane — theme-independent like the heading.
-                                color: BauhausDesign.surfaceWhite.withValues(
+                                color: TerminalTheme.white.withValues(
                                   alpha: 0.95,
                                 ),
                                 borderRadius: BorderRadius.circular(

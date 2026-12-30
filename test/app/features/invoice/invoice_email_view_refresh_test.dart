@@ -55,6 +55,14 @@ class _FakeApiMethod extends Mock implements ApiMethod {
   }
 }
 
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('returning from the update form refreshes the displayed mailbox', (
     tester,
@@ -79,14 +87,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(find.text('old.mailbox@gmail.com'), findsOneWidget);
     expect(find.text('UPDATE EMAIL DETAILS'), findsOneWidget);
     final fetchesBefore = fake.detailFetches;
 
     await tester.tap(find.text('UPDATE EMAIL DETAILS'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'new.mailbox@gmail.com');
@@ -94,13 +102,13 @@ void main() {
     await tester.pump();
 
     await tester.tap(find.text('Update Email Details'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     // Dismiss the success popup if present.
     final ok = find.text('OK');
     if (ok.evaluate().isNotEmpty) {
       await tester.tap(ok.first);
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
     }
 
     // Back on the same screen, the updated mailbox is shown without needing to

@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/backend/api_response_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late ApiResponseCache cache;
@@ -277,5 +280,57 @@ void main() {
       cache.clear();
       expect(cache.size, 0);
     });
+
+    test(
+      'in-flight response started before clear cannot repopulate the cache',
+      () async {
+        final gate = Completer<void>();
+        final pending = cache.fetch(
+          'api/billing/dashboard/overview?organizationId=org1',
+          loader: () async {
+            loaderCalls++;
+            await gate.future;
+            return {'success': true, 'data': 'stale-org1'};
+          },
+        );
+
+        // Simulate logout / org switch while the request is still in flight.
+        cache.clear();
+        gate.complete();
+        await pending;
+
+        expect(
+          cache.size,
+          0,
+          reason: 'pre-clear in-flight response must not poison the fresh cache',
+        );
+        expect(cache.inFlightCount, 0);
+      },
+    );
+
+    test(
+      'logout and org switch clear static ApiMethod session caches',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        SharedPreferences.setMockInitialValues({});
+        final prefs = SharedPreferencesUtils();
+        await prefs.init();
+
+        ApiMethod.clearSessionCaches();
+        await prefs.saveUserData(
+          email: 'admin@org1.test',
+          organizationId: 'org1',
+          name: 'Admin One',
+        );
+        // Switching organisations must drop cached reads immediately.
+        await prefs.setOrganizationId('org2');
+        expect(ApiMethod.responseCacheStats['entries'], 0);
+        expect(ApiMethod.responseCacheStats['inFlight'], 0);
+
+        await prefs.clearAllUserData();
+        expect(ApiMethod.responseCacheStats['entries'], 0);
+        expect(ApiMethod.responseCacheStats['inFlight'], 0);
+      },
+    );
   });
 }

@@ -2269,17 +2269,17 @@ class EnhancedInvoiceService {
                     ?.toString()
                     .toLowerCase();
             final isClientResolved = resolvedSource == 'client_specific';
-            if (hasCustomPricing && customPrice != null && !isClientResolved) {
-              item['price'] = customPrice;
+            final isManuallyPriced = item['manuallyPriced'] == true;
+            if (hasCustomPricing &&
+                customPrice != null &&
+                !isClientResolved &&
+                !isManuallyPriced) {
+              _writeResolvedLinePrice(item, customPrice);
               item['pricingSource'] = l10n.sourceOrganizationWide;
               item['hasCustomPricing'] = true;
               debugPrint(
                 'Enhanced Invoice Service: Applied custom price $customPrice to $ndisItemNumber',
               );
-
-              // Recalculate total for this line item
-              final quantity = item['quantity'] ?? 1;
-              item['total'] = customPrice * quantity;
             }
 
             // If price is missing, try to use fallback base rate from bulk lookup first
@@ -2337,19 +2337,13 @@ class EnhancedInvoiceService {
                       applied.toStringAsFixed(2),
                     );
 
-                    item['price'] = roundedPrice;
+                    _writeResolvedLinePrice(item, roundedPrice);
                     item['pricingSource'] = resolvedSource;
                     item['hasCustomPricing'] = false;
                     if (cap != null) {
                       item['priceCap'] = cap;
                       item['exceedsPriceCap'] = roundedPrice > cap;
                     }
-                    // Recalculate total for this line item
-                    final quantity = item['quantity'] ?? 1;
-                    final qty = (quantity is num) ? quantity.toDouble() : 1.0;
-                    item['total'] = double.parse(
-                      (roundedPrice * qty).toStringAsFixed(2),
-                    );
                     return true;
                   }
                 } catch (e) {
@@ -2668,8 +2662,10 @@ class EnhancedInvoiceService {
               resolution['resolution'] as Map<String, dynamic>;
           final providedPrice = _asDouble(resolutionData['providedPrice']);
 
-          // Update the price in the line item with enhanced information
-          item['price'] = providedPrice;
+          // Update all canonical price/rate/total aliases so PDF generation,
+          // total recalculation, and backend persistence agree on the resolved
+          // price instead of reading stale pre-populated 0.0 fields.
+          final lineTotal = _writeResolvedLinePrice(item, providedPrice);
           item['pricingNotes'] = resolutionData['notes'];
           item['pricingSource'] = _determinePricingSource(resolutionData, l10n);
           item['pricingDate'] = DateTime.now().toIso8601String();
@@ -2684,10 +2680,6 @@ class EnhancedInvoiceService {
             item['exceedsPriceCap'] = false;
           }
 
-          // Recalculate total for this line item
-          final quantity = item['quantity'] ?? 1;
-          item['total'] = providedPrice * quantity;
-
           // Add flags for pricing source
           item['manuallyPriced'] = true;
           item['saveAsCustomPrice'] =
@@ -2695,6 +2687,31 @@ class EnhancedInvoiceService {
           item['applyToClientOnly'] = resolutionData['applyToClient'] ?? false;
           item['applyToOrganization'] =
               resolutionData['applyToOrganization'] ?? false;
+
+          // Keep `client['items']` in sync when it is a separate list copy.
+          final itemsAlias = client['items'];
+          if (itemsAlias is List &&
+              !identical(itemsAlias, lineItems) &&
+              itemIndex < itemsAlias.length &&
+              itemsAlias[itemIndex] is Map<String, dynamic>) {
+            final aliasItem = itemsAlias[itemIndex] as Map<String, dynamic>;
+            final sameItem =
+                (item['id'] != null && aliasItem['id'] == item['id']) ||
+                (item['ndisItemNumber'] != null &&
+                    aliasItem['ndisItemNumber'] == item['ndisItemNumber'] &&
+                    aliasItem['date'] == item['date']);
+            if (sameItem) {
+              _writeResolvedLinePrice(aliasItem, providedPrice);
+              aliasItem['total'] = lineTotal;
+              aliasItem['amount'] = lineTotal;
+              aliasItem['totalPrice'] = lineTotal;
+              aliasItem['pricingNotes'] = item['pricingNotes'];
+              aliasItem['pricingSource'] = item['pricingSource'];
+              aliasItem['pricingDate'] = item['pricingDate'];
+              aliasItem['exceedsPriceCap'] = item['exceedsPriceCap'];
+              aliasItem['manuallyPriced'] = true;
+            }
+          }
         }
       }
     }
@@ -2928,6 +2945,27 @@ class EnhancedInvoiceService {
     return double.tryParse(value?.toString() ?? '') ?? 0.0;
   }
 
+  double _firstPositive(Iterable<dynamic> values) {
+    for (final value in values) {
+      final parsed = _asDouble(value);
+      if (parsed > 0) return parsed;
+    }
+    return 0.0;
+  }
+
+  double _writeResolvedLinePrice(Map<String, dynamic> item, double unitPrice) {
+    final parsedQty = _asDouble(item['quantity'] ?? item['hours']);
+    final quantity = parsedQty > 0 ? parsedQty : 1.0;
+    final lineTotal = double.parse((unitPrice * quantity).toStringAsFixed(2));
+    item['price'] = unitPrice;
+    item['rate'] = unitPrice;
+    item['unitPrice'] = unitPrice;
+    item['total'] = lineTotal;
+    item['amount'] = lineTotal;
+    item['totalPrice'] = lineTotal;
+    return lineTotal;
+  }
+
   void _recalculateInvoiceTotalFromItems(
     Map<String, dynamic> client, {
     bool? applyTax,
@@ -2938,11 +2976,19 @@ class EnhancedInvoiceService {
 
     final itemsSubtotal = items.fold<double>(0.0, (sum, item) {
       if (item is! Map<String, dynamic>) return sum;
-      final amount = _asDouble(item['amount']);
+      final amount = _firstPositive([
+        item['amount'],
+        item['total'],
+        item['totalPrice'],
+      ]);
       if (amount > 0) return sum + amount;
-      final total = _asDouble(item['total']);
-      if (total > 0) return sum + total;
-      return sum + (_asDouble(item['hours']) * _asDouble(item['rate']));
+      final qty = _asDouble(item['hours'] ?? item['quantity']);
+      final rate = _firstPositive([
+        item['rate'],
+        item['unitPrice'],
+        item['price'],
+      ]);
+      return sum + (qty * rate);
     });
 
     final expensesTotal = expenses.fold<double>(0.0, (sum, expense) {
@@ -2985,13 +3031,21 @@ class EnhancedInvoiceService {
     double itemsSubtotal = 0;
     for (final item in lineItems) {
       if (item is Map<String, dynamic>) {
-        final amount = _asDouble(item['total'] ?? item['amount'] ?? 0.0);
+        final amount = _firstPositive([
+          item['total'],
+          item['amount'],
+          item['totalPrice'],
+        ]);
         if (amount > 0) {
           itemsSubtotal += amount;
         } else {
-          itemsSubtotal +=
-              _asDouble(item['hours'] ?? item['quantity'] ?? 0.0) *
-              _asDouble(item['rate'] ?? item['unitPrice'] ?? 0.0);
+          final qty = _asDouble(item['hours'] ?? item['quantity']);
+          final rate = _firstPositive([
+            item['rate'],
+            item['unitPrice'],
+            item['price'],
+          ]);
+          itemsSubtotal += qty * rate;
         }
       }
     }

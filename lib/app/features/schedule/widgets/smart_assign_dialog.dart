@@ -115,11 +115,11 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
             _buildHeader(),
             Flexible(
               child: _isLoading
-                  ? const Center(
+                  ? Center(
                       child: Padding(
                         padding: EdgeInsets.all(BauhausDesign.space8),
                         child: CircularProgressIndicator(
-                          color: TerminalTheme.primary,
+                          color: TerminalTheme.primaryFor(context),
                         ),
                       ),
                     )
@@ -157,12 +157,15 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
               // black `shadowHardXs` bleed through and render the tile black.
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              border: Border.all(color: TerminalTheme.accent, width: 1.5),
+              border: Border.all(
+                color: TerminalTheme.tertiaryFor(context),
+                width: 1.5,
+              ),
               boxShadow: const [],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.auto_awesome,
-              color: TerminalTheme.accent,
+              color: TerminalTheme.tertiaryFor(context),
               size: 24,
             ),
           ),
@@ -201,13 +204,13 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
           Container(
             padding: const EdgeInsets.all(BauhausDesign.space4),
             decoration: BoxDecoration(
-              color: TerminalTheme.error.withValues(alpha: 0.1),
+              color: TerminalTheme.errorFor(context).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(color: TerminalTheme.error),
+              border: Border.all(color: TerminalTheme.errorFor(context)),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.error_outline,
-              color: TerminalTheme.error,
+              color: TerminalTheme.errorFor(context),
               size: 32,
             ),
           ),
@@ -239,13 +242,13 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
           Container(
             padding: const EdgeInsets.all(BauhausDesign.space4),
             decoration: BoxDecoration(
-              color: TerminalTheme.secondary.withValues(alpha: 0.1),
+              color: TerminalTheme.secondaryFor(context).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(color: TerminalTheme.secondary),
+              border: Border.all(color: TerminalTheme.secondaryFor(context)),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.people_outline,
-              color: TerminalTheme.secondary,
+              color: TerminalTheme.secondaryFor(context),
               size: 32,
             ),
           ),
@@ -297,12 +300,12 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: isSelected
-              ? TerminalTheme.primary.withValues(alpha: 0.05)
+              ? TerminalTheme.primaryFor(context).withValues(alpha: 0.05)
               : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
           border: Border.all(
             color: isSelected
-                ? TerminalTheme.primary
+                ? TerminalTheme.primaryFor(context)
                 : Theme.of(context).colorScheme.outline,
             width: isSelected ? 2 : 1,
           ),
@@ -318,7 +321,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                 height: 28,
                 decoration: BoxDecoration(
                   color: rank == 0
-                      ? TerminalTheme.accent
+                      ? TerminalTheme.tertiaryFor(context)
                       : rank == 1
                       ? Theme.of(
                           context,
@@ -398,9 +401,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                           const SizedBox(width: 2),
                           Text(
                             rec.formattedDistance,
-                            style: TerminalTheme.textTheme(
-                              context,
-                            ).bodySmall,
+                            style: TerminalTheme.textTheme(context).bodySmall,
                           ),
                           const SizedBox(width: BauhausDesign.space2),
                         ],
@@ -408,9 +409,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                           Flexible(
                             child: Text(
                               rec.skills.take(2).join(', '),
-                              style: TerminalTheme.textTheme(
-                                context,
-                              ).bodySmall,
+                              style: TerminalTheme.textTheme(context).bodySmall,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -422,7 +421,9 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: TerminalTheme.accent.withValues(alpha: 0.1),
+                          color: TerminalTheme.tertiaryFor(
+                            context,
+                          ).withValues(alpha: 0.1),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,7 +431,7 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
                             Icon(
                               Icons.auto_awesome,
                               size: 10,
-                              color: TerminalTheme.accent,
+                              color: TerminalTheme.tertiaryFor(context),
                             ),
                             const SizedBox(width: 4),
                             Expanded(
@@ -463,11 +464,11 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
               _buildScoreWidget(rec.aiScore ?? rec.matchScore),
 
               if (isSelected)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(left: BauhausDesign.space2),
                   child: Icon(
                     Icons.check_circle,
-                    color: TerminalTheme.primary,
+                    color: TerminalTheme.primaryFor(context),
                     size: 20,
                   ),
                 ),
@@ -509,10 +510,10 @@ class _SmartAssignDialogState extends ConsumerState<SmartAssignDialog> {
   }
 
   Color _getScoreColor(int score) {
-    if (score >= 80) return TerminalTheme.success;
-    if (score >= 60) return TerminalTheme.secondary;
-    if (score >= 40) return TerminalTheme.accent;
-    return TerminalTheme.error;
+    if (score >= 80) return TerminalTheme.primaryFor(context);
+    if (score >= 60) return TerminalTheme.secondaryFor(context);
+    if (score >= 40) return TerminalTheme.tertiaryFor(context);
+    return TerminalTheme.errorFor(context);
   }
 
   Widget _buildFooter() {

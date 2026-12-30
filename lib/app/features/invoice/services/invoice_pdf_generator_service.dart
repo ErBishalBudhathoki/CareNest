@@ -458,6 +458,14 @@ class InvoicePdfGenerator {
     return totalHours;
   }
 
+  double _firstPositive(Iterable<dynamic> values) {
+    for (final value in values) {
+      final parsed = _getSafeDouble(value);
+      if (parsed > 0) return parsed;
+    }
+    return 0.0;
+  }
+
   // Ensure tax-related totals are correct and stored back on the invoice data
   void _applyTaxFixesAndPersistableTotals(
     Map<String, dynamic> clientData,
@@ -473,13 +481,24 @@ class InvoicePdfGenerator {
       double itemsSubtotal = 0.0;
       for (final item in items) {
         if (item is Map<String, dynamic>) {
-          final double amount = _getSafeDouble(
-            item['amount'] ??
-                item['total'] ??
-                ((_getSafeDouble(item['rate']) *
-                    _getSafeDouble(item['hours']))),
-          );
-          itemsSubtotal += amount;
+          final double directAmount = _firstPositive([
+            item['amount'],
+            item['total'],
+            item['totalPrice'],
+          ]);
+          if (directAmount > 0) {
+            itemsSubtotal += directAmount;
+          } else {
+            final double rate = _firstPositive([
+              item['rate'],
+              item['unitPrice'],
+              item['price'],
+            ]);
+            final double qty = _getSafeDouble(
+              item['hours'] ?? item['quantity'],
+            );
+            itemsSubtotal += rate * qty;
+          }
         }
       }
 
@@ -656,10 +675,20 @@ class InvoicePdfGenerator {
         minDecimals: 2,
         maxDecimals: 4,
       );
-      final rateText =
-          '\$${_getSafeDouble(item['rate'] ?? item['unitPrice']).toStringAsFixed(2)}';
-      final amountText =
-          '\$${_getSafeDouble(item['amount'] ?? item['total'] ?? (_getSafeDouble(item['hours']) * _getSafeDouble(item['rate']))).toStringAsFixed(2)}';
+      final rate = _firstPositive([
+        item['rate'],
+        item['unitPrice'],
+        item['price'],
+      ]);
+      final qty = _getSafeDouble(item['hours'] ?? item['quantity']);
+      final amount = _firstPositive([
+        item['amount'],
+        item['total'],
+        item['totalPrice'],
+      ]);
+      final resolvedAmount = amount > 0 ? amount : (qty * rate);
+      final rateText = '\$${rate.toStringAsFixed(2)}';
+      final amountText = '\$${resolvedAmount.toStringAsFixed(2)}';
 
       rows.add([description, timeWorked, hoursText, rateText, amountText]);
     }
@@ -702,10 +731,17 @@ class InvoicePdfGenerator {
       final distanceKm = _getSafeDouble(
         item['quantity'] ?? item['distance'] ?? item['hours'],
       );
-      final rate = _getSafeDouble(item['rate'] ?? item['unitPrice']);
-      final amount = _getSafeDouble(
-        item['amount'] ?? item['total'] ?? (distanceKm * rate),
-      );
+      final rate = _firstPositive([
+        item['rate'],
+        item['unitPrice'],
+        item['price'],
+      ]);
+      final directAmount = _firstPositive([
+        item['amount'],
+        item['total'],
+        item['totalPrice'],
+      ]);
+      final amount = directAmount > 0 ? directAmount : (distanceKm * rate);
 
       rows.add([
         description,

@@ -12,6 +12,7 @@ import 'package:carenest/app/features/client/views/add_client_details_view.dart'
 import 'package:carenest/app/features/client/views/client_list_view.dart';
 import 'package:carenest/app/features/expenses/views/quick_expense_capture_view.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/views/invoice_list_view.dart';
 import 'package:carenest/app/features/notifications/providers/notification_provider.dart';
 import 'package:carenest/app/features/notifications/views/notification_list_view.dart';
 import 'package:carenest/app/features/settings/views/settings_view.dart';
@@ -55,6 +56,8 @@ class AdminDashboardView extends ConsumerStatefulWidget {
 class _AdminDashboardViewControllerState
     extends ConsumerState<AdminDashboardView>
     with TickerProviderStateMixin {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   Map<String, dynamic> getInitialData = {};
   late final ApiMethod _apiMethod;
   final SharedPreferencesUtils _sharedPrefs = SharedPreferencesUtils();
@@ -77,53 +80,25 @@ class _AdminDashboardViewControllerState
     'client-list',
     'add-client',
     'requests-dashboard',
+    'leave-tracker',
+    'shift-exchange',
     'payroll-export',
   ];
 
   // Design accents per quick action: filter category, stripe colour, icon
   // colour and trailing affordance.
-  static const Map<String, ({String cat, Color stripe, Color icon})>
-  _quickActionAccents = {
-    'generate-invoices': (
-      cat: 'billing',
-      stripe: TerminalTheme.lime,
-      icon: TerminalTheme.lime,
-    ),
-    'invoice-list': (
-      cat: 'billing',
-      stripe: TerminalTheme.lime,
-      icon: TerminalTheme.text,
-    ),
-    'ndis-claiming': (
-      cat: 'billing',
-      stripe: TerminalTheme.cobalt,
-      icon: TerminalTheme.cobalt,
-    ),
-    'schedule': (
-      cat: 'ops',
-      stripe: TerminalTheme.cobalt,
-      icon: TerminalTheme.lime,
-    ),
-    'client-list': (
-      cat: 'people',
-      stripe: TerminalTheme.cobalt,
-      icon: TerminalTheme.text,
-    ),
-    'add-client': (
-      cat: 'people',
-      stripe: TerminalTheme.lime,
-      icon: TerminalTheme.lime,
-    ),
-    'requests-dashboard': (
-      cat: 'ops',
-      stripe: TerminalTheme.orange,
-      icon: TerminalTheme.orange,
-    ),
-    'payroll-export': (
-      cat: 'billing',
-      stripe: TerminalTheme.orange,
-      icon: TerminalTheme.text,
-    ),
+  Map<String, ({String cat, Color stripe, Color icon})>
+  get _quickActionAccents => {
+    'generate-invoices': (cat: 'billing', stripe: t.lime, icon: t.lime),
+    'invoice-list': (cat: 'billing', stripe: t.lime, icon: t.text),
+    'ndis-claiming': (cat: 'billing', stripe: t.cobalt, icon: t.cobalt),
+    'schedule': (cat: 'ops', stripe: t.cobalt, icon: t.lime),
+    'client-list': (cat: 'people', stripe: t.cobalt, icon: t.text),
+    'add-client': (cat: 'people', stripe: t.lime, icon: t.lime),
+    'requests-dashboard': (cat: 'ops', stripe: t.orange, icon: t.orange),
+    'leave-tracker': (cat: 'people', stripe: t.lime, icon: t.text),
+    'shift-exchange': (cat: 'ops', stripe: t.orange, icon: t.orange),
+    'payroll-export': (cat: 'billing', stripe: t.orange, icon: t.text),
   };
 
   @override
@@ -142,10 +117,8 @@ class _AdminDashboardViewControllerState
       duration: const Duration(milliseconds: 1000),
       vsync: this,
     );
-    _blinkController = AnimationController(
-      duration: TerminalTheme.ledBlink,
-      vsync: this,
-    )..repeat(reverse: true);
+    _blinkController = AnimationController(duration: t.ledBlink, vsync: this)
+      ..repeat(reverse: true);
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
     });
@@ -239,7 +212,7 @@ class _AdminDashboardViewControllerState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.panel,
+        backgroundColor: isError ? t.error : t.panel,
         behavior: SnackBarBehavior.floating,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         margin: const EdgeInsets.all(16),
@@ -391,18 +364,15 @@ class _AdminDashboardViewControllerState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 28,
                 height: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  color: TerminalTheme.lime,
-                ),
+                child: CircularProgressIndicator(strokeWidth: 3, color: t.lime),
               ),
               const SizedBox(height: 12),
               Text(
                 AppLocalizations.of(context)!.loadingDashboard.toUpperCase(),
-                style: TerminalTheme.mono(size: 12, color: TerminalTheme.muted),
+                style: t.mono(size: 12, color: t.muted),
               ),
             ],
           ),
@@ -420,37 +390,44 @@ class _AdminDashboardViewControllerState
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
       floatingActionButton: _VoiceFab(onTap: _openVoiceAssistant),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      body: RefreshIndicator(
-        color: TerminalTheme.lime,
-        backgroundColor: TerminalTheme.panel,
-        onRefresh: _refreshBusinessOverview,
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 96),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(stats),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: FadeTransition(
-                  opacity: _contentAnimationController,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildOverviewPanel(stats, checklist),
-                      const SizedBox(height: 12),
-                      _buildCommandDeskRow(),
-                      const SizedBox(height: 12),
-                      _buildGetStarted(),
-                      const SizedBox(height: 12),
-                      _buildQuickActions(stats),
-                    ],
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          color: t.lime,
+          backgroundColor: t.panel,
+          onRefresh: _refreshBusinessOverview,
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 96),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(stats),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: FadeTransition(
+                    opacity: _contentAnimationController,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildTelemetryStrip(),
+                        const SizedBox(height: 12),
+                        _buildMetricsGrid(stats),
+                        const SizedBox(height: 12),
+                        _buildOverviewPanel(stats, checklist),
+                        const SizedBox(height: 12),
+                        _buildCommandDeskRow(),
+                        const SizedBox(height: 12),
+                        _buildGetStarted(),
+                        const SizedBox(height: 12),
+                        _buildQuickActions(stats),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -458,6 +435,120 @@ class _AdminDashboardViewControllerState
   }
 
   // ---------------------------------------------------------------- header
+
+  /// Design strip: "ADMIN TERMINAL • LIVE OPS" with the org ID and a
+  /// blinking live LED, straight from the Stitch admin dashboard concept.
+  Widget _buildTelemetryStrip() {
+    final orgId = _resolvedOrgId;
+    final idLabel = orgId.length >= 4
+        ? orgId.substring(orgId.length - 4).toUpperCase()
+        : orgId.toUpperCase();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          _BlinkDot(color: t.lime),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'ADMIN TERMINAL • LIVE OPS',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                letterSpacing: 1.2,
+                color: t.text,
+              ),
+            ),
+          ),
+          Text(
+            'ID: $idLabel',
+            style: t.mono(size: 11, color: t.muted, letterSpacing: 0.8),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Design 2×2 metric grid: sharp cards with an accent value and a status
+  /// chip, wired to the real invoice-stats payload (no invented numbers).
+  Widget _buildMetricsGrid(Map<String, dynamic> stats) {
+    int pick(String key) => (stats[key] as num?)?.toInt() ?? 0;
+    final totalClients = pick('totalClients');
+    final totalInvoices = pick('totalInvoices');
+    final pendingInvoices = pick('pendingInvoices');
+    final revenue = (stats['totalRevenue'] ?? '\$0').toString();
+
+    final cards = <_MetricCardData>[
+      _MetricCardData(
+        label: 'CLIENTS',
+        value: '$totalClients',
+        chip: 'ON FILE',
+        icon: Icons.groups_2_outlined,
+        accent: t.lime,
+      ),
+      _MetricCardData(
+        label: 'INVOICES',
+        value: '$totalInvoices',
+        chip: 'TOTAL',
+        icon: Icons.receipt_long,
+        accent: t.text,
+      ),
+      _MetricCardData(
+        label: 'PENDING',
+        value: '$pendingInvoices',
+        chip: pendingInvoices > 0 ? 'ACTION REQ' : 'CLEAR',
+        icon: Icons.hourglass_top,
+        accent: pendingInvoices > 0 ? t.orange : t.lime,
+      ),
+      _MetricCardData(
+        label: 'REVENUE',
+        value: revenue,
+        chip: 'ALL TIME',
+        icon: Icons.payments_outlined,
+        accent: t.lime,
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < cards.length; i += 2) ...[
+          Row(
+            children: [
+              Expanded(
+                child: _MetricCard(
+                  data: cards[i],
+                  onTap: i == 2
+                      ? () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => InvoiceListView(
+                              organizationId: _resolvedOrgId,
+                              userEmail: widget.email,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: i + 1 < cards.length
+                    ? _MetricCard(data: cards[i + 1])
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+          if (i + 2 < cards.length) const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
 
   Widget _buildHeader(Map<String, dynamic> stats) {
     final scheme = Theme.of(context).colorScheme;
@@ -492,7 +583,7 @@ class _AdminDashboardViewControllerState
                             child: Text.rich(
                               TextSpan(
                                 text: '$_greeting • ',
-                                style: TerminalTheme.mono(
+                                style: t.mono(
                                   size: 11,
                                   weight: FontWeight.w700,
                                   color: scheme.onSurfaceVariant,
@@ -500,7 +591,7 @@ class _AdminDashboardViewControllerState
                                 children: [
                                   TextSpan(
                                     text: _clockText,
-                                    style: TerminalTheme.mono(
+                                    style: t.mono(
                                       size: 11,
                                       weight: FontWeight.w700,
                                       color: scheme.primary,
@@ -536,9 +627,7 @@ class _AdminDashboardViewControllerState
                                   userEmail: widget.email,
                                   userName: _displayName,
                                   photoData:
-                                      ref
-                                          .watch(photoDataProvider)
-                                          .photoData ??
+                                      ref.watch(photoDataProvider).photoData ??
                                       widget.photoData,
                                   organizationId: widget.organizationId,
                                   organizationName: widget.organizationName,
@@ -555,7 +644,7 @@ class _AdminDashboardViewControllerState
                         _displayName.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TerminalTheme.display(
+                        style: t.display(
                           size: 24,
                           weight: FontWeight.w800,
                           letterSpacing: -0.3,
@@ -585,7 +674,7 @@ class _AdminDashboardViewControllerState
                       const SizedBox(width: 6),
                       Text(
                         'ADMIN ACTIVE',
-                        style: TerminalTheme.mono(
+                        style: t.mono(
                           size: 11,
                           weight: FontWeight.w700,
                           color: scheme.onPrimary,
@@ -609,7 +698,7 @@ class _AdminDashboardViewControllerState
                       child: Center(
                         child: Text(
                           '+',
-                          style: TerminalTheme.display(
+                          style: t.display(
                             size: 20,
                             weight: FontWeight.w800,
                             color: scheme.onTertiary,
@@ -660,7 +749,7 @@ class _AdminDashboardViewControllerState
                     'BUSINESS OVERVIEW',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.mono(
+                    style: t.mono(
                       size: 11,
                       weight: FontWeight.w700,
                       color: scheme.primary,
@@ -668,11 +757,10 @@ class _AdminDashboardViewControllerState
                   ),
                 ),
                 Text(
-                  (widget.organizationName ?? 'CARENEST NDIS')
-                      .toUpperCase(),
+                  (widget.organizationName ?? 'CARENEST NDIS').toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TerminalTheme.mono(
+                  style: t.mono(
                     size: 11,
                     weight: FontWeight.w500,
                     color: scheme.onSurfaceVariant,
@@ -745,7 +833,7 @@ class _AdminDashboardViewControllerState
                                     : 'FINISH SETUP • ${checklist.completedCount}/${checklist.total}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TerminalTheme.mono(
+                                style: t.mono(
                                   size: 11,
                                   weight: FontWeight.w700,
                                   color: scheme.onSurface,
@@ -801,7 +889,7 @@ class _AdminDashboardViewControllerState
                                           'NEXT: ${next.title.toUpperCase()}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TerminalTheme.mono(
+                                          style: t.mono(
                                             size: 11,
                                             weight: FontWeight.w700,
                                             color: scheme.tertiary,
@@ -812,7 +900,7 @@ class _AdminDashboardViewControllerState
                                           next.subtitle,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TerminalTheme.display(
+                                          style: t.display(
                                             size: 12,
                                             weight: FontWeight.w600,
                                             color: scheme.onSurface,
@@ -830,7 +918,7 @@ class _AdminDashboardViewControllerState
                                     ),
                                     child: Text(
                                       'RESOLVE →',
-                                      style: TerminalTheme.mono(
+                                      style: t.mono(
                                         size: 11,
                                         weight: FontWeight.w700,
                                         color: scheme.onPrimary,
@@ -847,7 +935,7 @@ class _AdminDashboardViewControllerState
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                           child: Text(
                             'All setup steps complete.',
-                            style: TerminalTheme.display(
+                            style: t.display(
                               size: 12,
                               weight: FontWeight.w600,
                               color: scheme.onSurfaceVariant,
@@ -881,7 +969,7 @@ class _AdminDashboardViewControllerState
             children: [
               Text(
                 '>_',
-                style: TerminalTheme.display(
+                style: t.display(
                   size: 16,
                   weight: FontWeight.w800,
                   color: scheme.primary,
@@ -894,7 +982,7 @@ class _AdminDashboardViewControllerState
                   children: [
                     Text(
                       'COMMAND DESK',
-                      style: TerminalTheme.mono(
+                      style: t.mono(
                         size: 12,
                         weight: FontWeight.w700,
                         color: scheme.onSurface,
@@ -905,7 +993,7 @@ class _AdminDashboardViewControllerState
                       'All $count admin actions — search & categories',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.display(
+                      style: t.display(
                         size: 12,
                         weight: FontWeight.w500,
                         color: scheme.onSurfaceVariant,
@@ -920,13 +1008,10 @@ class _AdminDashboardViewControllerState
                   color: scheme.surfaceContainerHighest,
                   border: Border.all(color: scheme.outline),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Text(
                   '↗ OPEN',
-                  style: TerminalTheme.mono(
+                  style: t.mono(
                     size: 11,
                     weight: FontWeight.w700,
                     color: scheme.primary,
@@ -952,7 +1037,7 @@ class _AdminDashboardViewControllerState
             Expanded(
               child: Text(
                 'GET STARTED',
-                style: TerminalTheme.mono(
+                style: t.mono(
                   size: 11,
                   weight: FontWeight.w700,
                   color: scheme.onSurfaceVariant,
@@ -961,7 +1046,7 @@ class _AdminDashboardViewControllerState
             ),
             Text(
               '02 MODULES',
-              style: TerminalTheme.mono(
+              style: t.mono(
                 size: 11,
                 weight: FontWeight.w700,
                 color: scheme.primary,
@@ -1020,7 +1105,7 @@ class _AdminDashboardViewControllerState
             Expanded(
               child: Text(
                 'QUICK ACTIONS [${entries.length.toString().padLeft(2, '0')}]',
-                style: TerminalTheme.mono(
+                style: t.mono(
                   size: 11,
                   weight: FontWeight.w700,
                   color: scheme.onSurfaceVariant,
@@ -1062,7 +1147,7 @@ class _AdminDashboardViewControllerState
       case 'generate-invoices':
         return Text(
           'RUN →',
-          style: TerminalTheme.mono(
+          style: t.mono(
             size: 11,
             weight: FontWeight.w700,
             color: scheme.primary,
@@ -1075,7 +1160,7 @@ class _AdminDashboardViewControllerState
       case 'add-client':
         return Text(
           'NEW →',
-          style: TerminalTheme.mono(
+          style: t.mono(
             size: 11,
             weight: FontWeight.w700,
             color: scheme.onSurfaceVariant,
@@ -1084,7 +1169,7 @@ class _AdminDashboardViewControllerState
       case 'payroll-export':
         return Text(
           'CSV →',
-          style: TerminalTheme.mono(
+          style: t.mono(
             size: 11,
             weight: FontWeight.w700,
             color: scheme.onSurfaceVariant,
@@ -1093,7 +1178,7 @@ class _AdminDashboardViewControllerState
       default:
         return Text(
           'OPEN →',
-          style: TerminalTheme.mono(
+          style: t.mono(
             size: 11,
             weight: FontWeight.w700,
             color: scheme.onSurfaceVariant,
@@ -1113,6 +1198,7 @@ class _Emblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return SizedBox(
       width: 56,
@@ -1135,9 +1221,9 @@ class _Emblem extends StatelessWidget {
                       // Avatar exception (DESIGN.md): the emblem frame is the
                       // square terminal module from the Stitch design, but the
                       // profile photo inside stays circular.
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: TerminalTheme.bg,
+                        color: t.bg,
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Image.memory(photoData!, fit: BoxFit.cover),
@@ -1181,6 +1267,7 @@ class _HeaderIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.surfaceContainerHighest,
@@ -1192,18 +1279,12 @@ class _HeaderIconButton extends StatelessWidget {
           decoration: BoxDecoration(border: Border.all(color: scheme.outline)),
           child: Stack(
             children: [
-              Center(
-                child: Icon(icon, size: 18, color: scheme.onSurface),
-              ),
+              Center(child: Icon(icon, size: 18, color: scheme.onSurface)),
               if (badge)
                 Positioned(
                   top: 0,
                   right: 0,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    color: scheme.tertiary,
-                  ),
+                  child: Container(width: 8, height: 8, color: scheme.tertiary),
                 ),
             ],
           ),
@@ -1221,6 +1302,7 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
@@ -1230,7 +1312,7 @@ class _StatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Text(
         label,
-        style: TerminalTheme.mono(
+        style: t.mono(
           size: 11,
           weight: FontWeight.w700,
           color: lime ? scheme.primary : scheme.onSurfaceVariant,
@@ -1257,6 +1339,7 @@ class _KpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.surfaceContainerLowest,
@@ -1276,7 +1359,7 @@ class _KpiTile extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TerminalTheme.mono(
+                style: t.mono(
                   size: 11,
                   weight: FontWeight.w700,
                   color: highlight ? scheme.primary : scheme.onSurfaceVariant,
@@ -1285,7 +1368,7 @@ class _KpiTile extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 value,
-                style: TerminalTheme.mono(
+                style: t.mono(
                   size: 24,
                   weight: FontWeight.w700,
                   color: highlight ? scheme.primary : scheme.onSurface,
@@ -1296,12 +1379,10 @@ class _KpiTile extends StatelessWidget {
                 sub,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TerminalTheme.mono(
+                style: t.mono(
                   size: 11,
                   weight: FontWeight.w700,
-                  color: highlight
-                      ? scheme.onSurface
-                      : scheme.primary,
+                  color: highlight ? scheme.onSurface : scheme.primary,
                 ),
               ),
             ],
@@ -1337,6 +1418,7 @@ class _ModuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
@@ -1353,9 +1435,7 @@ class _ModuleCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Center(
-                    child: Icon(icon, size: 36, color: accent),
-                  ),
+                  Center(child: Icon(icon, size: 36, color: accent)),
                   Positioned(
                     left: 0,
                     right: 0,
@@ -1380,12 +1460,10 @@ class _ModuleCard extends StatelessWidget {
                       ),
                       child: Text(
                         chipLabel,
-                        style: TerminalTheme.mono(
+                        style: t.mono(
                           size: 11,
                           weight: FontWeight.w700,
-                          color: filledChip
-                              ? scheme.onSecondary
-                              : accent,
+                          color: filledChip ? scheme.onSecondary : accent,
                         ),
                       ),
                     ),
@@ -1394,7 +1472,7 @@ class _ModuleCard extends StatelessWidget {
                       title.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.display(
+                      style: t.display(
                         size: 16,
                         weight: FontWeight.w700,
                         color: scheme.onSurface,
@@ -1405,7 +1483,7 @@ class _ModuleCard extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.display(
+                      style: t.display(
                         size: 12,
                         weight: FontWeight.w500,
                         color: scheme.onSurfaceVariant,
@@ -1426,7 +1504,7 @@ class _ModuleCard extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(
                             buttonLabel,
-                            style: TerminalTheme.mono(
+                            style: t.mono(
                               size: 11,
                               weight: FontWeight.w700,
                               color: filledButton
@@ -1461,6 +1539,7 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: active ? scheme.primary : scheme.surface,
@@ -1473,7 +1552,7 @@ class _FilterChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           child: Text(
             label,
-            style: TerminalTheme.mono(
+            style: t.mono(
               size: 11,
               weight: FontWeight.w700,
               color: active ? scheme.onPrimary : scheme.onSurface,
@@ -1500,6 +1579,7 @@ class _ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.surface,
@@ -1527,7 +1607,7 @@ class _ActionRow extends StatelessWidget {
                                 item.title.toUpperCase(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TerminalTheme.display(
+                                style: t.display(
                                   size: 14,
                                   weight: FontWeight.w700,
                                   color: scheme.onSurface,
@@ -1538,7 +1618,7 @@ class _ActionRow extends StatelessWidget {
                                 item.subtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TerminalTheme.display(
+                                style: t.display(
                                   size: 12,
                                   weight: FontWeight.w500,
                                   color: scheme.onSurfaceVariant,
@@ -1569,6 +1649,7 @@ class _CountChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
@@ -1578,7 +1659,7 @@ class _CountChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Text(
         value.toString().padLeft(2, '0'),
-        style: TerminalTheme.mono(
+        style: t.mono(
           size: 11,
           weight: FontWeight.w700,
           color: scheme.onSurface,
@@ -1595,6 +1676,7 @@ class _VoiceFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final scheme = Theme.of(context).colorScheme;
     return FloatingActionButton(
       onPressed: onTap,
@@ -1603,6 +1685,131 @@ class _VoiceFab extends StatelessWidget {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       tooltip: 'Voice Assistant',
       child: const Icon(Icons.mic),
+    );
+  }
+}
+
+/// Data for one cell of the admin dashboard metric grid (Stitch design).
+class _MetricCardData {
+  const _MetricCardData({
+    required this.label,
+    required this.value,
+    required this.chip,
+    required this.icon,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final String chip;
+  final IconData icon;
+  final Color accent;
+}
+
+class _MetricCard extends StatelessWidget {
+  const _MetricCard({required this.data, this.onTap});
+
+  final _MetricCardData data;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TerminalTheme.forContext(context);
+    return Material(
+      color: theme.card,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            border: Border.all(color: theme.line, width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(data.icon, size: 16, color: theme.muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      data.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                        color: theme.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                data.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.display(
+                  size: 24,
+                  weight: FontWeight.w800,
+                  color: data.accent,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: data.accent.withValues(alpha: 0.12),
+                  border: Border.all(color: data.accent, width: 1),
+                ),
+                child: Text(
+                  data.chip,
+                  style: theme.mono(
+                    size: 9,
+                    weight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: data.accent,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BlinkDot extends StatefulWidget {
+  const _BlinkDot({required this.color});
+
+  final Color color;
+
+  @override
+  State<_BlinkDot> createState() => _BlinkDotState();
+}
+
+class _BlinkDotState extends State<_BlinkDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: TerminalTheme.ledBlink,
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.25, end: 1.0).animate(_controller),
+      child: Container(width: 8, height: 8, color: widget.color),
     );
   }
 }

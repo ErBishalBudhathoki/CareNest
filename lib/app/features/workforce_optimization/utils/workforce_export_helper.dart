@@ -70,7 +70,10 @@ class WorkforceExportHelper {
   static Future<ExportSaveResult> saveTextFile({
     required String filename,
     required String content,
-  }) => _save(filename: filename, bytes: Uint8List.fromList(utf8.encode(content)));
+  }) => _save(
+    filename: filename,
+    bytes: Uint8List.fromList(utf8.encode(content)),
+  );
 
   /// Opens the system "Save to" picker for a binary file (PDF).
   static Future<ExportSaveResult> saveBytes({

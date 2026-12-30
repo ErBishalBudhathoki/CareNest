@@ -25,6 +25,14 @@ class MockEmployeePayRateViewModel extends EmployeePayRateViewModel {
   Future<void> fetchEmployees({bool showLoading = true}) async {}
 }
 
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('EmployeePayRateView dropdown interaction test', (
     WidgetTester tester,
@@ -60,11 +68,11 @@ void main() {
       ),
     );
 
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     // 3. Open the Dialog
     await tester.tap(find.text('TEST USER'));
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     expect(find.text('Set Pay Rates: TEST USER'), findsOneWidget);
 
@@ -102,7 +110,7 @@ void main() {
       payPointDropdown,
     );
     payPointWidget.onChanged?.call('Pay Point 1');
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
 
     // 8. Verify Base Rate Updated
     // $27.55 is the rate for SACS Level 1 PP 1 (effective 01/12/2026)

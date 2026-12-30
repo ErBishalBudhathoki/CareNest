@@ -35,6 +35,8 @@ class CommandDeskView extends ConsumerStatefulWidget {
 }
 
 class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   CommandDeskDomain? _selectedDomain;
@@ -137,7 +139,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
         shape: Border(bottom: BorderSide(color: colorScheme.outline, width: 2)),
         title: Text(
           'COMMAND DESK',
-          style: TerminalTheme.display(
+          style: t.display(
             size: 20,
             weight: FontWeight.w700,
             letterSpacing: 1.0,
@@ -210,14 +212,14 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
             child: TextField(
               controller: _searchController,
               textInputAction: TextInputAction.search,
-              style: TerminalTheme.display(
+              style: t.display(
                 size: 14,
                 weight: FontWeight.w600,
                 color: colorScheme.onSurface,
               ),
               decoration: InputDecoration(
                 hintText: 'Search ${_items.length} actions…',
-                hintStyle: TerminalTheme.display(
+                hintStyle: t.display(
                   size: 14,
                   weight: FontWeight.w600,
                   color: colorScheme.onSurfaceVariant,
@@ -297,7 +299,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
               child: Center(
                 child: Text(
                   label,
-                  style: TerminalTheme.display(
+                  style: t.display(
                     size: 11,
                     weight: FontWeight.w800,
                     letterSpacing: 0.6,
@@ -326,7 +328,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
             padding: const EdgeInsets.only(right: 24),
             child: Text(
               'RECENT',
-              style: TerminalTheme.display(
+              style: t.display(
                 size: 11,
                 weight: FontWeight.w800,
                 letterSpacing: 0.8,
@@ -390,7 +392,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
               Expanded(
                 child: Text(
                   domain.title.toUpperCase(),
-                  style: TerminalTheme.display(
+                  style: t.display(
                     size: 16,
                     weight: FontWeight.w700,
                     letterSpacing: 0.8,
@@ -400,7 +402,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
               ),
               Text(
                 '${items.length}',
-                style: TerminalTheme.display(
+                style: t.display(
                   size: 12,
                   weight: FontWeight.w700,
                   color: colorScheme.onSurfaceVariant,
@@ -454,7 +456,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
           const SizedBox(height: BauhausDesign.space3),
           Text(
             'No actions match "$_query"',
-            style: TerminalTheme.display(
+            style: t.display(
               size: 13,
               weight: FontWeight.w800,
               color: colorScheme.onSurface,
@@ -466,7 +468,7 @@ class _CommandDeskViewState extends ConsumerState<CommandDeskView> {
             onPressed: _searchController.clear,
             child: Text(
               'CLEAR SEARCH',
-              style: TerminalTheme.display(
+              style: t.display(
                 size: 11,
                 weight: FontWeight.w800,
                 letterSpacing: 0.6,
@@ -495,6 +497,8 @@ class _RecentPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
@@ -527,7 +531,7 @@ class _RecentPill extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   item.title,
-                  style: TerminalTheme.display(
+                  style: t.display(
                     size: 12,
                     weight: FontWeight.w700,
                     color: colorScheme.onSurface,

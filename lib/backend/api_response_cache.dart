@@ -62,6 +62,7 @@ class ApiResponseCache {
   int _coalesced = 0;
   int _misses = 0;
   int _rejected = 0;
+  int _generation = 0;
 
   /// Strip the optional `api/` prefix and any leading slash so `earnings/...`
   /// and `api/earnings/...` resolve to the same prefix.
@@ -161,16 +162,22 @@ class ApiResponseCache {
     }
 
     _misses++;
-    final future = loader()
+    final generation = _generation;
+    late final Future<Map<String, dynamic>> future;
+    future = loader()
         .then((result) {
-          _inFlight.remove(key);
-          if (result['success'] == true) {
+          if (generation == _generation && identical(_inFlight[key], future)) {
+            _inFlight.remove(key);
+          }
+          if (generation == _generation && result['success'] == true) {
             _store(key, result);
           }
           return Map.of(result);
         })
         .catchError((Object error) {
-          _inFlight.remove(key);
+          if (generation == _generation && identical(_inFlight[key], future)) {
+            _inFlight.remove(key);
+          }
           return <String, dynamic>{
             'success': false,
             'message': error.toString(),
@@ -212,9 +219,21 @@ class ApiResponseCache {
         }
       }
     }
+    for (final key in _inFlight.keys.toList(growable: false)) {
+      for (final prefix in normalizedPrefixes) {
+        if (key.startsWith(prefix)) {
+          _inFlight.remove(key);
+          break;
+        }
+      }
+    }
   }
 
+  /// Empties cached entries and in-flight coalescing state, and advances the
+  /// cache generation so any still-running loader from before the clear cannot
+  /// repopulate the cache after logout or an organisation switch.
   void clear() {
+    _generation++;
     _entries.clear();
     _inFlight.clear();
   }

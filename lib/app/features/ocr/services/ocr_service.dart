@@ -22,7 +22,7 @@ class OcrService {
       uiSettings: [
         AndroidUiSettings(
           toolbarTitle: 'Crop Receipt',
-          toolbarColor: const Color(0xFF1D3557), // Bauhaus Blue
+          toolbarColor: const Color(0xFF171717), // terminal panel
           toolbarWidgetColor: Colors.white,
           initAspectRatio: CropAspectRatioPreset.original,
           lockAspectRatio: false,

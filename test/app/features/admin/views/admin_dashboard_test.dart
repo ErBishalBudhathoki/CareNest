@@ -1,9 +1,6 @@
-import 'package:carenest/app/features/admin/command_desk/command_desk_registry.dart';
 import 'package:carenest/app/features/admin/models/invoicing_email_setup_state.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
 import 'package:carenest/app/features/admin/views/admin_dashboard_view.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/constants/themes/app_themes.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +22,7 @@ Future<void> _pumpDashboard(
   WidgetTester tester, {
   InvoicingEmailSetupState emailState = InvoicingEmailSetupState.configured,
   ThemeData? theme,
+  MediaQueryData? mediaQuery,
 }) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -35,7 +33,7 @@ Future<void> _pumpDashboard(
         invoicingEmailSetupProvider.overrideWith(() => _SetupStub(emailState)),
       ],
       child: MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
+        data: mediaQuery ?? const MediaQueryData(disableAnimations: true),
         child: MaterialApp(
           theme: theme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -73,6 +71,32 @@ void main() {
       await tester.pump();
     },
   );
+
+  testWidgets('dashboard header respects the system status bar inset', (
+    tester,
+  ) async {
+    await _pumpDashboard(tester);
+    final greeting = find.textContaining('GOOD');
+    expect(greeting, findsOneWidget);
+    final baselineTop = tester.getTopLeft(greeting).dy;
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await _pumpDashboard(
+      tester,
+      mediaQuery: const MediaQueryData(
+        padding: EdgeInsets.only(top: 24),
+        disableAnimations: true,
+      ),
+    );
+
+    expect(find.textContaining('GOOD'), findsOneWidget);
+    final insetTop = tester.getTopLeft(find.textContaining('GOOD')).dy;
+    expect(insetTop - baselineTop, closeTo(24, 0.1));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 
   testWidgets('quick action honours the invoicing email gate', (tester) async {
     await _pumpDashboard(
@@ -131,16 +155,13 @@ void main() {
             find.descendant(
               of: rowFinder,
               matching: find.byWidgetPredicate(
-                (w) => w is Container && w.color == TerminalTheme.lime,
+                (w) => w is Container && w.color == entry.value.colorScheme.primary,
               ),
             ),
             findsOneWidget,
           );
           final title = tester.widget<Text>(find.text('GENERATE INVOICES'));
-          expect(
-            title.style?.color,
-            entry.value.colorScheme.onSurface,
-          );
+          expect(title.style?.color, entry.value.colorScheme.onSurface);
 
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();

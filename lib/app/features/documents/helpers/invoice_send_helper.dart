@@ -42,7 +42,7 @@ Future<DocumentSendResult?> sendInvoiceDocument(
           pdfResult['message']?.toString() ??
               'Invoice PDF is not available for this invoice.',
         ),
-        backgroundColor: TerminalTheme.error,
+        backgroundColor: TerminalTheme.errorFor(context),
       ),
     );
     return null;
@@ -50,9 +50,9 @@ Future<DocumentSendResult?> sendInvoiceDocument(
   final file = File(pdfResult['pdfPath'].toString());
   if (!await file.exists()) {
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Invoice PDF file was not found on this device.'),
-        backgroundColor: TerminalTheme.error,
+        backgroundColor: TerminalTheme.errorFor(context),
       ),
     );
     return null;
@@ -60,9 +60,9 @@ Future<DocumentSendResult?> sendInvoiceDocument(
   final bytes = await file.readAsBytes();
   if (bytes.isEmpty) {
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Invoice PDF file is empty.'),
-        backgroundColor: TerminalTheme.error,
+        backgroundColor: TerminalTheme.errorFor(context),
       ),
     );
     return null;
@@ -83,8 +83,7 @@ Future<DocumentSendResult?> sendInvoiceDocument(
   final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
   final dueLabel = DateFormat('dd MMM yyyy').format(invoice.dueDate);
   final fileName = 'invoice_${invoice.invoiceNumber}.pdf';
-  final resolvedAdminEmail =
-      (adminEmail ?? '').trim().isNotEmpty
+  final resolvedAdminEmail = (adminEmail ?? '').trim().isNotEmpty
       ? adminEmail!.trim()
       : (ref.read(app_providers.userEmailProvider) ?? '');
 
@@ -117,7 +116,7 @@ Future<DocumentSendResult?> sendInvoiceDocument(
               ? 'Already sent to ${result.sentTo}'
               : 'Invoice sent to ${result.sentTo}',
         ),
-        backgroundColor: TerminalTheme.success,
+        backgroundColor: TerminalTheme.successFor(context),
       ),
     );
   }

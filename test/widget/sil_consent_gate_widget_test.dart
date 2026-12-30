@@ -88,6 +88,14 @@ class _FakeConsentGateSILRepository extends SILRepository {
   }
 }
 
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets(
     'Draft RoC shows Activate button, triggers Consent Gate dialog on 409, and supports emergency bypass',
@@ -132,7 +140,7 @@ void main() {
         ),
       );
 
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       // 1. Navigate to Rosters of Care tab
       final rocsTabFinder = find.byIcon(Icons.assignment_outlined);
@@ -140,7 +148,7 @@ void main() {
       final tabs = find.byType(Tab);
       expect(tabs, findsNWidgets(5));
       await tester.tap(tabs.at(2));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       // 2. Verify draft RoC card is rendered
       expect(find.textContaining('draft'), findsOneWidget);
@@ -151,7 +159,7 @@ void main() {
 
       // 4. Tap Activate button to trigger Consent Gate
       await tester.tap(activateButtonFinder);
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       // 5. Verify Consent Gate dialog appears
       expect(find.text('Service Agreement Required'), findsOneWidget);
@@ -168,7 +176,7 @@ void main() {
         justificationInput,
         'Urgent crisis placement approved by NDIA planner',
       );
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       // 7. Tap "Emergency Bypass" action button
       final bypassButton = find.widgetWithText(
@@ -177,7 +185,7 @@ void main() {
       );
       expect(bypassButton, findsOneWidget);
       await tester.tap(bypassButton);
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       // 8. Verify bypass call was recorded with reason
       expect(fakeRepo.bypassCalls, 1);

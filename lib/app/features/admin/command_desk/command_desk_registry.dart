@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:carenest/app/features/admin/utils/email_settings_navigation.dart';
+import 'package:carenest/app/features/leave/views/leave_tracker_view.dart';
+import 'package:carenest/app/features/requests/views/shift_exchange_view.dart';
 import 'package:carenest/app/features/admin/viewmodels/bank_details_viewmodel.dart';
 import 'package:carenest/app/features/admin/views/admin_feedback_feed_view.dart';
 import 'package:carenest/app/features/admin/views/bank_details_view.dart';
@@ -493,12 +495,34 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
     ),
     CommandDeskItem(
       id: 'requests-dashboard',
-      title: 'Requests',
+      title: 'Requests & Approvals',
       subtitle: 'Employee leave, shift and availability requests',
       icon: Icons.assignment_ind_rounded,
       domain: CommandDeskDomain.peoplePayroll,
       keywords: const ['leave', 'approvals'],
       destination: const CommandDeskDestination.route(Routes.adminRequests),
+    ),
+    CommandDeskItem(
+      id: 'leave-tracker',
+      title: 'Leave Tracker',
+      subtitle: 'Leave balances, requests and forecasts',
+      icon: Icons.beach_access_outlined,
+      domain: CommandDeskDomain.peoplePayroll,
+      keywords: const ['leave', 'balance', 'absence'],
+      destination: CommandDeskDestination.screen(
+        (ctx) => LeaveTrackerView(userEmail: ctx.email ?? ''),
+      ),
+    ),
+    CommandDeskItem(
+      id: 'shift-exchange',
+      title: 'Shift Exchange',
+      subtitle: 'Open swaps and exchange requests',
+      icon: Icons.swap_horiz_rounded,
+      domain: CommandDeskDomain.rosteringShifts,
+      keywords: const ['swap', 'exchange', 'cover'],
+      destination: CommandDeskDestination.screen(
+        (ctx) => const ShiftExchangeView(),
+      ),
     ),
     CommandDeskItem(
       id: 'advanced-payroll',
@@ -550,7 +574,10 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       domain: CommandDeskDomain.peoplePayroll,
       keywords: const ['pay slip', 'payslip', 'pdf', 'wages', 'schads'],
       destination: CommandDeskDestination.screen(
-        (ctx) => PayslipsView(organizationId: ctx.organizationId ?? '', adminEmail: ctx.email),
+        (ctx) => PayslipsView(
+          organizationId: ctx.organizationId ?? '',
+          adminEmail: ctx.email,
+        ),
       ),
     ),
     CommandDeskItem(
@@ -561,9 +588,8 @@ List<CommandDeskItem> buildCommandDeskItems({bool includeDev = false}) {
       domain: CommandDeskDomain.peoplePayroll,
       keywords: const ['schedule', 'roster', 'availability', 'hours'],
       destination: CommandDeskDestination.screen(
-        (ctx) => AdminAvailabilityListView(
-          organizationId: ctx.organizationId ?? '',
-        ),
+        (ctx) =>
+            AdminAvailabilityListView(organizationId: ctx.organizationId ?? ''),
       ),
     ),
     CommandDeskItem(

@@ -154,20 +154,18 @@ class _ClientInvoiceListViewState extends ConsumerState<ClientInvoiceListView> {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? TerminalTheme.primary
+                          ? TerminalTheme.primaryFor(context)
                           : Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(
                         BauhausDesign.radiusSm,
                       ),
                       border: Border.all(
                         color: isSelected
-                            ? TerminalTheme.primary
+                            ? TerminalTheme.primaryFor(context)
                             : Theme.of(context).colorScheme.outline,
                         width: 1.5,
                       ),
-                      boxShadow: isSelected
-                          ? const [BauhausDesign.shadowHardXs]
-                          : [],
+                      boxShadow: const [],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -216,7 +214,7 @@ class _ClientInvoiceListViewState extends ConsumerState<ClientInvoiceListView> {
 
   Widget _buildInvoiceList(BuildContext context, List<ClientInvoice> invoices) {
     return RefreshIndicator(
-      color: TerminalTheme.primary,
+      color: TerminalTheme.primaryFor(context),
       backgroundColor: Theme.of(context).colorScheme.surface,
       onRefresh: () async => ref.invalidate(clientInvoicesProvider),
       child: ListView.separated(
@@ -241,17 +239,32 @@ class _InvoiceCard extends StatelessWidget {
   List<Color> _getStatusColors(BuildContext context, String status) {
     switch (status.toLowerCase()) {
       case 'approved':
-        return [TerminalTheme.success, TerminalTheme.success];
+        return [
+          TerminalTheme.primaryFor(context),
+          TerminalTheme.primaryFor(context),
+        ];
       case 'paid':
-        return [TerminalTheme.success, TerminalTheme.success];
+        return [
+          TerminalTheme.primaryFor(context),
+          TerminalTheme.primaryFor(context),
+        ];
       case 'overdue':
-        return [TerminalTheme.error, TerminalTheme.error];
+        return [
+          TerminalTheme.errorFor(context),
+          TerminalTheme.errorFor(context),
+        ];
       case 'disputed':
       case 'partial':
-        return [TerminalTheme.warning, TerminalTheme.warning];
+        return [
+          TerminalTheme.tertiaryFor(context),
+          TerminalTheme.tertiaryFor(context),
+        ];
       case 'pending_approval':
       case 'pending':
-        return [TerminalTheme.secondary, TerminalTheme.secondary];
+        return [
+          TerminalTheme.secondaryFor(context),
+          TerminalTheme.secondaryFor(context),
+        ];
       default:
         return [
           Theme.of(context).colorScheme.outline,
@@ -287,6 +300,13 @@ class _InvoiceCard extends StatelessWidget {
     final dueDate = invoice.financialSummary['dueDate'];
     final statusColors = _getStatusColors(context, status);
     final bgColor = statusColors[0];
+    // Chip ink follows the fill's luminance: white on cobalt/dark fills,
+    // near-black on lime/olive. The old onInverseSurface ink was dark-on-
+    // dark on the cobalt pending fill in dark mode.
+    final chipInk =
+        ThemeData.estimateBrightnessForColor(bgColor) == Brightness.dark
+        ? Colors.white
+        : const Color(0xFF0E0E0E);
 
     return BauhausCard(
       onTap: () {
@@ -351,16 +371,12 @@ class _InvoiceCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        _getStatusIcon(status),
-                        color: Theme.of(context).colorScheme.onInverseSurface,
-                        size: 12,
-                      ),
+                      Icon(_getStatusIcon(status), color: chipInk, size: 12),
                       const SizedBox(width: 4),
                       Text(
                         status.toUpperCase(),
                         style: TerminalTheme.display(
-                          color: Theme.of(context).colorScheme.onInverseSurface,
+                          color: chipInk,
                           weight: FontWeight.bold,
                           size: 10,
                           letterSpacing: 0.5,
@@ -399,7 +415,7 @@ class _InvoiceCard extends StatelessWidget {
                           style: TerminalTheme.display(
                             size: 28,
                             weight: FontWeight.bold,
-                            color: TerminalTheme.primary,
+                            color: TerminalTheme.primaryFor(context),
                           ),
                         ),
                       ],
@@ -410,8 +426,7 @@ class _InvoiceCard extends StatelessWidget {
                         children: [
                           Text(
                             'DUE DATE',
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
+                            style: TerminalTheme.textTheme(context).labelSmall
                                 ?.copyWith(
                                   color: Theme.of(
                                     context,

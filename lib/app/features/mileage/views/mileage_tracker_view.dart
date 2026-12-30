@@ -10,6 +10,7 @@ import '../widgets/tracker_card.dart';
 import '../widgets/trip_list_item.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 class _MileageTrackerViewBody extends ConsumerWidget {
   const _MileageTrackerViewBody();
 
@@ -33,7 +34,7 @@ class _MileageTrackerViewBody extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.onError,
               ),
             ),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
       }
@@ -51,7 +52,7 @@ class _MileageTrackerViewBody extends ConsumerWidget {
           ),
         ),
         centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -69,38 +70,62 @@ class _MileageTrackerViewBody extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Rate Info Banner
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                vertical: BauhausDesign.space3,
-                horizontal: BauhausDesign.space4,
-              ),
-              decoration: BoxDecoration(
-                color: TerminalTheme.accent,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                boxShadow: const [],
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 20,
+            // Stitch hero: total mileage telemetry with reimbursement readout.
+            Builder(
+              builder: (context) {
+                final t = TerminalTheme.forContext(context);
+                final totalKm = state.recentTrips.fold<double>(
+                  0,
+                  (sum, trip) => sum + trip.distance,
+                );
+                final reimbursement = totalKm * 0.99;
+                return Container(
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 2),
+                    boxShadow: [
+                      BoxShadow(color: t.line, offset: const Offset(4, 4)),
+                    ],
                   ),
-                  const SizedBox(width: BauhausDesign.space3),
-                  Text(
-                    'Reimbursement Rate: \$0.99 / km', // Dynamic in future
-                    style: textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'TOTAL MILEAGE',
+                        style: t.mono(
+                          size: 11,
+                          color: t.muted,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${totalKm.toStringAsFixed(1)} KM',
+                        style: t
+                            .mono(size: 32, color: t.lime)
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                              height: 1.0,
+                            ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'REIMBURSEMENT \$${reimbursement.toStringAsFixed(2)} • ${state.recentTrips.length} TRIPS • \$0.99/KM',
+                        style: t.mono(
+                          size: 11,
+                          color: t.muted,
+                          letterSpacing: 0.8,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
             const SizedBox(height: BauhausDesign.space6),
 
@@ -119,7 +144,7 @@ class _MileageTrackerViewBody extends ConsumerWidget {
             const SizedBox(height: BauhausDesign.space6),
 
             // 3. Recent Trips Header
-            BauhausSectionHeader(title: 'Recent Trips'),
+            BauhausSectionHeader(title: 'RECENT TRIPS'),
 
             const SizedBox(height: BauhausDesign.space4),
 
@@ -204,8 +229,8 @@ class _MileageTrackerViewBody extends ConsumerWidget {
                         ),
                   ),
                   backgroundColor: queuedOffline
-                      ? TerminalTheme.warning
-                      : TerminalTheme.success,
+                      ? TerminalTheme.tertiaryFor(context)
+                      : TerminalTheme.primaryFor(context),
                 ),
               );
             }
@@ -249,8 +274,9 @@ class _EndTripDialogState extends State<_EndTripDialog> {
           children: [
             Text(
               'Trip Complete',
-              style: TerminalTheme.textTheme(context).headlineSmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+              style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             const SizedBox(height: BauhausDesign.space4),
             Text(
@@ -282,10 +308,9 @@ class _EndTripDialogState extends State<_EndTripDialog> {
               if (widget.clients.isEmpty)
                 Text(
                   'No assigned clients found for this account.',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                  style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 )
               else
                 DropdownButtonFormField<String>(
@@ -301,9 +326,7 @@ class _EndTripDialogState extends State<_EndTripDialog> {
                           value: client['id'],
                           child: Text(
                             client['name'] ?? client['id'] ?? 'Unknown Client',
-                            style: TerminalTheme.textTheme(
-                              context,
-                            ).bodyMedium,
+                            style: TerminalTheme.textTheme(context).bodyMedium,
                           ),
                         ),
                       )
@@ -327,13 +350,10 @@ class _EndTripDialogState extends State<_EndTripDialog> {
   }
 }
 
-
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [MileageTrackerView] so the screen and anything it opens (dialogs, sheets) render in
 /// the terminal palette.
 class MileageTrackerView extends StatelessWidget {
-
-
   const MileageTrackerView({super.key});
 
   @override

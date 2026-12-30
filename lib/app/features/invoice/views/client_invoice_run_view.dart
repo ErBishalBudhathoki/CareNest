@@ -28,7 +28,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
   late DateTime _fromDate;
   late DateTime _toDate;
   bool _allowBlockedItems = false;
-  final TextEditingController _overrideReasonController = TextEditingController();
+  final TextEditingController _overrideReasonController =
+      TextEditingController();
 
   @override
   void initState() {
@@ -57,16 +58,20 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
     });
   }
 
-  void _showSnack(String message, {bool isError = false, bool neutral = false}) {
+  void _showSnack(
+    String message, {
+    bool isError = false,
+    bool neutral = false,
+  }) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
         backgroundColor: isError
-            ? TerminalTheme.error
+            ? TerminalTheme.errorFor(context)
             : neutral
             ? Theme.of(context).colorScheme.inverseSurface
-            : TerminalTheme.success,
+            : TerminalTheme.successFor(context),
       ),
     );
   }
@@ -93,7 +98,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
   }
 
   Future<void> _run({required bool persist}) async {
-    if (_allowBlockedItems && _overrideReasonController.text.trim().length < 10) {
+    if (_allowBlockedItems &&
+        _overrideReasonController.text.trim().length < 10) {
       _showSnack(
         'Enter an override reason of at least 10 characters',
         isError: true,
@@ -144,13 +150,15 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: colorScheme.onPrimary,
         systemOverlayStyle: SystemUiOverlayStyle.light,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
+        shape: Border(
+          bottom: BorderSide(color: colorScheme.onSurface, width: 2),
+        ),
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
@@ -280,7 +288,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                     height: 52,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: TerminalTheme.primary,
+                        backgroundColor: TerminalTheme.primaryFor(context),
                         foregroundColor: TerminalTheme.bg,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -299,7 +307,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                       child: state.isLoading
                           ? CircularProgressIndicator(
                               color: BauhausDesign.readableOnColor(
-                                TerminalTheme.info,
+                                TerminalTheme.infoFor(context),
                               ),
                             )
                           : Row(
@@ -463,13 +471,9 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                Expanded(
-                  child: _telemetryTile(context, 'CLIENTS', '$clients'),
-                ),
+                Expanded(child: _telemetryTile(context, 'CLIENTS', '$clients')),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: _telemetryTile(context, 'SHIFTS', '$shifts'),
-                ),
+                Expanded(child: _telemetryTile(context, 'SHIFTS', '$shifts')),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _telemetryTile(
@@ -679,8 +683,8 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
   ) {
     final colorScheme = Theme.of(context).colorScheme;
     final color = warning.isBlocking
-        ? TerminalTheme.warning
-        : TerminalTheme.info;
+        ? TerminalTheme.warningFor(context)
+        : TerminalTheme.infoFor(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
@@ -787,11 +791,11 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
     final colorScheme = Theme.of(context).colorScheme;
     final selected = _preset == preset;
     final foreground = selected
-        ? BauhausDesign.readableOnColor(TerminalTheme.info)
+        ? BauhausDesign.readableOnColor(TerminalTheme.infoFor(context))
         : colorScheme.onSurface;
     return Container(
       decoration: BoxDecoration(
-        color: selected ? TerminalTheme.info : colorScheme.surface,
+        color: selected ? TerminalTheme.infoFor(context) : colorScheme.surface,
         border: Border.all(color: colorScheme.outline, width: 2),
         boxShadow: const [],
       ),

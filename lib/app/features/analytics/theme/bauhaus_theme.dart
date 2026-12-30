@@ -16,10 +16,10 @@ import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 /// explicit light block (for example the status chip) must pass their own
 /// colour with `copyWith`.
 class BauhausTheme {
-  static const Color red = TerminalTheme.error;
+  static Color red = TerminalTheme.error;
   static const Color blue = BauhausDesign.primaryBlue;
-  static const Color yellow = TerminalTheme.primary;
-  static const Color black = TerminalTheme.neutral;
+  static Color yellow = TerminalTheme.primary;
+  static Color black = TerminalTheme.neutral;
   static const Color white = TerminalTheme.background;
   static const Color textDark = TerminalTheme.textDark;
 

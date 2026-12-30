@@ -154,7 +154,8 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
       return PayrollExportsState(exports: records);
     }
     return PayrollExportsState(
-      error: response['message']?.toString() ?? 'Failed to load payroll exports',
+      error:
+          response['message']?.toString() ?? 'Failed to load payroll exports',
     );
   }
 
@@ -173,9 +174,7 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
     String format = 'standard',
   }) async {
     final current = state.value ?? const PayrollExportsState();
-    state = AsyncValue.data(
-      current.copyWith(isGenerating: true, error: null),
-    );
+    state = AsyncValue.data(current.copyWith(isGenerating: true, error: null));
     try {
       final response = await _apiMethod.exportPayrollReport(
         organizationId: organizationId,
@@ -259,9 +258,7 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
     await file.writeAsString(content.csv);
     await SharePlus.instance.share(
       ShareParams(
-        files: [
-          XFile(file.path, mimeType: 'text/csv'),
-        ],
+        files: [XFile(file.path, mimeType: 'text/csv')],
         subject: 'Payroll Export',
       ),
     );
@@ -290,7 +287,8 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
         response['message']?.toString() ?? 'Failed to download payroll export',
       );
     }
-    final data = (response['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data =
+        (response['data'] as Map?)?.cast<String, dynamic>() ?? const {};
     final csv = data['csv'] as String?;
     if (csv == null || csv.isEmpty) {
       throw Exception('Payroll export file is empty');
@@ -301,5 +299,4 @@ class PayrollExportViewModel extends AsyncNotifier<PayrollExportsState> {
       format: data['format']?.toString() ?? 'standard',
     );
   }
-
 }

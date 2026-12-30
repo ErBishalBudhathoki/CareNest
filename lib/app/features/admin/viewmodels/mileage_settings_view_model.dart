@@ -13,7 +13,9 @@ class MileageSettingsViewModel extends Notifier<MileageSettingsState> {
   @override
   MileageSettingsState build() {
     ref.watch(organizationRepositoryProvider);
-    _loadSettings();
+    // Defer: _loadSettings writes `state`, and writing during build()
+    // reads the not-yet-initialized element (circular dependency crash).
+    Future.microtask(_loadSettings);
     return const MileageSettingsState();
   }
 

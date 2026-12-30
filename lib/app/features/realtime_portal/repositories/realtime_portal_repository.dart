@@ -370,7 +370,9 @@ class RealtimePortalRepository {
       conversationId: conversationId,
     );
     if (response['success'] != true) {
-      throw Exception(response['message'] ?? 'Failed to mark conversation read');
+      throw Exception(
+        response['message'] ?? 'Failed to mark conversation read',
+      );
     }
   }
 

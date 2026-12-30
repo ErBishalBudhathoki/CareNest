@@ -129,13 +129,13 @@ class FinancialTrendChart extends StatelessWidget {
                           barRods: [
                             BarChartRodData(
                               toY: metric.revenue,
-                              color: TerminalTheme.primary,
+                              color: TerminalTheme.primaryFor(context),
                               width: 12,
                               borderRadius: BorderRadius.zero,
                             ),
                             BarChartRodData(
                               toY: metric.laborCost,
-                              color: TerminalTheme.secondary,
+                              color: TerminalTheme.secondaryFor(context),
                               width: 12,
                               borderRadius: BorderRadius.zero,
                             ),
@@ -149,9 +149,15 @@ class FinancialTrendChart extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _LegendItem(color: TerminalTheme.primary, label: 'REVENUE'),
+              _LegendItem(
+                color: TerminalTheme.primaryFor(context),
+                label: 'REVENUE',
+              ),
               const SizedBox(width: 16),
-              _LegendItem(color: TerminalTheme.secondary, label: 'LABOR COST'),
+              _LegendItem(
+                color: TerminalTheme.secondaryFor(context),
+                label: 'LABOR COST',
+              ),
             ],
           ),
         ],

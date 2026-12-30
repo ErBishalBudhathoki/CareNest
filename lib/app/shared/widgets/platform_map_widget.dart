@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as google_maps;
 import 'package:apple_maps_flutter/apple_maps_flutter.dart' as apple_maps;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 
@@ -113,7 +113,7 @@ class _PlatformMapWidgetState extends State<PlatformMapWidget> {
           ? <apple_maps.Polyline>{
               apple_maps.Polyline(
                 polylineId: apple_maps.PolylineId('tracked_route'),
-                color: BauhausDesign.primaryBlue,
+                color: TerminalTheme.secondaryFor(context),
                 width: 6,
                 points: widget.routePoints
                     .map((p) => apple_maps.LatLng(p.latitude, p.longitude))
@@ -168,7 +168,7 @@ class _PlatformMapWidgetState extends State<PlatformMapWidget> {
           ? <google_maps.Polyline>{
               google_maps.Polyline(
                 polylineId: const google_maps.PolylineId('tracked_route'),
-                color: BauhausDesign.primaryBlue,
+                color: TerminalTheme.secondaryFor(context),
                 width: 6,
                 points: widget.routePoints
                     .map((p) => google_maps.LatLng(p.latitude, p.longitude))

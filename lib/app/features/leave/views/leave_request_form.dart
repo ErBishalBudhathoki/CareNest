@@ -9,13 +9,15 @@ import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 class _LeaveRequestFormBody extends ConsumerStatefulWidget {
   final String userEmail;
 
   const _LeaveRequestFormBody({required this.userEmail});
 
   @override
-  ConsumerState<_LeaveRequestFormBody> createState() => _LeaveRequestFormState();
+  ConsumerState<_LeaveRequestFormBody> createState() =>
+      _LeaveRequestFormState();
 }
 
 class _LeaveRequestFormState extends ConsumerState<_LeaveRequestFormBody> {
@@ -122,7 +124,7 @@ class _LeaveRequestFormState extends ConsumerState<_LeaveRequestFormBody> {
           ),
         ),
         centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -283,7 +285,6 @@ class _LeaveRequestFormState extends ConsumerState<_LeaveRequestFormBody> {
     );
   }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [LeaveRequestForm] so the screen and anything it opens (dialogs, sheets) render in

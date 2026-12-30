@@ -37,6 +37,15 @@ class MockAppLocalizations extends Mock implements AppLocalizations {
 
   @override
   String get sourceFallbackBaseRate => 'Organization fallback base rate';
+
+  @override
+  String get sourceClientSpecific => 'Client-specific custom price';
+
+  @override
+  String get sourceManualEntry => 'Manual entry';
+
+  @override
+  String get sourceManualOverride => 'Manual override';
 }
 
 /// Simple stubbed API method to avoid typed argument matcher issues.
@@ -519,9 +528,101 @@ void main() {
           (processedData['clients'] as List).first['lineItems'][0]
               as Map<String, dynamic>;
       expect(li0['price'], 45.0);
+      expect(li0['rate'], 45.0);
+      expect(li0['unitPrice'], 45.0);
       expect(li0['pricingSource'], 'Organization-wide custom price');
       expect(li0['total'], 90.0);
+      expect(li0['amount'], 90.0);
+      expect(li0['totalPrice'], 90.0);
       expect(li0['hasCustomPricing'], isTrue);
     });
+
+    test(
+      '_applyPriceResolutions updates rate/unitPrice/amount aliases, syncs items copy, and recalculates totals',
+      () async {
+        final stubApi = StubApiMethod()
+          ..bulkReturn = {
+            '01_011_0107_1_1': {'customPrice': 99.0},
+          };
+        final container = ProviderContainer(
+          overrides: [
+            app_providers.apiMethodProvider.overrideWith((ref) => stubApi),
+          ],
+        );
+        addTearDown(container.dispose);
+        final testRef = container.read(Provider<Ref>((ref) => ref));
+        invoiceService = EnhancedInvoiceService(testRef, stubApi);
+
+        final lineItem = <String, dynamic>{
+          'id': 'client0_item0',
+          'ndisItemNumber': '01_011_0107_1_1',
+          'date': '2026-10-01',
+          'hours': 2.5,
+          'price': 0.0,
+          'rate': 0.0,
+          'unitPrice': 0.0,
+          'total': 0.0,
+          'amount': 0.0,
+          'description': 'Self-Care',
+        };
+        final separateItemsCopy = <String, dynamic>{...lineItem};
+        final client = <String, dynamic>{
+          'clientId': 'CID-1',
+          'clientName': 'Client A',
+          'state': 'NSW',
+          'providerType': 'standard',
+          'lineItems': [lineItem],
+          'items': [separateItemsCopy],
+          'expenses': <dynamic>[],
+        };
+        final processedData = <String, dynamic>{
+          'clients': [client],
+        };
+
+        invoiceService.testApplyPriceResolutions(
+          processedData,
+          [
+            {
+              'promptId': 'client0_item0',
+              'resolution': {
+                'providedPrice': 65.0,
+                'notes': 'Agreed rate',
+                'saveAsCustomPricing': false,
+                'applyToClient': false,
+                'applyToOrganization': false,
+              },
+            },
+          ],
+          applyTax: true,
+          taxRate: 0.1,
+          l10n: MockAppLocalizations(),
+        );
+
+        for (final entry in [lineItem, separateItemsCopy]) {
+          expect(entry['price'], 65.0);
+          expect(entry['rate'], 65.0);
+          expect(entry['unitPrice'], 65.0);
+          expect(entry['total'], 162.5);
+          expect(entry['amount'], 162.5);
+          expect(entry['totalPrice'], 162.5);
+          expect(entry['manuallyPriced'], isTrue);
+        }
+        expect(client['itemsSubtotal'], 162.5);
+        expect(client['subtotal'], 162.5);
+        expect(client['taxAmount'], closeTo(16.25, 0.001));
+        expect(client['total'], closeTo(178.75, 0.001));
+
+        // Re-validation must not overwrite a manually resolved price.
+        final promptsAfter = await invoiceService.testCheckForMissingPrices(
+          processedData,
+          organizationId: 'ORG-TEST',
+          l10n: MockAppLocalizations(),
+        );
+        expect(promptsAfter, isEmpty);
+        expect(lineItem['price'], 65.0);
+        expect(lineItem['rate'], 65.0);
+        expect(lineItem['amount'], 162.5);
+      },
+    );
   });
 }

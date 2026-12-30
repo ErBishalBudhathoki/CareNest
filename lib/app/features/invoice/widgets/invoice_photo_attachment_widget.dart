@@ -136,16 +136,18 @@ class _InvoicePhotoAttachmentWidgetState
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Crop Invoice Photo',
-            toolbarColor: TerminalTheme.primary,
+            toolbarColor: TerminalTheme.primaryFor(context),
             toolbarWidgetColor: Theme.of(context).colorScheme.surface,
             initAspectRatio: CropAspectRatioPreset.original,
             lockAspectRatio: false,
             hideBottomControls:
                 true, // Hide bottom controls to avoid navigation bar interference
             statusBarLight: false,
-            activeControlsWidgetColor: TerminalTheme.primary,
-            cropFrameColor: TerminalTheme.primary,
-            cropGridColor: TerminalTheme.primary.withValues(alpha: 0.1),
+            activeControlsWidgetColor: TerminalTheme.primaryFor(context),
+            cropFrameColor: TerminalTheme.primaryFor(context),
+            cropGridColor: TerminalTheme.primaryFor(
+              context,
+            ).withValues(alpha: 0.1),
             dimmedLayerColor: Colors.black.withValues(alpha: 0.1),
             showCropGrid: true,
             // Additional settings to prevent navigation bar interference
@@ -202,7 +204,9 @@ class _InvoicePhotoAttachmentWidgetState
       title: isError ? 'Error' : 'Success',
       message: message,
       context: context,
-      backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+      backgroundColor: isError
+          ? TerminalTheme.errorFor(context)
+          : TerminalTheme.successFor(context),
     );
   }
 
@@ -271,9 +275,9 @@ class _InvoicePhotoAttachmentWidgetState
       leading: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: TerminalTheme.primary.withValues(alpha: 0.1),
+          color: TerminalTheme.primaryFor(context).withValues(alpha: 0.1),
         ),
-        child: Icon(icon, color: TerminalTheme.primary, size: 24),
+        child: Icon(icon, color: TerminalTheme.primaryFor(context), size: 24),
       ),
       title: Text(
         title,
@@ -300,7 +304,11 @@ class _InvoicePhotoAttachmentWidgetState
         children: [
           Row(
             children: [
-              Icon(Icons.attach_file, color: TerminalTheme.primary, size: 20),
+              Icon(
+                Icons.attach_file,
+                color: TerminalTheme.primaryFor(context),
+                size: 20,
+              ),
               const SizedBox(width: BauhausDesign.space2),
               Text(
                 'Invoice Attachments',
@@ -352,7 +360,9 @@ class _InvoicePhotoAttachmentWidgetState
                         onTap: () => _removePhoto(index),
                         child: Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(color: TerminalTheme.error),
+                          decoration: BoxDecoration(
+                            color: TerminalTheme.errorFor(context),
+                          ),
                           child: Icon(
                             Icons.close,
                             color: Theme.of(context).colorScheme.onError,
@@ -376,7 +386,9 @@ class _InvoicePhotoAttachmentWidgetState
               child: DottedBorder(
                 options: RoundedRectDottedBorderOptions(
                   radius: const Radius.circular(8),
-                  color: TerminalTheme.primary.withValues(alpha: 0.3),
+                  color: TerminalTheme.primaryFor(
+                    context,
+                  ).withValues(alpha: 0.3),
                   strokeWidth: 2,
                   dashPattern: const [8, 4],
                 ),
@@ -384,12 +396,14 @@ class _InvoicePhotoAttachmentWidgetState
                   height: 80,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: TerminalTheme.primary.withValues(alpha: 0.05),
+                    color: TerminalTheme.primaryFor(
+                      context,
+                    ).withValues(alpha: 0.05),
                   ),
                   child: _isLoading
-                      ? const Center(
+                      ? Center(
                           child: CircularProgressIndicator(
-                            color: TerminalTheme.primary,
+                            color: TerminalTheme.primaryFor(context),
                           ),
                         )
                       : Column(
@@ -397,16 +411,15 @@ class _InvoicePhotoAttachmentWidgetState
                           children: [
                             Icon(
                               Icons.add_photo_alternate_outlined,
-                              color: TerminalTheme.primary,
+                              color: TerminalTheme.primaryFor(context),
                               size: 32,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Add Photo',
-                              style: TerminalTheme.textTheme(context)
-                                  .bodyMedium
+                              style: TerminalTheme.textTheme(context).bodyMedium
                                   ?.copyWith(
-                                    color: TerminalTheme.primary,
+                                    color: TerminalTheme.primaryFor(context),
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),

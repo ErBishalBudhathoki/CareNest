@@ -45,7 +45,20 @@ class ApiMethod extends ChangeNotifier {
   /// the next read reflects the write.
   static void invalidateResponseCache(Iterable<String> prefixes) =>
       _getResponseCache.invalidatePrefixes(prefixes);
+
+  /// Clear all static session/tenant-scoped response caches. Must be called on
+  /// logout, auth-token clearing, user switches, and organisation switches so
+  /// cached responses from a previous tenant cannot be served to the next.
+  static void clearSessionCaches() {
+    _getResponseCache.clear();
+    _fallbackBaseRateGeneration++;
+    _fallbackBaseRateCache.clear();
+    _fallbackBaseRateCacheTimestamps.clear();
+    _fallbackBaseRateInFlight.clear();
+  }
+
   static const Duration _fallbackBaseRateCacheTtl = Duration(minutes: 10);
+  static int _fallbackBaseRateGeneration = 0;
   static final Map<String, double?> _fallbackBaseRateCache =
       <String, double?>{};
   static final Map<String, DateTime> _fallbackBaseRateCacheTimestamps =
@@ -59,7 +72,14 @@ class ApiMethod extends ChangeNotifier {
     return DateTime.now().difference(fetchedAt) <= _fallbackBaseRateCacheTtl;
   }
 
-  static void _cacheFallbackBaseRate(String organizationId, double? value) {
+  static void _cacheFallbackBaseRate(
+    String organizationId,
+    double? value, {
+    int? generation,
+  }) {
+    if (generation != null && generation != _fallbackBaseRateGeneration) {
+      return;
+    }
     _fallbackBaseRateCache[organizationId] = value;
     _fallbackBaseRateCacheTimestamps[organizationId] = DateTime.now();
   }
@@ -443,17 +463,24 @@ class ApiMethod extends ChangeNotifier {
       return await inFlightRequest;
     }
 
-    final request = _fetchFallbackBaseRate(organizationId);
+    final generation = _fallbackBaseRateGeneration;
+    final request = _fetchFallbackBaseRate(organizationId, generation);
     _fallbackBaseRateInFlight[organizationId] = request;
 
     try {
       return await request;
     } finally {
-      _fallbackBaseRateInFlight.remove(organizationId);
+      if (generation == _fallbackBaseRateGeneration &&
+          identical(_fallbackBaseRateInFlight[organizationId], request)) {
+        _fallbackBaseRateInFlight.remove(organizationId);
+      }
     }
   }
 
-  Future<double?> _fetchFallbackBaseRate(String organizationId) async {
+  Future<double?> _fetchFallbackBaseRate(
+    String organizationId,
+    int generation,
+  ) async {
     final staleCachedRate = _fallbackBaseRateCache[organizationId];
     try {
       final url = '${_baseUrl}pricing/fallback-base-rate/$organizationId';
@@ -491,11 +518,15 @@ class ApiMethod extends ChangeNotifier {
           final rate = data['data']['fallbackBaseRate'];
           if (rate is num) {
             final normalized = rate.toDouble();
-            _cacheFallbackBaseRate(organizationId, normalized);
+            _cacheFallbackBaseRate(
+              organizationId,
+              normalized,
+              generation: generation,
+            );
             return normalized;
           }
         }
-        _cacheFallbackBaseRate(organizationId, null);
+        _cacheFallbackBaseRate(organizationId, null, generation: generation);
         return null;
       }
 
@@ -511,7 +542,11 @@ class ApiMethod extends ChangeNotifier {
         headers,
       );
       if (settingsRate != null) {
-        _cacheFallbackBaseRate(organizationId, settingsRate);
+        _cacheFallbackBaseRate(
+          organizationId,
+          settingsRate,
+          generation: generation,
+        );
         return settingsRate;
       }
 

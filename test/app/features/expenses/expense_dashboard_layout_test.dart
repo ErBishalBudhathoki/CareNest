@@ -16,6 +16,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// label comes from `l10n`, the width is a function of the active locale, so
 /// this is driven through a language whose strings are longer than the English
 /// ones rather than only the default.
+/// Telemetry strips paint an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 15; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   ExpenseModel expense(String id, String title) => ExpenseModel(
     id: id,
@@ -66,7 +74,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await settleBounded(tester);
   }
 
   for (final locale in const [Locale('en'), Locale('de')]) {
@@ -90,7 +98,11 @@ void main() {
     tester,
   ) async {
     await pumpDashboard(tester, locale: const Locale('en'));
-    final heading = find.textContaining('Recent');
+    // The dashboard list is lazy; drag it so the recent-transactions
+    // heading gets built before asserting its structural fix.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
+    await settleBounded(tester);
+    final heading = find.textContaining('RECENT');
     // The fix is structural: the heading yields to the action rather than
     // pushing past the edge. Assert the row's children both fit inside it.
     final row = find.ancestor(of: heading, matching: find.byType(Row));

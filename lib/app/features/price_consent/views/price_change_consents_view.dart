@@ -40,7 +40,7 @@ class _PriceChangeConsentsViewState
             fontWeight: FontWeight.w800,
           ),
         ),
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: cs.onPrimary,
         systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         scrolledUnderElevation: 0,
@@ -136,10 +136,9 @@ class _PriceChangeConsentsViewState
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) =>
-                                      PriceChangeCampaignDetailView(
-                                        campaignId: state.campaigns[index - 1].id,
-                                      ),
+                                  builder: (_) => PriceChangeCampaignDetailView(
+                                    campaignId: state.campaigns[index - 1].id,
+                                  ),
                                 ),
                               ),
                             ),
@@ -271,9 +270,7 @@ class _ConsentTelemetry extends StatelessWidget {
     dates.sort();
     final effective = dates.isEmpty
         ? '—'
-        : DateFormat('dd MMM yyyy')
-              .format(dates.first.toLocal())
-              .toUpperCase();
+        : DateFormat('dd MMM yyyy').format(dates.first.toLocal()).toUpperCase();
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
@@ -301,16 +298,19 @@ class _ConsentTelemetry extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                Expanded(
-                  child: _tile(context, 'PENDING', '$pending'),
-                ),
+                Expanded(child: _tile(context, 'PENDING', '$pending')),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _tile(context, 'CAMPAIGNS', '${campaigns.length}'),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _tile(context, 'EFFECTIVE', effective, highlight: true),
+                  child: _tile(
+                    context,
+                    'EFFECTIVE',
+                    effective,
+                    highlight: true,
+                  ),
                 ),
               ],
             ),
@@ -320,8 +320,12 @@ class _ConsentTelemetry extends StatelessWidget {
     );
   }
 
-  Widget _tile(BuildContext context, String label, String value,
-      {bool highlight = false}) {
+  Widget _tile(
+    BuildContext context,
+    String label,
+    String value, {
+    bool highlight = false,
+  }) {
     final cs = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
@@ -649,7 +653,7 @@ class _PriceChangeCampaignDetailViewState
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         foregroundColor: cs.onPrimary,
         systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
         scrolledUnderElevation: 0,
@@ -837,9 +841,9 @@ class _ConsentRowCard extends StatelessWidget {
                               if (row.recordedBy?.name != null)
                                 row.recordedBy!.name!,
                               if (row.respondedAt != null)
-                                DateFormat.yMMMd()
-                                    .add_jm()
-                                    .format(row.respondedAt!.toLocal()),
+                                DateFormat.yMMMd().add_jm().format(
+                                  row.respondedAt!.toLocal(),
+                                ),
                             ].where((s) => s.isNotEmpty).join('  •  '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

@@ -5,6 +5,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/authed_network_image.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Utility class for handling image processing operations
 /// Provides centralized methods for image decoding, validation, and error handling
@@ -200,7 +201,7 @@ class ImageErrorHandler {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: surfaceColor ?? BauhausDesign.surfaceOffWhite,
+        color: surfaceColor ?? TerminalTheme.card,
       ),
       child: Icon(
         icon,
@@ -219,7 +220,7 @@ class ImageErrorHandler {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: surfaceColor ?? BauhausDesign.surfaceContainerLow,
+        color: surfaceColor ?? TerminalTheme.panel,
       ),
       child: Center(
         child: SizedBox(

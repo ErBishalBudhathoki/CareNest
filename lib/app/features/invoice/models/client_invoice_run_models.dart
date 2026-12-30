@@ -55,10 +55,14 @@ class ClientInvoiceRunLine {
 
   factory ClientInvoiceRunLine.fromJson(Map<String, dynamic> json) {
     double num_(dynamic value) => (value as num?)?.toDouble() ?? 0;
-    final meta = (json['pricingMetadata'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final meta =
+        (json['pricingMetadata'] as Map?)?.cast<String, dynamic>() ?? const {};
     return ClientInvoiceRunLine(
-      supportItemNumber: (json['supportItemNumber'] ?? json['ndisItemNumber'])?.toString() ?? '',
-      supportItemName: (json['supportItemName'] ?? json['ndisItemName'])?.toString() ?? '',
+      supportItemNumber:
+          (json['supportItemNumber'] ?? json['ndisItemNumber'])?.toString() ??
+          '',
+      supportItemName:
+          (json['supportItemName'] ?? json['ndisItemName'])?.toString() ?? '',
       quantity: num_(json['quantity']),
       unitPrice: num_(json['unitPrice'] ?? json['price']),
       totalPrice: num_(json['totalPrice']),
@@ -120,9 +124,12 @@ class ClientInvoiceRunInvoice {
       invoiceId: json['invoiceId']?.toString(),
       invoiceNumber: json['invoiceNumber']?.toString(),
       rosterOfCareId: json['rosterOfCareId']?.toString(),
-      lineItems: (json['lineItems'] as List?)
+      lineItems:
+          (json['lineItems'] as List?)
               ?.whereType<Map>()
-              .map((m) => ClientInvoiceRunLine.fromJson(m.cast<String, dynamic>()))
+              .map(
+                (m) => ClientInvoiceRunLine.fromJson(m.cast<String, dynamic>()),
+              )
               .toList() ??
           const [],
       subtotal: num_(json['subtotal']),
@@ -132,8 +139,9 @@ class ClientInvoiceRunInvoice {
     );
   }
 
-  String get displayName =>
-      clientName.isNotEmpty ? clientName : (clientEmail.isNotEmpty ? clientEmail : 'Client');
+  String get displayName => clientName.isNotEmpty
+      ? clientName
+      : (clientEmail.isNotEmpty ? clientEmail : 'Client');
 }
 
 class ClientInvoiceRunSummary {
@@ -210,8 +218,10 @@ class ClientInvoiceRunResult {
   });
 
   factory ClientInvoiceRunResult.fromJson(Map<String, dynamic> json) {
-    final period = (json['period'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final registration = (json['registration'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final period =
+        (json['period'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final registration =
+        (json['registration'] as Map?)?.cast<String, dynamic>() ?? const {};
     return ClientInvoiceRunResult(
       success: json['success'] == true,
       preview: json['preview'] == true,
@@ -219,17 +229,25 @@ class ClientInvoiceRunResult {
       to: period['to']?.toString() ?? '',
       isRegistered: registration['isRegistered'] != false,
       registrationStatus: registration['status']?.toString() ?? '',
-      invoices: (json['invoices'] as List?)
+      invoices:
+          (json['invoices'] as List?)
               ?.whereType<Map>()
-              .map((m) => ClientInvoiceRunInvoice.fromJson(m.cast<String, dynamic>()))
+              .map(
+                (m) =>
+                    ClientInvoiceRunInvoice.fromJson(m.cast<String, dynamic>()),
+              )
               .toList() ??
           const [],
       summary: ClientInvoiceRunSummary.fromJson(
         (json['summary'] as Map?)?.cast<String, dynamic>() ?? const {},
       ),
-      warnings: (json['warnings'] as List?)
+      warnings:
+          (json['warnings'] as List?)
               ?.whereType<Map>()
-              .map((m) => ClientInvoiceRunWarning.fromJson(m.cast<String, dynamic>()))
+              .map(
+                (m) =>
+                    ClientInvoiceRunWarning.fromJson(m.cast<String, dynamic>()),
+              )
               .toList() ??
           const [],
       errorCode: json['errorCode']?.toString(),

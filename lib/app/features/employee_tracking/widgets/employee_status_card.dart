@@ -126,13 +126,13 @@ class EmployeeStatusCard extends StatelessWidget {
   Color? _getStatusIndicatorColor(BuildContext context) {
     switch (employee.status) {
       case WorkStatus.active:
-        return TerminalTheme.success;
+        return TerminalTheme.primaryFor(context);
       case WorkStatus.onBreak:
-        return TerminalTheme.warning;
+        return TerminalTheme.tertiaryFor(context);
       case WorkStatus.offline:
         return Theme.of(context).colorScheme.onSurfaceVariant;
       case WorkStatus.clockedOut:
-        return TerminalTheme.error;
+        return TerminalTheme.errorFor(context);
     }
   }
 
@@ -244,9 +244,9 @@ class EmployeeStatusCard extends StatelessWidget {
   Color _getStatusColor(BuildContext context) {
     switch (employee.status) {
       case WorkStatus.active:
-        return TerminalTheme.success;
+        return TerminalTheme.primaryFor(context);
       case WorkStatus.onBreak:
-        return TerminalTheme.warning;
+        return TerminalTheme.tertiaryFor(context);
       case WorkStatus.offline:
       case WorkStatus.clockedOut:
         return Theme.of(context).colorScheme.onSurfaceVariant;

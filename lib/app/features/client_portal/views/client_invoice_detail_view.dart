@@ -94,7 +94,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.actionSuccessful),
-            backgroundColor: TerminalTheme.success,
+            backgroundColor: TerminalTheme.primaryFor(context),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -108,7 +108,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.error.toString()),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
@@ -123,7 +123,7 @@ class _ClientInvoiceDetailViewState
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         centerTitle: true,
         shape: Border(
           bottom: BorderSide(
@@ -190,23 +190,23 @@ class _ClientInvoiceDetailViewState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildStatusHeader(context, invoice, status),
+              _buildBillingPeriodPanel(invoice),
               const SizedBox(height: BauhausDesign.space4),
-              _buildAmountCard(context, invoice),
-              if (_shouldShowPayButton(invoice)) ...[
+              if ((invoice.lineItems ?? []).isNotEmpty) ...[
+                _buildLineItemsBreakdown(invoice),
                 const SizedBox(height: BauhausDesign.space4),
-                _buildPayCard(context, ref, invoice),
               ],
+              _buildTotalPanel(invoice),
               const SizedBox(height: BauhausDesign.space4),
-              _buildInfoCard(context, invoice),
+              _buildAuditTrailPanel(invoice),
               const SizedBox(height: BauhausDesign.space4),
+              if (_shouldShowPayButton(invoice)) ...[
+                _buildPayCard(context, ref, invoice),
+                const SizedBox(height: BauhausDesign.space4),
+              ],
               _buildPdfActionsCard(context, ref, invoice),
               const SizedBox(height: BauhausDesign.space4),
               _buildReceiptsSection(context, ref, invoice),
-              if ((invoice.lineItems ?? []).isNotEmpty) ...[
-                const SizedBox(height: BauhausDesign.space6),
-                _buildLineItemsSection(context, invoice),
-              ],
             ],
           ),
         ),
@@ -221,200 +221,261 @@ class _ClientInvoiceDetailViewState
     );
   }
 
-  Widget _buildStatusHeader(
-    BuildContext context,
-    ClientInvoice invoice,
-    String status,
-  ) {
-    final colorScheme = Theme.of(context).colorScheme;
-
+  /// Design header strip: INVOICE // number with the status chip.
+  /// Design BILLING PERIOD panel: issue → due window.
+  Widget _buildBillingPeriodPanel(ClientInvoice invoice) {
+    final t = TerminalTheme.forContext(context);
+    final created = _formatDate(invoice.workflow['createdAt']);
+    final due = _formatDate(invoice.financialSummary['dueDate']);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _getStatusColor(context, status),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: BoxDecoration(
-              color: colorScheme.onInverseSurface.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-            ),
-            child: Icon(
-              _getStatusIcon(status),
-              color: colorScheme.onInverseSurface,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  invoice.invoiceNumber,
-                  style: TerminalTheme.display(
-                    size: 22,
-                    weight: FontWeight.w800,
-                    color: colorScheme.onInverseSurface,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  status.toUpperCase().replaceAll('_', ' '),
-                  style: TerminalTheme.display(
-                    size: 12,
-                    weight: FontWeight.w600,
-                    color: colorScheme.onInverseSurface.withValues(alpha: 0.9),
-                    letterSpacing: 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAmountCard(BuildContext context, ClientInvoice invoice) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final total = _toDouble(invoice.financialSummary['totalAmount']);
-    final subtotal = _toDouble(invoice.financialSummary['subtotal']);
-    final tax = _toDouble(
-      invoice.financialSummary['tax'] ?? invoice.financialSummary['taxAmount'],
-    );
-
-    return BauhausCard(
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            decoration: BoxDecoration(
-              color: colorScheme.inverseSurface,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(BauhausDesign.radiusMd),
-                topRight: Radius.circular(BauhausDesign.radiusMd),
-              ),
-            ),
-            child: Column(
-              children: [
-                Text(
-                  'TOTAL AMOUNT',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: colorScheme.onInverseSurface.withValues(
-                          alpha: 0.7,
-                        ),
-                        letterSpacing: 1.5,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  '\$${total.toStringAsFixed(2)}',
-                  style: TerminalTheme.display(
-                    size: 40,
-                    weight: FontWeight.w800,
-                    color: colorScheme.onInverseSurface,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            child: Column(
-              children: [
-                _buildAmountRow(context, 'Subtotal', subtotal),
-                const SizedBox(height: BauhausDesign.space2),
-                _buildAmountRow(context, 'Tax', tax),
-                const Divider(height: BauhausDesign.space4, thickness: 1),
-                _buildAmountRow(context, 'Total', total, isBold: true),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAmountRow(
-    BuildContext context,
-    String label,
-    double amount, {
-    bool isBold = false,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-            color: isBold
-                ? Theme.of(context).colorScheme.onSurface
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-        Text(
-          '\$${amount.toStringAsFixed(2)}',
-          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-            fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoCard(BuildContext context, ClientInvoice invoice) {
-    final dueDate = invoice.financialSummary['dueDate'];
-    final createdAt = invoice.workflow['createdAt'];
-    final description = invoice.workflow['description'] as String?;
-
-    return BauhausCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'INVOICE DETAILS',
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              letterSpacing: 1,
+            'BILLING PERIOD',
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: t.muted,
             ),
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          _buildInfoRow(
-            context,
-            Icons.calendar_today_outlined,
-            'Due Date',
-            _formatDate(dueDate),
+          const SizedBox(height: 6),
+          Text(
+            '$created → $due',
+            style: t.display(size: 16, weight: FontWeight.w800),
           ),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildInfoRow(
-            context,
-            Icons.schedule_outlined,
-            'Created',
-            _formatDate(createdAt),
+        ],
+      ),
+    );
+  }
+
+  /// Design LINE ITEMS BREAKDOWN: name + hours @ rate + amount rows.
+  Widget _buildLineItemsBreakdown(ClientInvoice invoice) {
+    final t = TerminalTheme.forContext(context);
+    final items = (invoice.lineItems ?? const <dynamic>[])
+        .cast<Map<String, dynamic>>();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'LINE ITEMS BREAKDOWN',
+                  style: t.display(size: 12, weight: FontWeight.w800),
+                ),
+              ),
+              Text(
+                '${items.length} ${items.length == 1 ? 'ITEM' : 'ITEMS'}',
+                style: t.mono(size: 10, color: t.lime, letterSpacing: 0.8),
+              ),
+            ],
           ),
-          if (description != null && description.isNotEmpty) ...[
-            const SizedBox(height: BauhausDesign.space3),
-            _buildInfoRow(
-              context,
-              Icons.description_outlined,
-              'Description',
-              description,
+          const SizedBox(height: 10),
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          (item['description'] ??
+                                  item['supportItemName'] ??
+                                  item['itemName'] ??
+                                  'Support Item')
+                              .toString(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 12,
+                            weight: FontWeight.w700,
+                            color: t.text,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _lineItemRateLabel(item),
+                          style: t.mono(size: 10, color: t.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '\$${_toDouble(_lineItemTotal(item)).toStringAsFixed(2)}',
+                    style: t.display(
+                      size: 13,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _lineItemRateLabel(Map<String, dynamic> item) {
+    final quantity = _toDouble(item['quantity']);
+    final hours = _toDouble(item['hoursWorked'] ?? item['hours']);
+    final effective = hours > 0 ? hours : quantity;
+    final unitPrice = _toDouble(
+      item['unitPrice'] ?? item['price'] ?? item['rate'],
+    );
+    final unit = (item['unit'] ?? 'hr').toString().trim();
+    if (effective <= 0) return '\$${unitPrice.toStringAsFixed(2)} each';
+    final qtyLabel = effective % 1 == 0
+        ? effective.toStringAsFixed(0)
+        : effective.toStringAsFixed(2);
+    return '$qtyLabel $unit @ \$${unitPrice.toStringAsFixed(2)}/$unit';
+  }
+
+  double _lineItemTotal(Map<String, dynamic> item) {
+    final quantity = _toDouble(item['quantity']);
+    final hours = _toDouble(item['hoursWorked'] ?? item['hours']);
+    final effective = hours > 0 ? hours : quantity;
+    final unitPrice = _toDouble(
+      item['unitPrice'] ?? item['price'] ?? item['rate'],
+    );
+    return _toDouble(
+      item['total'] ??
+          item['totalPrice'] ??
+          item['amount'] ??
+          (effective > 0 ? effective * unitPrice : 0),
+    );
+  }
+
+  /// Design TOTAL AMOUNT panel with subtotal/GST breakdown.
+  Widget _buildTotalPanel(ClientInvoice invoice) {
+    final t = TerminalTheme.forContext(context);
+    final total = _toDouble(invoice.financialSummary['totalAmount']);
+    final subtotal = _toDouble(invoice.financialSummary['subtotal']);
+    final gst = _toDouble(invoice.financialSummary['gst']);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: t.primaryContainer,
+        border: Border.all(color: t.lime, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'TOTAL AMOUNT',
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: t.text,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '\$${total.toStringAsFixed(2)}',
+            style: t.display(
+              size: 30,
+              weight: FontWeight.w800,
+              color: t.lime,
+              letterSpacing: -0.5,
+            ),
+          ),
+          if (subtotal > 0 || gst > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              'SUBTOTAL \$${subtotal.toStringAsFixed(2)} • GST '
+              '\$${gst.toStringAsFixed(2)}',
+              style: t.mono(size: 10, color: t.muted),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  /// Design AUDIT TRAIL METADATA panel — real record fields only.
+  Widget _buildAuditTrailPanel(ClientInvoice invoice) {
+    final t = TerminalTheme.forContext(context);
+    final rows = <List<String>>[
+      ['NODE ID', invoice.id],
+      ['CREATED', _formatDate(invoice.workflow['createdAt'])],
+      [
+        'PAYMENT STATUS',
+        (invoice.payment?['status'] ??
+                invoice.workflow['paymentStatus'] ??
+                'unpaid')
+            .toString()
+            .toUpperCase(),
+      ],
+    ];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'AUDIT TRAIL METADATA',
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: t.muted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final row in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 130,
+                    child: Text(
+                      '${row[0]}:',
+                      style: t.mono(size: 10, color: t.muted),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      row[1],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -451,7 +512,7 @@ class _ClientInvoiceDetailViewState
               const SizedBox(width: BauhausDesign.space2),
               Expanded(
                 child: BauhausActionButton(
-                  text: 'DOWNLOAD PDF',
+                  text: 'DOWNLOAD',
                   icon: Icons.download_outlined,
                   isFullWidth: true,
                   variant: BauhausActionVariant.neutral,
@@ -474,311 +535,127 @@ class _ClientInvoiceDetailViewState
       clientInvoiceReceiptUrlsProvider(invoice.id),
     );
 
-    return BauhausCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'RECEIPTS',
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              letterSpacing: 1,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          receiptUrlsAsync.when(
-            data: (urls) {
-              if (urls.isEmpty) {
-                return Text(
-                  'No receipts attached to this invoice.',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                );
-              }
-
-              return Column(
-                children: urls.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final url = entry.value;
-                  final isLast = index == urls.length - 1;
-
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: isLast ? 0 : BauhausDesign.space2,
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(BauhausDesign.space3),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusSm,
-                        ),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(BauhausDesign.space2),
-                            decoration: BoxDecoration(
-                              color: TerminalTheme.primary.withValues(
-                                alpha: 0.1,
-                              ),
-                              borderRadius: BorderRadius.circular(
-                                BauhausDesign.radiusSm,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.receipt_long,
-                              color: TerminalTheme.primary,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: BauhausDesign.space3),
-                          Expanded(
-                            child: Text(
-                              'Receipt ${index + 1}',
-                              style: TerminalTheme.textTheme(context)
-                                  .bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          BauhausActionButton(
-                            text: 'VIEW',
-                            icon: Icons.open_in_new,
-                            variant: BauhausActionVariant.neutral,
-                            onPressed: () => _openReceiptInApp(context, url),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-            loading: () => Row(
-              children: [
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: BauhausDesign.space2),
-                Text(
-                  'Loading receipts...',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ),
-            error: (_, _) => Text(
-              'Unable to load receipts right now.',
-              style: TerminalTheme.textTheme(
-                context,
-              ).bodyMedium?.copyWith(color: TerminalTheme.error),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value,
-  ) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(BauhausDesign.space2),
-          decoration: BoxDecoration(
-            color: TerminalTheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-            border: Border.all(
-              color: TerminalTheme.primary.withValues(alpha: 0.3),
-            ),
-          ),
-          child: Icon(icon, color: TerminalTheme.primary, size: 18),
-        ),
-        const SizedBox(width: BauhausDesign.space3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              Text(
-                value,
-                style: TerminalTheme.textTheme(
-                  context,
-                ).bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLineItemsSection(BuildContext context, ClientInvoice invoice) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BauhausSectionHeader(
-          title: 'LINE ITEMS',
-          subtitle: '${invoice.lineItems?.length ?? 0} items',
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        ...(invoice.lineItems ?? []).asMap().entries.map((entry) {
-          final index = entry.key;
-          final item = entry.value;
-          final isLast = index == (invoice.lineItems?.length ?? 0) - 1;
-
-          return Padding(
-            padding: EdgeInsets.only(bottom: isLast ? 0 : BauhausDesign.space2),
-            child: _buildLineItemCard(context, item),
-          );
-        }),
-      ],
-    );
-  }
-
-  Widget _buildLineItemCard(BuildContext context, Map<String, dynamic> item) {
-    final itemNumber =
-        (item['supportItemNumber'] ??
-                item['itemNumber'] ??
-                item['ndisItemNumber'])
-            ?.toString()
-            .trim();
-    final description =
-        (item['description'] ??
-                item['supportItemName'] ??
-                item['itemName'] ??
-                item['serviceName'] ??
-                'Support Item')
-            .toString()
-            .trim();
-
-    final quantity = _toDouble(item['quantity']);
-    final hoursWorked = _toDouble(item['hoursWorked'] ?? item['hours']);
-    final effectiveHours = hoursWorked > 0
-        ? hoursWorked
-        : (quantity > 0 ? quantity : 0);
-    final unitPrice = _toDouble(
-      item['unitPrice'] ?? item['price'] ?? item['rate'],
-    );
-    final total = _toDouble(
-      item['total'] ??
-          item['totalPrice'] ??
-          item['amount'] ??
-          (effectiveHours > 0 ? effectiveHours * unitPrice : 0),
-    );
-    final unit = (item['unit'] ?? 'hr').toString().trim();
-    final subtitle = effectiveHours > 0
-        ? '${effectiveHours.toStringAsFixed(effectiveHours % 1 == 0 ? 0 : 2)} $unit x \$${unitPrice.toStringAsFixed(2)}'
-        : '\$${unitPrice.toStringAsFixed(2)} each';
-
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.5,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space1,
-              vertical: BauhausDesign.space1,
-            ),
-            decoration: BoxDecoration(
-              color: TerminalTheme.secondary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              border: Border.all(
-                color: TerminalTheme.secondary.withValues(alpha: 0.3),
+    // Full width like the other panels — the parent Column is
+    // crossAxisAlignment.start, so the card would otherwise shrink to its
+    // content.
+    return SizedBox(
+      width: double.infinity,
+      child: BauhausCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'RECEIPTS',
+              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                letterSpacing: 1,
               ),
             ),
-            child: Center(
-              child: Text(
-                (itemNumber != null && itemNumber.isNotEmpty)
-                    ? itemNumber
-                    : (effectiveHours > 0
-                          ? '${effectiveHours.toStringAsFixed(effectiveHours % 1 == 0 ? 0 : 2)}h'
-                          : '-'),
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: TerminalTheme.textTheme(context).labelMedium
-                    ?.copyWith(
-                      color: TerminalTheme.secondary,
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  description,
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-                if (effectiveHours > 0) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    'Hours Worked: ${effectiveHours.toStringAsFixed(effectiveHours % 1 == 0 ? 0 : 2)}',
-                    style: TerminalTheme.textTheme(context).labelSmall
+            const SizedBox(height: BauhausDesign.space3),
+            receiptUrlsAsync.when(
+              data: (urls) {
+                if (urls.isEmpty) {
+                  return Text(
+                    'No receipts attached to this invoice.',
+                    style: TerminalTheme.textTheme(context).bodyMedium
                         ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  );
+                }
+
+                return Column(
+                  children: urls.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final url = entry.value;
+                    final isLast = index == urls.length - 1;
+
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: isLast ? 0 : BauhausDesign.space2,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(BauhausDesign.space3),
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(
+                            BauhausDesign.radiusSm,
+                          ),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outline,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(
+                                BauhausDesign.space2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: TerminalTheme.primaryFor(
+                                  context,
+                                ).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(
+                                  BauhausDesign.radiusSm,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.receipt_long,
+                                color: TerminalTheme.primaryFor(context),
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: BauhausDesign.space3),
+                            Expanded(
+                              child: Text(
+                                'Receipt ${index + 1}',
+                                style: TerminalTheme.textTheme(context)
+                                    .bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            BauhausActionButton(
+                              text: 'VIEW',
+                              icon: Icons.open_in_new,
+                              variant: BauhausActionVariant.neutral,
+                              onPressed: () => _openReceiptInApp(context, url),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+              loading: () => Row(
+                children: [
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: BauhausDesign.space2),
+                  Text(
+                    'Loading receipts...',
+                    style: TerminalTheme.textTheme(context).bodyMedium
+                        ?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                   ),
                 ],
-              ],
+              ),
+              error: (_, _) => Text(
+                'Unable to load receipts right now.',
+                style: TerminalTheme.textTheme(
+                  context,
+                ).bodyMedium?.copyWith(color: TerminalTheme.errorFor(context)),
+              ),
             ),
-          ),
-          Text(
-            '\$${total.toStringAsFixed(2)}',
-            style: TerminalTheme.display(
-              size: 18,
-              weight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -893,15 +770,17 @@ class _ClientInvoiceDetailViewState
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space2),
                 decoration: BoxDecoration(
-                  color: TerminalTheme.success.withValues(alpha: 0.12),
+                  color: TerminalTheme.primaryFor(
+                    context,
+                  ).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
                   border: Border.all(
                     color: Theme.of(context).colorScheme.outline,
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.lock_outline,
-                  color: TerminalTheme.success,
+                  color: TerminalTheme.primaryFor(context),
                   size: 20,
                 ),
               ),
@@ -909,11 +788,10 @@ class _ClientInvoiceDetailViewState
               Expanded(
                 child: Text(
                   'PAY ONLINE',
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.0,
-                      ),
+                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
                 ),
               ),
             ],
@@ -1001,7 +879,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString()),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
       }
@@ -1123,9 +1001,9 @@ class _ClientInvoiceDetailViewState
       if (!await file.exists()) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Invoice PDF file was not found on this device.'),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
         return;
@@ -1134,9 +1012,9 @@ class _ClientInvoiceDetailViewState
       if (bytes.isEmpty) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Invoice PDF file is empty.'),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
         return;
@@ -1159,20 +1037,23 @@ class _ClientInvoiceDetailViewState
           ),
           backgroundColor: savedPath == null
               ? Theme.of(context).colorScheme.inverseSurface
-              : TerminalTheme.success,
+              : TerminalTheme.primaryFor(context),
         ),
       );
     } catch (e) {
       if (!context.mounted) return;
-      final isCancel = e is PlatformException &&
+      final isCancel =
+          e is PlatformException &&
           (e.code.toLowerCase().contains('cancel') ||
               (e.message ?? '').toLowerCase().contains('cancel'));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isCancel ? 'Save cancelled' : 'Error downloading PDF: $e'),
+          content: Text(
+            isCancel ? 'Save cancelled' : 'Error downloading PDF: $e',
+          ),
           backgroundColor: isCancel
               ? Theme.of(context).colorScheme.inverseSurface
-              : TerminalTheme.error,
+              : TerminalTheme.errorFor(context),
         ),
       );
     }
@@ -1186,11 +1067,11 @@ class _ClientInvoiceDetailViewState
     final organizationId = _resolveOrganizationId(ref);
     if (organizationId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'Organization is missing. Please refresh or sign in again.',
           ),
-          backgroundColor: TerminalTheme.error,
+          backgroundColor: TerminalTheme.errorFor(context),
         ),
       );
       return null;
@@ -1209,7 +1090,7 @@ class _ClientInvoiceDetailViewState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Preparing PDF for ${invoice.invoiceNumber}...'),
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -1227,7 +1108,7 @@ class _ClientInvoiceDetailViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result['message'] ?? 'Unable to load invoice PDF'),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
         return null;
@@ -1240,7 +1121,7 @@ class _ClientInvoiceDetailViewState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error preparing invoice PDF: $e'),
-          backgroundColor: TerminalTheme.error,
+          backgroundColor: TerminalTheme.errorFor(context),
         ),
       );
       return null;
@@ -1316,18 +1197,53 @@ class _ClientInvoiceDetailViewState
   Color _getStatusColor(BuildContext context, String status) {
     switch (status.toLowerCase()) {
       case 'approved':
-        return TerminalTheme.success;
+        return TerminalTheme.primaryFor(context);
       case 'paid':
-        return TerminalTheme.success;
+        return TerminalTheme.primaryFor(context);
       case 'overdue':
-        return TerminalTheme.error;
+        return TerminalTheme.errorFor(context);
       case 'disputed':
-        return TerminalTheme.warning;
+        return TerminalTheme.tertiaryFor(context);
       case 'pending_approval':
       case 'generated':
-        return TerminalTheme.secondary;
+        return TerminalTheme.secondaryFor(context);
       default:
         return Theme.of(context).colorScheme.inverseSurface;
+    }
+  }
+
+  /// Status fill colours for chips/headers, per status.
+  List<Color> _getStatusColors(BuildContext context, String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+      case 'paid':
+        return [
+          TerminalTheme.primaryFor(context),
+          TerminalTheme.primaryFor(context),
+        ];
+      case 'overdue':
+        return [
+          TerminalTheme.errorFor(context),
+          TerminalTheme.errorFor(context),
+        ];
+      case 'disputed':
+      case 'partial':
+        return [
+          TerminalTheme.tertiaryFor(context),
+          TerminalTheme.tertiaryFor(context),
+        ];
+      case 'pending_approval':
+      case 'pending':
+      case 'generated':
+        return [
+          TerminalTheme.secondaryFor(context),
+          TerminalTheme.secondaryFor(context),
+        ];
+      default:
+        return [
+          Theme.of(context).colorScheme.outline,
+          Theme.of(context).colorScheme.outline,
+        ];
     }
   }
 
@@ -1461,7 +1377,7 @@ class _SecureReceiptViewerPageState
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
+        backgroundColor: TerminalTheme.primaryFor(context),
         centerTitle: true,
         shape: Border(
           bottom: BorderSide(

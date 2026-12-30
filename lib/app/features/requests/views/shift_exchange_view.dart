@@ -13,12 +13,17 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/app/core/utils/Services/launch_map_status.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
+import 'package:carenest/app/features/auth/models/user_role.dart';
+import 'package:carenest/app/features/auth/providers/user_provider.dart';
+import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 class _ShiftExchangeViewBody extends ConsumerStatefulWidget {
   const _ShiftExchangeViewBody();
 
   @override
-  ConsumerState<_ShiftExchangeViewBody> createState() => _ShiftExchangeViewState();
+  ConsumerState<_ShiftExchangeViewBody> createState() =>
+      _ShiftExchangeViewState();
 }
 
 class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
@@ -238,31 +243,150 @@ class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
               unselectedLabelColor: Theme.of(
                 context,
               ).colorScheme.onPrimary.withValues(alpha: 0.65),
-              indicatorColor: TerminalTheme.accent,
+              indicatorColor: TerminalTheme.accentFor(context),
               indicatorWeight: 3,
               labelStyle: TerminalTheme.textTheme(
                 context,
               ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
               tabs: const [
-                Tab(text: "OPEN SHIFTS"),
-                Tab(text: "MY OFFERS"),
+                Tab(text: "AVAILABLE SWAPS"),
+                Tab(text: "MY REQUESTS"),
               ],
             ),
           ),
         ),
       ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: TerminalTheme.primary),
+          ? Center(
+              child: CircularProgressIndicator(
+                color: TerminalTheme.primaryFor(context),
+              ),
             )
           : RefreshIndicator(
               onRefresh: _loadData,
-              color: TerminalTheme.primary,
-              child: TabBarView(
-                controller: _tabController,
+              color: TerminalTheme.primaryFor(context),
+              child: Column(
                 children: [
-                  _buildShiftList(_openShifts, isOpen: true),
-                  _buildShiftList(_myOffers, isOpen: false),
+                  Builder(
+                    builder: (context) {
+                      final t = TerminalTheme.forContext(context);
+                      return Container(
+                        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        decoration: BoxDecoration(
+                          color: t.card,
+                          border: Border.all(color: t.line),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.bolt_outlined, size: 16, color: t.lime),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'SYS_STATE: ONLINE // QUEUE_ACTIVE',
+                                style: t.mono(
+                                  size: 10,
+                                  color: t.muted,
+                                  letterSpacing: 0.8,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: t.primaryContainer,
+                                border: Border.all(color: t.line),
+                              ),
+                              child: Text(
+                                'SYNC_OK',
+                                style: t.mono(
+                                  size: 10,
+                                  color: t.onPrimaryContainer,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  Builder(
+                    builder: (context) {
+                      final user = ref.watch(currentUserProvider).value;
+                      final canApprove =
+                          user != null &&
+                          (user.role == UserRole.admin ||
+                              user.roles.any(UserRoleResolver.isAdminTag));
+                      if (!canApprove) return const SizedBox.shrink();
+                      final t = TerminalTheme.forContext(context);
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => Navigator.of(
+                              context,
+                            ).pushNamed(Routes.adminRequests),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: t.primaryContainer,
+                                border: Border.all(color: t.line),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.fact_check_outlined,
+                                    size: 16,
+                                    color: t.onPrimaryContainer,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Claimed swaps await decisions in Requests & Approvals',
+                                      style: t.mono(
+                                        size: 11,
+                                        color: t.onPrimaryContainer,
+                                        letterSpacing: 0.4,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward,
+                                    size: 16,
+                                    color: t.onPrimaryContainer,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  Expanded(
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _buildShiftList(_openShifts, isOpen: true),
+                        _buildShiftList(_myOffers, isOpen: false),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -300,7 +424,9 @@ class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
               Container(
                 padding: const EdgeInsets.all(BauhausDesign.space3),
                 decoration: BoxDecoration(
-                  color: TerminalTheme.secondary.withValues(alpha: 0.1),
+                  color: TerminalTheme.secondaryFor(
+                    context,
+                  ).withValues(alpha: 0.1),
                   border: Border(
                     bottom: BorderSide(
                       color: Theme.of(
@@ -394,8 +520,7 @@ class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
                             const SizedBox(width: 8),
                             Text(
                               'STATUS: ${shift['status']?.toString().toUpperCase() ?? 'PENDING'}',
-                              style: TerminalTheme.textTheme(context)
-                                  .labelLarge
+                              style: TerminalTheme.textTheme(context).labelLarge
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
                                     color: _getStatusColor(shift['status']),
@@ -446,14 +571,14 @@ class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
   Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return TerminalTheme.success;
+        return TerminalTheme.successFor(context);
       case 'declined':
-        return TerminalTheme.error;
+        return TerminalTheme.errorFor(context);
       case 'claimed':
-        return TerminalTheme.secondary;
+        return TerminalTheme.secondaryFor(context);
       case 'pending':
       default:
-        return TerminalTheme.accent;
+        return TerminalTheme.accentFor(context);
     }
   }
 
@@ -461,13 +586,13 @@ class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
     Color color;
     switch (urgency.toLowerCase()) {
       case 'high':
-        color = TerminalTheme.error;
+        color = TerminalTheme.errorFor(context);
         break;
       case 'low':
-        color = TerminalTheme.success;
+        color = TerminalTheme.successFor(context);
         break;
       default:
-        color = TerminalTheme.secondary;
+        color = TerminalTheme.secondaryFor(context);
     }
 
     return BauhausChip(
@@ -770,7 +895,7 @@ class _ShiftDetailsDialogContentState
           success: true,
           title: 'Success',
           message: 'Launched Apple Maps',
-          surfaceColor: TerminalTheme.success,
+          surfaceColor: TerminalTheme.successFor(context),
         );
       } else if (await canLaunchUrl(Uri.parse('comgooglemaps://?q=$query'))) {
         await launchUrl(Uri.parse('comgooglemaps://?q=$query'));
@@ -778,7 +903,7 @@ class _ShiftDetailsDialogContentState
           success: true,
           title: 'Success',
           message: 'Launched Google Maps',
-          surfaceColor: TerminalTheme.success,
+          surfaceColor: TerminalTheme.successFor(context),
         );
       }
     } else if (Platform.isAndroid) {
@@ -788,7 +913,7 @@ class _ShiftDetailsDialogContentState
           success: true,
           title: 'Success',
           message: 'Launched Google Maps',
-          surfaceColor: TerminalTheme.success,
+          surfaceColor: TerminalTheme.successFor(context),
         );
       }
     }
@@ -796,18 +921,15 @@ class _ShiftDetailsDialogContentState
       success: false,
       title: 'Error',
       message: 'Could not launch map',
-      surfaceColor: TerminalTheme.error,
+      surfaceColor: TerminalTheme.errorFor(context),
     );
   }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [ShiftExchangeView] so the screen and anything it opens (dialogs, sheets) render in
 /// the terminal palette.
 class ShiftExchangeView extends StatelessWidget {
-
-
   const ShiftExchangeView({super.key});
 
   @override

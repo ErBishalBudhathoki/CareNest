@@ -132,6 +132,7 @@ class OfflineOutbox {
   Timer? _immediateSyncTimer;
   Timer? _retryTimer;
   int _retryAttempt = 0;
+  int _sessionGeneration = 0;
   static const List<Duration> _retryDelays = [
     Duration(seconds: 10),
     Duration(seconds: 30),
@@ -152,6 +153,17 @@ class OfflineOutbox {
     _box = box;
     _api = api;
     _initialized = true;
+  }
+
+  /// Cancels scheduled sync/retry timers and invalidates any in-flight sync
+  /// loop on logout so prior-account items cannot be replayed or re-saved.
+  void prepareForLogout() {
+    _sessionGeneration++;
+    _immediateSyncTimer?.cancel();
+    _immediateSyncTimer = null;
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    _retryAttempt = 0;
   }
 
   static String newIdempotencyKey() {
@@ -322,22 +334,31 @@ class OfflineOutbox {
     }
 
     _syncing = true;
+    final generation = _sessionGeneration;
     if (!_syncingController.isClosed) _syncingController.add(true);
     _notify();
     var stopRun = false;
     try {
       final items = await list();
       for (final item in items) {
-        if (stopRun) break;
+        if (stopRun || generation != _sessionGeneration) break;
         if (item.status == 'failed' && !includeFailed) continue;
         var attempt = 0;
         while (attempt < 4) {
+          if (generation != _sessionGeneration) {
+            stopRun = true;
+            break;
+          }
           attempt++;
           OfflineReplayResult outcome;
           try {
             outcome = await _replay(api, item);
           } catch (e) {
             outcome = OfflineReplayResult.networkError(e.toString());
+          }
+          if (generation != _sessionGeneration) {
+            stopRun = true;
+            break;
           }
           if (outcome.success) {
             await box.delete(item.id);
@@ -390,11 +411,17 @@ class OfflineOutbox {
       if (!_syncingController.isClosed) _syncingController.add(false);
       _notify();
     }
+    if (generation != _sessionGeneration) {
+      debugPrint('🏁 OfflineOutbox: sync aborted due to logout');
+      return report;
+    }
     report.remaining = await pendingCount();
     if (report.synced > 0) {
       await OfflineCache.setLastSync(DateTime.now());
     }
-    final pendingLeft = (await list()).where((i) => i.status != 'failed').length;
+    final pendingLeft = (await list())
+        .where((i) => i.status != 'failed')
+        .length;
     if (pendingLeft == 0) {
       _retryTimer?.cancel();
       _retryTimer = null;
@@ -413,8 +440,7 @@ class OfflineOutbox {
   void _scheduleRetry() {
     if (!autoSyncEnabled) return;
     if (_retryTimer?.isActive ?? false) return;
-    final delay = _retryDelays[
-        _retryAttempt.clamp(0, _retryDelays.length - 1)];
+    final delay = _retryDelays[_retryAttempt.clamp(0, _retryDelays.length - 1)];
     _retryAttempt++;
     debugPrint(
       'OfflineOutbox: retry scheduled in ${delay.inSeconds}s (attempt $_retryAttempt)',
@@ -425,7 +451,10 @@ class OfflineOutbox {
     });
   }
 
-  Future<OfflineReplayResult> _replay(ApiMethod api, OfflineOutboxItem item) async {
+  Future<OfflineReplayResult> _replay(
+    ApiMethod api,
+    OfflineOutboxItem item,
+  ) async {
     switch (item.kind) {
       case 'worked_time':
         return api.replayWorkedTime(
@@ -459,7 +488,8 @@ class OfflineOutbox {
                   text.contains('failed host lookup') ||
                   text.contains('network') ||
                   text.contains('connection');
-              if (network) return OfflineReplayResult.networkError(e.toString());
+              if (network)
+                return OfflineReplayResult.networkError(e.toString());
               return OfflineReplayResult(
                 statusCode: 400,
                 success: false,
@@ -513,6 +543,15 @@ class OfflineOutbox {
         await Hive.openBox<String>(_legacyWorkedTimeBox);
       }
       final legacy = Hive.box<String>(_legacyWorkedTimeBox);
+      // Purge before migrating: if a logout happened while the legacy box was
+      // closed, its entries belong to the previous account and must not be
+      // copied into the next user's outbox.
+      try {
+        await QueuePurgeMarker.clearIfRequested(legacy);
+      } catch (e) {
+        debugPrint('OfflineOutbox: legacy queue purge check failed: $e');
+        return;
+      }
       if (legacy.isEmpty) return;
       for (final key in legacy.keys.toList()) {
         final raw = legacy.get(key);

@@ -4,7 +4,10 @@ import 'dart:typed_data';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
 import 'package:carenest/app/core/services/offline/queue_purge_marker.dart';
+import 'package:carenest/app/core/services/sync/sync_manager.dart';
+import 'package:carenest/backend/api_method.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -267,6 +270,19 @@ class SharedPreferencesUtils {
     if (_sharedPreferences == null) {
       await init();
     }
+    final previousEmail = _sharedPreferences!.getString(_kUserEmailKey);
+    final previousUserId = _sharedPreferences!.getString(_kUserIdKey);
+    final previousOrgId = _sharedPreferences!.getString(_kOrganizationIdKey);
+    final identityChanged =
+        (previousEmail != null && previousEmail != email) ||
+        (previousOrgId != null && previousOrgId != organizationId) ||
+        (userId != null &&
+            userId.isNotEmpty &&
+            previousUserId != null &&
+            previousUserId != userId);
+    if (identityChanged) {
+      ApiMethod.clearSessionCaches();
+    }
     await _sharedPreferences!.setString(_kUserEmailKey, email);
     await _sharedPreferences!.setString(_kOrganizationIdKey, organizationId);
     await _sharedPreferences!.setString(_kNameKey, name);
@@ -301,6 +317,10 @@ class SharedPreferencesUtils {
   /// Updates the stored Organization ID.
   Future<void> setOrganizationId(String organizationId) async {
     if (_sharedPreferences == null) await init();
+    final previousOrgId = _sharedPreferences!.getString(_kOrganizationIdKey);
+    if (previousOrgId != organizationId) {
+      ApiMethod.clearSessionCaches();
+    }
     await _sharedPreferences!.setString(_kOrganizationIdKey, organizationId);
     debugPrint("✅ Organization ID updated to: $organizationId");
   }
@@ -318,38 +338,32 @@ class SharedPreferencesUtils {
   /// Clears all user data from storage, typically on logout.
   Future<void> clearAllUserData() async {
     await init();
+    ApiMethod.clearSessionCaches();
+    OfflineOutbox.instance.prepareForLogout();
+    SyncManager.instance.prepareForLogout();
     await _sharedPreferences!.clear(); // .clear() is simpler for logout
     _cachedAuthToken = null;
 
     // Offline queues hold the previous account's unsent requests, worked-time
     // entries, and receipts. Replaying them under the next user's token would
     // post one account's data into another, so they must not survive a logout.
-    // Mark first so a queue whose box is closed here is purged by its service
-    // before it is read on the next start.
+    // Mark every queue individually first so a queue whose box is closed here
+    // stays flagged until its service opens and purges it.
     try {
       await QueuePurgeMarker.request();
     } catch (e) {
       debugPrint('⚠️ Could not flag offline queues for purge: $e');
     }
 
-    var queuesOpen = true;
-    for (final boxName in const <String>['sync_queue', 'worked_time_queue']) {
+    for (final boxName in QueuePurgeMarker.allQueueBoxes) {
       try {
         if (!Hive.isBoxOpen(boxName)) {
-          queuesOpen = false;
           continue;
         }
         await Hive.box<String>(boxName).clear();
+        await QueuePurgeMarker.forget(boxName);
       } catch (e) {
-        queuesOpen = false;
         debugPrint('⚠️ Could not clear open queue "$boxName": $e');
-      }
-    }
-    if (queuesOpen) {
-      try {
-        await QueuePurgeMarker.forget();
-      } catch (e) {
-        debugPrint('⚠️ Could not clear queue purge marker: $e');
       }
     }
     try {
@@ -384,6 +398,7 @@ class SharedPreferencesUtils {
 
   Future<void> clearAuthToken() async {
     if (_sharedPreferences == null) await init();
+    ApiMethod.clearSessionCaches();
     _cachedAuthToken = null;
     await _secureStorage.delete(key: _kAuthTokenKey);
     await _sharedPreferences!.remove(_kLegacyAuthTokenKey);

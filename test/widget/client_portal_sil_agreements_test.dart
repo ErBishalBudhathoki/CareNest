@@ -100,6 +100,15 @@ Widget pumpPortal(_FakePortalRepository repo) {
   );
 }
 
+/// The dashboard strip paints an infinite blinking LED by design, so
+/// `pumpAndSettle` can never converge. Pump a bounded burst of frames that
+/// covers every transition animation used in this test.
+Future<void> settleBounded(WidgetTester tester) async {
+  for (var i = 0; i < 40; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets(
     'client sees sent agreement with totals, expands lines + PH dates, and signs it',
@@ -121,7 +130,7 @@ void main() {
         agreements: [pendingAgreement()],
       );
       await tester.pumpWidget(pumpPortal(repo));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       expect(find.text('Your service agreements'), findsOneWidget);
       expect(find.textContaining('SA-2026-001'), findsOneWidget);
@@ -130,13 +139,17 @@ void main() {
       expect(find.textContaining('GST-free (P2)'), findsOneWidget);
       expect(find.text('Public holidays'), findsOneWidget);
       // Clause text is readable in the portal (expandable), not just titles.
+      await tester.ensureVisible(find.text('Public holidays'));
+      await settleBounded(tester);
       await tester.tap(find.text('Public holidays'));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
       expect(find.text('PH terms'), findsOneWidget);
 
       // Expand the calculation details: lines + holiday-rated dates.
+      await tester.ensureVisible(find.text('View agreement'));
+      await settleBounded(tester);
       await tester.tap(find.text('View agreement'));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
       expect(find.textContaining('01_801_0138_1_1'), findsWidgets);
       expect(find.textContaining('Holiday-rated dates (1)'), findsOneWidget);
       expect(find.textContaining('2026-01-07'), findsOneWidget);
@@ -144,15 +157,17 @@ void main() {
       expect(find.textContaining('\$163.46'), findsOneWidget);
 
       // Sign: fill name, consent, submit.
+      await tester.ensureVisible(find.text('Sign'));
+      await settleBounded(tester);
       await tester.tap(find.text('Sign'));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
       expect(find.text('Sign your service agreement'), findsOneWidget);
       await tester.enterText(find.byType(TextField).first, 'Nadia Nguyen');
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
       await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
       await tester.tap(find.text('Sign').last);
-      await tester.pumpAndSettle();
+      await settleBounded(tester);
 
       expect(repo.lastSignedId, 'sa1');
       expect(repo.lastSignPayload!['signedBy'], 'Nadia Nguyen');

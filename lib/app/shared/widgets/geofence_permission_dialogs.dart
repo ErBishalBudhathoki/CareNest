@@ -1,6 +1,6 @@
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Explains foreground location access and returns the user's choice.
 class GeofencePermissionExplanationDialog extends StatelessWidget {
@@ -18,11 +18,7 @@ class GeofencePermissionExplanationDialog extends StatelessWidget {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.location_on,
-            color: BauhausDesign.primaryBlue,
-            size: 28,
-          ),
+          Icon(Icons.location_on, color: TerminalTheme.cobalt, size: 28),
           const SizedBox(height: 8),
           Text(l10n.locationAccessNeeded),
         ],
@@ -91,11 +87,7 @@ class GeofenceBackgroundPermissionDialog extends StatelessWidget {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.location_searching,
-            color: BauhausDesign.primary,
-            size: 28,
-          ),
+          Icon(Icons.location_searching, color: TerminalTheme.lime, size: 28),
           const SizedBox(height: 8),
           Text(l10n.backgroundLocation),
         ],
@@ -136,7 +128,7 @@ class GeofenceBackgroundPermissionDialog extends StatelessWidget {
           Text(
             l10n.backgroundLocationAllowAlwaysHint,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: BauhausDesign.primaryBlue,
+              color: TerminalTheme.secondaryFor(context),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -167,7 +159,7 @@ class _PermissionBullet extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: BauhausDesign.primaryBlue),
+        Icon(icon, size: 18, color: TerminalTheme.secondaryFor(context)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(text, style: Theme.of(context).textTheme.bodyMedium),

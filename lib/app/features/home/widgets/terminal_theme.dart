@@ -12,6 +12,7 @@ class TerminalTheme {
   static const Color bg = Color(0xFF0E0E0E);
   static const Color panel = Color(0xFF171717);
   static const Color card = Color(0xFF1F1F1F);
+  static const Color darkPrimaryContainer = Color(0xFF283500);
   static const Color line = Color(0xFF333333);
   static const Color lime = Color(0xFFCCFF00);
   static const Color cobalt = Color(0xFF2550EB);
@@ -21,13 +22,17 @@ class TerminalTheme {
   static const Color muted = Color(0xFFA3A3A3);
   static const Color white = Color(0xFFFFFFFF);
 
-  // Light-mode surfaces of the same terminal language.
-  static const Color lightBg = Color(0xFFF5F5F3);
+  // Light-mode semantic tokens from DESIGN.md.
+  static const Color lightPrimary = Color(0xFF3F5400);
+  static const Color lightSecondary = Color(0xFF1A49E5);
+  static const Color lightTertiary = Color(0xFFAE3200);
+  static const Color lightError = Color(0xFFBA1724);
+  static const Color lightBg = Color(0xFFF5F5F0);
   static const Color lightPanel = Color(0xFFFFFFFF);
-  static const Color lightCard = Color(0xFFEBEBE8);
-  static const Color lightLine = Color(0xFFD8D8D4);
+  static const Color lightCard = Color(0xFFE6E6DF);
+  static const Color lightLine = Color(0xFF18181B);
   static const Color lightInk = Color(0xFF111111);
-  static const Color lightMuted = Color(0xFF5C5C58);
+  static const Color lightMuted = Color(0xFF3F3F46);
 
   // Motion tokens (spec: mechanical, hardware-like transitions).
   static const Duration keyPress = Duration(milliseconds: 80);
@@ -108,78 +113,98 @@ class TerminalTheme {
     final mut = scheme.onSurfaceVariant;
     return TextTheme(
       displayLarge: display(
-        size: 56,
-        weight: FontWeight.w800,
-        letterSpacing: -0.56,
-        height: 60 / 56,
-        color: fg,
-      ),
-      displayMedium: display(
         size: 36,
         weight: FontWeight.w800,
-        letterSpacing: -1.08,
+        letterSpacing: -0.5,
         height: 40 / 36,
         color: fg,
       ),
-      displaySmall: display(
-        size: 28,
-        weight: FontWeight.w700,
-        letterSpacing: -0.56,
-        height: 32 / 28,
-        color: fg,
-      ),
-      headlineLarge: display(
-        size: 40,
-        weight: FontWeight.w700,
-        letterSpacing: -1.2,
-        height: 44 / 40,
-        color: fg,
-      ),
-      headlineMedium: display(
-        size: 28,
-        weight: FontWeight.w700,
-        letterSpacing: -0.56,
-        height: 32 / 28,
-        color: fg,
-      ),
-      headlineSmall: display(
+      displayMedium: display(
         size: 24,
-        weight: FontWeight.w700,
-        letterSpacing: -0.24,
+        weight: FontWeight.w800,
+        letterSpacing: -0.3,
         height: 28 / 24,
         color: fg,
       ),
-      titleLarge: display(size: 20, weight: FontWeight.w700, height: 24 / 20, color: fg),
-      titleMedium: display(size: 16, weight: FontWeight.w700, height: 20 / 16, color: fg),
-      titleSmall: display(size: 14, weight: FontWeight.w700, height: 18 / 14, color: fg),
-      bodyLarge: mono(
-        size: 16,
-        weight: FontWeight.w400,
-        letterSpacing: -0.16,
-        height: 24 / 16,
+      displaySmall: display(
+        size: 20,
+        weight: FontWeight.w700,
+        height: 24 / 20,
         color: fg,
       ),
-      bodyMedium: mono(size: 14, weight: FontWeight.w400, height: 20 / 14, color: fg),
-      bodySmall: mono(
+      headlineLarge: display(
+        size: 16,
+        weight: FontWeight.w700,
+        height: 20 / 16,
+        color: fg,
+      ),
+      headlineMedium: display(
+        size: 14,
+        weight: FontWeight.w600,
+        height: 20 / 14,
+        color: fg,
+      ),
+      headlineSmall: display(
         size: 12,
-        weight: FontWeight.w400,
+        weight: FontWeight.w500,
+        height: 18 / 12,
+        color: fg,
+      ),
+      titleLarge: display(
+        size: 20,
+        weight: FontWeight.w700,
+        height: 24 / 20,
+        color: fg,
+      ),
+      titleMedium: display(
+        size: 16,
+        weight: FontWeight.w700,
+        height: 20 / 16,
+        color: fg,
+      ),
+      titleSmall: display(
+        size: 14,
+        weight: FontWeight.w600,
+        height: 20 / 14,
+        color: fg,
+      ),
+      bodyLarge: display(
+        size: 14,
+        weight: FontWeight.w600,
+        height: 20 / 14,
+        color: fg,
+      ),
+      bodyMedium: display(
+        size: 14,
+        weight: FontWeight.w600,
+        height: 20 / 14,
+        color: fg,
+      ),
+      bodySmall: display(
+        size: 12,
+        weight: FontWeight.w500,
+        height: 18 / 12,
         color: mut,
-        height: 16 / 12,
       ),
       labelLarge: mono(
-        size: 13,
+        size: 12,
         weight: FontWeight.w700,
-        letterSpacing: 0.78,
-        height: 16 / 13,
+        height: 16 / 12,
         color: fg,
       ),
-      labelMedium: mono(size: 12, weight: FontWeight.w700, height: 16 / 12, color: fg),
-      labelSmall: mono(
-        size: 11,
+      labelMedium: mono(
+        size: 12,
         weight: FontWeight.w700,
+        letterSpacing: 0.6,
+        height: 14 / 12,
+        color: fg,
+      ),
+      labelSmall: mono(
+        size: 12,
+        weight: FontWeight.w700,
+        letterSpacing: 0.6,
+        height: 14 / 12,
         color: mut,
-        letterSpacing: 0.88,
-        height: 14 / 11,
       ),
     );
   }
@@ -198,11 +223,13 @@ class TerminalTheme {
     color: color ?? Theme.of(context).colorScheme.onSurface,
   );
 
-  static BoxDecoration panelDecoration({Color border = line, double width = 1}) =>
-      BoxDecoration(
-        color: panel,
-        border: Border.all(color: border, width: width),
-      );
+  static BoxDecoration panelDecoration({
+    Color border = line,
+    double width = 1,
+  }) => BoxDecoration(
+    color: panel,
+    border: Border.all(color: border, width: width),
+  );
 
   static BoxDecoration tileDecoration({Color border = line}) => BoxDecoration(
     color: panel,
@@ -212,7 +239,7 @@ class TerminalTheme {
   static const ColorScheme _darkScheme = ColorScheme.dark(
     primary: lime,
     onPrimary: bg,
-    primaryContainer: card,
+    primaryContainer: darkPrimaryContainer,
     onPrimaryContainer: lime,
     secondary: cobalt,
     onSecondary: white,
@@ -239,28 +266,28 @@ class TerminalTheme {
     surfaceTint: lime,
     surfaceContainerLowest: bg,
     surfaceContainerLow: panel,
-    surfaceContainer: panel,
+    surfaceContainer: card,
     surfaceContainerHigh: card,
     surfaceContainerHighest: card,
   );
 
   static const ColorScheme _lightScheme = ColorScheme.light(
-    primary: lime,
-    onPrimary: lightInk,
-    primaryContainer: lightCard,
+    primary: lightPrimary,
+    onPrimary: white,
+    primaryContainer: lime,
     onPrimaryContainer: lightInk,
-    secondary: cobalt,
+    secondary: lightSecondary,
     onSecondary: white,
     secondaryContainer: lightCard,
     onSecondaryContainer: lightInk,
-    tertiary: orange,
-    onTertiary: lightInk,
+    tertiary: lightTertiary,
+    onTertiary: white,
     tertiaryContainer: lightCard,
     onTertiaryContainer: lightInk,
-    error: red,
+    error: lightError,
     onError: white,
-    errorContainer: Color(0xFFFFDAD6),
-    onErrorContainer: Color(0xFF8F0000),
+    errorContainer: lightCard,
+    onErrorContainer: lightError,
     surface: lightPanel,
     onSurface: lightInk,
     onSurfaceVariant: lightMuted,
@@ -270,11 +297,11 @@ class TerminalTheme {
     scrim: Color(0xFF000000),
     inverseSurface: lightInk,
     onInverseSurface: white,
-    inversePrimary: lime,
-    surfaceTint: cobalt,
+    inversePrimary: lightPrimary,
+    surfaceTint: lightPrimary,
     surfaceContainerLowest: lightBg,
     surfaceContainerLow: lightPanel,
-    surfaceContainer: lightPanel,
+    surfaceContainer: lightCard,
     surfaceContainerHigh: lightCard,
     surfaceContainerHighest: lightCard,
   );
@@ -285,6 +312,61 @@ class TerminalTheme {
       Theme.of(context).brightness == Brightness.light
       ? lightThemeData
       : themeData;
+
+  static bool isLight(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.light;
+
+  static Color bgFor(BuildContext context) => isLight(context) ? lightBg : bg;
+  static Color panelFor(BuildContext context) =>
+      isLight(context) ? lightPanel : panel;
+  static Color cardFor(BuildContext context) =>
+      isLight(context) ? lightCard : card;
+  static Color lineFor(BuildContext context) =>
+      isLight(context) ? lightLine : line;
+  static Color textFor(BuildContext context) =>
+      isLight(context) ? lightInk : text;
+  static Color mutedFor(BuildContext context) =>
+      isLight(context) ? lightMuted : muted;
+  static Color primaryFor(BuildContext context) =>
+      isLight(context) ? lightPrimary : lime;
+  static Color onPrimaryFor(BuildContext context) =>
+      isLight(context) ? white : bg;
+  static Color primaryContainerFor(BuildContext context) =>
+      isLight(context) ? lime : darkPrimaryContainer;
+  static Color onPrimaryContainerFor(BuildContext context) =>
+      isLight(context) ? lightInk : lime;
+  static Color secondaryFor(BuildContext context) =>
+      isLight(context) ? lightSecondary : cobalt;
+  static Color tertiaryFor(BuildContext context) =>
+      isLight(context) ? lightTertiary : orange;
+  static Color errorFor(BuildContext context) =>
+      isLight(context) ? lightError : red;
+
+  // Semantic aliases so migrated screens keep their token intent in both
+  // modes: success/info/accent/warning/tertiary resolve through the same
+  // dual-mode palette rather than baking in the dark-only constants.
+  static Color successFor(BuildContext context) => primaryFor(context);
+  static Color warningFor(BuildContext context) => tertiaryFor(context);
+  static Color accentFor(BuildContext context) => tertiaryFor(context);
+  static Color infoFor(BuildContext context) => secondaryFor(context);
+  static Color neutralFor(BuildContext context) => mutedFor(context);
+
+  static BoxDecoration panelDecorationFor(
+    BuildContext context, {
+    Color? border,
+    double width = 1,
+  }) => BoxDecoration(
+    color: panelFor(context),
+    border: Border.all(color: border ?? lineFor(context), width: width),
+  );
+
+  static BoxDecoration tileDecorationFor(
+    BuildContext context, {
+    Color? border,
+  }) => BoxDecoration(
+    color: cardFor(context),
+    border: Border.all(color: border ?? lineFor(context), width: 1),
+  );
 
   /// Dark Kinetic Terminal (spec default): obsidian surfaces, acid-lime
   /// telemetry accents.
@@ -320,7 +402,7 @@ class TerminalTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffoldBg,
       canvasColor: scaffoldBg,
-      fontFamily: 'JetBrains Mono',
+      fontFamily: 'Archivo',
       splashFactory: InkRipple.splashFactory,
       visualDensity: VisualDensity.standard,
     );
@@ -336,9 +418,15 @@ class TerminalTheme {
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        systemOverlayStyle: dark ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.dark,
+        systemOverlayStyle: dark
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.dark,
         shape: Border(bottom: BorderSide(color: stroke, width: 2)),
-        titleTextStyle: display(size: 20, weight: FontWeight.w800, color: appBarFg),
+        titleTextStyle: display(
+          size: 20,
+          weight: FontWeight.w800,
+          color: appBarFg,
+        ),
         iconTheme: IconThemeData(color: appBarFg),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -382,14 +470,25 @@ class TerminalTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         labelStyle: mono(size: 12, weight: FontWeight.w500, color: mut),
-        floatingLabelStyle: mono(size: 12, weight: FontWeight.w700, color: accent),
+        floatingLabelStyle: mono(
+          size: 12,
+          weight: FontWeight.w700,
+          color: accent,
+        ),
         hintStyle: mono(size: 12, weight: FontWeight.w500, color: mut),
         prefixIconColor: mut,
         suffixIconColor: mut,
         iconColor: mut,
-        errorStyle: mono(size: 11, weight: FontWeight.w600, color: scheme.error),
+        errorStyle: mono(
+          size: 11,
+          weight: FontWeight.w600,
+          color: scheme.error,
+        ),
         border: outline(stroke),
         enabledBorder: outline(stroke),
         focusedBorder: outline(accent, 2),
@@ -405,7 +504,12 @@ class TerminalTheme {
           side: BorderSide(color: accent, width: 1.5),
         ),
         titleTextStyle: display(size: 18, weight: FontWeight.w800, color: ink),
-        contentTextStyle: mono(size: 12, weight: FontWeight.w500, color: ink, height: 1.45),
+        contentTextStyle: mono(
+          size: 12,
+          weight: FontWeight.w500,
+          color: ink,
+          height: 1.45,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
@@ -436,7 +540,11 @@ class TerminalTheme {
       snackBarTheme: SnackBarThemeData(
         elevation: 0,
         backgroundColor: inverted,
-        contentTextStyle: mono(size: 12, weight: FontWeight.w600, color: dark ? bg : white),
+        contentTextStyle: mono(
+          size: 12,
+          weight: FontWeight.w600,
+          color: dark ? bg : white,
+        ),
         actionTextColor: cobalt,
         behavior: SnackBarBehavior.floating,
         shape: sharp,
@@ -446,7 +554,11 @@ class TerminalTheme {
         unselectedLabelColor: dark ? text : lightInk,
         indicatorColor: lime,
         dividerColor: stroke,
-        labelStyle: mono(size: 12, weight: FontWeight.w700, color: dark ? bg : lightInk),
+        labelStyle: mono(
+          size: 12,
+          weight: FontWeight.w700,
+          color: dark ? bg : lightInk,
+        ),
         unselectedLabelStyle: mono(
           size: 12,
           weight: FontWeight.w600,
@@ -463,8 +575,9 @@ class TerminalTheme {
         side: BorderSide(color: mut, width: 1.5),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         fillColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? accent : Colors.transparent,
+          (states) => states.contains(WidgetState.selected)
+              ? accent
+              : Colors.transparent,
         ),
         checkColor: WidgetStatePropertyAll(onAccent),
       ),
@@ -480,7 +593,11 @@ class TerminalTheme {
         side: BorderSide(color: stroke),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         labelStyle: mono(size: 11, weight: FontWeight.w700, color: ink),
-        secondaryLabelStyle: mono(size: 11, weight: FontWeight.w700, color: lightInk),
+        secondaryLabelStyle: mono(
+          size: 11,
+          weight: FontWeight.w700,
+          color: lightInk,
+        ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: accent,
@@ -507,7 +624,11 @@ class TerminalTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(color: inverted),
-        textStyle: mono(size: 11, weight: FontWeight.w600, color: dark ? bg : white),
+        textStyle: mono(
+          size: 11,
+          weight: FontWeight.w600,
+          color: dark ? bg : white,
+        ),
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: accent,
@@ -516,10 +637,9 @@ class TerminalTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected)
-                  ? (dark ? bg : lightInk)
-                  : mut,
+          (states) => states.contains(WidgetState.selected)
+              ? (dark ? bg : lightInk)
+              : mut,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) ? accent : stroke,
@@ -543,8 +663,9 @@ class TerminalTheme {
         headerBackgroundColor: lime,
         headerForegroundColor: lightInk,
         dayForegroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? lightInk : (dark ? text : lightInk),
+          (states) => states.contains(WidgetState.selected)
+              ? lightInk
+              : (dark ? text : lightInk),
         ),
         dayBackgroundColor: WidgetStateProperty.resolveWith(
           (states) =>
@@ -565,4 +686,121 @@ class TerminalTheme {
       ),
     );
   }
+
+  static TerminalThemeContext forContext(BuildContext context) =>
+      TerminalThemeContext(context);
+}
+
+/// Context-aware facade for screens that need the same terminal API in both
+/// light and dark modes. Colors and default text styles resolve from the
+/// active [ThemeData], while the API remains familiar to existing screens.
+class TerminalThemeContext {
+  const TerminalThemeContext(this.context);
+
+  final BuildContext context;
+
+  bool get isLight => TerminalTheme.isLight(context);
+  ThemeData get ambient => TerminalTheme.ambient(context);
+  Duration get keyPress => TerminalTheme.keyPress;
+  Duration get hudEnter => TerminalTheme.hudEnter;
+  Curve get hudCurve => TerminalTheme.hudCurve;
+  Duration get ledBlink => TerminalTheme.ledBlink;
+  Color get bg => TerminalTheme.bgFor(context);
+  Color get panel => TerminalTheme.panelFor(context);
+  Color get card => TerminalTheme.cardFor(context);
+  Color get line => TerminalTheme.lineFor(context);
+  Color get text => TerminalTheme.textFor(context);
+  Color get textDark => isLight ? TerminalTheme.lightInk : bg;
+  Color get textLight => text;
+  Color get muted => TerminalTheme.mutedFor(context);
+  Color get lime => TerminalTheme.primaryFor(context);
+  Color get accentLime => TerminalTheme.lime;
+  Color get cobalt => TerminalTheme.secondaryFor(context);
+  Color get orange => TerminalTheme.tertiaryFor(context);
+  Color get error => TerminalTheme.errorFor(context);
+  Color get white => TerminalTheme.white;
+  Color get background => bg;
+  Color get backgroundLight => bg;
+  Color get surfaceOffWhite => card;
+  Color get surfaceWhite => panel;
+  Color get surfaceLight => panel;
+  Color get surfaceDim => card;
+  Color get neoInk => bg;
+  Color get outlineVariant => line;
+  Color get primary => lime;
+  Color get primaryContainer => TerminalTheme.primaryContainerFor(context);
+  Color get onPrimary => TerminalTheme.onPrimaryFor(context);
+  Color get onPrimaryContainer => TerminalTheme.onPrimaryContainerFor(context);
+  Color get secondary => cobalt;
+  Color get secondaryDeep => cobalt;
+  Color get tertiary => orange;
+  Color get warning => orange;
+  Color get success => lime;
+  Color get accent => orange;
+  Color get info => cobalt;
+  Color get neutral => muted;
+
+  double get space1 => 4;
+  double get space2 => 8;
+  double get space3 => 12;
+  double get space4 => 16;
+  double get space6 => 24;
+
+  TextStyle display({
+    double size = 16,
+    FontWeight weight = FontWeight.w800,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+    FontStyle? fontStyle,
+    TextDecoration? decoration,
+  }) => TerminalTheme.display(
+    size: size,
+    weight: weight,
+    color: color ?? text,
+    letterSpacing: letterSpacing,
+    height: height,
+    fontStyle: fontStyle,
+    decoration: decoration,
+  );
+
+  TextStyle mono({
+    double size = 12,
+    FontWeight weight = FontWeight.w700,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+    FontStyle? fontStyle,
+    TextDecoration? decoration,
+  }) => TerminalTheme.mono(
+    size: size,
+    weight: weight,
+    color: color ?? text,
+    letterSpacing: letterSpacing,
+    height: height,
+    fontStyle: fontStyle,
+    decoration: decoration,
+  );
+
+  TextTheme textTheme(BuildContext context) => TerminalTheme.textTheme(context);
+
+  TextStyle neoMonoStyle(
+    BuildContext context, {
+    Color? color,
+    double fontSize = 12,
+    FontWeight fontWeight = FontWeight.w600,
+    double letterSpacing = 0,
+  }) => TerminalTheme.neoMonoStyle(
+    context,
+    color: color,
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    letterSpacing: letterSpacing,
+  );
+
+  BoxDecoration panelDecoration({Color? border, double width = 1}) =>
+      TerminalTheme.panelDecorationFor(context, border: border, width: width);
+
+  BoxDecoration tileDecoration({Color? border}) =>
+      TerminalTheme.tileDecorationFor(context, border: border);
 }

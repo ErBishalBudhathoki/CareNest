@@ -1,33 +1,17 @@
 ---
 name: "Dark Kinetic Terminal"
-description: "Sharp-edged obsidian hardware terminal design system with acid-lime telemetry accents, electric cobalt, safety orange, and tactile 0px modular panels."
+description: "Sharp-edged dual-mode (dark obsidian & light daylight) hardware terminal design system with acid-lime/olive-lime telemetry accents, electric cobalt, safety orange, and tactile 0px modular panels."
 ---
 
 # Design System Specification
 
 ## Overview
 
-Dark Kinetic Terminal reimagines the **Onboard Care Co** portal (employee, admin,
-client and family surfaces) as a high-precision, sharp-edged (`0px` radius) mobile
-hardware command deck. It pairs deep obsidian and gunmetal panels with acid-lime
-telemetry highlights, electric cobalt payroll blocks, and safety-orange action
-triggers.
-
-This document is the single source of truth for the app's look. The retired Bauhaus
-"Neo-Industrial Ledger" parchment system is superseded; its shared widget library
-survives as the component set (restyled, see *Component Library*).
-
-Key design attributes:
-- **Design Movement:** hardware terminal instrumentation, mechanical and dense.
-- **Visual Rhythm:** crisp `1px`/`2px` borders and surface value stepping instead of shadows.
-- **Atmosphere:** rigorous night-shift legibility, telemetry labels, live status.
+Dark Kinetic Terminal reimagines the **Onboard Care Co** employee portal as a high-precision, sharp-edged (`0px` radius) mobile hardware command deck. Built for Android and iOS Flutter deployments, it supports both **Dark Mode** (obsidian and gunmetal panels with acid-lime telemetry highlights) and **Light Mode** (high-contrast daylight paper surfaces with deep olive-lime, electric cobalt, and safety-orange accents) so primary data, badges, and switches remain unmistakable in both modes.
 
 ## Colors
 
-High-contrast dark surfaces (`#0E0E0E` / `#171717`) eliminate glare during night
-shifts while **Acid Lime** (`#CCFF00`), **Electric Cobalt** (`#2550EB`) and
-**Safety Orange** (`#FF4D00`) signal live status, financial summaries and urgent
-shift actions. **Error Red** (`#FF4D4D`) is reserved for destructive/failed states.
+Dual-mode semantic palettes (`light:` and `dark:`) pair seamlessly via `light-<role>` and `dark:dark-<role>` tokens alongside legacy `term-*` aliases. Dark mode uses deep obsidian surfaces (`#0E0E0E` / `#171717`) with **Acid Lime** (`#CCFF00`), while light mode uses crisp daylight surfaces (`#F5F5F0` ground, `#FFFFFF` panels, `#E6E6DF` containers, `#18181B` hardware borders) paired with high-contrast **Deep Tactical Lime** (`#3F5400` with `#FFFFFF` text) and **Acid Lime Container** (`#CCFF00` with `#111111` ink) so primary data, badges, and switches remain unmistakable in both modes.
 
 ```yaml
 colors:
@@ -38,12 +22,31 @@ colors:
   term-lime: "#CCFF00"
   term-cobalt: "#2550EB"
   term-orange: "#FF4D00"
-  term-red: "#FF4D4D"
   term-text: "#F2F2F2"
   term-muted: "#A3A3A3"
+  light:
+    primary: "#3F5400"
+    on-primary: "#FFFFFF"
+    primary-container: "#CCFF00"
+    on-primary-container: "#111111"
+    secondary: "#1A49E5"
+    on-secondary: "#FFFFFF"
+    tertiary: "#AE3200"
+    on-tertiary: "#FFFFFF"
+    error: "#BA1724"
+    on-error: "#FFFFFF"
+    background: "#F5F5F0"
+    on-background: "#111111"
+    surface: "#FFFFFF"
+    surface-container: "#E6E6DF"
+    on-surface: "#111111"
+    on-surface-variant: "#3F3F46"
+    outline: "#18181B"
   dark:
     primary: "#CCFF00"
     on-primary: "#0E0E0E"
+    primary-container: "#283500"
+    on-primary-container: "#CCFF00"
     secondary: "#2550EB"
     on-secondary: "#FFFFFF"
     tertiary: "#FF4D00"
@@ -57,29 +60,11 @@ colors:
     on-surface: "#F2F2F2"
     on-surface-variant: "#A3A3A3"
     outline: "#333333"
-  light:
-    primary: "#CCFF00"
-    on-primary: "#111111"
-    secondary: "#2550EB"
-    on-secondary: "#FFFFFF"
-    tertiary: "#FF4D00"
-    on-tertiary: "#111111"
-    error: "#FF4D4D"
-    on-error: "#FFFFFF"
-    background: "#F5F5F3"
-    on-background: "#111111"
-    surface: "#FFFFFF"
-    surface-container: "#EBEBE8"
-    on-surface: "#111111"
-    on-surface-variant: "#5C5C58"
-    outline: "#D8D8D4"
 ```
 
 ## Typography
 
-**Archivo** delivers bold, condensed geometric authority for headers and shift
-titles, while **JetBrains Mono** anchors live timers, shift codes, telemetry labels
-and financial figures with crisp tabular alignment.
+**Archivo** delivers bold, condensed geometric authority for headers and shift titles, while **JetBrains Mono** anchors live timers, shift codes, telemetry labels, and financial figures with crisp tabular alignment.
 
 ```yaml
 typography:
@@ -133,16 +118,9 @@ typography:
     letterSpacing: 0.6px
 ```
 
-**Implemented scale:** `TerminalTheme.textTheme` maps these roles onto Flutter's
-`TextTheme` (displayLarge…labelSmall) at the sizes the shipped employee screens
-were verified with (hero `displayLarge` 56/800, `headlineLarge` 40/700,
-`titleLarge` 20/700, `bodyMedium` 14 mono, `labelSmall` 11 mono +0.88 tracking).
-Role names above are the spec vocabulary; the Flutter roles are the implementation.
-
 ## Layout & Spacing
 
-A strict `0px` sharp-edged modular grid built for `390px` mobile viewports with
-`14px` outer gutters and `8px`–`12px` inter-module gaps.
+A strict `0px` sharp-edged modular grid built for `390px` mobile viewports with `14px` outer gutters and `8px–12px` inter-module gaps.
 
 ```yaml
 spacing:
@@ -153,20 +131,13 @@ spacing:
   gutter-xl: 24px
 ```
 
-`BauhausDesign.spaceXs`…`spaceXl` remain the spacing constants (unchanged values);
-only colour/typography tokens moved to `TerminalTheme`.
-
 ## Elevation & Depth
 
-Zero soft shadows. Hierarchy is conveyed via crisp `1px` and `2px` sharp borders
-(`#333333` for standard modules, `#CCFF00` for active telemetry) and surface value
-stepping (`#0E0E0E` → `#171717` → `#1F1F1F`). Legacy `BauhausDesign.shadowHard*`
-offset shadows are visually inert on dark surfaces and are being removed as screens
-are converted.
+Zero soft shadows. Hierarchy is conveyed via crisp `1px` and `2px` sharp borders (`#333333` / `#CCFF00` in dark mode; `#747A60` / `#506600` in light mode) and surface value stepping (`#0E0E0E` → `#171717` → `#1F1F1F` in dark mode; `#FCF9F8` → `#F6F3F2` → `#EAE7E7` in light mode).
 
 ## Shapes
 
-Strictly `0px` sharp edges across every container, button, badge, input and toggle.
+Strictly `0px` sharp edges across every container, button, badge, input, and toggle.
 
 ```yaml
 rounded:
@@ -178,17 +149,9 @@ rounded:
   full: 0px
 ```
 
-Carried-over exceptions (unchanged from the Bauhaus rules):
-- **Avatars / profile images are circular** (`ProfileImageWidget`, `CircleAvatar`,
-  `circular_profile_image_widget.dart`). Containers around them stay square.
-- Minute functional indicators only (live-feed pulse LEDs, active segment dots).
-- Pills/stadiums are never acceptable; switches use `BauhausSwitch` (square track).
-
 ## Motion & Micro-interaction
 
-Mechanical, immediate, hardware-like transitions: staggered upward module reveals
-(`320ms cubic-bezier(0.2, 0, 0, 1)`), `2px` downward key depression on tap (`80ms`),
-blinking status LEDs, and smooth segmented progress fills.
+Mechanical, immediate, hardware-like transitions: staggered upward module reveals (`320ms cubic-bezier(0.2, 0, 0, 1)`), 2px downward key depression on tap (`80ms`), blinking status LEDs, and smooth segmented progress fills.
 
 ```yaml
 motion:
@@ -202,65 +165,22 @@ motion:
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
 ```
 
-Implemented as `TerminalTheme.keyPress`, `TerminalTheme.hudEnter`,
-`TerminalTheme.hudCurve` and `TerminalTheme.ledBlink`.
-
 ## Voice & Content Strategy
 
-- **Telemetry First**: uppercase monospace micro-labels
-  (`MON 21 DEC • SHIFT READY`, `ID: 2048`), direct action verbs
-  (`CLOCK IN`, `MANAGE →`, `EXECUTE`).
+- **Telemetry First**: Uppercase monospace micro-labels (`MON 21 DEC • SHIFT READY`, `ID: 2048`), direct action verbs (`CLOCK IN`, `MANAGE →`, `EXECUTE`).
+
+## Components
+
+Component implementations live as individual HTML sticker sheet files in
+`components/`. Each file contains the canonical, styled HTML components with
+`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+
+- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
+- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
+- **Toggle** → `@components/toggle.html` — `toggle-standard`, `toggle-label`, `toggle-description`
+- **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
 
 ## Do's and Don'ts
 
-- **Do**: keep every corner strictly `0px` (`rounded-none`).
-- **Do**: take foreground colours from `Theme.of(context).colorScheme` so light
-  mode stays readable; reserve lime for fills and active telemetry.
-- **Don't**: use rounded pills, soft drop shadows, or light-mode backgrounds in the
-  dark (default) mode. The light variant keeps the same language on light surfaces.
-
-## Component Library
-
-The shared Bauhaus widget library remains the component set — every widget reads
-`Theme.of(context).colorScheme`, so swapping the app theme restyles all of them.
-Material controls that are not themed to zero radius must never be used directly.
-
-| Need | Use | Never use |
-|---|---|---|
-| Card / panel | `BauhausCard` | bare `Card` on a non-themed surface |
-| Toggle | `BauhausSwitch` | `Switch`, `Switch.adaptive`, `SwitchListTile` |
-| Checkbox | `BauhausCheckbox` | `Checkbox`, `CheckboxListTile` |
-| Branded CTA | `BauhausActionButton`, `BauhausButton` | `ElevatedButton` for branded actions |
-| Icon button | `BauhausIconButton` | bare `IconButton` without the structural border |
-| Chip / tag | `BauhausChip` | `Chip` with a pill shape |
-| Search field | `BauhausSearchBar` | Material `SearchBar` |
-| Text field | `BauhausTextField` | `TextField` with a rounded outline |
-| Section header | `BauhausSectionHeader` | plain `Text` headers |
-| Empty / error / loading | `BauhausEmptyState`, `BauhausErrorState`, `BauhausLoadingState` | spinner-only Material states |
-| Progress | `BauhausProgressIndicator` | rounded progress bars |
-| Stat tile | `BauhausStatCard` | rounded metric cards |
-
-Enforcement rules:
-- **No legacy palettes.** `AppColors` (retired grey/purple/blue set) must not be
-  used; neither should raw `BauhausDesign.<colour>` literals on converted screens —
-  use `TerminalTheme.*` tokens or `colorScheme`.
-- **No `Colors.grey`.** Muted text is `colorScheme.onSurfaceVariant`; subtle borders
-  are `colorScheme.outlineVariant`.
-- **No blurred shadows.** Depth is border + surface stepping, never `blurRadius > 0`.
-- **No rounded geometry** except the documented avatar / indicator exceptions —
-  including the FAB, which is a square block.
-
-## Implementation
-
-- `lib/app/features/home/widgets/terminal_theme.dart` — `TerminalTheme` tokens,
-  `themeData` (dark), `lightThemeData` (light variant), `ambient(context)`,
-  `textTheme(context)` / `textThemeFrom(scheme)`, `neoMonoStyle`, motion constants.
-- `lib/app/shared/constants/themes/app_themes.dart` — `AppTheme.lightTheme` /
-  `darkTheme` delegate to `TerminalTheme.lightThemeData` / `themeData`; this is what
-  makes the design app-wide through `theme_providers.dart`.
-- Employee screens additionally wrap themselves in `TerminalTheme.ambient(context)`
-  so they follow the theme mode like every other screen.
-- Rollout tracking: `docs/ui/terminal_rollout.md` (checkboxes per screen, generated
-  from the admin / employee / client / family flow maps).
-- `test/app/shared/constants/design_shape_rules_test.dart` enforces the 0px /
-  no-pill rules in CI.
+- **Do**: Keep every corner strictly `0px` (`rounded-none`), and pair `light-*` with `dark:dark-*` semantic tokens for dual-mode support.
+- **Don't**: Use rounded pills, soft drop shadows, or hardcoded colors outside the `light:` / `dark:` / `term-*` token sets. 

@@ -135,8 +135,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
           right: BauhausDesign.space4,
           top: BauhausDesign.space4,
           bottom:
-              BauhausDesign.space4 +
-              MediaQuery.of(context).viewInsets.bottom,
+              BauhausDesign.space4 + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Container(
           decoration: BoxDecoration(
@@ -167,7 +166,10 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                       onPressed: _sending
                           ? null
                           : () => Navigator.of(context).pop(_result),
-                      icon: Icon(Icons.close_rounded, color: colorScheme.onSurface),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
                   ],
                 ),
@@ -177,10 +179,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                 if (result != null && result.success)
                   _buildSuccessState(context, result)
                 else ...[
-                  Text(
-                    'RECIPIENT EMAIL',
-                    style: _labelStyle(colorScheme),
-                  ),
+                  Text('RECIPIENT EMAIL', style: _labelStyle(colorScheme)),
                   const SizedBox(height: BauhausDesign.space2),
                   TextField(
                     key: const Key('send-document-recipient'),
@@ -239,15 +238,18 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                     child: ElevatedButton.icon(
                       key: const Key('send-document-submit'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: TerminalTheme.info,
+                        backgroundColor: TerminalTheme.infoFor(context),
                         foregroundColor: BauhausDesign.readableOnColor(
-                          TerminalTheme.info,
+                          TerminalTheme.infoFor(context),
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             BauhausDesign.radiusSm,
                           ),
-                          side: BorderSide(color: colorScheme.outline, width: 2),
+                          side: BorderSide(
+                            color: colorScheme.outline,
+                            width: 2,
+                          ),
                         ),
                         elevation: 0,
                       ),
@@ -259,7 +261,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: BauhausDesign.readableOnColor(
-                                  TerminalTheme.info,
+                                  TerminalTheme.infoFor(context),
                                 ),
                               ),
                             )
@@ -306,7 +308,11 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.attach_file_rounded, color: colorScheme.onSurface, size: 20),
+          Icon(
+            Icons.attach_file_rounded,
+            color: colorScheme.onSurface,
+            size: 20,
+          ),
           const SizedBox(width: BauhausDesign.space2),
           Expanded(
             child: Column(
@@ -392,10 +398,12 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
           padding: const EdgeInsets.all(BauhausDesign.space4),
           decoration: BoxDecoration(
             color: duplicate
-                ? TerminalTheme.warning.withValues(alpha: 0.15)
-                : TerminalTheme.success.withValues(alpha: 0.15),
+                ? TerminalTheme.warningFor(context).withValues(alpha: 0.15)
+                : TerminalTheme.successFor(context).withValues(alpha: 0.15),
             border: Border.all(
-              color: duplicate ? TerminalTheme.warning : TerminalTheme.success,
+              color: duplicate
+                  ? TerminalTheme.warningFor(context)
+                  : TerminalTheme.successFor(context),
               width: 1.5,
             ),
           ),
@@ -403,8 +411,12 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                duplicate ? Icons.info_outline_rounded : Icons.check_circle_rounded,
-                color: duplicate ? TerminalTheme.warning : TerminalTheme.success,
+                duplicate
+                    ? Icons.info_outline_rounded
+                    : Icons.check_circle_rounded,
+                color: duplicate
+                    ? TerminalTheme.warningFor(context)
+                    : TerminalTheme.successFor(context),
                 size: 22,
               ),
               const SizedBox(width: BauhausDesign.space2),
@@ -467,8 +479,8 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
       width: double.infinity,
       padding: const EdgeInsets.all(BauhausDesign.space3),
       decoration: BoxDecoration(
-        color: TerminalTheme.error.withValues(alpha: 0.1),
-        border: Border.all(color: TerminalTheme.error, width: 1.5),
+        color: TerminalTheme.errorFor(context).withValues(alpha: 0.1),
+        border: Border.all(color: TerminalTheme.errorFor(context), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,9 +488,9 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
-                color: TerminalTheme.error,
+                color: TerminalTheme.errorFor(context),
                 size: 20,
               ),
               const SizedBox(width: BauhausDesign.space2),
@@ -503,7 +515,7 @@ class _SendDocumentSheetState extends ConsumerState<SendDocumentSheet> {
               child: ElevatedButton.icon(
                 key: const Key('send-document-open-settings'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: TerminalTheme.primary,
+                  backgroundColor: TerminalTheme.primaryFor(context),
                   foregroundColor: colorScheme.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -535,7 +547,10 @@ Future<DocumentSendResult?> showSendDocumentSheet(
   required String attachmentName,
   required int attachmentSizeBytes,
   required String adminEmail,
-  required Future<DocumentSendResult> Function(String recipientEmail, String note)
+  required Future<DocumentSendResult> Function(
+    String recipientEmail,
+    String note,
+  )
   onSend,
   String? defaultRecipient,
   List<DocumentRecipientSuggestion> suggestions = const [],

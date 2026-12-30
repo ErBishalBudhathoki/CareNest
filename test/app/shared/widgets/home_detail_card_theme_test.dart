@@ -42,7 +42,7 @@ void main() {
         await _pumpCard(tester, entry.value);
 
         final heading = tester.widget<Text>(find.text('Know Your Client!'));
-        expect(heading.style?.color, BauhausDesign.surfaceWhite);
+        expect(heading.style?.color, const Color(0xFFFFFFFF));
 
         final button = tester.widget<Material>(
           find
@@ -52,10 +52,7 @@ void main() {
               )
               .first,
         );
-        expect(
-          button.color,
-          BauhausDesign.surfaceWhite.withValues(alpha: 0.95),
-        );
+        expect(button.color, const Color(0xFFFFFFFF).withValues(alpha: 0.95));
       },
     );
   }

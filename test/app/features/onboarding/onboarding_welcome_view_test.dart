@@ -1,7 +1,6 @@
 import 'package:carenest/app/features/onboarding/providers/onboarding_providers.dart';
 import 'package:carenest/app/features/onboarding/viewmodels/onboarding_viewmodel.dart';
 import 'package:carenest/app/features/onboarding/views/onboarding_welcome_view.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/constants/themes/app_themes.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -60,9 +59,12 @@ void main() {
         );
         final decoration = header.decoration as BoxDecoration;
         expect(decoration.color, TerminalTheme.primary);
+        final expectedInk = entry.key == 'light'
+            ? AppTheme.lightTheme.colorScheme.onPrimaryContainer
+            : AppTheme.darkTheme.colorScheme.onPrimary;
         expect(
           tester.widget<Text>(find.text('EMPLOYEE ONBOARDING')).style?.color,
-          TerminalTheme.bg,
+          expectedInk,
         );
 
         // 3D icon assets are rendered on the welcome screen.

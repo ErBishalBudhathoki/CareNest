@@ -153,7 +153,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(milliseconds: 1));
-    expect(find.text('Business Overview'), findsOneWidget);
+    expect(find.text('BUSINESS OVERVIEW'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });

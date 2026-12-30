@@ -42,6 +42,8 @@ class CommandDeskTile extends StatefulWidget {
 }
 
 class _CommandDeskTileState extends State<CommandDeskTile> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   static const Offset _pressOffset = Offset(2, 2);
   bool _pressed = false;
 
@@ -64,7 +66,7 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
     // fill) needs a light outline to separate from dark-theme surfaces.
     final border = background.computeLuminance() < 0.05
         ? foreground
-        : TerminalTheme.textDark;
+        : t.textDark;
 
     return Material(
       color: Colors.transparent,
@@ -114,7 +116,7 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
                 widget.item.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TerminalTheme.display(
+                style: t.display(
                   size: 13,
                   weight: FontWeight.w800,
                   height: 1.2,
@@ -133,7 +135,7 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
           widget.item.subtitle,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: TerminalTheme.display(
+          style: t.display(
             size: 11,
             weight: FontWeight.w600,
             height: 1.2,
@@ -165,7 +167,7 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
                 widget.item.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TerminalTheme.display(
+                style: t.display(
                   size: 12,
                   weight: FontWeight.w800,
                   height: 1.2,
@@ -177,7 +179,7 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
                 widget.item.subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TerminalTheme.display(
+                style: t.display(
                   size: 10.5,
                   weight: FontWeight.w600,
                   height: 1.2,
@@ -229,7 +231,7 @@ class _CommandDeskTileState extends State<CommandDeskTile> {
           ],
           Text(
             isLocked ? 'NDIA' : 'SETUP',
-            style: TerminalTheme.display(
+            style: t.display(
               size: 8,
               weight: FontWeight.w800,
               letterSpacing: 0.4,
