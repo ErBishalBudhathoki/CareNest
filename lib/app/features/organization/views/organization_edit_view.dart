@@ -7,15 +7,15 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:image_picker/image_picker.dart';
 import 'package:carenest/app/core/services/file_upload_service.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
 /// Organization Edit View
-/// Allows users to edit organization details with the Bauhaus Design System
-class OrganizationEditView extends ConsumerStatefulWidget {
+/// Allows users to edit organization details on the Dark Kinetic Terminal kit.
+class OrganizationEditView extends StatelessWidget {
   final String? organizationId;
   final String? organizationName;
   final String? organizationCode;
@@ -30,11 +30,39 @@ class OrganizationEditView extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<OrganizationEditView> createState() =>
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: _OrganizationEditViewBody(
+        organizationId: organizationId,
+        organizationName: organizationName,
+        organizationCode: organizationCode,
+        userEmail: userEmail,
+      ),
+    );
+  }
+}
+
+class _OrganizationEditViewBody extends ConsumerStatefulWidget {
+  final String? organizationId;
+  final String? organizationName;
+  final String? organizationCode;
+  final String userEmail;
+
+  const _OrganizationEditViewBody({
+    this.organizationId,
+    this.organizationName,
+    this.organizationCode,
+    required this.userEmail,
+  });
+
+  @override
+  ConsumerState<_OrganizationEditViewBody> createState() =>
       _OrganizationEditViewState();
 }
 
-class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
+class _OrganizationEditViewState
+    extends ConsumerState<_OrganizationEditViewBody> {
   // Controllers
   final _nameController = TextEditingController();
   final _tradingNameController = TextEditingController();
@@ -121,7 +149,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
             content: Text(
               AppLocalizations.of(context)!.errorPickingImage(e.toString()),
             ),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
       }
@@ -333,7 +361,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(abnError),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
       return;
@@ -343,7 +371,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.bsbMustBeSixDigits),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
       return;
@@ -351,11 +379,11 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
 
     if (!_isValidAccountNumber(_accountNumberController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'Account number must be exactly 8 digits (format: XXXX XXXX).',
           ),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
       return;
@@ -364,11 +392,11 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
     if (_ndisStatus == 'registered' &&
         !_isValidNdisRegistrationNumber(_registrationNumberController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'NDIS registration number must be exactly 8 digits (numbers only).',
           ),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
       return;
@@ -391,7 +419,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                     context,
                   )!.errorUploadingLogo(e.toString()),
                 ),
-                backgroundColor: TerminalTheme.error,
+                backgroundColor: TerminalTheme.errorFor(context),
               ),
             );
           }
@@ -431,7 +459,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                 resp['message'] ??
                     AppLocalizations.of(context)!.failedToUpdateOrganization,
               ),
-              backgroundColor: TerminalTheme.error,
+              backgroundColor: TerminalTheme.errorFor(context),
             ),
           );
         }
@@ -446,7 +474,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                 context,
               )!.errorSavingOrganization(e.toString()),
             ),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
       }
@@ -457,56 +485,37 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          l10n.editDetailsTitle.toUpperCase(),
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.close,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.editDetailsTitle,
+        centerTitle: false,
+        onBack: () => Navigator.pop(context),
         actions: [
-          TextButton.icon(
-            onPressed: _loading ? null : _saveOrganization,
-            icon: Icon(
-              Icons.check_circle_outline,
-              color: Theme.of(context).colorScheme.onPrimary,
-              size: 18,
-            ),
-            label: Text(
-              l10n.saveChanges.toUpperCase(),
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontWeight: FontWeight.w900,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  border: Border.all(color: t.onPrimary, width: 1.5),
+                ),
+                child: Text(
+                  'NDIS // ORG',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.onPrimary,
+                    letterSpacing: 0.7,
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(width: BauhausDesign.space1),
         ],
       ),
       body: _loading
@@ -517,35 +526,30 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(
-                  BauhausDesign.space4,
-                  BauhausDesign.space4,
-                  BauhausDesign.space4,
-                  BauhausDesign.space10,
-                ),
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
                 child: Column(
                   children: [
                     _buildEditHeader(context),
-                    SizedBox(height: BauhausDesign.space4),
+                    const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: l10n.generalInformation,
+                      title: '01 // ${l10n.generalInformation}',
                       icon: Icons.folder_outlined,
-                      accentColor: TerminalTheme.primary,
-                      badge: _buildSectionBadge('01'),
+                      accentColor: t.lime,
+                      badge: _buildSectionBadge('REQ'),
                       children: [
                         BauhausTextField(
                           label: l10n.organizationNameHint.toUpperCase(),
                           controller: _nameController,
                           hintText: l10n.organizationNameHint,
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: l10n.tradingNameLabel.toUpperCase(),
                           controller: _tradingNameController,
                           hintText: l10n.enterTradingName,
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: l10n.taxIdAbn.toUpperCase(),
                           controller: _abnController,
@@ -557,50 +561,59 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                             LengthLimitingTextInputFormatter(11),
                           ],
                           suffixIcon: Padding(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(8),
                             child: _buildAbnBadge(),
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: BauhausDesign.space4),
+                    const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: l10n.contactDetails,
+                      title: '02 // ${l10n.contactDetails}',
                       icon: Icons.contact_mail_outlined,
-                      accentColor: TerminalTheme.secondary,
-                      badge: _buildSectionBadge('02'),
+                      accentColor: t.cobalt,
+                      badge: _buildSectionBadge('HQ'),
                       children: [
                         BauhausTextField(
                           label: l10n.emailAddressLabel.toUpperCase(),
                           controller: _emailController,
                           hintText: l10n.emailHint,
                           keyboardType: TextInputType.emailAddress,
-                          prefixIcon: Icon(Icons.email_outlined, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.email_outlined,
+                            size: 20,
+                          ),
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: l10n.phoneNumber.toUpperCase(),
                           controller: _phoneController,
                           hintText: l10n.phoneNumber,
                           keyboardType: TextInputType.phone,
-                          prefixIcon: Icon(Icons.phone_outlined, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.phone_outlined,
+                            size: 20,
+                          ),
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: l10n.websiteLabel.toUpperCase(),
                           controller: _websiteController,
                           hintText: 'example.com',
                           keyboardType: TextInputType.url,
-                          prefixIcon: Icon(Icons.public_outlined, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.public_outlined,
+                            size: 20,
+                          ),
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: l10n.addressLine1.toUpperCase(),
                           controller: _streetController,
                           hintText: l10n.enterStreetAddress,
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         Row(
                           children: [
                             Expanded(
@@ -610,7 +623,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                                 hintText: l10n.city,
                               ),
                             ),
-                            SizedBox(width: BauhausDesign.space4),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: BauhausTextField(
                                 label: l10n.postcodeLabel.toUpperCase(),
@@ -621,7 +634,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                             ),
                           ],
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: l10n.stateRegion.toUpperCase(),
                           controller: _stateController,
@@ -629,26 +642,26 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         ),
                       ],
                     ),
-                    SizedBox(height: BauhausDesign.space4),
+                    const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: l10n.banking,
+                      title: '03 // ${l10n.banking}',
                       icon: Icons.account_balance_outlined,
-                      accentColor: TerminalTheme.accent,
-                      badge: _buildSectionBadge('03'),
+                      accentColor: t.orange,
+                      badge: _buildSectionBadge('PAY'),
                       children: [
                         BauhausTextField(
                           label: l10n.bankNameLabel.toUpperCase(),
                           controller: _bankNameController,
                           hintText: l10n.enterBankName,
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: 'ACCOUNT NAME',
                           controller: _accountNameController,
                           hintText: 'Enter account name',
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         Row(
                           children: [
                             Expanded(
@@ -664,7 +677,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                                 inputFormatters: [_BsbInputFormatter()],
                               ),
                             ),
-                            SizedBox(width: BauhausDesign.space4),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: BauhausTextField(
                                 label: l10n.accountNoLabel.toUpperCase(),
@@ -682,114 +695,74 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                             ),
                           ],
                         ),
-                        SizedBox(height: BauhausDesign.space4),
-                        Container(
-                          padding: const EdgeInsets.all(BauhausDesign.space3),
-                          decoration: BoxDecoration(
-                            color: TerminalTheme.warning.withValues(
-                              alpha: 0.12,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              BauhausDesign.radiusSm,
-                            ),
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outline,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.warning_amber_rounded,
-                                color: TerminalTheme.warning,
-                                size: 20,
-                              ),
-                              SizedBox(width: BauhausDesign.space3),
-                              Expanded(
-                                child: Text(
-                                  l10n.bankingWarning,
-                                  style: TerminalTheme.textTheme(context)
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        const SizedBox(height: 14),
+                        TerminalNoticeBanner(
+                          message: l10n.bankingWarning,
+                          isError: false,
+                          label: 'WARN',
                         ),
                       ],
                     ),
-                    SizedBox(height: BauhausDesign.space4),
+                    const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: l10n.ndisRegistration,
+                      title: '04 // ${l10n.ndisRegistration}',
                       icon: Icons.medical_services_outlined,
-                      accentColor: TerminalTheme.info,
-                      badge: _buildSectionBadge('04'),
+                      accentColor: t.lime,
+                      badge: TerminalStatusChip(
+                        label: _ndisStatus,
+                        color: _ndisStatus == 'registered'
+                            ? t.lime
+                            : (_ndisStatus == 'applying' ? t.orange : t.muted),
+                        fontSize: 9,
+                      ),
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(BauhausDesign.space3),
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainer,
-                            borderRadius: BorderRadius.circular(
-                              BauhausDesign.radiusMd,
-                            ),
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
+                            color: t.panel,
+                            border: Border.all(color: t.line, width: 1),
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.registeredProvider.toUpperCase(),
-                                      style: TerminalTheme.textTheme(context)
-                                          .labelSmall
-                                          ?.copyWith(
-                                            color: TerminalTheme.secondary,
-                                            letterSpacing: 0.8,
-                                          ),
-                                    ),
-                                    SizedBox(height: BauhausDesign.space1),
-                                    Text(
-                                      l10n.isNdisRegistered,
-                                      style: TerminalTheme.textTheme(context)
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                  ],
+                              Text(
+                                l10n.registeredProvider.toUpperCase(),
+                                style: t.mono(
+                                  size: 10,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.isNdisRegistered,
+                                style: t.mono(
+                                  size: 11,
+                                  weight: FontWeight.w500,
+                                  color: t.muted,
+                                  height: 1.35,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         Text(
                           'REGISTRATION STATUS',
-                          style: TerminalTheme.neoMonoStyle(
-                            context,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.8,
                           ),
                         ),
-                        SizedBox(height: BauhausDesign.space2),
+                        const SizedBox(height: 8),
                         Wrap(
-                          spacing: BauhausDesign.space3,
-                          runSpacing: BauhausDesign.space3,
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
                             for (final entry in const [
                               ('registered', 'Registered'),
@@ -804,7 +777,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                               ),
                           ],
                         ),
-                        SizedBox(height: BauhausDesign.space4),
+                        const SizedBox(height: 14),
                         BauhausTextField(
                           label: 'EVIDENCE NOTE',
                           controller: _evidenceNoteController,
@@ -813,7 +786,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                           maxLines: 3,
                         ),
                         if (_ndisStatus == 'registered') ...[
-                          SizedBox(height: BauhausDesign.space4),
+                          const SizedBox(height: 14),
                           BauhausTextField(
                             label: l10n.registrationNumberLabel.toUpperCase(),
                             controller: _registrationNumberController,
@@ -827,7 +800,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                               LengthLimitingTextInputFormatter(8),
                             ],
                           ),
-                          SizedBox(height: BauhausDesign.space4),
+                          const SizedBox(height: 14),
                           InkWell(
                             onTap: () =>
                                 _selectDate(context, _expiryDateController),
@@ -838,9 +811,7 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                                 hintText: l10n.expiryDateHint,
                                 suffixIcon: Icon(
                                   Icons.calendar_today,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  color: t.muted,
                                 ),
                               ),
                             ),
@@ -848,45 +819,40 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         ],
                       ],
                     ),
-                    SizedBox(height: BauhausDesign.space8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: BauhausActionButton(
-                            text: l10n.cancelButton.toUpperCase(),
-                            onPressed: () => Navigator.pop(context),
-                            isOutlined: true,
-                            // `isOutlined` forces the background to
-                            // `colorScheme.surface`, so only the label/border
-                            // colour can be set. Passing a `backgroundColor` here
-                            // is silently discarded — which previously left
-                            // `surface` text on a `surface` fill.
-                            textColor: Theme.of(context).colorScheme.onSurface,
-                            isFullWidth: true,
-                          ),
-                        ),
-                        SizedBox(width: BauhausDesign.space3),
-                        Expanded(
-                          child: BauhausActionButton(
-                            text: l10n.saveChanges.toUpperCase(),
-                            onPressed: _loading ? null : _saveOrganization,
-                            isFullWidth: true,
-                            backgroundColor: TerminalTheme.primary,
-                            textColor: BauhausDesign.readableOnColor(
-                              TerminalTheme.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
             ),
+      bottomNavigationBar: TerminalBottomActionBar(
+        child: Row(
+          children: [
+            Expanded(
+              child: TerminalActionButton(
+                label: l10n.cancelButton,
+                outlined: true,
+                borderColor: t.line,
+                foreground: t.text,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: TerminalActionButton(
+                label: l10n.saveChanges,
+                isLoading: _loading,
+                background: t.lime,
+                onPressed: _loading ? null : _saveOrganization,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildEditHeader(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
     final organizationName =
         (_organization?['name'] ?? widget.organizationName ?? l10n.organization)
@@ -898,21 +864,15 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
         ? '------'
         : id.substring(0, id.length >= 6 ? 6 : id.length).toUpperCase();
 
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: TerminalTheme.secondary,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
+    return TerminalPanel(
+      borderColor: t.line,
+      borderWidth: 1.5,
+      stripeColor: t.lime,
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.all(14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -926,11 +886,8 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         height: 76,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Theme.of(context).colorScheme.surface,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 2,
-                          ),
+                          color: t.panel,
+                          border: Border.all(color: t.lime, width: 2),
                           image: _logoFile != null
                               ? DecorationImage(
                                   image: FileImage(_logoFile!),
@@ -946,80 +903,58 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
                         child: (_logoFile == null && _logoUrl == null)
                             ? Icon(
                                 Icons.business_rounded,
-                                size: 36,
-                                color: TerminalTheme.primary,
+                                size: 34,
+                                color: t.lime,
                               )
                             : null,
                       ),
                     ),
                     Container(
-                      width: 28,
-                      height: 28,
+                      width: 26,
+                      height: 26,
                       decoration: BoxDecoration(
-                        color: TerminalTheme.accent,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                        color: t.lime,
+                        border: Border.all(color: t.line, width: 1.5),
                       ),
                       alignment: Alignment.center,
                       child: Icon(
                         Icons.camera_alt_outlined,
-                        size: 14,
-                        color: BauhausDesign.readableOnColor(
-                          TerminalTheme.accent,
-                        ),
+                        size: 13,
+                        color: terminalInkOn(t.lime),
                       ),
                     ),
                   ],
                 ),
-                SizedBox(width: BauhausDesign.space3),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        organizationName,
-                        style: TerminalTheme.textTheme(context)
-                            .headlineMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.surface,
-                              fontWeight: FontWeight.w900,
-                            ),
+                        organizationName.toUpperCase(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 17,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 0.4,
+                        ),
                       ),
-                      SizedBox(height: BauhausDesign.space1),
+                      const SizedBox(height: 4),
                       Text(
                         l10n.tapToChangeLogo,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surface.withValues(alpha: 0.85),
-                            ),
+                        style: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                        ),
                       ),
-                      SizedBox(height: BauhausDesign.space2),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: BauhausDesign.space2,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusSm,
-                          ),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                        child: Text(
-                          'ID: $shortId',
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                color: TerminalTheme.secondary,
-                                letterSpacing: 0.8,
-                                fontWeight: FontWeight.w900,
-                              ),
-                        ),
+                      const SizedBox(height: 8),
+                      TerminalStatusChip(
+                        label: 'ID: $shortId',
+                        color: t.cobalt,
+                        fontSize: 9.5,
                       ),
                     ],
                   ),
@@ -1029,43 +964,33 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(BauhausDesign.radiusLg - 2),
-              ),
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-              ),
+              color: t.panel,
+              border: Border(top: BorderSide(color: t.line, width: 1.5)),
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.qr_code_2_outlined,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 18,
-                ),
-                SizedBox(width: BauhausDesign.space2),
+                Icon(Icons.qr_code_2_outlined, color: t.lime, size: 18),
+                const SizedBox(width: 8),
                 Text(
                   '${l10n.organizationCode.toUpperCase()}: ',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: TerminalTheme.primary,
-                        letterSpacing: 0.9,
-                      ),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.8,
+                  ),
                 ),
                 Expanded(
                   child: Text(
                     organizationCode,
-                    style: TerminalTheme.textTheme(context).headlineSmall
-                        ?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.4,
-                        ),
+                    style: t.mono(
+                      size: 13,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                      letterSpacing: 1.3,
+                    ),
                   ),
                 ),
               ],
@@ -1077,24 +1002,12 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
   }
 
   Widget _buildSectionBadge(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space2,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface),
-      ),
-      child: Text(
-        label,
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.6,
-        ),
-      ),
+    final t = TerminalTheme.forContext(context);
+    return TerminalStatusChip(
+      label: label,
+      color: t.muted,
+      fontSize: 9,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
     );
   }
 
@@ -1106,61 +1019,51 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
     required Color accentColor,
     Widget? badge,
   }) {
+    final t = TerminalTheme.forContext(context);
     return Container(
-      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
+        color: t.card,
+        border: Border.all(color: t.line, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(height: 9, color: accentColor),
+          Container(height: 3, width: double.infinity, color: accentColor),
           Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        // Sits inside the opaque card, so the card's hard
-                        // shadow cannot bleed through this translucent fill.
-                        color: accentColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusSm,
+                        color: accentColor.withValues(
+                          alpha: t.isLight ? 0.12 : 0.14,
                         ),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                        border: Border.all(color: accentColor, width: 1),
                       ),
-                      child: Icon(icon, color: accentColor, size: 20),
+                      child: Icon(icon, color: accentColor, size: 17),
                     ),
-                    SizedBox(width: BauhausDesign.space3),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.0,
-                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 13.5,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 0.7,
+                        ),
                       ),
                     ),
-                    if (badge != null) ...[
-                      SizedBox(width: BauhausDesign.space2),
-                      badge,
-                    ],
+                    if (badge != null) ...[const SizedBox(width: 8), badge],
                   ],
                 ),
-                SizedBox(height: BauhausDesign.space4),
+                const SizedBox(height: 14),
                 ...children,
               ],
             ),
@@ -1176,35 +1079,14 @@ class _OrganizationEditViewState extends ConsumerState<OrganizationEditView> {
   }
 
   Widget _buildAbnBadge() {
+    final t = TerminalTheme.forContext(context);
     final isValid = _isAbnLikelyValid;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: (isValid ? TerminalTheme.success : TerminalTheme.warning)
-            .withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isValid ? Icons.check_circle : Icons.info_outline,
-            color: isValid ? TerminalTheme.success : TerminalTheme.warning,
-            size: 12,
-          ),
-          SizedBox(width: 4),
-          Text(
-            isValid ? AppLocalizations.of(context)!.validBadge : 'CHECK',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
-      ),
+    final accent = isValid ? t.lime : t.orange;
+    return TerminalStatusChip(
+      label: isValid ? AppLocalizations.of(context)!.validBadge : 'CHECK',
+      color: accent,
+      fontSize: 9,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
     );
   }
 }

@@ -1,25 +1,26 @@
 import 'dart:async';
+
 import 'package:carenest/app/core/providers/app_providers.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:carenest/app/core/services/navigation_service.dart';
+import 'package:carenest/app/core/services/offline/offline_cache.dart';
+import 'package:carenest/app/core/services/offline/offline_outbox.dart';
+import 'package:carenest/app/core/services/timer_service.dart';
+import 'package:carenest/app/features/Appointment/widgets/shift_selection_dialog.dart';
 import 'package:carenest/app/features/client/models/client_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/notes/views/add_notes_view.dart';
+import 'package:carenest/app/features/realtime_portal/services/location_publisher.dart';
+import 'package:carenest/app/shared/utils/navigation_helper.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
-import 'package:carenest/app/core/services/timer_service.dart';
-import 'package:carenest/app/core/services/offline/offline_outbox.dart';
-import 'package:carenest/app/core/services/offline/offline_cache.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:carenest/app/core/services/navigation_service.dart';
-import 'package:carenest/app/shared/utils/navigation_helper.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import '../../notes/views/add_notes_view.dart';
-import 'package:carenest/app/features/realtime_portal/services/location_publisher.dart';
-import 'package:carenest/app/features/Appointment/widgets/shift_selection_dialog.dart';
-import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 const int kTimerDurationInSeconds = 8 * 60 * 60; // 8 hours
 
 class _ClientAndAppointmentDetailsBody extends ConsumerStatefulWidget {
@@ -49,7 +50,9 @@ class _ClientAndAppointmentDetailsState
   late final TimerService timerModel;
   bool isCurrentClient = true;
   bool isInitCompleted = false;
+  bool _loadedAppointmentDataFromCache = false;
   Map<String, dynamic>? _clientDetails;
+  String _workerDisplayName = 'Employee';
 
   // Animation controllers
   late AnimationController _fadeController;
@@ -64,10 +67,7 @@ class _ClientAndAppointmentDetailsState
   late Animation<double> _timerPulseAnimation;
 
   Map<String, dynamic>? get clientDetails => _clientDetails;
-
-  set clientDetails(Map<String, dynamic>? value) {
-    _clientDetails = value;
-  }
+  set clientDetails(Map<String, dynamic>? value) => _clientDetails = value;
 
   @override
   void initState() {
@@ -75,6 +75,7 @@ class _ClientAndAppointmentDetailsState
     apiMethod = ref.read(apiMethodProvider);
     _setupAnimations();
     timerModel = ref.read(timerServiceProvider);
+    _loadWorkerDisplayName();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncTimerWithServer();
@@ -97,8 +98,6 @@ class _ClientAndAppointmentDetailsState
                 : null;
           });
           _startAnimations();
-          // If the shift timer was restored after an app restart, resume
-          // publishing live location for the realtime portal.
           if (timerModel.isRunning &&
               timerModel.getTimerClientEmail() == widget.clientEmail) {
             final tracking = _resolveActiveTrackingAppointment();
@@ -114,8 +113,6 @@ class _ClientAndAppointmentDetailsState
           }
         })
         .catchError((Object error, StackTrace stack) {
-          // Never leave the screen on the loading spinner: fall back to the
-          // "no client data" state so the worker sees an outcome.
           debugPrint('Failed to load appointment details: $error');
           if (!mounted) return null;
           setState(() {
@@ -124,6 +121,85 @@ class _ClientAndAppointmentDetailsState
           });
           return null;
         });
+  }
+
+  Future<void> _loadWorkerDisplayName() async {
+    try {
+      final prefs = SharedPreferencesUtils();
+      await prefs.init();
+      final first = prefs.getString('firstName')?.trim() ?? '';
+      final last = prefs.getString('lastName')?.trim() ?? '';
+      final combined = '$first $last'.trim();
+      final fallback = prefs.getString('userName')?.trim() ?? '';
+      final chosen = combined.isNotEmpty
+          ? combined
+          : (fallback.isNotEmpty && !fallback.contains('@')
+                ? fallback
+                : 'Employee');
+      if (mounted && chosen != _workerDisplayName) {
+        setState(() => _workerDisplayName = chosen);
+      }
+    } catch (_) {}
+  }
+
+  String _clientDisplayName(Map<String, dynamic>? data) {
+    if (data == null) return 'Participant';
+    final first = (data['clientFirstName'] ?? '').toString().trim();
+    final last = (data['clientLastName'] ?? '').toString().trim();
+    final combined = '$first $last'.trim();
+    if (combined.isNotEmpty) return combined;
+    final name = (data['clientName'] ?? '').toString().trim();
+    if (name.isNotEmpty && !name.contains('@')) return name;
+    return 'Participant';
+  }
+
+  Map<dynamic, dynamic>? _findAssignedClientMap() {
+    final data = clientAndAppointmentData['data'];
+    if (data is! Map) return null;
+    final assigned = data['assignedClient'];
+    if (assigned is List) {
+      for (final entry in assigned) {
+        if (entry is Map && entry['clientEmail'] == widget.clientEmail) {
+          return entry;
+        }
+      }
+      return null;
+    }
+    if (assigned is Map) return assigned;
+    return null;
+  }
+
+  Map<String, dynamic>? _resolveFeaturedShift(
+    Map<dynamic, dynamic>? assignedClient,
+  ) {
+    if (assignedClient == null) return null;
+    final schedule = assignedClient['schedule'];
+    if (schedule is! List || schedule.isEmpty) return null;
+
+    final now = DateTime.now();
+    final today =
+        '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+
+    for (final entry in schedule) {
+      if (entry is Map && entry['date']?.toString() == today) {
+        return Map<String, dynamic>.from(entry);
+      }
+    }
+    final first = schedule.first;
+    return first is Map ? Map<String, dynamic>.from(first) : null;
+  }
+
+  double? _computeShiftDurationHours(String? startStr, String? endStr) {
+    if (startStr == null || endStr == null) return null;
+    final startParts = _parseTimeOfDay(startStr);
+    final endParts = _parseTimeOfDay(endStr);
+    if (startParts == null || endParts == null) return null;
+    final startMin = startParts['hour']! * 60 + startParts['minute']!;
+    var endMin = endParts['hour']! * 60 + endParts['minute']!;
+    if (endMin <= startMin) endMin += 24 * 60;
+    return (endMin - startMin) / 60.0;
   }
 
   Future<void> _syncTimerWithServer() async {
@@ -140,8 +216,7 @@ class _ClientAndAppointmentDetailsState
           serverTimer['startTime'].toString(),
         );
         if (startTime == null) return;
-        final currentTime = DateTime.now();
-        final elapsedSeconds = currentTime.difference(startTime).inSeconds;
+        final elapsedSeconds = DateTime.now().difference(startTime).inSeconds;
 
         timerService.setTimerClientEmail(
           (serverTimer['clientEmail'] ?? widget.clientEmail).toString(),
@@ -154,29 +229,25 @@ class _ClientAndAppointmentDetailsState
         timerService.stop();
       }
     } catch (e) {
-      // Timer sync is best-effort: a failed call must not crash the screen.
       debugPrint('Error syncing timer with server: $e');
     }
   }
 
   void _setupAnimations() {
     _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 500),
       vsync: this,
     );
-
     _slideController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 450),
       vsync: this,
     );
-
     _scaleController = AnimationController(
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 400),
       vsync: this,
     );
-
     _timerPulseController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1100),
       vsync: this,
     );
 
@@ -184,29 +255,22 @@ class _ClientAndAppointmentDetailsState
       begin: 0.0,
       end: 1.0,
     ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
-
     _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+        Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero).animate(
           CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
         );
-
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
+    _scaleAnimation = Tween<double>(begin: 0.96, end: 1.0).animate(
+      CurvedAnimation(parent: _scaleController, curve: Curves.easeOutCubic),
     );
-
-    _timerPulseAnimation = Tween<double>(begin: 1.0, end: 1.05).animate(
+    _timerPulseAnimation = Tween<double>(begin: 0.65, end: 1.0).animate(
       CurvedAnimation(parent: _timerPulseController, curve: Curves.easeInOut),
     );
   }
 
   void _startAnimations() {
     _fadeController.forward();
-    Future.delayed(const Duration(milliseconds: 200), () {
-      _slideController.forward();
-    });
-    Future.delayed(const Duration(milliseconds: 400), () {
-      _scaleController.forward();
-    });
+    _slideController.forward();
+    _scaleController.forward();
     _timerPulseController.repeat(reverse: true);
   }
 
@@ -221,37 +285,17 @@ class _ClientAndAppointmentDetailsState
 
   Future<void> updateTimerModel() async {
     if (timerModel.isRunning &&
-        timerModel.getTimerClientEmail().contains(
-          widget.clientEmail.toString(),
-        )) {
-      debugPrint(
-        "1 : ${widget.clientEmail} : ${timerModel.getTimerClientEmail()}",
-      );
-      //_stopTimer();
+        timerModel.getTimerClientEmail().contains(widget.clientEmail)) {
       timerModel.stop();
       timerModel.setTimerClientEmail(widget.clientEmail);
     } else if (timerModel.isRunning &&
         (widget.clientEmail != timerModel.getTimerClientEmail())) {
-      debugPrint("2");
       return;
     } else {
-      // Same empty-list hazard as getAppointmentData: the API returns
-      // `clientDetails: []` on 404/error, so `[0]` would throw RangeError.
-      final detailsList = clientAndAppointmentData['data']?['clientDetails'];
-      final firstDetail = detailsList is List && detailsList.isNotEmpty
-          ? detailsList.first
-          : null;
-      debugPrint(
-        "3: ${widget.clientEmail} : ${firstDetail is Map ? firstDetail['clientEmail'] : null}",
-      );
       timerModel.start();
-      // await _startTimer();
       timerModel.setTimerClientEmail(widget.clientEmail);
     }
   }
-
-  /// True when the shift details on screen came from the offline cache.
-  bool _loadedAppointmentDataFromCache = false;
 
   static bool _isNetworkErrorMessage(String? message) {
     final text = (message ?? '').toLowerCase();
@@ -282,13 +326,8 @@ class _ClientAndAppointmentDetailsState
     if (freshOk) {
       _loadedAppointmentDataFromCache = false;
       clientAndAppointmentData = fresh;
-      await OfflineCache.writeJson(
-        cacheKey,
-        Map<String, dynamic>.from(fresh),
-      );
+      await OfflineCache.writeJson(cacheKey, Map<String, dynamic>.from(fresh));
     } else {
-      // Offline / network failure: fall back to the last cached shift details
-      // so the worker can still see the client and end the shift.
       final cached = await OfflineCache.readJson(cacheKey);
       if (cached != null && cached.data['data']?['clientDetails'] is List) {
         _loadedAppointmentDataFromCache = true;
@@ -299,9 +338,6 @@ class _ClientAndAppointmentDetailsState
       }
     }
 
-    // The API returns an empty clientDetails list on 404/error. Indexing it
-    // blindly threw a RangeError inside initState, which left the spinner
-    // running forever.
     final detailsList = clientAndAppointmentData['data']?['clientDetails'];
     final firstDetails = detailsList is List && detailsList.isNotEmpty
         ? detailsList.first
@@ -315,15 +351,9 @@ class _ClientAndAppointmentDetailsState
             firstDetails['clientEmail'] == widget.clientEmail;
       });
     }
-    debugPrint(
-      'client apt det for ${widget.clientEmail}: '
-      '${firstDetails == null ? 'no client details' : firstDetails['clientEmail']}',
-    );
     return clientAndAppointmentData;
   }
 
-  /// Retry the details load after a failure so the worker isn't stuck on an
-  /// empty screen.
   Future<void> _retryLoadAppointmentData() async {
     setState(() => isInitCompleted = false);
     try {
@@ -349,7 +379,6 @@ class _ClientAndAppointmentDetailsState
   }
 
   Future<dynamic> _startTimer(TimerService timerService) async {
-    // Check if another timer is already running
     if (!timerService.canStartTimer(widget.userEmail, widget.clientEmail)) {
       final activeTimer = timerService.getActiveTimerInfo();
       _showTimerConflictDialog(
@@ -360,7 +389,6 @@ class _ClientAndAppointmentDetailsState
     }
 
     try {
-      // Get organizationId from SharedPreferences
       final sharedPrefs = SharedPreferencesUtils();
       await sharedPrefs.init();
       final organizationId = sharedPrefs.getString('organizationId');
@@ -395,16 +423,12 @@ class _ClientAndAppointmentDetailsState
         );
       }
 
-      // Start the surface-persistent timer
       final success = await timerService.startTimer(
         widget.userEmail,
         widget.clientEmail,
       );
 
       if (success) {
-        debugPrint(
-          "Timer started successfully for ${widget.userEmail} - ${widget.clientEmail}",
-        );
         if (queuedClockInOffline && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -425,12 +449,10 @@ class _ClientAndAppointmentDetailsState
           );
         }
         return true;
-      } else {
-        debugPrint("Failed to start timer - another timer is running");
-        return false;
       }
+      return false;
     } catch (e) {
-      debugPrint("Error starting timer: $e");
+      debugPrint('Error starting timer: $e');
       return false;
     }
   }
@@ -438,7 +460,6 @@ class _ClientAndAppointmentDetailsState
   Future<void> _stopTimer(TimerService timerService) async {
     String? organizationId;
     try {
-      // Get organizationId from SharedPreferences
       final sharedPrefs = SharedPreferencesUtils();
       await sharedPrefs.init();
       organizationId = sharedPrefs.getString('organizationId');
@@ -446,18 +467,10 @@ class _ClientAndAppointmentDetailsState
       await apiMethod.stopTimer(
         userEmail: widget.userEmail,
         organizationId: organizationId,
-        // The end-shift flow immediately calls setWorkedTime, which persists
-        // the single worked-time row linked to the selected shift. Letting the
-        // stop endpoint also write one double-counted the shift in payroll and
-        // analytics.
         persistWorkedTime: false,
       );
-      debugPrint("Timer stopped successfully");
     } catch (e) {
-      // The worked-time save is the source of truth and is queued separately
-      // when offline. Always stop the local clock so the worker does not keep
-      // accruing time (and accidentally save the shift twice) after ending it.
-      debugPrint("Error stopping server timer: $e");
+      debugPrint('Error stopping server timer: $e');
       final connectivity = await Connectivity().checkConnectivity();
       final offline = !connectivity.any(
         (result) => result != ConnectivityResult.none,
@@ -480,19 +493,9 @@ class _ClientAndAppointmentDetailsState
     }
   }
 
-  /// Appointment id of the shift being clocked into, matching the ids used by
-  /// the realtime portal (schedule item `_id`, else `<assignmentId>_<index>`).
   String? _resolveActiveTrackingAppointment() {
-    final data = clientAndAppointmentData['data'];
-    if (data is! Map) return null;
-    dynamic assigned = data['assignedClient'];
-    if (assigned is List) {
-      assigned = assigned.firstWhere(
-        (c) => c is Map && c['clientEmail'] == widget.clientEmail,
-        orElse: () => null,
-      );
-    }
-    if (assigned is! Map) return null;
+    final assigned = _findAssignedClientMap();
+    if (assigned == null) return null;
 
     final assignmentId = (assigned['_id'] ?? assigned['id'] ?? '').toString();
     final schedule = assigned['schedule'];
@@ -504,8 +507,6 @@ class _ClientAndAppointmentDetailsState
           '${now.day.toString().padLeft(2, '0')}';
       final nowMinutes = now.hour * 60 + now.minute;
 
-      // Prefer today's slot whose window covers now (local wall clock); fall
-      // back to the first slot dated today, then the first slot.
       var index = -1;
       for (var i = 0; i < schedule.length; i++) {
         final item = schedule[i];
@@ -514,10 +515,9 @@ class _ClientAndAppointmentDetailsState
         final end = _parseMinutesOfDay(item['endTime']);
         if (start == null || end == null) continue;
         final endAdjusted = end <= start ? end + 24 * 60 : end;
-        final nowAdjusted =
-            nowMinutes < start && endAdjusted > 24 * 60
-                ? nowMinutes + 24 * 60
-                : nowMinutes;
+        final nowAdjusted = nowMinutes < start && endAdjusted > 24 * 60
+            ? nowMinutes + 24 * 60
+            : nowMinutes;
         if (nowAdjusted >= start && nowAdjusted <= endAdjusted) {
           index = i;
           break;
@@ -539,9 +539,9 @@ class _ClientAndAppointmentDetailsState
   }
 
   int? _parseMinutesOfDay(dynamic value) {
-    final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(
-      (value ?? '').toString().trim(),
-    );
+    final match = RegExp(
+      r'^(\d{1,2}):(\d{2})',
+    ).firstMatch((value ?? '').toString().trim());
     if (match == null) return null;
     final hours = int.tryParse(match.group(1)!);
     final minutes = int.tryParse(match.group(2)!);
@@ -555,96 +555,51 @@ class _ClientAndAppointmentDetailsState
     String? activeUserEmail,
     String? activeClientEmail,
   ) {
+    final isSameWorker = activeUserEmail == widget.userEmail;
+    final isSameClient = activeClientEmail == widget.clientEmail;
+    final t = TerminalTheme.forContext(context);
+
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'TIMER ALREADY RUNNING',
-                  style: TerminalTheme.display(
-                    weight: FontWeight.bold,
-                    size: 20,
-                    color: TerminalTheme.primary,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                Text(
-                  'A timer is already running for:\n'
-                  'User: ${activeUserEmail ?? 'Unknown'}\n'
-                  'Client: ${activeClientEmail ?? 'Unknown'}\n\n'
-                  'Please stop the current timer before starting a new one.',
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.outline,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1.5,
-                    ),
-                    boxShadow: const [],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          'OK',
-                          textAlign: TextAlign.center,
-                          style: TerminalTheme.display(
-                            color: Theme.of(context).colorScheme.surface,
-                            weight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.danger,
+        icon: Icons.timer_off_outlined,
+        title: const Text('TIMER ALREADY RUNNING'),
+        content: Text(
+          'An active shift timer is currently running for '
+          '${isSameWorker ? _workerDisplayName : 'another worker'} '
+          'and ${isSameClient ? _clientDisplayName(clientDetails) : 'another participant'}.\n\n'
+          'Please stop the current timer before starting a new shift.',
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w500,
+            color: t.text,
+            height: 1.45,
           ),
-        );
-      },
+        ),
+        actions: [
+          TerminalActionButton(
+            label: 'OK',
+            expand: false,
+            height: 40,
+            background: t.lime,
+            foreground: terminalInkOn(t.lime),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+        ],
+      ),
     );
   }
 
   Future<void> _setWorkedTime({int? elapsedSeconds}) async {
     final int seconds = elapsedSeconds ?? timerModel.elapsedSeconds;
     final formattedTime = _formatTime(seconds);
-    bool success = false;
-    bool shouldRetry = true;
+    var success = false;
+    var shouldRetry = true;
     Map<String, dynamic>? pendingSave;
 
     while (shouldRetry && !success) {
       try {
-        // Refresh before showing the shift picker when possible. Offline, the
-        // details screen already has the shift data loaded; keep using it so
-        // the end-of-shift flow can still queue a save.
         final previousData = Map<String, dynamic>.from(
           clientAndAppointmentData,
         );
@@ -662,8 +617,6 @@ class _ClientAndAppointmentDetailsState
             previousData['data'] != null &&
             previousData['data']['assignedClient'] != null;
         if (!refreshedHasClient && previousHasClient) {
-          // A failed network load can replace the payload with an error map.
-          // Put the already-rendered shift data back before selecting a shift.
           clientAndAppointmentData = previousData;
         }
 
@@ -681,15 +634,13 @@ class _ClientAndAppointmentDetailsState
         );
 
         if (selectedShiftIndex == null) {
-          // User cancelled shift selection. Ask if they want to resume the timer or exit.
           final resume = await _showResumeTimerDialog();
           if (resume == true) {
             await _resumeTimer(seconds);
           }
-          return; // Exit setWorkedTime flow
+          return;
         }
 
-        // Extract shift details
         final assignedClient =
             clientAndAppointmentData['data']['assignedClient'];
         Map<String, dynamic>? currentClient;
@@ -713,7 +664,6 @@ class _ClientAndAppointmentDetailsState
         String? shiftStartTime;
         String? shiftEndTime;
         dynamic shiftBreak;
-        // Milestone 3.3: Capture shiftType to check for sleepover disturbance
         String? shiftType;
 
         if (currentClient['schedule'] != null &&
@@ -729,11 +679,10 @@ class _ClientAndAppointmentDetailsState
             shiftType = schedule['shiftType']?.toString();
           }
         } else {
-          // Fallback to legacy format
-          List<dynamic> dates = currentClient['dateList'] ?? [];
-          List<dynamic> startTimes = currentClient['startTimeList'] ?? [];
-          List<dynamic> endTimes = currentClient['endTimeList'] ?? [];
-          List<dynamic> breaks = currentClient['breakList'] ?? [];
+          final dates = (currentClient['dateList'] as List?) ?? [];
+          final startTimes = (currentClient['startTimeList'] as List?) ?? [];
+          final endTimes = (currentClient['endTimeList'] as List?) ?? [];
+          final breaks = (currentClient['breakList'] as List?) ?? [];
 
           if (selectedShiftIndex >= 0 && selectedShiftIndex < dates.length) {
             shiftDate = dates[selectedShiftIndex]?.toString();
@@ -743,7 +692,6 @@ class _ClientAndAppointmentDetailsState
           }
         }
 
-        // Confirm details with user first
         final confirmChoice = await _showConfirmShiftDialog({
           'date': shiftDate,
           'startTime': shiftStartTime,
@@ -752,20 +700,17 @@ class _ClientAndAppointmentDetailsState
         });
 
         if (confirmChoice == 'cancel') {
-          // Keep timer running
           return;
         } else if (confirmChoice == 'reselect') {
-          continue; // Loop back to shift selection
+          continue;
         }
 
         // Milestone 3.3: SCHADS Clause 25.7 Sleepover Disturbance Check
-        // If the selected shift is a sleepover, check if the worker was disturbed.
         List<Map<String, dynamic>>? disturbances;
-        bool convertedToActiveNight = false;
+        var convertedToActiveNight = false;
         if (shiftType == 'sleepover') {
           final disturbanceResult = await _showSleepoverDisturbanceDialog();
           if (disturbanceResult == null) {
-            // Worker chose to cancel or back out of clock-out
             return;
           }
           final rawDist = disturbanceResult['disturbances'];
@@ -778,7 +723,6 @@ class _ClientAndAppointmentDetailsState
               disturbanceResult['convertedToActiveNight'] == true;
         }
 
-        // If confirmed, stop the timer first!
         await _stopTimer(timerModel);
 
         pendingSave = {
@@ -790,7 +734,6 @@ class _ClientAndAppointmentDetailsState
           'shiftStartTime': shiftStartTime,
           'shiftEndTime': shiftEndTime,
           'shiftBreak': shiftBreak,
-          // Milestone 3.3 fields for offline queue and server payload
           'shiftType': shiftType,
           'disturbances': disturbances,
           'convertedToActiveNight': convertedToActiveNight,
@@ -808,7 +751,6 @@ class _ClientAndAppointmentDetailsState
           shiftEndTime: shiftEndTime,
           shiftBreak: shiftBreak,
           clientRequestId: pendingSave['clientRequestId'] as String?,
-          // Milestone 3.3 parameters
           shiftType: shiftType,
           disturbances: disturbances,
           convertedToActiveNight: convertedToActiveNight,
@@ -816,15 +758,11 @@ class _ClientAndAppointmentDetailsState
 
         if (response != null) {
           success = true;
-          // Update local data with response
           setState(() {
             if (response is Map) {
               clientAndAppointmentData = response;
-            } else {
-              _loadClientData();
             }
           });
-
           await _loadClientData();
 
           if (mounted) {
@@ -899,14 +837,12 @@ class _ClientAndAppointmentDetailsState
       await sharedPrefs.init();
       final organizationId = sharedPrefs.getString('organizationId');
 
-      // Start the timer on backend
       await apiMethod.startTimer(
         userEmail: widget.userEmail,
         clientEmail: widget.clientEmail,
         organizationId: organizationId,
       );
 
-      // Start the timer locally with the subtract duration to maintain correct elapsed seconds
       final success = await timerModel.startTimer(
         widget.userEmail,
         widget.clientEmail,
@@ -935,416 +871,199 @@ class _ClientAndAppointmentDetailsState
     }
   }
 
-  Future<String?> _showConfirmShiftDialog(Map<String, dynamic> shift) async {
+  Future<String?> _showConfirmShiftDialog(Map<String, dynamic> shift) {
+    final t = TerminalTheme.forContext(context);
     return showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.info,
+        icon: Icons.event_available_outlined,
+        title: const Text('CONFIRM SHIFT ASSOCIATION'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Link this completed shift to the scheduled window below?',
+              style: t.mono(
+                size: 12,
+                weight: FontWeight.w500,
+                color: t.text,
+                height: 1.4,
               ),
-              boxShadow: const [],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'CONFIRM SHIFT ASSOCIATION',
-                  style: TerminalTheme.display(
-                    weight: FontWeight.bold,
-                    size: 20,
-                    color: TerminalTheme.secondary,
-                    letterSpacing: 1.0,
+            const SizedBox(height: 12),
+            TerminalPanel(
+              color: t.card,
+              borderColor: t.line,
+              stripeColor: t.cobalt,
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'DATE: ${shift['date'] ?? 'N/A'}',
+                    style: t
+                        .mono(size: 11.5, weight: FontWeight.w800)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                Text(
-                  'Are you sure you want to end your shift and link it to this scheduled shift?\n\n'
-                  'Date: ${shift['date']}\n'
-                  'Time: ${shift['startTime']} - ${shift['endTime']}\n'
-                  'Break: ${shift['break'] ?? 'None'}',
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                    height: 1.4,
+                  const SizedBox(height: 4),
+                  Text(
+                    'TIME: ${shift['startTime'] ?? 'N/A'} - ${shift['endTime'] ?? 'N/A'}',
+                    style: t
+                        .mono(
+                          size: 11.5,
+                          weight: FontWeight.w700,
+                          color: t.lime,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.success,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => Navigator.of(context).pop('confirm'),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'CONFIRM',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.accent,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => Navigator.of(context).pop('reselect'),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'RE-SELECT',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1.5,
-                    ),
-                    boxShadow: const [],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).pop('cancel'),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          'CANCEL & KEEP TIMER RUNNING',
-                          textAlign: TextAlign.center,
-                          style: TerminalTheme.display(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            weight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'BREAK: ${shift['break'] ?? 'None'}',
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w600,
+                      color: t.muted,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+          ],
+        ),
+        actions: [
+          TerminalActionButton(
+            label: 'CANCEL & KEEP RUNNING',
+            outlined: true,
+            expand: false,
+            height: 38,
+            onPressed: () => Navigator.of(dialogContext).pop('cancel'),
           ),
-        );
-      },
+          TerminalActionButton(
+            label: 'RE-SELECT',
+            expand: false,
+            height: 38,
+            background: t.orange,
+            foreground: terminalInkOn(t.orange),
+            onPressed: () => Navigator.of(dialogContext).pop('reselect'),
+          ),
+          TerminalActionButton(
+            label: 'CONFIRM',
+            expand: false,
+            height: 38,
+            background: t.lime,
+            foreground: terminalInkOn(t.lime),
+            onPressed: () => Navigator.of(dialogContext).pop('confirm'),
+          ),
+        ],
+      ),
     );
   }
 
-  Future<bool?> _showResumeTimerDialog() async {
+  Future<bool?> _showResumeTimerDialog() {
+    final t = TerminalTheme.forContext(context);
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'RESUME TIMER?',
-                  style: TerminalTheme.display(
-                    weight: FontWeight.bold,
-                    size: 20,
-                    color: TerminalTheme.primary,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                Text(
-                  'You cancelled ending the shift. Do you want to resume the timer where it left off?',
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.success,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => Navigator.of(context).pop(true),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'RESUME TIMER',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainer,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => Navigator.of(context).pop(false),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'DISCARD TIMER',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.play_arrow,
+        title: const Text('RESUME TIMER?'),
+        content: Text(
+          'You cancelled ending the shift. Resume the timer where it left off?',
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w500,
+            color: t.text,
+            height: 1.45,
           ),
-        );
-      },
+        ),
+        actions: [
+          TerminalActionButton(
+            label: 'DISCARD TIMER',
+            outlined: true,
+            expand: false,
+            height: 38,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+          TerminalActionButton(
+            label: 'RESUME TIMER',
+            expand: false,
+            height: 38,
+            background: t.lime,
+            foreground: terminalInkOn(t.lime),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+      ),
     );
   }
 
-  Future<String?> _showInvalidShiftDialog(String errorMessage) async {
+  Future<String?> _showInvalidShiftDialog(String errorMessage) {
+    final t = TerminalTheme.forContext(context);
     return showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.danger,
+        icon: Icons.error_outline,
+        title: const Text('SHIFT DETAILS INVALID'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TerminalNoticeBanner(
+              message: errorMessage,
+              isError: true,
+              label: 'ERROR',
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Please select the correct shift, or resume the timer.',
+              style: t.mono(
+                size: 12,
+                weight: FontWeight.w500,
+                color: t.text,
+                height: 1.4,
               ),
-              boxShadow: const [],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'SHIFT DETAILS INVALID',
-                  style: TerminalTheme.display(
-                    weight: FontWeight.bold,
-                    size: 20,
-                    color: TerminalTheme.primary,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                Text(
-                  'Selected shift is invalid.\n\nError: $errorMessage\n\n'
-                  'Please select the correct shift, or resume the timer.',
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.accent,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1.5,
-                    ),
-                    boxShadow: const [],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).pop('reselect'),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          'RE-SELECT CORRECT SHIFT',
-                          textAlign: TextAlign.center,
-                          style: TerminalTheme.display(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            weight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.success,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => Navigator.of(context).pop('resume'),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'RESUME TIMER',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainer,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => Navigator.of(context).pop('cancel'),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'DISCARD TIMER',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          ],
+        ),
+        actions: [
+          TerminalActionButton(
+            label: 'DISCARD',
+            outlined: true,
+            expand: false,
+            height: 38,
+            onPressed: () => Navigator.of(dialogContext).pop('cancel'),
           ),
-        );
-      },
+          TerminalActionButton(
+            label: 'RESUME TIMER',
+            expand: false,
+            height: 38,
+            background: t.cobalt,
+            foreground: terminalInkOn(t.cobalt),
+            onPressed: () => Navigator.of(dialogContext).pop('resume'),
+          ),
+          TerminalActionButton(
+            label: 'RE-SELECT SHIFT',
+            expand: false,
+            height: 38,
+            background: t.orange,
+            foreground: terminalInkOn(t.orange),
+            onPressed: () => Navigator.of(dialogContext).pop('reselect'),
+          ),
+        ],
+      ),
     );
   }
 
-  // Update the _loadClientData method to handle errors better
   Future<void> _loadClientData() async {
     try {
       final response = await apiMethod.getClientAndAppointmentData(
@@ -1356,7 +1075,6 @@ class _ClientAndAppointmentDetailsState
         setState(() {
           if (response != null && response is Map) {
             clientAndAppointmentData = response;
-            // Also update clientDetails if needed
             clientDetails =
                 clientAndAppointmentData['data']?['clientDetails']
                         ?.isNotEmpty ==
@@ -1368,158 +1086,123 @@ class _ClientAndAppointmentDetailsState
       }
     } catch (e) {
       debugPrint('Error loading client data: $e');
-      // Don't throw the error, just log it
     }
   }
 
   /// Milestone 3.3: SCHADS Clause 25.7 Sleepover disturbance prompt dialog.
-  /// Prompts the support worker on clock-out if they experienced disturbance during
-  /// a sleepover shift. If cumulative disturbance exceeds 60 minutes, flags the shift
-  /// to convert to Active Night hourly billing and payroll.
   Future<Map<String, dynamic>?> _showSleepoverDisturbanceDialog() async {
     final l10n = AppLocalizations.of(context)!;
-    int durationMinutes = 0;
+    var durationMinutes = 0;
     final reasonController = TextEditingController();
-    bool hadDisturbance = false;
+    var hadDisturbance = false;
 
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
+          final t = TerminalTheme.forContext(context);
           final isConverted = hadDisturbance && durationMinutes > 60;
-          return AlertDialog(
-            backgroundColor: Theme.of(context).colorScheme.surface,
-            shape: const RoundedRectangleBorder(
-              side: BorderSide(color: TerminalTheme.neutral, width: 2),
-            ),
-            title: Text(
-              l10n.sleepoverCheckTitle,
-              style: TerminalTheme.display(
-                weight: FontWeight.bold,
-                size: 18,
-                letterSpacing: 1.0,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.sleepoverDisturbanceQuestion,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+          return BauhausDialog(
+            tone: BauhausDialogTone.info,
+            icon: Icons.nightlight_outlined,
+            title: Text(l10n.sleepoverCheckTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.sleepoverDisturbanceQuestion,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w500,
+                    color: t.text,
+                    height: 1.4,
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: !hadDisturbance
-                                ? TerminalTheme.primary.withValues(alpha: 0.15)
-                                : null,
-                            side: BorderSide(
-                              color: !hadDisturbance
-                                  ? TerminalTheme.primary
-                                  : Theme.of(context).colorScheme.outline,
-                              width: 1.5,
-                            ),
-                          ),
-                          onPressed: () =>
-                              setDialogState(() => hadDisturbance = false),
-                          child: Text(l10n.sleepoverNoQuiet),
-                        ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.sleepoverNoQuiet,
+                        uppercase: false,
+                        outlined: hadDisturbance,
+                        height: 40,
+                        background: !hadDisturbance ? t.lime : null,
+                        foreground: !hadDisturbance
+                            ? terminalInkOn(t.lime)
+                            : t.text,
+                        borderColor: !hadDisturbance ? t.lime : t.line,
+                        onPressed: () =>
+                            setDialogState(() => hadDisturbance = false),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: hadDisturbance
-                                ? TerminalTheme.warning.withValues(alpha: 0.2)
-                                : null,
-                            side: BorderSide(
-                              color: hadDisturbance
-                                  ? TerminalTheme.warning
-                                  : Theme.of(context).colorScheme.outline,
-                              width: 1.5,
-                            ),
-                          ),
-                          onPressed: () =>
-                              setDialogState(() => hadDisturbance = true),
-                          child: Text(l10n.sleepoverYesDisturbed),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (hadDisturbance) ...[
-                    const SizedBox(height: 16),
-                    TextField(
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: l10n.sleepoverDisturbanceMinutes,
-                        border: const OutlineInputBorder(),
-                        hintText: l10n.sleepoverMinutesHint,
-                      ),
-                      onChanged: (val) {
-                        setDialogState(() {
-                          durationMinutes = int.tryParse(val.trim()) ?? 0;
-                        });
-                      },
                     ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.sleepoverYesDisturbed,
+                        uppercase: false,
+                        outlined: !hadDisturbance,
+                        height: 40,
+                        background: hadDisturbance ? t.orange : null,
+                        foreground: hadDisturbance
+                            ? terminalInkOn(t.orange)
+                            : t.text,
+                        borderColor: hadDisturbance ? t.orange : t.line,
+                        onPressed: () =>
+                            setDialogState(() => hadDisturbance = true),
+                      ),
+                    ),
+                  ],
+                ),
+                if (hadDisturbance) ...[
+                  const SizedBox(height: 14),
+                  BauhausTextField(
+                    label: l10n.sleepoverDisturbanceMinutes,
+                    labelInside: true,
+                    hintText: l10n.sleepoverMinutesHint,
+                    keyboardType: TextInputType.number,
+                    onChanged: (val) {
+                      setDialogState(() {
+                        durationMinutes = int.tryParse(val.trim()) ?? 0;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  BauhausTextField(
+                    controller: reasonController,
+                    label: l10n.sleepoverDisturbanceReason,
+                    hintText: l10n.sleepoverDisturbanceReasonHint,
+                    maxLines: 2,
+                  ),
+                  if (isConverted) ...[
                     const SizedBox(height: 12),
-                    TextField(
-                      controller: reasonController,
-                      decoration: InputDecoration(
-                        labelText: l10n.sleepoverDisturbanceReason,
-                        border: const OutlineInputBorder(),
-                        hintText: l10n.sleepoverDisturbanceReasonHint,
-                      ),
-                      maxLines: 2,
+                    TerminalNoticeBanner(
+                      message: l10n.sleepoverConversionWarning,
+                      isError: false,
+                      label: 'SCHADS',
                     ),
-                    if (isConverted) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.warning.withValues(alpha: 0.15),
-                          border: Border.all(color: TerminalTheme.warning),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.warning_amber_rounded,
-                              color: TerminalTheme.warning,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                l10n.sleepoverConversionWarning,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
                   ],
                 ],
-              ),
+              ],
             ),
             actions: [
-              TextButton(
+              TerminalActionButton(
+                label: l10n.cancel,
+                uppercase: false,
+                outlined: true,
+                expand: false,
+                height: 38,
                 onPressed: () => Navigator.of(dialogContext).pop(null),
-                child: Text(l10n.cancel),
               ),
-              FilledButton(
+              TerminalActionButton(
+                label: l10n.confirm,
+                uppercase: false,
+                expand: false,
+                height: 38,
+                background: t.lime,
+                foreground: terminalInkOn(t.lime),
                 onPressed: () {
                   final disturbances = hadDisturbance && durationMinutes > 0
                       ? [
@@ -1538,15 +1221,12 @@ class _ClientAndAppointmentDetailsState
                     'convertedToActiveNight': isConverted,
                   });
                 },
-                child: Text(l10n.confirm),
               ),
             ],
           );
         },
       ),
     );
-    // Note: Do not manually call reasonController.dispose() synchronously here;
-    // the dialog route exit transition may still be active and rebuild the TextField.
     return result;
   }
 
@@ -1557,7 +1237,7 @@ class _ClientAndAppointmentDetailsState
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
-    DateTime shiftStart = now;
+    var shiftStart = now;
     if (shift['date'] != null && shift['startTime'] != null) {
       final parsedDate = DateTime.tryParse(shift['date'].toString());
       if (parsedDate != null) {
@@ -1578,490 +1258,275 @@ class _ClientAndAppointmentDetailsState
     final noticeController = TextEditingController(
       text: noticeHours.toStringAsFixed(1),
     );
-    String reason = 'NSCC';
-    bool isSaving = false;
+    var reason = 'NSCC';
+    var isSaving = false;
     String? error;
 
     await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          shape: const RoundedRectangleBorder(
-            side: BorderSide(color: TerminalTheme.neutral, width: 2),
-          ),
-          title: Text(
-            l10n.cancelAndBill,
-            style: TerminalTheme.display(
-              weight: FontWeight.bold,
-              size: 18,
-              letterSpacing: 1.0,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${clientDetails?['clientFirstName'] ?? l10n.participantFallback} · ${shift['date']} ${shift['startTime']}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: reason,
-                decoration: InputDecoration(
-                  labelText: l10n.cancellationReason,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: 'NSCC',
-                    child: Text(l10n.nsccShortNotice),
-                  ),
-                  DropdownMenuItem(
-                    value: 'NSDH',
-                    child: Text(l10n.nsdhDidNotShow),
-                  ),
-                ],
-                onChanged: isSaving
-                    ? null
-                    : (value) => setDialogState(() => reason = value ?? 'NSCC'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: noticeController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.noticeHours,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              if (error != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: isSaving
-                  ? null
-                  : () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: isSaving
-                  ? null
-                  : () async {
-                      setDialogState(() {
-                        isSaving = true;
-                        error = null;
-                      });
-                      try {
-                        final response = await apiMethod
-                            .createCancellationCharge(
-                              shiftId: shiftId,
-                              reason: reason,
-                              noticeHours: double.tryParse(
-                                noticeController.text.trim(),
-                              ),
-                            );
-                        if (!dialogContext.mounted) return;
-                        if (response['success'] == true) {
-                          Navigator.of(dialogContext).pop(true);
-                          final data = response['data'];
-                          final billable = data is Map
-                              ? data['billable']
-                              : null;
-                          final amount = data is Map
-                              ? (data['amount'] as num?)?.toDouble()
-                              : null;
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  billable == true
-                                      ? 'Cancellation fee invoiced'
-                                            '${amount != null ? ' · \$${amount.toStringAsFixed(2)}' : ''}.'
-                                      : response['message']?.toString() ??
-                                            'Shift cancelled. No fee applied.',
-                                ),
-                              ),
-                            );
-                            await _loadClientData();
-                          }
-                        } else {
-                          setDialogState(() {
-                            isSaving = false;
-                            error =
-                                response['message']?.toString() ??
-                                l10n.cancellationBillingFailed;
-                          });
-                        }
-                      } catch (e) {
-                        setDialogState(() {
-                          isSaving = false;
-                          error = e.toString();
-                        });
-                      }
-                    },
-              child: Text(l10n.billCancellation),
-            ),
-          ],
-        ),
-      ),
-    );
-    // Note: Do not manually call noticeController.dispose() synchronously here;
-    // the dialog route exit transition may still be active and rebuild the TextField.
-  }
-
-  Future<void> _showSwapOfferDialog(Map<String, dynamic> shift) async {
-    final reasonController = TextEditingController();
-    String urgency = 'Medium';
-    String? error;
-
-    await showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Column(
+        builder: (context, setDialogState) {
+          final t = TerminalTheme.forContext(context);
+          final clientName = _clientDisplayName(clientDetails);
+          return BauhausDialog(
+            tone: BauhausDialogTone.danger,
+            icon: Icons.cancel_outlined,
+            title: Text(l10n.cancelAndBill.toUpperCase()),
+            content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'OFFER SHIFT SWAP',
-                  style: TerminalTheme.display(
-                    weight: FontWeight.bold,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                Text(
-                  '${shift['date']} (${shift['startTime']} - ${shift['endTime']})',
-                  style: TerminalTheme.mono(
-                    weight: FontWeight.bold,
-                    size: 14,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                DropdownButtonFormField<String>(
-                  initialValue: urgency,
-                  dropdownColor: Theme.of(context).colorScheme.surface,
-                  iconEnabledColor: Theme.of(
-                    context,
-                  ).colorScheme.onSurfaceVariant,
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                  ),
-                  decoration: BauhausDesign.inputDecoration(context, 'Urgency')
+                  '$clientName · ${shift['date']} ${shift['startTime']}',
+                  style: t
+                      .mono(size: 12, weight: FontWeight.w800, color: t.text)
                       .copyWith(
-                        labelText: 'URGENCY',
-                        labelStyle: TerminalTheme.display(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          weight: FontWeight.bold,
-                          size: 12,
-                          letterSpacing: 0.5,
-                        ),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                  items: ['Low', 'Medium', 'High']
-                      .map(
-                        (e) => DropdownMenuItem(
-                          value: e,
-                          child: Text(
-                            e,
-                            style: TerminalTheme.display(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              size: 14,
-                            ),
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) => setState(() => urgency = v!),
                 ),
-                const SizedBox(height: BauhausDesign.space3),
-                TextField(
-                  controller: reasonController,
-                  decoration: BauhausDesign.inputDecoration(context, 'Reason')
-                      .copyWith(
-                        labelText: 'REASON',
-                        labelStyle: TerminalTheme.display(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          weight: FontWeight.bold,
-                          size: 12,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                  maxLines: 2,
-                ),
-                if (error != null) ...[
-                  const SizedBox(height: BauhausDesign.space2),
-                  Text(
-                    error!,
-                    style: const TextStyle(color: TerminalTheme.error),
-                  ),
-                ],
-                const SizedBox(height: BauhausDesign.space5),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => Navigator.pop(context),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'CANCEL',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                const SizedBox(height: 14),
+                BauhausDropdownField<String>(
+                  label: l10n.cancellationReason,
+                  initialValue: reason,
+                  enabled: !isSaving,
+                  items: [
+                    DropdownMenuItem(
+                      value: 'NSCC',
+                      child: Text(l10n.nsccShortNotice),
                     ),
-                    const SizedBox(width: BauhausDesign.space3),
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.primary,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () async {
-                              final sharedPrefs = SharedPreferencesUtils();
-                              await sharedPrefs.init();
-                              final organizationId = sharedPrefs.getString(
-                                'organizationId',
-                              );
-                              final userId =
-                                  sharedPrefs.getString('userId') ??
-                                  widget.userEmail;
-
-                              if (organizationId == null) {
-                                setState(
-                                  () => error = 'Organization ID not found',
-                                );
-                                return;
-                              }
-
-                              final details = {
-                                'date': shift['date'],
-                                'startTime': shift['startTime'],
-                                'endTime': shift['endTime'],
-                                'break': shift['break'],
-                                'clientName':
-                                    '${clientDetails?['clientFirstName'] ?? ''} ${clientDetails?['clientLastName'] ?? ''}'
-                                        .trim(),
-                                'clientEmail': widget.clientEmail,
-                                'reason': reasonController.text,
-                                'urgency': urgency,
-                              };
-
-                              if (shift['ndisItem'] != null) {
-                                details['ndisItem'] = shift['ndisItem'];
-                              }
-
-                              if (!context.mounted) return;
-                              Navigator.pop(context);
-
-                              try {
-                                final response = await apiMethod
-                                    .createSwapOffer(
-                                      organizationId: organizationId,
-                                      userId: userId,
-                                      userEmail: widget.userEmail,
-                                      details: details,
-                                    );
-
-                                if (response['success'] == true) {
-                                  if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.swapOfferCreated,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                } else {
-                                  if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Failed: ${response['message']}',
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                }
-                              } catch (e) {
-                                debugPrint('Error creating swap: $e');
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                'OFFER',
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.display(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  weight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    DropdownMenuItem(
+                      value: 'NSDH',
+                      child: Text(l10n.nsdhDidNotShow),
                     ),
                   ],
+                  onChanged: (value) =>
+                      setDialogState(() => reason = value ?? 'NSCC'),
                 ),
+                const SizedBox(height: 12),
+                BauhausTextField(
+                  controller: noticeController,
+                  label: l10n.noticeHours,
+                  enabled: !isSaving,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  TerminalNoticeBanner(message: error!, isError: true),
+                ],
               ],
             ),
-          ),
-        ),
+            actions: [
+              TerminalActionButton(
+                label: l10n.cancel,
+                uppercase: false,
+                outlined: true,
+                expand: false,
+                height: 38,
+                onPressed: isSaving
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(false),
+              ),
+              TerminalActionButton(
+                label: l10n.billCancellation,
+                uppercase: false,
+                expand: false,
+                height: 38,
+                isLoading: isSaving,
+                background: t.orange,
+                foreground: terminalInkOn(t.orange),
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          isSaving = true;
+                          error = null;
+                        });
+                        try {
+                          final response = await apiMethod
+                              .createCancellationCharge(
+                                shiftId: shiftId,
+                                reason: reason,
+                                noticeHours: double.tryParse(
+                                  noticeController.text.trim(),
+                                ),
+                              );
+                          if (!dialogContext.mounted) return;
+                          if (response['success'] == true) {
+                            Navigator.of(dialogContext).pop(true);
+                            final data = response['data'];
+                            final billable = data is Map
+                                ? data['billable']
+                                : null;
+                            final amount = data is Map
+                                ? (data['amount'] as num?)?.toDouble()
+                                : null;
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    billable == true
+                                        ? 'Cancellation fee invoiced'
+                                              '${amount != null ? ' · \$${amount.toStringAsFixed(2)}' : ''}.'
+                                        : response['message']?.toString() ??
+                                              'Shift cancelled. No fee applied.',
+                                  ),
+                                ),
+                              );
+                              await _loadClientData();
+                            }
+                          } else {
+                            setDialogState(() {
+                              isSaving = false;
+                              error =
+                                  response['message']?.toString() ??
+                                  l10n.cancellationBillingFailed;
+                            });
+                          }
+                        } catch (e) {
+                          setDialogState(() {
+                            isSaving = false;
+                            error = e.toString();
+                          });
+                        }
+                      },
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildActionCell(Map<String, dynamic> shift) {
-    bool isPast = false;
-    final dateStr = shift['date'];
-    if (dateStr != null) {
-      try {
-        final shiftDate = DateTime.parse(dateStr);
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
-        isPast = shiftDate.isBefore(today);
-      } catch (_) {}
-    }
+  Future<void> _showSwapOfferDialog(Map<String, dynamic> shift) async {
+    final reasonController = TextEditingController();
+    var urgency = 'Medium';
+    String? error;
 
-    final shiftId =
-        shift['shiftId']?.toString() ??
-        shift['_id']?.toString() ??
-        shift['id']?.toString();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final t = TerminalTheme.forContext(context);
+          return BauhausDialog(
+            tone: BauhausDialogTone.primary,
+            icon: Icons.swap_horiz,
+            title: const Text('OFFER SHIFT SWAP'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${shift['date']} (${shift['startTime']} - ${shift['endTime']})',
+                  style: t
+                      .mono(size: 12, weight: FontWeight.w800, color: t.lime)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+                const SizedBox(height: 14),
+                BauhausDropdownField<String>(
+                  label: 'URGENCY',
+                  initialValue: urgency,
+                  items: ['Low', 'Medium', 'High']
+                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setDialogState(() => urgency = v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                BauhausTextField(
+                  controller: reasonController,
+                  label: 'REASON',
+                  maxLines: 2,
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  TerminalNoticeBanner(message: error!, isError: true),
+                ],
+              ],
+            ),
+            actions: [
+              TerminalActionButton(
+                label: 'CANCEL',
+                outlined: true,
+                expand: false,
+                height: 38,
+                onPressed: () => Navigator.pop(dialogContext),
+              ),
+              TerminalActionButton(
+                label: 'OFFER',
+                expand: false,
+                height: 38,
+                background: t.lime,
+                foreground: terminalInkOn(t.lime),
+                onPressed: () async {
+                  final sharedPrefs = SharedPreferencesUtils();
+                  await sharedPrefs.init();
+                  final organizationId = sharedPrefs.getString(
+                    'organizationId',
+                  );
+                  final userId =
+                      sharedPrefs.getString('userId') ?? widget.userEmail;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: BauhausDesign.space1,
-        horizontal: 2,
-      ),
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: isPast
-                  ? Theme.of(context).colorScheme.surfaceContainer
-                  : TerminalTheme.accent,
-              border: Border.all(
-                color: isPast
-                    ? Theme.of(context).colorScheme.onSurfaceVariant
-                    : Theme.of(context).colorScheme.outline,
-                width: 1.5,
+                  if (organizationId == null) {
+                    setDialogState(() => error = 'Organization ID not found');
+                    return;
+                  }
+
+                  final details = <String, dynamic>{
+                    'date': shift['date'],
+                    'startTime': shift['startTime'],
+                    'endTime': shift['endTime'],
+                    'break': shift['break'],
+                    'clientName': _clientDisplayName(clientDetails),
+                    'clientEmail': widget.clientEmail,
+                    'reason': reasonController.text,
+                    'urgency': urgency,
+                  };
+
+                  if (shift['ndisItem'] != null) {
+                    details['ndisItem'] = shift['ndisItem'];
+                  }
+
+                  if (!dialogContext.mounted) return;
+                  Navigator.pop(dialogContext);
+
+                  try {
+                    final response = await apiMethod.createSwapOffer(
+                      organizationId: organizationId,
+                      userId: userId,
+                      userEmail: widget.userEmail,
+                      details: details,
+                    );
+
+                    if (!mounted) return;
+                    if (response['success'] == true) {
+                      ScaffoldMessenger.of(this.context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            AppLocalizations.of(this.context)!.swapOfferCreated,
+                          ),
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(this.context).showSnackBar(
+                        SnackBar(
+                          content: Text('Failed: ${response['message']}'),
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    debugPrint('Error creating swap: $e');
+                  }
+                },
               ),
-              boxShadow: isPast ? null : const [BauhausDesign.shadowHardXs],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: isPast ? null : () => _showSwapOfferDialog(shift),
-                child: Icon(
-                  Icons.swap_horiz,
-                  color: isPast
-                      ? Theme.of(context).colorScheme.onSurfaceVariant
-                      : Theme.of(context).colorScheme.onSurface,
-                  size: 16,
-                ),
-              ),
-            ),
-          ),
-          if (shiftId != null && shiftId.isNotEmpty) ...[
-            const SizedBox(width: 4),
-            // Milestone 3.1: NDIS Cancellation & billing button
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: isPast
-                    ? Theme.of(context).colorScheme.surfaceContainer
-                    : TerminalTheme.warning,
-                border: Border.all(
-                  color: isPast
-                      ? Theme.of(context).colorScheme.onSurfaceVariant
-                      : Theme.of(context).colorScheme.outline,
-                  width: 1.5,
-                ),
-                boxShadow: isPast ? null : const [BauhausDesign.shadowHardXs],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: isPast
-                      ? null
-                      : () => _showCancellationDialog(shift, shiftId),
-                  child: Icon(
-                    Icons.cancel_outlined,
-                    color: isPast
-                        ? Theme.of(context).colorScheme.onSurfaceVariant
-                        : Theme.of(context).colorScheme.onSurface,
-                    size: 16,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -2075,464 +1540,20 @@ class _ClientAndAppointmentDetailsState
         '${remainingSeconds.toString().padLeft(2, '0')}';
   }
 
-  Widget _buildProgressIndicator() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: const CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
-              strokeWidth: 4,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space5),
-          Text(
-            'LOADING APPOINTMENT DETAILS...',
-            style: TerminalTheme.display(
-              color: Theme.of(context).colorScheme.onSurface,
-              weight: FontWeight.bold,
-              size: 14,
-              letterSpacing: 1.0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<TableRow> _buildTableRows() {
-    List<TableRow> rows = [];
-
-    debugPrint('Building table rows for client: ${widget.clientEmail}');
-
-    // Add the heading with modern styling
-    rows.add(
-      TableRow(
-        decoration: BoxDecoration(
-          color: TerminalTheme.primary.withValues(alpha: 0.1),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(BauhausDesign.radiusSm),
-            topRight: Radius.circular(BauhausDesign.radiusSm),
-          ),
-        ),
-        children: [
-          _buildTableHeader("Date"),
-          _buildTableHeader("Start"),
-          _buildTableHeader("End"),
-          _buildTableHeader("Break"),
-          _buildTableHeader("Swap"),
-        ],
-      ),
-    );
-
-    // Check if assignedClient exists and has schedule data
-    if (clientAndAppointmentData['data'] != null &&
-        clientAndAppointmentData['data']['assignedClient'] != null) {
-      final assignedClient = clientAndAppointmentData['data']['assignedClient'];
-
-      // Handle both new format (schedule array) and legacy format (individual arrays)
-      if (assignedClient['schedule'] != null &&
-          assignedClient['schedule'] is List) {
-        // New format with schedule array
-        final scheduleList = assignedClient['schedule'] as List;
-        for (int i = 0; i < scheduleList.length; i++) {
-          final schedule = scheduleList[i];
-          rows.add(
-            _buildTableRow(
-              schedule['date'] ?? 'N/A',
-              schedule['startTime'] ?? 'N/A',
-              schedule['endTime'] ?? 'N/A',
-              schedule['break'] ?? 'N/A',
-              i,
-              schedule is Map<String, dynamic>
-                  ? schedule
-                  : Map<String, dynamic>.from(schedule),
-            ),
-          );
-        }
-      } else {
-        // Legacy format with separate arrays
-        final dateList = assignedClient['dateList'] as List? ?? [];
-        final startTimeList = assignedClient['startTimeList'] as List? ?? [];
-        final endTimeList = assignedClient['endTimeList'] as List? ?? [];
-        final breakList = assignedClient['breakList'] as List? ?? [];
-
-        final maxLength = [
-          dateList.length,
-          startTimeList.length,
-          endTimeList.length,
-          breakList.length,
-        ].reduce((a, b) => a > b ? a : b);
-
-        for (int i = 0; i < maxLength; i++) {
-          final scheduleMap = {
-            'date': i < dateList.length ? dateList[i].toString() : 'N/A',
-            'startTime': i < startTimeList.length
-                ? startTimeList[i].toString()
-                : 'N/A',
-            'endTime': i < endTimeList.length
-                ? endTimeList[i].toString()
-                : 'N/A',
-            'break': i < breakList.length ? breakList[i].toString() : 'N/A',
-          };
-          rows.add(
-            _buildTableRow(
-              scheduleMap['date']!,
-              scheduleMap['startTime']!,
-              scheduleMap['endTime']!,
-              scheduleMap['break']!,
-              i,
-              scheduleMap,
-            ),
-          );
-        }
-      }
-    }
-
-    return rows;
-  }
-
-  Widget _buildTableHeader(String title) {
-    return Container(
-      color: Theme.of(context).colorScheme.outline,
-      padding: const EdgeInsets.symmetric(
-        vertical: BauhausDesign.space3,
-        horizontal: BauhausDesign.space1,
-      ),
-      child: Text(
-        title.toUpperCase(),
-        textAlign: TextAlign.center,
-        style: TerminalTheme.display(
-          weight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.surface,
-          size: 12,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-
-  TableRow _buildTableRow(
-    String date,
-    String startTime,
-    String endTime,
-    String breakTime,
-    int index,
-    Map<String, dynamic> schedule,
-  ) {
-    return TableRow(
-      decoration: BoxDecoration(
-        color: index.isEven
-            ? Theme.of(context).colorScheme.surface
-            : Theme.of(context).colorScheme.surface,
-      ),
-      children: [
-        _buildTableCell(date),
-        _buildTableCell(startTime),
-        _buildTableCell(endTime),
-        _buildTableCell(breakTime),
-        _buildActionCell(schedule),
-      ],
-    );
-  }
-
-  Widget _buildTableCell(String content) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: BauhausDesign.space3,
-        horizontal: BauhausDesign.space2,
-      ),
-      child: Text(
-        content,
-        textAlign: TextAlign.center,
-        style: TerminalTheme.mono(
-          size: 12,
-          color: Theme.of(context).colorScheme.onSurface,
-          weight: FontWeight.w500,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildContent(TimerService timerService, bool isCurrentClientTimer) {
-    if (clientAndAppointmentData['data'] == null) {
-      return Center(
-        child: Container(
-          margin: const EdgeInsets.all(BauhausDesign.space6),
-          padding: const EdgeInsets.all(BauhausDesign.space5),
-          decoration: BauhausDesign.cardDecorationFor(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.primary.withValues(alpha: 0.1),
-                  border: Border.all(color: TerminalTheme.primary, width: 2),
-                ),
-                child: const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: TerminalTheme.primary,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              Text(
-                'NO CLIENT DATA FOUND',
-                style: TerminalTheme.display(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  weight: FontWeight.bold,
-                  size: 18,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              FilledButton.icon(
-                onPressed: _retryLoadAppointmentData,
-                icon: const Icon(Icons.refresh),
-                label: Text(AppLocalizations.of(context)!.retryButton),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final clientDetailsList =
-        clientAndAppointmentData['data']['clientDetails'] as List?;
-    final clientData =
-        (clientDetailsList != null && clientDetailsList.isNotEmpty)
-        ? clientDetailsList[0]
-        : null;
-
-    if (clientData == null) {
-      return Center(
-        child: Container(
-          margin: const EdgeInsets.all(BauhausDesign.space6),
-          padding: const EdgeInsets.all(BauhausDesign.space5),
-          decoration: BauhausDesign.cardDecorationFor(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.primary.withValues(alpha: 0.1),
-                  border: Border.all(color: TerminalTheme.primary, width: 2),
-                ),
-                child: const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: TerminalTheme.primary,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              Text(
-                'NO CLIENT DETAILS FOUND',
-                style: TerminalTheme.display(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  weight: FontWeight.bold,
-                  size: 18,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              FilledButton.icon(
-                onPressed: _retryLoadAppointmentData,
-                icon: const Icon(Icons.refresh),
-                label: Text(AppLocalizations.of(context)!.retryButton),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // A clock-in only works when the server can resolve the shift: SIL shifts
-    // are resolved from the synthesised `schedule`, legacy rows from
-    // `dateList`. With neither there is nothing to log against, so the timer
-    // is hidden instead of failing with "Selected shift index is invalid".
-    final showTimer =
-        _hasClockableShift() ||
-        (timerService.isRunning && isCurrentClientTimer);
-
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Client Info Card
-                _buildClientInfoCard(clientData),
-                const SizedBox(height: BauhausDesign.space6),
-
-                // Preferences & Care Notes
-                _buildPreferencesCard(clientData),
-                const SizedBox(height: BauhausDesign.space6),
-
-                // Schedule Table Card
-                _buildScheduleCard(),
-                const SizedBox(height: BauhausDesign.space6),
-
-                // Visit History
-                _buildHistoryCard(timerService),
-                const SizedBox(height: BauhausDesign.space6),
-
-                // Timer Section
-                if (showTimer) ...[
-                  // TimerService is a ChangeNotifier, but timerServiceProvider
-                  // only hands back that instance: its Notifier never re-emits
-                  // a new state, so ref.watch cannot rebuild this screen when
-                  // the clock starts or stops. Listening to the notifier is
-                  // what makes the control flip to END SHIFT in place instead
-                  // of only after reopening the participant.
-                  ListenableBuilder(
-                    listenable: timerService,
-                    builder: (context, _) => _buildTimerSection(timerService),
-                  ),
-                  const SizedBox(height: BauhausDesign.space6),
-                ],
-
-                // Action Buttons
-                _buildActionButtons(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Whether the loaded payload offers at least one shift to log time against.
-  ///
-  /// SIL roster shifts arrive as a synthesised `schedule` array on the assigned
-  /// client; records created before the array format still use `dateList`.
   bool _hasClockableShift() {
-    final data = clientAndAppointmentData['data'];
-    if (data is! Map) return false;
-
-    final assignedClient = data['assignedClient'];
-    Map<dynamic, dynamic>? client;
-    if (assignedClient is List) {
-      for (final entry in assignedClient) {
-        if (entry is Map && entry['clientEmail'] == widget.clientEmail) {
-          client = entry;
-          break;
-        }
-      }
-    } else if (assignedClient is Map) {
-      client = assignedClient;
-    }
+    final client = _findAssignedClientMap();
     if (client == null) return false;
-
     final schedule = client['schedule'];
     if (schedule is List && schedule.isNotEmpty) return true;
-
     final dateList = client['dateList'];
     return dateList is List && dateList.isNotEmpty;
-  }
-
-  Widget _buildPreferencesCard(Map<String, dynamic> clientData) {
-    final preferences =
-        clientData['preferences'] as Map<String, dynamic>? ?? {};
-    final careNotes = clientData['careNotes'] as String? ?? '';
-
-    if (preferences.isEmpty && careNotes.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return ScaleTransition(
-      scale: _scaleAnimation,
-      child: Container(
-        decoration: BauhausDesign.cardDecorationFor(context),
-        child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.secondary,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.favorite,
-                      color: Theme.of(context).colorScheme.surface,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'PREFERENCES & CARE',
-                          style: TerminalTheme.display(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            size: 18,
-                            weight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        const SizedBox(height: BauhausDesign.space1),
-                        Text(
-                          'Important client needs',
-                          style: TerminalTheme.textTheme(context).bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space5),
-              if (careNotes.isNotEmpty)
-                _buildInfoRow(Icons.medical_services, 'Care Notes', careNotes),
-              ...preferences.entries.map(
-                (e) => _buildInfoRow(
-                  Icons.star_outline,
-                  e.key.toUpperCase(),
-                  e.value.toString(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Map<String, int>? _parseTimeOfDay(String timeStr) {
     try {
       final cleanTime = timeStr.trim().toUpperCase();
-      int hour = 0;
-      int minute = 0;
+      var hour = 0;
+      var minute = 0;
 
       if (cleanTime.contains('AM') || cleanTime.contains('PM')) {
         final parts = cleanTime
@@ -2577,14 +1598,12 @@ class _ClientAndAppointmentDetailsState
         endParts['minute']!,
       );
 
-      // Check if overnight shift
       if (startTimeStr != null) {
         final startParts = _parseTimeOfDay(startTimeStr);
         if (startParts != null) {
           final startMinutes = startParts['hour']! * 60 + startParts['minute']!;
           final endMinutes = endParts['hour']! * 60 + endParts['minute']!;
           if (endMinutes <= startMinutes) {
-            // End time is on the next day
             endDateTime = endDateTime.add(const Duration(days: 1));
           }
         }
@@ -2595,643 +1614,491 @@ class _ClientAndAppointmentDetailsState
     }
   }
 
-  Widget _buildHistoryCard(TimerService timerService) {
-    if (clientAndAppointmentData['data'] == null ||
-        clientAndAppointmentData['data']['assignedClient'] == null) {
-      return const SizedBox.shrink();
+  List<Map<String, dynamic>> _extractScheduleList() {
+    final assignedClient = _findAssignedClientMap();
+    if (assignedClient == null) return [];
+
+    if (assignedClient['schedule'] is List) {
+      return (assignedClient['schedule'] as List)
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
     }
-    final assignedClient = clientAndAppointmentData['data']['assignedClient'];
-    final scheduleList = (assignedClient['schedule'] as List?) ?? [];
 
-    // Filter for past visits (completed)
-    final now = DateTime.now();
-    final pastVisits = scheduleList.where((s) {
-      try {
-        final dateStr = s['date'];
-        final endTimeStr = s['endTime'];
-        final startTimeStr = s['startTime'];
-        if (dateStr == null) return false;
+    final dateList = assignedClient['dateList'] as List? ?? [];
+    final startTimeList = assignedClient['startTimeList'] as List? ?? [];
+    final endTimeList = assignedClient['endTimeList'] as List? ?? [];
+    final breakList = assignedClient['breakList'] as List? ?? [];
+    if (dateList.isEmpty &&
+        startTimeList.isEmpty &&
+        endTimeList.isEmpty &&
+        breakList.isEmpty) {
+      return [];
+    }
 
-        final shiftDate = DateTime.parse(dateStr);
-        final today = DateTime(now.year, now.month, now.day);
+    final maxLength = [
+      dateList.length,
+      startTimeList.length,
+      endTimeList.length,
+      breakList.length,
+    ].reduce((a, b) => a > b ? a : b);
 
-        // If the timer is currently running for this client, and this shift is scheduled for today or yesterday (for overnight shifts)
-        if (timerService.isRunning &&
-            timerService.getTimerClientEmail() == widget.clientEmail) {
-          final isToday =
-              shiftDate.year == today.year &&
-              shiftDate.month == today.month &&
-              shiftDate.day == today.day;
-          final isYesterday =
-              shiftDate.year == today.subtract(const Duration(days: 1)).year &&
-              shiftDate.month ==
-                  today.subtract(const Duration(days: 1)).month &&
-              shiftDate.day == today.subtract(const Duration(days: 1)).day;
-          if (isToday || isYesterday) {
-            return false;
-          }
-        }
-
-        final endDateTime = getShiftEndDateTime(
-          dateStr,
-          endTimeStr,
-          startTimeStr,
-        );
-        if (endDateTime != null) {
-          return endDateTime.isBefore(now);
-        }
-
-        // Fallback to simple date check
-        return shiftDate.isBefore(today);
-      } catch (e) {
-        return false;
-      }
-    }).toList();
-
-    // Sort by date descending
-    pastVisits.sort((a, b) {
-      return b['date'].compareTo(a['date']);
+    return List.generate(maxLength, (i) {
+      return {
+        'date': i < dateList.length ? dateList[i].toString() : 'N/A',
+        'startTime': i < startTimeList.length
+            ? startTimeList[i].toString()
+            : 'N/A',
+        'endTime': i < endTimeList.length ? endTimeList[i].toString() : 'N/A',
+        'break': i < breakList.length ? breakList[i].toString() : 'N/A',
+      };
     });
+  }
 
-    final recentVisits = pastVisits.take(3).toList();
+  String _fullAddress(Map<String, dynamic> data) {
+    final address = (data['clientAddress'] ?? '').toString().trim();
+    final city = (data['clientCity'] ?? '').toString().trim();
+    final state = (data['clientState'] ?? '').toString().trim();
+    final zip = (data['clientZip'] ?? data['clientZipCode'] ?? '')
+        .toString()
+        .trim();
+    final parts = [
+      if (address.isNotEmpty) address,
+      if (city.isNotEmpty) city,
+      if (state.isNotEmpty || zip.isNotEmpty) '$state $zip'.trim(),
+    ];
+    return parts.join(', ');
+  }
 
-    if (recentVisits.isEmpty) return const SizedBox.shrink();
+  Widget _buildHeroHeader(
+    BuildContext context,
+    Map<String, dynamic> clientData,
+    Map<String, dynamic>? featuredShift,
+    TimerService timerService,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final isRunningHere =
+        timerService.isRunning &&
+        timerService.getTimerClientEmail() == widget.clientEmail;
+    final isConflict = timerService.isRunning && !isRunningHere;
 
-    final timeRecords = (assignedClient['timeRecords'] as List?) ?? [];
-    final attendedShiftKeys = <String>{};
-    for (var record in timeRecords) {
-      if (record['date'] != null && record['startTime'] != null) {
-        attendedShiftKeys.add('${record['date']}_${record['startTime']}');
-      }
-    }
+    final badgeLabel = isRunningHere
+        ? 'IN PROGRESS'
+        : isConflict
+        ? 'OTHER SHIFT LIVE'
+        : featuredShift != null
+        ? 'SCHEDULED'
+        : 'STANDBY';
+    final badgeColor = isRunningHere
+        ? t.lime
+        : isConflict
+        ? t.orange
+        : t.cobalt;
 
-    return Container(
-      decoration: BauhausDesign.cardDecorationFor(context),
+    final scheduleMeta = featuredShift != null
+        ? '${featuredShift['date'] ?? 'SHIFT'} • ${featuredShift['startTime'] ?? '--:--'} - ${featuredShift['endTime'] ?? '--:--'}'
+        : 'NO ACTIVE WINDOW';
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      stripeColor: badgeColor,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  scheduleMeta.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(
+                        size: 10.5,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: badgeLabel,
+                color: badgeColor,
+                showLed: true,
+                fontSize: 9.5,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 12),
+          IntrinsicHeight(
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.success,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.history,
-                    color: Theme.of(context).colorScheme.surface,
-                    size: 24,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'CLIENT',
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _clientDisplayName(clientData),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 16,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space4),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'RECENT VISITS',
-                      style: TerminalTheme.display(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        size: 18,
-                        weight: FontWeight.bold,
-                        letterSpacing: 1.0,
+                Container(
+                  width: 1,
+                  margin: const EdgeInsets.symmetric(horizontal: 12),
+                  color: t.line,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'SUPPORT WORKER',
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.8,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      'Previous shifts logged',
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        _workerDisplayName.toUpperCase(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 16,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          Divider(
-            height: 1,
-            thickness: 1.5,
-            color: Theme.of(context).colorScheme.outline,
-          ),
-          ...recentVisits.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final visit = entry.value;
-            final shiftKey = '${visit['date']}_${visit['startTime']}';
-            final isAttended = attendedShiftKeys.contains(shiftKey);
-
-            return Container(
-              decoration: BoxDecoration(
-                border: idx < recentVisits.length - 1
-                    ? Border(
-                        bottom: BorderSide(
-                          color: Theme.of(context).colorScheme.outline,
-                          width: 1.5,
-                        ),
-                      )
-                    : null,
-              ),
-              child: ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space1),
-                  decoration: BoxDecoration(
-                    color: isAttended
-                        ? TerminalTheme.success.withValues(alpha: 0.1)
-                        : TerminalTheme.error.withValues(alpha: 0.1),
-                    border: Border.all(
-                      color: isAttended
-                          ? TerminalTheme.success
-                          : TerminalTheme.error,
-                      width: 1.5,
+          if ((clientData['clientEmail'] ?? '')
+              .toString()
+              .trim()
+              .isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.email_outlined, size: 13, color: t.muted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    clientData['clientEmail'].toString().trim(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: t.text,
                     ),
                   ),
-                  child: Icon(
-                    isAttended ? Icons.check : Icons.close,
-                    color: isAttended
-                        ? TerminalTheme.success
-                        : TerminalTheme.error,
-                    size: 16,
-                  ),
                 ),
-                title: Text(
-                  visit['date'] ?? 'Unknown Date',
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                    weight: FontWeight.w600,
-                  ),
+              ],
+            ),
+          ],
+          if ((clientData['clientPhone'] ?? '')
+              .toString()
+              .trim()
+              .isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.phone_outlined, size: 13, color: t.muted),
+                const SizedBox(width: 6),
+                Text(
+                  clientData['clientPhone'].toString().trim(),
+                  style: t
+                      .mono(size: 11, weight: FontWeight.w700, color: t.text)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                 ),
-                subtitle: Text(
-                  '${visit['startTime']} - ${visit['endTime']}${isAttended ? '' : ' (NOT ATTENDED)'}',
-                  style: TerminalTheme.mono(
-                    color: isAttended
-                        ? Theme.of(context).colorScheme.onSurfaceVariant
-                        : TerminalTheme.error,
-                    size: 12,
-                    weight: isAttended
-                        ? FontWeight.normal
-                        : FontWeight.bold,
-                  ),
-                ),
-              ),
-            );
-          }),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildClientInfoCard(Map<String, dynamic> clientData) {
-    return ScaleTransition(
-      scale: _scaleAnimation,
-      child: Container(
-        decoration: BauhausDesign.cardDecorationFor(context),
-        child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.primary,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.person,
-                      color: Theme.of(context).colorScheme.surface,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CLIENT INFORMATION',
-                          style: TerminalTheme.display(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            size: 18,
-                            weight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                        const SizedBox(height: BauhausDesign.space1),
-                        Text(
-                          'Personal details and contact information',
-                          style: TerminalTheme.textTheme(context).bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space5),
-              _buildInfoRow(
-                Icons.badge,
-                'Full Name',
-                '${clientData['clientFirstName'] ?? "No"} ${clientData['clientLastName'] ?? "Name"}',
-              ),
-              _buildInfoRow(
-                Icons.email,
-                'Email',
-                clientData['clientEmail'] ?? "No email data found",
-              ),
-              _buildInfoRow(
-                Icons.phone,
-                'Phone',
-                clientData['clientPhone'] ?? "No phone data found",
-              ),
-              _buildInfoRow(
-                Icons.location_on,
-                'Address',
-                '${clientData['clientAddress'] ?? "No address data found"}, '
-                    '${clientData['clientCity'] ?? ""}${clientData['clientCity'] != null && clientData['clientState'] != null ? ', ' : ''}'
-                    '${clientData['clientState'] ?? ""} ${clientData['clientZip'] ?? ""}',
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              // Navigation Button
-              _buildNavigationButton(clientData),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildLocationCard(
+    BuildContext context,
+    Map<String, dynamic> clientData,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final address = _fullAddress(clientData);
+    final hasAddress = (clientData['clientAddress'] ?? '')
+        .toString()
+        .trim()
+        .isNotEmpty;
 
-  /// Navigation button to open maps with client address
-  Widget _buildNavigationButton(Map<String, dynamic> clientData) {
-    final address = clientData['clientAddress'] ?? '';
-    final city = clientData['clientCity'] ?? '';
-    final state = clientData['clientState'] ?? '';
-    final zip = clientData['clientZip'] ?? '';
-    final fullAddress = '$address, $city, $state $zip'.trim();
-
-    // Don't show button if no address data
-    if (address.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      width: double.infinity,
-      height: 48,
-      decoration: BoxDecoration(
-        color: TerminalTheme.accent,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () async {
-            final success = await NavigationHelper.openDirectionsToAddress(
-              fullAddress,
-            );
-            if (!success && mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(AppLocalizations.of(context)!.couldNotOpenMaps),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            }
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.directions,
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 22,
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Text(
-                (AppLocalizations.of(context)?.appointmentDetailsOpenMaps ??
-                        'Get Directions')
-                    .toUpperCase(),
-                style: TerminalTheme.display(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  weight: FontWeight.bold,
-                  size: 14,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space4),
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(BauhausDesign.space2),
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 1.5,
-              ),
+              color: t.cobalt,
+              border: Border.all(color: t.line, width: 1),
             ),
             child: Icon(
-              icon,
-              size: 16,
-              color: Theme.of(context).colorScheme.outline,
+              Icons.location_on_outlined,
+              color: terminalInkOn(t.cobalt),
+              size: 20,
             ),
           ),
-          const SizedBox(width: BauhausDesign.space3),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label.toUpperCase(),
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    size: 12,
-                    weight: FontWeight.w600,
-                    letterSpacing: 0.5,
+                  hasAddress ? 'SERVICE LOCATION' : 'LOCATION PENDING',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.cobalt,
+                    letterSpacing: 0.7,
                   ),
                 ),
-                const SizedBox(height: BauhausDesign.space1),
+                const SizedBox(height: 3),
                 Text(
-                  value,
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                    weight: FontWeight.w500,
+                  hasAddress ? address.toUpperCase() : 'NO ADDRESS ON FILE',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w600,
+                    color: t.text,
                   ),
                 ),
               ],
             ),
           ),
+          if (hasAddress) ...[
+            const SizedBox(width: 8),
+            TerminalActionButton(
+              label:
+                  (AppLocalizations.of(context)?.appointmentDetailsOpenMaps ??
+                  'MAPS'),
+              outlined: true,
+              expand: false,
+              height: 34,
+              borderColor: t.cobalt,
+              foreground: t.cobalt,
+              onPressed: () async {
+                final success = await NavigationHelper.openDirectionsToAddress(
+                  address,
+                );
+                if (!success && mounted) {
+                  ScaffoldMessenger.of(this.context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(this.context)!.couldNotOpenMaps,
+                      ),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
+              },
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildScheduleCard() {
-    return Container(
-      decoration: BauhausDesign.cardDecorationFor(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            child: Row(
+  Widget _buildActiveNdisCard(
+    BuildContext context,
+    Map<String, dynamic>? featuredShift,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final rawNdis = featuredShift?['ndisItem'];
+    if (rawNdis is! Map) return const SizedBox.shrink();
+
+    final itemName = (rawNdis['itemName'] ?? rawNdis['name'] ?? '')
+        .toString()
+        .trim();
+    final itemNumber = (rawNdis['itemNumber'] ?? rawNdis['code'] ?? '')
+        .toString()
+        .trim();
+    if (itemName.isEmpty && itemNumber.isEmpty) return const SizedBox.shrink();
+
+    final durationHours = _computeShiftDurationHours(
+      featuredShift?['startTime']?.toString(),
+      featuredShift?['endTime']?.toString(),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TerminalPanel(
+        color: t.panel,
+        borderColor: t.line,
+        borderWidth: 1,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.accent,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
+                Expanded(
+                  child: Text(
+                    'SERVICE & NDIS ITEM',
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.7,
                     ),
-                  ),
-                  child: Icon(
-                    Icons.schedule,
-                    color: Theme.of(context).colorScheme.surface,
-                    size: 24,
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space4),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Text(
+                  'ACTIVE BILLING',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              (itemName.isNotEmpty ? itemName : 'NDIS SUPPORT').toUpperCase(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: t.display(
+                size: 15,
+                weight: FontWeight.w800,
+                color: t.text,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(
+                color: t.card,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: IntrinsicHeight(
+                child: Row(
                   children: [
-                    Text(
-                      'SCHEDULE DETAILS',
-                      style: TerminalTheme.display(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        size: 18,
-                        weight: FontWeight.bold,
-                        letterSpacing: 1.0,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ITEM CODE',
+                            style: t.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            itemNumber.isNotEmpty ? itemNumber : 'N/A',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t
+                                .mono(
+                                  size: 12,
+                                  weight: FontWeight.w800,
+                                  color: t.text,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      'Appointment dates and times',
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+                    Container(
+                      width: 1,
+                      margin: const EdgeInsets.symmetric(horizontal: 12),
+                      color: t.line,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'DURATION',
+                            style: t.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.7,
+                            ),
                           ),
+                          const SizedBox(height: 3),
+                          Text(
+                            durationHours != null
+                                ? '${durationHours.toStringAsFixed(2)} HRS'
+                                : 'N/A',
+                            style: t
+                                .mono(
+                                  size: 12,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
-                ),
-              ],
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space5,
-              vertical: BauhausDesign.space2,
-            ),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-            ),
-            child: Table(
-              border: TableBorder(
-                horizontalInside: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1.5,
-                ),
-                verticalInside: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1.5,
-                ),
-              ),
-              columnWidths: const {
-                0: FlexColumnWidth(2.2),
-                1: FlexColumnWidth(1.4),
-                2: FlexColumnWidth(1.4),
-                3: FlexColumnWidth(1.1),
-                4: FlexColumnWidth(1.5),
-              },
-              children: _buildTableRows(),
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space5),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTimerSection(TimerService timerService) {
-    final isRunning =
-        timerService.isRunning &&
-        timerService.getTimerClientEmail() == widget.clientEmail;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        child: Column(
-          children: [
-            // Timer Display
-            AnimatedBuilder(
-              animation: _timerPulseController,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: isRunning ? _timerPulseAnimation.value : 1.0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: BauhausDesign.space5,
-                      horizontal: BauhausDesign.space6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 2,
-                      ),
-                      boxShadow: const [],
-                    ),
-                    child: Text(
-                      (timerService.isRunning &&
-                              (widget.clientEmail ==
-                                  timerService.getTimerClientEmail()))
-                          ? timerService.getFormattedTime(
-                              timerService.elapsedSeconds,
-                            )
-                          : timerService.isRunning
-                          ? "00:00:00"
-                          : timerService.getFormattedTime(
-                              timerService.elapsedSeconds,
-                            ),
-                      style: TerminalTheme.mono(
-                        size: 38,
-                        weight: FontWeight.bold,
-                        color: isRunning
-                            ? TerminalTheme.success
-                            : Theme.of(context).colorScheme.onSurface,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: BauhausDesign.space6),
-
-            // Timer Button
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isRunning
-                      ? TerminalTheme.primary
-                      : TerminalTheme.success,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 2,
-                  ),
-                  boxShadow: const [],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () async {
-                      if (timerService.isRunning &&
-                          timerService.getTimerClientEmail() !=
-                              widget.clientEmail) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Another client\'s shift is currently active',
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      if (timerService.isRunning &&
-                          timerService.getTimerClientEmail() ==
-                              widget.clientEmail) {
-                        // Start the end shift flow (will confirm, stop timer, and log shift details)
-                        await _setWorkedTime(
-                          elapsedSeconds: timerService.elapsedSeconds,
-                        );
-                      } else {
-                        // Try to start new timer
-                        final success = await _startTimer(timerService);
-                        if (success) {
-                          timerService.setTimerClientEmail(widget.clientEmail);
-                          // Show success message
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.timerStartedSuccessfully,
-                              ),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                      }
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          isRunning ? Icons.stop : Icons.play_arrow,
-                          size: 24,
-                          color: Theme.of(context).colorScheme.surface,
-                        ),
-                        const SizedBox(width: BauhausDesign.space2),
-                        Text(
-                          (isRunning ? 'End Shift' : 'Start Shift')
-                              .toUpperCase(),
-                          style: TerminalTheme.display(
-                            size: 18,
-                            weight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.surface,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               ),
             ),
@@ -3241,75 +2108,630 @@ class _ClientAndAppointmentDetailsState
     );
   }
 
-  Widget _buildActionButtons() {
-    return Column(
-      children: [
-        // Map Button
-        Container(
-          width: double.infinity,
-          height: 56,
-          margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
-          decoration: BoxDecoration(
-            color: TerminalTheme.accent,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                if (clientDetails != null) {
-                  final address = clientDetails?['clientAddress'] ?? '';
-                  final city = clientDetails?['clientCity'] ?? '';
-                  final state = clientDetails?['clientState'] ?? '';
-                  final zipCode = clientDetails?['clientZipCode'] ?? '';
-                  final fullAddress = '$address, $city, $state, $zipCode';
-                  navigationService.openMapWithAddress(fullAddress);
-                }
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.map,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'VIEW IN MAP',
-                    style: TerminalTheme.display(
-                      size: 16,
-                      weight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ],
+  Widget _buildTimerTelemetryPanel(
+    BuildContext context,
+    TimerService timerService,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final isRunning =
+        timerService.isRunning &&
+        timerService.getTimerClientEmail() == widget.clientEmail;
+    final clockText = isRunning
+        ? timerService.getFormattedTime(timerService.elapsedSeconds)
+        : timerService.isRunning
+        ? '00:00:00'
+        : timerService.getFormattedTime(timerService.elapsedSeconds);
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: isRunning ? t.lime : t.line,
+      borderWidth: 1.5,
+      stripeColor: isRunning ? t.lime : t.muted,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          AnimatedBuilder(
+            animation: _timerPulseController,
+            builder: (context, _) => Container(
+              width: 10,
+              height: 10,
+              color: (isRunning ? t.lime : t.muted).withValues(
+                alpha: isRunning ? _timerPulseAnimation.value : 0.7,
               ),
             ),
           ),
-        ),
-
-        // Notes Button
-        Container(
-          width: double.infinity,
-          height: 56,
-          decoration: BoxDecoration(
-            color: TerminalTheme.primary,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isRunning ? 'ACTIVE SHIFT TIMER' : 'SHIFT TIMER STANDBY',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: isRunning ? t.lime : t.muted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  clockText,
+                  style: t
+                      .mono(
+                        size: 28,
+                        weight: FontWeight.w800,
+                        color: isRunning ? t.lime : t.text,
+                        letterSpacing: 1.2,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
             ),
-            boxShadow: const [],
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
+          TerminalStatusChip(
+            label: isRunning ? 'LIVE' : 'READY',
+            color: isRunning ? t.lime : t.cobalt,
+            filled: isRunning,
+            fontSize: 9.5,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreferencesPanel(
+    BuildContext context,
+    Map<String, dynamic> clientData,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final preferences =
+        clientData['preferences'] as Map<String, dynamic>? ?? {};
+    final careNotes = (clientData['careNotes'] as String? ?? '').trim();
+
+    if (preferences.isEmpty && careNotes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return ScaleTransition(
+      scale: _scaleAnimation,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TerminalSectionBar(
+            title: '01 // CARE NOTES & PREFERENCES',
+            trailing: '${preferences.length + (careNotes.isNotEmpty ? 1 : 0)}',
+            accent: t.cobalt,
+          ),
+          const SizedBox(height: 10),
+          TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            borderWidth: 1,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (careNotes.isNotEmpty) ...[
+                  Text(
+                    'CARE NOTES',
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    careNotes,
+                    style: t.mono(
+                      size: 11.5,
+                      weight: FontWeight.w500,
+                      color: t.text,
+                      height: 1.4,
+                    ),
+                  ),
+                  if (preferences.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Divider(color: t.line, height: 1, thickness: 1),
+                    const SizedBox(height: 10),
+                  ],
+                ],
+                for (final entry in preferences.entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            entry.key.toUpperCase(),
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            entry.value.toString(),
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w600,
+                              color: t.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScheduleRosterSection(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final scheduleList = _extractScheduleList();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TerminalSectionBar(
+          title: '02 // SCHEDULE ROSTER',
+          trailing:
+              '${scheduleList.length} ${scheduleList.length == 1 ? 'SHIFT' : 'SHIFTS'}',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 10),
+        if (scheduleList.isEmpty)
+          TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            borderWidth: 1,
+            padding: const EdgeInsets.all(14),
+            child: Text(
+              'NO SCHEDULED SHIFTS FOUND',
+              style: t.mono(size: 11, weight: FontWeight.w700, color: t.muted),
+            ),
+          )
+        else
+          Column(
+            children: [
+              for (var i = 0; i < scheduleList.length; i++) ...[
+                if (i > 0) const SizedBox(height: 8),
+                _buildScheduleShiftRow(context, scheduleList[i], today),
+              ],
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _buildScheduleShiftRow(
+    BuildContext context,
+    Map<String, dynamic> shift,
+    DateTime today,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    var isPast = false;
+    final dateStr = shift['date']?.toString();
+    if (dateStr != null) {
+      try {
+        final shiftDate = DateTime.parse(dateStr);
+        isPast = shiftDate.isBefore(today);
+      } catch (_) {}
+    }
+
+    final shiftId =
+        shift['shiftId']?.toString() ??
+        shift['_id']?.toString() ??
+        shift['id']?.toString();
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: isPast ? t.muted : t.lime,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      dateStr ?? 'N/A',
+                      style: t
+                          .mono(
+                            size: 12,
+                            weight: FontWeight.w800,
+                            color: isPast ? t.muted : t.text,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                    if (isPast)
+                      TerminalStatusChip(
+                        label: 'PAST',
+                        color: t.muted,
+                        fontSize: 8.5,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${shift['startTime'] ?? 'N/A'} – ${shift['endTime'] ?? 'N/A'} • BREAK: ${shift['break'] ?? 'N/A'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(
+                        size: 10.5,
+                        weight: FontWeight.w600,
+                        color: isPast ? t.muted : t.lime,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            onTap: isPast ? null : () => _showSwapOfferDialog(shift),
+            child: Tooltip(
+              message: 'Offer shift swap',
+              child: Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isPast ? t.card : t.cobalt.withValues(alpha: 0.16),
+                  border: Border.all(
+                    color: isPast ? t.line : t.cobalt,
+                    width: 1.2,
+                  ),
+                ),
+                child: Icon(
+                  Icons.swap_horiz,
+                  size: 18,
+                  color: isPast ? t.muted : t.cobalt,
+                ),
+              ),
+            ),
+          ),
+          if (shiftId != null && shiftId.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            InkWell(
+              onTap: isPast
+                  ? null
+                  : () => _showCancellationDialog(shift, shiftId),
+              child: Tooltip(
+                message: 'Cancel & bill',
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isPast ? t.card : t.orange.withValues(alpha: 0.16),
+                    border: Border.all(
+                      color: isPast ? t.line : t.orange,
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.cancel_outlined,
+                    size: 18,
+                    color: isPast ? t.muted : t.orange,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHistorySection(BuildContext context, TimerService timerService) {
+    final t = TerminalTheme.forContext(context);
+    final assignedClient = _findAssignedClientMap();
+    if (assignedClient == null) return const SizedBox.shrink();
+    final scheduleList = (assignedClient['schedule'] as List?) ?? [];
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final pastVisits = scheduleList.where((s) {
+      try {
+        final dateStr = s['date'];
+        final endTimeStr = s['endTime'];
+        final startTimeStr = s['startTime'];
+        if (dateStr == null) return false;
+
+        final shiftDate = DateTime.parse(dateStr);
+        if (timerService.isRunning &&
+            timerService.getTimerClientEmail() == widget.clientEmail) {
+          final isToday =
+              shiftDate.year == today.year &&
+              shiftDate.month == today.month &&
+              shiftDate.day == today.day;
+          final yesterday = today.subtract(const Duration(days: 1));
+          final isYesterday =
+              shiftDate.year == yesterday.year &&
+              shiftDate.month == yesterday.month &&
+              shiftDate.day == yesterday.day;
+          if (isToday || isYesterday) return false;
+        }
+
+        final endDateTime = getShiftEndDateTime(
+          dateStr,
+          endTimeStr,
+          startTimeStr,
+        );
+        if (endDateTime != null) return endDateTime.isBefore(now);
+        return shiftDate.isBefore(today);
+      } catch (_) {
+        return false;
+      }
+    }).toList();
+
+    pastVisits.sort((a, b) => (b['date'] ?? '').compareTo(a['date'] ?? ''));
+    final recentVisits = pastVisits.take(3).toList();
+    if (recentVisits.isEmpty) return const SizedBox.shrink();
+
+    final timeRecords = (assignedClient['timeRecords'] as List?) ?? [];
+    final attendedShiftKeys = <String>{};
+    for (final record in timeRecords) {
+      if (record['date'] != null && record['startTime'] != null) {
+        attendedShiftKeys.add('${record['date']}_${record['startTime']}');
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TerminalSectionBar(
+          title: '03 // RECENT VISITS',
+          trailing: '${recentVisits.length} LOGGED',
+          accent: t.cobalt,
+        ),
+        const SizedBox(height: 10),
+        TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < recentVisits.length; i++) ...[
+                if (i > 0) Divider(color: t.line, height: 1, thickness: 1),
+                Builder(
+                  builder: (_) {
+                    final visit = recentVisits[i];
+                    final shiftKey = '${visit['date']}_${visit['startTime']}';
+                    final isAttended = attendedShiftKeys.contains(shiftKey);
+                    final accent = isAttended ? t.lime : t.error;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.16),
+                              border: Border.all(color: accent, width: 1.2),
+                            ),
+                            child: Icon(
+                              isAttended ? Icons.check : Icons.close,
+                              size: 14,
+                              color: accent,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  (visit['date'] ?? 'Unknown Date').toString(),
+                                  style: t
+                                      .mono(
+                                        size: 12,
+                                        weight: FontWeight.w800,
+                                        color: t.text,
+                                      )
+                                      .copyWith(
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${visit['startTime']} - ${visit['endTime']}',
+                                  style: t
+                                      .mono(
+                                        size: 10.5,
+                                        weight: FontWeight.w600,
+                                        color: t.muted,
+                                      )
+                                      .copyWith(
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          TerminalStatusChip(
+                            label: isAttended ? 'ATTENDED' : 'MISSED',
+                            color: accent,
+                            fontSize: 9,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMissingDataPanel(BuildContext context, String heading) {
+    final t = TerminalTheme.forContext(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.error,
+          borderWidth: 1.5,
+          stripeColor: t.error,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TerminalStatusChip(label: 'UNAVAILABLE', color: t.error),
+              const SizedBox(height: 12),
+              Text(
+                heading,
+                textAlign: TextAlign.center,
+                style: t.display(size: 16, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 16),
+              TerminalActionButton(
+                label: AppLocalizations.of(context)!.retryButton,
+                uppercase: false,
+                icon: Icons.refresh,
+                onPressed: _retryLoadAppointmentData,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProgressIndicator(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line, width: 1.5),
+            ),
+            child: CircularProgressIndicator(color: t.lime, strokeWidth: 3),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'LOADING SHIFT DETAILS...',
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.9,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleClockButtonPressed(TimerService timerService) async {
+    if (timerService.isRunning &&
+        timerService.getTimerClientEmail() != widget.clientEmail) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Another client's shift is currently active"),
+        ),
+      );
+      return;
+    }
+
+    if (timerService.isRunning &&
+        timerService.getTimerClientEmail() == widget.clientEmail) {
+      await _setWorkedTime(elapsedSeconds: timerService.elapsedSeconds);
+    } else {
+      final success = await _startTimer(timerService);
+      if (success == true) {
+        timerService.setTimerClientEmail(widget.clientEmail);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.timerStartedSuccessfully,
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
+  Widget _buildBottomBar(
+    BuildContext context,
+    TimerService timerService,
+    bool showTimer,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final isRunning =
+        timerService.isRunning &&
+        timerService.getTimerClientEmail() == widget.clientEmail;
+
+    return TerminalBottomActionBar(
+      child: Row(
+        children: [
+          Expanded(
+            child: TerminalActionButton(
+              label: 'ADD NOTE',
+              icon: Icons.note_add_outlined,
+              outlined: true,
+              height: 46,
+              borderColor: t.line,
+              foreground: t.text,
+              onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -3321,30 +2743,37 @@ class _ClientAndAppointmentDetailsState
                   ),
                 );
               },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.note_add,
-                    size: 24,
-                    color: Theme.of(context).colorScheme.surface,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'ADD NOTES',
-                    style: TerminalTheme.display(
-                      size: 16,
-                      weight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.surface,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: showTimer
+                ? TerminalActionButton(
+                    label: isRunning ? 'END SHIFT' : 'START SHIFT',
+                    icon: isRunning ? Icons.stop : Icons.timer_outlined,
+                    height: 46,
+                    background: isRunning ? t.orange : t.lime,
+                    foreground: terminalInkOn(isRunning ? t.orange : t.lime),
+                    onPressed: () => _handleClockButtonPressed(timerService),
+                  )
+                : TerminalActionButton(
+                    label: 'VIEW IN MAP',
+                    icon: Icons.map_outlined,
+                    height: 46,
+                    background: t.cobalt,
+                    foreground: terminalInkOn(t.cobalt),
+                    onPressed: () {
+                      if (clientDetails != null) {
+                        final fullAddress = _fullAddress(clientDetails!);
+                        if (fullAddress.isNotEmpty) {
+                          navigationService.openMapWithAddress(fullAddress);
+                        }
+                      }
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -3352,6 +2781,7 @@ class _ClientAndAppointmentDetailsState
   Widget build(BuildContext context) {
     return Consumer(
       builder: (context, ref, child) {
+        final t = TerminalTheme.forContext(context);
         final timerService = ref.watch(timerServiceProvider);
         final isCurrentClientTimer =
             timerService.timerClientEmail == widget.clientEmail;
@@ -3359,47 +2789,124 @@ class _ClientAndAppointmentDetailsState
           timerModel.stop();
         }
 
+        final clientDetailsList =
+            clientAndAppointmentData['data']?['clientDetails'] as List?;
+        final clientData =
+            (clientDetailsList != null && clientDetailsList.isNotEmpty)
+            ? Map<String, dynamic>.from(clientDetailsList[0] as Map)
+            : null;
+        final assignedClient = _findAssignedClientMap();
+        final featuredShift = _resolveFeaturedShift(assignedClient);
+        final showTimer =
+            _hasClockableShift() ||
+            (timerService.isRunning && isCurrentClientTimer);
+
         return Scaffold(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          appBar: AppBar(
-            title: Text(
-              'CLIENT DETAILS',
-              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5,
+          backgroundColor: t.bg,
+          appBar: TerminalAppBar(
+            title: 'SHIFT DETAILS',
+            centerTitle: false,
+            actions: [
+              Center(
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: t.onPrimary, width: 1.2),
+                    ),
+                    child: Text(
+                      _loadedAppointmentDataFromCache
+                          ? 'CACHE // SYNC'
+                          : 'NDIS // LIVE',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w800,
+                        color: t.onPrimary,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            backgroundColor: TerminalTheme.primary,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            systemOverlayStyle: SystemUiOverlayStyle.light,
-            scrolledUnderElevation: 0,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            centerTitle: true,
-            shape: Border(
-              bottom: BorderSide(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 2,
-              ),
-            ),
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+            ],
           ),
-          body: isInitCompleted
-              ? _buildContent(timerService, isCurrentClientTimer)
-              : _buildProgressIndicator(),
+          body: !isInitCompleted
+              ? _buildProgressIndicator(context)
+              : clientAndAppointmentData['data'] == null
+              ? _buildMissingDataPanel(context, 'NO CLIENT DATA FOUND')
+              : clientData == null
+              ? _buildMissingDataPanel(context, 'NO CLIENT DETAILS FOUND')
+              : FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: ListenableBuilder(
+                      listenable: timerService,
+                      builder: (context, _) => SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TerminalSectionBar(
+                              title: 'CLIENT INFORMATION',
+                              trailing: featuredShift != null
+                                  ? 'NDIS // LIVE'
+                                  : 'STANDBY',
+                              accent: t.lime,
+                            ),
+                            const SizedBox(height: 10),
+                            _buildHeroHeader(
+                              context,
+                              clientData,
+                              featuredShift,
+                              timerService,
+                            ),
+                            const SizedBox(height: 12),
+                            _buildLocationCard(context, clientData),
+                            const SizedBox(height: 12),
+                            _buildActiveNdisCard(context, featuredShift),
+                            if (showTimer) ...[
+                              _buildTimerTelemetryPanel(context, timerService),
+                              const SizedBox(height: 16),
+                            ],
+                            _buildPreferencesPanel(context, clientData),
+                            if (((clientData['preferences'] as Map?)
+                                        ?.isNotEmpty ??
+                                    false) ||
+                                (clientData['careNotes']?.toString().trim() ??
+                                        '')
+                                    .isNotEmpty)
+                              const SizedBox(height: 16),
+                            _buildScheduleRosterSection(context),
+                            const SizedBox(height: 16),
+                            _buildHistorySection(context, timerService),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+          bottomNavigationBar:
+              isInitCompleted &&
+                  clientAndAppointmentData['data'] != null &&
+                  clientData != null
+              ? ListenableBuilder(
+                  listenable: timerService,
+                  builder: (context, _) =>
+                      _buildBottomBar(context, timerService, showTimer),
+                )
+              : null,
         );
       },
     );
   }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [ClientAndAppointmentDetails] so the screen and anything it opens (dialogs, sheets) render in
@@ -3409,13 +2916,22 @@ class ClientAndAppointmentDetails extends StatelessWidget {
   final String clientEmail;
   final PersistentTabController? controller;
 
-  const ClientAndAppointmentDetails({super.key, required this.userEmail, required this.clientEmail, this.controller});
+  const ClientAndAppointmentDetails({
+    super.key,
+    required this.userEmail,
+    required this.clientEmail,
+    this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _ClientAndAppointmentDetailsBody(userEmail: userEmail, clientEmail: clientEmail, controller: controller),
+      child: _ClientAndAppointmentDetailsBody(
+        userEmail: userEmail,
+        clientEmail: clientEmail,
+        controller: controller,
+      ),
     );
   }
 }

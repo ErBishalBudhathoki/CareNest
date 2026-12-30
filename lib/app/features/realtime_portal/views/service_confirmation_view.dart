@@ -1,36 +1,16 @@
 import 'dart:convert';
+
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
+import 'package:carenest/app/features/realtime_portal/viewmodels/service_confirmation_viewmodel.dart';
+import 'package:carenest/app/features/realtime_portal/widgets/portal_widgets.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:signature/signature.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/features/realtime_portal/viewmodels/service_confirmation_viewmodel.dart';
-import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
-InputDecoration _activeInputDecoration(BuildContext context, String hint) {
-  final colorScheme = Theme.of(context).colorScheme;
-  return InputDecoration(
-    filled: true,
-    fillColor: colorScheme.surfaceContainer,
-    hintText: hint,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.zero,
-      borderSide: BorderSide(color: colorScheme.outline, width: 2),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.zero,
-      borderSide: BorderSide(color: colorScheme.outline, width: 2),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.zero,
-      borderSide: BorderSide(color: colorScheme.primary, width: 2),
-    ),
-  );
-}
-
-/// Service Confirmation View
-/// Digital signature and service confirmation following Bauhaus Neo-Brutalist rules
+/// Service Confirmation View — client checklist, rating, and encrypted
+/// digital signature sign-off on the CareNest Dark Kinetic Terminal system.
 class ServiceConfirmationView extends ConsumerStatefulWidget {
   const ServiceConfirmationView({super.key});
 
@@ -41,22 +21,31 @@ class ServiceConfirmationView extends ConsumerStatefulWidget {
 
 class _ServiceConfirmationViewState
     extends ConsumerState<ServiceConfirmationView> {
-  final SignatureController _signatureController = SignatureController(
-    penStrokeWidth: 4,
-    penColor: TerminalTheme.neutral,
-    exportBackgroundColor: Colors.white,
-  );
+  late final SignatureController _signatureController;
 
-  int _currentStep = 0;
   int _selectedRating = 0;
+  bool _hasSignature = false;
   final TextEditingController _feedbackController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    _signatureController = SignatureController(
+      penStrokeWidth: 3.5,
+      penColor: const Color(0xFF111111),
+      exportBackgroundColor: Colors.white,
+    );
+    _signatureController.addListener(_onSignatureChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadChecklistTemplate();
     });
+  }
+
+  void _onSignatureChanged() {
+    final signed = _signatureController.isNotEmpty;
+    if (signed != _hasSignature && mounted) {
+      setState(() => _hasSignature = signed);
+    }
   }
 
   void _loadChecklistTemplate() {
@@ -67,6 +56,7 @@ class _ServiceConfirmationViewState
 
   @override
   void dispose() {
+    _signatureController.removeListener(_onSignatureChanged);
     _signatureController.dispose();
     _feedbackController.dispose();
     super.dispose();
@@ -74,6 +64,7 @@ class _ServiceConfirmationViewState
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(serviceConfirmationViewModelProvider);
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
@@ -82,463 +73,399 @@ class _ServiceConfirmationViewState
     final workerId = args?['workerId'] as String? ?? 'worker_default';
     final workerName = args?['workerName'] as String? ?? 'Worker';
     final serviceName = args?['serviceName'] as String? ?? 'Home Care';
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
-        foregroundColor: Theme.of(
-          context,
-        ).colorScheme.onPrimary, // Standardized
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        centerTitle: true,
-        title: Text(
-          'Service Confirmation',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 24,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      backgroundColor: t.bg,
+      appBar: const PortalAppBar(title: 'Service Confirmation'),
       body: state.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  TerminalTheme.primary,
-                ),
-              ),
-            )
+          ? const Center(child: BauhausLoadingState())
           : Column(
               children: [
-                // Progress Indicator
-                _buildProgressIndicator(),
-
-                // Content
+                _buildCompletionPanel(t, state),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(BauhausDesign.space5),
-                    child: _buildStepContent(state, workerName, serviceName),
+                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildChecklistStep(t, state, serviceName),
+                        const SizedBox(height: 22),
+                        _buildRatingStep(t, workerName),
+                        const SizedBox(height: 22),
+                        _buildSignatureStep(t),
+                        const SizedBox(height: 14),
+                        _buildSecureTelemetryPanel(t),
+                      ],
+                    ),
                   ),
                 ),
-
-                // Navigation Buttons
-                _buildNavigationButtons(
-                  state,
-                  appointmentId,
-                  clientId,
-                  workerId,
+                PortalBottomActionBar(
+                  child: PortalButton(
+                    label: 'EXECUTE SIGN-OFF',
+                    icon: Icons.verified_outlined,
+                    height: 48,
+                    background: t.lime,
+                    isLoading: state.isSubmitting,
+                    onPressed: state.isSubmitting
+                        ? null
+                        : () => _submitConfirmation(
+                            state,
+                            appointmentId,
+                            clientId,
+                            workerId,
+                          ),
+                  ),
                 ),
               ],
             ),
     );
   }
 
-  Widget _buildProgressIndicator() {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space4,
-        vertical: BauhausDesign.space5,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: BauhausDesign.borderThick,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          _buildStepIndicator(0, 'Checklist', Icons.checklist),
-          _buildStepConnector(),
-          _buildStepIndicator(1, 'Rating', Icons.star),
-          _buildStepConnector(),
-          _buildStepIndicator(2, 'Signature', Icons.edit),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStepIndicator(int step, String label, IconData icon) {
-    final isActive = _currentStep == step;
-    final isCompleted = _currentStep > step;
-    final colorScheme = Theme.of(context).colorScheme;
-    final foreground = isCompleted
-        ? colorScheme.onSecondary
-        : isActive
-        ? colorScheme.onPrimary
-        : colorScheme.onSurfaceVariant;
-
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: isCompleted
-                  ? colorScheme.secondary
-                  : isActive
-                  ? colorScheme.primary
-                  : colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: BauhausDesign.borderThick,
-              ),
-            ),
-            child: Icon(
-              isCompleted ? Icons.check : icon,
-              color: foreground,
-              size: 20,
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            label,
-            style: TerminalTheme.neoMonoStyle(
-              context,
-              fontSize: BauhausDesign.fontXs,
-              fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-              color: isActive
-                  ? TerminalTheme.primary
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStepConnector() {
-    return Container(
-      height: 4,
-      width: 25,
-      color: Theme.of(context).colorScheme.outline,
-      margin: const EdgeInsets.only(bottom: 24),
-    );
-  }
-
-  Widget _buildStepContent(
+  Widget _buildCompletionPanel(
+    TerminalThemeContext t,
     ServiceConfirmationState state,
-    String workerName,
-    String serviceName,
   ) {
-    switch (_currentStep) {
-      case 0:
-        return _buildChecklistStep(state, serviceName);
-      case 1:
-        return _buildRatingStep(state, workerName);
-      case 2:
-        return _buildSignatureStep(state);
-      default:
-        return SizedBox();
-    }
+    final total = state.checklist.length;
+    final done = state.checklist.where((i) => i.completed == true).length;
+    final checklistPart = total == 0 ? 0.0 : done / total;
+    final ratingPart = _selectedRating > 0 ? 1.0 : 0.0;
+    final signaturePart = _hasSignature ? 1.0 : 0.0;
+    final progress =
+        (checklistPart * 0.6 + ratingPart * 0.2 + signaturePart * 0.2).clamp(
+          0.0,
+          1.0,
+        );
+    final pct = (progress * 100).round();
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'COMPLETION',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+              ),
+              Text(
+                '$pct%',
+                style: t
+                    .mono(size: 18, weight: FontWeight.w800, color: t.lime)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            height: 6,
+            width: double.infinity,
+            color: t.line,
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: progress,
+              child: Container(color: t.lime),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$done/$total TASKS • RATING ${_selectedRating > 0 ? 'SET' : 'PENDING'} • '
+            'SIGNATURE ${_hasSignature ? 'SIGNED' : 'PENDING'}',
+            style: t.mono(
+              size: 9,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildChecklistStep(
+    TerminalThemeContext t,
     ServiceConfirmationState state,
     String serviceName,
   ) {
-    if (state.checklist.isEmpty) {
-      return Center(
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space5),
-          decoration: BauhausDesign.cardDecorationFor(context),
-          child: Text(
-            'No checklist items available.',
-            style: TerminalTheme.display(
-              size: BauhausDesign.fontMd,
-              weight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Service Checklist',
-          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
-          ),
+        PortalSectionBar(
+          title: '01 // Service Checklist',
+          trailing: serviceName.toUpperCase(),
+          accent: t.lime,
         ),
-        SizedBox(height: BauhausDesign.space2),
-        Text(
-          'Confirm completed tasks for $serviceName',
-          style: TerminalTheme.display(
-            size: BauhausDesign.fontMd,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            weight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: BauhausDesign.space6),
-        ...state.checklist.map((item) => _buildChecklistItem(item)),
+        const SizedBox(height: 10),
+        if (state.checklist.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: t.card,
+              border: Border.all(color: t.line, width: 1),
+            ),
+            child: Text(
+              'No checklist items available.',
+              style: t.mono(size: 11, color: t.muted),
+            ),
+          )
+        else
+          for (final item in state.checklist) _buildChecklistItem(t, item),
       ],
     );
   }
 
-  Widget _buildChecklistItem(ChecklistItem item) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BauhausDesign.cardDecorationFor(context),
-      child: Row(
-        children: [
-          Checkbox(
-            value: item.completed ?? false,
-            onChanged: (value) {
-              ref
-                  .read(serviceConfirmationViewModelProvider.notifier)
-                  .updateChecklistItem(item.id, value ?? false);
-            },
-            activeColor: TerminalTheme.success,
-            checkColor: Theme.of(context).colorScheme.onSecondary,
-            side: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
+  Widget _buildChecklistItem(TerminalThemeContext t, ChecklistItem item) {
+    final checked = item.completed == true;
+    return Material(
+      color: t.card,
+      child: InkWell(
+        onTap: () => ref
+            .read(serviceConfirmationViewModelProvider.notifier)
+            .updateChecklistItem(item.id, !checked),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: t.card,
+            border: Border.all(color: checked ? t.lime : t.line, width: 1),
           ),
-          SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          child: Row(
+            children: [
+              BauhausCheckbox(
+                value: checked,
+                activeColor: t.lime,
+                checkColor: t.onPrimary,
+                onChanged: (value) {
+                  ref
+                      .read(serviceConfirmationViewModelProvider.notifier)
+                      .updateChecklistItem(item.id, value ?? false);
+                },
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
                   item.item,
-                  style: TerminalTheme.display(
-                    size: BauhausDesign.fontLg,
-                    weight: FontWeight.w800,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    decoration: item.completed == true
-                        ? TextDecoration.lineThrough
-                        : null,
+                  style: t.display(
+                    size: 13.5,
+                    weight: FontWeight.w700,
+                    color: checked ? t.muted : t.text,
+                    decoration: checked ? TextDecoration.lineThrough : null,
                   ),
                 ),
-                if (item.required)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      'REQUIRED TASK',
-                      style: TerminalTheme.neoMonoStyle(
-                        context,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        fontSize: BauhausDesign.fontXs,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+              ),
+              if (item.required) ...[
+                const SizedBox(width: 8),
+                PortalStatusChip(
+                  label: 'REQUIRED',
+                  color: t.orange,
+                  fontSize: 8.5,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
                   ),
+                ),
               ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildRatingStep(ServiceConfirmationState state, String workerName) {
+  Widget _buildRatingStep(TerminalThemeContext t, String workerName) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Rate Your Experience',
-          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
-          ),
+        PortalSectionBar(
+          title: '02 // Rate Your Experience',
+          trailing: 'WORKER',
+          accent: t.orange,
         ),
-        SizedBox(height: BauhausDesign.space2),
-        Text(
-          'How satisfied are you with $workerName\'s service?',
-          style: TerminalTheme.display(
-            size: BauhausDesign.fontMd,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            weight: FontWeight.w500,
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: t.card,
+            border: Border.all(color: t.line, width: 1),
           ),
-        ),
-        SizedBox(height: BauhausDesign.space6),
-        Center(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(5, (index) {
-              final starNumber = index + 1;
-              final isHighlighted = starNumber <= _selectedRating;
-              return IconButton(
-                iconSize: 48,
-                onPressed: () {
-                  setState(() {
-                    _selectedRating = starNumber;
-                  });
-                },
-                icon: Icon(
-                  isHighlighted ? Icons.star : Icons.star_border,
-                  color: isHighlighted
-                      ? TerminalTheme.accent
-                      : Theme.of(context).colorScheme.onSurface,
-                ),
-              );
-            }),
-          ),
-        ),
-        if (_selectedRating > 0) ...[
-          SizedBox(height: BauhausDesign.space3),
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: TerminalTheme.accent,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'SUPPORT WORKER',
+                          style: t.mono(
+                            size: 9,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          workerName,
+                          style: t.display(
+                            size: 15,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_selectedRating > 0)
+                    PortalStatusChip(
+                      label: _getRatingText(_selectedRating),
+                      color: t.orange,
+                      fontSize: 9,
+                    ),
+                ],
               ),
-              child: Text(
-                _getRatingText(_selectedRating).toUpperCase(),
-                style: TerminalTheme.neoMonoStyle(
-                  context,
-                  fontSize: BauhausDesign.fontLg,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: List.generate(5, (index) {
+                  final starNumber = index + 1;
+                  final active = starNumber <= _selectedRating;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: index < 4 ? 6 : 0),
+                      child: InkWell(
+                        onTap: () =>
+                            setState(() => _selectedRating = starNumber),
+                        child: Container(
+                          height: 46,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: active
+                                ? t.orange.withValues(
+                                    alpha: t.isLight ? 0.14 : 0.16,
+                                  )
+                                : t.panel,
+                            border: Border.all(
+                              color: active ? t.orange : t.line,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Icon(
+                            active ? Icons.star : Icons.star_border,
+                            size: 22,
+                            color: active ? t.orange : t.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
               ),
-            ),
+              const SizedBox(height: 14),
+              BauhausTextField(
+                controller: _feedbackController,
+                label: 'SHIFT NOTES / OBSERVATIONS (OPTIONAL)',
+                hintText: 'Enter participant or carer notes...',
+                maxLines: 3,
+              ),
+            ],
           ),
-        ],
-        SizedBox(height: BauhausDesign.space6),
-        Text(
-          'Additional Feedback (Optional)',
-          style: TerminalTheme.display(
-            size: BauhausDesign.fontLg,
-            weight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        SizedBox(height: BauhausDesign.space3),
-        TextField(
-          controller: _feedbackController,
-          maxLines: 4,
-          style: TerminalTheme.display(
-            color: Theme.of(context).colorScheme.onSurface,
-            size: BauhausDesign.fontMd,
-            weight: FontWeight.w500,
-          ),
-          decoration: _activeInputDecoration(context, 'Share your thoughts...'),
         ),
       ],
     );
   }
 
-  Widget _buildSignatureStep(ServiceConfirmationState state) {
+  Widget _buildSignatureStep(TerminalThemeContext t) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Digital Signature',
-          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        SizedBox(height: BauhausDesign.space2),
-        Text(
-          'Please sign below to confirm service completion',
-          style: TerminalTheme.display(
-            size: BauhausDesign.fontMd,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            weight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: BauhausDesign.space5),
-        // Draw board wrapped in Bauhaus Card style with hard shadow
-        Container(
-          height: 200,
-          decoration: BauhausDesign.cardDecorationFor(context),
-          child: Signature(
-            controller: _signatureController,
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerLowest,
-          ),
-        ),
-        SizedBox(height: BauhausDesign.space3),
         Row(
-          mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                boxShadow: const [],
+            Expanded(
+              child: PortalSectionBar(
+                title: '03 // Digital Signature',
+                accent: t.lime,
               ),
-              child: TextButton.icon(
-                onPressed: () {
-                  _signatureController.clear();
-                },
-                style: TextButton.styleFrom(
-                  foregroundColor: TerminalTheme.primary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+            ),
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: () => _signatureController.clear(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
                 ),
-                icon: Icon(Icons.clear, size: 16),
-                label: Text(
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: Border.all(color: t.line, width: 1.5),
+                ),
+                child: Text(
                   'CLEAR',
-                  style: TerminalTheme.display(weight: FontWeight.bold),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.7,
+                  ),
                 ),
               ),
             ),
           ],
         ),
-        SizedBox(height: BauhausDesign.space5),
-        // Security Information box
+        const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
+            color: Colors.white,
             border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
+              color: _hasSignature ? t.lime : t.line,
               width: 2,
             ),
-            boxShadow: const [],
           ),
-          child: Row(
+          child: Column(
             children: [
-              Icon(Icons.lock, color: TerminalTheme.success, size: 24),
-              SizedBox(width: BauhausDesign.space4),
-              Expanded(
+              SizedBox(
+                height: 170,
+                child: Signature(
+                  controller: _signatureController,
+                  backgroundColor: Colors.white,
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    top: BorderSide(color: Color(0xFFD4D4D8), width: 1),
+                  ),
+                ),
                 child: Text(
-                  'Your signature will be encrypted and timestamped for security',
-                  style: TerminalTheme.display(
-                    size: BauhausDesign.fontMd,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    weight: FontWeight.w800,
+                  'X // PARTICIPANT SIGN-OFF',
+                  style: TerminalTheme.mono(
+                    size: 9,
+                    weight: FontWeight.w700,
+                    color: const Color(0xFF52525B),
+                    letterSpacing: 0.8,
                   ),
                 ),
               ),
@@ -549,118 +476,40 @@ class _ServiceConfirmationViewState
     );
   }
 
-  Widget _buildNavigationButtons(
-    ServiceConfirmationState state,
-    String appointmentId,
-    String clientId,
-    String workerId,
-  ) {
+  Widget _buildSecureTelemetryPanel(TerminalThemeContext t) {
+    final fg = t.isLight ? t.onPrimaryContainer : t.lime;
     return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: BauhausDesign.borderThick,
-          ),
-        ),
+        color: t.primaryContainer,
+        border: Border.all(color: t.lime, width: 1.5),
       ),
       child: Row(
         children: [
-          if (_currentStep > 0) ...[
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 2,
-                  ),
-                  boxShadow: const [],
-                ),
-                child: TextButton(
-                  onPressed: () {
-                    setState(() {
-                      _currentStep--;
-                    });
-                  },
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(
-                    'BACK',
-                    style: TerminalTheme.display(
-                      size: 16,
-                      weight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ),
+          Icon(Icons.lock_outline, color: fg, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'ENCRYPTED RECORD • ACTIVE',
+              style: t.mono(
+                size: 10,
+                weight: FontWeight.w800,
+                color: fg,
+                letterSpacing: 0.8,
               ),
             ),
-            SizedBox(width: BauhausDesign.space4),
-          ],
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: state.isSubmitting
-                    ? Theme.of(context).colorScheme.onSurfaceVariant
-                    : TerminalTheme.primary,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                boxShadow: state.isSubmitting
-                    ? []
-                    : const [BauhausDesign.shadowHardSm],
-              ),
-              child: TextButton(
-                onPressed: state.isSubmitting
-                    ? null
-                    : () =>
-                          _handleNext(state, appointmentId, clientId, workerId),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: state.isSubmitting
-                    ? SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Theme.of(context).colorScheme.onPrimary,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        _currentStep == 2 ? 'SUBMIT' : 'NEXT',
-                        style: TerminalTheme.display(
-                          size: 16,
-                          weight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.onPrimary,
-                        ),
-                      ),
-              ),
+          ),
+          Text(
+            'TLS 1.3',
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: fg.withValues(alpha: 0.85),
             ),
           ),
         ],
       ),
     );
-  }
-
-  void _handleNext(
-    ServiceConfirmationState state,
-    String appointmentId,
-    String clientId,
-    String workerId,
-  ) {
-    if (_currentStep < 2) {
-      setState(() {
-        _currentStep++;
-      });
-    } else {
-      _submitConfirmation(state, appointmentId, clientId, workerId);
-    }
   }
 
   Future<void> _submitConfirmation(
@@ -669,25 +518,25 @@ class _ServiceConfirmationViewState
     String clientId,
     String workerId,
   ) async {
-    // Validate signature
+    final t = TerminalTheme.forContext(context);
     if (_signatureController.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             'Please provide your signature',
-            style: TerminalTheme.display(
+            style: t.display(
+              size: 13,
               weight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: t.onPrimary,
             ),
           ),
-          backgroundColor: TerminalTheme.primary,
+          backgroundColor: t.lime,
           behavior: SnackBarBehavior.floating,
         ),
       );
       return;
     }
 
-    // Save rating
     if (_selectedRating > 0) {
       ref
           .read(serviceConfirmationViewModelProvider.notifier)
@@ -697,14 +546,12 @@ class _ServiceConfirmationViewState
           );
     }
 
-    // Get signature data
     final signatureData = await _signatureController.toPngBytes();
     if (signatureData == null) return;
 
     final base64Sig = base64Encode(signatureData);
 
     try {
-      // Save signature first
       await ref
           .read(serviceConfirmationViewModelProvider.notifier)
           .saveSignature(
@@ -726,7 +573,6 @@ class _ServiceConfirmationViewState
             verified: true,
           );
 
-      // Submit final confirmation
       await ref
           .read(serviceConfirmationViewModelProvider.notifier)
           .submitConfirmation(
@@ -753,12 +599,13 @@ class _ServiceConfirmationViewState
         SnackBar(
           content: Text(
             'Service confirmation submitted successfully',
-            style: TerminalTheme.display(
+            style: t.display(
+              size: 13,
               weight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: t.onPrimary,
             ),
           ),
-          backgroundColor: TerminalTheme.success,
+          backgroundColor: t.lime,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -770,12 +617,13 @@ class _ServiceConfirmationViewState
         SnackBar(
           content: Text(
             'Failed to submit confirmation: $e',
-            style: TerminalTheme.display(
+            style: t.display(
+              size: 13,
               weight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: portalInkOn(t.error),
             ),
           ),
-          backgroundColor: TerminalTheme.primary,
+          backgroundColor: t.error,
           behavior: SnackBarBehavior.floating,
         ),
       );

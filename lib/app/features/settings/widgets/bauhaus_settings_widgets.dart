@@ -4,6 +4,7 @@ import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/profile_image_widget.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 Color _foregroundFor(Color background, ColorScheme colorScheme) {
   if (background == TerminalTheme.error) return colorScheme.onError;
   if (background == TerminalTheme.secondary) {
@@ -29,7 +30,7 @@ class BauhausSettingsHeader extends StatelessWidget {
         BauhausDesign.space4,
       ),
       decoration: BoxDecoration(
-        color: TerminalTheme.secondary, // Royal Indigo background
+        color: TerminalTheme.secondaryFor(context), // Royal Indigo background
         border: Border(
           bottom: BorderSide(
             color: Theme.of(context).colorScheme.outline,
@@ -132,14 +133,14 @@ class BauhausProfileCard extends StatelessWidget {
             decoration: BoxDecoration(
               color:
                   (isEmailVerified
-                          ? TerminalTheme.success
-                          : TerminalTheme.warning)
+                          ? TerminalTheme.successFor(context)
+                          : TerminalTheme.warningFor(context))
                       .withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
               border: Border.all(
                 color: isEmailVerified
-                    ? TerminalTheme.success
-                    : TerminalTheme.warning,
+                    ? TerminalTheme.successFor(context)
+                    : TerminalTheme.warningFor(context),
                 width: 1.5,
               ),
             ),
@@ -152,20 +153,19 @@ class BauhausProfileCard extends StatelessWidget {
                       : Icons.warning_amber_rounded,
                   size: 14,
                   color: isEmailVerified
-                      ? TerminalTheme.success
-                      : TerminalTheme.warning,
+                      ? TerminalTheme.successFor(context)
+                      : TerminalTheme.warningFor(context),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   isEmailVerified ? 'EMAIL VERIFIED' : 'EMAIL NOT VERIFIED',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                        color: isEmailVerified
-                            ? TerminalTheme.success
-                            : TerminalTheme.warning,
-                      ),
+                  style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                    color: isEmailVerified
+                        ? TerminalTheme.successFor(context)
+                        : TerminalTheme.warningFor(context),
+                  ),
                 ),
               ],
             ),
@@ -220,7 +220,7 @@ class BauhausProfileCard extends StatelessWidget {
                 width: 64,
                 height: 6,
                 decoration: BoxDecoration(
-                  color: TerminalTheme.secondary,
+                  color: TerminalTheme.secondaryFor(context),
                   borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
                 ),
               ),
@@ -303,7 +303,7 @@ class BauhausSectionTitle extends StatelessWidget {
           fontWeight: FontWeight.w900,
           letterSpacing: 1.0,
           color: isDangerZone
-              ? TerminalTheme.error
+              ? TerminalTheme.errorFor(context)
               : Theme.of(context).colorScheme.onSurface,
         ),
       ),

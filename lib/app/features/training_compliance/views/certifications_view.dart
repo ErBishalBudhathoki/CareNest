@@ -1,24 +1,24 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/features/training_compliance/providers/training_compliance_providers.dart';
-import 'package:carenest/app/features/training_compliance/models/certification.dart';
-import 'package:carenest/app/features/training_compliance/models/certification_requirement.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/training_compliance/models/certification.dart';
+import 'package:carenest/app/features/training_compliance/models/certification_requirement.dart';
+import 'package:carenest/app/features/training_compliance/providers/training_compliance_providers.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 class _CertificationsViewBody extends ConsumerStatefulWidget {
   const _CertificationsViewBody();
 
   @override
-  ConsumerState<_CertificationsViewBody> createState() => _CertificationsViewState();
+  ConsumerState<_CertificationsViewBody> createState() =>
+      _CertificationsViewState();
 }
 
 class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
@@ -33,8 +33,39 @@ class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
     });
   }
 
+  int _daysUntilExpiry(DateTime expiryDate) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final expiry = DateTime(expiryDate.year, expiryDate.month, expiryDate.day);
+    return expiry.difference(today).inDays;
+  }
+
+  bool _isExpired(Certification cert) {
+    final s = cert.status.toLowerCase();
+    return s == 'expired' ||
+        s == 'rejected' ||
+        _daysUntilExpiry(cert.expiryDate) < 0;
+  }
+
+  bool _isExpiring(Certification cert) {
+    if (_isExpired(cert)) return false;
+    final days = _daysUntilExpiry(cert.expiryDate);
+    return days >= 0 && days <= 30;
+  }
+
+  Color _statusAccent(TerminalThemeContext t, String status) {
+    return switch (status.toLowerCase()) {
+      'missing' => t.error,
+      'approved' || 'active' => t.lime,
+      'rejected' || 'expired' => t.error,
+      _ => t.orange,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(certificationsViewModelProvider);
     final requirementsState = ref.watch(
       certificationRequirementsViewModelProvider,
@@ -42,242 +73,353 @@ class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
     final requirements = requirementsState.requirements
         .where((req) => req.isActive)
         .toList();
+    final certs = state.certifications;
+    final expiredCount = certs.where(_isExpired).length;
+    final expiringCount = certs.where(_isExpiring).length;
+    final validCount = certs.length - expiredCount - expiringCount;
+    final scorePct = requirements.isNotEmpty
+        ? ((requirements
+                          .where(
+                            (req) =>
+                                _findMatchingCertification(req, certs) !=
+                                    null &&
+                                !_isExpired(
+                                  _findMatchingCertification(req, certs)!,
+                                ),
+                          )
+                          .length /
+                      requirements.length) *
+                  100)
+              .round()
+        : (certs.isNotEmpty
+              ? (((certs.length - expiredCount) / certs.length) * 100).round()
+              : 0);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(
-          AppLocalizations.of(context)!.certificationsTitle,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary, // Standardized
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.certificationsTitle,
+        subtitle: 'CREDENTIAL REGISTRY',
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Center(
+              child: TerminalActionButton(
+                label: 'UPLOAD',
+                icon: Icons.add,
+                background: t.bg,
+                foreground: t.lime,
+                borderColor: t.line,
+                expand: false,
+                height: 34,
+                onPressed: () => _showUploadDialog(context),
+              ),
+            ),
           ),
-        ),
-        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
-        foregroundColor: Theme.of(
-          context,
-        ).colorScheme.onPrimary, // Standardized
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+        ],
       ),
       body: state.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: TerminalTheme.primary),
-            )
+          ? Center(child: CircularProgressIndicator(color: t.lime))
           : ListView(
-              padding: const EdgeInsets.all(BauhausDesign.space4),
+              padding: const EdgeInsets.all(14),
               children: [
-                if (requirements.isNotEmpty)
-                  _buildRequirementsSection(
-                    context,
-                    requirements,
-                    state.certifications,
-                  ),
-                if (requirements.isNotEmpty)
-                  const SizedBox(height: BauhausDesign.space4),
-                if (state.certifications.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(BauhausDesign.space4),
+                _buildTelemetryBanner(
+                  context,
+                  t,
+                  scorePct: scorePct,
+                  validCount: validCount,
+                  expiringCount: expiringCount,
+                  expiredCount: expiredCount,
+                  activeCount: validCount + expiringCount,
+                  totalCount: certs.length,
+                ),
+                const SizedBox(height: 16),
+                if (requirements.isNotEmpty) ...[
+                  _buildRequirementsSection(context, t, requirements, certs),
+                  const SizedBox(height: 16),
+                ],
+                TerminalSectionBar(
+                  title: 'CREDENTIAL REGISTRY',
+                  trailing: '${certs.length} ON FILE',
+                ),
+                const SizedBox(height: 12),
+                if (certs.isEmpty)
+                  TerminalPanel(
+                    borderWidth: 1.5,
+                    padding: const EdgeInsets.all(20),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        Icon(Icons.badge_outlined, size: 32, color: t.muted),
+                        const SizedBox(height: 10),
                         Text(
-                          AppLocalizations.of(context)!.noCertificationsMessage,
+                          l10n.noCertificationsMessage,
                           textAlign: TextAlign.center,
-                          style: TerminalTheme.textTheme(context).bodyLarge,
+                          style: t.mono(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: t.muted,
+                            height: 1.4,
+                          ),
                         ),
-                        const SizedBox(height: BauhausDesign.space4),
-                        BauhausActionButton(
-                          text: AppLocalizations.of(
-                            context,
-                          )!.uploadButtonAction,
+                        const SizedBox(height: 14),
+                        TerminalActionButton(
+                          label: l10n.uploadButtonAction,
                           icon: Icons.upload_file,
+                          uppercase: false,
                           onPressed: () => _showUploadDialog(context),
                         ),
                       ],
                     ),
                   )
-                else ...[
-                  ...state.certifications.map((cert) {
-                    return Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: BauhausDesign.space3,
-                      ),
-                      child: BauhausCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    cert.name,
-                                    style: TerminalTheme.textTheme(context)
-                                        .titleLarge
-                                        ?.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                  ),
-                                ),
-                                _buildStatusBadge(context, cert.status),
-                              ],
-                            ),
-                            const SizedBox(height: BauhausDesign.space2),
-                            Text(
-                              AppLocalizations.of(
-                                context,
-                              )!.issuerLabel(cert.issuer),
-                              style: TerminalTheme.textTheme(
-                                context,
-                              ).bodyMedium,
-                            ),
-                            Text(
-                              AppLocalizations.of(context)!.expiresLabel(
-                                DateFormat(
-                                  'dd MMM yyyy',
-                                ).format(cert.expiryDate),
-                              ),
-                              style: TerminalTheme.textTheme(
-                                context,
-                              ).bodyMedium,
-                            ),
-                            if (cert.certificationNumber != null &&
-                                cert.certificationNumber!.isNotEmpty) ...[
-                              const SizedBox(height: BauhausDesign.space2),
-                              Text(
-                                'Certification No: ${cert.certificationNumber}',
-                                style: TerminalTheme.textTheme(
-                                  context,
-                                ).bodyMedium,
-                              ),
-                            ],
-                            if (cert.notes != null &&
-                                cert.notes!.isNotEmpty) ...[
-                              const SizedBox(height: BauhausDesign.space2),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.notesDetailLabel(cert.notes!),
-                                style: TerminalTheme.textTheme(context)
-                                    .bodyMedium
-                                    ?.copyWith(
-                                      fontStyle: FontStyle.italic,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                            const SizedBox(height: BauhausDesign.space3),
-                            Row(
-                              children: [
-                                if (cert.fileUrl.isNotEmpty) ...[
-                                  TextButton.icon(
-                                    onPressed: () =>
-                                        _openCertificationFile(cert.fileUrl),
-                                    icon: const Icon(
-                                      Icons.visibility,
-                                      size: 18,
-                                    ),
-                                    label: Text(
-                                      AppLocalizations.of(context)!.viewFile,
-                                    ),
-                                  ),
-                                  const SizedBox(width: BauhausDesign.space2),
-                                ],
-                                TextButton.icon(
-                                  onPressed: () =>
-                                      _showEditDialog(context, cert),
-                                  icon: const Icon(Icons.edit, size: 18),
-                                  label: Text(
-                                    AppLocalizations.of(context)!.edit,
-                                  ),
-                                ),
-                                const SizedBox(width: BauhausDesign.space2),
-                                TextButton.icon(
-                                  onPressed: () =>
-                                      _confirmDelete(context, cert),
-                                  icon: const Icon(Icons.delete, size: 18),
-                                  label: Text(
-                                    AppLocalizations.of(context)!.delete,
-                                  ),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: TerminalTheme.error,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                  BauhausActionButton(
-                    text: AppLocalizations.of(context)!.uploadButtonAction,
-                    icon: Icons.upload_file,
-                    isFullWidth: true,
-                    onPressed: () => _showUploadDialog(context),
-                  ),
-                ],
+                else
+                  for (var i = 0; i < certs.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    _buildCertificationCard(context, t, l10n, certs[i]),
+                  ],
               ],
+            ),
+      bottomNavigationBar: certs.isEmpty
+          ? null
+          : TerminalBottomActionBar(
+              child: TerminalActionButton(
+                label: l10n.uploadButtonAction,
+                icon: Icons.upload_file,
+                uppercase: false,
+                onPressed: () => _showUploadDialog(context),
+              ),
             ),
     );
   }
 
-  Widget _buildStatusBadge(BuildContext context, String status) {
-    Color color;
-    switch (status.toLowerCase()) {
-      case 'missing':
-        color = TerminalTheme.error;
-        break;
-      case 'approved':
-        color = TerminalTheme.success;
-        break;
-      case 'rejected':
-        color = TerminalTheme.error;
-        break;
-      case 'expired':
-        color = Theme.of(context).colorScheme.outline;
-        break;
-      default:
-        color = TerminalTheme.warning;
-    }
+  Widget _buildTelemetryBanner(
+    BuildContext context,
+    TerminalThemeContext t, {
+    required int scorePct,
+    required int validCount,
+    required int expiringCount,
+    required int expiredCount,
+    required int activeCount,
+    required int totalCount,
+  }) {
+    final total = totalCount > 0 ? totalCount : 1;
+    final barSegments = totalCount > 0
+        ? [
+            for (var i = 0; i < validCount; i++) t.lime,
+            for (var i = 0; i < expiringCount; i++) t.orange,
+            for (var i = 0; i < expiredCount; i++) t.error,
+          ]
+        : <Color>[];
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space1,
+    return TerminalContextBanner(
+      label: 'WORKER COMPLIANCE TELEMETRY',
+      title: 'COMPLIANCE SCORE: $scorePct%',
+      accent: expiredCount > 0
+          ? t.error
+          : (expiringCount > 0 ? t.orange : t.lime),
+      trailing: TerminalStatusChip(
+        label: '$activeCount OF $totalCount ACTIVE',
+        color: t.lime,
       ),
-      decoration: BoxDecoration(
-        color: color,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.5,
-        ),
-        boxShadow: const [],
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (barSegments.isNotEmpty && barSegments.length <= 12)
+            Row(
+              children: [
+                for (var i = 0; i < barSegments.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Expanded(child: Container(height: 7, color: barSegments[i])),
+                ],
+              ],
+            )
+          else
+            TerminalProgressBar(
+              value: totalCount > 0 ? activeCount / total : 0,
+              color: expiredCount > 0
+                  ? t.error
+                  : (expiringCount > 0 ? t.orange : t.lime),
+              height: 7,
+            ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '$validCount VALID',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  '$expiringCount EXPIRING',
+                  textAlign: TextAlign.center,
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.orange,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  '$expiredCount EXPIRED',
+                  textAlign: TextAlign.right,
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.error,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      child: Text(
-        status.toUpperCase(),
-        style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-          color: Theme.of(context).colorScheme.surface,
-          fontSize: 10,
-        ),
+    );
+  }
+
+  Widget _buildCertificationCard(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    Certification cert,
+  ) {
+    final days = _daysUntilExpiry(cert.expiryDate);
+    final expired = _isExpired(cert);
+    final expiring = _isExpiring(cert);
+    final stripeColor = expired
+        ? t.error
+        : (expiring ? t.orange : _statusAccent(t, cert.status));
+    final expiryText = days < 0
+        ? 'EXPIRED $days DAYS'
+        : (days == 0 ? 'EXPIRES TODAY' : 'VALID • $days DAYS');
+    final expiryColor = expired ? t.error : (expiring ? t.orange : t.lime);
+
+    return TerminalPanel(
+      borderWidth: 1.5,
+      stripeColor: stripeColor,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  cert.name.toUpperCase(),
+                  style: t.display(
+                    size: 14.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: cert.status.replaceAll('_', ' '),
+                color: stripeColor,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.issuerLabel(cert.issuer),
+            style: t.mono(size: 11, weight: FontWeight.w600, color: t.muted),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            l10n.expiresLabel(
+              DateFormat('dd MMM yyyy').format(cert.expiryDate),
+            ),
+            style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
+          ),
+          if (cert.certificationNumber != null &&
+              cert.certificationNumber!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Certification No: ${cert.certificationNumber}',
+              style: t.mono(size: 10.5, weight: FontWeight.w600, color: t.text),
+            ),
+          ],
+          if (cert.notes != null && cert.notes!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.notesDetailLabel(cert.notes!),
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w500,
+                color: t.muted,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  expiryText,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: expiryColor,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              if (cert.fileUrl.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                TerminalActionButton(
+                  label: l10n.viewFile,
+                  icon: Icons.visibility_outlined,
+                  outlined: true,
+                  expand: false,
+                  height: 34,
+                  uppercase: false,
+                  onPressed: () => _openCertificationFile(cert.fileUrl),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TerminalActionButton(
+                  label: l10n.edit,
+                  icon: Icons.edit_outlined,
+                  outlined: true,
+                  height: 36,
+                  uppercase: false,
+                  onPressed: () => _showEditDialog(context, cert),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalActionButton(
+                  label: l10n.delete,
+                  icon: Icons.delete_outline,
+                  background: t.error,
+                  height: 36,
+                  uppercase: false,
+                  onPressed: () => _confirmDelete(context, cert),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -299,94 +441,117 @@ class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
 
   Widget _buildRequirementsSection(
     BuildContext context,
+    TerminalThemeContext t,
     List<CertificationRequirement> requirements,
     List<Certification> certifications,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Required Certifications',
-          style: TerminalTheme.textTheme(
-            context,
-          ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        TerminalSectionBar(
+          title: 'Required Certifications',
+          trailing: '${requirements.length} RULES',
         ),
-        const SizedBox(height: BauhausDesign.space3),
-        ...requirements.map((requirement) {
-          final cert = _findMatchingCertification(requirement, certifications);
-          final statusLabel = cert == null
-              ? 'Missing'
-              : cert.status.toUpperCase();
-          return Padding(
-            padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-            child: BauhausCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          requirement.name,
-                          style: TerminalTheme.textTheme(context).titleMedium
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                      ),
-                      _buildStatusBadge(
-                        context,
-                        cert == null ? 'missing' : cert.status,
-                      ),
-                    ],
-                  ),
-                  if (requirement.description.isNotEmpty) ...[
-                    const SizedBox(height: BauhausDesign.space2),
-                    Text(
-                      requirement.description,
-                      style: TerminalTheme.textTheme(context).bodyMedium,
-                    ),
-                  ],
-                  if (cert != null &&
-                      cert.certificationNumber != null &&
-                      cert.certificationNumber!.isNotEmpty) ...[
-                    const SizedBox(height: BauhausDesign.space2),
-                    Text(
-                      'Certification No: ${cert.certificationNumber}',
-                      style: TerminalTheme.textTheme(context).bodyMedium,
-                    ),
-                  ],
-                  const SizedBox(height: BauhausDesign.space3),
-                  Row(
-                    children: [
-                      if (cert == null)
-                        BauhausActionButton(
-                          text: 'Upload',
-                          icon: Icons.upload_file,
-                          onPressed: () => _showUploadDialog(
-                            context,
-                            requirement: requirement,
+        const SizedBox(height: 12),
+        for (var i = 0; i < requirements.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          Builder(
+            builder: (context) {
+              final requirement = requirements[i];
+              final cert = _findMatchingCertification(
+                requirement,
+                certifications,
+              );
+              final statusKey = cert == null ? 'missing' : cert.status;
+              final accent = _statusAccent(t, statusKey);
+              final statusLabel = cert == null
+                  ? 'Missing'
+                  : cert.status.toUpperCase();
+
+              return TerminalPanel(
+                borderWidth: 1.5,
+                stripeColor: accent,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            requirement.name,
+                            style: t.display(
+                              size: 14.5,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
                           ),
-                        )
-                      else
-                        Text(
-                          statusLabel,
-                          style: TerminalTheme.textTheme(context).labelLarge
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
                         ),
+                        const SizedBox(width: 8),
+                        TerminalStatusChip(label: statusKey, color: accent),
+                      ],
+                    ),
+                    if (requirement.description.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        requirement.description,
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                          height: 1.35,
+                        ),
+                      ),
                     ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
+                    if (cert != null &&
+                        cert.certificationNumber != null &&
+                        cert.certificationNumber!.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Certification No: ${cert.certificationNumber}',
+                        style: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w600,
+                          color: t.text,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        if (cert == null)
+                          Expanded(
+                            child: TerminalActionButton(
+                              label: 'Upload',
+                              icon: Icons.upload_file,
+                              background: t.lime,
+                              height: 38,
+                              uppercase: false,
+                              onPressed: () => _showUploadDialog(
+                                context,
+                                requirement: requirement,
+                              ),
+                            ),
+                          )
+                        else
+                          Text(
+                            statusLabel,
+                            style: t.mono(
+                              size: 10.5,
+                              weight: FontWeight.w700,
+                              color: accent,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
       ],
     );
   }
@@ -397,7 +562,7 @@ class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
   }) {
     showDialog(
       context: context,
-      builder: (context) => UploadCertificationDialog(requirement: requirement),
+      builder: (_) => UploadCertificationDialog(requirement: requirement),
     );
   }
 
@@ -410,28 +575,87 @@ class _CertificationsViewState extends ConsumerState<_CertificationsViewBody> {
   void _showEditDialog(BuildContext context, Certification cert) {
     showDialog(
       context: context,
-      builder: (context) => EditCertificationDialog(certification: cert),
+      builder: (_) => EditCertificationDialog(certification: cert),
     );
   }
 
   Future<void> _confirmDelete(BuildContext context, Certification cert) async {
     final shouldDelete = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.deleteCertification),
-        content: const Text(
-          'Are you sure you want to delete this certification?',
+      builder: (dialogContext) => Theme(
+        data: TerminalTheme.ambient(dialogContext),
+        child: Builder(
+          builder: (ctx) {
+            final t = TerminalTheme.forContext(ctx);
+            final l10n = AppLocalizations.of(ctx)!;
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.all(16),
+              child: TerminalPanel(
+                color: t.panel,
+                borderColor: t.error,
+                borderWidth: 2,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(width: 4, height: 18, color: t.error),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.deleteCertification,
+                            style: t.display(
+                              size: 18,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Are you sure you want to delete this certification?',
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: l10n.cancel,
+                            outlined: true,
+                            height: 40,
+                            uppercase: false,
+                            onPressed: () => Navigator.pop(ctx, false),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: l10n.delete,
+                            background: t.error,
+                            height: 40,
+                            uppercase: false,
+                            onPressed: () => Navigator.pop(ctx, true),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context)!.delete),
-          ),
-        ],
       ),
     );
 
@@ -479,146 +703,197 @@ class _EditCertificationDialogState
   }
 
   @override
+  void dispose() {
+    _nameController.dispose();
+    _issuerController.dispose();
+    _notesController.dispose();
+    _numberController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Dialog(
-      insetPadding: const EdgeInsets.all(BauhausDesign.space4),
-      backgroundColor: Colors.transparent,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-          boxShadow: const [],
-        ),
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Update Certification',
-                style: TerminalTheme.textTheme(
-                  context,
-                ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              TextFormField(
-                controller: _nameController,
-                decoration: BauhausDesign.inputDecoration(context, '').copyWith(
-                  labelText: AppLocalizations.of(
-                    context,
-                  )!.certificationNameLabel,
-                ),
-                validator: (v) => v?.isEmpty == true
-                    ? AppLocalizations.of(context)!.requiredValidation
-                    : null,
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              TextFormField(
-                controller: _issuerController,
-                decoration: BauhausDesign.inputDecoration(context, '').copyWith(
-                  labelText: AppLocalizations.of(context)!.issuerFieldLabel,
-                ),
-                validator: (v) => v?.isEmpty == true
-                    ? AppLocalizations.of(context)!.requiredValidation
-                    : null,
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              TextFormField(
-                controller: _numberController,
-                decoration: BauhausDesign.inputDecoration(context, '').copyWith(
-                  labelText: 'Certification / NDIS Check Number (Optional)',
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              GestureDetector(
-                onTap: () async {
-                  final date = await showBauhausDatePicker(
-                    context: context,
-                    initialDate:
-                        _expiryDate ??
-                        DateTime.now().add(const Duration(days: 365)),
-                    firstDate: DateTime.now().subtract(
-                      const Duration(days: 3650),
-                    ),
-                    lastDate: DateTime.now().add(const Duration(days: 3650)),
-                  );
-                  if (date != null) setState(() => _expiryDate = date);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                  child: Row(
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          final l10n = AppLocalizations.of(context)!;
+          final fieldStyle = t.mono(
+            size: 12,
+            weight: FontWeight.w600,
+            color: t.text,
+          );
+
+          return Dialog(
+            insetPadding: const EdgeInsets.all(16),
+            backgroundColor: Colors.transparent,
+            child: TerminalPanel(
+              color: t.panel,
+              borderColor: t.lime,
+              borderWidth: 2,
+              padding: const EdgeInsets.all(16),
+              child: SingleChildScrollView(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.calendar_today, size: 20),
-                      const SizedBox(width: BauhausDesign.space2),
-                      Text(
-                        _expiryDate == null
-                            ? AppLocalizations.of(context)!.selectExpiryDate
-                            : DateFormat('dd/MM/yyyy').format(_expiryDate!),
-                        style: TerminalTheme.textTheme(context).bodyMedium,
+                      Row(
+                        children: [
+                          Container(width: 4, height: 20, color: t.lime),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Update Certification',
+                              style: t.display(
+                                size: 18,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _nameController,
+                        style: fieldStyle,
+                        decoration: InputDecoration(
+                          labelText: l10n.certificationNameLabel,
+                        ),
+                        validator: (v) =>
+                            v?.isEmpty == true ? l10n.requiredValidation : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _issuerController,
+                        style: fieldStyle,
+                        decoration: InputDecoration(
+                          labelText: l10n.issuerFieldLabel,
+                        ),
+                        validator: (v) =>
+                            v?.isEmpty == true ? l10n.requiredValidation : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _numberController,
+                        style: fieldStyle,
+                        decoration: const InputDecoration(
+                          labelText:
+                              'Certification / NDIS Check Number (Optional)',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      InkWell(
+                        onTap: () async {
+                          final date = await showBauhausDatePicker(
+                            context: context,
+                            initialDate:
+                                _expiryDate ??
+                                DateTime.now().add(const Duration(days: 365)),
+                            firstDate: DateTime.now().subtract(
+                              const Duration(days: 3650),
+                            ),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 3650),
+                            ),
+                          );
+                          if (date != null) setState(() => _expiryDate = date);
+                        },
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: t.card,
+                            border: Border.all(color: t.line, width: 1.5),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today,
+                                size: 18,
+                                color: t.lime,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _expiryDate == null
+                                      ? l10n.selectExpiryDate
+                                      : DateFormat(
+                                          'dd/MM/yyyy',
+                                        ).format(_expiryDate!),
+                                  style: fieldStyle,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _notesController,
+                        style: fieldStyle,
+                        decoration: InputDecoration(
+                          labelText: l10n.notesOptionalLabel,
+                        ),
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TerminalActionButton(
+                              label: l10n.cancelButton,
+                              outlined: true,
+                              height: 42,
+                              uppercase: false,
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TerminalActionButton(
+                              label: 'Save',
+                              background: t.lime,
+                              height: 42,
+                              uppercase: false,
+                              onPressed: () async {
+                                if (!_formKey.currentState!.validate()) return;
+                                if (widget.certification.id == null) return;
+                                await ref
+                                    .read(
+                                      certificationsViewModelProvider.notifier,
+                                    )
+                                    .updateCertification(
+                                      id: widget.certification.id!,
+                                      name: _nameController.text,
+                                      issuer: _issuerController.text,
+                                      expiryDate: _expiryDate,
+                                      notes: _notesController.text,
+                                      certificationNumber:
+                                          _numberController.text.trim().isEmpty
+                                          ? null
+                                          : _numberController.text.trim(),
+                                    );
+                                if (!context.mounted) return;
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: BauhausDesign.space3),
-              TextFormField(
-                controller: _notesController,
-                decoration: BauhausDesign.inputDecoration(context, '').copyWith(
-                  labelText: AppLocalizations.of(context)!.notesOptionalLabel,
-                ),
-                maxLines: 2,
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              Row(
-                children: [
-                  Expanded(
-                    child: BauhausActionButton(
-                      text: AppLocalizations.of(context)!.cancelButton,
-                      variant: BauhausActionVariant.neutral,
-                      isOutlined: true,
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space3),
-                  Expanded(
-                    child: BauhausActionButton(
-                      text: 'Save',
-                      onPressed: () async {
-                        if (!_formKey.currentState!.validate()) return;
-                        if (widget.certification.id == null) return;
-                        await ref
-                            .read(certificationsViewModelProvider.notifier)
-                            .updateCertification(
-                              id: widget.certification.id!,
-                              name: _nameController.text,
-                              issuer: _issuerController.text,
-                              expiryDate: _expiryDate,
-                              notes: _notesController.text,
-                              certificationNumber:
-                                  _numberController.text.trim().isEmpty
-                                  ? null
-                                  : _numberController.text.trim(),
-                            );
-                        if (!context.mounted) return;
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -655,6 +930,15 @@ class _UploadCertificationDialogState
   }
 
   @override
+  void dispose() {
+    _nameController.dispose();
+    _issuerController.dispose();
+    _notesController.dispose();
+    _numberController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final requirementsState = ref.watch(
       certificationRequirementsViewModelProvider,
@@ -663,264 +947,300 @@ class _UploadCertificationDialogState
         .where((req) => req.isActive)
         .toList();
 
-    return Dialog(
-      insetPadding: const EdgeInsets.all(BauhausDesign.space4),
-      backgroundColor: Colors.transparent,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-          boxShadow: const [],
-        ),
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.uploadCertificationTitle,
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                if (requirements.isNotEmpty) ...[
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedRequirementId,
-                    decoration: BauhausDesign.inputDecoration(context, '')
-                        .copyWith(
-                          labelText: 'Certification Requirement (Optional)',
-                        ),
-                    items: requirements
-                        .map(
-                          (req) => DropdownMenuItem(
-                            value: req.id,
-                            child: Text(req.name),
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          final l10n = AppLocalizations.of(context)!;
+          final fieldStyle = t.mono(
+            size: 12,
+            weight: FontWeight.w600,
+            color: t.text,
+          );
+
+          return Dialog(
+            insetPadding: const EdgeInsets.all(16),
+            backgroundColor: Colors.transparent,
+            child: TerminalPanel(
+              color: t.panel,
+              borderColor: t.lime,
+              borderWidth: 2,
+              padding: const EdgeInsets.all(16),
+              child: SingleChildScrollView(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(width: 4, height: 20, color: t.lime),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              l10n.uploadCertificationTitle,
+                              style: t.display(
+                                size: 18,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
                           ),
-                        )
-                        .toList(),
-                    onChanged: (value) {
-                      if (value == null) return;
-                      final selected = requirements.firstWhere(
-                        (req) => req.id == value,
-                        orElse: () => requirements.first,
-                      );
-                      setState(() {
-                        _selectedRequirementId = value;
-                        _nameController.text = selected.name;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: BauhausDesign.space3),
-                ],
-                TextFormField(
-                  controller: _nameController,
-                  decoration: BauhausDesign.inputDecoration(context, '')
-                      .copyWith(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.certificationNameLabel,
+                        ],
                       ),
-                  validator: (v) => v?.isEmpty == true
-                      ? AppLocalizations.of(context)!.requiredValidation
-                      : null,
-                ),
-                const SizedBox(height: BauhausDesign.space3),
-                TextFormField(
-                  controller: _issuerController,
-                  decoration: BauhausDesign.inputDecoration(context, '')
-                      .copyWith(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.issuerFieldLabel,
-                      ),
-                  validator: (v) => v?.isEmpty == true
-                      ? AppLocalizations.of(context)!.requiredValidation
-                      : null,
-                ),
-                const SizedBox(height: BauhausDesign.space3),
-                TextFormField(
-                  controller: _numberController,
-                  decoration: BauhausDesign.inputDecoration(context, '')
-                      .copyWith(
-                        labelText:
-                            'Certification / NDIS Check Number (Optional)',
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space3),
-                GestureDetector(
-                  onTap: () async {
-                    final date = await showBauhausDatePicker(
-                      context: context,
-                      initialDate: DateTime.now().add(
-                        const Duration(days: 365),
-                      ),
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(const Duration(days: 3650)),
-                    );
-                    if (date != null) setState(() => _expiryDate = date);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.onPrimary,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.calendar_today, size: 20),
-                        const SizedBox(width: BauhausDesign.space2),
-                        Text(
-                          _expiryDate == null
-                              ? AppLocalizations.of(context)!.selectExpiryDate
-                              : DateFormat('dd/MM/yyyy').format(_expiryDate!),
-                          style: TerminalTheme.textTheme(context).bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space3),
-                GestureDetector(
-                  onTap: () async {
-                    final result = await FilePicker.pickFiles(
-                      type: FileType.custom,
-                      allowedExtensions: ['pdf', 'jpg', 'png'],
-                    );
-                    if (result != null) {
-                      setState(
-                        () => _selectedFile = File(result.files.single.path!),
-                      );
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    decoration: BoxDecoration(
-                      color: _selectedFile != null
-                          ? TerminalTheme.primary.withValues(alpha: 0.1)
-                          : Theme.of(context).colorScheme.surface,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.attach_file, size: 20),
-                        const SizedBox(width: BauhausDesign.space2),
-                        Expanded(
-                          child: Text(
-                            _selectedFile == null
-                                ? AppLocalizations.of(context)!.selectFile
-                                : _selectedFile!.path.split('/').last,
-                            style: TerminalTheme.textTheme(
-                              context,
-                            ).bodyMedium,
-                            overflow: TextOverflow.ellipsis,
+                      const SizedBox(height: 14),
+                      if (requirements.isNotEmpty) ...[
+                        DropdownButtonFormField<String>(
+                          initialValue: _selectedRequirementId,
+                          dropdownColor: t.panel,
+                          iconEnabledColor: t.text,
+                          style: fieldStyle,
+                          decoration: const InputDecoration(
+                            labelText: 'Certification Requirement (Optional)',
                           ),
+                          items: requirements
+                              .map(
+                                (req) => DropdownMenuItem(
+                                  value: req.id,
+                                  child: Text(req.name, style: fieldStyle),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            if (value == null) return;
+                            final selected = requirements.firstWhere(
+                              (req) => req.id == value,
+                              orElse: () => requirements.first,
+                            );
+                            setState(() {
+                              _selectedRequirementId = value;
+                              _nameController.text = selected.name;
+                            });
+                          },
                         ),
+                        const SizedBox(height: 12),
                       ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space3),
-                TextFormField(
-                  controller: _notesController,
-                  decoration: BauhausDesign.inputDecoration(context, '')
-                      .copyWith(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.notesOptionalLabel,
+                      TextFormField(
+                        controller: _nameController,
+                        style: fieldStyle,
+                        decoration: InputDecoration(
+                          labelText: l10n.certificationNameLabel,
+                        ),
+                        validator: (v) =>
+                            v?.isEmpty == true ? l10n.requiredValidation : null,
                       ),
-                  maxLines: 2,
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BauhausActionButton(
-                        text: AppLocalizations.of(context)!.cancelButton,
-                        variant: BauhausActionVariant.neutral,
-                        isOutlined: true,
-                        onPressed: () => Navigator.pop(context),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _issuerController,
+                        style: fieldStyle,
+                        decoration: InputDecoration(
+                          labelText: l10n.issuerFieldLabel,
+                        ),
+                        validator: (v) =>
+                            v?.isEmpty == true ? l10n.requiredValidation : null,
                       ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space3),
-                    Expanded(
-                      child: BauhausActionButton(
-                        text: AppLocalizations.of(context)!.uploadButtonAction,
-                        onPressed: () {
-                          if (_formKey.currentState!.validate() &&
-                              _expiryDate != null &&
-                              _selectedFile != null) {
-                            ref
-                                .read(certificationsViewModelProvider.notifier)
-                                .uploadCertification(
-                                  _selectedFile!,
-                                  _nameController.text,
-                                  _issuerController.text,
-                                  _expiryDate!,
-                                  _notesController.text,
-                                  certificationNumber:
-                                      _numberController.text.trim().isEmpty
-                                      ? null
-                                      : _numberController.text.trim(),
-                                  requirementId: _selectedRequirementId,
-                                );
-                            Navigator.pop(context);
-                          } else if (_expiryDate == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.selectExpiryDateError,
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _numberController,
+                        style: fieldStyle,
+                        decoration: const InputDecoration(
+                          labelText:
+                              'Certification / NDIS Check Number (Optional)',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      InkWell(
+                        onTap: () async {
+                          final date = await showBauhausDatePicker(
+                            context: context,
+                            initialDate: DateTime.now().add(
+                              const Duration(days: 365),
+                            ),
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 3650),
+                            ),
+                          );
+                          if (date != null) setState(() => _expiryDate = date);
+                        },
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: t.card,
+                            border: Border.all(color: t.line, width: 1.5),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today,
+                                size: 18,
+                                color: t.lime,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _expiryDate == null
+                                      ? l10n.selectExpiryDate
+                                      : DateFormat(
+                                          'dd/MM/yyyy',
+                                        ).format(_expiryDate!),
+                                  style: fieldStyle,
                                 ),
                               ),
-                            );
-                          } else if (_selectedFile == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(context)!.selectFileError,
-                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      InkWell(
+                        onTap: () async {
+                          final result = await FilePicker.pickFiles(
+                            type: FileType.custom,
+                            allowedExtensions: ['pdf', 'jpg', 'png'],
+                          );
+                          if (result != null) {
+                            setState(
+                              () => _selectedFile = File(
+                                result.files.single.path!,
                               ),
                             );
                           }
                         },
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _selectedFile != null
+                                ? t.lime.withValues(alpha: 0.12)
+                                : t.card,
+                            border: Border.all(
+                              color: _selectedFile != null ? t.lime : t.line,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.attach_file,
+                                size: 18,
+                                color: _selectedFile != null ? t.lime : t.muted,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _selectedFile == null
+                                      ? l10n.selectFile
+                                      : _selectedFile!.path.split('/').last,
+                                  style: fieldStyle,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _notesController,
+                        style: fieldStyle,
+                        decoration: InputDecoration(
+                          labelText: l10n.notesOptionalLabel,
+                        ),
+                        maxLines: 2,
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TerminalActionButton(
+                              label: l10n.cancelButton,
+                              outlined: true,
+                              height: 42,
+                              uppercase: false,
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TerminalActionButton(
+                              label: l10n.uploadButtonAction,
+                              background: t.lime,
+                              height: 42,
+                              uppercase: false,
+                              onPressed: () {
+                                if (_formKey.currentState!.validate() &&
+                                    _expiryDate != null &&
+                                    _selectedFile != null) {
+                                  ref
+                                      .read(
+                                        certificationsViewModelProvider
+                                            .notifier,
+                                      )
+                                      .uploadCertification(
+                                        _selectedFile!,
+                                        _nameController.text,
+                                        _issuerController.text,
+                                        _expiryDate!,
+                                        _notesController.text,
+                                        certificationNumber:
+                                            _numberController.text
+                                                .trim()
+                                                .isEmpty
+                                            ? null
+                                            : _numberController.text.trim(),
+                                        requirementId: _selectedRequirementId,
+                                      );
+                                  Navigator.pop(context);
+                                } else if (_expiryDate == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.selectExpiryDateError),
+                                    ),
+                                  );
+                                } else if (_selectedFile == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.selectFileError),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 }
 
-
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [CertificationsView] so the screen and anything it opens (dialogs, sheets) render in
 /// the terminal palette.
 class CertificationsView extends StatelessWidget {
-
-
   const CertificationsView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _CertificationsViewBody(),
+      child: const _CertificationsViewBody(),
     );
   }
 }

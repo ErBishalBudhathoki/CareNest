@@ -2,15 +2,13 @@ import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/holiday/models/holiday_model.dart';
 import 'package:carenest/app/features/holiday/services/holiday_service.dart';
 import 'package:carenest/app/features/holiday/views/add_holiday_view.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class HolidayListView extends ConsumerStatefulWidget {
   final List<dynamic> holidays;
@@ -121,12 +119,10 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
       return DateTime.parse(value);
     } catch (_) {}
 
-    // Canonical app format (DD/MM/YYYY).
     try {
       return DateFormat('dd/MM/yyyy').parseStrict(value);
     } catch (_) {}
 
-    // Legacy stored format (DD-MM-YYYY).
     try {
       return DateFormat('dd-MM-yyyy').parseStrict(value);
     } catch (_) {}
@@ -192,6 +188,67 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
     _loadHolidays();
   }
 
+  void _openAddHoliday() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            AddHolidayScreen(addHoliday: _addHoliday, holidays: const []),
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteHoliday(Holiday holiday) async {
+    if (!holiday.isCustom) return;
+    final t = TerminalTheme.forContext(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.danger,
+        icon: Icons.delete_outline,
+        title: Text(
+          'DELETE HOLIDAY',
+          style: t.display(
+            size: 16,
+            weight: FontWeight.w800,
+            color: terminalInkOn(t.error),
+            letterSpacing: 0.7,
+          ),
+        ),
+        content: Text(
+          'Remove "${holiday.title.toUpperCase()}" (${DateFormat('dd/MM/yyyy').format(holiday.date)}) from your organisation holiday schedule?',
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w600,
+            color: t.text,
+            height: 1.45,
+          ),
+        ),
+        actions: [
+          TerminalActionButton(
+            label: 'CANCEL',
+            outlined: true,
+            expand: false,
+            height: 40,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+          TerminalActionButton(
+            label: 'DELETE',
+            background: t.error,
+            expand: false,
+            height: 40,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _deleteHoliday(holiday);
+    }
+  }
+
   Future<void> _deleteHoliday(Holiday holiday) async {
     if (!holiday.isCustom) return;
 
@@ -204,12 +261,24 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
       await _deleteHolidayItem(holiday.id);
     } catch (e) {
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
       setState(() {
         _allHolidays = backup;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to delete holiday: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'FAILED TO DELETE HOLIDAY: $e',
+            style: t.mono(size: 11, weight: FontWeight.w700, color: t.text),
+          ),
+          backgroundColor: t.panel,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+            side: BorderSide(color: t.error, width: 1.5),
+          ),
+        ),
+      );
     }
   }
 
@@ -218,14 +287,14 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
     return await apiMethod.deleteHolidayItem(id);
   }
 
-  String _getDaysUntil(DateTime date) {
+  String _getDaysUntil(DateTime date, AppLocalizations l10n) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final target = DateTime(date.year, date.month, date.day);
     final difference = target.difference(today).inDays;
 
     if (difference == 0) {
-      return AppLocalizations.of(context)!.today;
+      return l10n.today;
     }
     if (difference == 1) {
       return 'Tomorrow';
@@ -233,405 +302,678 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
     if (difference > 1) {
       return 'In $difference days';
     }
-    return AppLocalizations.of(context)!.past;
+    return l10n.past;
   }
 
   String _filterLabel(String state) {
     switch (state) {
       case 'NATIONAL':
-        return 'National';
+        return 'NATIONAL';
       case 'CUSTOM':
-        return 'Custom';
+        return 'CUSTOM';
       default:
         return state;
     }
   }
 
-  Widget _buildFilterDropdown() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.25,
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: _selectedState,
-          isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down),
-          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
-          items: _stateFilters
-              .map(
-                (state) => DropdownMenuItem<String>(
-                  value: state,
-                  child: Text(_filterLabel(state)),
-                ),
-              )
-              .toList(),
-          onChanged: (value) {
-            if (value == null) return;
-            setState(() {
-              _selectedState = value;
-            });
-          },
-        ),
-      ),
-    );
+  int _countUpcomingWithin90Days(List<Holiday> holidays) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final cutoff = today.add(const Duration(days: 90));
+    return holidays.where((h) {
+      final d = DateTime(h.date.year, h.date.month, h.date.day);
+      return !d.isBefore(today) && !d.isAfter(cutoff);
+    }).length;
+  }
+
+  int _scheduleYear(List<Holiday> holidays) {
+    if (holidays.isEmpty) return DateTime.now().year;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    for (final h in holidays) {
+      final d = DateTime(h.date.year, h.date.month, h.date.day);
+      if (!d.isBefore(today)) return d.year;
+    }
+    return holidays.first.date.year;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final visibleHolidays = _filteredHolidays;
+    final upcoming90 = _countUpcomingWithin90Days(visibleHolidays);
+    final customCount = visibleHolidays.where((h) => h.isCustom).length;
+    final yearLabel = _scheduleYear(visibleHolidays);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.holidays,
+        centerTitle: false,
         actions: [
           IconButton(
-            icon: Icon(
-              Icons.refresh,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
+            icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
+            tooltip: 'Refresh',
             onPressed: _isLoading ? null : _loadHolidays,
           ),
+          if (!widget.readonly)
+            Padding(
+              padding: const EdgeInsets.only(right: 14, left: 2),
+              child: Center(
+                heightFactor: 1,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: _openAddHoliday,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: t.onPrimary, width: 1.5),
+                      ),
+                      child: Text(
+                        '+ ADD',
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w800,
+                          color: t.onPrimary,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
-        title: Text(
-          l10n.holidays,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // State filter chip strip
           Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            child: BauhausCard(
-              padding: const EdgeInsets.all(BauhausDesign.space6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: _buildFilterChipBar(t),
+          ),
+
+          // 2-column KPI telemetry strip
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Container(
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _KpiCell(
+                        label: 'UPCOMING',
+                        value: upcoming90.toString().padLeft(2, '0'),
+                        detail: 'NEXT 90 DAYS',
+                        valueColor: t.lime,
+                        t: t,
+                      ),
+                    ),
+                    Container(width: 1, color: t.line),
+                    Expanded(
+                      child: _KpiCell(
+                        label: 'CUSTOM RULES',
+                        value: customCount.toString().padLeft(2, '0'),
+                        detail: 'ORG OVERRIDES',
+                        valueColor: t.orange,
+                        t: t,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Schedule section header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+            child: Container(
+              padding: const EdgeInsets.only(bottom: 6),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: t.line, width: 1)),
+              ),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(BauhausDesign.space3),
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusMd,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.calendar_month,
-                          color: TerminalTheme.primary,
-                          size: 32,
-                        ),
+                  Expanded(
+                    child: Text(
+                      'HOLIDAY SCHEDULE // $yearLabel',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
                       ),
-                      const SizedBox(width: BauhausDesign.space4),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.holidayList,
-                              style: TerminalTheme.textTheme(
-                                context,
-                              ).headlineSmall,
-                            ),
-                            Text(
-                              l10n.holidayListDesc,
-                              style: TerminalTheme.textTheme(context)
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildFilterDropdown(),
-                  const SizedBox(height: BauhausDesign.space3),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: BauhausDesign.space4,
-                      vertical: BauhausDesign.space3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(
-                        BauhausDesign.radiusMd,
-                      ),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.event_available,
-                          size: 20,
-                          color: Theme.of(context).colorScheme.onSurface,
+                  const SizedBox(width: 8),
+                  Text(
+                    '${visibleHolidays.length.toString().padLeft(2, '0')} ENTRIES',
+                    style: t
+                        .mono(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.6,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        const SizedBox(width: BauhausDesign.space3),
-                        Text(
-                          '${l10n.total}: ${visibleHolidays.length}',
-                          style: TerminalTheme.textTheme(context).labelLarge,
-                        ),
-                      ],
-                    ),
                   ),
                 ],
               ),
-            ).animate().fadeIn(duration: 600.ms).slideY(begin: 0.1),
+            ),
           ),
-          Expanded(child: _buildBody(visibleHolidays, l10n)),
+
+          // List body
+          Expanded(child: _buildBody(visibleHolidays, l10n, t)),
         ],
       ),
-      floatingActionButton: widget.readonly
-          ? null
-          : BauhausActionButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => AddHolidayScreen(
-                      addHoliday: _addHoliday,
-                      holidays: const [],
-                    ),
-                  ),
-                );
-              },
-              icon: Icons.add,
-              text: l10n.addHoliday,
-              isFullWidth: false,
-            ),
     );
   }
 
-  Widget _buildBody(List<Holiday> holidays, AppLocalizations l10n) {
+  Widget _buildFilterChipBar(TerminalThemeContext t) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < _stateFilters.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            _buildStateChip(_stateFilters[i], t),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStateChip(String state, TerminalThemeContext t) {
+    final isSelected = _selectedState == state;
+    final bg = isSelected ? t.lime : t.panel;
+    final fg = isSelected ? terminalInkOn(bg) : t.muted;
+    final border = isSelected ? t.lime : t.line;
+
+    return Material(
+      color: bg,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            _selectedState = state;
+          });
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            border: Border.all(color: border, width: isSelected ? 1.5 : 1),
+          ),
+          child: Text(
+            _filterLabel(state),
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w800,
+              color: fg,
+              letterSpacing: 0.7,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(
+    List<Holiday> holidays,
+    AppLocalizations l10n,
+    TerminalThemeContext t,
+  ) {
     if (_isLoading && _allHolidays.isEmpty) {
-      return const BauhausLoadingState(message: 'Loading holidays...');
+      return Center(
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: t.lime,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'LOADING HOLIDAY SCHEDULE...',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     if (_errorMessage != null && _allHolidays.isEmpty) {
-      return BauhausErrorState(
-        description: _errorMessage!,
-        onRetry: _loadHolidays,
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TerminalNoticeBanner(
+                message: _errorMessage!,
+                isError: true,
+                label: 'SYNC ERR',
+              ),
+              const SizedBox(height: 12),
+              TerminalActionButton(
+                label: 'RETRY SYNC',
+                icon: Icons.refresh,
+                onPressed: _loadHolidays,
+              ),
+            ],
+          ),
+        ),
       );
     }
 
     if (holidays.isEmpty) {
-      return _buildEmptyState(l10n);
+      return _buildEmptyState(l10n, t);
     }
 
-    return ListView.builder(
-      padding: EdgeInsets.fromLTRB(
-        BauhausDesign.space4,
-        0,
-        BauhausDesign.space4,
-        widget.readonly ? BauhausDesign.space6 : 120,
+    return RefreshIndicator(
+      onRefresh: _loadHolidays,
+      color: t.lime,
+      backgroundColor: t.panel,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+        itemCount: holidays.length,
+        itemBuilder: (context, index) =>
+            _buildHolidayCard(holidays[index], l10n, t),
       ),
-      itemCount: holidays.length,
-      itemBuilder: (context, index) {
-        final holiday = holidays[index];
-        final holidayDate = holiday.date;
+    );
+  }
 
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
-        final itemDate = DateTime(
-          holidayDate.year,
-          holidayDate.month,
-          holidayDate.day,
-        );
+  Widget _buildHolidayCard(
+    Holiday holiday,
+    AppLocalizations l10n,
+    TerminalThemeContext t,
+  ) {
+    final holidayDate = holiday.date;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final itemDate = DateTime(
+      holidayDate.year,
+      holidayDate.month,
+      holidayDate.day,
+    );
 
-        final isUpcoming = !itemDate.isBefore(today);
-        final isToday = itemDate == today;
+    final isToday = itemDate == today;
+    final isUpcoming = !itemDate.isBefore(today);
+    final daysAway = itemDate.difference(today).inDays;
+    final isUrgent = isToday || (isUpcoming && holiday.isCustom);
+    final isSoon = isUpcoming && daysAway <= 30;
 
-        final Color dateCircleColor = isToday
-            ? TerminalTheme.primary
-            : (isUpcoming
-                  ? TerminalTheme.secondary.withValues(alpha: 0.9)
-                  : Theme.of(context).colorScheme.surfaceContainer);
-        final Color dateTextColor = (isToday || isUpcoming)
-            ? Theme.of(context).colorScheme.surface
-            : Theme.of(context).colorScheme.onSurface;
+    final Color dateBg = isUrgent ? t.orange : (isUpcoming ? t.lime : t.panel);
+    final Color dateFg = (isUrgent || isUpcoming)
+        ? terminalInkOn(dateBg)
+        : t.muted;
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-          child: BauhausCard(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: dateCircleColor,
-                    border: Border.all(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.65),
-                      width: 2,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        DateFormat('dd').format(holidayDate),
-                        style: TerminalTheme.textTheme(context).headlineSmall
-                            ?.copyWith(color: dateTextColor, height: 1),
-                      ),
-                      Text(
-                        DateFormat('MMM').format(holidayDate).toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: dateTextColor,
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                    ],
-                  ),
+    final Color footerColor = isUrgent ? t.orange : (isSoon ? t.lime : t.muted);
+    final IconData footerIcon = isToday
+        ? Icons.warning_amber_rounded
+        : (isUpcoming && holiday.isCustom
+              ? Icons.bolt
+              : (isSoon ? Icons.event_available : Icons.check_box_outlined));
+
+    final isNational =
+        !holiday.isCustom && holiday.jurisdiction.toLowerCase() == 'national';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: t.card,
+          border: Border.all(color: t.line, width: 1),
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Left tabular date block
+              Container(
+                width: 68,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 10,
                 ),
-                const SizedBox(width: BauhausDesign.space4),
-                Expanded(
+                decoration: BoxDecoration(
+                  color: dateBg,
+                  border: Border(right: BorderSide(color: t.line, width: 1)),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      DateFormat('dd').format(holidayDate),
+                      style: t
+                          .mono(
+                            size: 24,
+                            weight: FontWeight.w800,
+                            color: dateFg,
+                          )
+                          .copyWith(
+                            height: 1.0,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      DateFormat('MMM').format(holidayDate).toUpperCase(),
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: dateFg,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Right content block
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        holiday.title,
-                        style: TerminalTheme.textTheme(context).titleMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              holiday.title.toUpperCase(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 15.5,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                                letterSpacing: 0.2,
+                              ),
                             ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${DateFormat('dd/MM/yyyy').format(holidayDate)} • ${DateFormat('EEEE').format(holidayDate)}',
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                          ),
+                          if (!widget.readonly && holiday.isCustom) ...[
+                            const SizedBox(width: 8),
+                            Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () => _confirmDeleteHoliday(holiday),
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: t.panel,
+                                    border: Border.all(
+                                      color: t.error,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.delete_outline,
+                                    size: 16,
+                                    color: t.error,
+                                  ),
+                                ),
+                              ),
                             ),
+                          ],
+                        ],
                       ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 6,
                         runSpacing: 6,
                         children: [
-                          BauhausChip(
-                            label: holiday.isCustom ? 'CUSTOM' : 'PUBLIC',
-                            size: BauhausChipSize.small,
-                            variant: holiday.isCustom
-                                ? BauhausChipVariant.secondary
-                                : BauhausChipVariant.primary,
+                          _TagChip(
+                            label: holiday.isCustom
+                                ? 'CUSTOM'
+                                : (isNational
+                                      ? 'NATIONAL'
+                                      : holiday.jurisdiction.toUpperCase()),
+                            textColor: t.text,
+                            t: t,
                           ),
-                          if (!holiday.isCustom)
-                            BauhausChip(
-                              label: holiday.jurisdiction.toUpperCase(),
-                              size: BauhausChipSize.small,
-                              variant: BauhausChipVariant.outlined,
+                          if (isNational)
+                            _TagChip(
+                              label: 'ALL STATES',
+                              textColor: t.muted,
+                              t: t,
+                            ),
+                          if (holiday.isCustom)
+                            _TagChip(
+                              label: 'ORG ENTRY',
+                              textColor: t.muted,
+                              t: t,
                             ),
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.only(top: 8),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: t.line, width: 1),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(footerIcon, size: 15, color: footerColor),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                '${DateFormat('dd/MM/yyyy').format(holidayDate)} · ${_getDaysUntil(holidayDate, l10n).toUpperCase()}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t
+                                    .mono(
+                                      size: 10.5,
+                                      weight: FontWeight.w700,
+                                      color: footerColor,
+                                      letterSpacing: 0.4,
+                                    )
+                                    .copyWith(
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    if (isUpcoming) ...[
-                      BauhausChip(
-                        text: isToday
-                            ? l10n.today.toUpperCase()
-                            : _getDaysUntil(holidayDate).toUpperCase(),
-                        variant: isToday
-                            ? BauhausChipVariant.primary
-                            : BauhausChipVariant.outlined,
-                        size: BauhausChipSize.small,
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    if (!widget.readonly && holiday.isCustom)
-                      InkWell(
-                        onTap: () => _deleteHoliday(holiday),
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusFull,
-                        ),
-                        child: const Padding(
-                          padding: EdgeInsets.all(4),
-                          child: Icon(
-                            Icons.delete_outline,
-                            size: 20,
-                            color: TerminalTheme.error,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ).animate(delay: (40 * index).ms).fadeIn().slideX(),
-        );
-      },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return BauhausEmptyState(
-      title: 'No Holidays Found',
-      subtitle: 'Try another state filter or add a custom holiday.',
-      icon: Icons.calendar_today,
-      onAction: widget.readonly
-          ? null
-          : () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => AddHolidayScreen(
-                    addHoliday: _addHoliday,
-                    holidays: const [],
-                  ),
+  Widget _buildEmptyState(AppLocalizations l10n, TerminalThemeContext t) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          stripeColor: t.lime,
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: Border.all(color: t.line, width: 1),
                 ),
-              );
-            },
-      actionLabel: widget.readonly ? null : l10n.addHoliday,
+                child: Icon(Icons.calendar_today, size: 22, color: t.lime),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'NO HOLIDAYS FOUND',
+                style: t.display(
+                  size: 15,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 0.6,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Try another state filter or add a custom holiday.',
+                textAlign: TextAlign.center,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
+                ),
+              ),
+              if (!widget.readonly) ...[
+                const SizedBox(height: 14),
+                TerminalActionButton(
+                  label: l10n.addHoliday,
+                  icon: Icons.add,
+                  onPressed: _openAddHoliday,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KpiCell extends StatelessWidget {
+  final String label;
+  final String value;
+  final String detail;
+  final Color valueColor;
+  final TerminalThemeContext t;
+
+  const _KpiCell({
+    required this.label,
+    required this.value,
+    required this.detail,
+    required this.valueColor,
+    required this.t,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.7,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: t
+                .mono(size: 24, weight: FontWeight.w800, color: valueColor)
+                .copyWith(
+                  height: 1.05,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            detail,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TagChip extends StatelessWidget {
+  final String label;
+  final Color textColor;
+  final TerminalThemeContext t;
+
+  const _TagChip({
+    required this.label,
+    required this.textColor,
+    required this.t,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Text(
+        label,
+        style: t.mono(
+          size: 10,
+          weight: FontWeight.w700,
+          color: textColor,
+          letterSpacing: 0.6,
+        ),
+      ),
     );
   }
 }

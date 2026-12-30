@@ -3,28 +3,33 @@ import 'package:carenest/app/features/Appointment/views/select_employee_view.dar
 import 'package:carenest/app/features/admin/views/admin_dashboard_view.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/client/views/client_list_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/views/invoice_list_view.dart';
 import 'package:carenest/app/features/notifications/views/notification_list_view.dart';
 import 'package:carenest/app/features/schedule/views/schedule_dashboard_screen.dart';
 import 'package:carenest/app/features/voice_assistant/models/voice_models.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../providers/voice_providers.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
-class VoiceAssistantView extends ConsumerStatefulWidget {
+/// Dark Kinetic Terminal wrapper for the voice assistant screen.
+class VoiceAssistantView extends StatelessWidget {
   const VoiceAssistantView({super.key});
 
   @override
-  ConsumerState<VoiceAssistantView> createState() => _VoiceAssistantViewState();
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: const _VoiceAssistantViewBody(),
+    );
+  }
 }
 
 /// Voice commands that open an admin-only surface. `_openSuggestedRoute`
@@ -52,13 +57,42 @@ bool isVoiceDestinationAllowed(String? suggestedRoute, UserRole? role) {
   return role == UserRole.admin;
 }
 
-class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
+class _VoiceAssistantViewBody extends ConsumerStatefulWidget {
+  const _VoiceAssistantViewBody();
+
+  @override
+  ConsumerState<_VoiceAssistantViewBody> createState() =>
+      _VoiceAssistantViewState();
+}
+
+class _VoiceAssistantViewState extends ConsumerState<_VoiceAssistantViewBody> {
   final TextEditingController _controller = TextEditingController();
   final SharedPreferencesUtils _prefs = SharedPreferencesUtils();
   late final stt.SpeechToText _speechToText;
 
   bool _speechEnabled = false;
   bool _isInitialized = false;
+
+  static const _activeWaveHeights = <double>[
+    14,
+    28,
+    20,
+    40,
+    24,
+    46,
+    30,
+    48,
+    26,
+    38,
+    46,
+    22,
+    36,
+    26,
+    42,
+    18,
+    32,
+    16,
+  ];
 
   @override
   void initState() {
@@ -295,10 +329,19 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
 
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        content: Text(
+          message,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
+        ),
+        backgroundColor: bg,
       ),
     );
   }
@@ -312,60 +355,140 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final viewModel = ref.watch(voiceViewModelProvider);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'Voice Assistant',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: const TerminalAppBar(
+        title: 'Voice Assistant',
+        subtitle: 'NDIS // AUDIO',
       ),
       body: Column(
         children: [
-          _buildIntroCard(),
-          if (viewModel.errorMessage != null &&
-              viewModel.errorMessage!.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _buildErrorBanner(viewModel.errorMessage!),
-            ),
           Expanded(
-            child: viewModel.history.isEmpty
-                ? _buildEmptyState()
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    itemCount: viewModel.history.length,
-                    itemBuilder: (context, index) =>
-                        _buildCommandCard(viewModel.history[index]),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              children: [
+                _buildStatusBanner(t),
+                const SizedBox(height: 12),
+                _buildAudioStreamPanel(t),
+                const SizedBox(height: 12),
+                _buildCapabilitiesCard(t),
+                if (viewModel.errorMessage != null &&
+                    viewModel.errorMessage!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  TerminalNoticeBanner(
+                    message: viewModel.errorMessage!,
+                    isError: true,
                   ),
+                ],
+                const SizedBox(height: 16),
+                TerminalSectionBar(
+                  title: 'COMMAND LOG',
+                  trailing: '${viewModel.history.length} ENTRIES',
+                  accent: t.lime,
+                ),
+                const SizedBox(height: 10),
+                if (viewModel.history.isEmpty)
+                  _buildEmptyState(t)
+                else
+                  for (final cmd in viewModel.history)
+                    _buildCommandCard(t, cmd),
+              ],
+            ),
           ),
           if (viewModel.isProcessing)
-            const LinearProgressIndicator(minHeight: 3),
-          _buildComposer(),
+            LinearProgressIndicator(
+              minHeight: 3,
+              color: t.lime,
+              backgroundColor: t.line,
+            ),
+          _buildComposer(t),
         ],
       ),
     );
   }
 
-  Widget _buildIntroCard() {
+  Widget _buildStatusBanner(TerminalThemeContext t) {
+    final isListening = _speechToText.isListening;
+    final accent = isListening ? t.orange : (_speechEnabled ? t.lime : t.muted);
+    final statusLabel = isListening
+        ? 'LISTENING // ACTIVE'
+        : (_speechEnabled ? 'VOICE // STANDBY' : 'VOICE // OFFLINE');
+
+    return TerminalContextBanner(
+      label: statusLabel,
+      title: 'APP-SCOPED ASSISTANT',
+      accent: accent,
+      trailing: TerminalStatusChip(
+        label: isListening ? 'LIVE' : (_speechEnabled ? 'READY' : 'OFFLINE'),
+        color: accent,
+        showLed: isListening,
+      ),
+    );
+  }
+
+  Widget _buildAudioStreamPanel(TerminalThemeContext t) {
+    final isListening = _speechToText.isListening;
+    final barColor = isListening ? t.lime : t.line;
+
+    return TerminalPanel(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'AUDIO_STREAM // VOICE INPUT',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              Text(
+                isListening ? 'ACTIVE' : 'STANDBY',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w800,
+                  color: isListening ? t.lime : t.muted,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 52,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < _activeWaveHeights.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Expanded(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      height: isListening
+                          ? _activeWaveHeights[i]
+                          : 8 + ((i * 7) % 10).toDouble(),
+                      color: barColor,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCapabilitiesCard(TerminalThemeContext t) {
     const capabilities = [
       'Dashboard summary',
       'Clients',
@@ -375,47 +498,30 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
       'Open screens',
     ];
 
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-      ),
+    return TerminalPanel(
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'App-scoped assistant',
-            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.onSurface,
+            'This assistant is limited to in-app tasks only. Try commands like "show today summary", "find client John", "show overdue invoices", or "open schedule".',
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'This assistant is limited to in-app tasks only. Try commands like "show today summary", "find client John", "show overdue invoices", or "open schedule".',
-            style: TerminalTheme.textTheme(context).bodyMedium,
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: 6,
+            runSpacing: 6,
             children: capabilities
                 .map(
-                  (capability) => Chip(
-                    label: Text(
-                      capability,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    side: BorderSide(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+                  (capability) => TerminalStatusChip(
+                    label: capability,
+                    color: t.line,
+                    fontSize: 9.5,
                   ),
                 )
                 .toList(),
@@ -425,263 +531,242 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
     );
   }
 
-  Widget _buildErrorBanner(String message) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: TerminalTheme.error.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(color: TerminalTheme.error.withValues(alpha: 0.3)),
-      ),
+  Widget _buildEmptyState(TerminalThemeContext t) {
+    return TerminalPanel(
+      padding: const EdgeInsets.all(20),
       child: Text(
-        message,
-        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-          color: TerminalTheme.error,
-          fontWeight: FontWeight.w600,
+        'No commands yet. Ask about clients, schedule, invoices, notifications, or app navigation.',
+        textAlign: TextAlign.center,
+        style: t.mono(
+          size: 11.5,
+          weight: FontWeight.w500,
+          color: t.muted,
+          height: 1.45,
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          'No commands yet. Ask about clients, schedule, invoices, notifications, or app navigation.',
-          textAlign: TextAlign.center,
-          style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildComposer() {
+  Widget _buildComposer(TerminalThemeContext t) {
     final isListening = _speechToText.isListening;
+    final micBg = isListening ? t.error : (_speechEnabled ? t.lime : t.card);
+    final micFg = isListening
+        ? terminalInkOn(t.error)
+        : (_speechEnabled ? terminalInkOn(t.lime) : t.muted);
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(
-            top: BorderSide(color: Theme.of(context).colorScheme.outline),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                minLines: 1,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  hintText: 'Ask about this app...',
-                  border: OutlineInputBorder(),
+    return TerminalBottomActionBar(
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              minLines: 1,
+              maxLines: 3,
+              style: t.mono(size: 12.5, weight: FontWeight.w600, color: t.text),
+              decoration: InputDecoration(
+                hintText: 'Ask about this app...',
+                filled: true,
+                fillColor: t.bg,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 11,
                 ),
-                onSubmitted: _processCommand,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.line, width: 1.5),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.line, width: 1.5),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.lime, width: 2),
+                ),
+              ),
+              onSubmitted: _processCommand,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Material(
+            color: micBg,
+            child: InkWell(
+              onTap: _toggleSpeech,
+              child: Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: isListening || _speechEnabled ? micBg : t.line,
+                    width: 1.5,
+                  ),
+                ),
+                child: Icon(
+                  isListening ? Icons.mic : Icons.mic_none,
+                  color: micFg,
+                  size: 22,
+                ),
               ),
             ),
-            const SizedBox(width: 12),
-            FloatingActionButton.small(
-              heroTag: 'voice-assistant-mic',
-              onPressed: _toggleSpeech,
-              backgroundColor: isListening
-                  ? TerminalTheme.error
-                  : (_speechEnabled
-                        ? TerminalTheme.primary
-                        : Theme.of(context).colorScheme.outline),
-              foregroundColor: isListening
-                  ? Theme.of(context).colorScheme.onError
-                  : _speechEnabled
-                  ? Theme.of(context).colorScheme.onPrimary
-                  : Theme.of(context).colorScheme.onSurface,
-              child: Icon(isListening ? Icons.mic : Icons.mic_none),
+          ),
+          const SizedBox(width: 8),
+          Material(
+            color: t.cobalt,
+            child: InkWell(
+              onTap: () => _processCommand(_controller.text),
+              child: Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.all(color: t.cobalt, width: 1.5),
+                ),
+                child: Icon(
+                  Icons.send_rounded,
+                  color: terminalInkOn(t.cobalt),
+                  size: 20,
+                ),
+              ),
             ),
-            const SizedBox(width: 8),
-            FloatingActionButton.small(
-              heroTag: 'voice-assistant-send',
-              onPressed: () => _processCommand(_controller.text),
-              backgroundColor: TerminalTheme.secondary,
-              foregroundColor: Theme.of(context).colorScheme.onSecondary,
-              child: const Icon(Icons.send_rounded),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildCommandCard(VoiceCommand command) {
-    final preview = _buildResultPreview(command);
+  Widget _buildCommandCard(TerminalThemeContext t, VoiceCommand command) {
+    final preview = _buildResultPreview(t, command);
     final showOpenInAppButton =
         command.canOpenRoute &&
         !(command.detectedIntent == 'assignment_manage' && !command.executed);
 
-    return Card(
+    return TerminalPanel(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      color: Theme.of(context).colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        side: BorderSide(color: Theme.of(context).colorScheme.outline),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      stripeColor: command.executed ? t.lime : t.orange,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '"${command.commandText}"',
+            style: t.display(size: 14, weight: FontWeight.w800, color: t.text),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              TerminalStatusChip(
+                label: command.detectedIntent,
+                color: t.lime,
+                fontSize: 9.5,
+              ),
+              TerminalStatusChip(
+                label: command.executed ? 'Executed' : 'Needs attention',
+                color: command.executed ? t.lime : t.orange,
+                fontSize: 9.5,
+              ),
+              if (command.actionType.isNotEmpty)
+                TerminalStatusChip(
+                  label: command.actionType,
+                  color: t.line,
+                  fontSize: 9.5,
+                ),
+              TerminalStatusChip(
+                label: command.executionMode == 'agent' ? 'Agent' : 'Fallback',
+                color: command.executionMode == 'agent' ? t.cobalt : t.muted,
+                fontSize: 9.5,
+              ),
+            ],
+          ),
+          if (command.executionMode == 'agent' ||
+              (command.agentModel != null && command.agentModel!.isNotEmpty) ||
+              command.toolCalls.isNotEmpty) ...[
+            const SizedBox(height: 8),
             Text(
-              '"${command.commandText}"',
-              style: TerminalTheme.textTheme(context).titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
+              [
+                if (command.executionMode == 'agent') 'Mode: agent',
+                if (command.executionMode != 'agent') 'Mode: fallback_rule',
+                if (command.agentModel != null &&
+                    command.agentModel!.isNotEmpty)
+                  'Model: ${command.agentModel}',
+                if (command.toolCalls.isNotEmpty)
+                  'Tools: ${command.toolCalls.join(', ')}',
+              ].join('  •  '),
+              style: t.mono(size: 10, weight: FontWeight.w600, color: t.muted),
             ),
+          ],
+          if (command.responseText.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _buildStatusChip(
-                  label: command.detectedIntent,
-                  backgroundColor: TerminalTheme.primary.withValues(
-                    alpha: 0.08,
-                  ),
-                  foregroundColor: TerminalTheme.primary,
-                ),
-                _buildStatusChip(
-                  label: command.executed ? 'Executed' : 'Needs attention',
-                  backgroundColor: command.executed
-                      ? TerminalTheme.success.withValues(alpha: 0.08)
-                      : TerminalTheme.warning.withValues(alpha: 0.08),
-                  foregroundColor: command.executed
-                      ? TerminalTheme.success
-                      : TerminalTheme.warning,
-                ),
-                if (command.actionType.isNotEmpty)
-                  _buildStatusChip(
-                    label: command.actionType,
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    foregroundColor: Theme.of(context).colorScheme.onSurface,
-                  ),
-                _buildStatusChip(
-                  label: command.executionMode == 'agent'
-                      ? 'Agent'
-                      : 'Fallback',
-                  backgroundColor: command.executionMode == 'agent'
-                      ? Theme.of(context).colorScheme.secondaryContainer
-                      : Theme.of(context).colorScheme.surfaceContainer,
-                  foregroundColor: command.executionMode == 'agent'
-                      ? Theme.of(context).colorScheme.onSecondaryContainer
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ],
+            Text(
+              command.responseText,
+              style: t.mono(
+                size: 12,
+                weight: FontWeight.w500,
+                color: t.text,
+                height: 1.4,
+              ),
             ),
-            if (command.executionMode == 'agent' ||
-                (command.agentModel != null &&
-                    command.agentModel!.isNotEmpty) ||
-                command.toolCalls.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                [
-                  if (command.executionMode == 'agent') 'Mode: agent',
-                  if (command.executionMode != 'agent') 'Mode: fallback_rule',
-                  if (command.agentModel != null &&
-                      command.agentModel!.isNotEmpty)
-                    'Model: ${command.agentModel}',
-                  if (command.toolCalls.isNotEmpty)
-                    'Tools: ${command.toolCalls.join(', ')}',
-                ].join('  •  '),
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-            if (command.responseText.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                command.responseText,
-                style: TerminalTheme.textTheme(context).bodyMedium,
-              ),
-            ],
-            if (preview != null) ...[const SizedBox(height: 12), preview],
-            if (command.suggestions.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: command.suggestions
-                    .map(
-                      (suggestion) => ActionChip(
-                        label: Text(
+          ],
+          if (preview != null) ...[const SizedBox(height: 12), preview],
+          if (command.suggestions.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: command.suggestions
+                  .map(
+                    (suggestion) => InkWell(
+                      onTap: () {
+                        _controller.text = suggestion;
+                        _controller.selection = TextSelection.collapsed(
+                          offset: _controller.text.length,
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.card,
+                          border: Border.all(color: t.line, width: 1),
+                        ),
+                        child: Text(
                           suggestion,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
+                          style: t.mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            color: t.text,
                           ),
                         ),
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        side: BorderSide(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                        onPressed: () {
-                          _controller.text = suggestion;
-                          _controller.selection = TextSelection.collapsed(
-                            offset: _controller.text.length,
-                          );
-                        },
                       ),
-                    )
-                    .toList(),
-              ),
-            ],
-            if (showOpenInAppButton) ...[
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => _openSuggestedRoute(command),
-                  icon: const Icon(Icons.open_in_new),
-                  label: Text(AppLocalizations.of(context)!.openInApp),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.onSurface,
-                    side: BorderSide(
-                      color: Theme.of(context).colorScheme.outline,
                     ),
-                  ),
-                ),
-              ),
-            ],
+                  )
+                  .toList(),
+            ),
           ],
-        ),
+          if (showOpenInAppButton) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TerminalActionButton(
+                onPressed: () => _openSuggestedRoute(command),
+                icon: Icons.open_in_new,
+                label: AppLocalizations.of(context)!.openInApp,
+                outlined: true,
+                expand: false,
+                height: 36,
+                uppercase: false,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _buildStatusChip({
-    required String label,
-    required Color backgroundColor,
-    required Color foregroundColor,
-  }) {
-    return Chip(
-      label: Text(label),
-      backgroundColor: backgroundColor,
-      labelStyle: TextStyle(
-        color: foregroundColor,
-        fontWeight: FontWeight.w700,
-      ),
-      side: BorderSide(color: foregroundColor.withValues(alpha: 0.15)),
-    );
-  }
-
-  Widget? _buildResultPreview(VoiceCommand command) {
+  Widget? _buildResultPreview(TerminalThemeContext t, VoiceCommand command) {
     final data = command.resultData;
     if (data == null || data.isEmpty) return null;
 
@@ -697,29 +782,53 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
               .map(
                 (capability) => Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('• $capability'),
+                  child: Text(
+                    '• $capability',
+                    style: t.mono(
+                      size: 11.5,
+                      weight: FontWeight.w500,
+                      color: t.text,
+                    ),
+                  ),
                 ),
               )
               .toList(),
         );
       case 'dashboard_summary':
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
+        return Row(
           children: [
-            _buildMetricTile(
-              'Appointments',
-              '${data['appointmentsToday'] ?? 0}',
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Appointments',
+                value: '${data['appointmentsToday'] ?? 0}',
+                accent: t.lime,
+              ),
             ),
-            _buildMetricTile('Clients', '${data['activeClients'] ?? 0}'),
-            _buildMetricTile('Unread', '${data['unreadNotifications'] ?? 0}'),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Clients',
+                value: '${data['activeClients'] ?? 0}',
+                accent: t.cobalt,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Unread',
+                value: '${data['unreadNotifications'] ?? 0}',
+                accent: t.orange,
+              ),
+            ),
           ],
         );
       case 'client_lookup':
         return _buildPreviewList(
+          t,
           (data['clients'] as List<dynamic>? ?? const [])
               .map(
                 (item) => _renderClientPreview(
+                  t,
                   Map<String, dynamic>.from(item as Map),
                 ),
               )
@@ -727,9 +836,11 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
         );
       case 'schedule_overview':
         return _buildPreviewList(
+          t,
           (data['items'] as List<dynamic>? ?? const [])
               .map(
                 (item) => _renderSchedulePreview(
+                  t,
                   Map<String, dynamic>.from(item as Map),
                 ),
               )
@@ -737,9 +848,11 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
         );
       case 'invoice_summary':
         return _buildPreviewList(
+          t,
           (data['invoices'] as List<dynamic>? ?? const [])
               .map(
                 (item) => _renderInvoicePreview(
+                  t,
                   Map<String, dynamic>.from(item as Map),
                 ),
               )
@@ -750,16 +863,16 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Unread: ${data['unreadCount'] ?? 0}',
-              style: TerminalTheme.textTheme(
-                context,
-              ).titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              'UNREAD: ${data['unreadCount'] ?? 0}',
+              style: t.mono(size: 11, weight: FontWeight.w800, color: t.lime),
             ),
             const SizedBox(height: 8),
             _buildPreviewList(
+              t,
               (data['notifications'] as List<dynamic>? ?? const [])
                   .map(
                     (item) => _renderNotificationPreview(
+                      t,
                       Map<String, dynamic>.from(item as Map),
                     ),
                   )
@@ -770,54 +883,20 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
       case 'mark_notifications_read':
         return Text(
           'Marked: ${data['markedCount'] ?? 0}',
-          style: TerminalTheme.textTheme(
-            context,
-          ).bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          style: t.mono(size: 12, weight: FontWeight.w700, color: t.lime),
         );
       case 'assignment_manage':
-        return _buildAssignmentPreview(data);
+        return _buildAssignmentPreview(t, data);
       default:
         return null;
     }
   }
 
-  Widget _buildMetricTile(String label, String value) {
-    return Container(
-      width: 110,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPreviewList(List<Widget> children) {
+  Widget _buildPreviewList(TerminalThemeContext t, List<Widget> children) {
     if (children.isEmpty) {
       return Text(
         'No matching app data to preview.',
-        style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+        style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
       );
     }
 
@@ -833,46 +912,62 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
     );
   }
 
-  Widget _renderClientPreview(Map<String, dynamic> client) {
+  Widget _renderClientPreview(
+    TerminalThemeContext t,
+    Map<String, dynamic> client,
+  ) {
+    final name = client['name']?.toString().trim() ?? '';
+    final phone = client['phone']?.toString().trim() ?? '';
     return _previewTile(
-      title: client['name']?.toString() ?? 'Unknown client',
-      subtitle: [
-        client['email']?.toString(),
-        client['phone']?.toString(),
-      ].whereType<String>().where((value) => value.isNotEmpty).join(' • '),
+      t,
+      title: name.isNotEmpty ? name : 'Unknown client',
+      subtitle: phone,
     );
   }
 
-  Widget _renderSchedulePreview(Map<String, dynamic> item) {
+  Widget _renderSchedulePreview(
+    TerminalThemeContext t,
+    Map<String, dynamic> item,
+  ) {
     final date = item['date']?.toString() ?? '';
     final start = item['startTime']?.toString() ?? '';
     final end = item['endTime']?.toString() ?? '';
     final client = item['clientName']?.toString() ?? 'Unknown client';
 
-    return _previewTile(title: client, subtitle: '$date • $start - $end');
+    return _previewTile(t, title: client, subtitle: '$date • $start - $end');
   }
 
-  Widget _renderInvoicePreview(Map<String, dynamic> invoice) {
+  Widget _renderInvoicePreview(
+    TerminalThemeContext t,
+    Map<String, dynamic> invoice,
+  ) {
     final invoiceNumber = invoice['invoiceNumber']?.toString() ?? 'Invoice';
     final clientName = invoice['clientName']?.toString() ?? 'Unknown client';
     final status = invoice['paymentStatus']?.toString() ?? 'unknown';
     final total = invoice['totalAmount'];
 
     return _previewTile(
+      t,
       title: invoiceNumber,
       subtitle: '$clientName • $status • \$${total ?? 0}',
     );
   }
 
-  Widget _renderNotificationPreview(Map<String, dynamic> notification) {
+  Widget _renderNotificationPreview(
+    TerminalThemeContext t,
+    Map<String, dynamic> notification,
+  ) {
     final title = notification['title']?.toString() ?? 'Notification';
     final status = notification['status']?.toString() ?? 'unknown';
     final body = notification['body']?.toString() ?? '';
 
-    return _previewTile(title: '$title • $status', subtitle: body);
+    return _previewTile(t, title: '$title • $status', subtitle: body);
   }
 
-  Widget _buildAssignmentPreview(Map<String, dynamic> data) {
+  Widget _buildAssignmentPreview(
+    TerminalThemeContext t,
+    Map<String, dynamic> data,
+  ) {
     final draft = data['assignmentDraft'] is Map
         ? Map<String, dynamic>.from(data['assignmentDraft'] as Map)
         : const <String, dynamic>{};
@@ -899,28 +994,28 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
             .map((item) => Map<String, dynamic>.from(item as Map))
             .toList();
 
+    final employeeName = employee['name']?.toString().trim() ?? '';
+    final clientName = client['name']?.toString().trim() ?? '';
+
     final summaryTiles = <Widget>[
       if (employee.isNotEmpty)
         _previewTile(
-          title:
-              employee['name']?.toString() ??
-              employee['email']?.toString() ??
-              'Employee',
-          subtitle: employee['email']?.toString() ?? '',
+          t,
+          title: employeeName.isNotEmpty ? employeeName : 'Employee',
+          subtitle: 'ASSIGNED EMPLOYEE',
         ),
       if (client.isNotEmpty)
         _previewTile(
-          title:
-              client['name']?.toString() ??
-              client['email']?.toString() ??
-              'Client',
-          subtitle: client['email']?.toString() ?? '',
+          t,
+          title: clientName.isNotEmpty ? clientName : 'Client',
+          subtitle: 'PARTICIPANT',
         ),
       if (schedule.isNotEmpty &&
           ((schedule['date']?.toString().isNotEmpty ?? false) ||
               (schedule['startTime']?.toString().isNotEmpty ?? false) ||
               (schedule['endTime']?.toString().isNotEmpty ?? false)))
         _previewTile(
+          t,
           title: schedule['date']?.toString().isNotEmpty == true
               ? schedule['date'].toString()
               : 'Schedule',
@@ -931,6 +1026,7 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
         ),
       if (ndisItem.isNotEmpty)
         _previewTile(
+          t,
           title: ndisItem['itemNumber']?.toString() ?? 'NDIS Item',
           subtitle: ndisItem['itemName']?.toString() ?? '',
         ),
@@ -939,15 +1035,12 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (summaryTiles.isNotEmpty) _buildPreviewList(summaryTiles),
+        if (summaryTiles.isNotEmpty) _buildPreviewList(t, summaryTiles),
         if (missingFields.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
             'Missing: ${missingFields.join(', ')}',
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
+            style: t.mono(size: 11, weight: FontWeight.w700, color: t.orange),
           ),
         ],
         if (missingFields.length == 1 &&
@@ -956,19 +1049,19 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
           const SizedBox(height: 12),
           Text(
             'Select the NDIS support item to continue',
-            style: TerminalTheme.textTheme(context).titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
+            style: t.display(size: 13, weight: FontWeight.w800, color: t.text),
           ),
           const SizedBox(height: 8),
-          ...ndisCandidates.map(_buildNdisCandidateTile),
+          ...ndisCandidates.map((item) => _buildNdisCandidateTile(t, item)),
         ],
       ],
     );
   }
 
-  Widget _buildNdisCandidateTile(Map<String, dynamic> item) {
+  Widget _buildNdisCandidateTile(
+    TerminalThemeContext t,
+    Map<String, dynamic> item,
+  ) {
     final itemNumber = item['itemNumber']?.toString().trim() ?? '';
     final itemName = item['itemName']?.toString().trim() ?? 'NDIS Item';
     final subtitle = [
@@ -981,16 +1074,11 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         onTap: () => _processCommand('Use NDIS item $itemNumber'),
-        child: Container(
-          width: double.infinity,
+        child: TerminalPanel(
+          color: t.bg,
+          borderColor: t.line,
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(color: Theme.of(context).colorScheme.outline),
-          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1000,48 +1088,43 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
                   children: [
                     Text(
                       itemName,
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
+                      style: t.display(
+                        size: 13,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       itemNumber,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w700,
+                        color: t.lime,
+                      ),
                     ),
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
+                        style: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                        ),
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              OutlinedButton(
+              const SizedBox(width: 10),
+              TerminalActionButton(
                 onPressed: () => _processCommand('Use NDIS item $itemNumber'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-                child: Text(AppLocalizations.of(context)!.select),
+                label: AppLocalizations.of(context)!.select,
+                outlined: true,
+                expand: false,
+                height: 34,
+                uppercase: false,
               ),
             ],
           ),
@@ -1050,31 +1133,27 @@ class _VoiceAssistantViewState extends ConsumerState<VoiceAssistantView> {
     );
   }
 
-  Widget _previewTile({required String title, required String subtitle}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-      ),
+  Widget _previewTile(
+    TerminalThemeContext t, {
+    required String title,
+    required String subtitle,
+  }) {
+    return TerminalPanel(
+      color: t.bg,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
+            style: t.display(size: 13, weight: FontWeight.w800, color: t.text),
           ),
           if (subtitle.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               subtitle,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
             ),
           ],
         ],

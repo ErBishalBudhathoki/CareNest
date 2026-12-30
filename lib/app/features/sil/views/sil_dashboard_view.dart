@@ -1,25 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 
-import 'package:carenest/app/features/client/models/client_model.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
-import 'package:carenest/app/features/sil/models/sil_models.dart';
-import 'package:carenest/app/features/sil/views/sil_agreements_tab.dart';
-import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
-import 'package:carenest/app/features/sil/utils/roc_invoice_idempotency.dart';
-import 'package:carenest/app/features/Appointment/views/select_employee_view.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/Appointment/views/select_employee_view.dart';
+import 'package:carenest/app/features/client/models/client_model.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/sil/models/sil_models.dart';
+import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
+import 'package:carenest/app/features/sil/utils/roc_invoice_idempotency.dart';
+import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
+import 'package:carenest/app/features/sil/views/sil_agreements_tab.dart';
+import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
-/// SIL management hub (Phase 4): properties, quotes and rosters of care.
+/// Never exposes raw emails or database IDs for people.
+String _safePatientName(Patient? client) {
+  if (client == null) return 'Participant';
+  final first = client.clientFirstName?.trim() ?? '';
+  final last = client.clientLastName?.trim() ?? '';
+  if (first.isNotEmpty || last.isNotEmpty) {
+    return [first, last].where((s) => s.isNotEmpty).join(' ');
+  }
+  final name = client.clientName?.trim() ?? '';
+  if (name.isNotEmpty && !name.contains('@')) return name;
+  return 'Participant';
+}
+
+Color _ratioColor(TerminalThemeContext t, int staff, int participants) {
+  final safeStaff = staff > 0 ? staff : 1;
+  final ratio = participants / safeStaff;
+  if (ratio >= 2.5) return t.orange;
+  if (ratio >= 1.5) return t.cobalt;
+  return t.lime;
+}
+
+/// SIL management hub styled in Dark Kinetic Terminal:
+/// Properties · Quotes · Rosters of Care · Ratio Rules · Agreements.
 class SILDashboardView extends ConsumerStatefulWidget {
   const SILDashboardView({super.key});
 
@@ -29,7 +52,6 @@ class SILDashboardView extends ConsumerStatefulWidget {
 
 class _SILDashboardViewState extends ConsumerState<SILDashboardView>
     with SingleTickerProviderStateMixin {
-  // Properties · Quotes · Rosters of Care · Ratio rules · Agreements
   late final TabController _tabController = TabController(
     length: 5,
     vsync: this,
@@ -70,65 +92,108 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
+    final bg = t.lime;
+    final fg = t.onPrimary;
+    final overlay = ThemeData.estimateBrightnessForColor(bg) == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+
     return Scaffold(
+      backgroundColor: t.bg,
       appBar: AppBar(
         title: Text(
-          l10n.silManagement,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+          l10n.silManagement.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.display(
+            size: 17,
+            weight: FontWeight.w800,
+            color: fg,
+            letterSpacing: 0.7,
           ),
         ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        centerTitle: false,
+        backgroundColor: bg,
+        foregroundColor: fg,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: overlay,
         elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
+        shape: Border(bottom: BorderSide(color: t.line, width: 2)),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Text(
+                  'NDIS // SIL',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: Column(
-            children: [
-              TabBar(
-                controller: _tabController,
-                labelColor: Theme.of(context).colorScheme.onPrimary,
-                unselectedLabelColor: Theme.of(
-                  context,
-                ).colorScheme.onPrimary.withValues(alpha: 0.65),
-                indicatorColor: Theme.of(context).colorScheme.onPrimary,
-                indicatorWeight: 4,
-                labelStyle: TerminalTheme.textTheme(
-                  context,
-                ).labelLarge?.copyWith(fontWeight: FontWeight.w800),
-                unselectedLabelStyle: TerminalTheme.textTheme(
-                  context,
-                ).labelLarge?.copyWith(fontWeight: FontWeight.w600),
-                tabs: [
-                  // scaleDown keeps every label on one line at 4 tabs
-                  // instead of truncating the first two.
-                  for (final label in [
-                    l10n.silTabProperties,
-                    l10n.silTabQuotes,
-                    l10n.silTabRostersOfCare,
-                    l10n.silTabRatioRules,
-                    l10n.silTabAgreements,
-                  ])
-                    Tab(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(label, maxLines: 1),
+          preferredSize: const Size.fromHeight(46),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border(
+                top: BorderSide(color: t.line, width: 2),
+                bottom: BorderSide(color: t.line, width: 1),
+              ),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: false,
+              dividerColor: Colors.transparent,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+              labelColor: t.onPrimary,
+              unselectedLabelColor: t.muted,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(color: t.lime),
+              labelStyle: t.mono(
+                size: 10,
+                weight: FontWeight.w800,
+                letterSpacing: 0.4,
+              ),
+              unselectedLabelStyle: t.mono(
+                size: 10,
+                weight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+              tabs: [
+                for (final label in [
+                  l10n.silTabProperties,
+                  l10n.silTabQuotes,
+                  l10n.silTabRostersOfCare,
+                  l10n.silTabRatioRules,
+                  l10n.silTabAgreements,
+                ])
+                  Tab(
+                    height: 44,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(label.toUpperCase(), maxLines: 1),
                       ),
                     ),
-                ],
-              ),
-            ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -154,87 +219,289 @@ class _PropertiesTab extends ConsumerWidget {
   const _PropertiesTab({required this.clients});
   final List<Patient> clients;
 
+  String _locationLabel(SILProperty property) {
+    final addr = property.address;
+    if (addr != null) {
+      final parts = [
+        addr.suburb.trim(),
+        addr.state.trim(),
+        addr.postcode.trim(),
+      ].where((s) => s.isNotEmpty).toList();
+      if (parts.isNotEmpty) return parts.join(' ').toUpperCase();
+    }
+    return property.propertyType.replaceAll('_', ' ').toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(silPropertiesViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
+
+    final totalBeds = state.properties.fold<int>(
+      0,
+      (sum, p) => sum + (p.rooms.isNotEmpty ? p.rooms.length : p.maxOccupancy),
+    );
+    final occupiedBeds = state.properties.fold<int>(
+      0,
+      (sum, p) => sum + p.rooms.where((r) => !r.vacant).length,
+    );
+    final occupancyPct = totalBeds > 0
+        ? ((occupiedBeds / totalBeds) * 100).round()
+        : 0;
 
     return Scaffold(
-      body: state.isLoading && state.properties.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : state.properties.isEmpty
-          ? _EmptyState(
-              icon: Icons.home_work_outlined,
-              message: l10n.silNoProperties,
-            )
-          : RefreshIndicator(
-              onRefresh: () =>
-                  ref.read(silPropertiesViewModelProvider.notifier).load(),
-              child: ListView.separated(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                itemCount: state.properties.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: BauhausDesign.space3),
-                itemBuilder: (context, index) {
-                  final property = state.properties[index];
-                  final colorScheme = Theme.of(context).colorScheme;
-                  return BauhausCard(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    onTap: () => Navigator.of(context).pushNamed(
-                      Routes.silPropertyDetail,
-                      arguments: {
-                        'propertyId': property.id,
-                        'propertyName': property.name,
+      backgroundColor: t.bg,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'PROPERTIES',
+                    value: state.properties.length.toString().padLeft(2, '0'),
+                    accent: t.line,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'BEDS',
+                    value: totalBeds.toString().padLeft(2, '0'),
+                    accent: t.line,
+                    valueColor: t.lime,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: t.lime, width: 1),
+                    ),
+                    child: TerminalKpiTile(
+                      label: 'OCCUPANCY %',
+                      value: '$occupancyPct%',
+                      accent: t.lime,
+                      valueColor: t.lime,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'ACTIVE ROSTER OF CARE // ${state.properties.length.toString().padLeft(2, '0')} SHOWN',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t
+                        .mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.7,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'LIVE TELEMETRY',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: state.isLoading && state.properties.isEmpty
+                ? Center(child: CircularProgressIndicator(color: t.lime))
+                : state.properties.isEmpty
+                ? _EmptyState(
+                    icon: Icons.home_work_outlined,
+                    message: l10n.silNoProperties,
+                  )
+                : RefreshIndicator(
+                    color: t.lime,
+                    backgroundColor: t.panel,
+                    onRefresh: () => ref
+                        .read(silPropertiesViewModelProvider.notifier)
+                        .load(),
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+                      itemCount: state.properties.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final property = state.properties[index];
+                        final beds = property.rooms.isNotEmpty
+                            ? property.rooms.length
+                            : property.maxOccupancy;
+                        final occupied = property.rooms
+                            .where((r) => !r.vacant)
+                            .length;
+                        final vacant = (beds - occupied).clamp(0, beds);
+                        final hasVacancy = vacant > 0 && property.active;
+                        final accent = !property.active
+                            ? t.error
+                            : hasVacancy
+                            ? t.orange
+                            : t.lime;
+                        final ratio = beds > 0
+                            ? (occupied / beds).clamp(0.0, 1.0)
+                            : 0.0;
+                        final designLabel = property.silDesignCategory
+                            .replaceAll('_', ' ')
+                            .toUpperCase();
+                        final statusTag = !property.active
+                            ? l10n.silStatusInactive.toUpperCase()
+                            : hasVacancy
+                            ? 'VACANCY // $vacant OPEN'
+                            : 'ACTIVE // $designLabel';
+
+                        return InkWell(
+                          onTap: () => Navigator.of(context).pushNamed(
+                            Routes.silPropertyDetail,
+                            arguments: {
+                              'propertyId': property.id,
+                              'propertyName': property.name,
+                            },
+                          ),
+                          child: TerminalPanel(
+                            color: t.card,
+                            borderColor: !property.active
+                                ? t.error
+                                : hasVacancy
+                                ? t.orange
+                                : t.line,
+                            borderWidth: 1.5,
+                            stripeColor: accent,
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        property.name.toUpperCase(),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.display(
+                                          size: 16.5,
+                                          weight: FontWeight.w800,
+                                          color: t.text,
+                                          letterSpacing: 0.4,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: TerminalStatusChip(
+                                        label: statusTag,
+                                        color: accent,
+                                        showLed: true,
+                                        fontSize: 8.5,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 3,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _locationLabel(property),
+                                  style: t.mono(
+                                    size: 10,
+                                    weight: FontWeight.w600,
+                                    color: t.muted,
+                                    letterSpacing: 0.6,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Divider(color: t.line, height: 1, thickness: 1),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'DESIGN',
+                                  style: t.mono(
+                                    size: 9,
+                                    weight: FontWeight.w700,
+                                    color: t.muted,
+                                    letterSpacing: 0.7,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${property.propertyType.replaceAll('_', ' ')} · ${l10n.silRoomsCount(property.rooms.length)}',
+                                  style: t.display(
+                                    size: 12.5,
+                                    weight: FontWeight.w700,
+                                    color: t.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'BED CAPACITY',
+                                        style: t.mono(
+                                          size: 9.5,
+                                          weight: FontWeight.w700,
+                                          color: t.muted,
+                                          letterSpacing: 0.7,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      '$occupied / $beds BEDS',
+                                      style: t
+                                          .mono(
+                                            size: 10.5,
+                                            weight: FontWeight.w800,
+                                            color: accent,
+                                          )
+                                          .copyWith(
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 5),
+                                TerminalProgressBar(
+                                  value: ratio,
+                                  color: accent,
+                                  height: 6,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
                       },
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.home_work_outlined,
-                          color: BauhausDesign.primaryBlue,
-                        ),
-                        const SizedBox(width: BauhausDesign.space3),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                property.name,
-                                style: Theme.of(context).textTheme.titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w800),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${property.propertyType} · '
-                                '${l10n.silRoomsCount(property.rooms.length)}',
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: BauhausDesign.space2),
-                        BauhausChip(
-                          label: property.active
-                              ? l10n.silStatusActive
-                              : l10n.silStatusInactive,
-                          isSmall: true,
-                          isSelected: property.active,
-                        ),
-                        const SizedBox(width: BauhausDesign.space1),
-                        Icon(
-                          Icons.chevron_right,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
+                  ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: t.lime,
+        foregroundColor: t.onPrimary,
         icon: const Icon(Icons.add),
         label: Text(l10n.silPropertyFABLabel),
         onPressed: () => _showCreatePropertyDialog(context, ref),
@@ -404,81 +671,241 @@ class _QuotesTab extends ConsumerWidget {
   String _quoteClientLabel(SILQuote quote) {
     for (final client in clients) {
       if (client.id != null && client.id == quote.clientId) {
-        return client.displayName;
+        return _safePatientName(client);
       }
     }
-    // Fall back to a short ID prefix so the tile stays identifiable.
-    return quote.id.substring(0, quote.id.length.clamp(0, 8));
+    return 'Participant';
+  }
+
+  Color _quoteAccent(TerminalThemeContext t, String status) {
+    return switch (status) {
+      'accepted' => t.lime,
+      'sent' => t.cobalt,
+      'draft' => t.orange,
+      'rejected' || 'expired' => t.error,
+      _ => t.muted,
+    };
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(silQuoteViewModelProvider);
+    final propertyState = ref.watch(silPropertiesViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
+
+    final acceptedCount = state.quotes
+        .where((q) => q.status == 'accepted')
+        .length;
+    final weeklySum = state.quotes.fold<double>(
+      0,
+      (sum, q) => sum + q.totals.weeklyAmount,
+    );
 
     return Scaffold(
-      body: state.isLoading && state.quotes.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : state.quotes.isEmpty
-          ? _EmptyState(
-              icon: Icons.request_quote_outlined,
-              message: l10n.silNoQuotes,
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              itemCount: state.quotes.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: BauhausDesign.space3),
-              itemBuilder: (context, index) {
-                final quote = state.quotes[index];
-                final propertyState = ref.watch(silPropertiesViewModelProvider);
-                String? propertyName;
-                for (final p in propertyState.properties) {
-                  if (p.id == quote.propertyId) {
-                    propertyName = p.name;
-                    break;
-                  }
-                }
-                final colorScheme = Theme.of(context).colorScheme;
-                return BauhausCard(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.request_quote_outlined,
-                        color: BauhausDesign.primaryBlue,
-                      ),
-                      const SizedBox(width: BauhausDesign.space3),
-                      Expanded(
+      backgroundColor: t.bg,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'QUOTES',
+                    value: state.quotes.length.toString().padLeft(2, '0'),
+                    accent: t.line,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'ACCEPTED',
+                    value: acceptedCount.toString().padLeft(2, '0'),
+                    accent: t.lime,
+                    valueColor: t.lime,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'WEEKLY EST',
+                    value: '\$${weeklySum.toStringAsFixed(0)}',
+                    accent: t.cobalt,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'SIL QUOTES // ${state.quotes.length.toString().padLeft(2, '0')} SHOWN',
+                    style: t
+                        .mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.7,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ),
+                Text(
+                  'LIVE TELEMETRY',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: state.isLoading && state.quotes.isEmpty
+                ? Center(child: CircularProgressIndicator(color: t.lime))
+                : state.quotes.isEmpty
+                ? _EmptyState(
+                    icon: Icons.request_quote_outlined,
+                    message: l10n.silNoQuotes,
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+                    itemCount: state.quotes.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final quote = state.quotes[index];
+                      String? propertyName;
+                      for (final p in propertyState.properties) {
+                        if (p.id == quote.propertyId) {
+                          propertyName = p.name;
+                          break;
+                        }
+                      }
+                      final clientLabel = _quoteClientLabel(quote);
+                      final accent = _quoteAccent(t, quote.status);
+                      return TerminalPanel(
+                        color: t.card,
+                        borderColor: t.line,
+                        stripeColor: accent,
+                        padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              _quoteClientLabel(quote),
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w800),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${propertyName ?? l10n.silQuoteNoProperty} · '
-                              '${quote.status} · '
-                              '${l10n.silWeeklyShort(quote.totals.weeklyAmount.toStringAsFixed(2))}',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
+                            Row(
+                              children: [
+                                TerminalMonogramTile(
+                                  name: clientLabel,
+                                  accent: accent,
+                                  filled: accent == t.cobalt,
+                                  size: 38,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        clientLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.display(
+                                          size: 15,
+                                          weight: FontWeight.w800,
+                                          color: t.text,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${propertyName ?? l10n.silQuoteNoProperty} · ${quote.fundingType.replaceAll('_', ' ').toUpperCase()}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.mono(
+                                          size: 9.5,
+                                          weight: FontWeight.w600,
+                                          color: t.muted,
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                ),
+                                const SizedBox(width: 6),
+                                TerminalStatusChip(
+                                  label: quote.status,
+                                  color: accent,
+                                  filled: accent == t.cobalt,
+                                  fontSize: 8.5,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                ),
+                                _QuoteActions(quote: quote),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Divider(color: t.line, height: 1, thickness: 1),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.silWeeklyShort(
+                                      quote.totals.weeklyAmount.toStringAsFixed(
+                                        2,
+                                      ),
+                                    ),
+                                    style: t
+                                        .mono(
+                                          size: 11,
+                                          weight: FontWeight.w800,
+                                          color:
+                                              accent == t.cobalt && !t.isLight
+                                              ? const Color(0xFF6B8FFF)
+                                              : accent,
+                                        )
+                                        .copyWith(
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                ),
+                                Text(
+                                  '${quote.lines.length} LINE${quote.lines.length == 1 ? '' : 'S'}',
+                                  style: t
+                                      .mono(
+                                        size: 9.5,
+                                        weight: FontWeight.w700,
+                                        color: t.muted,
+                                      )
+                                      .copyWith(
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: BauhausDesign.space2),
-                      _QuoteActions(quote: quote),
-                    ],
+                      );
+                    },
                   ),
-                );
-              },
-            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: t.lime,
+        foregroundColor: t.onPrimary,
         icon: const Icon(Icons.add),
         label: Text(l10n.silQuoteFABLabel),
         onPressed: clientsLoading || clients.isEmpty
@@ -495,9 +922,6 @@ class _QuotesTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     String? clientId = clients.first.id;
     String fundingType = 'plan_managed';
-    // Multi-line quotes: one draft per support line (item number, hours,
-    // price, weekly pattern). The backend accepts any number of lines, so a
-    // participant with several supports no longer needs several quotes.
     final lines = <_QuoteLineDraft>[_QuoteLineDraft()];
 
     final created = await showDialog<bool>(
@@ -519,11 +943,7 @@ class _QuotesTab extends ConsumerWidget {
                     .map(
                       (c) => DropdownMenuItem(
                         value: c.id,
-                        child: Text(
-                          c.clientName ??
-                              '${c.clientFirstName ?? ''} ${c.clientLastName ?? ''}'
-                                  .trim(),
-                        ),
+                        child: Text(_safePatientName(c)),
                       ),
                     )
                     .toList(),
@@ -595,8 +1015,9 @@ class _QuotesTab extends ConsumerWidget {
                             },
                       ],
                     });
-                if (dialogContext.mounted)
+                if (dialogContext.mounted) {
                   Navigator.of(dialogContext).pop(quote != null);
+                }
               },
             ),
           ],
@@ -751,11 +1172,13 @@ class _QuoteActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     return PopupMenuButton<String>(
+      color: t.panel,
+      icon: Icon(Icons.more_vert, color: t.muted, size: 19),
       onSelected: (action) async {
         final notifier = ref.read(silQuoteViewModelProvider.notifier);
         if (action == 'accept') {
-          // Milestone 6.1: Show digital e-signature acceptance modal
           await _showAcceptanceDialog(context, ref, quote, l10n);
         } else if (action == 'convert') {
           final roc = await notifier.convert(quote.id);
@@ -866,21 +1289,16 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     }
   }
 
-  static String _shortId(String id) => id.length <= 8 ? id : id.substring(0, 8);
-
-  /// Human label for the participant whose roster this is. Falls back to the
-  /// roster id when the client list has not loaded or the client is unknown.
+  /// Never falls back to a raw database ID for a participant.
   String _clientLabel(SILRosterOfCare roc) {
     for (final client in widget.clients) {
       if (client.id != null && client.id == roc.clientId) {
-        return client.displayName;
+        return _safePatientName(client);
       }
     }
-    return AppLocalizations.of(context)!.silRoCFallbackId(_shortId(roc.id));
+    return 'Participant';
   }
 
-  /// Resolve the SIL property name for a roster, so the roster screen is titled
-  /// with the real property instead of a placeholder.
   String _propertyName(String? propertyId) {
     final fallback = AppLocalizations.of(context)!.silPropertyFallback;
     if (propertyId == null || propertyId.isEmpty) return fallback;
@@ -891,16 +1309,10 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     return fallback;
   }
 
-  /// A roster can only be planned when at least one support carries an agreed
-  /// weekly pattern (days + start/end time); otherwise materialising produces
-  /// no shifts.
   bool _hasPattern(SILRosterOfCare roc) => roc.supports.any(
     (s) => s.days.isNotEmpty && s.startTime.isNotEmpty && s.endTime.isNotEmpty,
   );
 
-  /// Materialise this RoC's agreed weekly pattern into that week's shifts, then
-  /// open the roster builder for the property so staff can be assigned in one
-  /// place (see docs/SIL_MANAGEMENT_SPEC.md §7).
   Future<void> _planAndStaff(SILRosterOfCare roc) async {
     final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
@@ -947,7 +1359,6 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
           'propertyId': propertyId,
           'propertyName': _propertyName(propertyId),
           'weekStarting': monday.toIso8601String(),
-          // Land straight on the assign list for the week just planned.
           'autoBuild': true,
         },
       );
@@ -960,8 +1371,6 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     }
   }
 
-  /// Transition a draft RoC to active status. Enforces Milestone 4.2 Consent Gate:
-  /// blocks with a consent dialog if no active signed Service Agreement exists.
   Future<void> _activateRosterOfCare(SILRosterOfCare roc) async {
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -981,8 +1390,6 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     }
   }
 
-  /// Displays the Milestone 4.2 Consent Gate dialog with participant details
-  /// and allows entering an auditable justification note for Emergency Consent Bypass.
   Future<void> _showConsentRequiredDialog(
     SILRosterOfCare roc,
     String errorMessage,
@@ -1019,165 +1426,269 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_rosters.isEmpty) {
-      return _EmptyState(
-        icon: Icons.assignment_outlined,
-        message: l10n.silNoRoCs,
+    final t = TerminalTheme.forContext(context);
+    if (_loading) {
+      return ColoredBox(
+        color: t.bg,
+        child: Center(child: CircularProgressIndicator(color: t.lime)),
       );
     }
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: Stack(
-        children: [
-          ListView.separated(
-            padding: const EdgeInsets.all(12),
-            itemCount: _rosters.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final roc = _rosters[index];
-              final billable =
-                  roc.status == 'active' || roc.status == 'under_review';
-              final plannable = billable && _hasPattern(roc);
-              final colorScheme = Theme.of(context).colorScheme;
-              return BauhausCard(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.assignment_outlined,
-                          color: BauhausDesign.primaryBlue,
+    if (_rosters.isEmpty) {
+      return ColoredBox(
+        color: t.bg,
+        child: _EmptyState(
+          icon: Icons.assignment_outlined,
+          message: l10n.silNoRoCs,
+        ),
+      );
+    }
+
+    final activeCount = _rosters
+        .where((r) => r.status == 'active' || r.status == 'under_review')
+        .length;
+    final draftCount = _rosters.where((r) => r.status == 'draft').length;
+
+    return ColoredBox(
+      color: t.bg,
+      child: RefreshIndicator(
+        color: t.lime,
+        backgroundColor: t.panel,
+        onRefresh: _load,
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TerminalKpiTile(
+                          label: 'ROSTERS',
+                          value: _rosters.length.toString().padLeft(2, '0'),
+                          accent: t.line,
                         ),
-                        const SizedBox(width: BauhausDesign.space3),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _clientLabel(roc),
-                                style: Theme.of(context).textTheme.titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w800),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                l10n.silRoCSubtitle(
-                                  _shortId(roc.id),
-                                  roc.status,
-                                  roc.supports.length,
-                                  roc.reviewSchedule.cadence,
-                                ),
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                          ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TerminalKpiTile(
+                          label: 'ACTIVE',
+                          value: activeCount.toString().padLeft(2, '0'),
+                          accent: t.lime,
+                          valueColor: t.lime,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: BauhausDesign.space3),
-                    Wrap(
-                      spacing: BauhausDesign.space2,
-                      runSpacing: BauhausDesign.space2,
-                      children: [
-                        // Milestone 4.2 Consent Gate: Activate button for drafts
-                        if (roc.status == 'draft')
-                          BauhausActionButton(
-                            text: l10n.silActivateRoCTooltip,
-                            tooltip: l10n.silActivateRoCTooltip,
-                            icon: Icons.check_circle_outline,
-                            isSmall: true,
-                            isOutlined: true,
-                            onPressed: () => _activateRosterOfCare(roc),
-                          ),
-                        BauhausActionButton(
-                          text: plannable
-                              ? l10n.silPlanWeekTooltip
-                              : !billable
-                              ? l10n.silPlanNotBillable
-                              : l10n.silPlanNoPattern,
-                          tooltip: plannable
-                              ? l10n.silPlanWeekTooltip
-                              : !billable
-                              ? l10n.silPlanNotBillable
-                              : l10n.silPlanNoPattern,
-                          icon: Icons.event_available_outlined,
-                          isSmall: true,
-                          isOutlined: true,
-                          onPressed: plannable
-                              ? () => _planAndStaff(roc)
-                              : null,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TerminalKpiTile(
+                          label: 'DRAFT',
+                          value: draftCount.toString().padLeft(2, '0'),
+                          accent: t.orange,
+                          valueColor: t.orange,
                         ),
-                        // SIL shifts through the Schedule Assignment flow so
-                        // they land in the Shift store the roster/invoice
-                        // paths read.
-                        BauhausActionButton(
-                          text: l10n.silAssignShiftsTooltip,
-                          tooltip: l10n.silAssignShiftsTooltip,
-                          icon: Icons.schedule_outlined,
-                          isSmall: true,
-                          isOutlined: true,
-                          onPressed: billable
-                              ? () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => AssignC2E(
-                                      silContext: {
-                                        'propertyId': roc.propertyId,
-                                        'rosterOfCareId': roc.id,
-                                      },
-                                    ),
-                                  ),
-                                )
-                              : null,
-                        ),
-                        BauhausActionButton(
-                          text: billable
-                              ? l10n.silGenerateInvoiceTooltip
-                              : l10n.silInvoiceNotBillable,
-                          tooltip: billable
-                              ? l10n.silGenerateInvoiceTooltip
-                              : l10n.silInvoiceNotBillable,
-                          icon: Icons.receipt_long_outlined,
-                          isSmall: true,
-                          isOutlined: true,
-                          onPressed: billable && !_invoicing
-                              ? () => _showInvoiceDialog(roc)
-                              : null,
-                        ),
-                        BauhausActionButton(
-                          text: l10n.silAmendRoCTooltip,
-                          tooltip: l10n.silAmendRoCTooltip,
-                          icon: Icons.rule_outlined,
-                          isSmall: true,
-                          isOutlined: true,
-                          onPressed: () => _showAmendRoCDialog(roc),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              );
-            },
-          ),
-          if (_invoicing)
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: LinearProgressIndicator(minHeight: 2),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'ROSTERS OF CARE // ${_rosters.length.toString().padLeft(2, '0')} SHOWN',
+                          style: t
+                              .mono(
+                                size: 10,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 0.7,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ),
+                      Text(
+                        'LIVE TELEMETRY',
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w800,
+                          color: t.lime,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                    itemCount: _rosters.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final roc = _rosters[index];
+                      final billable =
+                          roc.status == 'active' ||
+                          roc.status == 'under_review';
+                      final plannable = billable && _hasPattern(roc);
+                      final accent = billable
+                          ? t.lime
+                          : roc.status == 'draft'
+                          ? t.orange
+                          : t.muted;
+                      final clientName = _clientLabel(roc);
+
+                      return TerminalPanel(
+                        color: t.card,
+                        borderColor: billable ? t.line : accent,
+                        stripeColor: accent,
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                TerminalMonogramTile(
+                                  name: clientName,
+                                  accent: accent,
+                                  size: 38,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        clientName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.display(
+                                          size: 15,
+                                          weight: FontWeight.w800,
+                                          color: t.text,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        l10n.silRoCSubtitle(
+                                          _propertyName(roc.propertyId),
+                                          roc.status,
+                                          roc.supports.length,
+                                          roc.reviewSchedule.cadence,
+                                        ),
+                                        style: t.mono(
+                                          size: 10,
+                                          weight: FontWeight.w600,
+                                          color: t.muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Divider(color: t.line, height: 1, thickness: 1),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: BauhausDesign.space2,
+                              runSpacing: BauhausDesign.space2,
+                              children: [
+                                if (roc.status == 'draft')
+                                  BauhausActionButton(
+                                    text: l10n.silActivateRoCTooltip,
+                                    tooltip: l10n.silActivateRoCTooltip,
+                                    icon: Icons.check_circle_outline,
+                                    isSmall: true,
+                                    isOutlined: true,
+                                    onPressed: () => _activateRosterOfCare(roc),
+                                  ),
+                                BauhausActionButton(
+                                  text: plannable
+                                      ? l10n.silPlanWeekTooltip
+                                      : !billable
+                                      ? l10n.silPlanNotBillable
+                                      : l10n.silPlanNoPattern,
+                                  tooltip: plannable
+                                      ? l10n.silPlanWeekTooltip
+                                      : !billable
+                                      ? l10n.silPlanNotBillable
+                                      : l10n.silPlanNoPattern,
+                                  icon: Icons.event_available_outlined,
+                                  isSmall: true,
+                                  isOutlined: true,
+                                  onPressed: plannable
+                                      ? () => _planAndStaff(roc)
+                                      : null,
+                                ),
+                                BauhausActionButton(
+                                  text: l10n.silAssignShiftsTooltip,
+                                  tooltip: l10n.silAssignShiftsTooltip,
+                                  icon: Icons.schedule_outlined,
+                                  isSmall: true,
+                                  isOutlined: true,
+                                  onPressed: billable
+                                      ? () => Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => AssignC2E(
+                                              silContext: {
+                                                'propertyId': roc.propertyId,
+                                                'rosterOfCareId': roc.id,
+                                              },
+                                            ),
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                                BauhausActionButton(
+                                  text: billable
+                                      ? l10n.silGenerateInvoiceTooltip
+                                      : l10n.silInvoiceNotBillable,
+                                  tooltip: billable
+                                      ? l10n.silGenerateInvoiceTooltip
+                                      : l10n.silInvoiceNotBillable,
+                                  icon: Icons.receipt_long_outlined,
+                                  isSmall: true,
+                                  isOutlined: true,
+                                  onPressed: billable && !_invoicing
+                                      ? () => _showInvoiceDialog(roc)
+                                      : null,
+                                ),
+                                BauhausActionButton(
+                                  text: l10n.silAmendRoCTooltip,
+                                  tooltip: l10n.silAmendRoCTooltip,
+                                  icon: Icons.rule_outlined,
+                                  isSmall: true,
+                                  isOutlined: true,
+                                  onPressed: () => _showAmendRoCDialog(roc),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-        ],
+            if (_invoicing)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: LinearProgressIndicator(minHeight: 2, color: t.lime),
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  /// Amend a roster of care's agreed supports (remove existing lines, add
-  /// new ones). The backend replaces `supports` wholesale and records the
-  /// change note in the RoC history, so amendments stay auditable.
   Future<void> _showAmendRoCDialog(SILRosterOfCare roc) async {
     final l10n = AppLocalizations.of(context)!;
     final kept = List<SILRocSupport>.from(roc.supports);
@@ -1187,163 +1698,165 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setState) => BauhausDialog(
-          tone: BauhausDialogTone.info,
-          icon: Icons.rule_outlined,
-          title: Text(l10n.silAmendRoCTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < kept.length; i++)
-                Container(
-                  margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space3,
-                    vertical: BauhausDesign.space2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      dialogContext,
-                    ).colorScheme.surfaceContainerLow,
-                    border: Border.all(
-                      color: Theme.of(dialogContext).colorScheme.outline,
-                      width: 1.5,
+        builder: (dialogContext, setState) {
+          final dt = TerminalTheme.forContext(dialogContext);
+          return BauhausDialog(
+            tone: BauhausDialogTone.info,
+            icon: Icons.rule_outlined,
+            title: Text(l10n.silAmendRoCTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < kept.length; i++)
+                  TerminalPanel(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    color: dt.card,
+                    borderColor: dt.line,
+                    stripeColor: dt.cobalt,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${kept[i].supportNumber} · '
+                                '${kept[i].hoursPerWeek}h/wk',
+                                style: dt
+                                    .mono(
+                                      size: 11,
+                                      weight: FontWeight.w800,
+                                      color: dt.text,
+                                    )
+                                    .copyWith(
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                              Text(
+                                kept[i].supportName,
+                                style: dt.mono(size: 10, color: dt.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        BauhausIconButton(
+                          icon: Icons.delete_outline,
+                          tooltip: l10n.silRemoveQuoteLine,
+                          isSmall: true,
+                          onPressed: () => setState(() => kept.removeAt(i)),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${kept[i].supportNumber} · '
-                              '${kept[i].hoursPerWeek}h/wk',
-                              style: Theme.of(dialogContext)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            Text(
-                              kept[i].supportName,
-                              style: Theme.of(dialogContext).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      dialogContext,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      BauhausIconButton(
-                        icon: Icons.delete_outline,
-                        tooltip: l10n.silRemoveQuoteLine,
-                        isSmall: true,
-                        onPressed: () => setState(() => kept.removeAt(i)),
-                      ),
-                    ],
+                for (var i = 0; i < added.length; i++)
+                  _QuoteLineEditor(
+                    line: added[i],
+                    index: kept.length + i,
+                    canRemove: true,
+                    onRemove: () => setState(() => added.removeAt(i)),
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: BauhausActionButton(
+                    text: l10n.silAddQuoteLine,
+                    icon: Icons.add,
+                    isSmall: true,
+                    isOutlined: true,
+                    onPressed: () =>
+                        setState(() => added.add(_QuoteLineDraft())),
                   ),
                 ),
-              for (var i = 0; i < added.length; i++)
-                _QuoteLineEditor(
-                  line: added[i],
-                  index: kept.length + i,
-                  canRemove: true,
-                  onRemove: () => setState(() => added.removeAt(i)),
+                const SizedBox(height: BauhausDesign.space3),
+                BauhausTextField(
+                  controller: noteController,
+                  label: l10n.silAmendNote,
                 ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: BauhausActionButton(
-                  text: l10n.silAddQuoteLine,
-                  icon: Icons.add,
-                  isSmall: true,
-                  isOutlined: true,
-                  onPressed: () => setState(() => added.add(_QuoteLineDraft())),
-                ),
+              ],
+            ),
+            actions: [
+              BauhausActionButton(
+                text: l10n.cancel,
+                variant: BauhausActionVariant.ghost,
+                onPressed: () => Navigator.of(dialogContext).pop(false),
               ),
-              const SizedBox(height: BauhausDesign.space3),
-              BauhausTextField(
-                controller: noteController,
-                label: l10n.silAmendNote,
+              BauhausActionButton(
+                text: l10n.save,
+                onPressed: () async {
+                  final note = noteController.text.trim();
+                  if (note.isEmpty) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      SnackBar(content: Text(l10n.silAmendNoteRequired)),
+                    );
+                    return;
+                  }
+                  final supports = <Map<String, dynamic>>[
+                    for (final s in kept)
+                      {
+                        'supportNumber': s.supportNumber,
+                        'supportName': s.supportName,
+                        'shiftType': s.shiftType,
+                        'hoursPerWeek': s.hoursPerWeek,
+                        'unitPrice': s.unitPrice,
+                        'gstCode': s.gstCode,
+                        'amount': s.amount,
+                        'days': s.days,
+                        'startTime': s.startTime,
+                        'endTime': s.endTime,
+                      },
+                    for (final d in added)
+                      if (d.supportController.text.trim().isNotEmpty)
+                        {
+                          'supportNumber': d.supportController.text.trim(),
+                          'supportName': '',
+                          'shiftType': 'day',
+                          'hoursPerWeek':
+                              double.tryParse(d.hoursController.text.trim()) ??
+                              0,
+                          'unitPrice':
+                              double.tryParse(d.priceController.text.trim()) ??
+                              0,
+                          'gstCode': 'P2',
+                          'amount':
+                              (double.tryParse(d.hoursController.text.trim()) ??
+                                  0) *
+                              (double.tryParse(d.priceController.text.trim()) ??
+                                  0),
+                          'days': d.selectedDays.toList(),
+                          'startTime': _QuoteLineDraft.fmt(d.startTime),
+                          'endTime': _QuoteLineDraft.fmt(d.endTime),
+                        },
+                  ];
+                  final repo = ref.read(silRepositoryProvider);
+                  try {
+                    await repo.updateRosterOfCare(roc.id, {
+                      'supports': supports,
+                      'changeNote': note,
+                    });
+                    if (dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop(true);
+                    }
+                  } catch (e) {
+                    if (dialogContext.mounted) {
+                      ScaffoldMessenger.of(
+                        dialogContext,
+                      ).showSnackBar(SnackBar(content: Text('$e')));
+                    }
+                  }
+                },
               ),
             ],
-          ),
-          actions: [
-            BauhausActionButton(
-              text: l10n.cancel,
-              variant: BauhausActionVariant.ghost,
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-            ),
-            BauhausActionButton(
-              text: l10n.save,
-              onPressed: () async {
-                final note = noteController.text.trim();
-                if (note.isEmpty) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    SnackBar(content: Text(l10n.silAmendNoteRequired)),
-                  );
-                  return;
-                }
-                final supports = <Map<String, dynamic>>[
-                  for (final s in kept)
-                    {
-                      'supportNumber': s.supportNumber,
-                      'supportName': s.supportName,
-                      'shiftType': s.shiftType,
-                      'hoursPerWeek': s.hoursPerWeek,
-                      'unitPrice': s.unitPrice,
-                      'gstCode': s.gstCode,
-                      'amount': s.amount,
-                      'days': s.days,
-                      'startTime': s.startTime,
-                      'endTime': s.endTime,
-                    },
-                  for (final d in added)
-                    if (d.supportController.text.trim().isNotEmpty)
-                      {
-                        'supportNumber': d.supportController.text.trim(),
-                        'supportName': '',
-                        'shiftType': 'day',
-                        'hoursPerWeek':
-                            double.tryParse(d.hoursController.text.trim()) ?? 0,
-                        'unitPrice':
-                            double.tryParse(d.priceController.text.trim()) ?? 0,
-                        'gstCode': 'P2',
-                        'amount':
-                            (double.tryParse(d.hoursController.text.trim()) ??
-                                0) *
-                            (double.tryParse(d.priceController.text.trim()) ??
-                                0),
-                        'days': d.selectedDays.toList(),
-                        'startTime': _QuoteLineDraft.fmt(d.startTime),
-                        'endTime': _QuoteLineDraft.fmt(d.endTime),
-                      },
-                ];
-                final repo = ref.read(silRepositoryProvider);
-                try {
-                  await repo.updateRosterOfCare(roc.id, {
-                    'supports': supports,
-                    'changeNote': note,
-                  });
-                  if (dialogContext.mounted) {
-                    Navigator.of(dialogContext).pop(true);
-                  }
-                } catch (e) {
-                  if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(
-                      dialogContext,
-                    ).showSnackBar(SnackBar(content: Text('$e')));
-                  }
-                }
-              },
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
-    if (saved == true) {
+    if (saved == true && mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.silAmendDone)));
@@ -1351,9 +1864,6 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     }
   }
 
-  /// Prompt for a billing period (defaulting to the current week) and bill the
-  /// roster of care, then surface the resulting invoice. See
-  /// docs/SIL_MANAGEMENT_SPEC.md section 7.
   Future<void> _showInvoiceDialog(SILRosterOfCare roc) async {
     final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
@@ -1368,53 +1878,57 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setState) {
-          final theme = Theme.of(dialogContext);
-          final colorScheme = theme.colorScheme;
+          final dt = TerminalTheme.forContext(dialogContext);
           Widget pickerTile({
             required String label,
             required String value,
             required IconData icon,
             required VoidCallback onTap,
           }) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                border: Border.all(color: colorScheme.outline, width: 2),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                label,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                value,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+            return InkWell(
+              onTap: onTap,
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: dt.card,
+                  border: Border.all(color: dt.line, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            label.toUpperCase(),
+                            style: dt.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: dt.muted,
+                              letterSpacing: 0.7,
+                            ),
                           ),
-                        ),
-                        Icon(icon, color: BauhausDesign.primaryBlue),
-                      ],
+                          const SizedBox(height: 3),
+                          Text(
+                            value,
+                            style: dt
+                                .mono(
+                                  size: 11.5,
+                                  weight: FontWeight.w800,
+                                  color: dt.text,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    Icon(icon, color: dt.lime, size: 18),
+                  ],
                 ),
               ),
             );
@@ -1507,9 +2021,6 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     }
   }
 
-  /// Milestone 7.3: show the freshly generated invoice with View / Dispatch
-  /// actions. The dispatch action emails the PDF to the recipient resolved on
-  /// the participant's record.
   Future<void> _showInvoiceReadyDialog(
     BuildContext context,
     SILRosterOfCareInvoice invoice,
@@ -1566,8 +2077,6 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     );
   }
 
-  /// Milestone 7.3: dispatch the invoice to the resolved recipient (plan
-  /// manager or participant) via the SIL dispatch endpoint.
   Future<void> _dispatchInvoice(SILRosterOfCareInvoice invoice) async {
     final dispatchL10n = AppLocalizations.of(context)!;
 
@@ -1616,11 +2125,13 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
     if (emailSent == false) {
       messenger.showSnackBar(
         SnackBar(
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
           content: Text(
             dispatchL10n.silDispatchEmailFailed(
               invoice.invoiceNumber,
-              emailError.isNotEmpty ? emailError : dispatchL10n.silDispatchError,
+              emailError.isNotEmpty
+                  ? emailError
+                  : dispatchL10n.silDispatchError,
             ),
             style: const TextStyle(color: TerminalTheme.textDark),
           ),
@@ -1685,32 +2196,29 @@ class _ConsentBypassDialogState extends State<_ConsentBypassDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     return BauhausDialog(
       tone: BauhausDialogTone.danger,
       icon: Icons.gavel_outlined,
       title: Text(l10n.silConsentRequiredTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.errorMessage),
-          const SizedBox(height: BauhausDesign.space3),
+          TerminalNoticeBanner(message: widget.errorMessage, isError: true),
+          const SizedBox(height: 10),
           Text(
             l10n.silConsentRequiredSubtitle,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            style: t.mono(size: 11, color: t.muted, height: 1.35),
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          const Divider(),
-          const SizedBox(height: BauhausDesign.space3),
+          const SizedBox(height: 12),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 12),
           Text(
             l10n.silEmergencyBypass,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            style: t.display(size: 14, weight: FontWeight.w800, color: t.error),
           ),
-          const SizedBox(height: BauhausDesign.space2),
+          const SizedBox(height: 8),
           BauhausTextField(
             controller: _controller,
             hintText: l10n.silBypassReasonHint,
@@ -1763,8 +2271,6 @@ class _EmptyState extends StatelessWidget {
 // Create-quote multi-line editor
 // ---------------------------------------------------------------------------
 
-/// One support line draft inside the create-quote dialog: item number,
-/// hours/week, unit price and the agreed weekly pattern.
 class _QuoteLineDraft {
   final supportController = TextEditingController();
   final hoursController = TextEditingController(text: '1');
@@ -1778,7 +2284,6 @@ class _QuoteLineDraft {
       '${t.minute.toString().padLeft(2, '0')}';
 }
 
-/// Per-line editor rows inside the create-quote dialog.
 class _QuoteLineEditor extends StatefulWidget {
   const _QuoteLineEditor({
     required this.line,
@@ -1800,131 +2305,139 @@ class _QuoteLineEditorState extends State<_QuoteLineEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final line = widget.line;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${l10n.silSupportLine} ${widget.index + 1}',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-            ),
-            if (widget.canRemove)
-              BauhausIconButton(
-                tooltip: l10n.silRemoveQuoteLine,
-                icon: Icons.delete_outline,
-                isSmall: true,
-                onPressed: widget.onRemove,
-              ),
-          ],
-        ),
-        const SizedBox(height: BauhausDesign.space2),
-        BauhausTextField(
-          controller: line.supportController,
-          label: l10n.silSupportItemNumber,
-          // Example NDIS support-item number: a data value, not prose.
-          hintText: '01_011_0107_1_1',
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: BauhausTextField(
-                controller: line.hoursController,
-                label: l10n.silHoursPerWeek,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+    return TerminalPanel(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: t.lime,
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${l10n.silSupportLine} ${widget.index + 1}'.toUpperCase(),
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: BauhausDesign.space2),
-            Expanded(
-              child: BauhausTextField(
-                controller: line.priceController,
-                label: l10n.silUnitPrice,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        Text(
-          l10n.silWeeklyPattern,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        const SizedBox(height: BauhausDesign.space2),
-        Wrap(
-          spacing: BauhausDesign.space1,
-          runSpacing: BauhausDesign.space1,
-          // Day abbreviations double as the API `days` values
-          // ('Mon'..'Sun'), so they stay untranslated.
-          children: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-              .map(
-                (d) => BauhausChip(
-                  label: d,
+              if (widget.canRemove)
+                BauhausIconButton(
+                  tooltip: l10n.silRemoveQuoteLine,
+                  icon: Icons.delete_outline,
                   isSmall: true,
-                  isSelected: line.selectedDays.contains(d),
-                  onTap: () => setState(() {
-                    if (!line.selectedDays.remove(d)) {
-                      line.selectedDays.add(d);
-                    }
-                  }),
+                  onPressed: widget.onRemove,
                 ),
-              )
-              .toList(),
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        Row(
-          children: [
-            Expanded(
-              child: BauhausActionButton(
-                text: l10n.silStart(_QuoteLineDraft.fmt(line.startTime)),
-                icon: Icons.schedule_outlined,
-                isSmall: true,
-                isOutlined: true,
-                onPressed: () async {
-                  final t = await showBauhausTimePicker(
-                    context: context,
-                    initialTime: line.startTime,
-                  );
-                  if (t != null) setState(() => line.startTime = t);
-                },
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space2),
+          BauhausTextField(
+            controller: line.supportController,
+            label: l10n.silSupportItemNumber,
+            hintText: '01_011_0107_1_1',
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: BauhausTextField(
+                  controller: line.hoursController,
+                  label: l10n.silHoursPerWeek,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: BauhausDesign.space2),
-            Expanded(
-              child: BauhausActionButton(
-                text: l10n.silEnd(_QuoteLineDraft.fmt(line.endTime)),
-                icon: Icons.schedule_outlined,
-                isSmall: true,
-                isOutlined: true,
-                onPressed: () async {
-                  final t = await showBauhausTimePicker(
-                    context: context,
-                    initialTime: line.endTime,
-                  );
-                  if (t != null) setState(() => line.endTime = t);
-                },
+              const SizedBox(width: BauhausDesign.space2),
+              Expanded(
+                child: BauhausTextField(
+                  controller: line.priceController,
+                  label: l10n.silUnitPrice,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        const Divider(),
-      ],
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Text(
+            l10n.silWeeklyPattern,
+            style: t.mono(size: 10, weight: FontWeight.w700, color: t.muted),
+          ),
+          const SizedBox(height: BauhausDesign.space2),
+          Wrap(
+            spacing: BauhausDesign.space1,
+            runSpacing: BauhausDesign.space1,
+            children: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                .map(
+                  (d) => BauhausChip(
+                    label: d,
+                    isSmall: true,
+                    isSelected: line.selectedDays.contains(d),
+                    onTap: () => setState(() {
+                      if (!line.selectedDays.remove(d)) {
+                        line.selectedDays.add(d);
+                      }
+                    }),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          Row(
+            children: [
+              Expanded(
+                child: BauhausActionButton(
+                  text: l10n.silStart(_QuoteLineDraft.fmt(line.startTime)),
+                  icon: Icons.schedule_outlined,
+                  isSmall: true,
+                  isOutlined: true,
+                  onPressed: () async {
+                    final picked = await showBauhausTimePicker(
+                      context: context,
+                      initialTime: line.startTime,
+                    );
+                    if (picked != null) setState(() => line.startTime = picked);
+                  },
+                ),
+              ),
+              const SizedBox(width: BauhausDesign.space2),
+              Expanded(
+                child: BauhausActionButton(
+                  text: l10n.silEnd(_QuoteLineDraft.fmt(line.endTime)),
+                  icon: Icons.schedule_outlined,
+                  isSmall: true,
+                  isOutlined: true,
+                  onPressed: () async {
+                    final picked = await showBauhausTimePicker(
+                      context: context,
+                      initialTime: line.endTime,
+                    );
+                    if (picked != null) setState(() => line.endTime = picked);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
 // ---------------------------------------------------------------------------
-// Ratio rules tab — staffing guardrails per shift type (guide Step 5)
+// Ratio rules tab — staffing guardrails per shift type
 // ---------------------------------------------------------------------------
 
 class _RatioRulesTab extends ConsumerStatefulWidget {
@@ -2010,6 +2523,7 @@ class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(silRatioRulesViewModelProvider);
     if (state.isLoading && state.rules.isEmpty) {
       return const BauhausLoadingState();
@@ -2021,138 +2535,219 @@ class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
         onRetry: () => ref.read(silRatioRulesViewModelProvider.notifier).load(),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BauhausSectionHeader(
-          title: l10n.silRatioRulesTitle,
-          subtitle: l10n.silRatioRulesDesc,
-          padding: const EdgeInsets.symmetric(horizontal: BauhausDesign.space3),
-        ),
-        // Own row so the action can never collide with the header text.
-        Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(
-              right: BauhausDesign.space3,
-              bottom: BauhausDesign.space2,
-            ),
-            child: BauhausActionButton(
-              text: l10n.silRatioRuleNew,
-              icon: Icons.add,
-              onPressed: () => _openDialog(),
+
+    final activeCount = state.rules.where((r) => r.isActive).length;
+    final inactiveCount = state.rules.length - activeCount;
+
+    return ColoredBox(
+      color: t.bg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'RULES',
+                    value: state.rules.length.toString().padLeft(2, '0'),
+                    accent: t.line,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'ACTIVE',
+                    value: activeCount.toString().padLeft(2, '0'),
+                    accent: t.lime,
+                    valueColor: t.lime,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'INACTIVE',
+                    value: inactiveCount.toString().padLeft(2, '0'),
+                    accent: inactiveCount > 0 ? t.error : t.line,
+                    valueColor: inactiveCount > 0 ? t.error : t.muted,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        Expanded(
-          child: state.rules.isEmpty
-              ? BauhausEmptyState(
-                  title: l10n.silRatioEmpty,
-                  message: l10n.silRatioRulesDesc,
-                  icon: Icons.balance_outlined,
-                  action: BauhausActionButton(
-                    text: l10n.silRatioRuleNew,
-                    icon: Icons.add,
-                    onPressed: () => _openDialog(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'RATIO RULES // ${state.rules.length.toString().padLeft(2, '0')} SHOWN',
+                    style: t
+                        .mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.7,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  itemCount: state.rules.length,
-                  itemBuilder: (context, index) {
-                    final rule = state.rules[index];
-                    final colorScheme = Theme.of(context).colorScheme;
-                    final applies = <String>[];
-                    if (rule.appliesTo.propertyIds.isNotEmpty) {
-                      applies.add(
-                        '${rule.appliesTo.propertyIds.length} '
-                        '${l10n.silRatioProperties}',
-                      );
-                    }
-                    if (rule.appliesTo.designCategories.isNotEmpty) {
-                      applies.add(
-                        '${rule.appliesTo.designCategories.length} '
-                        '${l10n.silRatioDesignCategories}',
-                      );
-                    }
-                    return BauhausCard(
-                      margin: const EdgeInsets.only(
-                        bottom: BauhausDesign.space3,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  rule.name,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w800),
-                                ),
-                              ),
-                              const SizedBox(width: BauhausDesign.space2),
-                              BauhausChip(
-                                label: rule.isActive
-                                    ? l10n.silStatusActive
-                                    : l10n.silStatusInactive,
-                                isSelected: rule.isActive,
-                              ),
-                              const SizedBox(width: BauhausDesign.space2),
-                              BauhausIconButton(
-                                icon: Icons.edit_outlined,
-                                tooltip: l10n.silRatioRuleEdit,
-                                onPressed: () => _openDialog(rule: rule),
-                              ),
-                              if (rule.isActive) ...[
-                                const SizedBox(width: BauhausDesign.space2),
-                                BauhausIconButton(
-                                  icon: Icons.block_outlined,
-                                  tooltip: l10n.silRatioDeactivated,
-                                  onPressed: () => _deactivate(rule),
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: BauhausDesign.space2),
-                          Text(
-                            '${rule.shiftType} · '
-                            '${rule.ratio.staff} ${l10n.silRatioStaff} : '
-                            '${rule.ratio.participants} '
-                            '${l10n.silRatioParticipants}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          Text(
-                            '${l10n.silRatioMinParticipants}: '
-                            '${rule.minParticipants} · '
-                            '${l10n.silRatioMaxParticipants}: '
-                            '${rule.maxParticipants == 0 ? '∞' : rule.maxParticipants}',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: colorScheme.onSurfaceVariant),
-                          ),
-                          if (applies.isNotEmpty)
-                            Text(
-                              '${l10n.silRatioAppliesTo}: ${applies.join(' · ')}',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
+                ),
+                BauhausActionButton(
+                  text: l10n.silRatioRuleNew,
+                  icon: Icons.add,
+                  isSmall: true,
+                  onPressed: () => _openDialog(),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: state.rules.isEmpty
+                ? BauhausEmptyState(
+                    title: l10n.silRatioEmpty,
+                    message: l10n.silRatioRulesDesc,
+                    icon: Icons.balance_outlined,
+                    action: BauhausActionButton(
+                      text: l10n.silRatioRuleNew,
+                      icon: Icons.add,
+                      onPressed: () => _openDialog(),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                    itemCount: state.rules.length,
+                    itemBuilder: (context, index) {
+                      final rule = state.rules[index];
+                      final accent = !rule.isActive
+                          ? t.error
+                          : _ratioColor(
+                              t,
+                              rule.ratio.staff,
+                              rule.ratio.participants,
+                            );
+                      final ratioBadge =
+                          '${rule.ratio.staff}:${rule.ratio.participants}';
+                      final applies = <String>[];
+                      if (rule.appliesTo.propertyIds.isNotEmpty) {
+                        applies.add(
+                          '${rule.appliesTo.propertyIds.length} '
+                          '${l10n.silRatioProperties}',
+                        );
+                      }
+                      if (rule.appliesTo.designCategories.isNotEmpty) {
+                        applies.add(
+                          '${rule.appliesTo.designCategories.length} '
+                          '${l10n.silRatioDesignCategories}',
+                        );
+                      }
+
+                      return TerminalPanel(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        color: t.card,
+                        borderColor: rule.isActive ? t.line : t.error,
+                        stripeColor: accent,
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                TerminalStatusChip(
+                                  label: ratioBadge,
+                                  color: accent,
+                                  filled: accent == t.cobalt || !rule.isActive,
+                                  fontSize: 11,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
                                   ),
-                            )
-                          else
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    rule.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.display(
+                                      size: 14.5,
+                                      weight: FontWeight.w800,
+                                      color: t.text,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                BauhausIconButton(
+                                  icon: Icons.edit_outlined,
+                                  tooltip: l10n.silRatioRuleEdit,
+                                  isSmall: true,
+                                  onPressed: () => _openDialog(rule: rule),
+                                ),
+                                if (rule.isActive) ...[
+                                  const SizedBox(width: 6),
+                                  BauhausIconButton(
+                                    icon: Icons.block_outlined,
+                                    tooltip: l10n.silRatioDeactivated,
+                                    isSmall: true,
+                                    onPressed: () => _deactivate(rule),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Divider(color: t.line, height: 1, thickness: 1),
+                            const SizedBox(height: 8),
                             Text(
-                              '${l10n.silRatioAppliesTo}: ${l10n.silRatioAny}',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
+                              '${rule.shiftType.replaceAll('_', ' ').toUpperCase()} · '
+                              '${rule.ratio.staff} ${l10n.silRatioStaff} : '
+                              '${rule.ratio.participants} ${l10n.silRatioParticipants}',
+                              style: t
+                                  .mono(
+                                    size: 11,
+                                    weight: FontWeight.w700,
+                                    color: t.text,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
                             ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-        ),
-      ],
+                            const SizedBox(height: 3),
+                            Text(
+                              '${l10n.silRatioMinParticipants}: ${rule.minParticipants} · '
+                              '${l10n.silRatioMaxParticipants}: ${rule.maxParticipants == 0 ? '∞' : rule.maxParticipants}',
+                              style: t
+                                  .mono(
+                                    size: 10,
+                                    weight: FontWeight.w600,
+                                    color: t.muted,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${l10n.silRatioAppliesTo}: ${applies.isNotEmpty ? applies.join(' · ') : l10n.silRatioAny}',
+                              style: t.mono(
+                                size: 10,
+                                weight: FontWeight.w500,
+                                color: t.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -2239,6 +2834,7 @@ class _RatioRuleDialogState extends State<_RatioRuleDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final canSubmit = _nameCtrl.text.trim().isNotEmpty;
     return BauhausDialog(
       tone: BauhausDialogTone.info,
@@ -2258,7 +2854,7 @@ class _RatioRuleDialogState extends State<_RatioRuleDialog> {
           const SizedBox(height: BauhausDesign.space3),
           Text(
             l10n.silRatioShiftType,
-            style: Theme.of(context).textTheme.labelLarge,
+            style: t.mono(size: 10, weight: FontWeight.w700, color: t.muted),
           ),
           const SizedBox(height: BauhausDesign.space2),
           Wrap(
@@ -2318,7 +2914,7 @@ class _RatioRuleDialogState extends State<_RatioRuleDialog> {
           const SizedBox(height: BauhausDesign.space3),
           Text(
             l10n.silRatioProperties,
-            style: Theme.of(context).textTheme.labelLarge,
+            style: t.mono(size: 10, weight: FontWeight.w700, color: t.muted),
           ),
           const SizedBox(height: BauhausDesign.space2),
           Wrap(
@@ -2341,14 +2937,14 @@ class _RatioRuleDialogState extends State<_RatioRuleDialog> {
               if (widget.propertyNames.isEmpty)
                 Text(
                   l10n.silRatioAny,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: t.mono(size: 10.5, color: t.muted),
                 ),
             ],
           ),
           const SizedBox(height: BauhausDesign.space3),
           Text(
             l10n.silRatioDesignCategories,
-            style: Theme.of(context).textTheme.labelLarge,
+            style: t.mono(size: 10, weight: FontWeight.w700, color: t.muted),
           ),
           const SizedBox(height: BauhausDesign.space2),
           Wrap(

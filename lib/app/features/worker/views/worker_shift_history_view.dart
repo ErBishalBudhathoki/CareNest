@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/schedule/models/shift_model.dart';
 import 'package:carenest/app/features/worker/repositories/worker_repository.dart';
 import 'package:carenest/app/features/worker/views/widgets/worker_shift_card.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class WorkerShiftHistoryView extends ConsumerStatefulWidget {
   const WorkerShiftHistoryView({super.key});
@@ -18,6 +17,8 @@ class WorkerShiftHistoryView extends ConsumerStatefulWidget {
 
 class _WorkerShiftHistoryViewState
     extends ConsumerState<WorkerShiftHistoryView> {
+  static const List<int?> _filterDays = [7, 30, 90, null];
+
   AsyncValue<List<ShiftModel>> _historyState = const AsyncValue.loading();
   int? _selectedDays;
 
@@ -57,136 +58,209 @@ class _WorkerShiftHistoryViewState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final l10n = AppLocalizations.of(context)!;
+          final t = TerminalTheme.forContext(context);
+          final loadedShifts = _historyState.value;
+          final shiftCount = loadedShifts?.length;
+          final totalHours = loadedShifts?.fold<double>(
+            0,
+            (sum, s) => sum + (s.durationHours > 0 ? s.durationHours : 0),
+          );
+          final crisisCount = loadedShifts
+              ?.where((s) => s.isIrregularSil)
+              .length;
+          final selectedIndex = _filterDays.indexOf(_selectedDays);
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          l10n.workerShiftHistoryTitle,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(color: colorScheme.onSurface, width: 2),
-        ),
-        iconTheme: IconThemeData(color: colorScheme.onPrimary),
-        actions: [
-          IconButton(
-            onPressed: _loadHistory,
-            icon: Icon(Icons.refresh, color: colorScheme.onPrimary),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _buildFilterChip(l10n.timeRangeLast7Days, 7),
-                _buildFilterChip(l10n.timeRangeLast30Days, 30),
-                _buildFilterChip(l10n.timeRangeLast90Days, 90),
-                _buildFilterChip(l10n.allFilter, null),
+          return Scaffold(
+            backgroundColor: t.bg,
+            appBar: TerminalAppBar(
+              title: l10n.workerShiftHistoryTitle,
+              subtitle: 'SHIFT ARCHIVE',
+              actions: [
+                IconButton(
+                  onPressed: _loadHistory,
+                  icon: Icon(Icons.refresh, color: t.onPrimary, size: 22),
+                ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: _historyState.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: BauhausTheme.blue),
-              ),
-              error: (error, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.failedToLoadShifts,
-                        style: BauhausTheme.bodyStyle.copyWith(
-                          color: colorScheme.error,
-                        ),
-                        textAlign: TextAlign.center,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TerminalKpiTile(
+                              label: 'SHIFTS',
+                              value: shiftCount != null
+                                  ? shiftCount.toString()
+                                  : '--',
+                              accent: t.lime,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TerminalKpiTile(
+                              label: 'HOURS',
+                              value: totalHours != null
+                                  ? '${totalHours.toStringAsFixed(1)}h'
+                                  : '--',
+                              accent: t.cobalt,
+                              valueColor: totalHours != null ? t.lime : t.muted,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TerminalKpiTile(
+                              label: 'CRISIS',
+                              value: crisisCount != null
+                                  ? crisisCount.toString()
+                                  : '--',
+                              accent: (crisisCount ?? 0) > 0
+                                  ? t.orange
+                                  : t.line,
+                              valueColor: (crisisCount ?? 0) > 0
+                                  ? t.orange
+                                  : t.text,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
-                      OutlinedButton(
-                        onPressed: _loadHistory,
-                        child: Text(AppLocalizations.of(context)!.retryButton),
+                      TerminalFilterBar(
+                        labels: [
+                          l10n.timeRangeLast7Days,
+                          l10n.timeRangeLast30Days,
+                          l10n.timeRangeLast90Days,
+                          l10n.allFilter,
+                        ],
+                        selectedIndex: selectedIndex < 0 ? 3 : selectedIndex,
+                        onSelected: (index) => _setFilter(_filterDays[index]),
                       ),
                     ],
                   ),
                 ),
-              ),
-              data: (history) {
-                if (history.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(24),
-                        decoration: BauhausTheme.blockDecorationFor(context),
-                        child: Text(
-                          l10n.noHistorySubtitle,
-                          style: BauhausTheme.bodyStyle.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
+                const SizedBox(height: 14),
+                Expanded(
+                  child: _historyState.when(
+                    loading: () => Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(
+                            color: t.lime,
+                            strokeWidth: 2.5,
                           ),
-                          textAlign: TextAlign.center,
+                          const SizedBox(height: 12),
+                          Text(
+                            'LOADING SHIFTS...',
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.9,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    error: (error, _) => Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TerminalNoticeBanner(
+                              message: l10n.failedToLoadShifts,
+                              isError: true,
+                            ),
+                            const SizedBox(height: 14),
+                            TerminalActionButton(
+                              label: l10n.retryButton,
+                              icon: Icons.refresh,
+                              onPressed: _loadHistory,
+                              expand: false,
+                              uppercase: false,
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  );
-                }
+                    data: (history) {
+                      if (history.isEmpty) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: TerminalPanel(
+                              color: t.card,
+                              borderColor: t.line,
+                              borderWidth: 1.5,
+                              stripeColor: t.muted,
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.history, color: t.muted, size: 28),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    l10n.noHistorySubtitle,
+                                    style: t.mono(
+                                      size: 12,
+                                      weight: FontWeight.w600,
+                                      color: t.text,
+                                      height: 1.4,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }
 
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  itemCount: history.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (_, index) =>
-                      WorkerShiftCard(shift: history[index]),
-                );
-              },
+                      return RefreshIndicator(
+                        color: t.lime,
+                        backgroundColor: t.panel,
+                        onRefresh: _loadHistory,
+                        child: ListView.separated(
+                          padding: EdgeInsets.fromLTRB(
+                            16,
+                            0,
+                            16,
+                            16 + MediaQuery.of(context).padding.bottom,
+                          ),
+                          itemCount: history.length + 1,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (_, index) {
+                            if (index == 0) {
+                              return TerminalSectionBar(
+                                title: 'SHIFT LOG',
+                                trailing:
+                                    '${history.length.toString().padLeft(2, '0')} ITEMS',
+                                accent: t.lime,
+                              );
+                            }
+                            return WorkerShiftCard(shift: history[index - 1]);
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(String label, int? days) {
-    final isSelected = _selectedDays == days;
-    final colorScheme = Theme.of(context).colorScheme;
-    return ChoiceChip(
-      label: Text(
-        label,
-        style: BauhausTheme.bodyStyle.copyWith(
-          color: isSelected
-              ? colorScheme.onInverseSurface
-              : colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      selected: isSelected,
-      onSelected: (_) => _setFilter(days),
-      selectedColor: colorScheme.inverseSurface,
-      backgroundColor: colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(0),
-        side: BorderSide(color: colorScheme.outline, width: 1.5),
+          );
+        },
       ),
     );
   }

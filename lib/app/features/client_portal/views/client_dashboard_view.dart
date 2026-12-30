@@ -1,22 +1,24 @@
-import 'package:carenest/app/core/utils/permission_manager.dart';
-import 'package:carenest/app/features/auth/services/session_timeout_service.dart';
-import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
-import 'package:carenest/app/features/realtime_portal/repositories/realtime_portal_repository.dart';
-import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/core/utils/permission_manager.dart';
+import 'package:carenest/app/features/auth/services/session_timeout_service.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
+import 'package:carenest/app/features/realtime_portal/repositories/realtime_portal_repository.dart';
+import 'package:carenest/app/features/realtime_portal/views/secure_messaging_view.dart';
 import 'package:carenest/app/features/requests/models/request_model.dart';
 import 'package:carenest/app/features/requests/repositories/request_repository.dart';
-import 'client_invoice_list_view.dart';
+import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'client_appointment_view.dart';
+import 'client_invoice_list_view.dart';
 import 'client_portal_dashboard.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ClientDashboardView extends ConsumerStatefulWidget {
   final String? clientId;
@@ -34,6 +36,8 @@ class ClientDashboardView extends ConsumerStatefulWidget {
 }
 
 class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   int _currentIndex = 0;
   FamilyPermissions? _viewerPermissions;
   bool _permissionsFetched = false;
@@ -76,7 +80,7 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
         clientId: widget.clientId!,
       );
       debugPrint(
-        '🔐 FAMILY PERMISSIONS: '
+        'FAMILY PERMISSIONS: '
         'appointments=${permissions?.viewAppointments}, '
         'invoices=${permissions?.viewInvoices}, '
         'messages=${permissions?.viewMessages}, '
@@ -103,11 +107,15 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
   bool _canViewAppointments() =>
       !widget.isFamilyViewer || (_viewerPermissions?.viewAppointments ?? false);
 
+  bool _canViewMessages() =>
+      !widget.isFamilyViewer || (_viewerPermissions?.viewMessages ?? false);
+
   @override
   Widget build(BuildContext context) {
     final viewerPermissions = widget.isFamilyViewer ? _viewerPermissions : null;
     final showInvoices = _canViewInvoices();
     final showAppointments = _canViewAppointments() || !_permissionsFetched;
+    final showMessages = _canViewMessages();
 
     final pages = <Widget>[
       ClientPortalDashboardBody(
@@ -135,6 +143,10 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
       );
     }
 
+    if (showMessages) {
+      pages.add(const SecureMessagingView(userType: 'client', embedded: true));
+    }
+
     final headerTitle = widget.isFamilyViewer
         ? 'FAMILY DASHBOARD'
         : 'CLIENT DASHBOARD';
@@ -143,7 +155,7 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
         : 'Manage services, invoices, and appointments';
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: t.bg,
       body: Column(
         children: [
           ClientPortalHeader(
@@ -170,26 +182,21 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
         context,
         showInvoices: showInvoices,
         showAppointments: showAppointments,
+        showMessages: showMessages,
       ),
     );
   }
 
-  // No appbar entry point for family access. ClientPortalDashboardBody renders
-  // a FAMILY ACCESS section at the top of the scroll view for anyone holding
-  // manageFamily, which for a non-family-viewer client is always true because
-  // _perm() returns true when the viewer is not a family member. That section
-  // pushes the same Routes.familyManagement, so the button this replaced was a
-  // duplicate of the first thing in the body.
-
   Widget _buildDeleteAccountFooter(BuildContext context) {
+    final theme = TerminalTheme.forContext(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space4),
-      child: BauhausActionButton(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TerminalActionButton(
+        label: 'Delete Account',
+        icon: Icons.delete_forever_outlined,
+        background: theme.error,
+        foreground: terminalInkOn(theme.error),
         onPressed: () => _showDeleteAccountConfirmation(context, ref),
-        text: 'DELETE ACCOUNT',
-        icon: Icons.delete_forever,
-        variant: BauhausActionVariant.danger,
-        isFullWidth: true,
       ),
     );
   }
@@ -198,69 +205,70 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
     BuildContext context, {
     required bool showInvoices,
     required bool showAppointments,
+    required bool showMessages,
   }) {
-    final navItems = <Widget>[];
-    // Track page indices separately from widget list length
-    // (navItems includes SizedBox spacers that inflate the count)
-    var pageIndex = 0;
-
-    navItems.add(
-      _buildNavItem(
-        context: context,
-        icon: Icons.dashboard_outlined,
-        activeIcon: Icons.dashboard,
-        label: 'Dashboard',
-        index: pageIndex,
+    final theme = TerminalTheme.forContext(context);
+    final entries = <_NavEntry>[
+      const _NavEntry(
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home,
+        label: 'Home',
       ),
-    );
-    pageIndex++;
+    ];
 
     if (showInvoices) {
-      navItems.add(const SizedBox(width: BauhausDesign.space4));
-      navItems.add(
-        _buildNavItem(
-          context: context,
+      entries.add(
+        const _NavEntry(
           icon: Icons.receipt_long_outlined,
           activeIcon: Icons.receipt_long,
           label: 'Invoices',
-          index: pageIndex,
         ),
       );
-      pageIndex++;
     }
 
     if (showAppointments) {
-      navItems.add(const SizedBox(width: BauhausDesign.space4));
-      navItems.add(
-        _buildNavItem(
-          context: context,
+      entries.add(
+        const _NavEntry(
           icon: Icons.calendar_today_outlined,
           activeIcon: Icons.calendar_today,
-          label: 'Appointments',
-          index: pageIndex,
+          label: 'Shifts',
         ),
       );
-      pageIndex++;
+    }
+
+    if (showMessages) {
+      entries.add(
+        const _NavEntry(
+          icon: Icons.chat_bubble_outline,
+          activeIcon: Icons.chat_bubble,
+          label: 'Messages',
+        ),
+      );
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-        ),
+        color: theme.panel,
+        border: Border(top: BorderSide(color: theme.line, width: 2)),
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BauhausDesign.space4,
-            vertical: BauhausDesign.space2,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < entries.length; i++) ...[
+                if (i > 0) Container(width: 1, color: theme.line),
+                Expanded(
+                  child: _buildNavItem(
+                    context: context,
+                    entry: entries[i],
+                    index: i,
+                  ),
+                ),
+              ],
+            ],
           ),
-          child: Row(children: navItems),
         ),
       ),
     );
@@ -268,47 +276,38 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
 
   Widget _buildNavItem({
     required BuildContext context,
-    required IconData icon,
-    required IconData activeIcon,
-    required String label,
+    required _NavEntry entry,
     required int index,
   }) {
     final isSelected = _currentIndex == index;
+    final theme = TerminalTheme.forContext(context);
+    final fg = isSelected ? theme.onPrimary : theme.muted;
 
-    return Expanded(
-      child: GestureDetector(
+    return Material(
+      color: isSelected ? theme.lime : Colors.transparent,
+      child: InkWell(
         onTap: () => setState(() => _currentIndex = index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space2),
-          decoration: BoxDecoration(
-            color: isSelected ? TerminalTheme.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-            border: Border.all(
-              color: isSelected ? TerminalTheme.primary : Colors.transparent,
-              width: 2,
-            ),
-            boxShadow: isSelected ? const [BauhausDesign.shadowHardSm] : [],
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                isSelected ? activeIcon : icon,
-                color: isSelected
-                    ? Theme.of(context).colorScheme.onPrimary
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                size: 22,
+                isSelected ? entry.activeIcon : entry.icon,
+                color: fg,
+                size: 21,
               ),
-              const SizedBox(height: BauhausDesign.space1),
+              const SizedBox(height: 4),
               Text(
-                label,
-                style: TerminalTheme.display(
-                  size: 11,
-                  weight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected
-                      ? Theme.of(context).colorScheme.onPrimary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                entry.label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.mono(
+                  size: 9.5,
+                  weight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                  color: fg,
                 ),
               ),
             ],
@@ -321,93 +320,56 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
   void _showDeleteAccountConfirmation(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         bool isLoading = false;
         return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-                side: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 2,
-                ),
-              ),
-              title: Text(
-                'Delete Account',
-                style: TerminalTheme.display(
-                  size: 24,
-                  weight: FontWeight.bold,
-                  color: TerminalTheme.tertiary,
-                  letterSpacing: 1.0,
-                ),
-              ),
+          builder: (context, setDialogState) {
+            final theme = TerminalTheme.forContext(context);
+            return BauhausDialog(
+              tone: BauhausDialogTone.danger,
+              icon: Icons.warning_amber_rounded,
+              title: const Text('DELETE ACCOUNT'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     'Are you sure you want to start account deletion?',
-                    style: TerminalTheme.display(
-                      size: 16,
-                      weight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.onSurface,
+                    style: theme.display(
+                      size: 15,
+                      weight: FontWeight.w700,
+                      color: theme.text,
                     ),
                   ),
-                  const SizedBox(height: BauhausDesign.space3),
-                  Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.primary.withValues(alpha: 0.1),
-                      border: Border.all(
-                        color: TerminalTheme.primary,
-                        width: 2,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        BauhausDesign.radiusSm,
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.info_outline,
-                          color: TerminalTheme.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(width: BauhausDesign.space2),
-                        Expanded(
-                          child: Text(
-                            'After approval, your account is deactivated and records required for payroll, tax, audit, and care obligations are retained for up to 90 days before permanent deletion.',
-                            style: TerminalTheme.mono(
-                              size: 13,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: 12),
+                  const TerminalNoticeBanner(
+                    isError: false,
+                    label: '90 DAYS',
+                    message:
+                        'After approval, your account is deactivated and records required for payroll, tax, audit, and care obligations are retained for up to 90 days before permanent deletion.',
                   ),
                 ],
               ),
               actions: [
                 if (!isLoading)
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      'Cancel',
-                      style: TerminalTheme.display(
-                        weight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  TerminalActionButton(
+                    label: 'Cancel',
+                    outlined: true,
+                    expand: false,
+                    height: 40,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
                   ),
-                BauhausActionButton(
+                TerminalActionButton(
+                  label: isLoading ? 'Submitting...' : 'Submit Request',
+                  expand: false,
+                  height: 40,
+                  isLoading: isLoading,
+                  background: theme.error,
+                  foreground: terminalInkOn(theme.error),
                   onPressed: isLoading
-                      ? () {}
+                      ? null
                       : () async {
-                          setState(() => isLoading = true);
+                          setDialogState(() => isLoading = true);
                           try {
                             final orgId = ref.read(
                               app_providers.organizationIdProvider,
@@ -447,29 +409,45 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
                                 );
 
                             if (!context.mounted) return;
-                            Navigator.of(context).pop();
+                            Navigator.of(dialogContext).pop();
 
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
                                   'Deletion requested. After approval, the account is deactivated and required records are retained for up to 90 days before permanent deletion.',
+                                  style: theme.mono(
+                                    size: 11.5,
+                                    color: terminalInkOn(theme.lime),
+                                  ),
                                 ),
-                                backgroundColor: TerminalTheme.primary,
+                                backgroundColor: theme.lime,
+                                behavior: SnackBarBehavior.floating,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
                               ),
                             );
                           } catch (e) {
                             if (!context.mounted) return;
-                            setState(() => isLoading = false);
+                            setDialogState(() => isLoading = false);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Error: ${e.toString()}'),
-                                backgroundColor: TerminalTheme.tertiary,
+                                content: Text(
+                                  'Error: ${e.toString()}',
+                                  style: theme.mono(
+                                    size: 11.5,
+                                    color: terminalInkOn(theme.error),
+                                  ),
+                                ),
+                                backgroundColor: theme.error,
+                                behavior: SnackBarBehavior.floating,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.zero,
+                                ),
                               ),
                             );
                           }
                         },
-                  text: isLoading ? 'Submitting...' : 'Submit Request',
-                  variant: BauhausActionVariant.danger,
                 ),
               ],
             );
@@ -480,22 +458,21 @@ class _ClientDashboardViewState extends ConsumerState<ClientDashboardView> {
   }
 }
 
+class _NavEntry {
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+
+  const _NavEntry({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+  });
+}
+
 /// Portal page header: title, supporting line and Logout.
 ///
-/// It used to carry a profile-picture placeholder and a Family button as well.
-/// Both are gone. The placeholder was a generic person glyph that stood in for
-/// nothing the portal knows, and Family duplicated the FAMILY ACCESS section the
-/// body already renders at the top of its scroll view.
-///
-/// With those gone the title and the subtitle share the full width minus the
-/// logout button, which is around 300 logical px on a 390 screen. That is enough
-/// for the title on one line and the subtitle on two, where before the title had
-/// about 137px and wrapped.
-///
-/// Kept as its own widget rather than inlined in the dashboard so it can be
-/// pumped in isolation: the dashboard's initState reaches for Firebase
-/// messaging, which a widget test cannot satisfy without turning a transitive
-/// platform package into a direct dev dependency.
+/// Kept as its own widget so it can be pumped in isolation by widget tests.
 class ClientPortalHeader extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -510,59 +487,76 @@ class ClientPortalHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
+    final t = TerminalTheme.forContext(context);
+    final bg = t.lime;
+    final fg = t.onPrimary;
+    final overlay = ThemeData.estimateBrightnessForColor(bg) == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border(bottom: BorderSide(color: t.line, width: 2)),
         ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BauhausDesign.space4,
-            vertical: BauhausDesign.space3,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.textTheme(context).titleLarge,
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: [
+                Icon(Icons.shield_outlined, color: fg, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 16,
+                          weight: FontWeight.w800,
+                          color: fg,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w600,
+                          color: fg.withValues(alpha: 0.82),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              BauhausIconButton(
-                onPressed: onLogout,
-                icon: Icons.logout,
-                variant: BauhausActionVariant.neutral,
-                tooltip: 'Logout',
-              ),
-            ],
+                const SizedBox(width: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: fg.withValues(alpha: 0.5)),
+                  ),
+                  child: IconButton(
+                    onPressed: onLogout,
+                    tooltip: 'Logout',
+                    icon: Icon(Icons.logout, color: fg, size: 19),
+                    constraints: const BoxConstraints(
+                      minWidth: 38,
+                      minHeight: 38,
+                    ),
+                    padding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

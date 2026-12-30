@@ -8,9 +8,10 @@ import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/features/expenses/views/widgets/expense_dashboard_tab.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
 /// Reports tab: period analytics, category split, trend and CSV export.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class ExpenseReportsTab extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;
@@ -66,7 +67,9 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
       final filename = (result['filename'] ?? 'expenses.csv').toString();
       final rows = result['rowCount'] ?? 0;
       if (csv.isEmpty) {
-        if (mounted) _snack('No expenses to export for this period', isError: true);
+        if (mounted) {
+          _snack('No expenses to export for this period', isError: true);
+        }
         return;
       }
       String? savedPath;
@@ -94,7 +97,9 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
     } on PlatformException catch (e) {
       if (mounted) {
         _snack(
-          _isPickerCancel(e) ? 'Save cancelled' : 'Export failed: ${e.message ?? e.code}',
+          _isPickerCancel(e)
+              ? 'Save cancelled'
+              : 'Export failed: ${e.message ?? e.code}',
           isError: !_isPickerCancel(e),
         );
       }
@@ -107,24 +112,33 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
   }
 
   void _snack(String message, {bool isError = false}) {
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
+        ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        backgroundColor: bg,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(expenseProvider);
     final analytics = state.analytics;
     final currency = NumberFormat.currency(symbol: '\$');
 
     if (state.analyticsLoading && analytics == null) {
-      return const Center(child: CircularProgressIndicator(color: TerminalTheme.primary));
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
 
     final summary = analytics?.summary;
@@ -132,7 +146,12 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
     final count = summary?.totalCount ?? 0;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        96 + MediaQuery.of(context).padding.bottom,
+      ),
       children: [
         ExpensePeriodSelector(
           period: widget.period,
@@ -140,35 +159,53 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
         ),
         const SizedBox(height: 14),
         if (analytics == null || count == 0)
-          Container(
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
+            stripeColor: t.line,
             padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              border: Border.all(color: scheme.outline, width: 2),
-            ),
             child: Column(
               children: [
-                Icon(Icons.bar_chart_rounded, size: 44, color: scheme.onSurfaceVariant),
+                Icon(Icons.bar_chart_rounded, size: 42, color: t.muted),
                 const SizedBox(height: 10),
                 Text(
                   'No expense data for this period',
-                  style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onSurface,
+                  textAlign: TextAlign.center,
+                  style: t.display(
+                    size: 16,
+                    weight: FontWeight.w800,
+                    color: t.text,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   'Pick a wider period or add expenses to generate reports.',
                   textAlign: TextAlign.center,
-                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
                   ),
                 ),
               ],
             ),
           )
         else ...[
+          TerminalContextBanner(
+            label: 'REPORT TELEMETRY · ${widget.period.label}',
+            title: currency.format(total),
+            subtitle:
+                '$count record${count == 1 ? '' : 's'} · average ${currency.format(summary!.averageAmount)} per expense',
+            accent: t.lime,
+            trailing: TerminalStatusChip(
+              label: '$count RECORDS',
+              color: t.lime,
+              filled: true,
+              fontSize: 9,
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            ),
+          ),
+          const SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
               const gap = 10.0;
@@ -177,12 +214,61 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
                 spacing: gap,
                 runSpacing: gap,
                 children: [
-                  _ReportTile(width: w, label: 'Total expenses', value: '$count', accent: TerminalTheme.info),
-                  _ReportTile(width: w, label: 'Total amount', value: currency.format(total), accent: TerminalTheme.success),
-                  _ReportTile(width: w, label: 'Approved', value: '${summary!.approvedCount} · ${currency.format(summary.approvedAmount)}', accent: TerminalTheme.success),
-                  _ReportTile(width: w, label: 'Pending', value: '${summary.pendingCount} · ${currency.format(summary.pendingAmount)}', accent: TerminalTheme.warning),
-                  _ReportTile(width: w, label: 'Rejected', value: '${summary.rejectedCount} · ${currency.format(summary.rejectedAmount)}', accent: TerminalTheme.error),
-                  _ReportTile(width: w, label: 'Average', value: currency.format(summary.averageAmount), accent: TerminalTheme.primary),
+                  SizedBox(
+                    width: w,
+                    child: TerminalKpiTile(
+                      label: 'Total expenses',
+                      value: '$count',
+                      accent: t.cobalt,
+                    ),
+                  ),
+                  SizedBox(
+                    width: w,
+                    child: TerminalKpiTile(
+                      label: 'Total amount',
+                      value: currency.format(total),
+                      accent: t.lime,
+                      valueColor: t.lime,
+                    ),
+                  ),
+                  SizedBox(
+                    width: w,
+                    child: TerminalKpiTile(
+                      label: 'Approved',
+                      value: currency.format(summary.approvedAmount),
+                      detail: '${summary.approvedCount} approved',
+                      accent: t.lime,
+                    ),
+                  ),
+                  SizedBox(
+                    width: w,
+                    child: TerminalKpiTile(
+                      label: 'Pending',
+                      value: currency.format(summary.pendingAmount),
+                      detail: '${summary.pendingCount} waiting',
+                      accent: t.orange,
+                      valueColor: summary.pendingCount > 0 ? t.orange : t.text,
+                    ),
+                  ),
+                  SizedBox(
+                    width: w,
+                    child: TerminalKpiTile(
+                      label: 'Rejected',
+                      value: currency.format(summary.rejectedAmount),
+                      detail: '${summary.rejectedCount} rejected',
+                      accent: t.error,
+                      valueColor: summary.rejectedCount > 0 ? t.error : t.text,
+                    ),
+                  ),
+                  SizedBox(
+                    width: w,
+                    child: TerminalKpiTile(
+                      label: 'Average',
+                      value: currency.format(summary.averageAmount),
+                      detail: 'per expense',
+                      accent: t.cobalt,
+                    ),
+                  ),
                 ],
               );
             },
@@ -195,97 +281,54 @@ class _ExpenseReportsTabState extends ConsumerState<ExpenseReportsTab> {
           ),
           const SizedBox(height: 14),
           ExpenseSpendTrendCard(trend: analytics.trend, currency: currency),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              key: const Key('expense-export-csv'),
-              style: FilledButton.styleFrom(
-                backgroundColor: TerminalTheme.primary,
-                foregroundColor: scheme.onPrimary,
-                shape: const RoundedRectangleBorder(),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              onPressed: _exporting ? null : _exportCsv,
-              icon: _exporting
-                  ? SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
-                    )
-                  : Icon(Icons.download, color: scheme.onPrimary),
-              label: Text(
-                'Export report (CSV)',
-                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                  color: scheme.onPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
+          const SizedBox(height: 18),
+          TerminalSectionBar(
+            title: 'Export ledgers',
+            trailing: '$count RECORDS',
+            accent: t.lime,
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Exports the expenses in the selected period with category, client, status and receipt columns.',
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
+          const SizedBox(height: 10),
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
+            stripeColor: t.lime,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CSV LEDGER',
+                  style: t.display(
+                    size: 14.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Exports the expenses in the selected period with category, client, status and receipt columns.',
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TerminalActionButton(
+                  key: const Key('expense-export-csv'),
+                  label: 'Export report (CSV)',
+                  icon: Icons.download,
+                  isLoading: _exporting,
+                  uppercase: false,
+                  onPressed: _exporting ? null : _exportCsv,
+                ),
+              ],
             ),
           ),
         ],
       ],
-    );
-  }
-}
-
-class _ReportTile extends StatelessWidget {
-  final double width;
-  final String label;
-  final String value;
-  final Color accent;
-  const _ReportTile({
-    required this.width,
-    required this.label,
-    required this.value,
-    required this.accent,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: width,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(width: 22, height: 6, color: accent),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurfaceVariant,
-              letterSpacing: 0.4,
-            ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

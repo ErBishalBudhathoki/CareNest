@@ -1,20 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import 'package:carenest/app/core/providers/app_providers.dart' as app_providers;
+import 'package:carenest/app/core/providers/app_providers.dart'
+    as app_providers;
 import 'package:carenest/app/features/documents/services/document_send_service.dart';
 import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/features/timesheet/utils/payroll_export_period.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../models/payslip_models.dart';
 import '../services/payslip_pdf_service.dart';
 import '../viewmodels/payslips_viewmodel.dart';
 
 /// Admin payslip generation + list, or the employee's own payslips list
 /// (`isAdmin: false`). Payslips are persisted records rendered as PDF.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _PayslipsViewBody extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;
@@ -33,6 +33,13 @@ class _PayslipsViewBody extends ConsumerStatefulWidget {
 }
 
 class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
+  static const List<String> _frequencies = ['weekly', 'fortnightly', 'monthly'];
+  static const List<String> _frequencyLabels = [
+    'WEEKLY',
+    'FORTNIGHTLY',
+    'MONTHLY',
+  ];
+
   PayrollExportPreset _preset = PayrollExportPreset.thisFortnight;
   late DateTime _startDate;
   late DateTime _endDate;
@@ -66,107 +73,144 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
     });
   }
 
-  void _showSnack(String message, {bool isError = false, bool neutral = false}) {
+  void _showSnack(
+    String message, {
+    bool isError = false,
+    bool neutral = false,
+  }) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError
+        ? t.error
+        : neutral
+        ? t.panel
+        : t.lime;
+    final fg = neutral ? t.text : terminalInkOn(bg);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? TerminalTheme.error
-            : neutral
-            ? Theme.of(context).colorScheme.inverseSurface
-            : TerminalTheme.success,
+        content: Text(
+          message,
+          style: t.mono(size: 12, weight: FontWeight.w700, color: fg),
+        ),
+        backgroundColor: bg,
       ),
     );
   }
 
+  String _employeeDisplayName(Payslip payslip) {
+    final name = payslip.employeeName.trim();
+    if (name.isEmpty || name.contains('@')) return 'Employee';
+    return name;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final asyncState = ref.watch(payslipsViewModelProvider);
     final state = asyncState.value ?? const PayslipsState();
-    final colorScheme = Theme.of(context).colorScheme;
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+
+    final double grossYtd = state.payslips.isEmpty
+        ? 0
+        : state.payslips
+              .map((p) => p.ytdGross > 0 ? p.ytdGross : p.grossPay)
+              .reduce((a, b) => a > b ? a : b);
+    final double taxAndSuperYtd = state.payslips.isEmpty
+        ? 0
+        : state.payslips
+              .map(
+                (p) => (p.ytdTax > 0 || p.ytdSuper > 0)
+                    ? (p.ytdTax + p.ytdSuper)
+                    : (p.paygTax + p.superannuation),
+              )
+              .reduce((a, b) => a > b ? a : b);
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          widget.isAdmin ? 'PAYSLIPS' : 'MY PAYSLIPS',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: widget.isAdmin ? 'PAYSLIPS' : 'MY PAYSLIPS',
+        subtitle: widget.isAdmin ? 'SCHADS PAYROLL ENGINE' : 'EMPLOYEE PORTAL',
       ),
       body: RefreshIndicator(
+        color: t.lime,
+        backgroundColor: t.panel,
         onRefresh: () => ref.read(payslipsViewModelProvider.notifier).reload(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(BauhausDesign.space6),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalKpiTile(
+                      label: 'Gross YTD',
+                      value: currency.format(grossYtd),
+                      accent: t.text,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TerminalKpiTile(
+                      label: 'Tax / Super',
+                      value: currency.format(taxAndSuperYtd),
+                      accent: t.lime,
+                      valueColor: t.lime,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
               if (widget.isAdmin) ..._buildGenerateSection(context, state),
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      widget.isAdmin ? 'GENERATED PAYSLIPS' : 'PAYSLIPS',
-                      style: TerminalTheme.display(
-                        size: 17,
-                        weight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: colorScheme.onSurface,
-                      ),
+                    child: TerminalSectionBar(
+                      title: widget.isAdmin
+                          ? 'GENERATED PAYSLIPS'
+                          : 'PAYSLIP HISTORY',
+                      trailing: '${state.payslips.length} RECORDS',
+                      accent: t.lime,
                     ),
                   ),
-                  if (asyncState.isLoading && state.payslips.isEmpty)
-                    const SizedBox(
+                  if (asyncState.isLoading && state.payslips.isEmpty) ...[
+                    const SizedBox(width: 8),
+                    SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: t.lime,
+                      ),
                     ),
+                  ],
                 ],
               ),
-              const SizedBox(height: BauhausDesign.space3),
+              const SizedBox(height: 12),
               if (state.payslips.isEmpty && !asyncState.isLoading)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(BauhausDesign.space5),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    border: Border.all(color: colorScheme.outline, width: 2),
-                  ),
+                TerminalPanel(
+                  borderColor: t.line,
+                  stripeColor: t.cobalt,
+                  padding: const EdgeInsets.all(18),
                   child: Text(
                     widget.isAdmin
                         ? 'No payslips yet. Generate payslips for a pay period '
                               'above and they will be listed here.'
                         : 'No payslips have been issued to you yet.',
-                    style: TerminalTheme.display(
-                      size: 12,
-                      weight: FontWeight.w600,
-                      color: colorScheme.onSurfaceVariant,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w500,
+                      color: t.muted,
+                      height: 1.4,
                     ),
                   ),
                 )
               else
                 for (final payslip in state.payslips) ...[
                   _buildPayslipCard(context, payslip),
-                  const SizedBox(height: BauhausDesign.space3),
+                  const SizedBox(height: 12),
                 ],
-              const SizedBox(height: BauhausDesign.space6),
             ],
           ),
         ),
@@ -174,23 +218,26 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
     );
   }
 
-  List<Widget> _buildGenerateSection(BuildContext context, PayslipsState state) {
-    final colorScheme = Theme.of(context).colorScheme;
+  List<Widget> _buildGenerateSection(
+    BuildContext context,
+    PayslipsState state,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final freqIdx = _frequencies
+        .indexOf(_frequency)
+        .clamp(0, _frequencies.length - 1);
+
     return [
-      Text(
-        'Select Pay Period',
-        style: TerminalTheme.textTheme(context).headlineMedium,
+      TerminalSectionBar(
+        title: 'Select Pay Period',
+        subtitle:
+            'Payslips use the SCHADS engine: ordinary and penalty hours, allowances, PAYG withholding, superannuation, leave and YTD.',
+        accent: t.cobalt,
       ),
-      const SizedBox(height: BauhausDesign.space2),
-      Text(
-        'Payslips use the SCHADS engine: ordinary and penalty hours, '
-        'allowances, PAYG withholding, superannuation, leave and YTD.',
-        style: TerminalTheme.textTheme(context).bodyMedium,
-      ),
-      const SizedBox(height: BauhausDesign.space5),
+      const SizedBox(height: 12),
       Wrap(
-        spacing: BauhausDesign.space2,
-        runSpacing: BauhausDesign.space2,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           _presetChip('THIS WEEK', PayrollExportPreset.thisWeek),
           _presetChip('LAST WEEK', PayrollExportPreset.lastWeek),
@@ -201,78 +248,60 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
           _presetChip('CUSTOM', PayrollExportPreset.custom),
         ],
       ),
-      const SizedBox(height: BauhausDesign.space5),
-      Container(
-        padding: const EdgeInsets.all(BauhausDesign.space5),
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: const [],
-        ),
+      const SizedBox(height: 12),
+      TerminalPanel(
+        borderColor: t.line,
+        stripeColor: t.lime,
+        padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            _dateSelector(context, 'START DATE', _startDate, () => _pickDate(true)),
-            const SizedBox(height: BauhausDesign.space4),
-            Icon(Icons.arrow_downward, color: colorScheme.onSurface),
-            const SizedBox(height: BauhausDesign.space4),
-            _dateSelector(context, 'END DATE', _endDate, () => _pickDate(false)),
-            const SizedBox(height: BauhausDesign.space4),
-            Divider(color: colorScheme.outline, thickness: 1.5),
-            const SizedBox(height: BauhausDesign.space4),
+            _dateSelector(
+              context,
+              'START DATE',
+              _startDate,
+              () => _pickDate(true),
+            ),
+            const SizedBox(height: 8),
+            _dateSelector(
+              context,
+              'END DATE',
+              _endDate,
+              () => _pickDate(false),
+            ),
+            const SizedBox(height: 10),
+            Divider(color: t.line, height: 1),
+            const SizedBox(height: 10),
             _dateSelector(context, 'PAY DATE', _payDate, _pickPayDate),
           ],
         ),
       ),
-      const SizedBox(height: BauhausDesign.space5),
+      const SizedBox(height: 12),
       Text(
         'PAY FREQUENCY',
-        style: TerminalTheme.display(
-          size: 11,
+        style: t.mono(
+          size: 10,
           weight: FontWeight.w800,
-          letterSpacing: 0.6,
-          color: colorScheme.onSurface,
+          color: t.muted,
+          letterSpacing: 0.7,
         ),
       ),
-      const SizedBox(height: BauhausDesign.space2),
-      Row(
-        children: [
-          Expanded(child: _frequencyChip('weekly', 'WEEKLY')),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(child: _frequencyChip('fortnightly', 'FORTNIGHTLY')),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(child: _frequencyChip('monthly', 'MONTHLY')),
-        ],
+      const SizedBox(height: 8),
+      TerminalFilterBar(
+        labels: _frequencyLabels,
+        selectedIndex: freqIdx,
+        onSelected: (i) => setState(() => _frequency = _frequencies[i]),
       ),
-      const SizedBox(height: BauhausDesign.space6),
-      SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: TerminalTheme.info,
-            foregroundColor: BauhausDesign.readableOnColor(TerminalTheme.info),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              side: BorderSide(color: colorScheme.outline, width: 2),
-            ),
-            elevation: 0,
-          ),
-          onPressed: state.isGenerating ? null : _generate,
-          child: state.isGenerating
-              ? CircularProgressIndicator(
-                  color: BauhausDesign.readableOnColor(TerminalTheme.info),
-                )
-              : Text(
-                  'GENERATE PAYSLIPS',
-                  style: TerminalTheme.display(
-                    size: 18,
-                    weight: FontWeight.bold,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-        ),
+      const SizedBox(height: 14),
+      TerminalActionButton(
+        label: 'GENERATE PAYSLIPS',
+        icon: Icons.receipt_long_rounded,
+        background: t.cobalt,
+        foreground: terminalInkOn(t.cobalt),
+        height: 48,
+        isLoading: state.isGenerating,
+        onPressed: state.isGenerating ? null : _generate,
       ),
-      const SizedBox(height: BauhausDesign.space6),
+      const SizedBox(height: 22),
     ];
   }
 
@@ -334,112 +363,75 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
     DateTime date,
     VoidCallback onTap,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
-          border: Border.all(color: colorScheme.outline, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.calendar_today_rounded, size: 18, color: colorScheme.onSurface),
-            const SizedBox(width: BauhausDesign.space3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TerminalTheme.display(
-                      size: 10,
-                      weight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: colorScheme.onSurfaceVariant,
+    final t = TerminalTheme.forContext(context);
+    return Material(
+      color: t.bg,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.calendar_today_rounded, size: 16, color: t.lime),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    DateFormat('EEE, dd MMM yyyy').format(date),
-                    style: TerminalTheme.display(
-                      size: 14,
-                      weight: FontWeight.w700,
-                      color: colorScheme.onSurface,
+                    const SizedBox(height: 2),
+                    Text(
+                      DateFormat('EEE, dd MMM yyyy').format(date).toUpperCase(),
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.edit_calendar_rounded, size: 18, color: colorScheme.onSurfaceVariant),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _presetChip(String label, PayrollExportPreset preset) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final selected = _preset == preset;
-    final foreground = selected
-        ? BauhausDesign.readableOnColor(TerminalTheme.info)
-        : colorScheme.onSurface;
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? TerminalTheme.info : colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _applyPreset(preset),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Text(
-              label,
-              style: TerminalTheme.display(
-                size: 10,
-                weight: FontWeight.w800,
-                letterSpacing: 0.5,
-                color: foreground,
-              ),
-            ),
+              Icon(Icons.edit_calendar_rounded, size: 16, color: t.muted),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _frequencyChip(String value, String label) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final selected = _frequency == value;
-    final foreground = selected
-        ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
-        : colorScheme.onSurface;
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? TerminalTheme.secondary : colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => setState(() => _frequency = value),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Center(
-              child: Text(
-                label,
-                style: TerminalTheme.display(
-                  size: 10,
-                  weight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                  color: foreground,
-                ),
-              ),
+  Widget _presetChip(String label, PayrollExportPreset preset) {
+    final t = TerminalTheme.forContext(context);
+    final selected = _preset == preset;
+    final bg = selected ? t.lime : t.card;
+    final fg = selected ? terminalInkOn(bg) : t.muted;
+    return Material(
+      color: bg,
+      child: InkWell(
+        onTap: () => _applyPreset(preset),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            border: Border.all(color: selected ? t.lime : t.line, width: 1.5),
+          ),
+          child: Text(
+            label,
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w800,
+              color: fg,
+              letterSpacing: 0.6,
             ),
           ),
         ),
@@ -448,118 +440,152 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
   }
 
   Widget _buildPayslipCard(BuildContext context, Payslip payslip) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
     final isIssued = payslip.status == 'issued';
-    final badgeColor = isIssued ? TerminalTheme.success : TerminalTheme.warning;
-    final badgeInk = BauhausDesign.readableOnColor(badgeColor);
-    final name = payslip.employeeName;
+    final badgeColor = isIssued ? t.lime : t.orange;
+    final displayName = _employeeDisplayName(payslip);
+    final isBusy = _busyPayslipId == payslip.id;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => _openDetail(payslip),
-        child: Container(
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: const [],
-          ),
+        child: TerminalPanel(
+          borderColor: t.line,
+          stripeColor: badgeColor,
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.secondary,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: BauhausDesign.readableOnColor(TerminalTheme.secondary),
-                      width: 2,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
                     ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        name.isNotEmpty ? name : payslip.employeeEmail,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TerminalTheme.display(
-                          size: 12,
-                          weight: FontWeight.w800,
-                          color: BauhausDesign.readableOnColor(TerminalTheme.secondary),
-                        ),
+                  const SizedBox(width: 8),
+                  TerminalStatusChip(
+                    label: payslip.status,
+                    color: badgeColor,
+                    filled: isIssued,
+                    showLed: true,
+                    fontSize: 9,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${payslip.periodLabel.toUpperCase()} · ${payslip.payFrequency.toUpperCase()}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w600,
+                        color: t.muted,
                       ),
                     ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: badgeInk,
-                        border: Border.all(color: badgeInk, width: 1.5),
-                      ),
-                      child: Text(
-                        payslip.status.toUpperCase(),
-                        style: TerminalTheme.display(
-                          size: 8,
-                          weight: FontWeight.w800,
-                          letterSpacing: 0.5,
-                          color: badgeColor,
-                        ),
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'PAID ${payslip.payDate}',
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      color: t.muted,
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Divider(color: t.line, height: 1),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Text(
+                    'NET PAY',
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    currency.format(payslip.netPay),
+                    style: t
+                        .mono(size: 20, weight: FontWeight.w800, color: t.lime)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Gross ${currency.format(payslip.grossPay)} · '
+                'PAYG ${currency.format(payslip.paygTax)} · '
+                'Super ${currency.format(payslip.superannuation)} · '
+                'Net ${currency.format(payslip.netPay)}',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.35,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${payslip.periodLabel} · ${payslip.payFrequency} · pay ${payslip.payDate}',
-                      style: TerminalTheme.display(
-                        size: 11,
-                        weight: FontWeight.w700,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Gross ${currency.format(payslip.grossPay)} · '
-                      'PAYG ${currency.format(payslip.paygTax)} · '
-                      'Super ${currency.format(payslip.superannuation)} · '
-                      'Net ${currency.format(payslip.netPay)}',
-                      style: TerminalTheme.display(
-                        size: 11,
-                        weight: FontWeight.w600,
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                    ),
-                    if (payslip.anomalies.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.warning,
-                          border: Border.all(color: TerminalTheme.textDark, width: 1),
-                        ),
-                        child: Text(
-                          '${payslip.anomalies.length} shift note'
-                          '${payslip.anomalies.length == 1 ? '' : 's'}',
-                          style: TerminalTheme.display(
-                            size: 9,
-                            weight: FontWeight.w800,
-                            color: TerminalTheme.textDark,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+              if (payslip.anomalies.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TerminalStatusChip(
+                    label:
+                        '${payslip.anomalies.length} shift note${payslip.anomalies.length == 1 ? '' : 's'}',
+                    color: t.orange,
+                    showLed: true,
+                    fontSize: 9,
+                  ),
                 ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'VIEW PDF',
+                      icon: Icons.description_outlined,
+                      outlined: true,
+                      borderColor: t.line,
+                      foreground: t.text,
+                      height: 38,
+                      onPressed: () => _openDetail(payslip),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'DOWNLOAD',
+                      icon: Icons.download_rounded,
+                      background: t.lime,
+                      foreground: terminalInkOn(t.lime),
+                      height: 38,
+                      isLoading: isBusy,
+                      onPressed: isBusy ? null : () => _downloadPdf(payslip),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -572,7 +598,8 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: TerminalTheme.forContext(context).panel,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       builder: (sheetContext) => _PayslipDetailSheet(
         payslip: payslip,
         onDownload: () => _downloadPdf(payslip),
@@ -625,9 +652,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsViewBody> {
         ? widget.adminEmail!.trim()
         : (ref.read(app_providers.userEmailProvider) ?? '');
     final api = ref.read(app_providers.apiMethodProvider);
-    final employeeLabel = payslip.employeeName.isNotEmpty
-        ? payslip.employeeName
-        : payslip.employeeEmail;
+    final employeeLabel = _employeeDisplayName(payslip);
     await showSendDocumentSheet(
       context,
       documentTitle: 'Payslip ${payslip.periodLabel}',
@@ -678,176 +703,238 @@ class _PayslipDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
-    final name = payslip.employeeName;
+    final rawName = payslip.employeeName.trim();
+    final displayName = (rawName.isEmpty || rawName.contains('@'))
+        ? 'Employee'
+        : rawName;
 
     return SafeArea(
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.85,
-        minChildSize: 0.5,
-        maxChildSize: 0.95,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.all(BauhausDesign.space5),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    name.isNotEmpty ? name : payslip.employeeEmail,
-                    style: TerminalTheme.display(
-                      size: 20,
-                      weight: FontWeight.w700,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: Icon(Icons.close_rounded, color: colorScheme.onSurface),
-                ),
-              ],
-            ),
-            Text(
-              '${payslip.periodLabel} · pay date ${payslip.payDate}',
-              style: TerminalTheme.display(
-                size: 12,
-                weight: FontWeight.w600,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            _summaryRow(context, 'Gross pay', currency.format(payslip.grossPay)),
-            _summaryRow(context, 'PAYG tax', currency.format(payslip.paygTax)),
-            _summaryRow(
-              context,
-              'Superannuation${payslip.superFund.isNotEmpty || payslip.superMemberNumber.isNotEmpty ? ' (${[payslip.superFund, if (payslip.superMemberNumber.isNotEmpty) 'Member ${payslip.superMemberNumber}'].where((p) => p.isNotEmpty).join(' · ')})' : ''}',
-              currency.format(payslip.superannuation),
-            ),
-            _summaryRow(
-              context,
-              'Net pay',
-              currency.format(payslip.netPay),
-              emphasize: true,
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            _sectionLabel(context, 'EARNINGS'),
-            if (payslip.earningLines.isEmpty)
-              _emptyLine(context, 'No hours recorded in this period.')
-            else
-              for (final line in payslip.earningLines)
-                _detailRow(
-                  context,
-                  line.label,
-                  '${line.hours.toStringAsFixed(2)} hrs',
-                  currency.format(line.amount),
-                ),
-            if (payslip.allowanceLines.isNotEmpty) ...[
-              const SizedBox(height: BauhausDesign.space4),
-              _sectionLabel(context, 'ALLOWANCES'),
-              for (final line in payslip.allowanceLines)
-                _detailRow(context, line.label, '', currency.format(line.amount)),
-            ],
-            const SizedBox(height: BauhausDesign.space4),
-            _sectionLabel(context, 'YEAR TO DATE'),
-            _detailRow(context, 'Gross', '', currency.format(payslip.ytdGross)),
-            _detailRow(context, 'PAYG tax', '', currency.format(payslip.ytdTax)),
-            _detailRow(context, 'Superannuation', '', currency.format(payslip.ytdSuper)),
-            const SizedBox(height: BauhausDesign.space4),
-            _sectionLabel(context, 'LEAVE (HOURS)'),
-            _detailRow(
-              context,
-              'Annual leave',
-              'taken ${payslip.annualLeaveTaken.toStringAsFixed(2)} · accrued ${payslip.annualLeaveAccrued.toStringAsFixed(2)}',
-              'balance ${payslip.annualLeaveBalance.toStringAsFixed(2)} h',
-            ),
-            _detailRow(
-              context,
-              'Personal leave',
-              'taken ${payslip.personalLeaveTaken.toStringAsFixed(2)} · accrued ${payslip.personalLeaveAccrued.toStringAsFixed(2)}',
-              'balance ${payslip.personalLeaveBalance.toStringAsFixed(2)} h',
-            ),
-            if (payslip.anomalies.isNotEmpty) ...[
-              const SizedBox(height: BauhausDesign.space4),
-              _sectionLabel(context, 'SHIFT NOTES'),
-              for (final note in payslip.anomalies)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    '- $note',
-                    style: TerminalTheme.display(
-                      size: 11,
-                      weight: FontWeight.w600,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-            ],
-            const SizedBox(height: BauhausDesign.space5),
-            if (onSend != null) ...[
-              _sheetButton(
-                context,
-                icon: Icons.send_rounded,
-                label: 'SEND TO EMPLOYEE',
-                onTap: onSend!,
-                color: TerminalTheme.primary,
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-            ],
-            Row(
-              children: [
-                Expanded(
-                  child: _sheetButton(
-                    context,
-                    icon: Icons.download_rounded,
-                    label: 'DOWNLOAD PDF',
-                    onTap: onDownload,
-                    color: TerminalTheme.info,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space3),
-                Expanded(
-                  child: _sheetButton(
-                    context,
-                    icon: Icons.share_rounded,
-                    label: 'SHARE PDF',
-                    onTap: onShare,
-                    color: TerminalTheme.secondary,
-                  ),
-                ),
-              ],
-            ),
-          ],
+      child: Container(
+        decoration: BoxDecoration(
+          color: t.panel,
+          border: Border(top: BorderSide(color: t.line, width: 2)),
         ),
-      ),
-    );
-  }
-
-  Widget _sectionLabel(BuildContext context, String label) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Text(
-        label,
-        style: TerminalTheme.display(
-          size: 11,
-          weight: FontWeight.w800,
-          letterSpacing: 0.6,
-          color: Theme.of(context).colorScheme.onSurface,
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.85,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          builder: (context, controller) => ListView(
+            controller: controller,
+            padding: const EdgeInsets.all(16),
+            children: [
+              TerminalContextBanner(
+                label: 'PAYSLIP RECORD',
+                title: displayName,
+                subtitle:
+                    '${payslip.periodLabel} · pay date ${payslip.payDate}',
+                accent: t.lime,
+                trailing: IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(Icons.close_rounded, color: t.text, size: 22),
+                ),
+              ),
+              const SizedBox(height: 14),
+              TerminalPanel(
+                borderColor: t.line,
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    _summaryRow(
+                      context,
+                      'Gross pay',
+                      currency.format(payslip.grossPay),
+                    ),
+                    _summaryRow(
+                      context,
+                      'PAYG tax',
+                      currency.format(payslip.paygTax),
+                    ),
+                    _summaryRow(
+                      context,
+                      'Superannuation${payslip.superFund.isNotEmpty || payslip.superMemberNumber.isNotEmpty ? ' (${[payslip.superFund, if (payslip.superMemberNumber.isNotEmpty) 'Member ${payslip.superMemberNumber}'].where((p) => p.isNotEmpty).join(' · ')})' : ''}',
+                      currency.format(payslip.superannuation),
+                    ),
+                    _summaryRow(
+                      context,
+                      'Net pay',
+                      currency.format(payslip.netPay),
+                      emphasize: true,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              TerminalSectionBar(title: 'EARNINGS', accent: t.lime),
+              const SizedBox(height: 8),
+              TerminalPanel(
+                borderColor: t.line,
+                padding: const EdgeInsets.all(12),
+                child: payslip.earningLines.isEmpty
+                    ? _emptyLine(context, 'No hours recorded in this period.')
+                    : Column(
+                        children: [
+                          for (final line in payslip.earningLines)
+                            _detailRow(
+                              context,
+                              line.label,
+                              '${line.hours.toStringAsFixed(2)} hrs',
+                              currency.format(line.amount),
+                            ),
+                        ],
+                      ),
+              ),
+              if (payslip.allowanceLines.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                TerminalSectionBar(title: 'ALLOWANCES', accent: t.cobalt),
+                const SizedBox(height: 8),
+                TerminalPanel(
+                  borderColor: t.line,
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    children: [
+                      for (final line in payslip.allowanceLines)
+                        _detailRow(
+                          context,
+                          line.label,
+                          '',
+                          currency.format(line.amount),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              TerminalSectionBar(title: 'YEAR TO DATE', accent: t.cobalt),
+              const SizedBox(height: 8),
+              TerminalPanel(
+                borderColor: t.line,
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    _detailRow(
+                      context,
+                      'Gross',
+                      '',
+                      currency.format(payslip.ytdGross),
+                    ),
+                    _detailRow(
+                      context,
+                      'PAYG tax',
+                      '',
+                      currency.format(payslip.ytdTax),
+                    ),
+                    _detailRow(
+                      context,
+                      'Superannuation',
+                      '',
+                      currency.format(payslip.ytdSuper),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              TerminalSectionBar(title: 'LEAVE (HOURS)', accent: t.orange),
+              const SizedBox(height: 8),
+              TerminalPanel(
+                borderColor: t.line,
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    _detailRow(
+                      context,
+                      'Annual leave',
+                      'taken ${payslip.annualLeaveTaken.toStringAsFixed(2)} · accrued ${payslip.annualLeaveAccrued.toStringAsFixed(2)}',
+                      'balance ${payslip.annualLeaveBalance.toStringAsFixed(2)} h',
+                    ),
+                    _detailRow(
+                      context,
+                      'Personal leave',
+                      'taken ${payslip.personalLeaveTaken.toStringAsFixed(2)} · accrued ${payslip.personalLeaveAccrued.toStringAsFixed(2)}',
+                      'balance ${payslip.personalLeaveBalance.toStringAsFixed(2)} h',
+                    ),
+                  ],
+                ),
+              ),
+              if (payslip.anomalies.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                TerminalSectionBar(title: 'SHIFT NOTES', accent: t.orange),
+                const SizedBox(height: 8),
+                TerminalPanel(
+                  borderColor: t.orange,
+                  stripeColor: t.orange,
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final note in payslip.anomalies)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            '- $note',
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: t.text,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              if (onSend != null) ...[
+                TerminalActionButton(
+                  icon: Icons.send_rounded,
+                  label: 'SEND TO EMPLOYEE',
+                  background: t.lime,
+                  foreground: terminalInkOn(t.lime),
+                  height: 46,
+                  onPressed: onSend,
+                ),
+                const SizedBox(height: 10),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      icon: Icons.download_rounded,
+                      label: 'DOWNLOAD PDF',
+                      background: t.cobalt,
+                      foreground: terminalInkOn(t.cobalt),
+                      height: 46,
+                      onPressed: onDownload,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TerminalActionButton(
+                      icon: Icons.share_rounded,
+                      label: 'SHARE PDF',
+                      outlined: true,
+                      borderColor: t.line,
+                      foreground: t.text,
+                      height: 46,
+                      onPressed: onShare,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _emptyLine(BuildContext context, String text) {
+    final t = TerminalTheme.forContext(context);
     return Text(
       text,
-      style: TerminalTheme.display(
-        size: 11,
-        weight: FontWeight.w600,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
     );
   }
 
@@ -857,12 +944,15 @@ class _PayslipDetailSheet extends StatelessWidget {
     String value, {
     bool emphasize = false,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: colorScheme.outlineVariant, width: 1),
+          bottom: BorderSide(
+            color: emphasize ? Colors.transparent : t.line,
+            width: 1,
+          ),
         ),
       ),
       child: Row(
@@ -870,20 +960,20 @@ class _PayslipDetailSheet extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TerminalTheme.display(
-                size: emphasize ? 14 : 12,
-                weight: emphasize ? FontWeight.w800 : FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
+              style: emphasize
+                  ? t.display(size: 14, weight: FontWeight.w800, color: t.text)
+                  : t.mono(size: 11, weight: FontWeight.w600, color: t.muted),
             ),
           ),
           Text(
             value,
-            style: TerminalTheme.display(
-              size: emphasize ? 15 : 12,
-              weight: emphasize ? FontWeight.w800 : FontWeight.w700,
-              color: colorScheme.onSurface,
-            ),
+            style: t
+                .mono(
+                  size: emphasize ? 16 : 12,
+                  weight: FontWeight.w800,
+                  color: emphasize ? t.lime : t.text,
+                )
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
         ],
       ),
@@ -896,7 +986,7 @@ class _PayslipDetailSheet extends StatelessWidget {
     String detail,
     String value,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -905,70 +995,32 @@ class _PayslipDetailSheet extends StatelessWidget {
             flex: 4,
             child: Text(
               label,
-              style: TerminalTheme.display(
-                size: 11,
-                weight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
+              style: t.mono(size: 11, weight: FontWeight.w600, color: t.text),
             ),
           ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              detail,
-              style: TerminalTheme.display(
-                size: 10,
-                weight: FontWeight.w600,
-                color: colorScheme.onSurfaceVariant,
+          if (detail.isNotEmpty)
+            Expanded(
+              flex: 3,
+              child: Text(
+                detail,
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                ),
               ),
             ),
-          ),
           Text(
             value,
-            style: TerminalTheme.display(
-              size: 11,
-              weight: FontWeight.w700,
-              color: colorScheme.onSurface,
-            ),
+            style: t
+                .mono(size: 11, weight: FontWeight.w700, color: t.text)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
         ],
       ),
     );
   }
-
-  Widget _sheetButton(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-    required Color color,
-  }) {
-    final ink = BauhausDesign.readableOnColor(color);
-    return ElevatedButton.icon(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: ink,
-        minimumSize: const Size.fromHeight(48),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          side: BorderSide(color: Theme.of(context).colorScheme.outline, width: 2),
-        ),
-        elevation: 0,
-      ),
-      onPressed: onTap,
-      icon: Icon(icon, size: 18),
-      label: Text(
-        label,
-        style: TerminalTheme.display(
-          size: 11,
-          weight: FontWeight.w800,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [PayslipsView] so the screen and anything it opens (dialogs, sheets) render in
@@ -979,13 +1031,24 @@ class PayslipsView extends StatelessWidget {
   final String? employeeEmail;
   final String? adminEmail;
 
-  const PayslipsView({super.key, required this.organizationId, this.isAdmin = true, this.employeeEmail, this.adminEmail});
+  const PayslipsView({
+    super.key,
+    required this.organizationId,
+    this.isAdmin = true,
+    this.employeeEmail,
+    this.adminEmail,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _PayslipsViewBody(organizationId: organizationId, isAdmin: isAdmin, employeeEmail: employeeEmail, adminEmail: adminEmail),
+      child: _PayslipsViewBody(
+        organizationId: organizationId,
+        isAdmin: isAdmin,
+        employeeEmail: employeeEmail,
+        adminEmail: adminEmail,
+      ),
     );
   }
 }

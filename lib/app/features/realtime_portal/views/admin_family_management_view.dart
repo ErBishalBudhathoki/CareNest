@@ -1,15 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/features/realtime_portal/viewmodels/family_access_viewmodel.dart';
-import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
-import 'package:carenest/app/features/client/providers/client_provider.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/client/providers/client_provider.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
+import 'package:carenest/app/features/realtime_portal/viewmodels/family_access_viewmodel.dart';
+import 'package:carenest/app/features/realtime_portal/widgets/portal_widgets.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AdminFamilyManagementView extends ConsumerStatefulWidget {
   final String clientId;
@@ -46,348 +45,381 @@ class _AdminFamilyManagementViewState
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(familyAccessViewModelProvider);
-    final textTheme = TerminalTheme.textTheme(context);
     final clientState = ref.watch(clientProvider);
     final client =
         clientState.clients.where((c) => c.id == widget.clientId).firstOrNull ??
         clientState.clients.firstOrNull;
+    final displayName =
+        (client?.displayName != null && client!.displayName.trim().isNotEmpty)
+        ? client.displayName.trim()
+        : 'Participant';
+    final email = client?.clientEmail.trim() ?? '';
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'FAMILY ADMINISTRATION',
-          style: textTheme.titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.8,
+      backgroundColor: t.bg,
+      appBar: PortalAppBar(
+        title: 'Family Administration',
+        actions: [
+          IconButton(
+            icon: Icon(Icons.refresh_rounded, color: t.onPrimary),
+            tooltip: 'Refresh',
+            onPressed: () => ref
+                .read(familyAccessViewModelProvider.notifier)
+                .getFamilyMembers(clientId: widget.clientId),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 24,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        ],
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildClientHeader(client),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+            child: PortalContextStrip(
+              label: 'Managing Access For',
+              title: displayName,
+              subtitle: email.isNotEmpty ? email : null,
+            ),
+          ),
           Expanded(
             child: state.isLoading
                 ? const Center(child: BauhausLoadingState())
-                : _buildMembersList(state),
+                : _buildMembersBody(t, state),
+          ),
+          PortalBottomActionBar(
+            child: PortalButton(
+              label: '+ ADD FAMILY MEMBER',
+              height: 48,
+              background: t.lime,
+              onPressed: _showAddMemberDialog,
+            ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: Theme.of(context).colorScheme.inverseSurface,
-        foregroundColor: Theme.of(context).colorScheme.onInverseSurface,
-        onPressed: () => _showAddMemberDialog(),
-        icon: Icon(Icons.person_add_rounded),
-        label: const Text(
-          'ADD MEMBER',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
       ),
     );
   }
 
-  Widget _buildClientHeader(dynamic client) {
-    final textTheme = TerminalTheme.textTheme(context);
-    final String displayName =
-        client?.displayName ??
-        (widget.clientId.isNotEmpty ? widget.clientId : 'Participant');
-    final String email = client?.clientEmail ?? '';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.5,
-          ),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildMembersBody(TerminalThemeContext t, FamilyAccessState state) {
+    final activeCount = state.members
+        .where((m) => m.status.toLowerCase() == 'active')
+        .length;
+    final pendingCount = state.members
+        .where((m) => m.status.toLowerCase() == 'pending')
+        .length;
+    final removedCount = state.members
+        .where(
+          (m) =>
+              m.status.toLowerCase() == 'removed' ||
+              m.status.toLowerCase() == 'inactive',
+        )
+        .length;
+
+    return RefreshIndicator(
+      color: t.lime,
+      backgroundColor: t.panel,
+      onRefresh: () => ref
+          .read(familyAccessViewModelProvider.notifier)
+          .getFamilyMembers(clientId: widget.clientId),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
         children: [
-          Text(
-            'Managing Access For:',
-            style: textTheme.labelSmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.6),
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          SizedBox(height: 4),
-          Text(
-            displayName,
-            style: textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: TerminalTheme.primary,
-            ),
-          ),
-          if (email.isNotEmpty)
-            Text(
-              email,
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
+          Row(
+            children: [
+              Expanded(
+                child: PortalKpiTile(
+                  label: 'Active',
+                  value: activeCount.toString(),
+                  accent: t.lime,
+                  valueColor: t.lime,
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: PortalKpiTile(
+                  label: 'Pending',
+                  value: pendingCount.toString(),
+                  accent: pendingCount > 0 ? t.orange : t.line,
+                  valueColor: pendingCount > 0 ? t.orange : t.text,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: PortalKpiTile(
+                  label: 'Removed',
+                  value: removedCount.toString(),
+                  accent: t.line,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          PortalSectionBar(
+            title: 'Linked Family Members',
+            trailing: '${state.members.length} TOTAL',
+            accent: t.orange,
+          ),
+          const SizedBox(height: 10),
+          if (state.members.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 28),
+              child: BauhausEmptyState(
+                title: 'No Family Members',
+                message: 'This client has no family members linked yet.',
+                icon: Icons.family_restroom_rounded,
+              ),
+            )
+          else
+            for (final member in state.members) ...[
+              _buildMemberCard(t, member),
+              const SizedBox(height: 10),
+            ],
         ],
       ),
     );
   }
 
-  Widget _buildMembersList(FamilyAccessState state) {
-    if (state.members.isEmpty) {
-      return Center(
-        child: BauhausEmptyState(
-          title: 'No Family Members',
-          message: 'This client has no family members linked yet.',
-          icon: Icons.family_restroom_rounded,
-        ),
-      );
-    }
+  Widget _buildMemberCard(TerminalThemeContext t, FamilyMember member) {
+    final status = member.status.toLowerCase();
+    final isActive = status == 'active';
+    final isRemoved = status == 'removed' || status == 'inactive';
+    final stripeColor = isActive ? t.lime : (isRemoved ? t.error : t.orange);
+    final labelName = member.name.trim().isNotEmpty
+        ? member.name.trim()
+        : 'Family Member';
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      itemCount: state.members.length,
-      separatorBuilder: (_, _) => SizedBox(height: BauhausDesign.space3),
-      itemBuilder: (context, index) {
-        final member = state.members[index];
-        return Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1.5,
-            ),
-            boxShadow: const [],
-          ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-            title: Text(
-              member.name.isNotEmpty ? member.name : member.email,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (member.name.isNotEmpty) ...[
-                  SizedBox(height: 2),
-                  Text(
-                    member.email,
-                    style: TextStyle(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.6),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-                SizedBox(height: 4),
-                Row(
+    return Container(
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 4, color: stripeColor),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
                   children: [
-                    _buildBadge(
-                      member.relationship.toUpperCase(),
-                      TerminalTheme.secondary,
+                    PortalMonogramTile(
+                      name: labelName,
+                      accent: stripeColor,
+                      size: 42,
                     ),
-                    SizedBox(width: 8),
-                    _buildBadge(
-                      member.status.toUpperCase(),
-                      member.status == 'active'
-                          ? TerminalTheme.success
-                          : TerminalTheme.warning,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            labelName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.display(
+                              size: 14,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            member.email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w500,
+                              color: t.muted,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              PortalStatusChip(
+                                label: member.relationship,
+                                color: t.cobalt,
+                                filled: true,
+                                fontSize: 8.5,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                              ),
+                              PortalStatusChip(
+                                label: member.status,
+                                color: stripeColor,
+                                filled: true,
+                                fontSize: 8.5,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: () => _confirmRemoveMember(member),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: t.error.withValues(alpha: 0.1),
+                          border: Border.all(
+                            color: t.error.withValues(alpha: 0.6),
+                            width: 1,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          color: t.error,
+                          size: 18,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-              ],
-            ),
-            trailing: IconButton(
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                color: TerminalTheme.error,
               ),
-              onPressed: () => _confirmRemoveMember(member),
             ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildBadge(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.5,
+          ],
         ),
       ),
     );
   }
 
   void _showAddMemberDialog() {
-    showDialog(
+    var relation = _selectedRelation;
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        ),
-        title: const Text(
-          'ADD FAMILY MEMBER',
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Full Name',
-                border: OutlineInputBorder(),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => BauhausDialog(
+          tone: BauhausDialogTone.primary,
+          icon: Icons.person_add_outlined,
+          title: const Text('ADD FAMILY MEMBER'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BauhausTextField(
+                controller: _nameController,
+                label: 'Full Name',
+                hintText: 'Enter full name',
               ),
+              const SizedBox(height: 14),
+              BauhausTextField(
+                controller: _emailController,
+                label: 'Email Address',
+                hintText: 'name@example.com',
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 14),
+              BauhausDropdownField<String>(
+                label: 'Relationship',
+                initialValue: relation,
+                items: ['relative', 'guardian', 'friend', 'other']
+                    .map(
+                      (r) => DropdownMenuItem(
+                        value: r,
+                        child: Text(r.toUpperCase()),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (val) {
+                  if (val == null) return;
+                  setDialogState(() => relation = val);
+                  setState(() => _selectedRelation = val);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            BauhausActionButton(
+              text: AppLocalizations.of(context)!.cancelCaps,
+              variant: BauhausActionVariant.neutral,
+              isSmall: true,
+              onPressed: () => Navigator.pop(dialogContext),
             ),
-            SizedBox(height: 16),
-            TextField(
-              controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'Email Address',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _selectedRelation,
-              decoration: const InputDecoration(
-                labelText: 'Relationship',
-                border: OutlineInputBorder(),
-              ),
-              items: ['relative', 'guardian', 'friend', 'other']
-                  .map(
-                    (r) => DropdownMenuItem(
-                      value: r,
-                      child: Text(r.toUpperCase()),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (val) => setState(() => _selectedRelation = val!),
+            BauhausActionButton(
+              text: 'INVITE',
+              variant: BauhausActionVariant.primary,
+              isSmall: true,
+              onPressed: () {
+                if (_emailController.text.trim().isNotEmpty &&
+                    _nameController.text.trim().isNotEmpty) {
+                  final prefs = ref.read(
+                    app_providers.sharedPreferencesProvider,
+                  );
+                  final invitedBy = prefs.getUserEmail() ?? 'admin@system.com';
+
+                  ref
+                      .read(familyAccessViewModelProvider.notifier)
+                      .inviteFamilyMember(
+                        clientId: widget.clientId,
+                        invitedBy: invitedBy,
+                        email: _emailController.text.trim(),
+                        name: _nameController.text.trim(),
+                        role: 'family',
+                        relationship: _selectedRelation,
+                        permissions: const FamilyPermissions(
+                          viewAppointments: true,
+                          viewDocuments: true,
+                          viewInvoices: true,
+                          editProfile: false,
+                          approveServices: true,
+                          manageFamily: false,
+                          viewMessages: true,
+                          sendMessages: true,
+                          viewLocation: true,
+                          receiveNotifications: true,
+                        ),
+                      );
+                  _emailController.clear();
+                  _nameController.clear();
+                  Navigator.pop(dialogContext);
+                }
+              },
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'CANCEL',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TerminalTheme.primary,
-            ),
-            onPressed: () {
-              if (_emailController.text.isNotEmpty &&
-                  _nameController.text.isNotEmpty) {
-                final prefs = ref.read(app_providers.sharedPreferencesProvider);
-                final invitedBy = prefs.getUserEmail() ?? 'admin@system.com';
-
-                ref
-                    .read(familyAccessViewModelProvider.notifier)
-                    .inviteFamilyMember(
-                      clientId: widget.clientId,
-                      invitedBy: invitedBy,
-                      email: _emailController.text,
-                      name: _nameController.text,
-                      role: 'family',
-                      relationship: _selectedRelation,
-                      permissions: const FamilyPermissions(
-                        viewAppointments: true,
-                        viewDocuments: true,
-                        viewInvoices: true,
-                        editProfile: false,
-                        approveServices: true,
-                        manageFamily: false,
-                        viewMessages: true,
-                        sendMessages: true,
-                        viewLocation: true,
-                        receiveNotifications: true,
-                      ),
-                    );
-                _emailController.clear();
-                _nameController.clear();
-                Navigator.pop(context);
-              }
-            },
-            child: Text(
-              'INVITE',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
 
   void _confirmRemoveMember(FamilyMember member) {
-    showDialog(
+    final t = TerminalTheme.forContext(context);
+    final labelName = member.name.trim().isNotEmpty
+        ? member.name.trim()
+        : member.email;
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(
-          'REMOVE MEMBER?',
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.danger,
+        icon: Icons.warning_amber_rounded,
+        title: const Text('REMOVE MEMBER'),
         content: Text(
-          'Are you sure you want to remove access for ${member.email}?',
+          'Remove portal access for $labelName?',
+          style: t.display(size: 13, weight: FontWeight.w500, color: t.text),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.cancelCaps),
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.cancelCaps,
+            variant: BauhausActionVariant.neutral,
+            isSmall: true,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
-          TextButton(
+          BauhausActionButton(
+            text: 'REMOVE',
+            variant: BauhausActionVariant.error,
+            isSmall: true,
             onPressed: () {
               ref
                   .read(familyAccessViewModelProvider.notifier)
@@ -396,15 +428,8 @@ class _AdminFamilyManagementViewState
                     memberId: member.id,
                     status: 'removed',
                   );
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
             },
-            child: const Text(
-              'REMOVE',
-              style: TextStyle(
-                color: TerminalTheme.error,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
           ),
         ],
       ),

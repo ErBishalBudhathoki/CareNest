@@ -1,22 +1,19 @@
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
 import 'payroll_audit_tab.dart';
-import 'payroll_new_adjustment_tab.dart';
 import 'payroll_benchmark_tab.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'payroll_new_adjustment_tab.dart';
 
 /// Org-scoped admin surface for payroll adjustments (audit-trailed bulk pay
 /// changes) and NDIA cost-model benchmarking.
 ///
-/// Reached from the admin dashboard Command Desk → "Payroll Adjustments".
+/// Reached from the admin dashboard Command Desk -> "Payroll Adjustments".
 /// Every action is org-scoped server-side (x-organization-id + admin role);
 /// this screen only renders what the backend returns for the caller's org.
-///
-/// Design: Bauhaus neo-brutalism per DESIGN.md — theme-aware colorScheme
-/// tokens everywhere (light + dark), amber app bar, strip tabs.
 class PayrollAdjustmentsView extends ConsumerStatefulWidget {
   final String email;
   final String? organizationId;
@@ -60,107 +57,92 @@ class _PayrollAdjustmentsViewState extends ConsumerState<PayrollAdjustmentsView>
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final state = ref.watch(payrollAdjustmentViewModelProvider);
 
     return Scaffold(
-      backgroundColor: cs.surface,
-      appBar: AppBar(
-        title: Text(
-          l10n.payrollAdjustmentsTitle,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: cs.onPrimary,
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.payrollAdjustmentsTitle,
+        subtitle: widget.organizationName,
+        actions: [
+          IconButton(
+            tooltip: l10n.payrollRetry,
+            icon: Icon(Icons.refresh_sharp, color: t.onPrimary, size: 22),
+            onPressed: () {
+              final notifier = ref.read(
+                payrollAdjustmentViewModelProvider.notifier,
+              );
+              notifier.loadAdjustments();
+              if (_tabController.index == 2) {
+                notifier.loadBenchmark();
+              }
+            },
           ),
-        ),
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: cs.onPrimary,
-        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
-        scrolledUnderElevation: 0,
+        ],
       ),
       body: Column(
         children: [
-          // Strip tabs: 2px structural border + hard shadow, teal header,
-          // accent indicator (same pattern as the expenses screen).
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: cs.surface,
-                border: Border.all(color: cs.onSurface, width: 2),
-                boxShadow: const [],
+          Container(
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: false,
+              labelColor: t.onPrimary,
+              unselectedLabelColor: t.muted,
+              labelStyle: t.mono(
+                size: 11,
+                weight: FontWeight.w800,
+                letterSpacing: 0.9,
               ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: TerminalTheme.secondary,
-                  border: Border(
-                    bottom: BorderSide(color: cs.onSurface, width: 2),
-                  ),
-                ),
-                child: TabBar(
-                  controller: _tabController,
-                  isScrollable: true,
-                  labelColor: cs.onSecondary,
-                  unselectedLabelColor: cs.onSecondary.withValues(alpha: 0.7),
-                  labelStyle: TerminalTheme.textTheme(
-                    context,
-                  ).labelLarge?.copyWith(fontWeight: FontWeight.w900),
-                  unselectedLabelStyle: TerminalTheme.textTheme(
-                    context,
-                  ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: const BoxDecoration(color: TerminalTheme.accent),
-                  indicatorPadding: EdgeInsets.zero,
-                  dividerHeight: 0,
-                  tabs: [
-                    Tab(text: l10n.payrollTabAudit),
-                    Tab(text: l10n.payrollTabNew),
-                    Tab(text: l10n.payrollTabBenchmarks),
-                  ],
-                ),
+              unselectedLabelStyle: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                letterSpacing: 0.9,
               ),
+              labelPadding: EdgeInsets.zero,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(color: t.lime),
+              indicatorPadding: EdgeInsets.zero,
+              dividerHeight: 0,
+              tabs: [
+                _terminalTab(t, l10n.payrollTabAudit, hasRightBorder: true),
+                _terminalTab(t, l10n.payrollTabNew, hasRightBorder: true),
+                _terminalTab(
+                  t,
+                  l10n.payrollTabBenchmarks,
+                  hasRightBorder: false,
+                ),
+              ],
             ),
           ),
           if (state.error != null)
-            Container(
-              margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                border: Border.all(color: cs.onErrorContainer, width: 2),
-              ),
-              child: Row(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    color: cs.onErrorContainer,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      state.error!,
-                      style: TextStyle(
-                        color: cs.onErrorContainer,
-                        fontSize: 12,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      ref.read(payrollAdjustmentViewModelProvider.notifier)
-                        ..clearError()
-                        ..loadAdjustments();
-                    },
-                    child: Text(
-                      l10n.payrollRetry,
-                      style: TextStyle(
-                        color: cs.onErrorContainer,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  TerminalNoticeBanner(message: state.error!, isError: true),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TerminalActionButton(
+                      label: l10n.payrollRetry,
+                      icon: Icons.refresh_sharp,
+                      outlined: true,
+                      expand: false,
+                      height: 36,
+                      borderColor: t.error,
+                      foreground: t.error,
+                      onPressed: () {
+                        ref.read(payrollAdjustmentViewModelProvider.notifier)
+                          ..clearError()
+                          ..loadAdjustments();
+                      },
                     ),
                   ),
                 ],
@@ -177,6 +159,28 @@ class _PayrollAdjustmentsViewState extends ConsumerState<PayrollAdjustmentsView>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _terminalTab(
+    TerminalThemeContext t,
+    String label, {
+    required bool hasRightBorder,
+  }) {
+    return Container(
+      height: 44,
+      alignment: Alignment.center,
+      decoration: hasRightBorder
+          ? BoxDecoration(
+              border: Border(right: BorderSide(color: t.line, width: 1)),
+            )
+          : null,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Text(
+        label.toUpperCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }

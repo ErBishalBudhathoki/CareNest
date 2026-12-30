@@ -1,30 +1,38 @@
 import 'dart:async';
 
-import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/notifications/models/notification_model.dart';
-import 'package:carenest/app/services/notificationservice/local_notification_service.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/messaging_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/widgets/message_bubble.dart';
+import 'package:carenest/app/features/realtime_portal/widgets/portal_widgets.dart';
+import 'package:carenest/app/services/notificationservice/local_notification_service.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-/// Secure Messaging View
-/// Role-aware secure messaging between client and assigned worker.
+/// Secure Messaging View — role-aware encrypted messaging between client and
+/// assigned support worker, styled on the CareNest Dark Kinetic Terminal system.
 class SecureMessagingView extends ConsumerStatefulWidget {
   final String? userId;
   final String userType;
   final String? preferredConversationId;
+
+  /// When embedded inside another shell (e.g. the client portal bottom
+  /// nav), the outer shell already provides the header — skip the internal
+  /// app bar to avoid a doubled one.
+  final bool embedded;
 
   const SecureMessagingView({
     super.key,
     this.userId,
     this.userType = 'client',
     this.preferredConversationId,
+    this.embedded = false,
   });
 
   @override
@@ -78,9 +86,6 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
       final storedLastName = prefs.getString('lastName')?.trim();
 
       _myEmail = storedEmail;
-      // Build a set of IDs that identify "me" — userId, email, and name.
-      // Also include the explicitId from the caller (may be a MongoDB _id)
-      // for isMe matching, even though we use storedUserId for API calls.
       final explicitId = widget.userId?.trim();
       _myAlternateIds = <String>{
         if (storedUserId != null && storedUserId.isNotEmpty) storedUserId,
@@ -95,16 +100,12 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
       if (fullName.isNotEmpty) {
         _myAlternateIds.add(fullName);
       }
-      // Cache name lookups keyed by email
       if (storedEmail != null &&
           storedEmail.isNotEmpty &&
           fullName.isNotEmpty) {
         _nameCache = {storedEmail: fullName};
       }
 
-      // Always use stored userId (matches JWT) for loading conversations.
-      // explicitId can be a client/employee MongoDB _id, which the backend
-      // rejects with 403. The preferredConversationId handles targeting.
       final resolvedId = (storedUserId != null && storedUserId.isNotEmpty)
           ? storedUserId
           : ((storedEmail != null && storedEmail.isNotEmpty)
@@ -127,8 +128,13 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
       if (!mounted) return;
       setState(() {
         _identityError = 'Failed to initialize messaging.';
-        _isBootstrapping = false;
       });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isBootstrapping = false;
+        });
+      }
     }
   }
 
@@ -142,7 +148,6 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
 
     var state = ref.read(messagingViewModelProvider);
 
-    // Fallback to email identity if current userId returns no thread.
     if (state.conversations.isEmpty &&
         _fallbackUserId != null &&
         _fallbackUserId != userId) {
@@ -205,8 +210,6 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
     _scrollToBottom();
   }
 
-  /// Seed [_nameCache] with resolved names from the conversation so
-  /// we never show raw emails in chat bubbles.
   void _seedNameCacheFromConversation(MessageThread conversation) {
     final me = _effectiveUserId;
     final isWorker =
@@ -219,8 +222,6 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
     if (otherName != null && otherName.isNotEmpty) {
       _nameCache = Map<String, String>.from(_nameCache);
       _nameCache[otherName.toLowerCase()] = otherName;
-      // Also key by parts so "Harry James" can match emails that contain
-      // just first or last name
       for (final part in otherName.split(' ')) {
         if (part.isNotEmpty) {
           _nameCache[part.toLowerCase()] = otherName;
@@ -486,119 +487,57 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
     super.dispose();
   }
 
+  PreferredSizeWidget? _buildAppBar(
+    TerminalThemeContext t, {
+    bool withActions = false,
+  }) {
+    if (widget.embedded) return null;
+    return PortalAppBar(
+      title: 'Secure Messaging',
+      subtitle: widget.userType.toLowerCase() == 'worker'
+          ? 'Client Communication'
+          : 'Worker Communication',
+      actions: withActions
+          ? [
+              IconButton(
+                icon: Icon(Icons.refresh_rounded, color: t.onPrimary),
+                tooltip: 'Refresh',
+                onPressed: _loadConversations,
+              ),
+              IconButton(
+                icon: Icon(Icons.lock_outline_rounded, color: t.onPrimary),
+                tooltip: 'Security info',
+                onPressed: _showEncryptionInfo,
+              ),
+            ]
+          : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(messagingViewModelProvider);
-    final colorScheme = Theme.of(context).colorScheme;
 
     if (_isBootstrapping) {
       return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(
-          title: Text(
-            'Secure Messaging',
-            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          centerTitle: true,
-          backgroundColor: TerminalTheme.primary,
-          foregroundColor: Theme.of(context).colorScheme.onPrimary,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-          elevation: 0,
-          shape: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
-            ),
-          ),
-        ),
-        body: const Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
-          ),
-        ),
+        backgroundColor: t.bg,
+        appBar: _buildAppBar(t),
+        body: const Center(child: BauhausLoadingState()),
       );
     }
 
     if (_identityError != null) {
       return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(
-          title: Text(
-            'Secure Messaging',
-            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          centerTitle: true,
-          backgroundColor: TerminalTheme.primary,
-          foregroundColor: Theme.of(context).colorScheme.onPrimary,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-          elevation: 0,
-          shape: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
-            ),
-          ),
-        ),
+        backgroundColor: t.bg,
+        appBar: _buildAppBar(t),
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space6),
-            child: Container(
-              padding: const EdgeInsets.all(BauhausDesign.space6),
-              decoration: BauhausDesign.cardDecorationFor(context),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 48,
-                    color: TerminalTheme.primary,
-                  ),
-                  SizedBox(height: BauhausDesign.space4),
-                  Text(
-                    _identityError!,
-                    textAlign: TextAlign.center,
-                    style: TerminalTheme.display(
-                      size: BauhausDesign.fontMd,
-                      weight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  SizedBox(height: BauhausDesign.space6),
-                  ElevatedButton(
-                    onPressed: _bootstrap,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: TerminalTheme.primary,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
-                        side: BorderSide(
-                          color: Theme.of(context).colorScheme.outline,
-                          width: 2,
-                        ),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space6,
-                        vertical: BauhausDesign.space3,
-                      ),
-                    ),
-                    child: Text(
-                      'Retry',
-                      style: TerminalTheme.display(weight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
+            padding: const EdgeInsets.all(20),
+            child: BauhausErrorState(
+              title: 'Identity Error',
+              message: _identityError!,
+              onRetry: _bootstrap,
             ),
           ),
         ),
@@ -606,224 +545,226 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'Secure Messaging',
-              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            Text(
-              widget.userType.toLowerCase() == 'worker'
-                  ? 'CLIENT COMMUNICATION'
-                  : 'WORKER COMMUNICATION',
-              style: TerminalTheme.neoMonoStyle(
-                context,
-                color: Theme.of(
-                  context,
-                ).colorScheme.onPrimary.withValues(alpha: 0.8),
-                fontSize: 10,
-              ),
-            ),
-          ],
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 24,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.refresh,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-            onPressed: _loadConversations,
-          ),
-          IconButton(
-            icon: Icon(
-              Icons.info_outline,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-            onPressed: _showEncryptionInfo,
-          ),
-        ],
-      ),
+      backgroundColor: t.bg,
+      appBar: _buildAppBar(t, withActions: true),
       body: state.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  TerminalTheme.primary,
-                ),
-              ),
-            )
+          ? const Center(child: BauhausLoadingState())
           : state.activeConversation == null
-          ? _buildConversationsList(state)
-          : _buildChatView(state),
+          ? _buildConversationsList(t, state)
+          : _buildChatView(t, state),
     );
   }
 
-  Widget _buildConversationsList(MessagingState state) {
+  Widget _buildConversationsList(TerminalThemeContext t, MessagingState state) {
     if (state.conversations.isEmpty) {
-      return Center(
-        child: Container(
-          margin: const EdgeInsets.all(BauhausDesign.space6),
-          padding: const EdgeInsets.all(BauhausDesign.space6),
-          decoration: BauhausDesign.cardDecorationFor(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.chat_bubble_outline,
-                size: 64,
-                color: TerminalTheme.primary,
-              ),
-              SizedBox(height: BauhausDesign.space4),
-              Text(
-                'No Conversations',
-                style: TerminalTheme.textTheme(context).headlineLarge
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              SizedBox(height: BauhausDesign.space2),
-              Text(
-                'Messages for active service shifts will appear here.',
-                textAlign: TextAlign.center,
-                style: TerminalTheme.display(
-                  size: BauhausDesign.fontMd,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: BauhausEmptyState(
+            title: 'No Conversations',
+            message: 'Messages for active service shifts will appear here.',
+            icon: Icons.chat_bubble_outline,
           ),
         ),
       );
     }
 
-    return RefreshIndicator(
-      color: TerminalTheme.primary,
-      onRefresh: _loadConversations,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        itemCount: state.conversations.length,
-        itemBuilder: (context, index) {
-          final conversation = state.conversations[index];
-          return _buildConversationCard(conversation);
-        },
+    return Column(
+      children: [
+        _buildCommsTelemetryStrip(t, state),
+        Expanded(
+          child: RefreshIndicator(
+            color: t.lime,
+            backgroundColor: t.panel,
+            onRefresh: _loadConversations,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+              itemCount: state.conversations.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, index) =>
+                  _buildConversationCard(t, state.conversations[index]),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCommsTelemetryStrip(
+    TerminalThemeContext t,
+    MessagingState state,
+  ) {
+    final unreadTotal = state.conversations.fold<int>(
+      0,
+      (sum, c) =>
+          sum +
+          (c.unreadForUser ?? c.unreadCount?[_effectiveUserId ?? ''] ?? 0),
+    );
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.lock_outline, size: 15, color: t.lime),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'SECURE COMMS // TELEMETRY',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 10,
+                weight: FontWeight.w700,
+                color: t.muted,
+                letterSpacing: 0.9,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          PortalStatusChip(
+            label: unreadTotal > 0 ? '$unreadTotal UNREAD' : 'CLEAR',
+            color: unreadTotal > 0 ? t.lime : t.muted,
+            filled: unreadTotal > 0,
+            fontSize: 9,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildConversationCard(MessageThread conversation) {
-    final unread = conversation.unreadCount?[_effectiveUserId ?? ''] ?? 0;
+  Widget _buildConversationCard(
+    TerminalThemeContext t,
+    MessageThread conversation,
+  ) {
+    final unread =
+        conversation.unreadForUser ??
+        conversation.unreadCount?[_effectiveUserId ?? ''] ??
+        0;
+    final title = _conversationTitle(conversation);
+    final isWorker = widget.userType.toLowerCase() == 'worker';
+    final when = conversation.lastMessageAt ?? conversation.createdAt;
+    final now = DateTime.now();
+    final localWhen = when.toLocal();
+    final timeLabel =
+        (now.difference(localWhen).inDays == 0 && localWhen.day == now.day)
+        ? DateFormat('HH:mm').format(localWhen)
+        : DateFormat('dd/MM').format(localWhen);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
-      decoration: BauhausDesign.cardDecorationFor(context),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _openConversation(conversation),
+    return Material(
+      color: t.card,
+      child: InkWell(
+        onTap: () => _openConversation(conversation),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: unread > 0 ? t.lime : t.line,
+              width: unread > 0 ? 1.5 : 1,
+            ),
+          ),
           child: Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                // Square Avatar with black border
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: BauhausDesign.primaryBlue,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: BauhausDesign.borderThick,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.person,
-                    color: Theme.of(context).colorScheme.onInverseSurface,
-                    size: 24,
-                  ),
+                PortalMonogramTile(
+                  name: title,
+                  accent: unread > 0 ? t.cobalt : t.line,
+                  filled: unread > 0,
+                  size: 42,
                 ),
-                SizedBox(width: BauhausDesign.space4),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        _conversationTitle(conversation),
-                        style: TerminalTheme.display(
-                          size: BauhausDesign.fontLg,
-                          weight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 14,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          PortalStatusChip(
+                            label: isWorker ? 'CLIENT' : 'CAREGIVER',
+                            color: isWorker ? t.cobalt : t.muted,
+                            fontSize: 8.5,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 2,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: BauhausDesign.space1),
+                      const SizedBox(height: 4),
                       Text(
                         _sanitizePreview(conversation.lastMessage),
-                        style: TerminalTheme.display(
-                          size: BauhausDesign.fontMd,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 12,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                if (unread > 0)
-                  Container(
-                    margin: const EdgeInsets.only(right: BauhausDesign.space3),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      timeLabel,
+                      style: t
+                          .mono(
+                            size: 10,
+                            weight: FontWeight.w700,
+                            color: unread > 0 ? t.lime : t.muted,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                     ),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.error,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: BauhausDesign.borderThin,
+                    if (unread > 0) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.lime,
+                          border: Border.all(color: t.line, width: 1),
+                        ),
+                        child: Text(
+                          unread.toString(),
+                          style: t
+                              .mono(
+                                size: 10,
+                                weight: FontWeight.w800,
+                                color: t.onPrimary,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      unread.toString(),
-                      style: TerminalTheme.neoMonoStyle(
-                        context,
-                        color: Theme.of(context).colorScheme.onTertiary,
-                        fontSize: BauhausDesign.fontXs,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 16,
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -833,57 +774,90 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
     );
   }
 
-  Widget _buildChatView(MessagingState state) {
+  Widget _buildChatView(TerminalThemeContext t, MessagingState state) {
+    final active = state.activeConversation!;
+    final counterpartName = _conversationTitle(active);
+
     return Column(
       children: [
-        // Solid black bottom border on active channel status block
+        // Channel status bar with quick thread switcher button
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border(
-              bottom: BorderSide(
-                color: Theme.of(context).colorScheme.outline,
-                width: BauhausDesign.borderThick,
-              ),
-            ),
+            color: t.panel,
+            border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.lock, color: TerminalTheme.success, size: 16),
-              SizedBox(width: 8),
-              Text(
-                'ENCRYPTED CHANNEL ACTIVE',
-                style: TerminalTheme.neoMonoStyle(
-                  context,
-                  color: TerminalTheme.success,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+              Icon(Icons.lock_outline, color: t.lime, size: 14),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  'ENCRYPTED • ${counterpartName.toUpperCase()}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
                 ),
               ),
+              if (state.conversations.length > 1) ...[
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () {
+                    _stopMessagePolling();
+                    ref
+                        .read(messagingViewModelProvider.notifier)
+                        .clearActiveConversation();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: t.card,
+                      border: Border.all(color: t.line, width: 1),
+                    ),
+                    child: Text(
+                      'THREADS',
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
+
         Expanded(
           child: state.messages.isEmpty
               ? Center(
                   child: Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space4),
-                    decoration: BauhausDesign.cardDecorationFor(context),
+                    margin: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: t.card,
+                      border: Border.all(color: t.line, width: 1),
+                    ),
                     child: Text(
-                      'No messages yet',
-                      style: TerminalTheme.display(
-                        size: BauhausDesign.fontMd,
-                        weight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      'No messages yet. Start the shift conversation below.',
+                      textAlign: TextAlign.center,
+                      style: t.mono(size: 11, color: t.muted),
                     ),
                   ),
                 )
               : ListView.builder(
                   controller: _scrollController,
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
                   itemCount: state.messages.length,
                   itemBuilder: (context, index) {
                     final message = state.messages[index];
@@ -894,7 +868,6 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                             message.senderId.toLowerCase() ==
                                 _myEmail!.toLowerCase());
 
-                    // Resolve email-looking sender names to human names
                     var displayMessage = message;
                     if (message.senderName.contains('@')) {
                       final conversation = state.activeConversation;
@@ -908,7 +881,6 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                             );
                           }
                         } else {
-                          // Other sender — use resolved name from conversation
                           final otherName = message.senderType == 'client'
                               ? conversation.clientName
                               : conversation.workerName;
@@ -925,60 +897,95 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
                   },
                 ),
         ),
-        // Message composer with heavy border and solid outline button
+
+        // Sticky composer bar
         Container(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border(
-              top: BorderSide(
-                color: Theme.of(context).colorScheme.outline,
-                width: BauhausDesign.borderThick,
-              ),
-            ),
+          padding: EdgeInsets.fromLTRB(
+            14,
+            10,
+            14,
+            10 + (widget.embedded ? 0 : MediaQuery.of(context).padding.bottom),
           ),
-          child: SafeArea(
-            top: false,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    style: TerminalTheme.display(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      size: BauhausDesign.fontMd,
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border(top: BorderSide(color: t.line, width: 2)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _messageController,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) {
+                    if (!state.isSending) _sendMessage();
+                  },
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w500,
+                    color: t.text,
+                  ),
+                  cursorColor: t.lime,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: t.bg,
+                    hintText: 'Type a message...',
+                    hintStyle: t.mono(
+                      size: 12,
                       weight: FontWeight.w500,
+                      color: t.muted,
                     ),
-                    cursorColor: Theme.of(context).colorScheme.onSurface,
-                    decoration: BauhausDesign.inputDecoration(
-                      context,
-                      'Type a message...',
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.lime, width: 1.5),
                     ),
                   ),
                 ),
-                SizedBox(width: BauhausDesign.space3),
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.primary,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: BauhausDesign.borderThick,
+              ),
+              const SizedBox(width: 10),
+              Material(
+                color: state.isSending ? t.card : t.lime,
+                child: InkWell(
+                  onTap: state.isSending ? null : _sendMessage,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: state.isSending ? t.line : t.lime,
+                        width: 1.5,
+                      ),
                     ),
-                    boxShadow: const [],
-                  ),
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.send,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                      size: 18,
-                    ),
-                    onPressed: state.isSending ? null : _sendMessage,
+                    child: state.isSending
+                        ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: t.muted,
+                            ),
+                          )
+                        : Icon(
+                            Icons.send_rounded,
+                            color: t.onPrimary,
+                            size: 20,
+                          ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],
@@ -986,79 +993,54 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
   }
 
   void _showEncryptionInfo() {
-    showDialog(
+    final t = TerminalTheme.forContext(context);
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2.5,
-          ),
-        ),
-        title: Row(
-          children: [
-            Icon(Icons.lock, color: TerminalTheme.success, size: 24),
-            SizedBox(width: 12),
-            Text(
-              'SECURITY INFO',
-              style: TerminalTheme.textTheme(context).headlineMedium
-                  ?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-            ),
-          ],
-        ),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.lock_outline_rounded,
+        title: const Text('SECURITY INFO'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Current secure messaging protection:',
-              style: TerminalTheme.display(
-                size: BauhausDesign.fontMd,
-                weight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
+              style: t.display(
+                size: 13,
+                weight: FontWeight.w700,
+                color: t.text,
               ),
             ),
-            SizedBox(height: 16),
-            _buildEncryptionFeature('AES-256 message encryption'),
-            _buildEncryptionFeature('Authenticated API requests'),
-            _buildEncryptionFeature('Shift-scoped conversation access'),
-            _buildEncryptionFeature('Assigned worker/client isolation'),
+            const SizedBox(height: 12),
+            _buildEncryptionFeature(t, 'AES-256 message encryption'),
+            _buildEncryptionFeature(t, 'Authenticated API requests'),
+            _buildEncryptionFeature(t, 'Shift-scoped conversation access'),
+            _buildEncryptionFeature(t, 'Assigned worker/client isolation'),
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: TerminalTheme.primary,
-              textStyle: TerminalTheme.display(weight: FontWeight.bold),
-            ),
-            child: Text(AppLocalizations.of(context)!.closeCaps),
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.closeCaps,
+            isSmall: true,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEncryptionFeature(String text) {
+  Widget _buildEncryptionFeature(TerminalThemeContext t, String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
       child: Row(
         children: [
-          Icon(Icons.check_circle, color: TerminalTheme.success, size: 18),
-          SizedBox(width: 10),
+          Container(width: 6, height: 6, color: t.lime),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: TerminalTheme.display(
-                size: BauhausDesign.fontMd,
-                color: Theme.of(context).colorScheme.onSurface,
-                weight: FontWeight.w500,
-              ),
+              style: t.mono(size: 11, weight: FontWeight.w600, color: t.text),
             ),
           ),
         ],

@@ -1,24 +1,41 @@
+import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/core/providers/app_providers.dart';
+
 import '../models/team_models.dart';
 import '../providers/team_providers.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
-class TeamDashboardView extends ConsumerStatefulWidget {
+class TeamDashboardView extends StatelessWidget {
   const TeamDashboardView({super.key});
 
   @override
-  ConsumerState<TeamDashboardView> createState() => _TeamDashboardViewState();
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: const _TeamDashboardViewBody(),
+    );
+  }
 }
 
-class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
+class _TeamDashboardViewBody extends ConsumerStatefulWidget {
+  const _TeamDashboardViewBody();
+
+  @override
+  ConsumerState<_TeamDashboardViewBody> createState() =>
+      _TeamDashboardViewBodyState();
+}
+
+class _TeamDashboardViewBodyState extends ConsumerState<_TeamDashboardViewBody>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
   late Animation<double> _fadeIn;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  int _filterIndex = 0; // 0 = ALL, 1 = ACTIVE, 2 = EMPTY
 
   @override
   void initState() {
@@ -26,9 +43,9 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
     debugPrint('TeamDashboardView: initState');
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 320),
     );
-    _fadeIn = CurvedAnimation(parent: _animController, curve: Curves.easeIn);
+    _fadeIn = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
     _animController.forward();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -43,530 +60,458 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
 
   @override
   void dispose() {
+    _searchController.dispose();
     _animController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final viewModel = ref.watch(teamViewModelProvider);
+    final isAdmin = ref.watch(userRoleProvider) == UserRole.admin;
+    final currentUserId = ref.watch(userIdProvider);
     debugPrint(
       'TeamDashboardView: build (isLoading: ${viewModel.isLoading}, teams: ${viewModel.teams.length}, error: ${viewModel.errorMessage})',
     );
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: FadeTransition(
-        opacity: _fadeIn,
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            _buildSliverHeader(context),
-            // Emergency Banner
-            SliverToBoxAdapter(
-              child: _buildBroadcastBanner(context, viewModel),
-            ),
-            // Section label
-            SliverToBoxAdapter(child: _buildSectionLabel('MY TEAMS')),
-            // Teams list
-            if (viewModel.isLoading)
-              SliverToBoxAdapter(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 48),
-                    child: Column(
-                      children: [
-                        const SizedBox(
-                          width: 32,
-                          height: 32,
-                          child: CircularProgressIndicator(
-                            color: TerminalTheme.secondary,
-                            strokeWidth: 3,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'LOADING TEAMS...',
-                          style: TerminalTheme.display(
-                            size: 10,
-                            weight: FontWeight.w700,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              )
-            else if (viewModel.errorMessage != null && viewModel.teams.isEmpty)
-              SliverToBoxAdapter(
-                child: _buildErrorState(context, viewModel.errorMessage!),
-              )
-            else if (viewModel.teams.isEmpty)
-              SliverToBoxAdapter(child: _buildEmptyState(context))
-            else
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) => Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: _TeamCard(
-                        team: viewModel.teams[index],
-                        index: index,
-                        availableUsers: viewModel.availableUsers,
-                        isAdmin: ref.watch(userRoleProvider) == UserRole.admin,
-                        onInvite: (teamId, email, role) async {
-                          await ref
-                              .read(teamViewModelProvider.notifier)
-                              .inviteMember(teamId, email, role);
-                          // Reload to show new member
-                          ref
-                              .read(teamViewModelProvider.notifier)
-                              .loadMyTeams();
-                        },
-                      ),
-                    ),
-                    childCount: viewModel.teams.length,
-                  ),
-                ),
-              ),
-            // Emergency History (Admins only)
-            if (ref.watch(userRoleProvider) == UserRole.admin &&
-                viewModel.broadcastHistory.isNotEmpty) ...[
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              SliverToBoxAdapter(
-                child: _buildSectionLabel('EMERGENCY HISTORY'),
-              ),
-              SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final broadcast = viewModel.broadcastHistory[index];
-                  return _buildHistoryItem(context, broadcast);
-                }, childCount: viewModel.broadcastHistory.length),
-              ),
-            ],
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
-          ],
-        ),
-      ),
-      floatingActionButton: ref.watch(userRoleProvider) == UserRole.admin
-          ? _buildFAB(context)
-          : null,
-    );
-  }
-
-  // ─── Sliver Header ───────────────────────────────────────
-  Widget _buildSliverHeader(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return SliverAppBar(
-      pinned: true,
-      toolbarHeight: kToolbarHeight,
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      elevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
-      leading: IconButton(
-        icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary, size: 24),
-        onPressed: () => Navigator.pop(context),
-      ),
-      title: Text(
-        'TEAM COORDINATION',
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          fontWeight: FontWeight.w800,
-          color: colorScheme.onPrimary,
-        ),
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'Refresh',
-          icon: Icon(Icons.refresh, color: colorScheme.onPrimary, size: 24),
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            ref.read(teamViewModelProvider.notifier).loadMyTeams();
-            ref.read(teamViewModelProvider.notifier).loadActiveBroadcasts();
-            ref
-                .read(teamViewModelProvider.notifier)
-                .loadBroadcastHistory(silent: true);
-          },
-        ),
-      ],
-    );
-  }
-
-  // ─── Emergency Broadcast Banner ───────────────────────────
-  Widget _buildBroadcastBanner(BuildContext context, dynamic viewModel) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final currentUserId = ref.watch(userIdProvider);
-    final allBroadcasts =
-        viewModel.activeBroadcasts as List<EmergencyBroadcast>;
-
-    // Filter out acknowledged broadcasts
-    final broadcasts = allBroadcasts.where((b) {
+    final activeBroadcasts = viewModel.activeBroadcasts.where((b) {
       if (currentUserId == null) return true;
       return !b.acknowledgments.contains(currentUserId);
     }).toList();
 
-    final hasActive = broadcasts.isNotEmpty;
+    final totalMembers = viewModel.teams.fold<int>(
+      0,
+      (sum, team) => sum + team.members.length,
+    );
+    final filteredTeams = viewModel.teams.where((team) {
+      if (_filterIndex == 1 && team.members.isEmpty) return false;
+      if (_filterIndex == 2 && team.members.isNotEmpty) return false;
+      if (_searchQuery.isEmpty) return true;
+      final q = _searchQuery.toLowerCase();
+      if (team.name.toLowerCase().contains(q)) return true;
+      return team.members.any((m) => m.displayName.toLowerCase().contains(q));
+    }).toList();
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header bar
-          Container(
-            width: double.infinity,
-            color: hasActive ? colorScheme.error : colorScheme.inverseSurface,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Icon(
-                  hasActive
-                      ? Icons.warning_amber_rounded
-                      : Icons.campaign_outlined,
-                  color: hasActive
-                      ? colorScheme.onError
-                      : colorScheme.onInverseSurface,
-                  size: 16,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    hasActive
-                        ? 'ACTIVE EMERGENCY  ·  ${broadcasts.length}'
-                        : 'EMERGENCY BROADCASTS',
-                    style: TerminalTheme.display(
-                      size: 11,
-                      weight: FontWeight.w800,
-                      color: hasActive
-                          ? colorScheme.onError
-                          : colorScheme.onInverseSurface,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return Scaffold(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'Team coordination',
+        centerTitle: false,
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            icon: Icon(Icons.refresh, color: t.onPrimary, size: 22),
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              ref.read(teamViewModelProvider.notifier).loadMyTeams();
+              ref.read(teamViewModelProvider.notifier).loadActiveBroadcasts();
+              ref
+                  .read(teamViewModelProvider.notifier)
+                  .loadBroadcastHistory(silent: true);
+            },
           ),
-          // Body
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: hasActive
-                  ? colorScheme.errorContainer
-                  : colorScheme.surfaceContainer,
-              border: Border.all(
-                color: hasActive ? colorScheme.error : colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Column(
-              children: [
-                if (!hasActive)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: FadeTransition(
+              opacity: _fadeIn,
+              child: RefreshIndicator(
+                color: t.lime,
+                backgroundColor: t.panel,
+                onRefresh: () async {
+                  await ref.read(teamViewModelProvider.notifier).loadMyTeams();
+                  await ref
+                      .read(teamViewModelProvider.notifier)
+                      .loadActiveBroadcasts();
+                  await ref
+                      .read(teamViewModelProvider.notifier)
+                      .loadBroadcastHistory(silent: true);
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: t.text,
+                      ),
+                      onChanged: (v) => setState(() => _searchQuery = v.trim()),
+                      decoration: InputDecoration(
+                        hintText: 'SEARCH TEAM OR MEMBER...',
+                        hintStyle: t.mono(
+                          size: 11,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          size: 18,
+                          color: t.muted,
+                        ),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: Icon(
+                                  Icons.close,
+                                  size: 16,
+                                  color: t.muted,
+                                ),
+                                onPressed: () => setState(() {
+                                  _searchQuery = '';
+                                  _searchController.clear();
+                                }),
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: t.card,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: t.line, width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: t.line, width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: t.lime, width: 1.5),
+                        ),
+                      ),
                     ),
-                    child: Row(
+                    const SizedBox(height: 12),
+                    Row(
                       children: [
-                        const Icon(
-                          Icons.check_circle_outline,
-                          color: TerminalTheme.success,
-                          size: 16,
+                        Expanded(
+                          child: TerminalKpiTile(
+                            label: 'Teams',
+                            value: '${viewModel.teams.length}',
+                            accent: t.line,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
-                            'No active emergencies — all clear.',
-                            style: TerminalTheme.display(
-                              size: 13,
-                              weight: FontWeight.w500,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
+                          child: TerminalKpiTile(
+                            label: 'Members',
+                            value: '$totalMembers',
+                            accent: t.lime,
+                            valueColor: t.lime,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TerminalKpiTile(
+                            label: 'Alerts',
+                            value: '${activeBroadcasts.length}',
+                            accent: activeBroadcasts.isNotEmpty
+                                ? t.error
+                                : t.lime,
+                            valueColor: activeBroadcasts.isNotEmpty
+                                ? t.error
+                                : t.lime,
                           ),
                         ),
                       ],
                     ),
-                  )
-                else
-                  ...broadcasts.map(
-                    (b) => _BroadcastTile(
-                      broadcast: b,
-                      onAcknowledge: () {
-                        HapticFeedback.mediumImpact();
-                        if (b.id != null) {
-                          ref
-                              .read(teamViewModelProvider.notifier)
-                              .acknowledgeBroadcast(b.id!);
-                        }
-                      },
+                    const SizedBox(height: 12),
+                    _buildBroadcastPanel(
+                      context,
+                      viewModel,
+                      activeBroadcasts,
+                      isAdmin,
                     ),
-                  ),
-                // Send button
-                if (ref.watch(userRoleProvider) == UserRole.admin)
-                  GestureDetector(
-                    onTap: () => _showEmergencyDialog(context, viewModel),
-                    child: Container(
-                      width: double.infinity,
-                      color: colorScheme.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 11),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.campaign,
-                            color: colorScheme.onPrimary,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'SEND EMERGENCY BROADCAST',
-                            style: TerminalTheme.display(
-                              size: 11,
-                              weight: FontWeight.w800,
-                              color: colorScheme.onPrimary,
-                              letterSpacing: 1.5,
+                    const SizedBox(height: 14),
+                    TerminalFilterBar(
+                      labels: const ['ALL', 'ACTIVE', 'EMPTY'],
+                      selectedIndex: _filterIndex,
+                      onSelected: (i) => setState(() => _filterIndex = i),
+                    ),
+                    const SizedBox(height: 16),
+                    TerminalSectionBar(
+                      title: 'MY TEAMS',
+                      trailing: '${filteredTeams.length} SHOWN',
+                    ),
+                    const SizedBox(height: 12),
+                    if (viewModel.isLoading)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        child: Column(
+                          children: [
+                            CircularProgressIndicator(
+                              color: t.lime,
+                              strokeWidth: 2.5,
                             ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'LOADING TEAMS...',
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (viewModel.errorMessage != null &&
+                        viewModel.teams.isEmpty)
+                      TerminalNoticeBanner(
+                        message: viewModel.errorMessage!,
+                        isError: true,
+                      )
+                    else if (viewModel.teams.isEmpty)
+                      _buildEmptyState(context)
+                    else if (filteredTeams.isEmpty)
+                      TerminalPanel(
+                        color: t.card,
+                        borderColor: t.line,
+                        padding: const EdgeInsets.all(20),
+                        child: Text(
+                          'No teams match your current filter.',
+                          textAlign: TextAlign.center,
+                          style: t.mono(
+                            size: 11.5,
+                            weight: FontWeight.w600,
+                            color: t.muted,
                           ),
-                        ],
+                        ),
+                      )
+                    else
+                      for (var i = 0; i < filteredTeams.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 10),
+                        _TeamCard(
+                          team: filteredTeams[i],
+                          index: i,
+                          availableUsers: viewModel.availableUsers,
+                          isAdmin: isAdmin,
+                          onInvite: (teamId, email, role) async {
+                            await ref
+                                .read(teamViewModelProvider.notifier)
+                                .inviteMember(teamId, email, role);
+                            ref
+                                .read(teamViewModelProvider.notifier)
+                                .loadMyTeams();
+                          },
+                        ),
+                      ],
+                    if (isAdmin && viewModel.broadcastHistory.isNotEmpty) ...[
+                      const SizedBox(height: 22),
+                      TerminalSectionBar(
+                        title: 'EMERGENCY HISTORY',
+                        trailing: '${viewModel.broadcastHistory.length} LOGS',
+                        accent: t.orange,
                       ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─── Section Label ────────────────────────────────────────
-  Widget _buildSectionLabel(String label) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
-      child: Row(
-        children: [
-          Container(width: 4, height: 16, color: TerminalTheme.secondary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              label,
-              style: TerminalTheme.display(
-                size: 12,
-                weight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
-                letterSpacing: 2.5,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─── Empty State ──────────────────────────────────────────
-  Widget _buildEmptyState(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          border: Border(
-            left: BorderSide(color: TerminalTheme.accent, width: 4),
-            right: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-          ),
-          boxShadow: const [],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'NO TEAMS YET',
-              style: TerminalTheme.display(
-                size: 20,
-                weight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
-                letterSpacing: 1.5,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Tap the NEW TEAM button below to create\nyour first coordination team.',
-              style: TerminalTheme.display(
-                size: 13,
-                weight: FontWeight.w400,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                height: 1.6,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ─── Error State ──────────────────────────────────────────
-  Widget _buildErrorState(BuildContext context, String message) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.errorContainer,
-          border: Border(
-            left: BorderSide(
-              color: Theme.of(context).colorScheme.error,
-              width: 4,
-            ),
-            right: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.error_outline,
-              color: TerminalTheme.primary,
-              size: 18,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: TerminalTheme.display(
-                  size: 13,
-                  weight: FontWeight.w500,
-                  color: Theme.of(context).colorScheme.onSurface,
+                      const SizedBox(height: 10),
+                      for (final broadcast in viewModel.broadcastHistory) ...[
+                        _HistoryTile(broadcast: broadcast),
+                        const SizedBox(height: 8),
+                      ],
+                    ],
+                    const SizedBox(height: 16),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ─── FAB ──────────────────────────────────────────────────
-  Widget _buildFAB(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        _showCreateTeamDialog(context);
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: colorScheme.secondary,
-          boxShadow: const [],
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.add, color: colorScheme.onSecondary, size: 18),
-            const SizedBox(width: 6),
-            Text(
-              'NEW TEAM',
-              style: TerminalTheme.display(
-                size: 12,
-                weight: FontWeight.w800,
-                color: colorScheme.onSecondary,
-                letterSpacing: 1.5,
+          ),
+          if (isAdmin)
+            TerminalBottomActionBar(
+              child: TerminalActionButton(
+                label: 'NEW TEAM',
+                icon: Icons.add,
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  _showCreateTeamDialog(context);
+                },
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  // ─── Create Team Dialog ───────────────────────────────────
+  Widget _buildBroadcastPanel(
+    BuildContext context,
+    dynamic viewModel,
+    List<EmergencyBroadcast> broadcasts,
+    bool isAdmin,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final hasActive = broadcasts.isNotEmpty;
+    final accent = hasActive ? t.error : t.lime;
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: hasActive ? t.error : t.line,
+      borderWidth: hasActive ? 1.5 : 1,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                hasActive
+                    ? Icons.warning_amber_rounded
+                    : Icons.campaign_outlined,
+                color: accent,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  hasActive
+                      ? 'ACTIVE EMERGENCY · ${broadcasts.length}'
+                      : 'EMERGENCY BROADCASTS',
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: hasActive ? t.error : t.text,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              TerminalStatusChip(
+                label: hasActive ? 'ALERT' : 'CLEAR',
+                color: accent,
+                showLed: true,
+                fontSize: 9,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (!hasActive)
+            Text(
+              'No active emergencies — all clear.',
+              style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
+            )
+          else
+            for (final b in broadcasts)
+              _BroadcastTile(
+                broadcast: b,
+                onAcknowledge: () {
+                  HapticFeedback.mediumImpact();
+                  if (b.id != null) {
+                    ref
+                        .read(teamViewModelProvider.notifier)
+                        .acknowledgeBroadcast(b.id!);
+                  }
+                },
+              ),
+          if (isAdmin) ...[
+            const SizedBox(height: 10),
+            TerminalActionButton(
+              label: 'SEND EMERGENCY BROADCAST',
+              icon: Icons.campaign,
+              background: t.orange,
+              height: 40,
+              onPressed: () => _showEmergencyDialog(context, viewModel),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: t.orange,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'NO TEAMS YET',
+            style: t.display(
+              size: 18,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tap the NEW TEAM button below to create your first coordination team.',
+            style: t.mono(
+              size: 11.5,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showCreateTeamDialog(BuildContext context) {
     final nameCtrl = TextEditingController();
     showDialog(
       context: context,
-      builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: TerminalTheme.secondary,
-        title: 'CREATE NEW TEAM',
-        titleIcon: Icons.groups_outlined,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _InputLabel('TEAM NAME'),
-            const SizedBox(height: 6),
-            _NeoTextField(
-              controller: nameCtrl,
-              hint: 'e.g. Morning Shift Alpha',
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: _NeoOutlineButton(
-                    label: 'CANCEL',
-                    onTap: () => Navigator.pop(ctx),
+      builder: (ctx) {
+        final dt = TerminalTheme.forContext(ctx);
+        return _TerminalDialog(
+          accentColor: dt.lime,
+          title: 'CREATE NEW TEAM',
+          titleIcon: Icons.groups_outlined,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _InputLabel('TEAM NAME'),
+              const SizedBox(height: 6),
+              _TerminalTextField(
+                controller: nameCtrl,
+                hint: 'e.g. Morning Shift Alpha',
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'CANCEL',
+                      outlined: true,
+                      height: 42,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _NeoFilledButton(
-                    label: 'CREATE',
-                    color: TerminalTheme.secondary,
-                    onTap: () {
-                      final name = nameCtrl.text.trim();
-                      if (name.isEmpty) return;
-                      HapticFeedback.mediumImpact();
-                      ref.read(teamViewModelProvider.notifier).createTeam(name);
-                      Navigator.pop(ctx);
-                    },
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'CREATE',
+                      height: 42,
+                      onPressed: () {
+                        final name = nameCtrl.text.trim();
+                        if (name.isEmpty) return;
+                        HapticFeedback.mediumImpact();
+                        ref
+                            .read(teamViewModelProvider.notifier)
+                            .createTeam(name);
+                        Navigator.pop(ctx);
+                      },
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  // ─── Emergency Dialog ─────────────────────────────────────
   void _showEmergencyDialog(BuildContext context, dynamic viewModel) {
-    final colorScheme = Theme.of(context).colorScheme;
     final msgCtrl = TextEditingController();
     final teams = viewModel.teams as List<Team>;
     final selectedTeamIds = <String>{};
@@ -576,165 +521,151 @@ class _TeamDashboardViewState extends ConsumerState<TeamDashboardView>
 
     showDialog(
       context: context,
-      builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: TerminalTheme.primary,
-        title: 'EMERGENCY BROADCAST',
-        titleIcon: Icons.warning_amber_rounded,
-        child: StatefulBuilder(
-          builder: (context, setS) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                color: colorScheme.tertiaryContainer,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 14,
-                      color: colorScheme.onTertiaryContainer,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'This will notify all team members immediately.',
-                        style: TerminalTheme.display(
-                          size: 11,
-                          weight: FontWeight.w600,
-                          color: colorScheme.onTertiaryContainer,
+      builder: (ctx) {
+        final dt = TerminalTheme.forContext(ctx);
+        return _TerminalDialog(
+          accentColor: dt.orange,
+          title: 'EMERGENCY BROADCAST',
+          titleIcon: Icons.warning_amber_rounded,
+          child: StatefulBuilder(
+            builder: (context, setS) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const TerminalNoticeBanner(
+                  label: 'ALERT',
+                  isError: true,
+                  message: 'This will notify all team members immediately.',
+                ),
+                const SizedBox(height: 14),
+                const _InputLabel('MESSAGE'),
+                const SizedBox(height: 6),
+                _TerminalTextField(
+                  controller: msgCtrl,
+                  hint: 'Describe the emergency...',
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 16),
+                const _InputLabel('TARGET TEAMS'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: teams.map((team) {
+                    final teamId = team.id;
+                    if (teamId == null) return const SizedBox.shrink();
+                    final isSelected = selectedTeamIds.contains(teamId);
+                    return Material(
+                      color: isSelected ? dt.orange : dt.card,
+                      child: InkWell(
+                        onTap: () {
+                          setS(() {
+                            if (isSelected) {
+                              if (selectedTeamIds.length > 1) {
+                                selectedTeamIds.remove(teamId);
+                              }
+                            } else {
+                              selectedTeamIds.add(teamId);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: isSelected ? dt.orange : dt.line,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Text(
+                            team.name.toUpperCase(),
+                            style: dt.mono(
+                              size: 10,
+                              weight: FontWeight.w800,
+                              color: isSelected
+                                  ? terminalInkOn(dt.orange)
+                                  : dt.text,
+                            ),
+                          ),
                         ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: 'CANCEL',
+                        outlined: true,
+                        height: 42,
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: 'BROADCAST',
+                        background: dt.orange,
+                        height: 42,
+                        onPressed: () async {
+                          final msg = msgCtrl.text.trim();
+                          if (msg.isEmpty) return;
+                          HapticFeedback.heavyImpact();
+                          try {
+                            if (selectedTeamIds.isNotEmpty) {
+                              await viewModel.sendBroadcast(
+                                selectedTeamIds.toList(),
+                                msg,
+                                'alert',
+                              );
+                            }
+                            if (context.mounted) {
+                              Navigator.pop(ctx);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Emergency broadcast sent!',
+                                    style: dt.mono(
+                                      weight: FontWeight.w700,
+                                      color: dt.onPrimary,
+                                    ),
+                                  ),
+                                  backgroundColor: dt.lime,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Failed to send broadcast: $e',
+                                    style: dt.mono(
+                                      weight: FontWeight.w700,
+                                      color: terminalInkOn(dt.error),
+                                    ),
+                                  ),
+                                  backgroundColor: dt.error,
+                                ),
+                              );
+                            }
+                          }
+                        },
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              _InputLabel('MESSAGE'),
-              const SizedBox(height: 6),
-              _NeoTextField(
-                controller: msgCtrl,
-                hint: 'Describe the emergency...',
-                maxLines: 3,
-                focusBorderColor: TerminalTheme.primary,
-              ),
-              const SizedBox(height: 20),
-              _InputLabel('TARGET TEAMS'),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: teams.map((t) {
-                  final teamId = t.id;
-                  if (teamId == null) return const SizedBox.shrink();
-
-                  final isSelected = selectedTeamIds.contains(teamId);
-                  return FilterChip(
-                    label: Text(t.name.toUpperCase()),
-                    selected: isSelected,
-                    onSelected: (val) {
-                      setS(() {
-                        if (val) {
-                          selectedTeamIds.add(teamId);
-                        } else {
-                          if (selectedTeamIds.length > 1) {
-                            selectedTeamIds.remove(teamId);
-                          }
-                        }
-                      });
-                    },
-                    selectedColor: colorScheme.primary,
-                    checkmarkColor: colorScheme.onPrimary,
-                    backgroundColor: colorScheme.surfaceContainer,
-                    labelStyle: TerminalTheme.display(
-                      size: 10,
-                      weight: FontWeight.w700,
-                      color: isSelected
-                          ? colorScheme.onPrimary
-                          : colorScheme.onSurface,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                      side: BorderSide(color: colorScheme.outline, width: 2),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: _NeoOutlineButton(
-                      label: 'CANCEL',
-                      onTap: () => Navigator.pop(ctx),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _NeoFilledButton(
-                      label: 'BROADCAST',
-                      color: TerminalTheme.primary,
-                      onTap: () async {
-                        final msg = msgCtrl.text.trim();
-                        if (msg.isEmpty) return;
-                        HapticFeedback.heavyImpact();
-
-                        try {
-                          if (selectedTeamIds.isNotEmpty) {
-                            await viewModel.sendBroadcast(
-                              selectedTeamIds.toList(),
-                              msg,
-                              'alert',
-                            );
-                          }
-
-                          if (context.mounted) {
-                            Navigator.pop(ctx);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Emergency broadcast sent!',
-                                  style: TerminalTheme.display(
-                                    weight: FontWeight.w600,
-                                    color: colorScheme.onPrimary,
-                                  ),
-                                ),
-                                backgroundColor: colorScheme.primary,
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Failed to send broadcast: $e',
-                                  style: TerminalTheme.display(
-                                    weight: FontWeight.w600,
-                                    color: colorScheme.onError,
-                                  ),
-                                ),
-                                backgroundColor: colorScheme.error,
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
-  }
-
-  Widget _buildHistoryItem(BuildContext context, EmergencyBroadcast broadcast) {
-    return _HistoryTile(broadcast: broadcast);
   }
 }
 
@@ -767,21 +698,17 @@ class _TeamCardState extends ConsumerState<_TeamCard>
   late AnimationController _ctrl;
   late Animation<double> _expandAnim;
 
-  static const _accents = [
-    TerminalTheme.secondary,
-    TerminalTheme.primary,
-    TerminalTheme.success,
-    TerminalTheme.info,
-  ];
-
-  Color get _accent => _accents[widget.index % _accents.length];
+  Color _accentFor(TerminalThemeContext t) {
+    final accents = [t.lime, t.cobalt, t.orange];
+    return accents[widget.index % accents.length];
+  }
 
   @override
   void initState() {
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 240),
+      duration: const Duration(milliseconds: 220),
     );
     _expandAnim = CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut);
   }
@@ -794,26 +721,18 @@ class _TeamCardState extends ConsumerState<_TeamCard>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final initial = widget.team.name.isNotEmpty
-        ? widget.team.name[0].toUpperCase()
-        : '?';
-    final avatarForeground = _accent == colorScheme.primary
-        ? colorScheme.onPrimary
-        : _accent == colorScheme.secondary
-        ? colorScheme.onSecondary
-        : colorScheme.onInverseSurface;
+    final t = TerminalTheme.forContext(context);
+    final accent = _accentFor(t);
+    final members = widget.team.members;
+    final activeCount = members.where((m) => m.status == 'active').length;
+    final activeRatio = members.isEmpty ? 0.0 : activeCount / members.length;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [],
-      ),
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
-          // ── Card Header ──────────────────────────────────
           InkWell(
             onTap: () {
               HapticFeedback.selectionClick();
@@ -821,162 +740,177 @@ class _TeamCardState extends ConsumerState<_TeamCard>
               _expanded ? _ctrl.forward() : _ctrl.reverse();
             },
             child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
+              padding: const EdgeInsets.all(12),
+              child: Column(
                 children: [
-                  // Initial avatar
-                  Container(
-                    width: 44,
-                    height: 44,
-                    color: _accent,
-                    alignment: Alignment.center,
-                    child: Text(
-                      initial,
-                      style: TerminalTheme.display(
-                        size: 22,
-                        weight: FontWeight.w700,
-                        color: avatarForeground,
+                  Row(
+                    children: [
+                      TerminalMonogramTile(
+                        name: widget.team.name,
+                        accent: accent,
+                        filled: _expanded,
+                        size: 42,
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.team.name.toUpperCase(),
-                          style: TerminalTheme.display(
-                            size: 16,
-                            weight: FontWeight.w700,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            letterSpacing: 0.5,
-                          ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.team.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 15,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                TerminalStatusChip(
+                                  label:
+                                      '${members.length} MEMBER${members.length == 1 ? '' : 'S'}',
+                                  color: accent,
+                                  fontSize: 9,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                ),
+                                if (members.isNotEmpty)
+                                  Text(
+                                    '$activeCount ACTIVE',
+                                    style: t.mono(
+                                      size: 9.5,
+                                      weight: FontWeight.w700,
+                                      color: t.muted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${widget.team.members.length} '
-                          'MEMBER${widget.team.members.length == 1 ? '' : 'S'}',
-                          style: TerminalTheme.display(
-                            size: 10,
-                            weight: FontWeight.w700,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            letterSpacing: 1.5,
+                      ),
+                      if (widget.isAdmin) ...[
+                        IconButton(
+                          tooltip: 'Edit team',
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: t.muted,
                           ),
+                          onPressed: () => _showEditTeamDialog(context),
+                          padding: const EdgeInsets.all(4),
+                          constraints: const BoxConstraints(),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        IconButton(
+                          tooltip: 'Archive team',
+                          icon: Icon(
+                            Icons.archive_outlined,
+                            size: 18,
+                            color: t.muted,
+                          ),
+                          onPressed: () => _showSquashConfirm(context),
+                          padding: const EdgeInsets.all(4),
+                          constraints: const BoxConstraints(),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        IconButton(
+                          tooltip: 'Delete team',
+                          icon: Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: t.error,
+                          ),
+                          onPressed: () => _showDeleteConfirm(context),
+                          padding: const EdgeInsets.all(4),
+                          constraints: const BoxConstraints(),
+                          visualDensity: VisualDensity.compact,
                         ),
                       ],
-                    ),
-                  ),
-                  if (widget.isAdmin) ...[
-                    IconButton(
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      onPressed: () => _showEditTeamDialog(context),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.archive_outlined, size: 18),
-                      onPressed: () => _showSquashConfirm(context),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        size: 18,
-                        color: TerminalTheme.primary,
+                      AnimatedRotation(
+                        turns: _expanded ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 220),
+                        child: Icon(
+                          Icons.keyboard_arrow_down,
+                          color: t.text,
+                          size: 20,
+                        ),
                       ),
-                      onPressed: () => _showDeleteConfirm(context),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  AnimatedRotation(
-                    turns: _expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 240),
-                    child: Icon(
-                      Icons.keyboard_arrow_down,
-                      color: colorScheme.onSurface,
-                      size: 22,
-                    ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  TerminalProgressBar(
+                    value: activeRatio,
+                    color: accent,
+                    height: 4,
                   ),
                 ],
               ),
             ),
           ),
-          // ── Expanded Members Area ────────────────────────
           SizeTransition(
             sizeFactor: _expandAnim,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  height: 1,
-                  color: colorScheme.outline.withValues(alpha: 0.18),
-                ),
-                if (widget.team.members.isEmpty)
+                Divider(color: t.line, height: 1, thickness: 1),
+                if (members.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.all(14),
                     child: Text(
                       'No members yet — invite someone below.',
-                      style: TerminalTheme.display(
-                        size: 12,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w500,
+                        color: t.muted,
                       ),
                     ),
                   )
                 else
-                  ...widget.team.members.map((m) => _MemberRow(member: m)),
-                // Invite row
-                InkWell(
-                  onTap: () => _showInviteDialog(context),
-                  child: Container(
-                    width: double.infinity,
-                    color: colorScheme.surfaceContainer,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          color: _accent,
-                          child: Icon(
-                            Icons.person_add,
-                            color: avatarForeground,
-                            size: 14,
+                  ...members.map((m) => _MemberRow(member: m)),
+                Material(
+                  color: t.bg,
+                  child: InkWell(
+                    onTap: () => _showInviteDialog(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 26,
+                            height: 26,
+                            color: accent,
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.person_add,
+                              color: terminalInkOn(accent),
+                              size: 14,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          'INVITE MEMBER',
-                          style: TerminalTheme.display(
-                            size: 11,
-                            weight: FontWeight.w800,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            letterSpacing: 1.5,
+                          const SizedBox(width: 10),
+                          Text(
+                            'INVITE MEMBER',
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                              letterSpacing: 0.9,
+                            ),
                           ),
-                        ),
-                        const Spacer(),
-                        Icon(
-                          Icons.chevron_right,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          size: 18,
-                        ),
-                      ],
+                          const Spacer(),
+                          Icon(Icons.chevron_right, color: t.muted, size: 18),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -989,16 +923,11 @@ class _TeamCardState extends ConsumerState<_TeamCard>
   }
 
   void _showInviteDialog(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final accentForeground = _accent == colorScheme.primary
-        ? colorScheme.onPrimary
-        : _accent == colorScheme.secondary
-        ? colorScheme.onSecondary
-        : colorScheme.onInverseSurface;
+    final t = TerminalTheme.forContext(context);
+    final accent = _accentFor(t);
     String selectedRole = 'member';
     TeamMember? selectedUser;
 
-    // Filter available users to those not already in the team
     final existingUserIds = widget.team.members.map((m) => m.userId).toSet();
     final selectableUsers = widget.availableUsers
         .where((u) => !existingUserIds.contains(u.userId))
@@ -1006,173 +935,142 @@ class _TeamCardState extends ConsumerState<_TeamCard>
 
     showDialog(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => _NeoBrutalistDialog(
-          accentColor: _accent,
-          title: 'INVITE TO ${widget.team.name.toUpperCase()}',
-          titleIcon: Icons.person_add_outlined,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _InputLabel('SELECT USER'),
-              const SizedBox(height: 6),
-              if (selectableUsers.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainer,
-                    border: Border.fromBorderSide(
-                      BorderSide(color: colorScheme.outline, width: 2),
+      builder: (ctx) {
+        final dt = TerminalTheme.forContext(ctx);
+        return StatefulBuilder(
+          builder: (ctx, setS) => _TerminalDialog(
+            accentColor: accent,
+            title: 'INVITE TO ${widget.team.name.toUpperCase()}',
+            titleIcon: Icons.person_add_outlined,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _InputLabel('SELECT USER'),
+                const SizedBox(height: 6),
+                if (selectableUsers.isEmpty)
+                  TerminalPanel(
+                    color: dt.card,
+                    borderColor: dt.line,
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      'No available users to invite.',
+                      style: dt.mono(size: 11.5, color: dt.muted),
                     ),
-                  ),
-                  child: Text(
-                    'No available users to invite.',
-                    style: TerminalTheme.display(
-                      size: 13,
-                      color: colorScheme.onSurfaceVariant,
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: dt.card,
+                      border: Border.all(color: dt.line, width: 1.5),
                     ),
-                  ),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainer,
-                    border: Border.fromBorderSide(
-                      BorderSide(color: colorScheme.outline, width: 2),
-                    ),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<TeamMember>(
-                      isExpanded: true,
-                      value: selectedUser,
-                      hint: Text(
-                        'Select an organization member',
-                        style: TerminalTheme.display(
-                          color: colorScheme.onSurfaceVariant,
-                          size: 13,
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<TeamMember>(
+                        isExpanded: true,
+                        value: selectedUser,
+                        hint: Text(
+                          'Select an organization member',
+                          style: dt.mono(size: 11.5, color: dt.muted),
                         ),
-                      ),
-                      icon: Icon(
-                        Icons.keyboard_arrow_down,
-                        color: colorScheme.onSurface,
-                      ),
-                      dropdownColor: colorScheme.surface,
-                      items: selectableUsers.map((user) {
-                        final label = user.displayName.isNotEmpty
-                            ? '${user.displayName} (${user.email})'
-                            : user.email;
-                        return DropdownMenuItem<TeamMember>(
-                          value: user,
-                          child: Text(
-                            label,
-                            style: TerminalTheme.display(
-                              size: 13,
-                              weight: FontWeight.w500,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        setS(() => selectedUser = val);
-                      },
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 16),
-              _InputLabel('ROLE'),
-              const SizedBox(height: 8),
-              // Role selector
-              Row(
-                children: ['member', 'admin', 'manager'].map((r) {
-                  final isSelected = selectedRole == r;
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: () => setS(() => selectedRole = r),
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? _accent
-                              : colorScheme.surfaceContainer,
-                          border: Border.all(
-                            color: isSelected ? _accent : colorScheme.outline,
-                            width: 2,
-                          ),
-                          boxShadow: isSelected
-                              ? [BauhausDesign.shadowHardSm]
-                              : [],
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          r.toUpperCase(),
-                          style: TerminalTheme.display(
-                            size: 10,
-                            weight: FontWeight.w800,
-                            color: isSelected
-                                ? accentForeground
-                                : colorScheme.onSurface,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: _NeoOutlineButton(
-                      label: 'CANCEL',
-                      onTap: () => Navigator.pop(ctx),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _NeoFilledButton(
-                      label: 'SEND INVITE',
-                      color: _accent,
-                      textColor: accentForeground,
-                      onTap: () async {
-                        if (selectedUser == null) return;
-                        final email = selectedUser!.email;
-                        if (email.isEmpty || !email.contains('@')) return;
-                        HapticFeedback.mediumImpact();
-                        Navigator.pop(ctx);
-                        await widget.onInvite(
-                          widget.team.id ?? '',
-                          email,
-                          selectedRole,
-                        );
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Invite sent to $email',
-                                style: TerminalTheme.display(
-                                  color: colorScheme.onSecondary,
-                                  weight: FontWeight.w600,
-                                ),
+                        icon: Icon(Icons.keyboard_arrow_down, color: dt.text),
+                        dropdownColor: dt.panel,
+                        items: selectableUsers.map((user) {
+                          final label = user.displayName.trim().isNotEmpty
+                              ? user.displayName.trim()
+                              : 'Team member';
+                          return DropdownMenuItem<TeamMember>(
+                            value: user,
+                            child: Text(
+                              label,
+                              overflow: TextOverflow.ellipsis,
+                              style: dt.mono(
+                                size: 12,
+                                weight: FontWeight.w600,
+                                color: dt.text,
                               ),
-                              backgroundColor: colorScheme.secondary,
-                              behavior: SnackBarBehavior.floating,
                             ),
                           );
-                        }
-                      },
+                        }).toList(),
+                        onChanged: (val) => setS(() => selectedUser = val),
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ],
+                const SizedBox(height: 16),
+                const _InputLabel('ROLE'),
+                const SizedBox(height: 8),
+                TerminalFilterBar(
+                  labels: const ['MEMBER', 'ADMIN', 'MANAGER'],
+                  selectedIndex: const [
+                    'member',
+                    'admin',
+                    'manager',
+                  ].indexOf(selectedRole).clamp(0, 2),
+                  onSelected: (i) {
+                    setS(
+                      () => selectedRole = const [
+                        'member',
+                        'admin',
+                        'manager',
+                      ][i],
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: 'CANCEL',
+                        outlined: true,
+                        height: 42,
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: 'SEND INVITE',
+                        background: accent,
+                        height: 42,
+                        onPressed: () async {
+                          if (selectedUser == null) return;
+                          final email = selectedUser!.email;
+                          if (email.isEmpty || !email.contains('@')) return;
+                          final inviteeName =
+                              selectedUser!.displayName.trim().isNotEmpty
+                              ? selectedUser!.displayName.trim()
+                              : 'team member';
+                          HapticFeedback.mediumImpact();
+                          Navigator.pop(ctx);
+                          await widget.onInvite(
+                            widget.team.id ?? '',
+                            email,
+                            selectedRole,
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Invite sent to $inviteeName',
+                                  style: dt.mono(
+                                    weight: FontWeight.w700,
+                                    color: terminalInkOn(dt.cobalt),
+                                  ),
+                                ),
+                                backgroundColor: dt.cobalt,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -1180,234 +1078,215 @@ class _TeamCardState extends ConsumerState<_TeamCard>
     final nameCtrl = TextEditingController(text: widget.team.name);
     showDialog(
       context: context,
-      builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: TerminalTheme.secondary,
-        title: 'EDIT TEAM',
-        titleIcon: Icons.edit_outlined,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _InputLabel('TEAM NAME'),
-            const SizedBox(height: 8),
-            _NeoTextField(
-              controller: nameCtrl,
-              hint: 'Enter team name...',
-              focusBorderColor: TerminalTheme.secondary,
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: _NeoOutlineButton(
-                    label: 'CANCEL',
-                    onTap: () => Navigator.pop(ctx),
+      builder: (ctx) {
+        final dt = TerminalTheme.forContext(ctx);
+        return _TerminalDialog(
+          accentColor: dt.cobalt,
+          title: 'EDIT TEAM',
+          titleIcon: Icons.edit_outlined,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _InputLabel('TEAM NAME'),
+              const SizedBox(height: 6),
+              _TerminalTextField(
+                controller: nameCtrl,
+                hint: 'Enter team name...',
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'CANCEL',
+                      outlined: true,
+                      height: 42,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _NeoFilledButton(
-                    label: 'SAVE',
-                    color: TerminalTheme.secondary,
-                    onTap: () async {
-                      final name = nameCtrl.text.trim();
-                      if (name.isEmpty) return;
-                      await ref
-                          .read(teamViewModelProvider.notifier)
-                          .updateTeam(widget.team.id!, name);
-                      if (context.mounted) Navigator.pop(ctx);
-                    },
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'SAVE',
+                      background: dt.cobalt,
+                      height: 42,
+                      onPressed: () async {
+                        final name = nameCtrl.text.trim();
+                        if (name.isEmpty) return;
+                        await ref
+                            .read(teamViewModelProvider.notifier)
+                            .updateTeam(widget.team.id!, name);
+                        if (context.mounted) Navigator.pop(ctx);
+                      },
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   void _showDeleteConfirm(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: TerminalTheme.primary,
-        title: 'DELETE TEAM',
-        titleIcon: Icons.delete_outline,
-        child: Column(
-          children: [
-            Text(
-              'Are you sure you want to delete ${widget.team.name}?\nThis action cannot be undone.',
-              style: TerminalTheme.display(size: 13, height: 1.5),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: _NeoOutlineButton(
-                    label: 'CANCEL',
-                    onTap: () => Navigator.pop(ctx),
-                  ),
+      builder: (ctx) {
+        final dt = TerminalTheme.forContext(ctx);
+        return _TerminalDialog(
+          accentColor: dt.error,
+          title: 'DELETE TEAM',
+          titleIcon: Icons.delete_outline,
+          child: Column(
+            children: [
+              Text(
+                'Are you sure you want to delete ${widget.team.name}?\nThis action cannot be undone.',
+                style: dt.mono(
+                  size: 11.5,
+                  weight: FontWeight.w500,
+                  color: dt.text,
+                  height: 1.5,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _NeoFilledButton(
-                    label: 'DELETE',
-                    color: TerminalTheme.primary,
-                    onTap: () async {
-                      await ref
-                          .read(teamViewModelProvider.notifier)
-                          .deleteTeam(widget.team.id!);
-                      if (context.mounted) Navigator.pop(ctx);
-                    },
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'CANCEL',
+                      outlined: true,
+                      height: 42,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'DELETE',
+                      background: dt.error,
+                      height: 42,
+                      onPressed: () async {
+                        await ref
+                            .read(teamViewModelProvider.notifier)
+                            .deleteTeam(widget.team.id!);
+                        if (context.mounted) Navigator.pop(ctx);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   void _showSquashConfirm(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => _NeoBrutalistDialog(
-        accentColor: TerminalTheme.info,
-        title: 'SQUASH TEAM',
-        titleIcon: Icons.archive_outlined,
-        child: Column(
-          children: [
-            Text(
-              'Squashing will archive ${widget.team.name}. It will be hidden from the active dashboard.',
-              style: TerminalTheme.display(size: 13, height: 1.5),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: _NeoOutlineButton(
-                    label: 'CANCEL',
-                    onTap: () => Navigator.pop(ctx),
-                  ),
+      builder: (ctx) {
+        final dt = TerminalTheme.forContext(ctx);
+        return _TerminalDialog(
+          accentColor: dt.cobalt,
+          title: 'SQUASH TEAM',
+          titleIcon: Icons.archive_outlined,
+          child: Column(
+            children: [
+              Text(
+                'Squashing will archive ${widget.team.name}. It will be hidden from the active dashboard.',
+                style: dt.mono(
+                  size: 11.5,
+                  weight: FontWeight.w500,
+                  color: dt.text,
+                  height: 1.5,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _NeoFilledButton(
-                    label: 'SQUASH',
-                    color: TerminalTheme.info,
-                    onTap: () async {
-                      await ref
-                          .read(teamViewModelProvider.notifier)
-                          .squashTeam(widget.team.id!);
-                      if (context.mounted) Navigator.pop(ctx);
-                    },
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'CANCEL',
+                      outlined: true,
+                      height: 42,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'SQUASH',
+                      background: dt.cobalt,
+                      height: 42,
+                      onPressed: () async {
+                        await ref
+                            .read(teamViewModelProvider.notifier)
+                            .squashTeam(widget.team.id!);
+                        if (context.mounted) Navigator.pop(ctx);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
 // ═══════════════════════════════════════════════════════════
-// Member Row — shows name & email, never raw IDs
+// Member Row — shows name only, never raw IDs or emails
 // ═══════════════════════════════════════════════════════════
 class _MemberRow extends StatelessWidget {
   final TeamMember member;
 
   const _MemberRow({required this.member});
 
-  static const _roleColors = {
-    'manager': TerminalTheme.primary,
-    'admin': TerminalTheme.secondary,
-  };
-
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final roleColor = _roleColors[member.role] ?? colorScheme.onSurfaceVariant;
+    final t = TerminalTheme.forContext(context);
+    final roleColor = switch (member.role) {
+      'manager' => t.lime,
+      'admin' => t.cobalt,
+      _ => t.muted,
+    };
     final isActive = member.status == 'active';
-
-    // Prefer display name, fall back to email, never show raw ID
-    final label = member.displayName.isNotEmpty
-        ? member.displayName
-        : member.email.isNotEmpty
-        ? member.email
+    final label = member.displayName.trim().isNotEmpty
+        ? member.displayName.trim()
         : 'Pending invitation';
-
-    final sublabel = member.displayName.isNotEmpty && member.email.isNotEmpty
-        ? member.email
-        : null;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: colorScheme.outline.withValues(alpha: 0.14),
-            width: 1,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: t.line, width: 1)),
       ),
       child: Row(
         children: [
-          // Status indicator
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isActive
-                  ? TerminalTheme.success
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
+          Container(width: 6, height: 6, color: isActive ? t.lime : t.muted),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TerminalTheme.display(
-                    size: 13,
-                    weight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (sublabel != null)
-                  Text(
-                    sublabel,
-                    style: TerminalTheme.display(
-                      size: 11,
-                      weight: FontWeight.w400,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-              ],
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: t.display(
+                size: 13,
+                weight: FontWeight.w700,
+                color: t.text,
+              ),
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            color: roleColor.withValues(alpha: 0.12),
-            child: Text(
-              member.role.toUpperCase(),
-              style: TerminalTheme.display(
-                size: 9,
-                weight: FontWeight.w800,
-                color: roleColor,
-                letterSpacing: 1.2,
-              ),
-            ),
+          TerminalStatusChip(
+            label: member.role,
+            color: roleColor,
+            fontSize: 9,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           ),
         ],
       ),
@@ -1416,9 +1295,8 @@ class _MemberRow extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════
-// Broadcast Tile
+// Broadcast Tiles
 // ═══════════════════════════════════════════════════════════
-
 class _HistoryTile extends StatelessWidget {
   final EmergencyBroadcast broadcast;
 
@@ -1426,79 +1304,62 @@ class _HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final initiatorName = broadcast.initiatorName ?? 'Admin';
+    final t = TerminalTheme.forContext(context);
+    final initiatorName = broadcast.initiatorName?.trim().isNotEmpty == true
+        ? broadcast.initiatorName!.trim()
+        : 'Admin';
     final ackCount = broadcast.acknowledgments.length;
     final dateStr =
-        "${broadcast.createdAt.day}/${broadcast.createdAt.month} ${broadcast.createdAt.hour}:${broadcast.createdAt.minute.toString().padLeft(2, '0')}";
+        '${broadcast.createdAt.day}/${broadcast.createdAt.month} ${broadcast.createdAt.hour}:${broadcast.createdAt.minute.toString().padLeft(2, '0')}';
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        border: Border.all(color: colorScheme.outline, width: 1.5),
-        boxShadow: const [],
-      ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colorScheme.outline.withValues(alpha: 0.08),
+              color: t.bg,
+              border: Border.all(color: t.line, width: 1),
             ),
-            child: Icon(
-              Icons.history,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              size: 16,
-            ),
+            child: Icon(Icons.history, color: t.muted, size: 16),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   broadcast.message,
-                  style: TerminalTheme.display(
-                    size: 13,
-                    weight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
-                  'By $initiatorName  ·  $dateStr',
-                  style: TerminalTheme.display(
+                  'By $initiatorName · $dateStr',
+                  style: t.mono(
                     size: 10,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    weight: FontWeight.w600,
-                    letterSpacing: 0.2,
+                    weight: FontWeight.w500,
+                    color: t.muted,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              border: Border.all(
-                color: colorScheme.outline.withValues(alpha: 0.2),
-              ),
-            ),
-            child: Text(
-              '$ackCount ACK',
-              style: TerminalTheme.display(
-                size: 9,
-                weight: FontWeight.w900,
-                color: Theme.of(context).colorScheme.onSurface,
-                letterSpacing: 0.5,
-              ),
-            ),
+          TerminalStatusChip(
+            label: '$ackCount ACK',
+            color: t.lime,
+            fontSize: 9,
           ),
         ],
       ),
@@ -1514,72 +1375,50 @@ class _BroadcastTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
+    final t = TerminalTheme.forContext(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: colorScheme.primary.withValues(alpha: 0.2),
-            width: 1,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: t.line, width: 1)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            color: colorScheme.primary,
-            size: 18,
-          ),
-          const SizedBox(width: 10),
+          Icon(Icons.warning_amber_rounded, color: t.error, size: 16),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   broadcast.message,
-                  style: TerminalTheme.display(
-                    size: 13,
+                  style: t.mono(
+                    size: 11.5,
                     weight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    height: 1.5,
+                    color: t.text,
+                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   broadcast.type.toUpperCase(),
-                  style: TerminalTheme.display(
+                  style: t.mono(
                     size: 9,
                     weight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    letterSpacing: 1.5,
+                    color: t.muted,
+                    letterSpacing: 0.8,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onAcknowledge,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: colorScheme.inverseSurface,
-                boxShadow: const [],
-              ),
-              child: Text(
-                'ACK',
-                style: TerminalTheme.display(
-                  size: 10,
-                  weight: FontWeight.w800,
-                  color: colorScheme.onInverseSurface,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ),
+          TerminalActionButton(
+            label: 'ACK',
+            background: t.error,
+            expand: false,
+            height: 32,
+            onPressed: onAcknowledge,
           ),
         ],
       ),
@@ -1588,15 +1427,15 @@ class _BroadcastTile extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════
-// Shared Dialog Shell
+// Shared Dialog Shell & Form Helpers
 // ═══════════════════════════════════════════════════════════
-class _NeoBrutalistDialog extends StatelessWidget {
+class _TerminalDialog extends StatelessWidget {
   final Color accentColor;
   final String title;
   final IconData titleIcon;
   final Widget child;
 
-  const _NeoBrutalistDialog({
+  const _TerminalDialog({
     required this.accentColor,
     required this.title,
     required this.titleIcon,
@@ -1605,54 +1444,51 @@ class _NeoBrutalistDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
 
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Container(
         decoration: BoxDecoration(
-          color: colorScheme.surface,
-          border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: const [],
+          color: t.panel,
+          border: Border.all(color: accentColor, width: 1.5),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
             Container(
               width: double.infinity,
-              color: colorScheme.inverseSurface,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              color: accentColor,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               child: Row(
                 children: [
-                  Icon(
-                    titleIcon,
-                    color: colorScheme.onInverseSurface,
-                    size: 16,
-                  ),
+                  Icon(titleIcon, color: terminalInkOn(accentColor), size: 16),
                   const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: TerminalTheme.display(
-                      size: 15,
-                      weight: FontWeight.w700,
-                      color: colorScheme.onInverseSurface,
-                      letterSpacing: 1.8,
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w800,
+                        color: terminalInkOn(accentColor),
+                        letterSpacing: 0.9,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            // Body
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.of(context).size.height * 0.65,
               ),
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Padding(padding: const EdgeInsets.all(20), child: child),
+                padding: const EdgeInsets.all(16),
+                child: child,
               ),
             ),
           ],
@@ -1662,155 +1498,64 @@ class _NeoBrutalistDialog extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// Shared form helpers
-// ═══════════════════════════════════════════════════════════
 class _InputLabel extends StatelessWidget {
   final String label;
   const _InputLabel(this.label);
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Text(
       label,
-      style: TerminalTheme.display(
+      style: t.mono(
         size: 10,
         weight: FontWeight.w800,
-        color: Theme.of(context).colorScheme.onSurface,
-        letterSpacing: 2,
+        color: t.muted,
+        letterSpacing: 0.9,
       ),
     );
   }
 }
 
-class _NeoTextField extends StatelessWidget {
+class _TerminalTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
   final int maxLines;
-  final Color? focusBorderColor;
 
-  const _NeoTextField({
+  const _TerminalTextField({
     required this.controller,
     required this.hint,
     this.maxLines = 1,
-    this.focusBorderColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
+    final t = TerminalTheme.forContext(context);
     return TextField(
       controller: controller,
       autofocus: maxLines == 1,
       maxLines: maxLines,
-      style: TerminalTheme.display(
-        size: 14,
-        weight: FontWeight.w500,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
+      style: t.mono(size: 12.5, weight: FontWeight.w600, color: t.text),
       decoration: InputDecoration(
         filled: true,
-        fillColor: colorScheme.surfaceContainer,
+        fillColor: t.card,
         hintText: hint,
-        hintStyle: TerminalTheme.display(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          size: 13,
-        ),
+        hintStyle: t.mono(size: 12, weight: FontWeight.w500, color: t.muted),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: colorScheme.outline, width: 2),
+          borderSide: BorderSide(color: t.line, width: 1.5),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: colorScheme.outline, width: 2),
+          borderSide: BorderSide(color: t.line, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: focusBorderColor ?? colorScheme.primary,
-            width: 2,
-          ),
+          borderSide: BorderSide(color: t.lime, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 11,
-        ),
-      ),
-    );
-  }
-}
-
-class _NeoFilledButton extends StatelessWidget {
-  final String label;
-  final Color color;
-  final Color? textColor;
-  final VoidCallback onTap;
-
-  const _NeoFilledButton({
-    required this.label,
-    required this.color,
-    this.textColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: color,
-          border: Border.all(color: colorScheme.outline, width: 1.5),
-          boxShadow: const [],
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TerminalTheme.display(
-            size: 11,
-            weight: FontWeight.w800,
-            color: textColor ?? colorScheme.onInverseSurface,
-            letterSpacing: 1.5,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NeoOutlineButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _NeoOutlineButton({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainer,
-          border: Border.fromBorderSide(
-            BorderSide(color: colorScheme.outline, width: 1.5),
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TerminalTheme.display(
-            size: 11,
-            weight: FontWeight.w700,
-            color: Theme.of(context).colorScheme.onSurface,
-            letterSpacing: 1.5,
-          ),
         ),
       ),
     );

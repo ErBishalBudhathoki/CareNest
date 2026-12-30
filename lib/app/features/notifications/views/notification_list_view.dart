@@ -1,245 +1,589 @@
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/notifications/models/notification_model.dart';
+import 'package:carenest/app/features/notifications/providers/notification_provider.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/notifications/providers/notification_provider.dart';
-import '../widgets/bauhaus_notification_card.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
-class NotificationListView extends ConsumerStatefulWidget {
+class NotificationListView extends StatelessWidget {
   const NotificationListView({super.key});
 
   @override
-  ConsumerState<NotificationListView> createState() =>
-      _NotificationListViewState();
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: const _NotificationListViewBody(),
+    );
+  }
 }
 
-class _NotificationListViewState extends ConsumerState<NotificationListView>
-    with TickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
+class _NotificationListViewBody extends ConsumerStatefulWidget {
+  const _NotificationListViewBody();
 
   @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
+  ConsumerState<_NotificationListViewBody> createState() =>
+      _NotificationListViewBodyState();
+}
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
+class _NotificationListViewBodyState
+    extends ConsumerState<_NotificationListViewBody> {
+  int _filterIndex = 0;
 
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _animationController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-
-    _animationController.forward();
+  bool _isAlertType(String? type) {
+    final normalized = (type ?? '').toLowerCase();
+    return normalized == 'warning' ||
+        normalized == 'error' ||
+        normalized == 'alert' ||
+        normalized == 'incident' ||
+        normalized == 'compliance';
   }
 
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
+  List<NotificationModel> _filteredNotifications(
+    List<NotificationModel> items,
+  ) {
+    switch (_filterIndex) {
+      case 1:
+        return items.where((n) => !n.isRead).toList();
+      case 2:
+        return items.where((n) => _isAlertType(n.type)).toList();
+      default:
+        return items;
+    }
+  }
+
+  Color _typeAccent(TerminalThemeContext t, String? type) {
+    switch ((type ?? '').toLowerCase()) {
+      case 'timer':
+      case 'success':
+      case 'milestone':
+        return t.lime;
+      case 'message':
+      case 'roster':
+      case 'schedule':
+        return t.cobalt;
+      case 'warning':
+      case 'alert':
+      case 'incident':
+      case 'compliance':
+        return t.orange;
+      case 'error':
+        return t.error;
+      default:
+        return t.cobalt;
+    }
+  }
+
+  IconData _typeIcon(String? type) {
+    switch ((type ?? '').toLowerCase()) {
+      case 'timer':
+        return Icons.timer_outlined;
+      case 'message':
+        return Icons.message_outlined;
+      case 'warning':
+      case 'alert':
+      case 'incident':
+        return Icons.warning_amber_rounded;
+      case 'error':
+        return Icons.error_outline_rounded;
+      case 'roster':
+      case 'schedule':
+        return Icons.swap_horiz_rounded;
+      case 'compliance':
+      case 'milestone':
+        return Icons.verified_outlined;
+      default:
+        return Icons.notifications_none_rounded;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final notificationState = ref.watch(notificationProvider);
     final notificationNotifier = ref.read(notificationProvider.notifier);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            _buildHeader(context, notificationState, notificationNotifier),
-
-            // Notification List
-            Expanded(
-              child: _buildNotificationList(
-                notificationState,
-                notificationNotifier,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.notificationsTitle,
+        subtitle: notificationState.unreadCount > 0
+            ? l10n.notificationsUnreadCount(notificationState.unreadCount)
+            : null,
+        centerTitle: false,
+        actions: [
+          if (notificationState.notifications.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: InkWell(
+                onTap: notificationState.hasUnreadNotifications
+                    ? () => notificationNotifier.markAllAsRead()
+                    : null,
+                child: Tooltip(
+                  message: l10n.markAllRead,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: notificationState.hasUnreadNotifications
+                          ? Colors.transparent
+                          : t.onPrimary.withValues(alpha: 0.08),
+                      border: Border.all(
+                        color: notificationState.hasUnreadNotifications
+                            ? t.onPrimary
+                            : t.onPrimary.withValues(alpha: 0.35),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Text(
+                      'MARK READ',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: notificationState.hasUnreadNotifications
+                            ? t.onPrimary
+                            : t.onPrimary.withValues(alpha: 0.45),
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: () =>
+                  _showClearAllDialog(context, notificationNotifier),
+              tooltip: l10n.clearAll,
+              icon: Icon(
+                Icons.delete_sweep_outlined,
+                color: t.onPrimary,
+                size: 20,
               ),
             ),
           ],
-        ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildHeader(
-    BuildContext context,
-    NotificationState state,
-    NotificationNotifier notifier,
-  ) {
-    final l10n = AppLocalizations.of(context)!;
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: SlideTransition(
-        position: _slideAnimation,
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border(
-              bottom: BorderSide(
-                color: Theme.of(context).colorScheme.outline,
-                width: 1,
-              ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+            child: TerminalFilterBar(
+              labels: const ['ALL', 'UNREAD', 'ALERTS'],
+              selectedIndex: _filterIndex,
+              onSelected: (index) => setState(() => _filterIndex = index),
             ),
           ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  // Back button
-                  BauhausIconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icons.arrow_back,
-                    variant: BauhausActionVariant.ghost,
-                    isSmall: true,
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-
-                  // Title
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.notificationsTitle,
-                          style: TerminalTheme.textTheme(
-                            context,
-                          ).headlineSmall,
-                        ),
-                        if (state.unreadCount > 0)
-                          Text(
-                            l10n.notificationsUnreadCount(state.unreadCount),
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
-                                ?.copyWith(
-                                  color: TerminalTheme.primary,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                      ],
-                    ),
-                  ),
-
-                  // Actions
-                  if (state.notifications.isNotEmpty) ...[
-                    // Mark all as read
-                    BauhausIconButton(
-                      onPressed: state.hasUnreadNotifications
-                          ? () => notifier.markAllAsRead()
-                          : null,
-                      icon: Icons.done_all,
-                      variant: state.hasUnreadNotifications
-                          ? BauhausActionVariant.primary
-                          : BauhausActionVariant.neutral,
-                      isSmall: true,
-                      tooltip: AppLocalizations.of(context)!.markAllRead,
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    // Clear all
-                    BauhausIconButton(
-                      onPressed: () => _showClearAllDialog(context, notifier),
-                      icon: Icons.delete_sweep_outlined,
-                      variant: BauhausActionVariant.danger,
-                      isSmall: true,
-                      tooltip: AppLocalizations.of(context)!.clearAll,
-                    ),
-                  ],
-                ],
-              ),
-            ],
+          Expanded(
+            child: _buildBody(
+              context,
+              t,
+              l10n,
+              notificationState,
+              notificationNotifier,
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildNotificationList(
+  Widget _buildBody(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
     NotificationState state,
     NotificationNotifier notifier,
   ) {
-    final l10n = AppLocalizations.of(context)!;
     if (state.isLoading) {
       return Center(
-        child: BauhausLoadingState(message: l10n.notificationsLoading),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: TerminalPanel(
+            stripeColor: t.lime,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: t.lime,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Flexible(
+                  child: Text(
+                    l10n.notificationsLoading.toUpperCase(),
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: t.text,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
 
     if (state.error != null) {
-      return BauhausErrorState(
-        title: l10n.notificationsLoadError,
-        message: l10n.errorGenericMessage,
-        onRetry: () => notifier.refresh(),
-        retryText: l10n.retry,
-      );
-    }
-
-    if (state.notifications.isEmpty) {
-      return FadeTransition(
-        opacity: _fadeAnimation,
-        child: BauhausEmptyState(
-          title: l10n.notificationsEmptyTitle,
-          message: l10n.notificationsEmptyMessage,
-          icon: Icons.notifications_off_outlined,
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TerminalNoticeBanner(
+                label: l10n.notificationsLoadError,
+                message: l10n.errorGenericMessage,
+                isError: true,
+              ),
+              const SizedBox(height: 12),
+              TerminalActionButton(
+                label: l10n.retry,
+                icon: Icons.refresh,
+                onPressed: () => notifier.refresh(),
+              ),
+            ],
+          ),
         ),
       );
     }
 
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: RefreshIndicator(
-        onRefresh: () async => notifier.refresh(),
-        color: TerminalTheme.primary,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        child: ListView.builder(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          itemCount: state.notifications.length,
-          itemBuilder: (context, index) {
-            final notification = state.notifications[index];
-            return TweenAnimationBuilder<double>(
-              duration: Duration(milliseconds: 300 + (index * 50)),
-              tween: Tween(begin: 0.0, end: 1.0),
-              builder: (context, value, child) {
-                return Transform.translate(
-                  offset: Offset(0, 20 * (1 - value)),
-                  child: Opacity(
-                    opacity: value,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: BauhausNotificationCard(
-                        notification: notification,
-                        onTap: () {
-                          if (!notification.isRead) {
-                            notifier.markAsRead(notification.id);
-                          }
-                          // Add navigation logic if expanded
-                        },
-                        onMarkRead: !notification.isRead
-                            ? () => notifier.markAsRead(notification.id)
-                            : null,
-                        onDelete: () =>
-                            notifier.deleteNotification(notification.id),
-                      ),
+    if (state.notifications.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: TerminalPanel(
+            stripeColor: t.line,
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.panel,
+                    border: Border.all(color: t.line, width: 1.5),
+                  ),
+                  child: Icon(
+                    Icons.notifications_off_outlined,
+                    size: 24,
+                    color: t.muted,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.notificationsEmptyTitle.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: t.display(
+                    size: 15,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.notificationsEmptyMessage,
+                  textAlign: TextAlign.center,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final filtered = _filteredNotifications(state.notifications);
+    if (filtered.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: TerminalPanel(
+            stripeColor: t.cobalt,
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.filter_list_off, size: 28, color: t.muted),
+                const SizedBox(height: 10),
+                Text(
+                  _filterIndex == 1
+                      ? 'NO UNREAD NOTIFICATIONS'
+                      : 'NO ACTIVE ALERTS',
+                  textAlign: TextAlign.center,
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TerminalActionButton(
+                  label: 'SHOW ALL',
+                  outlined: true,
+                  expand: false,
+                  height: 36,
+                  onPressed: () => setState(() => _filterIndex = 0),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () async => notifier.refresh(),
+      color: t.lime,
+      backgroundColor: t.panel,
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+        itemCount: filtered.length,
+        itemBuilder: (context, index) {
+          final notification = filtered[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildNotificationCard(
+              context,
+              t,
+              l10n,
+              notification,
+              notifier,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildNotificationCard(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    NotificationModel notification,
+    NotificationNotifier notifier,
+  ) {
+    final accent = _typeAccent(t, notification.type);
+    final icon = _typeIcon(notification.type);
+    final isUnread = !notification.isRead;
+    final contentLabel =
+        '${notification.title}. ${notification.body}. '
+        '${isUnread ? l10n.notificationsUnreadCount(1) : l10n.notificationsRead}. '
+        '${notification.timeAgo}';
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          if (isUnread) {
+            notifier.markAsRead(notification.id);
+          }
+        },
+        child: TerminalPanel(
+          color: t.card,
+          borderColor: t.line,
+          borderWidth: 1,
+          stripeColor: accent,
+          padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: t.isLight ? 0.12 : 0.1),
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.7),
+                      width: 1.5,
                     ),
                   ),
-                );
-              },
-            );
-          },
+                  child: Icon(icon, color: accent, size: 20),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  label: contentLabel,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ExcludeSemantics(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                notification.title.toUpperCase(),
+                                style: t.display(
+                                  size: 14,
+                                  weight: FontWeight.w800,
+                                  color: t.text,
+                                  letterSpacing: 0.3,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  notification.timeAgo.toUpperCase(),
+                                  style: t.mono(
+                                    size: 10,
+                                    weight: FontWeight.w700,
+                                    color: t.muted,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                if (isUnread) ...[
+                                  const SizedBox(width: 6),
+                                  Container(width: 6, height: 6, color: accent),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      ExcludeSemantics(
+                        child: Text(
+                          notification.body,
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w500,
+                            color: t.muted,
+                            height: 1.38,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          if (isUnread)
+                            TerminalStatusChip(
+                              label: 'UNREAD',
+                              color: accent,
+                              fontSize: 8.5,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                            )
+                          else
+                            TerminalStatusChip(
+                              label: l10n.notificationsRead,
+                              color: t.muted,
+                              fontSize: 8.5,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                            ),
+                          const Spacer(),
+                          SizedBox(
+                            height: 24,
+                            width: 28,
+                            child: PopupMenuButton<String>(
+                              padding: EdgeInsets.zero,
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).showMenuTooltip,
+                              icon: Icon(
+                                Icons.more_horiz,
+                                color: t.muted,
+                                size: 18,
+                              ),
+                              color: t.panel,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.zero,
+                                side: BorderSide(color: t.line, width: 1.5),
+                              ),
+                              onSelected: (value) {
+                                if (value == 'read' && isUnread) {
+                                  notifier.markAsRead(notification.id);
+                                }
+                                if (value == 'delete') {
+                                  notifier.deleteNotification(notification.id);
+                                }
+                              },
+                              itemBuilder: (context) => [
+                                if (isUnread)
+                                  PopupMenuItem(
+                                    value: 'read',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.check,
+                                          color: t.lime,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          l10n.notificationsMarkAsRead,
+                                          style: t.mono(
+                                            size: 11,
+                                            weight: FontWeight.w700,
+                                            color: t.text,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.delete_outline,
+                                        color: t.error,
+                                        size: 16,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        l10n.notificationsDelete,
+                                        style: t.mono(
+                                          size: 11,
+                                          weight: FontWeight.w700,
+                                          color: t.error,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -249,49 +593,65 @@ class _NotificationListViewState extends ConsumerState<NotificationListView>
     BuildContext context,
     NotificationNotifier notifier,
   ) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => Dialog(
+      builder: (dialogContext) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        child: BauhausCard(
-          padding: const EdgeInsets.all(BauhausDesign.space6),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.error,
+          borderWidth: 1.5,
+          stripeColor: t.error,
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.clearAllNotifications,
-                style: TerminalTheme.textTheme(context).headlineSmall,
-                textAlign: TextAlign.center,
+                l10n.clearAllNotifications.toUpperCase(),
+                style: t.display(
+                  size: 16,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 0.4,
+                ),
               ),
-              const SizedBox(height: BauhausDesign.space4),
+              const SizedBox(height: 10),
               Text(
                 l10n.clearAllNotificationsConfirm,
-                style: TerminalTheme.textTheme(context).bodyMedium,
-                textAlign: TextAlign.center,
+                style: t.mono(
+                  size: 11.5,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
+                ),
               ),
-              const SizedBox(height: BauhausDesign.space6),
+              const SizedBox(height: 18),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Expanded(
-                    child: BauhausActionButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      text: l10n.cancel,
-                      variant: BauhausActionVariant.secondary,
+                    child: TerminalActionButton(
+                      label: l10n.cancel,
+                      outlined: true,
+                      height: 40,
+                      onPressed: () => Navigator.of(dialogContext).pop(),
                     ),
                   ),
-                  const SizedBox(width: BauhausDesign.space4),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: BauhausActionButton(
+                    child: TerminalActionButton(
+                      label: l10n.clearAll,
+                      background: t.error,
+                      height: 40,
                       onPressed: () {
                         notifier.clearAllNotifications();
-                        Navigator.of(context).pop();
+                        Navigator.of(dialogContext).pop();
                       },
-                      text: l10n.clearAll,
-                      variant: BauhausActionVariant.danger,
                     ),
                   ),
                 ],

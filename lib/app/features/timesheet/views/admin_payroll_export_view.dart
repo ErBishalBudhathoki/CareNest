@@ -1,32 +1,48 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/documents/services/document_send_service.dart';
 import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
 import '../utils/payroll_export_period.dart';
 import '../viewmodels/payroll_export_viewmodel.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
-class AdminPayrollExportView extends ConsumerStatefulWidget {
+class AdminPayrollExportView extends StatelessWidget {
   final String organizationId;
 
   const AdminPayrollExportView({super.key, required this.organizationId});
 
   @override
-  ConsumerState<AdminPayrollExportView> createState() =>
-      _AdminPayrollExportViewState();
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: _AdminPayrollExportViewBody(organizationId: organizationId),
+    );
+  }
 }
 
-class _AdminPayrollExportViewState
-    extends ConsumerState<AdminPayrollExportView> {
+class _AdminPayrollExportViewBody extends ConsumerStatefulWidget {
+  final String organizationId;
+
+  const _AdminPayrollExportViewBody({required this.organizationId});
+
+  @override
+  ConsumerState<_AdminPayrollExportViewBody> createState() =>
+      _AdminPayrollExportViewBodyState();
+}
+
+class _AdminPayrollExportViewBodyState
+    extends ConsumerState<_AdminPayrollExportViewBody> {
+  static const _frequencies = ['weekly', 'fortnightly', 'monthly'];
+
   PayrollExportPreset _preset = PayrollExportPreset.thisFortnight;
   late DateTime _startDate;
   late DateTime _endDate;
@@ -68,282 +84,302 @@ class _AdminPayrollExportViewState
     bool neutral = false,
   }) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
     debugPrint('[PAYROLL] snack: $message');
+    final bg = isError ? t.error : (neutral ? t.card : t.lime);
+    final fg = terminalInkOn(bg);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? TerminalTheme.error
-            : neutral
-            ? Theme.of(context).colorScheme.inverseSurface
-            : TerminalTheme.success,
+        backgroundColor: bg,
+        content: Text(
+          message,
+          style: t.mono(size: 12, weight: FontWeight.w700, color: fg),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final asyncState = ref.watch(payrollExportViewModelProvider);
     final state = asyncState.value ?? const PayrollExportsState();
-    final colorScheme = Theme.of(context).colorScheme;
+    final locale = AppLocalizations.of(context)!.localeName;
+    final currency = NumberFormat.currency(
+      locale: 'en_AU',
+      symbol: r'$',
+      decimalDigits: 0,
+    );
+    final latest = state.exports.isNotEmpty ? state.exports.first : null;
+    final totalWorkers = latest?.summary.employees ?? 0;
+    final totalHours = latest?.summary.totalHours ?? 0;
+    final totalGross = latest?.summary.totalGrossPay ?? 0;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'PAYROLL EXPORT',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(color: colorScheme.onSurface, width: 2),
-        ),
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
-        ),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () =>
-            ref.read(payrollExportViewModelProvider.notifier).reload(),
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(BauhausDesign.space6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Select Pay Period',
-                style: TerminalTheme.textTheme(context).headlineMedium,
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Text(
-                'Choose the pay period, frequency, pay date and file format. '
-                'The export includes SCHADS hours and penalties, allowances, '
-                'gross, PAYG tax, super, leave, YTD and shift anomalies.',
-                style: TerminalTheme.textTheme(context).bodyMedium,
-              ),
-              const SizedBox(height: BauhausDesign.space5),
-
-              Wrap(
-                spacing: BauhausDesign.space2,
-                runSpacing: BauhausDesign.space2,
-                children: [
-                  _presetChip('THIS WEEK', PayrollExportPreset.thisWeek),
-                  _presetChip('LAST WEEK', PayrollExportPreset.lastWeek),
-                  _presetChip(
-                    'THIS FORTNIGHT',
-                    PayrollExportPreset.thisFortnight,
-                  ),
-                  _presetChip(
-                    'LAST FORTNIGHT',
-                    PayrollExportPreset.lastFortnight,
-                  ),
-                  _presetChip('THIS MONTH', PayrollExportPreset.thisMonth),
-                  _presetChip('LAST MONTH', PayrollExportPreset.lastMonth),
-                  _presetChip('CUSTOM', PayrollExportPreset.custom),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space5),
-
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space5),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'Payroll export',
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  border: Border.all(color: colorScheme.outline, width: 2),
-                  boxShadow: const [],
+                  color: t.isLight ? t.panel : Colors.transparent,
+                  border: Border.all(color: t.onPrimary, width: 1),
                 ),
+                child: Text(
+                  'NDIS // SCHADS',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.isLight ? t.text : t.onPrimary,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: RefreshIndicator(
+              color: t.lime,
+              backgroundColor: t.panel,
+              onRefresh: () =>
+                  ref.read(payrollExportViewModelProvider.notifier).reload(),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildDateSelector(
-                      context,
-                      label: 'START DATE',
-                      date: _startDate,
-                      onTap: () => _selectDate(context, true),
+                    TerminalContextBanner(
+                      label:
+                          'PAY PERIOD // ${DateFormat('dd MMM', locale).format(_startDate)} – ${DateFormat('dd MMM yyyy', locale).format(_endDate)}',
+                      title: '${_frequency.toUpperCase()} · SCHADS AWARD',
+                      subtitle:
+                          'Pay date ${DateFormat('dd MMM yyyy', locale).format(_payDate)} · Includes penalties, allowances, PAYG, super, leave, YTD and anomalies.',
+                      accent: t.lime,
                     ),
-                    const SizedBox(height: BauhausDesign.space4),
-                    Icon(Icons.arrow_downward, color: colorScheme.onSurface),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildDateSelector(
-                      context,
-                      label: 'END DATE',
-                      date: _endDate,
-                      onTap: () => _selectDate(context, false),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _presetChip(
+                          t,
+                          'THIS WEEK',
+                          PayrollExportPreset.thisWeek,
+                        ),
+                        _presetChip(
+                          t,
+                          'LAST WEEK',
+                          PayrollExportPreset.lastWeek,
+                        ),
+                        _presetChip(
+                          t,
+                          'THIS FORTNIGHT',
+                          PayrollExportPreset.thisFortnight,
+                        ),
+                        _presetChip(
+                          t,
+                          'LAST FORTNIGHT',
+                          PayrollExportPreset.lastFortnight,
+                        ),
+                        _presetChip(
+                          t,
+                          'THIS MONTH',
+                          PayrollExportPreset.thisMonth,
+                        ),
+                        _presetChip(
+                          t,
+                          'LAST MONTH',
+                          PayrollExportPreset.lastMonth,
+                        ),
+                        _presetChip(t, 'CUSTOM', PayrollExportPreset.custom),
+                      ],
                     ),
-                    const SizedBox(height: BauhausDesign.space4),
-                    Divider(color: colorScheme.outline, thickness: 1.5),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildDateSelector(
-                      context,
-                      label: 'PAY DATE',
-                      date: _payDate,
-                      onTap: () => _selectPayDate(context),
+                    const SizedBox(height: 12),
+                    TerminalPanel(
+                      color: t.card,
+                      borderColor: t.line,
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildDateSelector(
+                                  context,
+                                  label: 'START DATE',
+                                  date: _startDate,
+                                  onTap: () => _selectDate(context, true),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildDateSelector(
+                                  context,
+                                  label: 'END DATE',
+                                  date: _endDate,
+                                  onTap: () => _selectDate(context, false),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          _buildDateSelector(
+                            context,
+                            label: 'PAY DATE',
+                            date: _payDate,
+                            onTap: () => _selectPayDate(context),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(height: 18),
+                    const TerminalSectionBar(
+                      title: '01 // Pay frequency',
+                      trailing: 'SELECT 1',
+                    ),
+                    const SizedBox(height: 10),
+                    TerminalFilterBar(
+                      labels: const ['WEEKLY', 'FORTNIGHTLY', 'MONTHLY'],
+                      selectedIndex: _frequencies
+                          .indexOf(_frequency)
+                          .clamp(0, 2),
+                      onSelected: (index) =>
+                          setState(() => _frequency = _frequencies[index]),
+                    ),
+                    const SizedBox(height: 18),
+                    const TerminalSectionBar(
+                      title: '02 // Export format',
+                      trailing: 'SELECT 1',
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _formatChip(
+                            t,
+                            'standard',
+                            'STANDARD CSV',
+                            'Full payroll detail (47 cols)',
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _formatChip(
+                            t,
+                            'quickbooks',
+                            'QUICKBOOKS CSV',
+                            'Employee · Pay · Hours · Rate',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    if (latest != null) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TerminalKpiTile(
+                              label: 'Workers',
+                              value: '$totalWorkers',
+                              accent: t.line,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TerminalKpiTile(
+                              label: 'Hours',
+                              value: '${totalHours.toStringAsFixed(1)}h',
+                              accent: t.line,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TerminalKpiTile(
+                              label: 'Gross',
+                              value: currency.format(totalGross),
+                              accent: t.lime,
+                              valueColor: t.lime,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    const TerminalNoticeBanner(
+                      label: 'INFO',
+                      isError: false,
+                      message:
+                          'Anomalies flag shift issues (over 12h, missing break, short turnaround) for review before paying — they never change pay.',
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TerminalSectionBar(
+                            title: '03 // Generated payroll',
+                            trailing: '${state.exports.length} FILES',
+                          ),
+                        ),
+                        if (asyncState.isLoading && state.exports.isEmpty) ...[
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: t.lime,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (state.exports.isEmpty && !asyncState.isLoading)
+                      TerminalPanel(
+                        color: t.card,
+                        borderColor: t.line,
+                        padding: const EdgeInsets.all(20),
+                        child: Text(
+                          'No payroll exports yet. Generate one below and it will be listed here to download or share.',
+                          style: t.mono(
+                            size: 11.5,
+                            weight: FontWeight.w500,
+                            color: t.muted,
+                            height: 1.4,
+                          ),
+                        ),
+                      )
+                    else
+                      for (final record in state.exports) ...[
+                        _buildExportCard(context, record),
+                        const SizedBox(height: 12),
+                      ],
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
-              const SizedBox(height: BauhausDesign.space5),
-
-              Text(
-                'PAY FREQUENCY',
-                style: TerminalTheme.display(
-                  size: 11,
-                  weight: FontWeight.w800,
-                  letterSpacing: 0.6,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Row(
-                children: [
-                  Expanded(child: _frequencyChip('weekly', 'WEEKLY')),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(child: _frequencyChip('fortnightly', 'FORTNIGHTLY')),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(child: _frequencyChip('monthly', 'MONTHLY')),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space5),
-
-              Text(
-                'FILE FORMAT',
-                style: TerminalTheme.display(
-                  size: 11,
-                  weight: FontWeight.w800,
-                  letterSpacing: 0.6,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Row(
-                children: [
-                  Expanded(
-                    child: _formatChip(
-                      'standard',
-                      'STANDARD CSV',
-                      'Full payroll detail (47 columns)',
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: _formatChip(
-                      'quickbooks',
-                      'QUICKBOOKS CSV',
-                      'Employee · Pay Type · Hours · Rate · Amount',
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space6),
-
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: TerminalTheme.info,
-                    foregroundColor: BauhausDesign.readableOnColor(
-                      TerminalTheme.info,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        BauhausDesign.radiusSm,
-                      ),
-                      side: BorderSide(color: colorScheme.outline, width: 2),
-                    ),
-                    elevation: 0,
-                  ),
-                  onPressed: state.isGenerating
-                      ? null
-                      : () => _generateExport(),
-                  child: state.isGenerating
-                      ? CircularProgressIndicator(
-                          color: BauhausDesign.readableOnColor(
-                            TerminalTheme.info,
-                          ),
-                        )
-                      : Text(
-                          'GENERATE PAYROLL CSV',
-                          style: TerminalTheme.display(
-                            size: 18,
-                            weight: FontWeight.bold,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space6),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'GENERATED PAYROLL',
-                      style: TerminalTheme.display(
-                        size: 17,
-                        weight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  if (asyncState.isLoading && state.exports.isEmpty)
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space1),
-              Text(
-                'Anomalies flag shift issues (over 12h, missing break, short '
-                'turnaround) for review before paying — they never change pay.',
-                style: TerminalTheme.display(
-                  size: 10,
-                  weight: FontWeight.w600,
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.35,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              if (state.exports.isEmpty && !asyncState.isLoading)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(BauhausDesign.space5),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    border: Border.all(color: colorScheme.outline, width: 2),
-                  ),
-                  child: Text(
-                    'No payroll exports yet. Generate one above and it will '
-                    'be listed here to download or share.',
-                    style: TerminalTheme.display(
-                      size: 12,
-                      weight: FontWeight.w600,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              else
-                for (final record in state.exports) ...[
-                  _buildExportCard(context, record),
-                  const SizedBox(height: BauhausDesign.space3),
-                ],
-              const SizedBox(height: BauhausDesign.space6),
-            ],
+            ),
           ),
-        ),
+          TerminalBottomActionBar(
+            child: TerminalActionButton(
+              label: 'GENERATE PAYROLL CSV',
+              icon: Icons.arrow_forward,
+              isLoading: state.isGenerating,
+              height: 50,
+              onPressed: state.isGenerating ? null : _generateExport,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -449,36 +485,66 @@ class _AdminPayrollExportViewState
   }
 
   Future<void> _deleteExport(PayrollExportRecord record) async {
-    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: colorScheme.surface,
-        title: Text(
-          'Delete payroll export?',
-          style: TerminalTheme.textTheme(context).titleLarge,
-        ),
-        content: Text(
-          '${record.filename} will be removed from Generated Payroll.',
-          style: TerminalTheme.textTheme(context).bodyMedium,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(
-              AppLocalizations.of(context)!.cancelButton,
-              style: TextStyle(color: colorScheme.onSurfaceVariant),
+      builder: (dialogContext) {
+        final dt = TerminalTheme.forContext(dialogContext);
+        return Dialog(
+          backgroundColor: dt.panel,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+            side: BorderSide(color: dt.error, width: 1.5),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TerminalSectionBar(
+                  title: 'Delete payroll export?',
+                  accent: dt.error,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${record.filename} will be removed from Generated Payroll.',
+                  style: dt.mono(
+                    size: 11.5,
+                    weight: FontWeight.w500,
+                    color: dt.text,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.cancelButton,
+                        outlined: true,
+                        uppercase: false,
+                        height: 42,
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.deleteButton,
+                        background: dt.error,
+                        uppercase: false,
+                        height: 42,
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              AppLocalizations.of(context)!.deleteButton,
-              style: const TextStyle(color: TerminalTheme.error),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
     if (confirmed != true || _actionBusy) return;
     setState(() => _actionBusy = true);
@@ -497,242 +563,217 @@ class _AdminPayrollExportViewState
   }
 
   Widget _buildExportCard(BuildContext context, PayrollExportRecord record) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final currency = NumberFormat.currency(locale: 'en_AU', symbol: '\$');
+    final t = TerminalTheme.forContext(context);
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
     final summary = record.summary;
     final isQuickBooks = record.format == 'quickbooks';
-    final headerColor = isQuickBooks
-        ? TerminalTheme.info
-        : TerminalTheme.secondary;
-    final headerInk = BauhausDesign.readableOnColor(headerColor);
+    final accent = isQuickBooks ? t.lime : t.cobalt;
     final created = record.createdAt == null
         ? ''
         : DateFormat('dd MMM yyyy, HH:mm').format(record.createdAt!.toLocal());
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [],
-      ),
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: BoxDecoration(
-              color: headerColor,
-              border: Border(
-                bottom: BorderSide(
-                  color: BauhausDesign.readableOnColor(headerColor),
-                  width: 2,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  record.filename,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    height: 1.3,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: isQuickBooks ? 'QUICKBOOKS' : 'STANDARD',
+                color: accent,
+                filled: true,
+                fontSize: 9,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${record.periodStart} → ${record.periodEnd} · ${record.payFrequency.toUpperCase()} · PAY ${record.payDate}',
+            style: t.mono(size: 10, weight: FontWeight.w600, color: t.muted),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              color: t.bg,
+              border: Border.all(color: t.line, width: 1),
             ),
-            child: Row(
+            child: Column(
               children: [
-                Expanded(
-                  child: Text(
-                    record.filename,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.display(
-                      size: 12,
-                      weight: FontWeight.w800,
-                      color: headerInk,
-                    ),
-                  ),
+                _telemetryRow(t, 'EMPLOYEES', '${summary.employees}', t.text),
+                Divider(color: t.line, height: 1, thickness: 1),
+                _telemetryRow(
+                  t,
+                  'GROSS PAY',
+                  currency.format(summary.totalGrossPay),
+                  t.text,
                 ),
-                const SizedBox(width: BauhausDesign.space2),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: headerInk,
-                    border: Border.all(color: headerInk, width: 1.5),
-                  ),
-                  child: Text(
-                    isQuickBooks ? 'QUICKBOOKS' : 'STANDARD',
-                    style: TerminalTheme.display(
-                      size: 8,
-                      weight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: headerColor,
-                    ),
-                  ),
+                Divider(color: t.line, height: 1, thickness: 1),
+                _telemetryRow(
+                  t,
+                  'PAYG TAX',
+                  currency.format(summary.totalTax),
+                  t.muted,
+                ),
+                Divider(color: t.line, height: 1, thickness: 1),
+                _telemetryRow(
+                  t,
+                  'SUPERANNUATION',
+                  currency.format(summary.totalSuper),
+                  t.lime,
+                ),
+                Divider(color: t.line, height: 1, thickness: 1),
+                _telemetryRow(
+                  t,
+                  'NET PAY',
+                  currency.format(summary.totalNetPay),
+                  t.lime,
                 ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${record.periodStart} → ${record.periodEnd} · '
-                  '${record.payFrequency} · pay ${record.payDate}',
-                  style: TerminalTheme.display(
-                    size: 11,
-                    weight: FontWeight.w700,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${summary.employees} employee(s) · '
-                  'Gross ${currency.format(summary.totalGrossPay)} · '
-                  'PAYG ${currency.format(summary.totalTax)} · '
-                  'Super ${currency.format(summary.totalSuper)} · '
-                  'Net ${currency.format(summary.totalNetPay)}',
-                  style: TerminalTheme.display(
-                    size: 11,
-                    weight: FontWeight.w600,
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.35,
-                  ),
-                ),
-                if (summary.anomalies > 0) ...[
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.warning,
-                      border: Border.all(
-                        color: TerminalTheme.textDark,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      '${summary.anomalies} shift anomal'
-                      '${summary.anomalies == 1 ? 'y' : 'ies'} — review '
-                      'before paying',
-                      style: TerminalTheme.display(
-                        size: 9,
-                        weight: FontWeight.w800,
-                        color: TerminalTheme.textDark,
-                      ),
-                    ),
-                  ),
-                ],
-                if (created.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Generated $created',
-                    style: TerminalTheme.display(
-                      size: 10,
-                      weight: FontWeight.w600,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: BauhausDesign.space3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _actionButton(
-                        context,
-                        icon: Icons.download_rounded,
-                        label: 'DOWNLOAD',
-                        onTap: _downloadingId == null
-                            ? () => _downloadExport(record)
-                            : null,
-                        loading: _downloadingId == record.id,
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: _actionButton(
-                        context,
-                        icon: Icons.share_rounded,
-                        label: 'SHARE',
-                        onTap: () => _shareExport(record),
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: _actionButton(
-                        context,
-                        icon: Icons.send_rounded,
-                        label: 'SEND',
-                        onTap: _sendingId == null
-                            ? () => _sendExport(record)
-                            : null,
-                        loading: _sendingId == record.id,
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    _actionButton(
-                      context,
-                      icon: Icons.delete_outline_rounded,
-                      label: '',
-                      onTap: () => _deleteExport(record),
-                      color: TerminalTheme.error,
-                    ),
-                  ],
-                ),
-              ],
+          if (summary.anomalies > 0) ...[
+            const SizedBox(height: 10),
+            TerminalStatusChip(
+              label:
+                  '${summary.anomalies} shift anomal${summary.anomalies == 1 ? 'y' : 'ies'} — review before paying',
+              color: t.orange,
+              filled: true,
+              fontSize: 9.5,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             ),
+          ],
+          if (created.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'GENERATED $created',
+              style: t.mono(size: 9.5, weight: FontWeight.w600, color: t.muted),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _cardActionButton(
+                  t,
+                  icon: Icons.download_rounded,
+                  label: 'DOWNLOAD',
+                  isLoading: _downloadingId == record.id,
+                  onPressed: _downloadingId == null
+                      ? () => _downloadExport(record)
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _cardActionButton(
+                  t,
+                  icon: Icons.share_rounded,
+                  label: 'SHARE',
+                  onPressed: () => _shareExport(record),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _cardActionButton(
+                  t,
+                  icon: Icons.send_rounded,
+                  label: 'SEND',
+                  isLoading: _sendingId == record.id,
+                  onPressed: _sendingId == null
+                      ? () => _sendExport(record)
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => _deleteExport(record),
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: t.error, width: 1.5),
+                    ),
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 17,
+                      color: t.error,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _actionButton(
-    BuildContext context, {
+  Widget _cardActionButton(
+    TerminalThemeContext t, {
     required IconData icon,
     required String label,
-    required VoidCallback? onTap,
-    Color? color,
-    bool loading = false,
+    required VoidCallback? onPressed,
+    bool isLoading = false,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final fg = color ?? colorScheme.onSurface;
-    final enabled = onTap != null;
+    final enabled = onPressed != null && !isLoading;
+    final fg = enabled ? t.text : t.muted;
     return Material(
-      color: colorScheme.surface,
+      color: t.bg,
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onPressed : null,
         child: Container(
-          height: 40,
-          padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 10 : 8),
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outline, width: 1.5),
+            border: Border.all(color: t.line, width: 1.5),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: label.isEmpty ? MainAxisSize.min : MainAxisSize.max,
             children: [
-              if (loading)
+              if (isLoading)
                 SizedBox(
-                  width: 14,
-                  height: 14,
+                  width: 13,
+                  height: 13,
                   child: CircularProgressIndicator(strokeWidth: 2, color: fg),
                 )
               else
-                Icon(
-                  icon,
-                  size: 16,
-                  color: enabled ? fg : fg.withValues(alpha: 0.4),
-                ),
-              if (label.isNotEmpty) ...[
-                const SizedBox(width: 4),
-                Text(
+                Icon(icon, size: 14, color: fg),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
                   label,
-                  style: TerminalTheme.display(
-                    size: 9,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 9.5,
                     weight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                    color: enabled ? fg : fg.withValues(alpha: 0.4),
+                    color: fg,
+                    letterSpacing: 0.4,
                   ),
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -740,32 +781,59 @@ class _AdminPayrollExportViewState
     );
   }
 
-  Widget _presetChip(String label, PayrollExportPreset preset) {
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _telemetryRow(
+    TerminalThemeContext t,
+    String label,
+    String value,
+    Color valueColor,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.6,
+            ),
+          ),
+          Text(
+            value,
+            style: t
+                .mono(size: 11, weight: FontWeight.w800, color: valueColor)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _presetChip(
+    TerminalThemeContext t,
+    String label,
+    PayrollExportPreset preset,
+  ) {
     final selected = _preset == preset;
-    final foreground = selected
-        ? BauhausDesign.readableOnColor(TerminalTheme.info)
-        : colorScheme.onSurface;
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? TerminalTheme.info : colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _applyPreset(preset),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Text(
-              label,
-              style: TerminalTheme.display(
-                size: 10,
-                weight: FontWeight.w800,
-                letterSpacing: 0.5,
-                color: foreground,
-              ),
+    return Material(
+      color: selected ? t.lime : t.card,
+      child: InkWell(
+        onTap: () => _applyPreset(preset),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          decoration: BoxDecoration(
+            border: Border.all(color: selected ? t.lime : t.line, width: 1.5),
+          ),
+          child: Text(
+            label,
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w800,
+              color: selected ? t.onPrimary : t.muted,
+              letterSpacing: 0.6,
             ),
           ),
         ),
@@ -773,95 +841,57 @@ class _AdminPayrollExportViewState
     );
   }
 
-  Widget _frequencyChip(String value, String label) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final selected = _frequency == value;
-    final foreground = selected
-        ? BauhausDesign.readableOnColor(TerminalTheme.secondary)
-        : colorScheme.onSurface;
-    return Container(
-      decoration: BoxDecoration(
-        color: selected ? TerminalTheme.secondary : colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => setState(() => _frequency = value),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Center(
-              child: Text(
-                label,
-                style: TerminalTheme.display(
-                  size: 10,
-                  weight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                  color: foreground,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _formatChip(String value, String label, String hint) {
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _formatChip(
+    TerminalThemeContext t,
+    String value,
+    String label,
+    String hint,
+  ) {
     final selected = _format == value;
-    final foreground = selected
-        ? BauhausDesign.readableOnColor(TerminalTheme.neutral)
-        : colorScheme.onSurface;
-    // Fixed height so both format cards stay identical regardless of how
-    // many lines the hint wraps to; width is shared equally via Expanded.
-    return SizedBox(
-      height: 84,
-      child: Container(
-        decoration: BoxDecoration(
-          color: selected ? TerminalTheme.neutral : colorScheme.surface,
-          border: Border.all(color: colorScheme.outline, width: 2),
-          boxShadow: selected ? const [BauhausDesign.shadowHardSm] : const [],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => setState(() => _format = value),
-            child: Padding(
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+    final bg = selected ? t.lime : t.card;
+    final fg = selected ? t.onPrimary : t.text;
+    final sub = selected ? t.onPrimary.withValues(alpha: 0.82) : t.muted;
+
+    return Material(
+      color: bg,
+      child: InkWell(
+        onTap: () => setState(() => _format = value),
+        child: Container(
+          height: 76,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(color: selected ? t.lime : t.line, width: 1.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.display(
-                      size: 10,
-                      weight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: foreground,
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: fg,
+                        letterSpacing: 0.6,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    hint,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.display(
-                      size: 9,
-                      weight: FontWeight.w600,
-                      height: 1.25,
-                      color: selected
-                          ? foreground.withValues(alpha: 0.78)
-                          : colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+                  if (selected) Icon(Icons.check, size: 15, color: fg),
                 ],
               ),
-            ),
+              const SizedBox(height: 4),
+              Text(
+                hint,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(size: 9.5, weight: FontWeight.w500, color: sub),
+              ),
+            ],
           ),
         ),
       ),
@@ -874,50 +904,49 @@ class _AdminPayrollExportViewState
     required DateTime date,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.5,
+    final t = TerminalTheme.forContext(context);
+    return Material(
+      color: t.bg,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
                       ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      DateFormat(
+                        'dd MMM yyyy',
+                        AppLocalizations.of(context)!.localeName,
+                      ).format(date),
+                      style: t.mono(
+                        size: 13,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  DateFormat(
-                    'MMM dd, yyyy',
-                    AppLocalizations.of(context)!.localeName,
-                  ).format(date),
-                  style: TerminalTheme.display(
-                    size: 20,
-                    weight: FontWeight.w500,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-              ],
-            ),
-            Icon(
-              Icons.calendar_today,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ],
+              ),
+              Icon(Icons.calendar_today, size: 15, color: t.muted),
+            ],
+          ),
         ),
       ),
     );

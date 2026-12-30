@@ -1,20 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/pricing/views/pricing_dashboard_view.dart';
-import 'package:carenest/app/features/pricing/views/ndis_pricing_management_view.dart';
-import 'package:carenest/app/features/pricing/views/service_rate_management_view.dart';
-import 'package:carenest/app/features/pricing/views/bulk_operations_view.dart';
-import 'package:carenest/app/features/pricing/views/price_history_view.dart';
-import 'package:carenest/app/features/pricing/views/pricing_configuration_view.dart';
-import 'package:carenest/app/features/pricing/repositories/pricing_repository.dart';
-import 'package:carenest/app/features/pricing/models/pricing_analytics_models.dart';
-import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
-import 'package:carenest/app/features/invoice/providers/ndis_providers.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
+import 'package:carenest/app/features/invoice/providers/ndis_providers.dart';
+import 'package:carenest/app/features/pricing/models/pricing_analytics_models.dart';
+import 'package:carenest/app/features/pricing/repositories/pricing_repository.dart';
+import 'package:carenest/app/features/pricing/views/bulk_operations_view.dart';
+import 'package:carenest/app/features/pricing/views/ndis_pricing_management_view.dart';
+import 'package:carenest/app/features/pricing/views/price_history_view.dart';
+import 'package:carenest/app/features/pricing/views/pricing_configuration_view.dart';
+import 'package:carenest/app/features/pricing/views/pricing_dashboard_view.dart';
+import 'package:carenest/app/features/pricing/views/service_rate_management_view.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final organizationEmployeeRateSnapshotProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, String>((ref, organizationId) async {
@@ -39,30 +40,38 @@ final pricingAnalyticsSnapshotProvider = FutureProvider.autoDispose
       }
     });
 
-class _PricingModuleInsight {
-  final String badge;
-  final String statusLabel;
-  final Color statusColor;
-  final String primaryMetricValue;
-  final String primaryMetricLabel;
-  final String secondaryMetricValue;
-  final String secondaryMetricLabel;
-  final double progress;
-  final String progressLabel;
-  final String keyInsight;
+class _ManagedPriceRule {
+  final String itemNumber;
+  final String itemName;
+  final String unit;
+  final String scope; // 'CLIENT' or 'ORG'
+  final String scopeLabel;
+  final String scopeName;
+  final double rate;
+  final double cap;
+  final bool isCustom;
+  final bool isExpired;
+  final bool isExpiringSoon;
+  final int? daysUntilExpiry;
+  final DateTime? expiryDate;
 
-  const _PricingModuleInsight({
-    required this.badge,
-    required this.statusLabel,
-    required this.statusColor,
-    required this.primaryMetricValue,
-    required this.primaryMetricLabel,
-    required this.secondaryMetricValue,
-    required this.secondaryMetricLabel,
-    required this.progress,
-    required this.progressLabel,
-    required this.keyInsight,
+  const _ManagedPriceRule({
+    required this.itemNumber,
+    required this.itemName,
+    required this.unit,
+    required this.scope,
+    required this.scopeLabel,
+    required this.scopeName,
+    required this.rate,
+    required this.cap,
+    required this.isCustom,
+    required this.isExpired,
+    required this.isExpiringSoon,
+    this.daysUntilExpiry,
+    this.expiryDate,
   });
+
+  double? get variancePct => cap > 0 ? ((rate - cap) / cap) * 100 : null;
 }
 
 class PricingManagementView extends ConsumerStatefulWidget {
@@ -82,68 +91,23 @@ class PricingManagementView extends ConsumerStatefulWidget {
       _PricingManagementViewState();
 }
 
-class _PricingManagementViewState extends ConsumerState<PricingManagementView>
-    with TickerProviderStateMixin {
-  late AnimationController _animationController;
-
-  List<Map<String, dynamic>> _getPricingModules(BuildContext context) => [
-    {
-      'title': AppLocalizations.of(context)!.dashboardOverviewTitle,
-      'subtitle': AppLocalizations.of(context)!.dashboardOverviewSubtitle,
-      'icon': Icons.dashboard_outlined,
-      'color': TerminalTheme.secondary,
-      'route': 'dashboard',
-    },
-    {
-      'title': AppLocalizations.of(context)!.ndisPricingTitle,
-      'subtitle': AppLocalizations.of(context)!.ndisPricingSubtitle,
-      'icon': Icons.medical_services_outlined,
-      'color': TerminalTheme.success,
-      'route': 'ndis',
-    },
-    {
-      'title': AppLocalizations.of(context)!.serviceRatesTitle,
-      'subtitle': AppLocalizations.of(context)!.serviceRatesSubtitle,
-      'icon': Icons.rate_review_outlined,
-      'color': TerminalTheme.warning,
-      'route': 'service_rates',
-    },
-    {
-      'title': AppLocalizations.of(context)!.bulkOperationsTitle,
-      'subtitle': AppLocalizations.of(context)!.bulkOperationsSubtitle,
-      'icon': Icons.batch_prediction_outlined,
-      'color': TerminalTheme.info,
-      'route': 'bulk_operations',
-    },
-    {
-      'title': AppLocalizations.of(context)!.priceHistoryTitle,
-      'subtitle': AppLocalizations.of(context)!.priceHistorySubtitle,
-      'icon': Icons.history_outlined,
-      'color': TerminalTheme.primary,
-      'route': 'price_history',
-    },
-    {
-      'title': AppLocalizations.of(context)!.quickActionsTitle,
-      'subtitle': AppLocalizations.of(context)!.quickActionsSubtitle,
-      'icon': Icons.flash_on_outlined,
-      'color': TerminalTheme.primary,
-      'route': 'quick_actions',
-    },
-  ];
+class _PricingManagementViewState extends ConsumerState<PricingManagementView> {
+  static const List<String> _filterTabs = ['ALL', 'CUSTOM', 'EXPIRED'];
+  final TextEditingController _searchController = TextEditingController();
+  int _selectedFilterIndex = 0;
+  int _visibleLimit = 30;
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
-      vsync: this,
-    );
-    _animationController.forward();
+    _searchController.addListener(() {
+      if (mounted) setState(() => _visibleLimit = 30);
+    });
   }
 
   @override
   void dispose() {
-    _animationController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -158,7 +122,10 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
 
   double _toDouble(dynamic value) {
     if (value is num) return value.toDouble();
-    if (value is String) return double.tryParse(value) ?? 0;
+    if (value is String) {
+      final cleaned = value.replaceAll(RegExp(r'[^0-9.\-]'), '');
+      return double.tryParse(cleaned) ?? 0;
+    }
     return 0;
   }
 
@@ -172,225 +139,156 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
     return null;
   }
 
-  String _formatCurrencyCompact(double amount) {
-    if (amount >= 1000000) return '\$${(amount / 1000000).toStringAsFixed(1)}M';
-    if (amount >= 1000) return '\$${(amount / 1000).toStringAsFixed(1)}K';
-    return '\$${amount.toStringAsFixed(0)}';
+  String _formatDate(DateTime dt) {
+    const months = [
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC',
+    ];
+    final d = dt.day.toString().padLeft(2, '0');
+    return '$d ${months[dt.month - 1]} ${dt.year}';
   }
 
-  String _formatRate(double value) => '\$${value.toStringAsFixed(2)}';
+  String _formatUnit(String unit) {
+    final normalized = unit.trim().toUpperCase();
+    if (normalized.isEmpty || normalized == 'H' || normalized == 'HOUR') {
+      return 'HR';
+    }
+    if (normalized == 'KM') return 'KM';
+    if (normalized == 'EA' || normalized == 'EACH') return 'EA';
+    return normalized;
+  }
 
-  String _formatPercent(double value) => '${value.toStringAsFixed(0)}%';
-
-  Map<String, _PricingModuleInsight> _buildModuleInsights({
-    required AppLocalizations l10n,
-    required List<dynamic> ndisItems,
+  List<_ManagedPriceRule> _buildRules({
+    required List<NDISItem> ndisItems,
     required Map<String, dynamic> pricingLookup,
-    required List<Map<String, dynamic>> employees,
-    required PricingAnalytics? analytics,
   }) {
-    final totalItems = ndisItems.length;
-    final customEntries = pricingLookup.entries.where((entry) {
-      final payload = entry.value;
-      if (payload is! Map) return false;
-      final map = Map<String, dynamic>.from(payload);
-      final price = _toDouble(map['price']);
-      final source = map['source']?.toString();
-      return price > 0 && !_isFallbackPricingSource(source);
-    }).length;
-
-    final quotableItems = ndisItems
-        .whereType<NDISItem>()
-        .where((item) => item.isQuotable)
-        .length;
-
-    final coverage = totalItems > 0 ? (customEntries / totalItems) : 0.0;
-
-    final configuredRateValues = employees
-        .map((employee) => _toDouble(employee['payRate']))
-        .where((rate) => rate > 0)
-        .toList();
-    final configuredRates = configuredRateValues.length;
-    final avgRate = configuredRateValues.isEmpty
-        ? 0.0
-        : configuredRateValues.reduce((a, b) => a + b) /
-              configuredRateValues.length;
-    final missingRates = (employees.length - configuredRates).clamp(0, 99999);
-
     final now = DateTime.now();
-    int updatesLast7d = 0;
-    DateTime? latestChange;
-    for (final value in pricingLookup.values) {
-      if (value is! Map) continue;
-      final map = Map<String, dynamic>.from(value);
-      final dt = _extractDate(map['updatedAt'] ?? map['createdAt']);
-      if (dt == null) continue;
-      final local = dt.toLocal();
-      if (local.isAfter(now.subtract(const Duration(days: 7)))) {
-        updatesLast7d++;
+    final orgName = (widget.organizationName ?? '').trim().isNotEmpty
+        ? widget.organizationName!.trim()
+        : 'Organisation';
+
+    final rules = <_ManagedPriceRule>[];
+    for (final item in ndisItems) {
+      final raw = pricingLookup[item.itemNumber];
+      final map = raw is Map
+          ? Map<String, dynamic>.from(raw)
+          : const <String, dynamic>{};
+
+      final source = map['source']?.toString();
+      final customPrice = _toDouble(
+        map['price'] ?? map['customPrice'] ?? map['fixedPrice'],
+      );
+      final standardPrice = item.getApplicablePrice();
+      final cap = _toDouble(map['priceCap']) > 0
+          ? _toDouble(map['priceCap'])
+          : standardPrice;
+      final isCustom = customPrice > 0 && !_isFallbackPricingSource(source);
+      final rate = isCustom ? customPrice : standardPrice;
+      if (rate <= 0 && cap <= 0) continue;
+
+      final clientId = (map['clientId'] ?? '').toString().trim();
+      final rawClientName = (map['clientName'] ?? '').toString().trim();
+      final businessName = (map['businessName'] ?? '').toString().trim();
+      final isClientScope = clientId.isNotEmpty || rawClientName.isNotEmpty;
+
+      // Never display raw IDs or emails for people — use name or neutral label.
+      final String scopeLabel;
+      final String scopeName;
+      if (isClientScope) {
+        scopeLabel = 'CLIENT';
+        scopeName =
+            rawClientName.isNotEmpty && !rawClientName.contains('@')
+                ? rawClientName
+                : 'Participant';
+      } else if (businessName.isNotEmpty) {
+        scopeLabel = 'BUSINESS';
+        scopeName = businessName;
+      } else {
+        scopeLabel = 'ORGANISATION';
+        scopeName = orgName;
       }
-      if (latestChange == null || local.isAfter(latestChange)) {
-        latestChange = local;
+
+      final expiryDate = _extractDate(
+        map['expiryDate'] ??
+            map['expiresAt'] ??
+            map['validUntil'] ??
+            map['effectiveTo'],
+      );
+      int? daysUntilExpiry;
+      bool isExpired = false;
+      bool isExpiringSoon = false;
+      if (expiryDate != null) {
+        final diff = expiryDate.toLocal().difference(now).inDays;
+        daysUntilExpiry = diff;
+        isExpired = expiryDate.toLocal().isBefore(now);
+        isExpiringSoon = !isExpired && diff <= 14;
       }
+
+      rules.add(
+        _ManagedPriceRule(
+          itemNumber: item.itemNumber,
+          itemName: map['supportItemName']?.toString().trim().isNotEmpty == true
+              ? map['supportItemName'].toString()
+              : item.itemName,
+          unit: _formatUnit(item.unit),
+          scope: isClientScope ? 'CLIENT' : 'ORG',
+          scopeLabel: scopeLabel,
+          scopeName: scopeName,
+          rate: rate,
+          cap: cap,
+          isCustom: isCustom,
+          isExpired: isExpired,
+          isExpiringSoon: isExpiringSoon,
+          daysUntilExpiry: daysUntilExpiry,
+          expiryDate: expiryDate?.toLocal(),
+        ),
+      );
     }
 
-    final analyticsMetrics = analytics?.metrics;
-    final revenue = analyticsMetrics?.totalRevenue ?? 0;
-    final compliance = analyticsMetrics?.complianceRate ?? (coverage * 100);
-    final violations = analyticsMetrics?.nonCompliantItems ?? 0;
+    // Prioritize expired/expiring/custom rules at top of ledger.
+    rules.sort((a, b) {
+      int score(_ManagedPriceRule r) {
+        if (r.isExpired) return 0;
+        if (r.isExpiringSoon) return 1;
+        if (r.isCustom) return 2;
+        return 3;
+      }
 
-    final dashboardStatus = violations > 0
-        ? l10n.moduleStatusNeedsAction
-        : l10n.moduleStatusHealthy;
-    final dashboardStatusColor = violations > 0
-        ? TerminalTheme.warning
-        : TerminalTheme.success;
+      final cmp = score(a).compareTo(score(b));
+      if (cmp != 0) return cmp;
+      return a.itemNumber.compareTo(b.itemNumber);
+    });
 
-    final ndisStatus = coverage < 0.2
-        ? l10n.moduleStatusNeedsAction
-        : l10n.moduleStatusHealthy;
-    final ndisStatusColor = coverage < 0.2
-        ? TerminalTheme.warning
-        : TerminalTheme.success;
+    return rules;
+  }
 
-    final ratesStatus = missingRates > 0
-        ? l10n.moduleStatusNeedsAction
-        : l10n.moduleStatusHealthy;
-    final ratesStatusColor = missingRates > 0
-        ? TerminalTheme.warning
-        : TerminalTheme.success;
-
-    final bulkCandidates = (totalItems - customEntries).clamp(0, 999999);
-    final recommendedBatchSize = bulkCandidates == 0
-        ? 0
-        : ((bulkCandidates / 20).ceil()).clamp(25, 500);
-
-    final historyFreshness = latestChange == null
-        ? l10n.moduleNoTrackedChanges
-        : l10n.moduleLastUpdatedDays(
-            now.difference(latestChange).inDays.toString(),
-          );
-
-    final actionableCount = missingRates + (violations > 0 ? violations : 0);
-
-    return {
-      'dashboard': _PricingModuleInsight(
-        badge: l10n.moduleBadgeOverview,
-        statusLabel: dashboardStatus,
-        statusColor: dashboardStatusColor,
-        primaryMetricValue: revenue > 0
-            ? _formatCurrencyCompact(revenue)
-            : _formatPercent(coverage * 100),
-        primaryMetricLabel: revenue > 0
-            ? l10n.moduleMetricRevenue
-            : l10n.moduleMetricCoverage,
-        secondaryMetricValue: _formatPercent(compliance),
-        secondaryMetricLabel: l10n.moduleMetricCompliance,
-        progress: (compliance / 100).clamp(0, 1),
-        progressLabel: l10n.moduleKeyInsightCoverage(
-          customEntries.toString(),
-          totalItems.toString(),
-        ),
-        keyInsight: violations > 0
-            ? l10n.moduleKeyInsightViolations(violations.toString())
-            : l10n.moduleKeyInsightHealthy,
-      ),
-      'ndis': _PricingModuleInsight(
-        badge: l10n.moduleBadgeNdis,
-        statusLabel: ndisStatus,
-        statusColor: ndisStatusColor,
-        primaryMetricValue: totalItems.toString(),
-        primaryMetricLabel: l10n.moduleMetricCatalogItems,
-        secondaryMetricValue: customEntries.toString(),
-        secondaryMetricLabel: l10n.moduleMetricCustomPrices,
-        progress: coverage.clamp(0, 1),
-        progressLabel: l10n.moduleKeyInsightCoverage(
-          customEntries.toString(),
-          totalItems.toString(),
-        ),
-        keyInsight: l10n.moduleKeyInsightQuotable(quotableItems.toString()),
-      ),
-      'service_rates': _PricingModuleInsight(
-        badge: l10n.moduleBadgeRates,
-        statusLabel: ratesStatus,
-        statusColor: ratesStatusColor,
-        primaryMetricValue: configuredRates.toString(),
-        primaryMetricLabel: l10n.moduleMetricConfiguredRates,
-        secondaryMetricValue: avgRate > 0 ? _formatRate(avgRate) : l10n.naLabel,
-        secondaryMetricLabel: l10n.moduleMetricAvgBaseRate,
-        progress: employees.isEmpty ? 0 : (configuredRates / employees.length),
-        progressLabel: l10n.moduleRatesCoverage(
-          configuredRates.toString(),
-          employees.length.toString(),
-        ),
-        keyInsight: missingRates > 0
-            ? l10n.moduleKeyInsightMissingRates(missingRates.toString())
-            : l10n.moduleKeyInsightAllRatesConfigured,
-      ),
-      'bulk_operations': _PricingModuleInsight(
-        badge: l10n.moduleBadgeBulk,
-        statusLabel: bulkCandidates > 0
-            ? l10n.moduleStatusReady
-            : l10n.moduleStatusIdle,
-        statusColor: bulkCandidates > 0
-            ? TerminalTheme.info
-            : Theme.of(context).colorScheme.onSurfaceVariant,
-        primaryMetricValue: bulkCandidates.toString(),
-        primaryMetricLabel: l10n.moduleMetricBulkCandidates,
-        secondaryMetricValue: recommendedBatchSize.toString(),
-        secondaryMetricLabel: l10n.moduleMetricRecommendedBatch,
-        progress: totalItems == 0 ? 0 : (bulkCandidates / totalItems),
-        progressLabel: l10n.moduleKeyInsightBacklog(
-          bulkCandidates.toString(),
-          totalItems.toString(),
-        ),
-        keyInsight: l10n.moduleKeyInsightBatchSuggestion(
-          recommendedBatchSize.toString(),
-        ),
-      ),
-      'price_history': _PricingModuleInsight(
-        badge: l10n.moduleBadgeHistory,
-        statusLabel: updatesLast7d > 0
-            ? l10n.moduleStatusRecentlyUpdated
-            : l10n.moduleStatusIdle,
-        statusColor: updatesLast7d > 0
-            ? TerminalTheme.success
-            : Theme.of(context).colorScheme.onSurfaceVariant,
-        primaryMetricValue: updatesLast7d.toString(),
-        primaryMetricLabel: l10n.moduleMetricWeeklyChanges,
-        secondaryMetricValue: customEntries.toString(),
-        secondaryMetricLabel: l10n.moduleMetricTrackedEntries,
-        progress: customEntries == 0
-            ? 0
-            : (updatesLast7d / customEntries).clamp(0, 1),
-        progressLabel: historyFreshness,
-        keyInsight: l10n.moduleKeyInsightHistory(customEntries.toString()),
-      ),
-      'quick_actions': _PricingModuleInsight(
-        badge: l10n.moduleBadgeActions,
-        statusLabel: actionableCount > 0
-            ? l10n.moduleStatusNeedsAction
-            : l10n.moduleStatusReady,
-        statusColor: actionableCount > 0
-            ? TerminalTheme.warning
-            : TerminalTheme.success,
-        primaryMetricValue: actionableCount.toString(),
-        primaryMetricLabel: l10n.moduleMetricActionableItems,
-        secondaryMetricValue: _getPricingModules(context).length.toString(),
-        secondaryMetricLabel: l10n.moduleMetricAvailableActions,
-        progress: actionableCount == 0 ? 1 : 0.45,
-        progressLabel: l10n.moduleKeyInsightActionCenter,
-        keyInsight: actionableCount > 0
-            ? l10n.moduleKeyInsightPendingActions(actionableCount.toString())
-            : l10n.moduleKeyInsightClearQueue,
-      ),
-    };
+  Future<void> _refresh() async {
+    final orgId = widget.organizationId?.trim() ?? '';
+    ref.invalidate(ndisItemsProvider);
+    if (orgId.isNotEmpty) {
+      ref.invalidate(ndisPricingProvider(orgId));
+      ref.invalidate(organizationEmployeeRateSnapshotProvider(orgId));
+      ref.invalidate(pricingAnalyticsSnapshotProvider(orgId));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final organizationId = widget.organizationId ?? '';
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final organizationId = widget.organizationId?.trim() ?? '';
     final hasOrgContext = organizationId.isNotEmpty;
+
     final ndisItemsAsync = ref.watch(ndisItemsProvider);
     final pricingLookupAsync = hasOrgContext
         ? ref.watch(ndisPricingProvider(organizationId))
@@ -406,200 +304,521 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
     final pricingLookup = pricingLookupAsync.value ?? const <String, dynamic>{};
     final employees = employeesAsync.value ?? const <Map<String, dynamic>>[];
     final analytics = analyticsAsync.value;
-    final moduleInsights = _buildModuleInsights(
-      l10n: AppLocalizations.of(context)!,
+    final isLoading =
+        ndisItemsAsync.isLoading || pricingLookupAsync.isLoading;
+
+    final allRules = _buildRules(
       ndisItems: ndisItems,
       pricingLookup: pricingLookup,
-      employees: employees,
-      analytics: analytics,
     );
+    final customCount = allRules.where((r) => r.isCustom).length;
+    final missingRates = employees
+        .where((e) => _toDouble(e['payRate']) <= 0)
+        .length;
+    final violations = analytics?.metrics.nonCompliantItems ?? 0;
 
-    final isInsightsLoading =
-        ndisItemsAsync.isLoading ||
-        pricingLookupAsync.isLoading ||
-        employeesAsync.isLoading ||
-        analyticsAsync.isLoading;
+    final query = _searchController.text.trim().toLowerCase();
+    final filteredRules = allRules.where((rule) {
+      final matchesTab = switch (_selectedFilterIndex) {
+        1 => rule.isCustom,
+        2 => rule.isExpired,
+        _ => true,
+      };
+      if (!matchesTab) return false;
+      if (query.isEmpty) return true;
+      return rule.itemNumber.toLowerCase().contains(query) ||
+          rule.itemName.toLowerCase().contains(query) ||
+          rule.scopeName.toLowerCase().contains(query) ||
+          rule.scope.toLowerCase().contains(query);
+    }).toList();
+
+    final displayedRules = filteredRules.take(_visibleLimit).toList();
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.pricingManagementTitle,
+        centerTitle: false,
+        actions: [
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+              decoration: BoxDecoration(
+                border: Border.all(color: t.onPrimary, width: 1.5),
+              ),
+              child: Text(
+                'RULES // $customCount',
+                maxLines: 1,
+                softWrap: false,
+                style: t
+                    .mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: t.onPrimary,
+                      letterSpacing: 0.5,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ),
+          ),
+          IconButton(
+            icon: Icon(Icons.settings_outlined, color: t.onPrimary, size: 20),
+            tooltip: l10n.pricingConfigurationTitle,
+            onPressed: _openPricingSettings,
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        color: t.lime,
+        backgroundColor: t.panel,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
           children: [
-            _buildBauhausHeader(),
-            _buildHorizontalStats(
-              moduleInsights: moduleInsights,
-              isLoading: isInsightsLoading,
+            if (!hasOrgContext) ...[
+              TerminalNoticeBanner(
+                message: l10n.orgContextMissingError,
+                label: 'CTX',
+              ),
+              const SizedBox(height: 12),
+            ],
+            BauhausTextField(
+              controller: _searchController,
+              hintText: 'SEARCH ITEM CODE, CLIENT OR ORG...',
+              prefixIcon: Icon(Icons.search, color: t.muted, size: 18),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: Icon(Icons.close, color: t.muted, size: 16),
+                      onPressed: () => _searchController.clear(),
+                    )
+                  : null,
             ),
-            _buildPricingModulesGrid(
-              moduleInsights: moduleInsights,
-              isLoading: isInsightsLoading,
+            const SizedBox(height: 10),
+            _buildSegmentedTabs(t),
+            const SizedBox(height: 14),
+            _buildModuleQuickStrip(
+              t: t,
+              l10n: l10n,
+              missingRates: missingRates,
+              violations: violations,
+              customCount: customCount,
             ),
+            const SizedBox(height: 14),
+            if (isLoading)
+              TerminalPanel(
+                color: t.panel,
+                borderColor: t.line,
+                padding: const EdgeInsets.all(14),
+                child: LinearProgressIndicator(
+                  minHeight: 3,
+                  color: t.lime,
+                  backgroundColor: t.line,
+                ),
+              )
+            else if (displayedRules.isEmpty)
+              TerminalPanel(
+                color: t.panel,
+                borderColor: t.line,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 28,
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      'NO MATCHING PRICE RULES',
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Adjust search query or filter tab.',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else ...[
+              for (var i = 0; i < displayedRules.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _buildRuleCard(t, displayedRules[i]),
+              ],
+              if (filteredRules.length > displayedRules.length) ...[
+                const SizedBox(height: 12),
+                TerminalActionButton(
+                  label:
+                      'LOAD MORE (${filteredRules.length - displayedRules.length} REMAINING)',
+                  outlined: true,
+                  height: 40,
+                  onPressed: () => setState(() => _visibleLimit += 30),
+                ),
+              ],
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBauhausHeader() {
+  Widget _buildSegmentedTabs(TerminalThemeContext t) {
     return Container(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isSmallScreen = constraints.maxWidth < 600;
-            return Padding(
-              padding: EdgeInsets.all(
-                isSmallScreen ? BauhausDesign.space4 : BauhausDesign.space6,
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      InkWell(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: BauhausDesign.space10,
-                          height: BauhausDesign.space10,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface,
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              width: BauhausDesign.borderThick,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.arrow_back,
-                            size: BauhausDesign.iconMd,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: BauhausDesign.space4),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              AppLocalizations.of(
-                                context,
-                              )!.pricingManagementTitle.toUpperCase(),
-                              style: TerminalTheme.textTheme(context)
-                                  .headlineMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.5,
-                                    fontSize: isSmallScreen
-                                        ? BauhausDesign.fontXxl + 2
-                                        : BauhausDesign.fontXxl + 6,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                  ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            if (!isSmallScreen) ...[
-                              const SizedBox(height: BauhausDesign.space2),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.pricingManagementDesc,
-                                style: TerminalTheme.textTheme(context)
-                                    .labelLarge
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (!isSmallScreen) _buildStatusBadge(isCompact: true),
-                      const SizedBox(width: BauhausDesign.space3),
-                      InkWell(
-                        onTap: _openPricingSettings,
-                        child: Container(
-                          width: BauhausDesign.space10,
-                          height: BauhausDesign.space10,
-                          decoration: BoxDecoration(
-                            color: TerminalTheme.secondary,
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              width: BauhausDesign.borderThick,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.settings,
-                            size: BauhausDesign.iconMd,
-                            color: Theme.of(context).colorScheme.onSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (isSmallScreen) ...[
-                    const SizedBox(height: BauhausDesign.space3),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            AppLocalizations.of(context)!.manageAndOptimizeDesc,
-                            style: TerminalTheme.textTheme(context)
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: BauhausDesign.space3),
-                        _buildStatusBadge(),
-                      ],
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < _filterTabs.length; i++) ...[
+            if (i > 0) Container(width: 1, height: 38, color: t.line),
+            Expanded(
+              child: InkWell(
+                onTap: () => setState(() {
+                  _selectedFilterIndex = i;
+                  _visibleLimit = 30;
+                }),
+                child: Container(
+                  height: 38,
+                  alignment: Alignment.center,
+                  color: i == _selectedFilterIndex ? t.lime : t.panel,
+                  child: Text(
+                    _filterTabs[i],
+                    maxLines: 1,
+                    softWrap: false,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: i == _selectedFilterIndex ? t.onPrimary : t.muted,
+                      letterSpacing: 0.7,
                     ),
-                  ],
-                  const SizedBox(height: BauhausDesign.space3),
-                  Container(
-                    width: double.infinity,
-                    height: BauhausDesign.borderThin,
-                    color: Theme.of(context).colorScheme.onSurface,
                   ),
-                ],
+                ),
               ),
-            );
-          },
-        ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _buildStatusBadge({bool isCompact = false}) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: isCompact ? BauhausDesign.space2 : BauhausDesign.space3,
-        vertical: BauhausDesign.space1,
+  Widget _buildModuleQuickStrip({
+    required TerminalThemeContext t,
+    required AppLocalizations l10n,
+    required int missingRates,
+    required int violations,
+    required int customCount,
+  }) {
+    final chips = [
+      (label: 'DASHBOARD', accent: t.cobalt, route: 'dashboard'),
+      (
+        label: violations > 0 ? 'NDIS ($violations!)' : 'NDIS',
+        accent: violations > 0 ? t.orange : t.lime,
+        route: 'ndis',
       ),
-      decoration: BoxDecoration(
-        color: TerminalTheme.primary,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: BauhausDesign.borderThick,
-        ),
+      (
+        label: missingRates > 0 ? 'RATES ($missingRates)' : 'RATES',
+        accent: missingRates > 0 ? t.orange : t.lime,
+        route: 'service_rates',
       ),
-      child: Text(
-        AppLocalizations.of(context)!.systemActive.toUpperCase(),
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-          letterSpacing: 0.6,
-          fontWeight: FontWeight.w800,
-        ),
+      (label: 'BULK', accent: t.cobalt, route: 'bulk_operations'),
+      (
+        label: customCount > 0 ? 'HISTORY ($customCount)' : 'HISTORY',
+        accent: t.muted,
+        route: 'price_history',
+      ),
+      (label: 'ACTIONS', accent: t.lime, route: 'quick_actions'),
+    ];
+
+    return SizedBox(
+      height: 34,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: chips.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final chip = chips[index];
+          return InkWell(
+            onTap: () => _navigateToModule(chip.route),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: t.card,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(width: 3, height: 14, color: chip.accent),
+                  const SizedBox(width: 7),
+                  Text(
+                    chip.label,
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildRuleCard(TerminalThemeContext t, _ManagedPriceRule rule) {
+    final variance = rule.variancePct;
+    final overCap = variance != null && variance > 0.01;
+    final stripeColor = rule.isExpired || overCap
+        ? t.error
+        : rule.isExpiringSoon
+        ? t.orange
+        : (rule.scope == 'CLIENT' ? t.cobalt : t.lime);
+    final scopeColor = rule.scope == 'CLIENT' ? t.cobalt : t.lime;
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: stripeColor,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        rule.itemNumber,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t
+                            .mono(
+                              size: 11.5,
+                              weight: FontWeight.w800,
+                              color: t.lime,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: scopeColor, width: 1),
+                      ),
+                      child: Text(
+                        rule.scope,
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w800,
+                          color: scopeColor,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: () => _navigateToModule('ndis'),
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: t.panel,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Icon(Icons.edit_outlined, size: 15, color: t.muted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            rule.itemName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.display(
+              size: 14.5,
+              weight: FontWeight.w800,
+              color: t.text,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '${rule.scopeLabel}: ${rule.scopeName.toUpperCase()}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text(
+                'RATE: \$${rule.rate.toStringAsFixed(2)}/${rule.unit}',
+                style: t
+                    .mono(
+                      size: 10.5,
+                      weight: FontWeight.w800,
+                      color: rule.isCustom && !rule.isExpired && !overCap
+                          ? t.lime
+                          : t.text,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'CAP: \$${rule.cap.toStringAsFixed(2)}/${rule.unit}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(
+                        size: 10.5,
+                        weight: FontWeight.w600,
+                        color: t.muted,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+              if (variance != null && variance.abs() >= 0.05) ...[
+                const SizedBox(width: 6),
+                Text(
+                  '${variance > 0 ? '+' : ''}${variance.toStringAsFixed(1)}% VS CAP',
+                  style: t
+                      .mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: overCap ? t.error : t.lime,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
+            ],
+          ),
+          if (rule.isExpired) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: t.error.withValues(alpha: t.isLight ? 0.1 : 0.14),
+                border: Border.all(color: t.error, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, size: 14, color: t.error),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      rule.expiryDate != null
+                          ? 'EXPIRED • ${_formatDate(rule.expiryDate!)}'
+                          : 'EXPIRED',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: t.error,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (rule.isExpiringSoon) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: t.orange.withValues(alpha: t.isLight ? 0.1 : 0.12),
+                border: Border.all(color: t.orange, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_outlined, size: 14, color: t.orange),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'EXPIRES IN ${rule.daysUntilExpiry ?? 0} DAYS'
+                      '${rule.expiryDate != null ? ' • ${_formatDate(rule.expiryDate!)}' : ''}',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: t.orange,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (overCap) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: t.orange.withValues(alpha: t.isLight ? 0.1 : 0.12),
+                border: Border.all(color: t.orange, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_outlined, size: 14, color: t.orange),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'ABOVE NDIS CAP • REVIEW REQUIRED',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: t.orange,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -628,702 +847,8 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
     );
   }
 
-  Widget _buildHorizontalStats({
-    required Map<String, _PricingModuleInsight> moduleInsights,
-    required bool isLoading,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    final ndis = moduleInsights['ndis'];
-    final rates = moduleInsights['service_rates'];
-    final bulk = moduleInsights['bulk_operations'];
-    final history = moduleInsights['price_history'];
-
-    final statData = [
-      {
-        'title': l10n.totalServicesLabel,
-        'value': ndis?.primaryMetricValue ?? '--',
-        'subtitle': ndis?.primaryMetricLabel ?? l10n.moduleMetricCatalogItems,
-        'icon': Icons.medical_services_outlined,
-        'color': TerminalTheme.secondary,
-      },
-      {
-        'title': l10n.activeRatesLabel,
-        'value': rates?.primaryMetricValue ?? '--',
-        'subtitle':
-            rates?.primaryMetricLabel ?? l10n.moduleMetricConfiguredRates,
-        'icon': Icons.rate_review_outlined,
-        'color': TerminalTheme.success,
-      },
-      {
-        'title': l10n.pendingUpdatesLabel,
-        'value': bulk?.primaryMetricValue ?? '--',
-        'subtitle': bulk?.primaryMetricLabel ?? l10n.moduleMetricBulkCandidates,
-        'icon': Icons.batch_prediction_outlined,
-        'color': TerminalTheme.warning,
-      },
-      {
-        'title': l10n.priceHistoryTitle,
-        'value': history?.primaryMetricValue ?? '--',
-        'subtitle':
-            history?.primaryMetricLabel ?? l10n.moduleMetricWeeklyChanges,
-        'icon': Icons.history_outlined,
-        'color': TerminalTheme.info,
-      },
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final screenWidth = constraints.maxWidth;
-        final isWideScreen = screenWidth > 600;
-
-        if (isWideScreen) {
-          return Container(
-            height: 155,
-            margin: const EdgeInsets.symmetric(vertical: BauhausDesign.space4),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space4,
-              ),
-              child: Row(
-                children: statData.map((stat) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: BauhausDesign.space3),
-                    child: SizedBox(
-                      width: 180,
-                      child: _buildStatCard(
-                        title: stat['title']! as String,
-                        value: isLoading ? '--' : stat['value']! as String,
-                        subtitle: stat['subtitle']! as String,
-                        icon: stat['icon']! as IconData,
-                        color: stat['color']! as Color,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          );
-        } else {
-          return Container(
-            margin: const EdgeInsets.symmetric(vertical: BauhausDesign.space4),
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space4,
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildStatCard(
-                        title: statData[0]['title']! as String,
-                        value: isLoading
-                            ? '--'
-                            : statData[0]['value']! as String,
-                        subtitle: statData[0]['subtitle']! as String,
-                        icon: statData[0]['icon']! as IconData,
-                        color: statData[0]['color']! as Color,
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space3),
-                    Expanded(
-                      child: _buildStatCard(
-                        title: statData[1]['title']! as String,
-                        value: isLoading
-                            ? '--'
-                            : statData[1]['value']! as String,
-                        subtitle: statData[1]['subtitle']! as String,
-                        icon: statData[1]['icon']! as IconData,
-                        color: statData[1]['color']! as Color,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space3),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildStatCard(
-                        title: statData[2]['title']! as String,
-                        value: isLoading
-                            ? '--'
-                            : statData[2]['value']! as String,
-                        subtitle: statData[2]['subtitle']! as String,
-                        icon: statData[2]['icon']! as IconData,
-                        color: statData[2]['color']! as Color,
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space3),
-                    Expanded(
-                      child: _buildStatCard(
-                        title: statData[3]['title']! as String,
-                        value: isLoading
-                            ? '--'
-                            : statData[3]['value']! as String,
-                        subtitle: statData[3]['subtitle']! as String,
-                        icon: statData[3]['icon']! as IconData,
-                        color: statData[3]['color']! as Color,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        }
-      },
-    );
-  }
-
-  Widget _buildStatCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: BauhausDesign.borderThick,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.inverseSurface,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space2,
-              vertical: BauhausDesign.space1,
-            ),
-            child: Text(
-              title.toUpperCase(),
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                letterSpacing: 0.5,
-                fontWeight: FontWeight.w800,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: BauhausDesign.space8,
-                height: BauhausDesign.space8,
-                decoration: BoxDecoration(
-                  color: color,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThick,
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  color: Theme.of(context).colorScheme.surface,
-                  size: BauhausDesign.iconMd,
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      value,
-                      style: TerminalTheme.textTheme(context).headlineSmall
-                          ?.copyWith(
-                            fontWeight: FontWeight.w900,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      subtitle,
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPricingModulesGrid({
-    required Map<String, _PricingModuleInsight> moduleInsights,
-    required bool isLoading,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    final modules = _getPricingModules(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: BauhausDesign.borderThin,
-          ),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: BauhausDesign.space10,
-                      height: BauhausDesign.space10,
-                      decoration: BoxDecoration(
-                        color: TerminalTheme.primary,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: BauhausDesign.borderThick,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.apps,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        size: BauhausDesign.fontXl,
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space4),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.pricingModulesTitle,
-                            style: TerminalTheme.textTheme(context)
-                                .headlineSmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.4,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                ),
-                          ),
-                          Text(
-                            AppLocalizations.of(context)!.chooseModuleDesc,
-                            style: TerminalTheme.textTheme(context)
-                                .labelLarge
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 700;
-              final isVeryWideDesktop = constraints.maxWidth >= 1500;
-              final crossAxisCount = isVeryWideDesktop ? 2 : 1;
-              final cardHeight = crossAxisCount == 2
-                  ? BauhausDesign.space16 * 4.8
-                  : isCompact
-                  ? BauhausDesign.space16 * 5.4
-                  : BauhausDesign.space16 * 4.9;
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(
-                  BauhausDesign.space6,
-                  0,
-                  BauhausDesign.space6,
-                  BauhausDesign.space6,
-                ),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: crossAxisCount == 1
-                      ? 0
-                      : BauhausDesign.space4,
-                  mainAxisSpacing: BauhausDesign.space4,
-                  mainAxisExtent: cardHeight,
-                ),
-                itemCount: modules.length,
-                itemBuilder: (context, index) {
-                  final module = modules[index];
-                  return _buildPricingModuleCard(
-                    module,
-                    moduleInsights[module['route']] ??
-                        _PricingModuleInsight(
-                          badge: l10n.moduleBadgeOverview,
-                          statusLabel: l10n.moduleStatusIdle,
-                          statusColor: Theme.of(
-                            context,
-                          ).colorScheme.onSurfaceVariant,
-                          primaryMetricValue: '--',
-                          primaryMetricLabel: l10n.moduleMetricCoverage,
-                          secondaryMetricValue: '--',
-                          secondaryMetricLabel:
-                              l10n.moduleMetricConfiguredRates,
-                          progress: 0,
-                          progressLabel: l10n.moduleNoDataYet,
-                          keyInsight: l10n.moduleNoDataYet,
-                        ),
-                    index,
-                    isLoading: isLoading,
-                  );
-                },
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPricingModuleCard(
-    Map<String, dynamic> module,
-    _PricingModuleInsight insight,
-    int index, {
-    required bool isLoading,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    final accentColor = (module['color'] as Color?) ?? TerminalTheme.secondary;
-    final primaryMetricValue = isLoading ? '--' : insight.primaryMetricValue;
-    final secondaryMetricValue = isLoading
-        ? '--'
-        : insight.secondaryMetricValue;
-    final progress = isLoading ? 0.0 : insight.progress.clamp(0.0, 1.0);
-    final progressLabel = isLoading
-        ? l10n.moduleNoDataYet
-        : insight.progressLabel;
-    final keyInsight = isLoading ? l10n.moduleNoDataYet : insight.keyInsight;
-
-    return GestureDetector(
-      onTap: () => _navigateToModule(module['route']),
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 600 + (index * 100)),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: BauhausDesign.borderThick,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      color: Theme.of(context).colorScheme.inverseSurface,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space2,
-                        vertical: BauhausDesign.space1,
-                      ),
-                      child: Text(
-                        insight.badge.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onInverseSurface,
-                              letterSpacing: 0.4,
-                              fontWeight: FontWeight.w800,
-                            ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: BauhausDesign.space2,
-                      vertical: BauhausDesign.space1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: insight.statusColor,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: BauhausDesign.borderThin,
-                      ),
-                    ),
-                    child: Text(
-                      insight.statusLabel.toUpperCase(),
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.surface,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: BauhausDesign.space8 + BauhausDesign.space1,
-                    height: BauhausDesign.space8 + BauhausDesign.space1,
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: BauhausDesign.borderThick,
-                      ),
-                    ),
-                    child: Icon(
-                      module['icon'] as IconData,
-                      color: Theme.of(context).colorScheme.surface,
-                      size: BauhausDesign.iconMd,
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          module['title'].toString().toUpperCase(),
-                          style: TerminalTheme.textTheme(context).labelLarge
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w800,
-                                height: 1.15,
-                              ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: BauhausDesign.space1),
-                        Text(
-                          module['subtitle'].toString(),
-                          style: TerminalTheme.textTheme(context).bodySmall
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildInfographicMetricTile(
-                      value: primaryMetricValue,
-                      label: insight.primaryMetricLabel,
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: _buildInfographicMetricTile(
-                      value: secondaryMetricValue,
-                      label: insight.secondaryMetricLabel,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Text(
-                progressLabel,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: BauhausDesign.space1),
-              Container(
-                width: double.infinity,
-                height: BauhausDesign.space2,
-                decoration: BoxDecoration(
-                  color: TerminalTheme.surfaceOffWhite,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThin,
-                  ),
-                ),
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: progress,
-                  child: Container(color: accentColor),
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(BauhausDesign.space2),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: BauhausDesign.borderThin,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.insights,
-                        size: BauhausDesign.fontMd,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                      const SizedBox(width: BauhausDesign.space2),
-                      Expanded(
-                        child: Text(
-                          keyInsight,
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                height: 1.25,
-                              ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space2,
-                        vertical: BauhausDesign.space1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.inverseSurface,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: BauhausDesign.borderThin,
-                        ),
-                      ),
-                      child: Text(
-                        l10n.open.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onInverseSurface,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
-                            ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Container(
-                    width: BauhausDesign.space8,
-                    height: BauhausDesign.space8,
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.primary,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: BauhausDesign.borderThick,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.arrow_forward,
-                      size: BauhausDesign.fontMd,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfographicMetricTile({
-    required String value,
-    required String label,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space2),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: BauhausDesign.borderThin,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-              height: 1.0,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: BauhausDesign.space1),
-          Text(
-            label,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
   void _navigateToModule(String route) {
+    final l10n = AppLocalizations.of(context)!;
     Widget destination;
 
     switch (route) {
@@ -1366,202 +891,87 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
         _showQuickActionsBottomSheet();
         return;
       default:
-        _showSnackBar(
-          AppLocalizations.of(context)!.errorOccurred,
-          isError: true,
-        );
+        _showSnackBar(l10n.errorOccurred, isError: true);
         return;
     }
 
-    Navigator.push(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => destination,
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          const begin = Offset(1.0, 0.0);
-          const end = Offset.zero;
-          const curve = Curves.easeInOutCubic;
-
-          var tween = Tween(
-            begin: begin,
-            end: end,
-          ).chain(CurveTween(curve: curve));
-
-          return SlideTransition(
-            position: animation.drive(tween),
-            child: child,
-          );
-        },
-        transitionDuration: const Duration(milliseconds: 300),
-      ),
-    );
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => destination));
   }
 
   void _showQuickActionsBottomSheet() {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: t.panel,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.zero,
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: BauhausDesign.borderThick,
-        ),
+        side: BorderSide(color: t.line, width: 2),
       ),
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.6,
-        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface),
-        child: Column(
-          children: [
-            Container(
-              margin: const EdgeInsets.only(top: BauhausDesign.space3),
-              width: BauhausDesign.space10,
-              height: BauhausDesign.space1,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            Container(
-              width: double.infinity,
-              color: Theme.of(context).colorScheme.inverseSurface,
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              margin: const EdgeInsets.fromLTRB(
-                BauhausDesign.space4,
-                BauhausDesign.space4,
-                BauhausDesign.space4,
-                BauhausDesign.space3,
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.quickActionsTitle.toUpperCase(),
-                style: TerminalTheme.textTheme(context).headlineSmall
-                    ?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onInverseSurface,
-                      letterSpacing: 0.5,
-                    ),
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space6,
-                ),
-                children: [
-                  _buildQuickActionTile(
-                    AppLocalizations.of(context)!.bulkPriceUpdateTitle,
-                    AppLocalizations.of(context)!.bulkPriceUpdateSubtitle,
-                    Icons.update,
-                    TerminalTheme.secondary,
-                    () => _navigateToModule('bulk_operations'),
-                  ),
-                  _buildQuickActionTile(
-                    AppLocalizations.of(context)!.exportPricingDataTitle,
-                    AppLocalizations.of(context)!.exportPricingDataSubtitle,
-                    Icons.download,
-                    TerminalTheme.success,
-                    () => _navigateToModule('bulk_operations'),
-                  ),
-                  _buildQuickActionTile(
-                    AppLocalizations.of(context)!.priceAnalyticsTitle,
-                    AppLocalizations.of(context)!.priceAnalyticsSubtitle,
-                    Icons.analytics_outlined,
-                    TerminalTheme.info,
-                    () => _navigateToModule('dashboard'),
-                  ),
-                  _buildQuickActionTile(
-                    AppLocalizations.of(context)!.ndisComplianceCheckTitle,
-                    AppLocalizations.of(context)!.ndisComplianceCheckSubtitle,
-                    Icons.verified_outlined,
-                    TerminalTheme.warning,
-                    () => _navigateToModule('ndis'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickActionTile(
-    String title,
-    String subtitle,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space3),
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: BauhausDesign.borderThick,
-            ),
-          ),
-          child: Row(
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: BauhausDesign.space8 + BauhausDesign.space1,
-                height: BauhausDesign.space8 + BauhausDesign.space1,
-                decoration: BoxDecoration(
-                  color: color,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThick,
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  color: Theme.of(context).colorScheme.surface,
-                  size: BauhausDesign.iconMd,
-                ),
+              Center(
+                child: Container(width: 40, height: 3, color: t.line),
               ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title.toUpperCase(),
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      subtitle,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 12),
+              TerminalSectionBar(
+                title: l10n.quickActionsTitle,
+                accent: t.lime,
               ),
-              Container(
-                width: BauhausDesign.space6 + BauhausDesign.space1,
-                height: BauhausDesign.space6 + BauhausDesign.space1,
-                decoration: BoxDecoration(
-                  color: TerminalTheme.primary,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThick,
-                  ),
-                ),
-                child: Icon(
-                  Icons.arrow_forward,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  size: BauhausDesign.fontMd,
-                ),
+              const SizedBox(height: 12),
+              _buildQuickActionTile(
+                t,
+                l10n.bulkPriceUpdateTitle,
+                l10n.bulkPriceUpdateSubtitle,
+                Icons.update,
+                t.cobalt,
+                () {
+                  Navigator.pop(sheetContext);
+                  _navigateToModule('bulk_operations');
+                },
+              ),
+              const SizedBox(height: 8),
+              _buildQuickActionTile(
+                t,
+                l10n.exportPricingDataTitle,
+                l10n.exportPricingDataSubtitle,
+                Icons.download,
+                t.lime,
+                () {
+                  Navigator.pop(sheetContext);
+                  _navigateToModule('bulk_operations');
+                },
+              ),
+              const SizedBox(height: 8),
+              _buildQuickActionTile(
+                t,
+                l10n.priceAnalyticsTitle,
+                l10n.priceAnalyticsSubtitle,
+                Icons.analytics_outlined,
+                t.cobalt,
+                () {
+                  Navigator.pop(sheetContext);
+                  _navigateToModule('dashboard');
+                },
+              ),
+              const SizedBox(height: 8),
+              _buildQuickActionTile(
+                t,
+                l10n.ndisComplianceCheckTitle,
+                l10n.ndisComplianceCheckSubtitle,
+                Icons.verified_outlined,
+                t.orange,
+                () {
+                  Navigator.pop(sheetContext);
+                  _navigateToModule('ndis');
+                },
               ),
             ],
           ),
@@ -1570,21 +980,86 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView>
     );
   }
 
+  Widget _buildQuickActionTile(
+    TerminalThemeContext t,
+    String title,
+    String subtitle,
+    IconData icon,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return Material(
+      color: t.card,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1.5),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: color,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Icon(icon, color: terminalInkOn(color), size: 18),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.toUpperCase(),
+                      style: t.display(
+                        size: 13,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: t.muted, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showSnackBar(String message, {bool isError = false}) {
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.panel;
+    final fg = isError ? terminalInkOn(bg) : t.text;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: TextStyle(color: Theme.of(context).colorScheme.surface),
+          style: t.mono(size: 11.5, weight: FontWeight.w700, color: fg),
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError
-            ? TerminalTheme.error
-            : Theme.of(context).colorScheme.onSurface,
+        backgroundColor: bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.line, width: 1.5),
         ),
-        margin: const EdgeInsets.all(BauhausDesign.space4),
+        margin: const EdgeInsets.all(14),
       ),
     );
   }

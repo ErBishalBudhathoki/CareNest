@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/services/crashlytics/crashlytics_service.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/feedback/models/user_feedback.dart';
-import 'package:device_info_plus/device_info_plus.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:carenest/config/environment.dart';
 import 'dart:io';
+
+import 'package:carenest/app/features/feedback/models/user_feedback.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/services/crashlytics/crashlytics_service.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/config/environment.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// In-app feedback form for users to submit issues.
 /// Attaches device context and sends to Crashlytics.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _FeedbackFormViewBody extends StatefulWidget {
   final String? userEmail;
   final String? initialTitle;
@@ -28,8 +28,6 @@ class _FeedbackFormViewBody extends StatefulWidget {
 }
 
 class _FeedbackFormViewState extends State<_FeedbackFormViewBody> {
-  ColorScheme get _colorScheme => Theme.of(context).colorScheme;
-
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -113,341 +111,365 @@ class _FeedbackFormViewState extends State<_FeedbackFormViewBody> {
     } catch (e) {
       setState(() => _isSubmitting = false);
       if (mounted) {
+        final t = TerminalTheme.forContext(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               AppLocalizations.of(context)?.feedbackError ??
                   'Failed to submit feedback. Please try again.',
+              style: t.mono(
+                size: 12,
+                weight: FontWeight.w700,
+                color: terminalInkOn(t.error),
+              ),
             ),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: t.error,
           ),
         );
       }
     }
   }
 
+  OutlineInputBorder _inputBorder(Color color, [double width = 1.5]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: color, width: width),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: _colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          l10n?.feedbackTitle ?? 'Submit Feedback',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n?.feedbackTitle ?? 'Submit Feedback',
+        subtitle: 'NDIS // V2.4',
+        onBack: () => Navigator.of(context).pop(),
       ),
-      body: _submitted ? _buildSuccessState(l10n) : _buildForm(l10n),
+      body: _submitted ? _buildSuccessState(t, l10n) : _buildForm(t, l10n),
     );
   }
 
-  Widget _buildSuccessState(AppLocalizations? l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space5),
-              decoration: BoxDecoration(
-                color: TerminalTheme.success.withValues(alpha: 0.1),
-                border: Border.all(color: TerminalTheme.success, width: 2),
-              ),
-              child: Icon(
-                Icons.check_rounded,
-                size: 64,
-                color: TerminalTheme.success,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space5),
-            Text(
-              l10n?.feedbackSuccess ?? 'Thank you for your feedback!',
-              style: TerminalTheme.textTheme(context).headlineSmall
-                  ?.copyWith(
-                    color: _colorScheme.onSurface,
-                    fontWeight: FontWeight.bold,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Text(
-              l10n?.feedbackSuccessMessage ??
-                  'Your feedback helps us improve CareNest.',
-              style: TerminalTheme.textTheme(
-                context,
-              ).bodyLarge?.copyWith(color: _colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: BauhausDesign.space6),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _colorScheme.primary,
-                  foregroundColor: _colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    side: BorderSide(color: _colorScheme.outline, width: 2),
-                  ),
+  Widget _buildSuccessState(TerminalThemeContext t, AppLocalizations? l10n) {
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: TerminalPanel(
+                borderColor: t.lime,
+                borderWidth: 1.5,
+                stripeColor: t.lime,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: t.lime.withValues(
+                          alpha: t.isLight ? 0.14 : 0.16,
+                        ),
+                        border: Border.all(color: t.lime, width: 2),
+                      ),
+                      child: Icon(Icons.check_rounded, size: 42, color: t.lime),
+                    ),
+                    const SizedBox(height: 18),
+                    TerminalStatusChip(
+                      label: 'TRANSMITTED',
+                      color: t.lime,
+                      filled: true,
+                      showLed: true,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n?.feedbackSuccess ?? 'Thank you for your feedback!',
+                      style: t.display(
+                        size: 18,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n?.feedbackSuccessMessage ??
+                          'Your feedback helps us improve CareNest.',
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-                child: Text(
-                  l10n?.closeButton ?? 'Close',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+        TerminalBottomActionBar(
+          child: TerminalActionButton(
+            label: l10n?.closeButton ?? 'Close',
+            icon: Icons.check,
+            onPressed: () => Navigator.of(context).pop(),
+            uppercase: false,
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildForm(AppLocalizations? l10n) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(BauhausDesign.space5),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n?.feedbackSubtitle ??
-                  'Describe the issue or share your suggestions',
-              style: TerminalTheme.textTheme(
-                context,
-              ).bodyLarge?.copyWith(color: _colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: BauhausDesign.space5),
-
-            // Title Field
-            Text(
-              l10n?.feedbackTitleLabel ?? 'Issue Title',
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: _colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            TextFormField(
-              controller: _titleController,
-              decoration: InputDecoration(
-                hintText:
-                    l10n?.feedbackTitleHint ?? 'Brief summary of the issue',
-                filled: true,
-                fillColor: _colorScheme.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  borderSide: BorderSide(color: _colorScheme.outline, width: 2),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  borderSide: BorderSide(color: _colorScheme.outline, width: 2),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  borderSide: BorderSide(
-                    color: TerminalTheme.primary,
-                    width: 2,
-                  ),
-                ),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n?.feedbackTitleRequired ?? 'Please enter a title';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: BauhausDesign.space5),
-
-            // Description Field
-            Text(
-              l10n?.feedbackDescriptionLabel ?? 'Description',
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: _colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            TextFormField(
-              controller: _descriptionController,
-              maxLines: 6,
-              decoration: InputDecoration(
-                hintText:
-                    l10n?.feedbackDescriptionHint ??
-                    'What happened? What did you expect to happen?',
-                filled: true,
-                fillColor: _colorScheme.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  borderSide: BorderSide(color: _colorScheme.outline, width: 2),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  borderSide: BorderSide(color: _colorScheme.outline, width: 2),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  borderSide: BorderSide(
-                    color: TerminalTheme.primary,
-                    width: 2,
-                  ),
-                ),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n?.feedbackDescriptionRequired ??
-                      'Please describe the issue';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-
-            // Info note
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              decoration: BoxDecoration(
-                color: TerminalTheme.accent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(color: TerminalTheme.accent),
-              ),
-              child: Row(
+  Widget _buildForm(TerminalThemeContext t, AppLocalizations? l10n) {
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: TerminalTheme.accent,
-                    size: 20,
+                  TerminalContextBanner(
+                    label: 'FEEDBACK // DIAGNOSTICS',
+                    title: l10n?.feedbackTitle ?? 'Submit Feedback',
+                    subtitle:
+                        l10n?.feedbackSubtitle ??
+                        'Describe the issue or share your suggestions',
+                    accent: t.lime,
                   ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: Text(
-                      l10n?.feedbackInfoNote ??
-                          'Device info will be included to help us debug.',
-                      style: TerminalTheme.textTheme(
-                        context,
-                      ).bodySmall?.copyWith(color: TerminalTheme.accent),
+                  const SizedBox(height: 14),
+
+                  // 01 // Issue Title
+                  TerminalPanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '01 // ${(l10n?.feedbackTitleLabel ?? 'Issue Title').toUpperCase()}',
+                                style: t.mono(
+                                  size: 11,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'REQUIRED',
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: _titleController,
+                          style: t.mono(
+                            size: 13,
+                            weight: FontWeight.w600,
+                            color: t.text,
+                          ),
+                          decoration: InputDecoration(
+                            hintText:
+                                l10n?.feedbackTitleHint ??
+                                'Brief summary of the issue',
+                            filled: true,
+                            fillColor: t.bg,
+                            border: _inputBorder(t.line),
+                            enabledBorder: _inputBorder(t.line),
+                            focusedBorder: _inputBorder(t.lime, 2),
+                            errorBorder: _inputBorder(t.error),
+                            focusedErrorBorder: _inputBorder(t.error, 2),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return l10n?.feedbackTitleRequired ??
+                                  'Please enter a title';
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: 14),
+
+                  // 02 // Description
+                  TerminalPanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '02 // ${(l10n?.feedbackDescriptionLabel ?? 'Description').toUpperCase()}',
+                                style: t.mono(
+                                  size: 11,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${_descriptionController.text.length} CHARS',
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: _descriptionController,
+                          maxLines: 6,
+                          onChanged: (_) => setState(() {}),
+                          style: t.mono(
+                            size: 13,
+                            weight: FontWeight.w500,
+                            color: t.text,
+                            height: 1.45,
+                          ),
+                          decoration: InputDecoration(
+                            hintText:
+                                l10n?.feedbackDescriptionHint ??
+                                'What happened? What did you expect to happen?',
+                            filled: true,
+                            fillColor: t.bg,
+                            border: _inputBorder(t.line),
+                            enabledBorder: _inputBorder(t.line),
+                            focusedBorder: _inputBorder(t.lime, 2),
+                            errorBorder: _inputBorder(t.error),
+                            focusedErrorBorder: _inputBorder(t.error, 2),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return l10n?.feedbackDescriptionRequired ??
+                                  'Please describe the issue';
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Info note
+                  TerminalPanel(
+                    color: t.orange.withValues(alpha: t.isLight ? 0.1 : 0.12),
+                    borderColor: t.orange,
+                    borderWidth: 1.5,
+                    stripeColor: t.orange,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TerminalStatusChip(
+                          label: 'INFO',
+                          color: t.orange,
+                          filled: true,
+                          fontSize: 9,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n?.feedbackInfoNote ??
+                                'Device info will be included to help us debug.',
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w600,
+                              color: t.text,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // TEST CRASH BUTTON (DEVELOPMENT FLAVOR ONLY)
+                  if (AppConfig.appFlavor == Flavor.development) ...[
+                    const SizedBox(height: 16),
+                    TerminalActionButton(
+                      label: 'FORCE TEST CRASH (DEV)',
+                      icon: Icons.bug_report_outlined,
+                      background: t.error,
+                      borderColor: t.error,
+                      onPressed: () =>
+                          CrashlyticsService.instance.forceCrashForTesting(),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
-            const SizedBox(height: BauhausDesign.space6),
-
-            // TEST CRASH BUTTON (DEVELOPMENT FLAVOR ONLY)
-            if (AppConfig.appFlavor == Flavor.development) ...[
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: () =>
-                      CrashlyticsService.instance.forceCrashForTesting(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _colorScheme.error,
-                    foregroundColor: _colorScheme.onError,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        BauhausDesign.radiusMd,
-                      ),
-                    ),
-                  ),
-                  child: const Text(
-                    'FORCE TEST CRASH (DEV)',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-            ],
-
-            // Submit Button
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: _isSubmitting ? null : _submitFeedback,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _colorScheme.primary,
-                  foregroundColor: _colorScheme.onPrimary,
-                  disabledBackgroundColor: _colorScheme.surfaceContainerHighest,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    side: BorderSide(color: _colorScheme.outline, width: 2),
-                  ),
-                ),
-                child: _isSubmitting
-                    ? SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            _colorScheme.onPrimary,
-                          ),
-                        ),
-                      )
-                    : Text(
-                        l10n?.feedbackSubmit ?? 'Submit Feedback',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        TerminalBottomActionBar(
+          child: TerminalActionButton(
+            label: l10n?.feedbackSubmit ?? 'Submit Feedback',
+            icon: Icons.arrow_forward,
+            isLoading: _isSubmitting,
+            onPressed: _isSubmitting ? null : _submitFeedback,
+            uppercase: false,
+          ),
+        ),
+      ],
     );
   }
 }
 
-
-/// Dark Kinetic Terminal wrapper: applies the employee app theme above
-/// [FeedbackFormView] so the screen and anything it opens (dialogs, sheets) render in
-/// the terminal palette.
+/// Dark Kinetic Terminal wrapper: applies the terminal theme above
+/// [FeedbackFormView] so the screen and anything it opens (dialogs, sheets)
+/// render in the terminal palette.
 class FeedbackFormView extends StatelessWidget {
   final String? userEmail;
   final String? initialTitle;
   final String? initialDescription;
 
-  const FeedbackFormView({super.key, this.userEmail, this.initialTitle, this.initialDescription});
+  const FeedbackFormView({
+    super.key,
+    this.userEmail,
+    this.initialTitle,
+    this.initialDescription,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _FeedbackFormViewBody(userEmail: userEmail, initialTitle: initialTitle, initialDescription: initialDescription),
+      child: _FeedbackFormViewBody(
+        userEmail: userEmail,
+        initialTitle: initialTitle,
+        initialDescription: initialDescription,
+      ),
     );
   }
 }

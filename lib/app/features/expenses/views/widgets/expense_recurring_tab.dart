@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
 /// Recurring expense templates: stats, due processing and template management.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class ExpenseRecurringTab extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;
@@ -24,11 +25,19 @@ class ExpenseRecurringTab extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ExpenseRecurringTab> createState() => _ExpenseRecurringTabState();
+  ConsumerState<ExpenseRecurringTab> createState() =>
+      _ExpenseRecurringTabState();
 }
 
 class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
-  static const _frequencies = ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly', 'yearly'];
+  static const _frequencies = [
+    'daily',
+    'weekly',
+    'biweekly',
+    'monthly',
+    'quarterly',
+    'yearly',
+  ];
   static const _categories = [
     'Travel',
     'Supplies',
@@ -56,16 +65,23 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
     setState(() => _processing = false);
     final created = result['created'] ?? 0;
     final errors = (result['errors'] as List?)?.length ?? 0;
+    final ok = result['success'] == true;
+    final t = TerminalTheme.forContext(context);
+    final bg = ok ? t.lime : t.error;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result['success'] == true
+          ok
               ? 'Processed recurring expenses: $created created${errors > 0 ? ' ($errors errors)' : ''}'
               : (result['message'] ?? 'Could not process recurring expenses'),
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            result['success'] == true ? TerminalTheme.success : TerminalTheme.error,
+        backgroundColor: bg,
       ),
     );
     await ref.read(expenseNotifier).fetchRecurring(widget.organizationId);
@@ -83,15 +99,21 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
-          final scheme = Theme.of(dialogContext).colorScheme;
+          final t = TerminalTheme.forContext(dialogContext);
           return AlertDialog(
-            backgroundColor: scheme.surface,
-            shape: const RoundedRectangleBorder(),
+            backgroundColor: t.panel,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
+              side: BorderSide(color: t.lime, width: 1.5),
+            ),
             title: Text(
-              'New recurring expense',
-              style: TerminalTheme.textTheme(dialogContext).titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: scheme.onSurface,
+              'NEW RECURRING EXPENSE',
+              style: t.display(
+                size: 16,
+                weight: FontWeight.w800,
+                color: t.text,
+                letterSpacing: 0.6,
               ),
             ),
             content: SingleChildScrollView(
@@ -102,49 +124,133 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                   TextField(
                     key: const Key('recurring-description'),
                     controller: descriptionController,
-                    decoration: const InputDecoration(labelText: 'Description *'),
+                    style: t.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Description *',
+                      filled: true,
+                      fillColor: t.card,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.line, width: 1.5),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.lime, width: 2),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     key: const Key('recurring-amount'),
                     controller: amountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Amount (AUD) *'),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    style: t.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Amount (AUD) *',
+                      filled: true,
+                      fillColor: t.card,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.line, width: 1.5),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.lime, width: 2),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: category,
                     isExpanded: true,
-                    dropdownColor: scheme.surface,
-                    decoration: const InputDecoration(labelText: 'Category'),
+                    dropdownColor: t.panel,
+                    style: t.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Category',
+                      filled: true,
+                      fillColor: t.card,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.line, width: 1.5),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.lime, width: 2),
+                      ),
+                    ),
                     items: _categories
                         .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                         .toList(),
-                    onChanged: (v) => setDialogState(() => category = v ?? category),
+                    onChanged: (v) =>
+                        setDialogState(() => category = v ?? category),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: frequency,
                     isExpanded: true,
-                    dropdownColor: scheme.surface,
-                    decoration: const InputDecoration(labelText: 'Frequency'),
+                    dropdownColor: t.panel,
+                    style: t.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Frequency',
+                      filled: true,
+                      fillColor: t.card,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.line, width: 1.5),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.lime, width: 2),
+                      ),
+                    ),
                     items: _frequencies
-                        .map((f) => DropdownMenuItem(value: f, child: Text(f[0].toUpperCase() + f.substring(1))))
+                        .map(
+                          (f) => DropdownMenuItem(
+                            value: f,
+                            child: Text(f[0].toUpperCase() + f.substring(1)),
+                          ),
+                        )
                         .toList(),
-                    onChanged: (v) => setDialogState(() => frequency = v ?? frequency),
+                    onChanged: (v) =>
+                        setDialogState(() => frequency = v ?? frequency),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
                         child: Text(
                           'Start: ${DateFormat('dd/MM/yyyy').format(startDate)}',
-                          style: TerminalTheme.textTheme(dialogContext).bodyMedium?.copyWith(
-                            color: scheme.onSurface,
+                          style: t.mono(
+                            size: 11.5,
+                            weight: FontWeight.w600,
+                            color: t.text,
                           ),
                         ),
                       ),
-                      TextButton(
+                      TerminalActionButton(
+                        label: 'Change',
+                        outlined: true,
+                        expand: false,
+                        height: 34,
+                        uppercase: false,
                         onPressed: () async {
                           final picked = await showBauhausDatePicker(
                             context: dialogContext,
@@ -152,19 +258,23 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
                             firstDate: DateTime(2020),
                             lastDate: DateTime(2035),
                           );
-                          if (picked != null) setDialogState(() => startDate = picked);
+                          if (picked != null) {
+                            setDialogState(() => startDate = picked);
+                          }
                         },
-                        child: const Text('Change'),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
                         child: Text(
                           'Requires approval',
-                          style: TerminalTheme.textTheme(dialogContext).bodyMedium?.copyWith(
-                            color: scheme.onSurface,
+                          style: t.mono(
+                            size: 11.5,
+                            weight: FontWeight.w600,
+                            color: t.text,
                           ),
                         ),
                       ),
@@ -181,38 +291,42 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
               ),
             ),
             actions: [
-              TextButton(
+              TerminalActionButton(
+                label: 'Cancel',
+                outlined: true,
+                expand: false,
+                height: 40,
+                uppercase: false,
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Cancel'),
               ),
-              FilledButton(
+              TerminalActionButton(
                 key: const Key('recurring-save'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: TerminalTheme.primary,
-                  foregroundColor: scheme.onPrimary,
-                  shape: const RoundedRectangleBorder(),
-                ),
+                label: 'Save',
+                expand: false,
+                height: 40,
+                uppercase: false,
                 onPressed: () async {
                   final description = descriptionController.text.trim();
-                  final amount = double.tryParse(amountController.text.trim()) ?? 0;
+                  final amount =
+                      double.tryParse(amountController.text.trim()) ?? 0;
                   if (description.isEmpty || amount <= 0) return;
-                  final ok = await ref.read(expenseProvider.notifier).createRecurringTemplate({
-                    'organizationId': widget.organizationId,
-                    'name': description,
-                    'description': description,
-                    'amount': amount,
-                    'category': category,
-                    'frequency': frequency,
-                    'startDate': startDate.toIso8601String(),
-                    'requiresApproval': requiresApproval,
-                    'submittedBy': widget.userEmail,
-                  });
-                  if (dialogContext.mounted) Navigator.of(dialogContext).pop(ok);
+                  final ok = await ref
+                      .read(expenseProvider.notifier)
+                      .createRecurringTemplate({
+                        'organizationId': widget.organizationId,
+                        'name': description,
+                        'description': description,
+                        'amount': amount,
+                        'category': category,
+                        'frequency': frequency,
+                        'startDate': startDate.toIso8601String(),
+                        'requiresApproval': requiresApproval,
+                        'submittedBy': widget.userEmail,
+                      });
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop(ok);
+                  }
                 },
-                child: Text(
-                  'Save',
-                  style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w800),
-                ),
               ),
             ],
           );
@@ -220,14 +334,16 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
       ),
     );
     if (created == true && mounted) {
-      await ref.read(expenseProvider.notifier).fetchRecurring(widget.organizationId);
+      await ref
+          .read(expenseProvider.notifier)
+          .fetchRecurring(widget.organizationId);
       widget.onDataChanged();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(expenseProvider);
     final currency = NumberFormat.currency(symbol: '\$');
     final dateFormat = DateFormat('dd MMM yyyy');
@@ -235,50 +351,65 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
     final stats = state.recurringStats ?? const RecurringStats();
 
     if (state.recurringLoading && templates.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: TerminalTheme.primary));
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(expenseProvider.notifier).fetchRecurring(widget.organizationId),
+      color: t.lime,
+      backgroundColor: t.panel,
+      onRefresh: () => ref
+          .read(expenseProvider.notifier)
+          .fetchRecurring(widget.organizationId),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          96 + MediaQuery.of(context).padding.bottom,
+        ),
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Recurring expenses',
-                  style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onSurface,
-                  ),
+                child: TerminalSectionBar(
+                  title: 'Recurring templates',
+                  trailing: 'AUTO-DISPATCH',
+                  accent: t.lime,
                 ),
               ),
-              IconButton(
-                onPressed: _openCreateDialog,
-                icon: Icon(Icons.add_circle_outline, color: scheme.onSurface),
-                tooltip: 'New recurring expense',
+              const SizedBox(width: 10),
+              Tooltip(
+                message: 'New recurring expense',
+                child: TerminalActionButton(
+                  label: '+ ADD',
+                  expand: false,
+                  height: 36,
+                  onPressed: _openCreateDialog,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: _StatBox(
+                child: TerminalKpiTile(
                   label: 'Active',
                   value: '${stats.active}',
-                  caption: stats.paused > 0 ? '${stats.paused} paused' : 'templates',
-                  color: TerminalTheme.success,
+                  detail: stats.paused > 0
+                      ? '${stats.paused} paused'
+                      : 'templates',
+                  accent: t.lime,
+                  valueColor: t.lime,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _StatBox(
+                child: TerminalKpiTile(
                   label: 'Monthly',
                   value: currency.format(stats.monthlyEquivalent),
-                  caption: 'equivalent',
-                  color: TerminalTheme.info,
+                  detail: 'equivalent',
+                  accent: t.cobalt,
                 ),
               ),
             ],
@@ -287,78 +418,64 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
           Row(
             children: [
               Expanded(
-                child: _StatBox(
+                child: TerminalKpiTile(
                   label: 'Next run',
-                  value: stats.nextRunDate != null ? dateFormat.format(stats.nextRunDate!) : '—',
-                  caption: 'upcoming',
-                  color: TerminalTheme.primary,
+                  value: stats.nextRunDate != null
+                      ? dateFormat.format(stats.nextRunDate!)
+                      : '—',
+                  detail: 'upcoming',
+                  accent: t.lime,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _StatBox(
+                child: TerminalKpiTile(
                   label: 'Total',
                   value: '${stats.total}',
-                  caption: 'templates',
-                  color: TerminalTheme.secondary,
+                  detail: 'templates',
+                  accent: t.orange,
                 ),
               ),
             ],
           ),
           if (widget.isAdmin) ...[
             const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: TerminalTheme.primary,
-                  foregroundColor: scheme.onPrimary,
-                  shape: const RoundedRectangleBorder(),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                ),
-                onPressed: _processing ? null : _processDue,
-                icon: _processing
-                    ? SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
-                      )
-                    : Icon(Icons.play_arrow_rounded, color: scheme.onPrimary),
-                label: Text(
-                  'Process due now',
-                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                    color: scheme.onPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
+            TerminalActionButton(
+              label: 'Process due now',
+              icon: Icons.play_arrow_rounded,
+              isLoading: _processing,
+              uppercase: false,
+              onPressed: _processing ? null : _processDue,
             ),
           ],
           const SizedBox(height: 18),
           if (templates.isEmpty)
-            Container(
+            TerminalPanel(
+              color: t.card,
+              borderColor: t.line,
+              stripeColor: t.line,
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: scheme.surface,
-                border: Border.all(color: scheme.outline, width: 2),
-              ),
               child: Column(
                 children: [
-                  Icon(Icons.autorenew, size: 40, color: scheme.onSurfaceVariant),
+                  Icon(Icons.autorenew, size: 38, color: t.muted),
                   const SizedBox(height: 10),
                   Text(
                     'No recurring expenses',
-                    style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: scheme.onSurface,
+                    style: t.display(
+                      size: 16,
+                      weight: FontWeight.w800,
+                      color: t.text,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     'Set up rent, subscriptions or insurance once and they will be logged automatically.',
                     textAlign: TextAlign.center,
-                    style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w500,
+                      color: t.muted,
+                      height: 1.4,
                     ),
                   ),
                 ],
@@ -366,21 +483,25 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
             )
           else
             ...templates.map(
-              (t) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+              (tpl) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
                 child: _RecurringCard(
-                  template: t,
+                  template: tpl,
                   currency: currency,
                   dateFormat: dateFormat,
-                  canCancel: t.status == 'active' &&
+                  canCancel:
+                      tpl.status == 'active' &&
                       (widget.isAdmin ||
-                          t.submittedBy.toLowerCase() == widget.userEmail.toLowerCase()),
+                          tpl.submittedBy.toLowerCase() ==
+                              widget.userEmail.toLowerCase()),
                   onCancel: () async {
                     final ok = await ref
                         .read(expenseProvider.notifier)
-                        .cancelRecurringTemplate(t.id);
+                        .cancelRecurringTemplate(tpl.id);
                     if (ok && mounted) {
-                      await ref.read(expenseProvider.notifier).fetchRecurring(widget.organizationId);
+                      await ref
+                          .read(expenseProvider.notifier)
+                          .fetchRecurring(widget.organizationId);
                       widget.onDataChanged();
                     }
                   },
@@ -395,70 +516,6 @@ class _ExpenseRecurringTabState extends ConsumerState<ExpenseRecurringTab> {
 
 // Convenience alias so the notifier can be read in one place.
 final expenseNotifier = expenseProvider.notifier;
-
-class _StatBox extends StatelessWidget {
-  final String label;
-  final String value;
-  final String caption;
-  final Color color;
-  const _StatBox({
-    required this.label,
-    required this.value,
-    required this.caption,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(width: 24, height: 6, color: color),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: BauhausLabel(context),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
-          Text(
-            caption,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-TextStyle BauhausLabel(BuildContext context) {
-  final scheme = Theme.of(context).colorScheme;
-  return TerminalTheme.textTheme(context).labelSmall!.copyWith(
-    fontWeight: FontWeight.w700,
-    color: scheme.onSurfaceVariant,
-    letterSpacing: 0.4,
-  );
-}
 
 class _RecurringCard extends StatelessWidget {
   final RecurringTemplate template;
@@ -476,19 +533,19 @@ class _RecurringCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final statusColor = switch (template.status) {
-      'active' => TerminalTheme.success,
-      'paused' => TerminalTheme.warning,
-      _ => TerminalTheme.error,
+      'active' => t.lime,
+      'paused' => t.orange,
+      _ => t.error,
     };
-    return Container(
+    final freqColor = template.status == 'active' ? t.cobalt : t.muted;
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: statusColor,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: const [],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -498,48 +555,70 @@ class _RecurringCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   template.description,
-                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
+                  style: t.display(
+                    size: 14.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                currency.format(template.amount),
-                style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
-                ),
+              TerminalStatusChip(
+                label: template.status,
+                color: statusColor,
+                showLed: true,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Wrap(
-            spacing: 8,
+            spacing: 6,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _Chip(text: template.frequency),
-              _Chip(text: template.category),
-              _Chip(text: template.status, color: statusColor),
-              if (template.requiresApproval) const _Chip(text: 'needs approval'),
+              TerminalStatusChip(
+                label: template.frequency,
+                color: freqColor,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              ),
+              TerminalStatusChip(
+                label: template.category,
+                color: t.muted,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              ),
+              if (template.requiresApproval)
+                TerminalStatusChip(
+                  label: 'needs approval',
+                  color: t.orange,
+                  fontSize: 9,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
-              Icon(Icons.event_outlined, size: 14, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 4),
+              Icon(Icons.event_outlined, size: 13, color: t.muted),
+              const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   template.nextRunDate != null
-                      ? 'Next run ${dateFormat.format(template.nextRunDate!)}'
-                      : 'No upcoming run',
-                  style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                      ? 'NEXT: ${dateFormat.format(template.nextRunDate!).toUpperCase()}'
+                      : 'NO UPCOMING RUN',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ),
@@ -547,8 +626,10 @@ class _RecurringCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     template.submittedBy,
-                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w500,
+                      color: t.muted,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -556,50 +637,49 @@ class _RecurringCard extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Text(
+                'AMOUNT',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.7,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                currency.format(template.amount),
+                style: t
+                    .mono(size: 15, weight: FontWeight.w800, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
           if (canCancel) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton.icon(
+              child: TerminalActionButton(
+                label: 'Cancel template',
+                icon: Icons.cancel_outlined,
+                outlined: true,
+                borderColor: t.error,
+                foreground: t.error,
+                expand: false,
+                height: 36,
+                uppercase: false,
                 onPressed: onCancel,
-                icon: Icon(Icons.cancel_outlined, size: 16, color: TerminalTheme.error),
-                label: Text(
-                  'Cancel template',
-                  style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                    color: TerminalTheme.error,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
               ),
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  final String text;
-  final Color? color;
-  const _Chip({required this.text, this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = color ?? scheme.surfaceContainerHighest;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: color != null ? color!.withValues(alpha: 0.18) : bg,
-        border: Border.all(color: scheme.outline, width: 1),
-      ),
-      child: Text(
-        text,
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: color ?? scheme.onSurfaceVariant,
-        ),
       ),
     );
   }

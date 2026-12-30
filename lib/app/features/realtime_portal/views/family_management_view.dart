@@ -1,16 +1,16 @@
 import 'package:carenest/app/features/auth/models/user_model.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/auth/providers/user_provider.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/family_access_viewmodel.dart';
+import 'package:carenest/app/features/realtime_portal/widgets/portal_widgets.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class FamilyManagementView extends ConsumerStatefulWidget {
   final String? clientId;
@@ -25,19 +25,6 @@ class FamilyManagementView extends ConsumerStatefulWidget {
 
 class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
   final Set<String> _activeMemberActions = <String>{};
-
-  DropdownMenuItem<String> _buildDropdownOption(String value, String label) {
-    return DropdownMenuItem(
-      value: value,
-      child: Text(
-        label,
-        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
 
   String? get _resolvedClientId {
     final clientId = widget.clientId?.trim();
@@ -56,18 +43,14 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
 
   Future<void> _loadFamilyMembers() async {
     final clientId = _resolvedClientId;
-    if (clientId == null) {
-      return;
-    }
-
+    if (clientId == null) return;
     await ref
         .read(familyAccessViewModelProvider.notifier)
         .getFamilyMembers(clientId: clientId);
   }
 
-  bool _isActionInProgress(String actionKey) {
-    return _activeMemberActions.contains(actionKey);
-  }
+  bool _isActionInProgress(String actionKey) =>
+      _activeMemberActions.contains(actionKey);
 
   void _setActionInProgress(String actionKey, bool value) {
     if (!mounted) return;
@@ -182,11 +165,9 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
   }
 
   Future<String> _resolveActorEmail() async {
-    final currentUser = await ref.read(currentUserProvider.future).catchError((
-      _,
-    ) {
-      return null;
-    });
+    final currentUser = await ref
+        .read(currentUserProvider.future)
+        .catchError((_) => null);
 
     if (currentUser is User && currentUser.email.trim().isNotEmpty) {
       return currentUser.email.trim().toLowerCase();
@@ -201,191 +182,63 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
 
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
-      ),
-    );
-  }
-
-  Widget _buildNoticeBanner(String message, {bool isError = false}) {
-    final accent = isError ? TerminalTheme.error : TerminalTheme.success;
-    final background = isError
-        ? Theme.of(context).colorScheme.errorContainer
-        : Theme.of(context).colorScheme.secondaryContainer;
-    final label = isError ? 'ERROR' : 'SUCCESS';
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: background,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space2,
-            ),
-            decoration: BoxDecoration(
-              color: accent,
-              border: Border(
-                bottom: BorderSide(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  isError
-                      ? Icons.error_outline_rounded
-                      : Icons.check_circle_outline,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 18,
-                ),
-                const SizedBox(width: BauhausDesign.space2),
-                Text(
-                  label,
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.8,
-                      ),
-                ),
-              ],
-            ),
+        content: Text(
+          message,
+          style: t.display(
+            size: 13,
+            weight: FontWeight.w700,
+            color: portalInkOn(bg),
           ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: Text(
-              message,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusBadge(String status, {bool onDarkBackground = false}) {
-    final normalized = status.trim().toLowerCase();
-    late final Color background;
-    late final Color foreground;
-    late final String label;
-
-    switch (normalized) {
-      case 'active':
-        if (onDarkBackground) {
-          background = Theme.of(
-            context,
-          ).colorScheme.surface.withValues(alpha: 0.18);
-          foreground = Theme.of(context).colorScheme.surface;
-        } else {
-          background = TerminalTheme.success.withValues(alpha: 0.14);
-          foreground = TerminalTheme.success;
-        }
-        label = 'Active';
-        break;
-      case 'inactive':
-        if (onDarkBackground) {
-          background = Theme.of(
-            context,
-          ).colorScheme.surface.withValues(alpha: 0.18);
-          foreground = Theme.of(context).colorScheme.surface;
-        } else {
-          background = TerminalTheme.error.withValues(alpha: 0.14);
-          foreground = TerminalTheme.error;
-        }
-        label = 'Inactive';
-        break;
-      default:
-        if (onDarkBackground) {
-          background = Theme.of(
-            context,
-          ).colorScheme.onSurface.withValues(alpha: 0.30);
-          foreground = Theme.of(context).colorScheme.surface;
-        } else {
-          background = TerminalTheme.warning.withValues(alpha: 0.14);
-          foreground = TerminalTheme.warning;
-        }
-        label = 'Pending';
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space2,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
-        border: Border.all(
-          color: foreground.withValues(alpha: onDarkBackground ? 0.5 : 0.35),
         ),
-      ),
-      child: Text(
-        label,
-        style: TerminalTheme.textTheme(
-          context,
-        ).labelMedium?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+        backgroundColor: bg,
       ),
     );
   }
 
-  Widget _buildPermissionChip(String label, bool enabled) {
-    final color = enabled
-        ? TerminalTheme.primary
-        : Theme.of(context).colorScheme.onSurfaceVariant;
+  Widget _buildPermissionChip(
+    TerminalThemeContext t,
+    String label,
+    bool enabled,
+  ) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: enabled
-            ? TerminalTheme.primary.withValues(alpha: 0.12)
-            : Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
-        border: Border.all(
-          color: enabled
-              ? TerminalTheme.primary.withValues(alpha: 0.35)
-              : Theme.of(context).colorScheme.outline,
-        ),
+            ? t.lime.withValues(alpha: t.isLight ? 0.14 : 0.12)
+            : t.panel,
+        border: Border.all(color: enabled ? t.lime : t.line, width: 1),
       ),
       child: Text(
         label,
-        style: TerminalTheme.textTheme(
-          context,
-        ).labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+        style: t.mono(
+          size: 9.5,
+          weight: FontWeight.w700,
+          color: enabled ? t.lime : t.muted,
+          letterSpacing: 0.3,
+        ),
       ),
     );
   }
 
-  List<Widget> _buildPermissionChips(FamilyPermissions permissions) {
+  List<Widget> _buildPermissionChips(
+    TerminalThemeContext t,
+    FamilyPermissions permissions,
+  ) {
     return [
-      _buildPermissionChip('Appointments', permissions.viewAppointments),
-      _buildPermissionChip('Documents', permissions.viewDocuments),
-      _buildPermissionChip('Invoices', permissions.viewInvoices),
-      _buildPermissionChip('Messages', permissions.viewMessages),
-      _buildPermissionChip('Send Msg', permissions.sendMessages),
-      _buildPermissionChip('Location', permissions.viewLocation),
-      _buildPermissionChip('History', permissions.viewServiceHistory),
-      _buildPermissionChip('Approvals', permissions.approveServices),
-      _buildPermissionChip('Manage Family', permissions.manageFamily),
-      _buildPermissionChip('Alerts', permissions.receiveNotifications),
+      _buildPermissionChip(t, 'Appointments', permissions.viewAppointments),
+      _buildPermissionChip(t, 'Documents', permissions.viewDocuments),
+      _buildPermissionChip(t, 'Invoices', permissions.viewInvoices),
+      _buildPermissionChip(t, 'Messages', permissions.viewMessages),
+      _buildPermissionChip(t, 'Send Msg', permissions.sendMessages),
+      _buildPermissionChip(t, 'Location', permissions.viewLocation),
+      _buildPermissionChip(t, 'History', permissions.viewServiceHistory),
+      _buildPermissionChip(t, 'Approvals', permissions.approveServices),
+      _buildPermissionChip(t, 'Manage Family', permissions.manageFamily),
+      _buildPermissionChip(t, 'Alerts', permissions.receiveNotifications),
     ];
   }
 
@@ -407,308 +260,197 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 20,
-            ),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 640),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                boxShadow: const [],
-              ),
-              padding: const EdgeInsets.all(BauhausDesign.space5),
-              child: Form(
-                key: formKey,
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'INVITE FAMILY MEMBER',
-                        style: TerminalTheme.textTheme(
-                          dialogContext,
-                        ).headlineMedium,
-                      ),
-                      const SizedBox(height: BauhausDesign.space2),
-                      Text(
-                        'Send a real account setup email so they can activate access with their own password.',
-                        style: TerminalTheme.textTheme(dialogContext)
-                            .bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                      const SizedBox(height: BauhausDesign.space5),
-                      BauhausTextField(
-                        controller: nameController,
-                        label: 'Full Name',
-                        hintText: 'Enter family member name',
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty)
-                            ? 'Name is required'
-                            : null,
-                      ),
-                      const SizedBox(height: BauhausDesign.space4),
-                      BauhausTextField(
-                        controller: emailController,
-                        label: 'Email',
-                        hintText: 'Enter email address',
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) {
-                          final email = value?.trim() ?? '';
-                          if (email.isEmpty) return 'Email is required';
-                          if (!email.contains('@')) {
-                            return 'Enter a valid email';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: BauhausDesign.space4),
-                      _buildSelectField(
-                        label: 'Relationship',
-                        value: selectedRelationship,
-                        items: [
-                          _buildDropdownOption('guardian', 'Guardian'),
-                          _buildDropdownOption('spouse', 'Spouse'),
-                          _buildDropdownOption('parent', 'Parent'),
-                          _buildDropdownOption('sibling', 'Sibling'),
-                          _buildDropdownOption('child', 'Child'),
-                          _buildDropdownOption('family', 'Family'),
-                          _buildDropdownOption('other', 'Other'),
-                        ],
-                        onChanged: (value) {
-                          setDialogState(
-                            () => selectedRelationship = value ?? 'family',
-                          );
-                        },
-                      ),
-                      const SizedBox(height: BauhausDesign.space4),
-                      _buildSelectField(
-                        label: 'Access Role',
-                        value: selectedRole,
-                        items: [
-                          _buildDropdownOption('family', 'Family'),
-                          _buildDropdownOption('guardian', 'Guardian'),
-                          _buildDropdownOption('viewer', 'Viewer'),
-                        ],
-                        onChanged: (value) {
-                          setDialogState(() {
-                            selectedRole = value ?? 'family';
-                            draftPermissions = _permissionsForRole(
-                              selectedRole,
-                            );
-                          });
-                        },
-                      ),
-                      const SizedBox(height: BauhausDesign.space5),
-                      Text(
-                        'Permissions',
-                        style: TerminalTheme.textTheme(dialogContext)
-                            .titleMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      const SizedBox(height: BauhausDesign.space3),
-                      _buildPermissionToggleList(
-                        permissions: draftPermissions,
-                        onChanged: (nextPermissions) {
-                          setDialogState(
-                            () => draftPermissions = nextPermissions,
-                          );
-                        },
-                      ),
-                      if (dialogError != null) ...[
-                        const SizedBox(height: BauhausDesign.space4),
-                        _buildNoticeBanner(dialogError!, isError: true),
-                      ],
-                      const SizedBox(height: BauhausDesign.space5),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final isCompact = constraints.maxWidth < 420;
-                          final buttonWidth = isCompact
-                              ? double.infinity
-                              : 168.0;
-
-                          final cancelButton = SizedBox(
-                            width: buttonWidth,
-                            child: BauhausActionButton(
-                              text: 'Cancel',
-                              backgroundColor: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainer,
-                              textColor: Theme.of(
-                                context,
-                              ).colorScheme.onSurface,
-                              isFullWidth: true,
-                              isSmall: true,
-                              onPressed: isSubmitting
-                                  ? null
-                                  : () => Navigator.of(dialogContext).pop(),
-                            ),
-                          );
-
-                          final sendInviteButton = SizedBox(
-                            width: buttonWidth,
-                            child: BauhausActionButton(
-                              text: isSubmitting ? 'Sending...' : 'Send Invite',
-                              icon: isSubmitting ? null : Icons.send_rounded,
-                              variant: BauhausActionVariant.warning,
-                              isFullWidth: true,
-                              isSmall: true,
-                              isLoading: isSubmitting,
-                              onPressed: isSubmitting
-                                  ? null
-                                  : () async {
-                                      if (!(formKey.currentState?.validate() ??
-                                          false)) {
-                                        return;
-                                      }
-
-                                      setDialogState(() {
-                                        isSubmitting = true;
-                                        dialogError = null;
-                                      });
-
-                                      final actorEmail =
-                                          await _resolveActorEmail();
-                                      await ref
-                                          .read(
-                                            familyAccessViewModelProvider
-                                                .notifier,
-                                          )
-                                          .inviteFamilyMember(
-                                            clientId: clientId,
-                                            invitedBy: actorEmail,
-                                            email: emailController.text.trim(),
-                                            name: nameController.text.trim(),
-                                            relationship: selectedRelationship,
-                                            role: selectedRole,
-                                            permissions: draftPermissions,
-                                          );
-
-                                      final updatedState = ref.read(
-                                        familyAccessViewModelProvider,
-                                      );
-                                      if (updatedState.error != null) {
-                                        if (!mounted) return;
-                                        setDialogState(() {
-                                          isSubmitting = false;
-                                          dialogError = updatedState.error!;
-                                        });
-                                        return;
-                                      }
-
-                                      if (!dialogContext.mounted) return;
-                                      Navigator.of(dialogContext).pop();
-                                      await _loadFamilyMembers();
-                                      _showSnackBar(
-                                        'Invitation sent to ${emailController.text.trim()}',
-                                      );
-                                    },
-                            ),
-                          );
-
-                          if (isCompact) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                cancelButton,
-                                const SizedBox(height: BauhausDesign.space4),
-                                sendInviteButton,
-                              ],
-                            );
-                          }
-
-                          return Row(
-                            children: [
-                              Expanded(child: cancelButton),
-                              const SizedBox(width: BauhausDesign.space4),
-                              Expanded(child: sendInviteButton),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
+          final t = TerminalTheme.forContext(dialogContext);
+          return BauhausDialog(
+            maxWidth: 600,
+            tone: BauhausDialogTone.primary,
+            icon: Icons.person_add_alt_1_outlined,
+            title: const Text('INVITE FAMILY MEMBER'),
+            content: Form(
+              key: formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Send a real account setup email so they can activate access with their own password.',
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w500,
+                      color: t.muted,
+                      height: 1.35,
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  BauhausTextField(
+                    controller: nameController,
+                    label: 'Full Name',
+                    hintText: 'Enter family member name',
+                    validator: (value) =>
+                        (value == null || value.trim().isEmpty)
+                        ? 'Name is required'
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  BauhausTextField(
+                    controller: emailController,
+                    label: 'Email',
+                    hintText: 'Enter email address',
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      final email = value?.trim() ?? '';
+                      if (email.isEmpty) return 'Email is required';
+                      if (!email.contains('@')) return 'Enter a valid email';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  BauhausDropdownField<String>(
+                    label: 'Relationship',
+                    initialValue: selectedRelationship,
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'guardian',
+                        child: Text('Guardian'),
+                      ),
+                      DropdownMenuItem(value: 'spouse', child: Text('Spouse')),
+                      DropdownMenuItem(value: 'parent', child: Text('Parent')),
+                      DropdownMenuItem(
+                        value: 'sibling',
+                        child: Text('Sibling'),
+                      ),
+                      DropdownMenuItem(value: 'child', child: Text('Child')),
+                      DropdownMenuItem(value: 'family', child: Text('Family')),
+                      DropdownMenuItem(value: 'other', child: Text('Other')),
+                    ],
+                    onChanged: (value) => setDialogState(
+                      () => selectedRelationship = value ?? 'family',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  BauhausDropdownField<String>(
+                    label: 'Access Role',
+                    initialValue: selectedRole,
+                    items: const [
+                      DropdownMenuItem(value: 'family', child: Text('Family')),
+                      DropdownMenuItem(
+                        value: 'guardian',
+                        child: Text('Guardian'),
+                      ),
+                      DropdownMenuItem(value: 'viewer', child: Text('Viewer')),
+                    ],
+                    onChanged: (value) => setDialogState(() {
+                      selectedRole = value ?? 'family';
+                      draftPermissions = _permissionsForRole(selectedRole);
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                  const PortalSectionBar(title: 'Permissions'),
+                  const SizedBox(height: 8),
+                  _buildPermissionToggleList(
+                    t,
+                    permissions: draftPermissions,
+                    onChanged: (next) =>
+                        setDialogState(() => draftPermissions = next),
+                  ),
+                  if (dialogError != null) ...[
+                    const SizedBox(height: 12),
+                    PortalNoticeBanner(message: dialogError!),
+                  ],
+                ],
               ),
             ),
+            actions: [
+              BauhausActionButton(
+                text: 'Cancel',
+                variant: BauhausActionVariant.neutral,
+                isSmall: true,
+                onPressed: isSubmitting
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(),
+              ),
+              BauhausActionButton(
+                text: isSubmitting ? 'Sending...' : 'Send Invite',
+                icon: isSubmitting ? null : Icons.send_rounded,
+                variant: BauhausActionVariant.warning,
+                isSmall: true,
+                isLoading: isSubmitting,
+                onPressed: isSubmitting
+                    ? null
+                    : () async {
+                        if (!(formKey.currentState?.validate() ?? false)) {
+                          return;
+                        }
+                        setDialogState(() {
+                          isSubmitting = true;
+                          dialogError = null;
+                        });
+                        final actorEmail = await _resolveActorEmail();
+                        await ref
+                            .read(familyAccessViewModelProvider.notifier)
+                            .inviteFamilyMember(
+                              clientId: clientId,
+                              invitedBy: actorEmail,
+                              email: emailController.text.trim(),
+                              name: nameController.text.trim(),
+                              relationship: selectedRelationship,
+                              role: selectedRole,
+                              permissions: draftPermissions,
+                            );
+
+                        final updatedState = ref.read(
+                          familyAccessViewModelProvider,
+                        );
+                        if (updatedState.error != null) {
+                          if (!mounted) return;
+                          setDialogState(() {
+                            isSubmitting = false;
+                            dialogError = updatedState.error!;
+                          });
+                          return;
+                        }
+
+                        if (!dialogContext.mounted) return;
+                        Navigator.of(dialogContext).pop();
+                        await _loadFamilyMembers();
+                        _showSnackBar(
+                          'Invitation sent to ${emailController.text.trim()}',
+                        );
+                      },
+              ),
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _buildSelectField({
-    required String label,
-    required String value,
-    required List<DropdownMenuItem<String>> items,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space1),
-        DropdownButtonFormField<String>(
-          initialValue: value,
-          items: items,
-          onChanged: onChanged,
-          decoration: BauhausDesign.inputDecoration(context, ''),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPermissionToggleList({
+  Widget _buildPermissionToggleList(
+    TerminalThemeContext t, {
     required FamilyPermissions permissions,
     required ValueChanged<FamilyPermissions> onChanged,
   }) {
     Widget tile(String label, bool value, FamilyPermissions nextValue) {
       return Container(
-        margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space3,
-          vertical: BauhausDesign.space2,
-        ),
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.5,
-          ),
+          color: t.card,
+          border: Border.all(color: t.line, width: 1),
         ),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 label,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
+                style: t.display(
+                  size: 13,
+                  weight: FontWeight.w600,
+                  color: t.text,
                 ),
               ),
             ),
-            const SizedBox(width: BauhausDesign.space3),
+            const SizedBox(width: BauhausDesign.space2),
             BauhausSwitch(
               value: value,
               variant: BauhausSwitchVariant.primary,
@@ -791,141 +533,85 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 20,
-            ),
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 640),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
+          final t = TerminalTheme.forContext(dialogContext);
+          return BauhausDialog(
+            maxWidth: 600,
+            tone: BauhausDialogTone.info,
+            icon: Icons.tune_rounded,
+            title: const Text('MANAGE PERMISSIONS'),
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${member.name} can only do what is explicitly enabled here.',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
                 ),
-                boxShadow: const [],
-              ),
-              padding: const EdgeInsets.all(BauhausDesign.space5),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'MANAGE PERMISSIONS',
-                    style: TerminalTheme.textTheme(
-                      dialogContext,
-                    ).headlineMedium,
-                  ),
-                  const SizedBox(height: BauhausDesign.space2),
-                  Text(
-                    '${member.name} can only do what is explicitly enabled here.',
-                    style: TerminalTheme.textTheme(dialogContext).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space5),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: _buildPermissionToggleList(
-                        permissions: draftPermissions,
-                        onChanged: (nextPermissions) {
-                          setDialogState(
-                            () => draftPermissions = nextPermissions,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  if (dialogError != null) ...[
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildNoticeBanner(dialogError!, isError: true),
-                  ],
-                  const SizedBox(height: BauhausDesign.space5),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final saveButton = BauhausActionButton(
-                        text: isSaving ? 'Saving...' : 'Save',
-                        icon: isSaving ? null : Icons.save_outlined,
-                        variant: BauhausActionVariant.secondary,
-                        isLoading: isSaving,
-                        isSmall: true,
-                        onPressed: isSaving
-                            ? null
-                            : () async {
-                                setDialogState(() {
-                                  isSaving = true;
-                                  dialogError = null;
-                                });
-
-                                final actorEmail = await _resolveActorEmail();
-                                await ref
-                                    .read(
-                                      familyAccessViewModelProvider.notifier,
-                                    )
-                                    .updatePermissions(
-                                      memberId: member.id,
-                                      clientId: clientId,
-                                      updatedBy: actorEmail,
-                                      permissions: draftPermissions,
-                                    );
-
-                                final updatedState = ref.read(
-                                  familyAccessViewModelProvider,
-                                );
-                                if (updatedState.error != null) {
-                                  if (!mounted) return;
-                                  setDialogState(() {
-                                    isSaving = false;
-                                    dialogError = updatedState.error!;
-                                  });
-                                  return;
-                                }
-
-                                if (!dialogContext.mounted) return;
-                                Navigator.of(dialogContext).pop();
-                                _showSnackBar(
-                                  'Permissions updated for ${member.name}',
-                                );
-                              },
-                      );
-
-                      final cancelButton = BauhausActionButton(
-                        text: 'Cancel',
-                        variant: BauhausActionVariant.neutral,
-                        isSmall: true,
-                        onPressed: () async {
-                          if (isSaving) return;
-                          Navigator.of(dialogContext).pop();
-                        },
-                      );
-
-                      if (constraints.maxWidth < 420) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            cancelButton,
-                            const SizedBox(height: BauhausDesign.space3),
-                            saveButton,
-                          ],
-                        );
-                      }
-
-                      return Row(
-                        children: [
-                          Expanded(child: cancelButton),
-                          const SizedBox(width: BauhausDesign.space3),
-                          Expanded(child: saveButton),
-                        ],
-                      );
-                    },
-                  ),
+                const SizedBox(height: 12),
+                _buildPermissionToggleList(
+                  t,
+                  permissions: draftPermissions,
+                  onChanged: (next) =>
+                      setDialogState(() => draftPermissions = next),
+                ),
+                if (dialogError != null) ...[
+                  const SizedBox(height: 12),
+                  PortalNoticeBanner(message: dialogError!),
                 ],
-              ),
+              ],
             ),
+            actions: [
+              BauhausActionButton(
+                text: 'Cancel',
+                variant: BauhausActionVariant.neutral,
+                isSmall: true,
+                onPressed: isSaving
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(),
+              ),
+              BauhausActionButton(
+                text: isSaving ? 'Saving...' : 'Save',
+                icon: isSaving ? null : Icons.save_outlined,
+                variant: BauhausActionVariant.secondary,
+                isLoading: isSaving,
+                isSmall: true,
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          isSaving = true;
+                          dialogError = null;
+                        });
+                        final actorEmail = await _resolveActorEmail();
+                        await ref
+                            .read(familyAccessViewModelProvider.notifier)
+                            .updatePermissions(
+                              memberId: member.id,
+                              clientId: clientId,
+                              updatedBy: actorEmail,
+                              permissions: draftPermissions,
+                            );
+                        final updatedState = ref.read(
+                          familyAccessViewModelProvider,
+                        );
+                        if (updatedState.error != null) {
+                          if (!mounted) return;
+                          setDialogState(() {
+                            isSaving = false;
+                            dialogError = updatedState.error!;
+                          });
+                          return;
+                        }
+                        if (!dialogContext.mounted) return;
+                        Navigator.of(dialogContext).pop();
+                        _showSnackBar('Permissions updated for ${member.name}');
+                      },
+              ),
+            ],
           );
         },
       ),
@@ -946,138 +632,101 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 20,
-          ),
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 560),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
+        builder: (dialogContext, setDialogState) {
+          final t = TerminalTheme.forContext(dialogContext);
+          return BauhausDialog(
+            tone: isDeactivate
+                ? BauhausDialogTone.danger
+                : BauhausDialogTone.primary,
+            icon: isDeactivate
+                ? Icons.block_rounded
+                : Icons.restart_alt_rounded,
+            title: Text(
+              isDeactivate ? 'DEACTIVATE ACCESS' : 'REACTIVATE ACCESS',
             ),
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            child: Column(
+            content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isDeactivate ? 'DEACTIVATE ACCESS' : 'REACTIVATE ACCESS',
-                  style: TerminalTheme.textTheme(
-                    dialogContext,
-                  ).headlineMedium,
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
                   isDeactivate
                       ? 'This will immediately stop ${member.name} from using their family access account.'
                       : 'This will re-enable ${member.name}\'s family access account.',
-                  style: TerminalTheme.textTheme(dialogContext).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                  style: t.display(
+                    size: 13,
+                    weight: FontWeight.w500,
+                    color: t.text,
+                    height: 1.4,
+                  ),
                 ),
                 if (dialogError != null) ...[
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildNoticeBanner(dialogError!, isError: true),
+                  const SizedBox(height: 12),
+                  PortalNoticeBanner(message: dialogError!),
                 ],
-                const SizedBox(height: BauhausDesign.space5),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final confirmButton = BauhausActionButton(
-                      text: isSubmitting
-                          ? (isDeactivate
-                                ? 'Deactivating...'
-                                : 'Reactivating...')
-                          : (isDeactivate ? 'Deactivate' : 'Reactivate'),
-                      icon: isSubmitting
-                          ? null
-                          : (isDeactivate
-                                ? Icons.block_rounded
-                                : Icons.restart_alt_rounded),
-                      variant: isDeactivate
-                          ? BauhausActionVariant.error
-                          : BauhausActionVariant.success,
-                      isLoading: isSubmitting,
-                      onPressed: isSubmitting
-                          ? null
-                          : () async {
-                              setDialogState(() {
-                                isSubmitting = true;
-                                dialogError = null;
-                              });
-
-                              final actorEmail = await _resolveActorEmail();
-                              await ref
-                                  .read(familyAccessViewModelProvider.notifier)
-                                  .updateMemberStatus(
-                                    memberId: member.id,
-                                    clientId: clientId,
-                                    status: nextStatus,
-                                    updatedBy: actorEmail,
-                                  );
-
-                              final updatedState = ref.read(
-                                familyAccessViewModelProvider,
-                              );
-                              if (updatedState.error != null) {
-                                if (!mounted) return;
-                                setDialogState(() {
-                                  isSubmitting = false;
-                                  dialogError = updatedState.error!;
-                                });
-                                return;
-                              }
-
-                              if (!dialogContext.mounted) return;
-                              Navigator.of(dialogContext).pop();
-                              _showSnackBar(
-                                nextStatus == 'inactive'
-                                    ? '${member.name} has been deactivated'
-                                    : '${member.name} has been reactivated',
-                              );
-                            },
-                    );
-
-                    final cancelButton = BauhausActionButton(
-                      text: 'Cancel',
-                      variant: BauhausActionVariant.neutral,
-                      onPressed: isSubmitting
-                          ? null
-                          : () => Navigator.of(dialogContext).pop(),
-                    );
-
-                    if (constraints.maxWidth < 420) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          cancelButton,
-                          const SizedBox(height: BauhausDesign.space3),
-                          confirmButton,
-                        ],
-                      );
-                    }
-
-                    return Row(
-                      children: [
-                        Expanded(child: cancelButton),
-                        const SizedBox(width: BauhausDesign.space3),
-                        Expanded(child: confirmButton),
-                      ],
-                    );
-                  },
-                ),
               ],
             ),
-          ),
-        ),
+            actions: [
+              BauhausActionButton(
+                text: 'Cancel',
+                variant: BauhausActionVariant.neutral,
+                isSmall: true,
+                onPressed: isSubmitting
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(),
+              ),
+              BauhausActionButton(
+                text: isSubmitting
+                    ? (isDeactivate ? 'Deactivating...' : 'Reactivating...')
+                    : (isDeactivate ? 'Deactivate' : 'Reactivate'),
+                icon: isSubmitting
+                    ? null
+                    : (isDeactivate
+                          ? Icons.block_rounded
+                          : Icons.restart_alt_rounded),
+                variant: isDeactivate
+                    ? BauhausActionVariant.error
+                    : BauhausActionVariant.success,
+                isLoading: isSubmitting,
+                isSmall: true,
+                onPressed: isSubmitting
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          isSubmitting = true;
+                          dialogError = null;
+                        });
+                        final actorEmail = await _resolveActorEmail();
+                        await ref
+                            .read(familyAccessViewModelProvider.notifier)
+                            .updateMemberStatus(
+                              memberId: member.id,
+                              clientId: clientId,
+                              status: nextStatus,
+                              updatedBy: actorEmail,
+                            );
+                        final updatedState = ref.read(
+                          familyAccessViewModelProvider,
+                        );
+                        if (updatedState.error != null) {
+                          if (!mounted) return;
+                          setDialogState(() {
+                            isSubmitting = false;
+                            dialogError = updatedState.error!;
+                          });
+                          return;
+                        }
+                        if (!dialogContext.mounted) return;
+                        Navigator.of(dialogContext).pop();
+                        _showSnackBar(
+                          nextStatus == 'inactive'
+                              ? '${member.name} has been deactivated'
+                              : '${member.name} has been reactivated',
+                        );
+                      },
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1103,13 +752,11 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
             role: member.role,
             permissions: member.permissions,
           );
-
       final updatedState = ref.read(familyAccessViewModelProvider);
       if (updatedState.error != null) {
         _showSnackBar(updatedState.error!, isError: true);
         return;
       }
-
       await _loadFamilyMembers();
       _showSnackBar('Invitation resent to ${member.email}');
     } finally {
@@ -1117,7 +764,11 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
     }
   }
 
-  Widget _buildHeroCard(FamilyAccessState state, bool canManageMembers) {
+  Widget _buildHeroCard(
+    TerminalThemeContext t,
+    FamilyAccessState state,
+    bool canManageMembers,
+  ) {
     final activeCount = state.members
         .where((member) => member.status == 'active')
         .length;
@@ -1128,67 +779,111 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
         .where((member) => member.status == 'inactive')
         .length;
 
-    return BauhausCard(
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1.5),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            'CONTROLLED FAMILY ACCESS',
+            style: t.display(
+              size: 15,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.7,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'NDIS PARTICIPANT DELEGATION & PERMISSION MATRIX',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.warning.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: TerminalTheme.warning.withValues(alpha: 0.35),
-                  ),
-                ),
-                child: const Icon(
-                  Icons.family_restroom_outlined,
-                  color: TerminalTheme.warning,
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Keep families informed without losing control',
-                      style: TerminalTheme.textTheme(context).headlineMedium,
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      'Every invite, permission change, activation, deactivation, and reactivation is stored in MongoDB and protected by authenticated access rules.',
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
+                child: _buildStatRowBox(t, 'ACTIVE', '$activeCount', t.lime),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildStatRowBox(
+                  t,
+                  'PENDING',
+                  '$pendingCount',
+                  pendingCount > 0 ? t.orange : t.line,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          Wrap(
-            spacing: BauhausDesign.space2,
-            runSpacing: BauhausDesign.space2,
+          const SizedBox(height: 8),
+          Row(
             children: [
-              _buildPermissionChip('Active $activeCount', true),
-              _buildPermissionChip('Pending $pendingCount', pendingCount > 0),
-              _buildPermissionChip(
-                'Inactive $inactiveCount',
-                inactiveCount > 0,
+              Expanded(
+                child: _buildStatRowBox(
+                  t,
+                  'INACTIVE',
+                  '$inactiveCount',
+                  inactiveCount > 0 ? t.error : t.line,
+                ),
               ),
-              _buildPermissionChip(
-                canManageMembers ? 'Manage Enabled' : 'View Only',
-                canManageMembers,
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildStatRowBox(
+                  t,
+                  'MANAGE',
+                  canManageMembers ? 'ON' : 'OFF',
+                  canManageMembers ? t.cobalt : t.line,
+                ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatRowBox(
+    TerminalThemeContext t,
+    String label,
+    String value,
+    Color accent,
+  ) {
+    final textColor = accent == t.line ? t.muted : accent;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: accent, width: 1),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: t.mono(
+                size: 9.5,
+                weight: FontWeight.w700,
+                color: textColor,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: t
+                .mono(size: 12, weight: FontWeight.w800, color: textColor)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
         ],
       ),
@@ -1196,317 +891,300 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
   }
 
   Widget _buildMemberCard(
+    TerminalThemeContext t,
     FamilyMember member, {
     required bool canManageMembers,
   }) {
     final isInactive = member.status == 'inactive';
     final isPending = member.status == 'pending';
-    final statusTone = isInactive
-        ? TerminalTheme.error
-        : (isPending ? TerminalTheme.warning : TerminalTheme.primary);
+    final statusTone = isInactive ? t.error : (isPending ? t.orange : t.lime);
+    final headerInk = portalInkOn(statusTone);
     final resendActionKey = 'resend:${member.id}';
     final isResending = _isActionInProgress(resendActionKey);
 
-    return BauhausCard(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: statusTone, width: 1.5),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Status header band
           Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space2,
-            ),
-            decoration: BoxDecoration(
-              color: statusTone,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            color: statusTone,
             child: Row(
               children: [
-                Text(
-                  isPending
-                      ? 'INVITE PENDING'
-                      : (isInactive ? 'ACCESS PAUSED' : 'ACCESS ACTIVE'),
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.8,
-                      ),
+                Expanded(
+                  child: Text(
+                    isPending
+                        ? 'INVITE PENDING'
+                        : (isInactive ? 'ACCESS PAUSED' : 'ACCESS ACTIVE'),
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w800,
+                      color: headerInk,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
                 ),
-                const Spacer(),
-                _buildStatusBadge(member.status, onDarkBackground: true),
+                if (isPending && canManageMembers)
+                  InkWell(
+                    onTap: isResending ? null : () => _resendInvite(member),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0E0E0E),
+                        border: Border.all(
+                          color: const Color(0xFF0E0E0E),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        isResending ? 'SENDING...' : 'RESEND INVITE',
+                        style: TerminalTheme.mono(
+                          size: 9,
+                          weight: FontWeight.w800,
+                          color: statusTone,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    color: headerInk.withValues(alpha: 0.16),
+                    child: Text(
+                      member.status.toUpperCase(),
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w800,
+                        color: headerInk,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 2,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  member.name.isEmpty ? '?' : member.name[0].toUpperCase(),
-                  style: TerminalTheme.textTheme(context).headlineMedium
-                      ?.copyWith(
-                        color: statusTone,
-                        fontWeight: FontWeight.w900,
-                      ),
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      member.name,
-                      style: TerminalTheme.textTheme(context).titleLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      '${_relationshipLabel(member.relationship)} • ${_roleLabel(member.role)}',
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: BauhausDesign.space4),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-            ),
+
+          Padding(
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildInfoRow(icon: Icons.email_outlined, text: member.email),
-                if (member.updatedAt != null) ...[
-                  const SizedBox(height: BauhausDesign.space2),
-                  _buildInfoRow(
-                    icon: Icons.history_toggle_off_rounded,
-                    text:
-                        'Updated ${member.updatedAt!.toLocal().toString().substring(0, 16)}',
+                Row(
+                  children: [
+                    PortalMonogramTile(
+                      name: member.name.isNotEmpty
+                          ? member.name
+                          : 'Family Member',
+                      accent: statusTone,
+                      size: 46,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            member.name.isNotEmpty
+                                ? member.name
+                                : 'Family Member',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.display(
+                              size: 16,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${_relationshipLabel(member.relationship)} • ${_roleLabel(member.role)}',
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w600,
+                              color: t.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  decoration: BoxDecoration(
+                    color: t.panel,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildInfoRow(t, 'EMAIL', member.email),
+                      if (member.updatedAt != null) ...[
+                        Divider(color: t.line, height: 1),
+                        _buildInfoRow(
+                          t,
+                          'UPDATED',
+                          member.updatedAt!.toLocal().toString().substring(
+                            0,
+                            16,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'PERMISSION MATRIX',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: _buildPermissionChips(t, member.permissions),
+                ),
+                if (canManageMembers) ...[
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PortalButton(
+                          label: 'PERMISSIONS',
+                          height: 40,
+                          outlined: true,
+                          borderColor: t.line,
+                          foreground: t.text,
+                          onPressed: () => _showPermissionsDialog(member),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: PortalButton(
+                          label: isInactive ? 'REACTIVATE' : 'DEACTIVATE',
+                          height: 40,
+                          outlined: true,
+                          borderColor: isInactive ? t.lime : t.error,
+                          foreground: isInactive ? t.lime : t.error,
+                          onPressed: () => _confirmStatusChange(
+                            member,
+                            isInactive ? 'active' : 'inactive',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          Text(
-            'PERMISSION MATRIX',
-            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.8,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-            ),
-            child: Wrap(
-              spacing: BauhausDesign.space2,
-              runSpacing: BauhausDesign.space2,
-              children: _buildPermissionChips(member.permissions),
-            ),
-          ),
-          if (canManageMembers) ...[
-            const SizedBox(height: BauhausDesign.space5),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final actionButtons = <Widget>[
-                  SizedBox(
-                    width: constraints.maxWidth < 520
-                        ? double.infinity
-                        : (constraints.maxWidth - BauhausDesign.space3) / 2,
-                    child: BauhausActionButton(
-                      text: 'Manage Permissions',
-                      icon: Icons.tune_rounded,
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainer,
-                      textColor: Theme.of(context).colorScheme.onSurface,
-                      isSmall: true,
-                      onPressed: () => _showPermissionsDialog(member),
-                    ),
-                  ),
-                  if (isPending)
-                    SizedBox(
-                      width: constraints.maxWidth < 520
-                          ? double.infinity
-                          : (constraints.maxWidth - BauhausDesign.space3) / 2,
-                      child: BauhausActionButton(
-                        text: isResending ? 'Resending...' : 'Resend Invite',
-                        icon: isResending
-                            ? null
-                            : Icons.mark_email_read_rounded,
-                        variant: BauhausActionVariant.warning,
-                        textColor: Theme.of(context).colorScheme.onSurface,
-                        isSmall: true,
-                        isLoading: isResending,
-                        onPressed: isResending
-                            ? null
-                            : () => _resendInvite(member),
-                      ),
-                    ),
-                  SizedBox(
-                    width: constraints.maxWidth < 520
-                        ? double.infinity
-                        : (constraints.maxWidth - BauhausDesign.space3) / 2,
-                    child: BauhausActionButton(
-                      text: isInactive
-                          ? 'Reactivate'
-                          : (isPending
-                                ? 'Deactivate Invite'
-                                : 'Deactivate Access'),
-                      icon: isInactive
-                          ? Icons.restart_alt_rounded
-                          : Icons.block_rounded,
-                      variant: isInactive
-                          ? BauhausActionVariant.success
-                          : BauhausActionVariant.error,
-                      textColor: Theme.of(context).colorScheme.onSurface,
-                      isSmall: true,
-                      onPressed: () => _confirmStatusChange(
-                        member,
-                        isInactive ? 'active' : 'inactive',
-                      ),
-                    ),
-                  ),
-                ];
-
-                return Wrap(
-                  spacing: BauhausDesign.space3,
-                  runSpacing: BauhausDesign.space3,
-                  children: actionButtons,
-                );
-              },
-            ),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow({required IconData icon, required String text}) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 16,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: BauhausDesign.space2),
-        Expanded(
-          child: Text(
-            text,
-            style: TerminalTheme.textTheme(context).bodyMedium,
+  Widget _buildInfoRow(TerminalThemeContext t, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 68,
+            child: Text(
+              label,
+              style: t.mono(
+                size: 9,
+                weight: FontWeight.w700,
+                color: t.muted,
+                letterSpacing: 0.7,
+              ),
+            ),
           ),
-        ),
-      ],
+          Expanded(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t
+                  .mono(size: 10.5, weight: FontWeight.w700, color: t.text)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(familyAccessViewModelProvider);
     final currentUser = ref.watch(currentUserProvider).value;
     final canManageMembers = _canManageMembers(currentUser, state);
     final clientId = _resolvedClientId;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Family Access',
-              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-            ),
-            if ((widget.clientName ?? '').trim().isNotEmpty)
-              Text(
-                widget.clientName!.trim(),
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onPrimary,
-                ),
-              ),
-          ],
-        ),
+      backgroundColor: t.bg,
+      appBar: PortalAppBar(
+        title: 'Family Access',
+        subtitle: (widget.clientName ?? '').trim().isNotEmpty
+            ? widget.clientName!.trim()
+            : null,
         actions: [
           if (clientId != null && canManageMembers)
             Padding(
-              padding: const EdgeInsets.only(right: BauhausDesign.space3),
+              padding: const EdgeInsets.only(right: 12),
               child: Center(
-                child: BauhausIconButton(
-                  icon: Icons.person_add_alt_1_rounded,
-                  variant: BauhausActionVariant.warning,
-                  onPressed: _showInviteDialog,
-                  tooltip: 'Invite family member',
+                child: InkWell(
+                  onTap: _showInviteDialog,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: t.orange,
+                      border: Border.all(
+                        color: portalInkOn(t.orange),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Text(
+                      '+ INVITE',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: portalInkOn(t.orange),
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
         ],
       ),
       body: clientId == null
-          ? Center(
+          ? const Center(
               child: Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space6),
+                padding: EdgeInsets.all(24),
                 child: BauhausEmptyState(
                   title: 'Client Context Required',
                   subtitle:
@@ -1516,34 +1194,30 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
               ),
             )
           : RefreshIndicator(
+              color: t.lime,
+              backgroundColor: t.panel,
               onRefresh: _loadFamilyMembers,
               child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      BauhausDesign.space4,
-                      BauhausDesign.space4,
-                      BauhausDesign.space4,
-                      0,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
                     sliver: SliverList.list(
                       children: [
-                        _buildHeroCard(state, canManageMembers),
-                        const SizedBox(height: BauhausDesign.space4),
+                        _buildHeroCard(t, state, canManageMembers),
+                        const SizedBox(height: 12),
                         if (state.error != null) ...[
-                          _buildNoticeBanner(state.error!, isError: true),
-                          const SizedBox(height: BauhausDesign.space4),
+                          PortalNoticeBanner(message: state.error!),
+                          const SizedBox(height: 12),
                         ],
                         if (state.isLoading && state.members.isEmpty)
                           const Padding(
-                            padding: EdgeInsets.all(BauhausDesign.space8),
-                            child: Center(child: CircularProgressIndicator()),
+                            padding: EdgeInsets.all(32),
+                            child: Center(child: BauhausLoadingState()),
                           )
                         else if (state.members.isEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(
-                              top: BauhausDesign.space8,
-                            ),
+                            padding: const EdgeInsets.only(top: 28),
                             child: BauhausEmptyState(
                               title: 'No Family Members Yet',
                               subtitle: canManageMembers
@@ -1562,15 +1236,11 @@ class _FamilyManagementViewState extends ConsumerState<FamilyManagementView> {
                     ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      BauhausDesign.space4,
-                      0,
-                      BauhausDesign.space4,
-                      BauhausDesign.space4,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
                     sliver: SliverList.builder(
                       itemCount: state.members.length,
                       itemBuilder: (context, index) => _buildMemberCard(
+                        t,
                         state.members[index],
                         canManageMembers: canManageMembers,
                       ),

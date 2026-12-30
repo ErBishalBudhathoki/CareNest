@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import '../../../../shared/widgets/bauhaus_widgets.dart';
-import '../../../../shared/widgets/button_widget.dart';
+import '../../../../shared/widgets/terminal_kit.dart';
 import '../../providers/onboarding_providers.dart';
 
 class BankDetailsForm extends ConsumerStatefulWidget {
@@ -13,6 +14,8 @@ class BankDetailsForm extends ConsumerStatefulWidget {
   final String? bsb;
   final String? accountNumber;
   final VoidCallback onComplete;
+  final bool showInlineActions;
+  final Listenable? submitTrigger;
 
   const BankDetailsForm({
     super.key,
@@ -22,6 +25,8 @@ class BankDetailsForm extends ConsumerStatefulWidget {
     this.bsb,
     this.accountNumber,
     required this.onComplete,
+    this.showInlineActions = true,
+    this.submitTrigger,
   });
 
   @override
@@ -29,6 +34,8 @@ class BankDetailsForm extends ConsumerStatefulWidget {
 }
 
 class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _bankNameController;
   late final TextEditingController _accountNameController;
@@ -44,10 +51,21 @@ class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
     _accountNumberController = TextEditingController(
       text: widget.accountNumber,
     );
+    widget.submitTrigger?.addListener(_onExternalSubmit);
+  }
+
+  @override
+  void didUpdateWidget(covariant BankDetailsForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.submitTrigger != widget.submitTrigger) {
+      oldWidget.submitTrigger?.removeListener(_onExternalSubmit);
+      widget.submitTrigger?.addListener(_onExternalSubmit);
+    }
   }
 
   @override
   void dispose() {
+    widget.submitTrigger?.removeListener(_onExternalSubmit);
     _bankNameController.dispose();
     _accountNameController.dispose();
     _bsbController.dispose();
@@ -55,54 +73,202 @@ class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
     super.dispose();
   }
 
+  void _onExternalSubmit() {
+    if (!mounted || ref.read(onboardingViewModelProvider).isLoading) return;
+    _submit();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isLoading = ref.watch(onboardingViewModelProvider).isLoading;
+    final bsbDigits = _bsbController.text.replaceAll('-', '');
+    final accountDigits = _accountNumberController.text.replaceAll(' ', '');
+    final hasValidBsb = bsbDigits.length == 6;
+    final hasValidAccount = accountDigits.length == 8;
+
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BauhausTextField(
-            controller: _bankNameController,
-            label: 'Bank Name',
-            hintText: 'e.g. Commonwealth Bank',
-            validator: _requiredValidator,
+          TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            borderWidth: 1.5,
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border(bottom: BorderSide(color: t.line, width: 1)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '02 // PAYOUT ACCOUNT',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TerminalStatusChip(
+                        label: 'ENCRYPTED',
+                        color: t.cobalt,
+                        filled: true,
+                        fontSize: 9,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TerminalNoticeBanner(
+                        isError: false,
+                        label: (hasValidBsb && hasValidAccount)
+                            ? 'READY'
+                            : 'PAYROLL',
+                        message: (hasValidBsb && hasValidAccount)
+                            ? 'BSB & account format ready for direct credit payroll.'
+                            : 'Payroll disbursement occurs fortnightly via direct credit.',
+                      ),
+                      const SizedBox(height: 14),
+                      BauhausTextField(
+                        controller: _bankNameController,
+                        label: 'BANK NAME',
+                        hintText: 'e.g. Commonwealth Bank',
+                        textInputAction: TextInputAction.next,
+                        prefixIcon: const Icon(
+                          Icons.account_balance_outlined,
+                          size: 18,
+                        ),
+                        validator: _requiredValidator,
+                      ),
+                      const SizedBox(height: 14),
+                      BauhausTextField(
+                        controller: _accountNameController,
+                        label: 'ACCOUNT NAME',
+                        hintText: 'Full name on the account',
+                        textInputAction: TextInputAction.next,
+                        prefixIcon: const Icon(Icons.badge_outlined, size: 18),
+                        validator: _requiredValidator,
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: BauhausTextField(
+                              controller: _bsbController,
+                              label: 'BSB',
+                              hintText: 'XXX-XXX',
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.next,
+                              validator: _bsbValidator,
+                              onChanged: (_) => setState(() {}),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(6),
+                                _BSBFormatter(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 7,
+                            child: BauhausTextField(
+                              controller: _accountNumberController,
+                              label: 'ACCOUNT NUMBER',
+                              hintText: '1234 5678',
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              validator: _accountNumberValidator,
+                              onChanged: (_) => setState(() {}),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(8),
+                                _AccountNumberFormatter(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        hasValidBsb
+                            ? '✓ VALID AUSTRALIAN BSB FORMAT (6 DIGITS)'
+                            : 'ENTER 6-DIGIT AUSTRALIAN BSB (XXX-XXX)',
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: hasValidBsb ? t.lime : t.muted,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.bg,
+                    border: Border(top: BorderSide(color: t.line, width: 1)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.lock_outline, size: 14, color: t.lime),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          '256-BIT ENCRYPTED • NDIS PAYROLL SECURE',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          BauhausTextField(
-            controller: _accountNameController,
-            label: 'Account Name',
-            hintText: 'Full name on the account',
-            validator: _requiredValidator,
-          ),
-          const SizedBox(height: 16),
-          BauhausTextField(
-            controller: _bsbController,
-            label: 'BSB',
-            hintText: 'XXX-XXX',
-            keyboardType: TextInputType.number,
-            validator: _bsbValidator,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(6),
-              _BSBFormatter(),
-            ],
-          ),
-          const SizedBox(height: 16),
-          BauhausTextField(
-            controller: _accountNumberController,
-            label: 'Account Number',
-            hintText: '1234 5678',
-            keyboardType: TextInputType.number,
-            validator: _accountNumberValidator,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(8),
-              _AccountNumberFormatter(),
-            ],
-          ),
-          const SizedBox(height: 24),
-          ButtonWidget(buttonText: 'Save & Continue', onPressed: _submit),
+          if (widget.showInlineActions) ...[
+            const SizedBox(height: 18),
+            TerminalActionButton(
+              label: 'Save & Continue',
+              icon: Icons.arrow_forward,
+              isLoading: isLoading,
+              onPressed: isLoading ? null : _submit,
+            ),
+          ],
         ],
       ),
     );
@@ -144,7 +310,9 @@ class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
           'currentStep': 3,
         });
 
-    widget.onComplete();
+    if (mounted) {
+      widget.onComplete();
+    }
   }
 }
 

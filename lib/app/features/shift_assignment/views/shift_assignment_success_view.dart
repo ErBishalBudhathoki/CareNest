@@ -1,17 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/features/auth/models/user_role.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:carenest/app/features/auth/models/user_role.dart';
-import 'package:flutter/services.dart';
-import '../viewmodels/shift_assignment_success_viewmodel.dart';
-import '../widgets/animated_success_header.dart';
-import '../widgets/animated_shift_card.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// Modern animated view for displaying shift assignment success
+import '../viewmodels/shift_assignment_success_viewmodel.dart';
+
+/// Dark Kinetic Terminal confirmation view for completed shift assignment.
 class ShiftAssignmentSuccessView extends StatefulWidget {
   final String userEmail;
   final String clientEmail;
@@ -39,110 +37,21 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
     with TickerProviderStateMixin {
   late ShiftAssignmentSuccessViewModel _viewModel;
   late AnimationController _surfaceController;
-  late AnimationController _actionButtonController;
-  late Animation<double> _actionButtonAnimation;
-  bool _showShifts = false;
-
-  BoxDecoration _panelDecoration({
-    Color? color,
-    Color? borderColor,
-    double borderWidth = 2,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return BoxDecoration(
-      color: color ?? colorScheme.surface,
-      border: Border.all(
-        color: borderColor ?? colorScheme.outline,
-        width: borderWidth,
-      ),
-      boxShadow: const [],
-    );
-  }
-
-  Widget _squareActionButton({
-    required String text,
-    required IconData icon,
-    required VoidCallback? onPressed,
-    Color? backgroundColor,
-    Color? textColor,
-    bool outlined = false,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final bg = outlined
-        ? colorScheme.surface
-        : backgroundColor ?? colorScheme.primary;
-    final fg = outlined
-        ? colorScheme.onSurface
-        : textColor ?? colorScheme.onPrimary;
-    final border = colorScheme.onSurface;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border.all(color: border, width: 2),
-        boxShadow: const [],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: BauhausDesign.space3,
-              horizontal: BauhausDesign.space4,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: fg),
-                const SizedBox(width: BauhausDesign.space2),
-                Flexible(
-                  child: Text(
-                    text,
-                    overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.textTheme(context).labelLarge
-                        ?.copyWith(color: fg, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    _setupViewModel();
-    _setupAnimations();
-    _initializeData();
-  }
-
-  void _setupViewModel() {
     _viewModel = ShiftAssignmentSuccessViewModel();
-  }
-
-  void _setupAnimations() {
     _surfaceController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 520),
       vsync: this,
     );
-
-    _actionButtonController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
+    _scaleAnimation = CurvedAnimation(
+      parent: _surfaceController,
+      curve: TerminalTheme.hudCurve,
     );
-
-    _actionButtonAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _actionButtonController,
-        curve: Curves.elasticOut,
-      ),
-    );
-
+    _initializeData();
     _surfaceController.forward();
   }
 
@@ -157,384 +66,447 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
     );
   }
 
-  void _onHeaderAnimationComplete() {
-    setState(() {
-      _showShifts = true;
-    });
-    _actionButtonController.forward();
-  }
-
   @override
   void dispose() {
     _surfaceController.dispose();
-    _actionButtonController.dispose();
     _viewModel.dispose();
     super.dispose();
   }
 
+  String _safeName(String? provided, String fallback) {
+    final clean = provided?.trim() ?? '';
+    if (clean.isNotEmpty && !clean.contains('@')) return clean;
+    return fallback;
+  }
+
+  String? _supportItemSummary() {
+    final raw =
+        widget.shiftData['assignedNdisItem'] ?? widget.shiftData['ndisItem'];
+    if (raw is Map) {
+      final number = (raw['itemNumber'] ?? raw['supportItemNumber'] ?? '')
+          .toString()
+          .trim();
+      final name = (raw['itemName'] ?? raw['supportItemName'] ?? '')
+          .toString()
+          .trim();
+      if (number.isNotEmpty && name.isNotEmpty) return '$number — $name';
+      if (name.isNotEmpty) return name;
+      if (number.isNotEmpty) return number;
+    } else if (raw is String && raw.trim().isNotEmpty) {
+      return raw.trim();
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.assignmentComplete,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+    final t = TerminalTheme.forContext(context);
+    final overlay = t.isLight
+        ? SystemUiOverlayStyle.dark
+        : SystemUiOverlayStyle.light;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: Scaffold(
+        backgroundColor: t.bg,
+        appBar: AppBar(
+          backgroundColor: t.bg,
+          foregroundColor: t.text,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back, color: t.muted, size: 22),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.share_rounded,
-              color: Theme.of(context).colorScheme.onPrimary,
+          actions: [
+            IconButton(
+              icon: Icon(Icons.share_rounded, color: t.muted, size: 20),
+              onPressed: _shareAssignment,
             ),
-            onPressed: _shareAssignment,
-          ),
-        ],
-      ),
-      body: AnimatedBuilder(
-        animation: _surfaceController,
-        builder: (context, child) {
-          return _buildContent();
-        },
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    return ListenableBuilder(
-      listenable: _viewModel,
-      builder: (context, child) {
-        if (_viewModel.isLoading) {
-          return _buildLoadingState();
-        }
-
-        if (_viewModel.error != null) {
-          return _buildErrorState();
-        }
-
-        if (!_viewModel.hasAssignment) {
-          return _buildEmptyState();
-        }
-
-        return _buildSuccessContent();
-      },
-    );
-  }
-
-  Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(color: TerminalTheme.primary),
-          const SizedBox(height: BauhausDesign.space3),
-          Text(
-            AppLocalizations.of(context)!.processingAssignment,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildErrorState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: BauhausErrorState(
-          message: _viewModel.error!,
-          onRetry: () {
-            _viewModel.clearError();
-            _initializeData();
+          ],
+        ),
+        body: ListenableBuilder(
+          listenable: _viewModel,
+          builder: (context, child) {
+            if (_viewModel.isLoading) return _buildLoadingState(t);
+            if (_viewModel.error != null) return _buildErrorState(t);
+            if (!_viewModel.hasAssignment) return _buildEmptyState(t);
+            return _buildSuccessContent(t);
           },
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildLoadingState(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
-      child: BauhausEmptyState(
-        title: AppLocalizations.of(context)!.noData,
-        subtitle: AppLocalizations.of(context)!.noAssignmentData,
-        icon: Icons.assignment_outlined,
-      ),
-    );
-  }
-
-  Widget _buildSuccessContent() {
-    final assignment = _viewModel.assignment!;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        BauhausDesign.space4,
-        BauhausDesign.space2,
-        BauhausDesign.space4,
-        BauhausDesign.space3,
-      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Success Header
-          AnimatedSuccessHeader(
-            employeeName: _viewModel.getEmployeeName(
-              defaultName: AppLocalizations.of(context)!.unknownEmployee,
-            ),
-            clientName: _viewModel.getClientName(
-              defaultName: AppLocalizations.of(context)!.unknownClient,
-            ),
-            assignmentSummary: assignment.assignmentSummary,
-            onAnimationComplete: _onHeaderAnimationComplete,
+          CircularProgressIndicator(color: t.lime),
+          const SizedBox(height: 12),
+          Text(
+            l10n.processingAssignment.toUpperCase(),
+            style: t.mono(size: 11, weight: FontWeight.w700, color: t.muted),
           ),
-
-          const SizedBox(height: BauhausDesign.space3),
-
-          // Summary Stats
-          _buildSummaryStats(),
-
-          const SizedBox(height: BauhausDesign.space2_5),
-
-          // Shifts Section
-          if (_showShifts) ...[
-            _buildShiftsHeader(),
-            const SizedBox(height: BauhausDesign.space5),
-            _buildShiftsList(),
-            const SizedBox(height: BauhausDesign.space5),
-            _buildActionButtons(),
-          ],
-
-          const SizedBox(height: BauhausDesign.space2),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryStats() {
-    return AnimatedOpacity(
-      opacity: _showShifts ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 800),
+  Widget _buildErrorState(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          borderColor: t.error,
+          stripeColor: t.error,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TerminalStatusChip(label: 'ERROR', color: t.error, filled: true),
+              const SizedBox(height: 10),
+              Text(
+                _viewModel.error!,
+                style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+              ),
+              const SizedBox(height: 14),
+              TerminalActionButton(
+                label: l10n.retryButton,
+                icon: Icons.refresh,
+                onPressed: () {
+                  _viewModel.clearError();
+                  _initializeData();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          borderColor: t.line,
+          stripeColor: t.cobalt,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.assignment_outlined, color: t.cobalt, size: 30),
+              const SizedBox(height: 10),
+              Text(
+                l10n.noData.toUpperCase(),
+                style: t.display(size: 16, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.noAssignmentData,
+                textAlign: TextAlign.center,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSuccessContent(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
+    final assignment = _viewModel.assignment!;
+    final workerName = _safeName(widget.userFullName, l10n.unknownEmployee);
+    final clientName = _safeName(widget.clientFullName, l10n.unknownClient);
+    final firstShift = assignment.totalShifts > 0
+        ? _viewModel.getShiftDetails(0)
+        : const <String, String>{};
+    final dateTimeSummary = firstShift.isEmpty
+        ? l10n.unknown
+        : '${firstShift['date'] ?? ''} • ${firstShift['startTime'] ?? ''}–${firstShift['endTime'] ?? ''}';
+    final supportItem = _supportItemSummary();
+    final totalHours = _viewModel.getTotalWorkingHours(
+      hoursSuffix: l10n.hoursSuffix,
+    );
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        child: FadeTransition(
+          opacity: _scaleAnimation,
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(maxWidth: 440),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.lime, width: 2),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Acid lime square checkmark emblem
+                ScaleTransition(
+                  scale: _scaleAnimation,
+                  child: Container(
+                    width: 58,
+                    height: 58,
+                    alignment: Alignment.center,
+                    color: t.lime,
+                    child: Icon(
+                      Icons.check_rounded,
+                      color: t.onPrimary,
+                      size: 36,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.assignmentSuccessful.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: t.display(
+                    size: 24,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'DISPATCH CONFIRMED // NDIS-ROSTER-SYNC',
+                  textAlign: TextAlign.center,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                // Single structured ledger panel
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _ledgerRow(t, 'WORKER', workerName),
+                      Divider(color: t.line, height: 1, thickness: 1),
+                      _ledgerRow(t, 'CLIENT', clientName),
+                      Divider(color: t.line, height: 1, thickness: 1),
+                      _ledgerRow(
+                        t,
+                        assignment.totalShifts > 1
+                            ? 'FIRST SHIFT (${assignment.totalShifts} TOTAL • $totalHours)'
+                            : 'DATE / TIME',
+                        dateTimeSummary,
+                        tabular: true,
+                      ),
+                      if (supportItem != null) ...[
+                        Divider(color: t.line, height: 1, thickness: 1),
+                        _ledgerRow(t, 'SUPPORT ITEM', supportItem),
+                      ] else ...[
+                        Divider(color: t.line, height: 1, thickness: 1),
+                        _ledgerRow(
+                          t,
+                          l10n.totalHours.toUpperCase(),
+                          '$totalHours • ${assignment.totalShifts} SHIFT${assignment.totalShifts == 1 ? '' : 'S'}',
+                          tabular: true,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (assignment.totalShifts > 1) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      l10n.assignedShifts.toUpperCase(),
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w800,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  for (var i = 0; i < assignment.totalShifts; i++) ...[
+                    if (i > 0) const SizedBox(height: 6),
+                    _shiftCompactRow(t, i),
+                  ],
+                ] else if (assignment.totalShifts == 1) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: InkWell(
+                      onTap: () => _showShiftDetails(0),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Text(
+                          'VIEW SHIFT DETAILS →',
+                          style: t.mono(
+                            size: 10,
+                            weight: FontWeight.w700,
+                            color: t.lime,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                TerminalActionButton(
+                  label: '${l10n.goToDashboard.toUpperCase()} →',
+                  background: t.lime,
+                  foreground: t.onPrimary,
+                  height: 48,
+                  onPressed: _goToDashboard,
+                ),
+                const SizedBox(height: 10),
+                TerminalActionButton(
+                  label: l10n.viewAllAssignments,
+                  outlined: true,
+                  borderColor: t.line,
+                  foreground: t.text,
+                  height: 48,
+                  onPressed: _viewAssignments,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _ledgerRow(
+    TerminalThemeContext t,
+    String label,
+    String value, {
+    bool tabular = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            style: t
+                .mono(
+                  size: 12.5,
+                  weight: FontWeight.w700,
+                  color: t.text,
+                  height: 1.3,
+                )
+                .copyWith(
+                  fontFeatures: tabular
+                      ? const [FontFeature.tabularFigures()]
+                      : null,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _shiftCompactRow(TerminalThemeContext t, int index) {
+    final details = _viewModel.getShiftDetails(index);
+    return InkWell(
+      onTap: () => _showShiftDetails(index),
       child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        decoration: _panelDecoration(),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: t.card,
+          border: Border.all(color: t.line, width: 1),
+        ),
         child: Row(
           children: [
+            Text(
+              (index + 1).toString().padLeft(2, '0'),
+              style: t.mono(size: 10, weight: FontWeight.w800, color: t.lime),
+            ),
+            const SizedBox(width: 8),
             Expanded(
-              child: _buildStatItem(
-                icon: Icons.schedule_rounded,
-                label: AppLocalizations.of(context)!.totalHours,
-                value: _viewModel.getTotalWorkingHours(
-                  hoursSuffix: AppLocalizations.of(context)!.hoursSuffix,
-                ),
-                color: TerminalTheme.info,
+              child: Text(
+                '${details['date'] ?? ''} • ${details['startTime'] ?? ''}–${details['endTime'] ?? ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t
+                    .mono(size: 10.5, weight: FontWeight.w600, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
               ),
             ),
-            Container(
-              width: 2,
-              height: 34.0,
-              color: Theme.of(
-                context,
-              ).colorScheme.outline.withValues(alpha: 0.3),
-            ),
-            Expanded(
-              child: _buildStatItem(
-                icon: Icons.event_rounded,
-                label: AppLocalizations.of(context)!.totalShifts,
-                value: '${_viewModel.assignment!.totalShifts}',
-                color: TerminalTheme.secondary,
-              ),
-            ),
+            Icon(Icons.chevron_right, size: 16, color: t.muted),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildStatItem({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: color, size: 24.0),
-        const SizedBox(height: BauhausDesign.space2),
-        Text(
-          value,
-          style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space1),
-        Text(
-          label,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w500,
-            height: 1.2,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space0_5),
-      ],
-    );
-  }
-
-  Widget _buildShiftsHeader() {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BauhausDesign.space3,
-            vertical: BauhausDesign.space2,
-          ),
-          decoration: _panelDecoration(),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.list_alt_rounded,
-                color: TerminalTheme.primary,
-                size: 20.0,
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Text(
-                AppLocalizations.of(context)!.assignedShifts,
-                style: TerminalTheme.textTheme(context).titleMedium
-                    ?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildShiftsList() {
-    final assignment = _viewModel.assignment!;
-
-    return ListView.builder(
-      shrinkWrap: true,
-      primary: false,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: assignment.totalShifts,
-      itemBuilder: (context, index) {
-        final isLast = index == assignment.totalShifts - 1;
-        return Padding(
-          padding: EdgeInsets.only(bottom: isLast ? 0 : BauhausDesign.space1),
-          child: AnimatedShiftCard(
-            shiftDetails: _viewModel.getShiftDetails(index),
-            index: index,
-            delay: Duration.zero,
-            onTap: () => _showShiftDetails(index),
-          ),
-        );
-      },
-    );
-  }
-
-  /// Modern action buttons with Bauhaus design
-  Widget _buildActionButtons() {
-    return AnimatedBuilder(
-      animation: _actionButtonController,
-      builder: (context, child) {
-        return Opacity(
-          opacity: _actionButtonAnimation.value.clamp(0.0, 1.0),
-          child: Container(
-            padding: const EdgeInsets.all(BauhausDesign.space2),
-            decoration: _panelDecoration(),
-            child: Column(
-              children: [
-                _squareActionButton(
-                  text: AppLocalizations.of(context)!.goToDashboard,
-                  onPressed: _goToDashboard,
-                  icon: Icons.dashboard_rounded,
-                  backgroundColor: TerminalTheme.primary,
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                _squareActionButton(
-                  text: AppLocalizations.of(context)!.viewAllAssignments,
-                  onPressed: _viewAssignments,
-                  icon: Icons.assignment_rounded,
-                  outlined: true,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _shareAssignment() {
     if (_viewModel.hasAssignment) {
+      final l10n = AppLocalizations.of(context)!;
+      final t = TerminalTheme.forContext(context);
       final assignment = _viewModel.assignment!;
       final shareText =
           '''
-${AppLocalizations.of(context)!.shiftAssignmentComplete}
+${l10n.shiftAssignmentComplete}
 
-${AppLocalizations.of(context)!.employee}: ${_viewModel.getEmployeeName(defaultName: AppLocalizations.of(context)!.unknownEmployee)}
-${AppLocalizations.of(context)!.client}: ${_viewModel.getClientName(defaultName: AppLocalizations.of(context)!.unknownClient)}
-${AppLocalizations.of(context)!.totalShifts}: ${assignment.totalShifts}
-${AppLocalizations.of(context)!.totalHours}: ${_viewModel.getTotalWorkingHours(hoursSuffix: AppLocalizations.of(context)!.hoursSuffix)}
-
-${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
+${l10n.employee}: ${_safeName(widget.userFullName, l10n.unknownEmployee)}
+${l10n.client}: ${_safeName(widget.clientFullName, l10n.unknownClient)}
+${l10n.totalShifts}: ${assignment.totalShifts}
+${l10n.totalHours}: ${_viewModel.getTotalWorkingHours(hoursSuffix: l10n.hoursSuffix)}
 ''';
 
-      // Copy to clipboard
       Clipboard.setData(ClipboardData(text: shareText));
 
-      // Show feedback
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle, color: TerminalTheme.success),
-              const SizedBox(width: BauhausDesign.space3),
+              Icon(Icons.check_circle, color: t.lime, size: 18),
+              const SizedBox(width: 10),
               Text(
-                AppLocalizations.of(context)!.assignmentDetailsCopied,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+                l10n.assignmentDetailsCopied,
+                style: t.mono(size: 12, weight: FontWeight.w700, color: t.text),
               ),
             ],
           ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: Theme.of(context).colorScheme.surface,
+          backgroundColor: t.panel,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.zero,
-            side: const BorderSide(color: TerminalTheme.success, width: 2),
+            side: BorderSide(color: t.lime, width: 1.5),
           ),
         ),
       );
@@ -542,82 +514,69 @@ ${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
   }
 
   void _showShiftDetails(int index) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final shiftDetails = _viewModel.getShiftDetails(index);
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: t.panel,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       builder: (context) => Container(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-          ),
+          color: t.panel,
+          border: Border(top: BorderSide(color: t.lime, width: 2)),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.shiftIndexDetails(index + 1),
-                  style: TerminalTheme.textTheme(context).titleMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.shiftIndexDetails(index + 1).toUpperCase(),
+                      style: t.display(size: 16, weight: FontWeight.w800),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.close, color: t.muted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Container(
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: Border.all(color: t.line, width: 1),
                 ),
-                const Spacer(),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            ...shiftDetails.entries.map(
-              (entry) => Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: BauhausDesign.space1,
-                ),
-                child: Row(
+                child: Column(
                   children: [
-                    Text(
-                      '${entry.key.toUpperCase()}: ',
-                      style: TerminalTheme.textTheme(context).labelMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                    Text(
-                      entry.value,
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                    ),
+                    for (var i = 0; i < shiftDetails.entries.length; i++) ...[
+                      if (i > 0)
+                        Divider(color: t.line, height: 1, thickness: 1),
+                      _ledgerRow(
+                        t,
+                        shiftDetails.entries.elementAt(i).key,
+                        shiftDetails.entries.elementAt(i).value,
+                        tabular: true,
+                      ),
+                    ],
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  void _viewAssignments() async {
-    // Navigate to assignment list
+  Future<void> _viewAssignments() async {
     final sharedPrefs = SharedPreferencesUtils();
     await sharedPrefs.init();
 
@@ -638,9 +597,7 @@ ${AppLocalizations.of(context)!.assignmentId}: ${assignment.assignmentId}
     );
   }
 
-  void _goToDashboard() async {
-    // Navigate back to bottom navigation with dashboard/home tab.
-    // Clear stack to avoid returning to splash/assignment flow on back.
+  Future<void> _goToDashboard() async {
     final sharedPrefs = SharedPreferencesUtils();
     await sharedPrefs.init();
 

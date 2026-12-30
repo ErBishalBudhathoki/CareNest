@@ -1,18 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/settings/widgets/superannuation_details_form.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Employee-facing view/update of superannuation details after onboarding.
 ///
 /// The details come from the employee's onboarding record (captured at the
 /// Superannuation step) and are what payslips print under Superannuation
 /// guarantee. Saving updates the same onboarding record.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _SuperannuationSettingsViewBody extends ConsumerStatefulWidget {
   const _SuperannuationSettingsViewBody();
 
@@ -49,7 +47,8 @@ class _SuperannuationSettingsViewState
       });
       return;
     }
-    final data = (response['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data =
+        (response['data'] as Map?)?.cast<String, dynamic>() ?? const {};
     final steps = (data['steps'] as Map?)?.cast<String, dynamic>() ?? const {};
     _superStep =
         (steps['superannuation'] as Map?)?.cast<String, dynamic>() ?? const {};
@@ -58,49 +57,76 @@ class _SuperannuationSettingsViewState
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final api = ref.read(app_providers.apiMethodProvider);
+
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'SUPERANNUATION',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'SUPERANNUATION',
+        centerTitle: false,
+        onBack: () => Navigator.pop(context),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  border: Border.all(color: t.onPrimary, width: 1.5),
+                ),
+                child: Text(
+                  'ATO // SGC',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.onPrimary,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
-        ),
+        ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: t.lime,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'LOADING SUPERANNUATION...',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
+            )
           : _loadError != null
           ? Center(
               child: Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space6),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      _loadError!,
-                      textAlign: TextAlign.center,
-                      style: TerminalTheme.textTheme(context).bodyMedium,
-                    ),
-                    const SizedBox(height: BauhausDesign.space4),
-                    BauhausActionButton(
-                      text: 'RETRY',
+                    TerminalNoticeBanner(message: _loadError!, isError: true),
+                    const SizedBox(height: 16),
+                    TerminalActionButton(
+                      label: 'RETRY',
                       icon: Icons.refresh_rounded,
                       onPressed: _load,
                     ),
@@ -109,26 +135,37 @@ class _SuperannuationSettingsViewState
               ),
             )
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(BauhausDesign.space5),
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Superannuation details',
-                    style: TerminalTheme.textTheme(context).headlineMedium,
+                  TerminalContextBanner(
+                    label: 'ATO // SG COMPLIANCE',
+                    title: 'Superannuation details',
+                    subtitle:
+                        'These details appear on your payslips under Superannuation guarantee. '
+                        'Update them whenever you change funds.',
+                    accent: t.lime,
+                    trailing: Icon(
+                      Icons.verified_user_outlined,
+                      color: t.lime,
+                      size: 20,
+                    ),
                   ),
-                  const SizedBox(height: BauhausDesign.space2),
-                  Text(
-                    'These details appear on your payslips under Superannuation guarantee. '
-                    'Update them whenever you change funds.',
-                    style: TerminalTheme.textTheme(context).bodyMedium,
+                  const SizedBox(height: 18),
+                  const TerminalSectionBar(
+                    title: '01 // FUND & MEMBER RECORD',
+                    trailing: 'PAYSLIP_SYNC',
                   ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  SuperannuationDetailsForm(
-                    initialData: _superStep,
-                    onSave: (data) => api.updateSuperannuationDetails(data),
+                  const SizedBox(height: 10),
+                  TerminalPanel(
+                    borderWidth: 1.5,
+                    padding: const EdgeInsets.all(14),
+                    child: SuperannuationDetailsForm(
+                      initialData: _superStep,
+                      onSave: (data) => api.updateSuperannuationDetails(data),
+                    ),
                   ),
-                  const SizedBox(height: BauhausDesign.space6),
                 ],
               ),
             ),
@@ -136,20 +173,17 @@ class _SuperannuationSettingsViewState
   }
 }
 
-
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
-/// [SuperannuationSettingsView] so the screen and anything it opens (dialogs, sheets) render in
-/// the terminal palette.
+/// [SuperannuationSettingsView] so the screen and anything it opens
+/// (dialogs, sheets) render in the terminal palette.
 class SuperannuationSettingsView extends StatelessWidget {
-
-
   const SuperannuationSettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _SuperannuationSettingsViewBody(),
+      child: const _SuperannuationSettingsViewBody(),
     );
   }
 }

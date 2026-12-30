@@ -1,23 +1,18 @@
-// create a UI to add notes with a button to save the notes, editable text view to edit notes and a button with a mic icon
-
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:carenest/backend/api_method.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:carenest/app/core/services/offline/offline_outbox.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/notes/providers/note_templates_provider.dart';
 import 'package:carenest/app/features/notes/widgets/structured_note_composer.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
-import '../../../shared/constants/bauhaus_design.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
-// import 'package:persistent_bottom_nav_bar_v2/persistent-tab-view.dart';
 
 class _AddNotesViewBody extends ConsumerStatefulWidget {
   final String userEmail;
@@ -50,6 +45,20 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
   /// free-text field (Phase 2).
   Map<String, dynamic>? _selectedTemplate;
 
+  String get _clientDisplayName {
+    final details = widget.clientDetails;
+    if (details != null) {
+      final direct = details['name']?.toString().trim() ?? '';
+      if (direct.isNotEmpty) return direct;
+      final full = [
+        details['firstName']?.toString().trim() ?? '',
+        details['lastName']?.toString().trim() ?? '',
+      ].where((p) => p.isNotEmpty).join(' ');
+      if (full.isNotEmpty) return full;
+    }
+    return 'Participant';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -69,6 +78,7 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
       }
     } catch (e) {
       if (mounted) {
+        setState(() => _isInitialized = true);
         _showSnackBar('Failed to initialize speech recognition', isError: true);
       }
     }
@@ -81,6 +91,7 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
       final hasPermission = await microphonePermission();
       if (hasPermission) {
         await _speechToText.listen(onResult: _onSpeechResult);
+        if (mounted) setState(() {});
       } else {
         if (mounted) {
           _showSnackBar(
@@ -92,6 +103,7 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
     } else {
       accumulatedText = '';
       await _speechToText.stop();
+      if (mounted) setState(() {});
     }
   }
 
@@ -106,169 +118,235 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
 
   @override
   void dispose() {
+    _speechToText.stop();
     _notesController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final hintColor = Theme.of(context).colorScheme.onSurfaceVariant;
+    final t = TerminalTheme.forContext(context);
+    final isStructured = _selectedTemplate != null;
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'Add Notes',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 24,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'Add Notes',
+        subtitle: 'NDIS // LOG',
+        onBack: () => Navigator.pop(context),
         actions: [
-          if (_selectedTemplate == null)
+          if (!isStructured)
             IconButton(
               tooltip: 'Use a template',
-              icon: const Icon(Icons.description_outlined),
+              icon: Icon(Icons.description_outlined, color: t.onPrimary),
               onPressed: _isSaving ? null : _pickTemplate,
             )
           else
             IconButton(
               tooltip: 'Switch to free text',
-              icon: const Icon(Icons.edit_note),
+              icon: Icon(Icons.edit_note, color: t.onPrimary),
               onPressed: _isSaving
                   ? null
                   : () => setState(() => _selectedTemplate = null),
             ),
         ],
       ),
-      body: _selectedTemplate != null
-          ? _buildStructuredBody(context)
-          : Padding(
-              padding: const EdgeInsets.all(BauhausDesign.space4),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: BauhausCard(
-                      padding: const EdgeInsets.all(BauhausDesign.space4),
-                      child: TextField(
-                        maxLines: null,
-                        minLines: null,
-                        expands: true,
-                        textAlignVertical: TextAlignVertical.top,
-                        controller: _notesController,
-                        enableInteractiveSelection: true,
-                        style: TerminalTheme.textTheme(
-                          context,
-                        ).bodyMedium?.copyWith(color: textColor),
-                        decoration: InputDecoration(
-                          hintText: 'Add notes...',
-                          hintStyle: TerminalTheme.textTheme(
-                            context,
-                          ).bodyMedium?.copyWith(color: hintColor),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
+      body: isStructured ? _buildStructuredBody(t) : _buildFreeTextBody(t),
+    );
+  }
+
+  Widget _buildFreeTextBody(TerminalThemeContext t) {
+    final isListening = _speechToText.isListening;
+    final micEnabled = _isInitialized && _speechEnabled && !_isSaving;
+    final micBg = !micEnabled ? t.card : (isListening ? t.orange : t.lime);
+    final micBorder = !micEnabled ? t.line : micBg;
+    final micFg = !micEnabled ? t.muted : terminalInkOn(micBg);
+
+    final statusText = !_isInitialized
+        ? 'Initializing...'
+        : isListening
+        ? (accumulatedText.isEmpty ? 'Listening...' : accumulatedText)
+        : (_speechEnabled ? 'Tap to start listening' : 'Speech not available');
+
+    return Column(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TerminalContextBanner(
+                  label: 'PROGRESS NOTE',
+                  title: _clientDisplayName,
+                  accent: t.lime,
+                  trailing: TerminalStatusChip(
+                    label: 'FREE TEXT',
+                    color: t.lime,
+                    showLed: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: TerminalPanel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '01 // OBSERVATIONS',
+                                style: t.mono(
+                                  size: 11,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'REQUIRED',
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
+                        const SizedBox(height: 10),
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: t.bg,
+                              border: Border.all(color: t.line, width: 1.5),
+                            ),
+                            child: TextField(
+                              maxLines: null,
+                              minLines: null,
+                              expands: true,
+                              textAlignVertical: TextAlignVertical.top,
+                              controller: _notesController,
+                              enableInteractiveSelection: true,
+                              style: t.mono(
+                                size: 13,
+                                weight: FontWeight.w500,
+                                color: t.text,
+                                height: 1.45,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: 'Add notes...',
+                                hintStyle: t.mono(
+                                  size: 13,
+                                  weight: FontWeight.w500,
+                                  color: t.muted,
+                                ),
+                                contentPadding: const EdgeInsets.all(12),
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: BauhausDesign.space6),
-                  BauhausActionButton(
-                    text: _isSaving ? 'Saving...' : 'Save',
-                    isLoading: _isSaving,
-                    onPressed: _saveNotes,
-                    isFullWidth: true,
-                  ),
-                  // button with mic icon
-                  const SizedBox(height: BauhausDesign.space6),
-                  Text(
-                    !_isInitialized
-                        ? 'Initializing...'
-                        : _speechToText.isListening
-                        ? accumulatedText.isEmpty
-                              ? 'Listening...'
-                              : accumulatedText
-                        : _speechEnabled
-                        ? 'Tap to start listening'
-                        : 'Speech not available',
-                    style: TerminalTheme.textTheme(context).bodySmall
-                        ?.copyWith(
-                          color: (!_isInitialized || !_speechEnabled)
-                              ? Theme.of(context).colorScheme.onSurfaceVariant
-                              : Theme.of(context).colorScheme.onSurface,
-                        ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: BauhausDesign.space2),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 60.0,
-                    child: InkWell(
-                      onTap: !_isInitialized || !_speechEnabled || _isSaving
-                          ? null
-                          : _toggleSpeech,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color:
-                              (!_isInitialized || !_speechEnabled || _isSaving)
-                              ? Theme.of(
-                                  context,
-                                ).colorScheme.outline.withValues(alpha: 0.3)
-                              : TerminalTheme.primary,
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusMd,
+                ),
+                const SizedBox(height: 12),
+                TerminalPanel(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '02 // VOICE DICTATION',
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w800,
+                                color: t.cobalt,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
                           ),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 2,
+                          TerminalStatusChip(
+                            label: isListening
+                                ? 'LIVE'
+                                : (_speechEnabled ? 'READY' : 'OFFLINE'),
+                            color: isListening
+                                ? t.orange
+                                : (_speechEnabled ? t.lime : t.muted),
+                            showLed: isListening,
+                            fontSize: 9,
                           ),
-                          boxShadow: const [],
-                        ),
-                        child: Center(
-                          child: Icon(
-                            _speechToText.isNotListening
-                                ? Icons.mic_off
-                                : Icons.mic,
-                            color:
-                                (!_isInitialized ||
-                                    !_speechEnabled ||
-                                    _isSaving)
-                                ? Theme.of(context).colorScheme.onSurfaceVariant
-                                : Theme.of(context).colorScheme.onPrimary,
-                            size: 28,
-                          ),
-                        ),
+                        ],
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              statusText,
+                              style: t.mono(
+                                size: 11,
+                                weight: FontWeight.w500,
+                                color: (!_isInitialized || !_speechEnabled)
+                                    ? t.muted
+                                    : t.text,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Material(
+                            color: micBg,
+                            child: InkWell(
+                              onTap: micEnabled ? _toggleSpeech : null,
+                              child: Container(
+                                width: 52,
+                                height: 52,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: micBorder,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Icon(
+                                  isListening ? Icons.mic : Icons.mic_off,
+                                  color: micFg,
+                                  size: 24,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
+        ),
+        TerminalBottomActionBar(
+          child: TerminalActionButton(
+            label: _isSaving ? 'Saving...' : 'Save',
+            icon: Icons.arrow_forward,
+            isLoading: _isSaving,
+            onPressed: _isSaving ? null : _saveNotes,
+            uppercase: false,
+          ),
+        ),
+      ],
     );
   }
 
@@ -284,17 +362,19 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
 
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-            color: isError
-                ? Theme.of(context).colorScheme.onError
-                : Theme.of(context).colorScheme.onSecondary,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
           ),
         ),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        backgroundColor: bg,
       ),
     );
   }
@@ -321,12 +401,14 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
     if (!offline && !networkFailure) return false;
     await OfflineOutbox.instance.enqueue(
       kind: 'progress_note',
-      label: 'Progress note — ${widget.clientEmail}',
+      label: 'Progress note — $_clientDisplayName',
       endpoint: 'notes',
       body: body,
     );
     if (mounted) {
-      _showSnackBar('Note saved offline — it will sync when you are back online');
+      _showSnackBar(
+        'Note saved offline — it will sync when you are back online',
+      );
       await Future.delayed(const Duration(milliseconds: 600));
       if (mounted) Navigator.of(context).pop(true);
     }
@@ -359,14 +441,11 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
         if (mounted) {
           Navigator.of(context).pop(true);
         }
-      } else if (await _queueNoteOfflineIfNeeded(
-        response.message,
-        {
-          'userEmail': widget.userEmail,
-          'clientEmail': widget.clientEmail,
-          'notes': notes,
-        },
-      )) {
+      } else if (await _queueNoteOfflineIfNeeded(response.message, {
+        'userEmail': widget.userEmail,
+        'clientEmail': widget.clientEmail,
+        'notes': notes,
+      })) {
         return;
       } else {
         _showSnackBar(response.message, isError: true);
@@ -389,23 +468,30 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
     }
   }
 
-  Widget _buildStructuredBody(BuildContext context) {
+  Widget _buildStructuredBody(TerminalThemeContext t) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            _selectedTemplate?['name']?.toString() ?? 'Template',
-            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
+          TerminalContextBanner(
+            label: 'STRUCTURED TEMPLATE',
+            title: _selectedTemplate?['name']?.toString() ?? 'Template',
+            subtitle: _clientDisplayName,
+            accent: t.cobalt,
+            trailing: TerminalStatusChip(
+              label: 'TEMPLATE',
+              color: t.cobalt,
+              showLed: true,
             ),
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          StructuredNoteComposer(
-            template: _selectedTemplate!,
-            isSubmitting: _isSaving,
-            onSubmit: _saveStructuredNote,
+          const SizedBox(height: 14),
+          TerminalPanel(
+            child: StructuredNoteComposer(
+              template: _selectedTemplate!,
+              isSubmitting: _isSaving,
+              onSubmit: _saveStructuredNote,
+            ),
           ),
         ],
       ),
@@ -423,26 +509,83 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
 
     final selected = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
+      backgroundColor: TerminalTheme.panelFor(context),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       builder: (sheetContext) {
+        final t = TerminalTheme.forContext(sheetContext);
         return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              ListTile(
-                title: Text(AppLocalizations.of(context)!.chooseNoteTemplate),
-                dense: true,
-              ),
-              for (final template in templates)
-                ListTile(
-                  leading: const Icon(Icons.description_outlined),
-                  title: Text(template['name']?.toString() ?? 'Template'),
-                  subtitle:
-                      template['description']?.toString().isNotEmpty == true
-                      ? Text(template['description'].toString())
-                      : null,
-                  onTap: () => Navigator.of(sheetContext).pop(template),
+          child: Container(
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border(top: BorderSide(color: t.lime, width: 2)),
+            ),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(16),
+              children: [
+                TerminalSectionBar(
+                  title: AppLocalizations.of(context)!.chooseNoteTemplate,
+                  trailing: '${templates.length} READY',
+                  accent: t.lime,
                 ),
-            ],
+                const SizedBox(height: 12),
+                for (var i = 0; i < templates.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  InkWell(
+                    onTap: () => Navigator.of(sheetContext).pop(templates[i]),
+                    child: TerminalPanel(
+                      color: t.card,
+                      stripeColor: i.isEven ? t.lime : t.cobalt,
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.description_outlined,
+                            color: t.lime,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  templates[i]['name']?.toString() ??
+                                      'Template',
+                                  style: t.display(
+                                    size: 14,
+                                    weight: FontWeight.w800,
+                                    color: t.text,
+                                  ),
+                                ),
+                                if (templates[i]['description']
+                                        ?.toString()
+                                        .trim()
+                                        .isNotEmpty ==
+                                    true) ...[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    templates[i]['description'].toString(),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.mono(
+                                      size: 11,
+                                      weight: FontWeight.w500,
+                                      color: t.muted,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right, color: t.muted),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         );
       },
@@ -504,22 +647,30 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
   }
 }
 
-
-/// Dark Kinetic Terminal wrapper: applies the employee app theme above
-/// [AddNotesView] so the screen and anything it opens (dialogs, sheets) render in
-/// the terminal palette.
+/// Dark Kinetic Terminal wrapper: applies the terminal theme above
+/// [AddNotesView] so the screen and anything it opens (dialogs, sheets) render
+/// in the terminal palette.
 class AddNotesView extends StatelessWidget {
   final String userEmail;
   final String clientEmail;
   final Map<String, dynamic>? clientDetails;
 
-  const AddNotesView({super.key, required this.userEmail, required this.clientEmail, this.clientDetails});
+  const AddNotesView({
+    super.key,
+    required this.userEmail,
+    required this.clientEmail,
+    this.clientDetails,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _AddNotesViewBody(userEmail: userEmail, clientEmail: clientEmail, clientDetails: clientDetails),
+      child: _AddNotesViewBody(
+        userEmail: userEmail,
+        clientEmail: clientEmail,
+        clientDetails: clientDetails,
+      ),
     );
   }
 }

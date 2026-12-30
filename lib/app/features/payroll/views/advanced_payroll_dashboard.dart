@@ -1,28 +1,45 @@
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/payroll/models/advanced_payroll_models.dart';
 import 'package:carenest/app/features/payroll/viewmodels/advanced_payroll_viewmodel.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AdvancedPayrollDashboard extends ConsumerStatefulWidget {
+class AdvancedPayrollDashboard extends StatelessWidget {
   final String? organizationId;
   final String? userId;
 
   const AdvancedPayrollDashboard({super.key, this.organizationId, this.userId});
 
   @override
-  ConsumerState<AdvancedPayrollDashboard> createState() =>
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: _AdvancedPayrollDashboardBody(
+        organizationId: organizationId,
+        userId: userId,
+      ),
+    );
+  }
+}
+
+class _AdvancedPayrollDashboardBody extends ConsumerStatefulWidget {
+  final String? organizationId;
+  final String? userId;
+
+  const _AdvancedPayrollDashboardBody({this.organizationId, this.userId});
+
+  @override
+  ConsumerState<_AdvancedPayrollDashboardBody> createState() =>
       _AdvancedPayrollDashboardState();
 }
 
 class _AdvancedPayrollDashboardState
-    extends ConsumerState<AdvancedPayrollDashboard> {
+    extends ConsumerState<_AdvancedPayrollDashboardBody> {
   late String _selectedPeriod;
   String? _loadedOrganizationId;
   String? _loadedPeriod;
@@ -33,6 +50,8 @@ class _AdvancedPayrollDashboardState
   // Shift-based preview (F1.1): the employee whose real shifts are segmented.
   List<Map<String, dynamic>> _employees = const [];
   String? _selectedEmployeeEmail;
+
+  static final RegExp _objectIdPattern = RegExp(r'^[a-fA-F0-9]{24}$');
 
   @override
   void initState() {
@@ -150,6 +169,7 @@ class _AdvancedPayrollDashboardState
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final providerOrgId = ref.watch(app_providers.organizationIdProvider);
     final desiredOrgId = (widget.organizationId?.trim().isNotEmpty ?? false)
         ? widget.organizationId!.trim()
@@ -173,85 +193,85 @@ class _AdvancedPayrollDashboardState
     final error = _normalizeError(state.error);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildAppBar(context),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'ADVANCED PAYROLL',
+        subtitle: 'PAYROLL ENGINE // $_selectedPeriod',
+        actions: [
+          IconButton(
+            icon: Icon(Icons.refresh_rounded, color: t.onPrimary, size: 22),
+            tooltip: 'Refresh',
+            onPressed: () => _initializeDashboard(force: true),
+          ),
+        ],
+      ),
       body: _activeOrganizationId == null
           ? _buildMissingOrganizationState(context)
           : isLoading
-          ? const Center(child: BauhausLoadingState())
+          ? _buildLoadingState(context)
           : RefreshIndicator(
-              color: TerminalTheme.success,
+              color: t.lime,
+              backgroundColor: t.panel,
               onRefresh: () => _initializeDashboard(force: true),
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                        BauhausDesign.space8,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 32),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (error != null) ...[
-                            _buildErrorBanner(context, error),
-                            const SizedBox(height: BauhausDesign.space4),
+                            TerminalNoticeBanner(
+                              message: error,
+                              isError: true,
+                              label: 'ALERT',
+                            ),
+                            const SizedBox(height: 14),
                           ],
                           _buildRunControlPanel(context, summary),
-                          const SizedBox(height: BauhausDesign.space6),
-                          _buildSectionHeader(
-                            context,
-                            title: 'Payroll Snapshot',
-                            subtitle:
-                                'Live payroll totals for period $_selectedPeriod.',
-                            accent: TerminalTheme.success,
-                          ),
-                          const SizedBox(height: BauhausDesign.space3),
+                          const SizedBox(height: 16),
                           _buildSnapshotGrid(context, summary),
-                          const SizedBox(height: BauhausDesign.space6),
-                          _buildSectionHeader(
-                            context,
+                          const SizedBox(height: 20),
+                          TerminalSectionBar(
                             title: 'Cost Composition',
                             subtitle:
                                 'Gross payroll split into net pay, tax, and super.',
-                            accent: TerminalTheme.primary,
+                            accent: t.lime,
                           ),
-                          const SizedBox(height: BauhausDesign.space3),
+                          const SizedBox(height: 10),
                           _buildCompositionTrack(context, summary),
-                          const SizedBox(height: BauhausDesign.space6),
-                          _buildSectionHeader(
-                            context,
+                          const SizedBox(height: 20),
+                          TerminalSectionBar(
                             title: 'Execution Actions',
                             subtitle:
                                 'Run calculations, generate payslips, and export accounting payloads.',
-                            accent: TerminalTheme.secondary,
+                            accent: t.cobalt,
                           ),
-                          const SizedBox(height: BauhausDesign.space3),
+                          const SizedBox(height: 10),
                           _buildActionDeck(context, state),
-                          const SizedBox(height: BauhausDesign.space6),
+                          const SizedBox(height: 20),
                           if (state.calculation != null) ...[
-                            _buildSectionHeader(
-                              context,
+                            TerminalSectionBar(
                               title: 'Latest Simulation',
                               subtitle:
                                   'Most recent payroll calculation response.',
-                              accent: TerminalTheme.accent,
+                              accent: t.orange,
                             ),
-                            const SizedBox(height: BauhausDesign.space3),
+                            const SizedBox(height: 10),
                             _buildLatestSimulation(context, state.calculation!),
-                            const SizedBox(height: BauhausDesign.space6),
+                            const SizedBox(height: 20),
                           ],
-                          _buildSectionHeader(
-                            context,
+                          TerminalSectionBar(
                             title: 'Employee Settlement Ledger',
+                            trailing:
+                                '${summary?.employees.length ?? 0} WORKERS',
                             subtitle:
-                                'Per-employee gross to net conversion for the selected period.',
-                            accent: TerminalTheme.warning,
+                                'Per-employee gross to net conversion for $_selectedPeriod.',
+                            accent: t.orange,
                           ),
-                          const SizedBox(height: BauhausDesign.space3),
+                          const SizedBox(height: 10),
                           _buildEmployeeLedger(context, summary),
                         ],
                       ),
@@ -263,270 +283,31 @@ class _AdvancedPayrollDashboardState
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return AppBar(
-      title: Text(
-        'ADVANCED PAYROLL',
-        style: textTheme.titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-        ),
-      ),
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-        onPressed: () => Navigator.pop(context),
-      ),
-    );
-  }
-
-  Widget _buildMissingOrganizationState(BuildContext context) {
+  Widget _buildLoadingState(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Center(
-      child: BauhausEmptyState(
-        title: 'Organization Required',
-        message:
-            'Payroll dashboard requires an organization context before loading payroll records.',
-        icon: Icons.domain_disabled_rounded,
-        actionLabel: 'RETRY',
-        onAction: () => _initializeDashboard(force: true),
-      ),
-    );
-  }
-
-  Widget _buildErrorBanner(BuildContext context, String error) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: TerminalTheme.error.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.2,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.error_outline_rounded,
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 18,
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(
-            child: Text(
-              error,
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRunControlPanel(BuildContext context, PayrollSummary? summary) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: TerminalPanel(
+        borderColor: t.line,
+        stripeColor: t.lime,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        margin: const EdgeInsets.all(24),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.success.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1.4,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.payments_rounded,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Payroll Operations Deck',
-                        style: textTheme.headlineMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: BauhausDesign.space1),
-                      Text(
-                        'Organization: ${_activeOrganizationId ?? 'Unavailable'}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                _buildStatusChip(
-                  context,
-                  summary == null ? 'NO RUN' : 'SYNCED',
-                  summary == null
-                      ? TerminalTheme.warning
-                      : TerminalTheme.success,
-                ),
-              ],
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2, color: t.lime),
             ),
-            const SizedBox(height: BauhausDesign.space4),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxWidth < 620;
-                final periodCard = Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1.2,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_month_rounded,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        size: 18,
-                      ),
-                      const SizedBox(width: BauhausDesign.space2),
-                      Expanded(
-                        child: Text(
-                          'Pay Period: $_selectedPeriod',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-
-                final runSummary = Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1.2,
-                    ),
-                  ),
-                  child: Text(
-                    summary == null
-                        ? 'No payroll records yet for this period.'
-                        : '${summary.totalEmployees} employee(s) in current run.',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                );
-
-                final actions = Wrap(
-                  spacing: BauhausDesign.space2,
-                  runSpacing: BauhausDesign.space2,
-                  children: [
-                    _buildInlineButton(
-                      label: 'PERIOD',
-                      icon: Icons.edit_calendar_rounded,
-                      onPressed: () => _showPeriodPicker(context),
-                    ),
-                    _buildInlineButton(
-                      label: _selectedEmployeeEmail == null
-                          ? 'EMPLOYEE'
-                          : 'EMPLOYEE: ${_employeeLabel(_selectedEmployeeEmail!)}',
-                      icon: Icons.person_search_rounded,
-                      onPressed: _employees.isEmpty
-                          ? null
-                          : () => _showEmployeePicker(context),
-                    ),
-                    _buildInlineButton(
-                      label: 'REFRESH',
-                      icon: Icons.refresh_rounded,
-                      onPressed: () => _initializeDashboard(force: true),
-                    ),
-                  ],
-                );
-
-                if (compact) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      periodCard,
-                      const SizedBox(height: BauhausDesign.space2),
-                      runSummary,
-                      const SizedBox(height: BauhausDesign.space2),
-                      actions,
-                    ],
-                  );
-                }
-
-                return Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: periodCard),
-                        const SizedBox(width: BauhausDesign.space2),
-                        Expanded(child: runSummary),
-                      ],
-                    ),
-                    const SizedBox(height: BauhausDesign.space2),
-                    Align(alignment: Alignment.centerLeft, child: actions),
-                  ],
-                );
-              },
+            const SizedBox(width: 12),
+            Text(
+              'LOADING PAYROLL LEDGER...',
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                color: t.text,
+                letterSpacing: 0.7,
+              ),
             ),
           ],
         ),
@@ -534,117 +315,124 @@ class _AdvancedPayrollDashboardState
     );
   }
 
-  Widget _buildStatusChip(BuildContext context, String label, Color color) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space2,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
-      ),
-      child: Text(
-        label,
-        style: textTheme.labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInlineButton({
-    required String label,
-    required IconData icon,
-    required VoidCallback? onPressed,
-  }) {
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(
-        icon,
-        size: 16,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
-      label: Text(
-        label,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      style: OutlinedButton.styleFrom(
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.2,
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space3,
-          vertical: BauhausDesign.space2,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required Color accent,
-  }) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 8,
-          height: 54,
-          decoration: BoxDecoration(
-            color: accent,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          ),
-        ),
-        const SizedBox(width: BauhausDesign.space3),
-        Expanded(
+  Widget _buildMissingOrganizationState(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          borderColor: t.line,
+          stripeColor: t.orange,
+          padding: const EdgeInsets.all(18),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              TerminalStatusChip(
+                label: 'ORG REQUIRED',
+                color: t.orange,
+                filled: true,
+                showLed: true,
+              ),
+              const SizedBox(height: 12),
               Text(
-                title,
-                style: textTheme.headlineLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
+                'ORGANIZATION REQUIRED',
+                style: t.display(
+                  size: 17,
+                  weight: FontWeight.w800,
+                  color: t.text,
                 ),
               ),
-              const SizedBox(height: BauhausDesign.space1),
+              const SizedBox(height: 6),
               Text(
-                subtitle,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
+                'Payroll dashboard requires an organization context before loading payroll records.',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
                 ),
+              ),
+              const SizedBox(height: 14),
+              TerminalActionButton(
+                label: 'RETRY',
+                icon: Icons.refresh_rounded,
+                onPressed: () => _initializeDashboard(force: true),
               ),
             ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildRunControlPanel(BuildContext context, PayrollSummary? summary) {
+    final t = TerminalTheme.forContext(context);
+    final synced = summary != null;
+
+    return TerminalContextBanner(
+      label: 'PAY RUN // $_selectedPeriod',
+      title: 'NDIS SCHADS AWARD',
+      subtitle: synced
+          ? '${summary.totalEmployees} employee(s) active in current cycle.'
+          : 'No payroll records yet for this period.',
+      accent: t.lime,
+      trailing: TerminalStatusChip(
+        label: synced ? 'ACTIVE CYCLE' : 'NO RUN',
+        color: synced ? t.lime : t.orange,
+        filled: true,
+        showLed: synced,
+        fontSize: 9,
+      ),
+      footer: LayoutBuilder(
+        builder: (context, constraints) {
+          final periodBtn = TerminalActionButton(
+            label: 'PERIOD: $_selectedPeriod',
+            icon: Icons.edit_calendar_rounded,
+            outlined: true,
+            borderColor: t.line,
+            foreground: t.text,
+            height: 38,
+            expand: false,
+            onPressed: () => _showPeriodPicker(context),
+          );
+          final employeeBtn = TerminalActionButton(
+            label: _selectedEmployeeEmail == null
+                ? 'EMPLOYEE'
+                : _employeeLabel(_selectedEmployeeEmail!),
+            icon: Icons.person_search_rounded,
+            outlined: true,
+            borderColor: t.line,
+            foreground: _employees.isEmpty ? t.muted : t.text,
+            height: 38,
+            expand: false,
+            onPressed: _employees.isEmpty
+                ? null
+                : () => _showEmployeePicker(context),
+          );
+          final refreshBtn = TerminalActionButton(
+            label: 'REFRESH',
+            icon: Icons.refresh_rounded,
+            outlined: true,
+            borderColor: t.lime,
+            foreground: t.lime,
+            height: 38,
+            expand: false,
+            onPressed: () => _initializeDashboard(force: true),
+          );
+
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [periodBtn, employeeBtn, refreshBtn],
+          );
+        },
+      ),
     );
   }
 
   Widget _buildSnapshotGrid(BuildContext context, PayrollSummary? summary) {
+    final t = TerminalTheme.forContext(context);
     final employees = summary?.totalEmployees ?? 0;
     final gross = summary?.totalGrossPay ?? 0;
     final tax = summary?.totalTax ?? 0;
@@ -655,266 +443,169 @@ class _AdvancedPayrollDashboardState
     final statutory = tax + superAmount;
     final netRatio = gross > 0 ? net / gross : 0.0;
 
-    final metrics = [
-      _PayrollMetricCard(
-        label: 'Employees',
-        value: employees.toString(),
-        detail: 'Active in this payroll run',
-        icon: Icons.groups_rounded,
-        accent: TerminalTheme.secondary,
-      ),
-      _PayrollMetricCard(
-        label: 'Gross Payroll',
-        value: _formatCurrencyCompact(gross),
-        detail: 'Total earnings before deductions',
-        icon: Icons.account_balance_wallet_rounded,
-        accent: TerminalTheme.primary,
-      ),
-      _PayrollMetricCard(
-        label: 'Net Disbursement',
-        value: _formatCurrencyCompact(net),
-        detail: 'Total take-home payout',
-        icon: Icons.payments_rounded,
-        accent: TerminalTheme.success,
-      ),
-      _PayrollMetricCard(
-        label: 'Statutory Costs',
-        value: _formatCurrencyCompact(statutory),
-        detail: 'Tax + super obligations',
-        icon: Icons.account_balance_rounded,
-        accent: TerminalTheme.warning,
-      ),
-      _PayrollMetricCard(
-        label: 'Avg Net / Employee',
-        value: _formatCurrencyCompact(averageNet),
-        detail: 'Mean take-home amount',
-        icon: Icons.person_outline_rounded,
-        accent: TerminalTheme.accent,
-      ),
-      _PayrollMetricCard(
-        label: 'Net Ratio',
-        value: _formatPercent(netRatio),
-        detail: 'Net payout as % of gross',
-        icon: Icons.pie_chart_rounded,
-        accent: TerminalTheme.success,
-      ),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 1100
-            ? 3
-            : constraints.maxWidth >= 680
-            ? 2
-            : 1;
-        final spacing = BauhausDesign.space3;
-        final cardWidth =
-            (constraints.maxWidth - (columns - 1) * spacing) / columns;
-
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
+    return Column(
+      children: [
+        Row(
           children: [
-            for (final metric in metrics)
-              SizedBox(
-                width: cardWidth,
-                child: _buildMetricCard(context, metric),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Gross',
+                value: _formatCurrencyCompact(gross),
+                accent: t.lime,
+                valueColor: t.lime,
               ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Super',
+                value: _formatCurrencyCompact(superAmount),
+                accent: t.cobalt,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Workers',
+                value: employees.toString(),
+                accent: t.text,
+              ),
+            ),
           ],
-        );
-      },
-    );
-  }
-
-  Widget _buildMetricCard(BuildContext context, _PayrollMetricCard metric) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.4,
         ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 6,
-            decoration: BoxDecoration(
-              color: metric.accent,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(BauhausDesign.radiusMd),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Net Pay',
+                value: _formatCurrencyCompact(net),
+                detail: 'Take-home',
+                accent: t.lime,
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      metric.icon,
-                      size: 18,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: Text(
-                        metric.label,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  metric.value,
-                  style: textTheme.headlineMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space1),
-                Text(
-                  metric.detail,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Statutory',
+                value: _formatCurrencyCompact(statutory),
+                detail: 'Tax + super',
+                accent: t.orange,
+              ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'Net Ratio',
+                value: _formatPercent(netRatio),
+                detail: 'Avg ${_formatCurrencyCompact(averageNet)}',
+                accent: t.cobalt,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _buildCompositionTrack(BuildContext context, PayrollSummary? summary) {
-    final textTheme = TerminalTheme.textTheme(context);
-
+    final t = TerminalTheme.forContext(context);
     final gross = summary?.totalGrossPay ?? 0;
     final net = summary?.totalNetPay ?? 0;
     final tax = summary?.totalTax ?? 0;
     final superAmount = summary?.totalSuper ?? 0;
 
     if (gross <= 0) {
-      return Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.4,
-          ),
-        ),
-        padding: const EdgeInsets.all(BauhausDesign.space4),
+      return TerminalPanel(
+        borderColor: t.line,
         child: Text(
           'No gross payroll data available for this period.',
-          style: textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
+          style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
         ),
       );
     }
 
     final components = [
-      _CostComponent(
-        label: 'Net Pay',
-        value: net,
-        color: TerminalTheme.success,
-      ),
-      _CostComponent(label: 'Tax', value: tax, color: TerminalTheme.primary),
-      _CostComponent(
-        label: 'Super',
-        value: superAmount,
-        color: TerminalTheme.secondary,
-      ),
+      _CostComponent(label: 'Net Pay', value: net, color: t.lime),
+      _CostComponent(label: 'Tax', value: tax, color: t.orange),
+      _CostComponent(label: 'Super', value: superAmount, color: t.cobalt),
     ];
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.4,
-        ),
-        boxShadow: const [],
-      ),
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+    final total = components.fold<double>(0, (sum, item) => sum + item.value);
+
+    return TerminalPanel(
+      borderColor: t.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Gross Payroll: ${_formatCurrency(gross)}',
-            style: textTheme.titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'GROSS PAYROLL',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              Text(
+                _formatCurrency(gross),
+                style: t
+                    .mono(size: 16, weight: FontWeight.w800, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
           ),
-          const SizedBox(height: BauhausDesign.space3),
+          const SizedBox(height: 10),
           LayoutBuilder(
             builder: (context, constraints) {
               final barWidth = constraints.maxWidth;
-              final total = components.fold<double>(
-                0,
-                (sum, item) => sum + item.value,
-              );
+              final segments = components.where((c) => c.value > 0).map((c) {
+                final ratio = total > 0 ? c.value / total : 0.0;
+                return _SegmentData(
+                  label: c.label,
+                  value: c.value,
+                  color: c.color,
+                  width: (barWidth * ratio).clamp(2.0, barWidth),
+                );
+              }).toList();
 
-              final segments = components
-                  .where((component) => component.value > 0)
-                  .map((component) {
-                    final ratio = total > 0 ? component.value / total : 0.0;
-                    final width = (barWidth * ratio).clamp(1.0, barWidth);
-                    return _SegmentData(
-                      label: component.label,
-                      value: component.value,
-                      color: component.color,
-                      width: width,
-                    );
-                  })
-                  .toList();
-
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
+              return Container(
+                height: 16,
+                width: barWidth,
+                decoration: BoxDecoration(
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1),
+                ),
                 child: Row(
                   children: [
                     for (final segment in segments)
-                      Container(
-                        width: segment.width,
-                        height: 24,
-                        color: segment.color,
+                      Expanded(
+                        flex: (segment.value * 100).round().clamp(1, 1000000),
+                        child: Container(color: segment.color),
                       ),
                   ],
                 ),
               );
             },
           ),
-          const SizedBox(height: BauhausDesign.space3),
+          const SizedBox(height: 10),
           Wrap(
-            spacing: BauhausDesign.space2,
-            runSpacing: BauhausDesign.space2,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               for (final component in components)
-                _buildLegendChip(
-                  context,
-                  label: component.label,
-                  value: component.value,
-                  total: gross,
+                TerminalStatusChip(
+                  label:
+                      '${component.label} ${_formatCurrencyCompact(component.value)} (${_formatPercent(gross > 0 ? component.value / gross : 0)})',
                   color: component.color,
+                  showLed: true,
+                  fontSize: 9.5,
                 ),
             ],
           ),
@@ -923,48 +614,16 @@ class _AdvancedPayrollDashboardState
     );
   }
 
-  Widget _buildLegendChip(
-    BuildContext context, {
-    required String label,
-    required double value,
-    required double total,
-    required Color color,
-  }) {
-    final textTheme = TerminalTheme.textTheme(context);
-    final ratio = total > 0 ? value / total : 0.0;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space2,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
-      ),
-      child: Text(
-        '$label ${_formatCurrencyCompact(value)} (${_formatPercent(ratio)})',
-        style: textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
   Widget _buildActionDeck(BuildContext context, AdvancedPayrollState state) {
+    final t = TerminalTheme.forContext(context);
     final actions = [
       _ActionTileData(
         title: 'Run Payroll Calculation',
         detail:
-            'Executes award, penalty, allowance, and tax/super simulation for the selected period.',
+            'Executes award, penalty, allowance, and tax/super simulation for $_selectedPeriod.',
         buttonLabel: state.isLoading ? 'RUNNING...' : 'RUN CALCULATION',
         icon: Icons.calculate_rounded,
-        accent: TerminalTheme.primary,
+        accent: t.lime,
         onPressed: state.isLoading ? null : _calculatePayroll,
       ),
       _ActionTileData(
@@ -973,28 +632,28 @@ class _AdvancedPayrollDashboardState
             'Creates finalized payslips for employees included in this payroll period.',
         buttonLabel: state.isLoading ? 'GENERATING...' : 'GENERATE PAYSLIPS',
         icon: Icons.receipt_long_rounded,
-        accent: TerminalTheme.secondary,
+        accent: t.cobalt,
         onPressed: state.isLoading ? null : _generatePayslips,
       ),
       _ActionTileData(
         title: 'Export Accounting Payload',
         detail:
-            'Exports payroll summary to accounting integration format for external processing.',
+            'Exports payroll summary to Xero accounting format for external processing.',
         buttonLabel: state.isExporting ? 'EXPORTING...' : 'EXPORT PAYROLL',
         icon: Icons.upload_file_rounded,
-        accent: TerminalTheme.warning,
+        accent: t.orange,
         onPressed: state.isExporting ? null : _exportPayroll,
       ),
     ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 1080
+        final columns = constraints.maxWidth >= 900
             ? 3
-            : constraints.maxWidth >= 700
+            : constraints.maxWidth >= 560
             ? 2
             : 1;
-        final spacing = BauhausDesign.space3;
+        const spacing = 10.0;
         final cardWidth =
             (constraints.maxWidth - (columns - 1) * spacing) / columns;
 
@@ -1014,89 +673,63 @@ class _AdvancedPayrollDashboardState
   }
 
   Widget _buildActionTile(BuildContext context, _ActionTileData action) {
-    final textTheme = TerminalTheme.textTheme(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final foregroundColor = action.accent == colorScheme.error
-        ? colorScheme.onError
-        : action.accent == colorScheme.secondary
-        ? colorScheme.onSecondary
-        : colorScheme.onPrimary;
+    final t = TerminalTheme.forContext(context);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.4,
-        ),
-        boxShadow: const [],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: action.accent.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1.1,
+    return TerminalPanel(
+      borderColor: t.line,
+      stripeColor: action.accent,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: action.accent.withValues(
+                    alpha: t.isLight ? 0.14 : 0.16,
+                  ),
+                  border: Border.all(color: action.accent, width: 1),
                 ),
+                child: Icon(action.icon, color: action.accent, size: 18),
               ),
-              child: Icon(
-                action.icon,
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 22,
-              ),
+              const Spacer(),
+              Icon(Icons.north_east_rounded, color: t.muted, size: 16),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            action.title.toUpperCase(),
+            style: t.display(
+              size: 14,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.4,
             ),
-            const SizedBox(height: BauhausDesign.space2),
-            Text(
-              action.title,
-              style: textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            action.detail,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.35,
             ),
-            const SizedBox(height: BauhausDesign.space1),
-            Text(
-              action.detail,
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: action.onPressed,
-                icon: Icon(action.icon, size: 16),
-                label: Text(action.buttonLabel),
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  foregroundColor: foregroundColor,
-                  backgroundColor: action.accent,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: BauhausDesign.space2,
-                    horizontal: BauhausDesign.space3,
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 12),
+          TerminalActionButton(
+            label: action.buttonLabel,
+            icon: action.icon,
+            background: action.accent,
+            foreground: terminalInkOn(action.accent),
+            height: 40,
+            onPressed: action.onPressed,
+          ),
+        ],
       ),
     );
   }
@@ -1105,78 +738,102 @@ class _AdvancedPayrollDashboardState
     BuildContext context,
     PayrollCalculation calculation,
   ) {
-    final textTheme = TerminalTheme.textTheme(context);
+    final t = TerminalTheme.forContext(context);
+    final displayName = _safeCalculationUserLabel(calculation.userId);
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.4,
-        ),
-        boxShadow: const [],
-      ),
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+    return TerminalPanel(
+      borderColor: t.line,
+      stripeColor: t.orange,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'User ${calculation.userId} • ${calculation.period}',
-            style: textTheme.titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Wrap(
-            spacing: BauhausDesign.space2,
-            runSpacing: BauhausDesign.space2,
+          Row(
             children: [
-              _buildLegendChip(
-                context,
-                label: 'Gross',
-                value: calculation.grossPay,
-                total: calculation.grossPay,
-                color: TerminalTheme.primary,
+              TerminalMonogramTile(
+                name: displayName,
+                accent: t.orange,
+                size: 36,
               ),
-              _buildLegendChip(
-                context,
-                label: 'Net',
-                value: calculation.netPay,
-                total: calculation.grossPay,
-                color: TerminalTheme.success,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 14,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                    Text(
+                      'PERIOD // ${calculation.period}',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w600,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              _buildLegendChip(
-                context,
-                label: 'Tax',
-                value: calculation.taxAndSuper.tax,
-                total: calculation.grossPay,
-                color: TerminalTheme.warning,
+              TerminalStatusChip(
+                label: 'SIMULATION',
+                color: t.orange,
+                fontSize: 9,
               ),
-              _buildLegendChip(
-                context,
-                label: 'Super',
-                value: calculation.taxAndSuper.superAmount,
-                total: calculation.grossPay,
-                color: TerminalTheme.secondary,
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              TerminalStatusChip(
+                label: 'GROSS ${_formatCurrencyCompact(calculation.grossPay)}',
+                color: t.lime,
+                fontSize: 9.5,
+              ),
+              TerminalStatusChip(
+                label: 'NET ${_formatCurrencyCompact(calculation.netPay)}',
+                color: t.lime,
+                filled: true,
+                fontSize: 9.5,
+              ),
+              TerminalStatusChip(
+                label:
+                    'TAX ${_formatCurrencyCompact(calculation.taxAndSuper.tax)}',
+                color: t.orange,
+                fontSize: 9.5,
+              ),
+              TerminalStatusChip(
+                label:
+                    'SUPER ${_formatCurrencyCompact(calculation.taxAndSuper.superAmount)}',
+                color: t.cobalt,
+                fontSize: 9.5,
               ),
             ],
           ),
           if (calculation.hoursBreakdown != null) ...[
-            const SizedBox(height: BauhausDesign.space4),
+            const SizedBox(height: 12),
+            Divider(color: t.line, height: 1),
+            const SizedBox(height: 10),
             Text(
-              'Hours breakdown',
-              style: textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
+              'HOURS BREAKDOWN',
+              style: t.mono(
+                size: 10,
+                weight: FontWeight.w800,
+                color: t.muted,
+                letterSpacing: 0.7,
               ),
             ),
-            const SizedBox(height: BauhausDesign.space2),
+            const SizedBox(height: 8),
             Wrap(
-              spacing: BauhausDesign.space2,
-              runSpacing: BauhausDesign.space2,
+              spacing: 6,
+              runSpacing: 6,
               children: _buildHoursBreakdownChips(
                 context,
                 calculation.hoursBreakdown!,
@@ -1192,6 +849,7 @@ class _AdvancedPayrollDashboardState
     BuildContext context,
     PayrollHoursBreakdown h,
   ) {
+    final t = TerminalTheme.forContext(context);
     final rows = <(String, double)>[
       ('Base', h.baseHours),
       ('Afternoon', h.afternoonShiftHours),
@@ -1205,37 +863,24 @@ class _AdvancedPayrollDashboardState
     return rows
         .where((r) => r.$2 > 0)
         .map(
-          (r) => Chip(
-            label: Text('${r.$1}: ${r.$2.toStringAsFixed(2)}h'),
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerHighest,
+          (r) => TerminalStatusChip(
+            label: '${r.$1}: ${r.$2.toStringAsFixed(2)}h',
+            color: t.cobalt,
+            fontSize: 9.5,
           ),
         )
         .toList();
   }
 
   Widget _buildEmployeeLedger(BuildContext context, PayrollSummary? summary) {
-    final textTheme = TerminalTheme.textTheme(context);
+    final t = TerminalTheme.forContext(context);
 
     if (summary == null || summary.employees.isEmpty) {
-      return Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.4,
-          ),
-        ),
-        padding: const EdgeInsets.all(BauhausDesign.space4),
+      return TerminalPanel(
+        borderColor: t.line,
         child: Text(
           'No employee payroll records found for $_selectedPeriod.',
-          style: textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
+          style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
         ),
       );
     }
@@ -1243,24 +888,17 @@ class _AdvancedPayrollDashboardState
     final employees = summary.employees.toList()
       ..sort((a, b) => b.netPay.compareTo(a.netPay));
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.4,
-        ),
-        boxShadow: const [],
-      ),
-      padding: const EdgeInsets.all(BauhausDesign.space3),
+    return TerminalPanel(
+      borderColor: t.line,
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           for (var i = 0; i < employees.length; i++) ...[
-            _buildEmployeeRow(context, i + 1, employees[i]),
-            if (i < employees.length - 1)
-              const Divider(height: BauhausDesign.space4),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: _buildEmployeeRow(context, i + 1, employees[i]),
+            ),
+            if (i < employees.length - 1) Divider(color: t.line, height: 1),
           ],
         ],
       ),
@@ -1272,117 +910,84 @@ class _AdvancedPayrollDashboardState
     int rank,
     EmployeePayrollSummary employee,
   ) {
-    final textTheme = TerminalTheme.textTheme(context);
+    final t = TerminalTheme.forContext(context);
     final conversion = employee.grossPay > 0
         ? employee.netPay / employee.grossPay
         : 0.0;
+    final safeName = _sanitizePersonName(employee.userName);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               width: 28,
               height: 28,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1,
-                ),
+                color: t.bg,
+                border: Border.all(color: t.line, width: 1),
               ),
               child: Text(
-                '$rank',
-                style: textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
+                rank.toString().padLeft(2, '0'),
+                style: t.mono(size: 10, weight: FontWeight.w800, color: t.lime),
               ),
             ),
-            const SizedBox(width: BauhausDesign.space2),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    employee.userName,
-                    style: textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w800,
+                    safeName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.display(
+                      size: 14,
+                      weight: FontWeight.w800,
+                      color: t.text,
                     ),
                   ),
-                  const SizedBox(height: BauhausDesign.space1),
+                  const SizedBox(height: 2),
                   Text(
-                    'Gross ${_formatCurrency(employee.grossPay)} • Net ${_formatCurrency(employee.netPay)}',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    'GROSS ${_formatCurrency(employee.grossPay)} · NET ${_formatCurrency(employee.netPay)}',
+                    style: t
+                        .mono(size: 10, weight: FontWeight.w600, color: t.muted)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
                 ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space2,
-                vertical: BauhausDesign.space1,
-              ),
-              decoration: BoxDecoration(
-                color: TerminalTheme.success.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1,
-                ),
-              ),
-              child: Text(
-                _formatPercent(conversion),
-                style: textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+            const SizedBox(width: 8),
+            TerminalStatusChip(
+              label: _formatPercent(conversion),
+              color: t.lime,
+              fontSize: 9.5,
             ),
           ],
         ),
-        const SizedBox(height: BauhausDesign.space2),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final totalWidth = constraints.maxWidth;
-            final netWidth = (totalWidth * conversion).clamp(2.0, totalWidth);
-
-            return Stack(
-              children: [
-                Container(
-                  height: 8,
-                  width: totalWidth,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 0.8,
-                    ),
-                  ),
-                ),
-                Container(
-                  height: 8,
-                  width: netWidth,
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.success,
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+        const SizedBox(height: 8),
+        TerminalProgressBar(value: conversion, color: t.lime, height: 6),
       ],
     );
+  }
+
+  String _sanitizePersonName(String? raw) {
+    final trimmed = (raw ?? '').trim();
+    if (trimmed.isEmpty) return 'Employee';
+    if (trimmed.contains('@')) return 'Employee';
+    if (_objectIdPattern.hasMatch(trimmed)) return 'Employee';
+    return trimmed;
+  }
+
+  String _safeCalculationUserLabel(String rawUserId) {
+    final matched = _employeeLabel(rawUserId);
+    if (matched != 'Employee') return matched;
+    return _sanitizePersonName(rawUserId);
   }
 
   String _employeeLabel(String email) {
@@ -1394,23 +999,96 @@ class _AdvancedPayrollDashboardState
         .where((v) => v != null && v.toString().trim().isNotEmpty)
         .join(' ')
         .trim();
-    return name.isEmpty ? email : name;
+    return name.isEmpty ? 'Employee' : name;
   }
 
   Future<void> _showEmployeePicker(BuildContext context) async {
+    final t = TerminalTheme.forContext(context);
     final selected = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: Text(AppLocalizations.of(context)!.selectEmployee),
-        children: [
-          for (final employee in _employees)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(
-                dialogContext,
-              ).pop(employee['email']?.toString()),
-              child: Text(_employeeLabel(employee['email']?.toString() ?? '')),
-            ),
-        ],
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.lime,
+          borderWidth: 1.5,
+          padding: EdgeInsets.zero,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: t.lime,
+                  border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
+                ),
+                child: Text(
+                  AppLocalizations.of(context)!.selectEmployee.toUpperCase(),
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: t.onPrimary,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 360),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: _employees.length,
+                  separatorBuilder: (_, _) => Divider(color: t.line, height: 1),
+                  itemBuilder: (_, idx) {
+                    final employee = _employees[idx];
+                    final email = employee['email']?.toString() ?? '';
+                    final label = _employeeLabel(email);
+                    final isSelected = email == _selectedEmployeeEmail;
+                    return InkWell(
+                      onTap: () => Navigator.of(dialogContext).pop(email),
+                      child: Container(
+                        color: isSelected
+                            ? t.lime.withValues(alpha: t.isLight ? 0.14 : 0.12)
+                            : Colors.transparent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            TerminalMonogramTile(
+                              name: label,
+                              accent: isSelected ? t.lime : t.cobalt,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.display(
+                                  size: 13,
+                                  weight: FontWeight.w700,
+                                  color: t.text,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(Icons.check, color: t.lime, size: 18),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
     if (selected != null && mounted) {
@@ -1419,63 +1097,130 @@ class _AdvancedPayrollDashboardState
   }
 
   Future<void> _showPeriodPicker(BuildContext context) async {
+    final t = TerminalTheme.forContext(context);
     final controller = TextEditingController(text: _selectedPeriod);
     String? validationError;
 
     await showDialog<void>(
       context: context,
-      builder: (context) {
+      builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Text(AppLocalizations.of(context)!.selectPayrollPeriod),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(AppLocalizations.of(context)!.useYyyyMmFormat),
-                  const SizedBox(height: BauhausDesign.space3),
-                  TextField(
-                    controller: controller,
-                    decoration: InputDecoration(
-                      hintText: '2026-02',
-                      errorText: validationError,
-                      border: const OutlineInputBorder(),
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              child: TerminalPanel(
+                color: t.panel,
+                borderColor: t.lime,
+                borderWidth: 1.5,
+                padding: EdgeInsets.zero,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.lime,
+                        border: Border(
+                          bottom: BorderSide(color: t.line, width: 1.5),
+                        ),
+                      ),
+                      child: Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.selectPayrollPeriod.toUpperCase(),
+                        style: t.display(
+                          size: 14,
+                          weight: FontWeight.w800,
+                          color: t.onPrimary,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(AppLocalizations.of(context)!.cancelCaps),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    final value = controller.text.trim();
-                    if (!_isValidPeriod(value)) {
-                      setDialogState(() {
-                        validationError = 'Invalid format. Use YYYY-MM.';
-                      });
-                      return;
-                    }
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.useYyyyMmFormat,
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: t.muted,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          BauhausTextField(
+                            controller: controller,
+                            label: 'PERIOD (YYYY-MM)',
+                            hintText: '2026-02',
+                          ),
+                          if (validationError != null) ...[
+                            const SizedBox(height: 8),
+                            TerminalNoticeBanner(
+                              message: validationError!,
+                              isError: true,
+                            ),
+                          ],
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TerminalActionButton(
+                                  label: AppLocalizations.of(
+                                    context,
+                                  )!.cancelCaps,
+                                  outlined: true,
+                                  height: 40,
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TerminalActionButton(
+                                  label: AppLocalizations.of(
+                                    context,
+                                  )!.applyCaps,
+                                  background: t.lime,
+                                  height: 40,
+                                  onPressed: () {
+                                    final value = controller.text.trim();
+                                    if (!_isValidPeriod(value)) {
+                                      setDialogState(() {
+                                        validationError =
+                                            'Invalid format. Use YYYY-MM.';
+                                      });
+                                      return;
+                                    }
 
-                    Navigator.pop(context);
-                    if (mounted) {
-                      setState(() {
-                        _selectedPeriod = value;
-                      });
-                      _initializeDashboard(force: true);
-                    }
-                  },
-                  child: Text(AppLocalizations.of(context)!.applyCaps),
+                                    Navigator.pop(dialogContext);
+                                    if (mounted) {
+                                      setState(() {
+                                        _selectedPeriod = value;
+                                      });
+                                      _initializeDashboard(force: true);
+                                    }
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             );
           },
         );
       },
     );
+    controller.dispose();
   }
 
   bool _isValidPeriod(String period) {
@@ -1539,8 +1284,9 @@ class _AdvancedPayrollDashboardState
       }
 
       if (shifts.isEmpty) {
+        final label = _employeeLabel(email);
         _showSnack(
-          'No shifts found for $email in $_selectedPeriod.',
+          'No shifts found for $label in $_selectedPeriod.',
           isError: true,
         );
         return;
@@ -1637,11 +1383,20 @@ class _AdvancedPayrollDashboardState
 
   void _showSnack(String message, {bool isError = false}) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        content: Text(
+          message,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
+        ),
+        backgroundColor: bg,
       ),
     );
   }
@@ -1670,22 +1425,6 @@ class _AdvancedPayrollDashboardState
   }
 
   String _formatPercent(double ratio) => '${(ratio * 100).toStringAsFixed(1)}%';
-}
-
-class _PayrollMetricCard {
-  const _PayrollMetricCard({
-    required this.label,
-    required this.value,
-    required this.detail,
-    required this.icon,
-    required this.accent,
-  });
-
-  final String label;
-  final String value;
-  final String detail;
-  final IconData icon;
-  final Color accent;
 }
 
 class _CostComponent {

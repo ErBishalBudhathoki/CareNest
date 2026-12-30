@@ -28,8 +28,9 @@ import 'package:carenest/app/features/invoice/viewmodels/payment_viewmodel.dart'
 import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
-class OrganizationDetailsView extends ConsumerStatefulWidget {
+class OrganizationDetailsView extends StatelessWidget {
   final String? organizationId;
   final String? organizationName;
   final String? organizationCode;
@@ -44,12 +45,39 @@ class OrganizationDetailsView extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<OrganizationDetailsView> createState() =>
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: _OrganizationDetailsViewBody(
+        organizationId: organizationId,
+        organizationName: organizationName,
+        organizationCode: organizationCode,
+        userEmail: userEmail,
+      ),
+    );
+  }
+}
+
+class _OrganizationDetailsViewBody extends ConsumerStatefulWidget {
+  final String? organizationId;
+  final String? organizationName;
+  final String? organizationCode;
+  final String userEmail;
+
+  const _OrganizationDetailsViewBody({
+    this.organizationId,
+    this.organizationName,
+    this.organizationCode,
+    required this.userEmail,
+  });
+
+  @override
+  ConsumerState<_OrganizationDetailsViewBody> createState() =>
       _OrganizationDetailsViewState();
 }
 
 class _OrganizationDetailsViewState
-    extends ConsumerState<OrganizationDetailsView>
+    extends ConsumerState<_OrganizationDetailsViewBody>
     with WidgetsBindingObserver {
   late final ApiMethod _api;
   final ScrollController _scrollController = ScrollController();
@@ -271,8 +299,8 @@ class _OrganizationDetailsViewState
             ),
           ),
           backgroundColor: success
-              ? TerminalTheme.success
-              : TerminalTheme.warning,
+              ? TerminalTheme.successFor(context)
+              : TerminalTheme.warningFor(context),
         ),
       );
 
@@ -289,7 +317,7 @@ class _OrganizationDetailsViewState
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
     } finally {
@@ -304,162 +332,99 @@ class _OrganizationDetailsViewState
   /// here as well — otherwise employees/participants see an action that can
   /// never succeed. The verification *status* stays visible to every member.
   Widget _buildVerificationCallout({bool canManage = true}) {
+    final t = TerminalTheme.forContext(context);
     final isVerified = _organizationVerified;
     final l10n = AppLocalizations.of(context)!;
+    final accent = isVerified ? t.lime : t.orange;
 
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        decoration: BoxDecoration(
-          color: isVerified
-              ? TerminalTheme.success.withValues(alpha: 0.12)
-              : TerminalTheme.accent.withValues(alpha: 0.18),
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return TerminalPanel(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: accent.withValues(alpha: t.isLight ? 0.08 : 0.1),
+      borderColor: accent,
+      borderWidth: 1.5,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isVerified
+                    ? Icons.verified_user_rounded
+                    : Icons.mark_email_unread_outlined,
+                color: accent,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _organizationVerificationTitle(l10n).toUpperCase(),
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: isVerified ? l10n.verified : l10n.unverified,
+                color: accent,
+                filled: isVerified,
+                fontSize: 9,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _organizationVerificationMessage(l10n),
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w500,
+              color: t.text,
+              height: 1.35,
+            ),
+          ),
+          if (canManage) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Icon(
-                  isVerified
-                      ? Icons.verified_user_rounded
-                      : Icons.mark_email_unread_outlined,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 18,
+                TerminalActionButton(
+                  label: _organizationContactEmail == null
+                      ? l10n.setOrganizationEmail
+                      : l10n.editContactDetails,
+                  icon: Icons.edit_outlined,
+                  outlined: true,
+                  expand: false,
+                  height: 38,
+                  borderColor: t.line,
+                  foreground: t.text,
+                  onPressed: _navigateToEdit,
                 ),
-                SizedBox(width: BauhausDesign.space2),
-                Expanded(
-                  child: Text(
-                    _organizationVerificationTitle(l10n),
-                    style: TerminalTheme.textTheme(context).labelLarge
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.8,
-                        ),
+                if (_hasDedicatedOrganizationEmail && !_organizationVerified)
+                  TerminalActionButton(
+                    label: _organizationVerificationSentAt == null
+                        ? l10n.sendVerification
+                        : l10n.resendVerification,
+                    icon: _organizationVerificationSentAt == null
+                        ? Icons.mark_email_read_outlined
+                        : Icons.refresh_rounded,
+                    expand: false,
+                    height: 38,
+                    background: t.orange,
+                    isLoading: _sendingOrganizationVerification,
+                    onPressed: _sendingOrganizationVerification
+                        ? null
+                        : _sendOrganizationVerificationEmail,
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space2,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isVerified
-                        ? TerminalTheme.success
-                        : Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  child: Text(
-                    isVerified
-                        ? l10n.verified.toUpperCase()
-                        : l10n.unverified.toUpperCase(),
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: isVerified
-                              ? BauhausDesign.readableOnColor(
-                                  TerminalTheme.success,
-                                )
-                              : Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                  ),
-                ),
               ],
             ),
-            SizedBox(height: BauhausDesign.space2),
-            Text(
-              _organizationVerificationMessage(l10n),
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (canManage) SizedBox(height: BauhausDesign.space3),
-            if (canManage)
-              Wrap(
-                spacing: BauhausDesign.space2,
-                runSpacing: BauhausDesign.space2,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _navigateToEdit,
-                    icon: Icon(Icons.edit_outlined, size: 16),
-                    label: Text(
-                      (_organizationContactEmail == null
-                              ? l10n.setOrganizationEmail
-                              : l10n.editContactDetails)
-                          .toUpperCase(),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.onSurface,
-                      backgroundColor: Theme.of(context).colorScheme.surface,
-                      side: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 2,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space3,
-                        vertical: BauhausDesign.space2,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusMd,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (_hasDedicatedOrganizationEmail && !_organizationVerified)
-                    FilledButton.icon(
-                      onPressed: _sendingOrganizationVerification
-                          ? null
-                          : _sendOrganizationVerificationEmail,
-                      icon: Icon(
-                        _organizationVerificationSentAt == null
-                            ? Icons.mark_email_read_outlined
-                            : Icons.refresh_rounded,
-                        size: 16,
-                      ),
-                      label: Text(
-                        (_organizationVerificationSentAt == null
-                                ? l10n.sendVerification
-                                : l10n.resendVerification)
-                            .toUpperCase(),
-                      ),
-                      style: FilledButton.styleFrom(
-                        foregroundColor: BauhausDesign.readableOnColor(
-                          TerminalTheme.accent,
-                        ),
-                        backgroundColor: TerminalTheme.accent,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: BauhausDesign.space3,
-                          vertical: BauhausDesign.space2,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusMd,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -492,7 +457,7 @@ class _OrganizationDetailsViewState
                 color: Theme.of(context).colorScheme.surface,
               ),
             ),
-            backgroundColor: TerminalTheme.warning,
+            backgroundColor: TerminalTheme.warningFor(context),
           ),
         );
 
@@ -567,7 +532,7 @@ class _OrganizationDetailsViewState
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: TerminalTheme.success,
+          backgroundColor: TerminalTheme.successFor(context),
         ),
       );
       await _loadOrganization(forceRefresh: true);
@@ -638,7 +603,7 @@ $appLink
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
     }
@@ -671,7 +636,7 @@ $appLink
             context,
           ).bodyMedium?.copyWith(color: Theme.of(context).colorScheme.surface),
         ),
-        backgroundColor: TerminalTheme.success,
+        backgroundColor: TerminalTheme.successFor(context),
       ),
     );
   }
@@ -779,7 +744,7 @@ $appLink
               color: Theme.of(context).colorScheme.surface,
             ),
           ),
-          backgroundColor: TerminalTheme.error,
+          backgroundColor: TerminalTheme.errorFor(context),
         ),
       );
       return;
@@ -801,52 +766,50 @@ $appLink
 
       showModalBottomSheet(
         context: context,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(BauhausDesign.radiusLg),
-          ),
-        ),
+        backgroundColor: TerminalTheme.forContext(context).panel,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         builder: (BuildContext context) {
+          final t = TerminalTheme.forContext(context);
           return SafeArea(
             child: SingleChildScrollView(
               child: Container(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: t.line, width: 2)),
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.outline,
+                    Container(width: 40, height: 3, color: t.lime),
+                    const SizedBox(height: 14),
+                    Text(
+                      AppLocalizations.of(context)!.openWith.toUpperCase(),
+                      style: t.display(
+                        size: 16,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.7,
                       ),
                     ),
-                    SizedBox(height: BauhausDesign.space4),
-                    Text(
-                      AppLocalizations.of(context)!.openWith,
-                      style: TerminalTheme.textTheme(context).titleLarge,
-                    ),
-                    SizedBox(height: BauhausDesign.space4),
+                    const SizedBox(height: 14),
                     ...availableMaps.map(
                       (map) => ListTile(
                         onTap: () {
                           Navigator.pop(context);
                           map.show();
                         },
-                        leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusSm,
-                          ),
-                          child: Image.memory(
-                            map.iconBytes,
-                            width: 32,
-                            height: 32,
-                          ),
+                        leading: Image.memory(
+                          map.iconBytes,
+                          width: 32,
+                          height: 32,
                         ),
                         title: Text(
                           map.name,
-                          style: TerminalTheme.textTheme(context).bodyLarge,
+                          style: t.mono(
+                            size: 13,
+                            weight: FontWeight.w700,
+                            color: t.text,
+                          ),
                         ),
                       ),
                     ),
@@ -863,56 +826,62 @@ $appLink
   }
 
   void _showQRCodeDialog() {
+    final t = TerminalTheme.forContext(context);
     final link = _generateShareableLink();
     showDialog(
       context: context,
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        child: BauhausCard(
-          padding: const EdgeInsets.all(BauhausDesign.space6),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.lime,
+          borderWidth: 1.5,
+          stripeColor: t.lime,
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                AppLocalizations.of(context)!.joinOrganization,
-                style: TerminalTheme.textTheme(context).headlineSmall,
+                AppLocalizations.of(context)!.joinOrganization.toUpperCase(),
+                style: t.display(
+                  size: 16,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 0.7,
+                ),
               ),
-              SizedBox(height: BauhausDesign.space2),
+              const SizedBox(height: 8),
               Text(
                 AppLocalizations.of(context)!.scanToJoin(
                   widget.organizationName ??
                       AppLocalizations.of(context)!.organization,
                 ),
                 textAlign: TextAlign.center,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
                 ),
               ),
-              SizedBox(height: BauhausDesign.space6),
+              const SizedBox(height: 18),
               Container(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+                  color: Colors.white,
+                  border: Border.all(color: t.line, width: 1.5),
                 ),
                 child: QrImageView(
                   data: link,
                   version: QrVersions.auto,
                   size: 200,
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerLowest,
+                  backgroundColor: Colors.white,
                 ),
               ),
-              SizedBox(height: BauhausDesign.space6),
-              BauhausActionButton(
+              const SizedBox(height: 18),
+              TerminalActionButton(
                 onPressed: () => Navigator.pop(context),
-                text: AppLocalizations.of(context)!.closeButton,
-                isFullWidth: true,
+                label: AppLocalizations.of(context)!.closeButton,
               ),
             ],
           ),
@@ -954,7 +923,6 @@ $appLink
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
     final userRole = ref.watch(app_providers.userRoleProvider);
     final isEmployee = userRole == UserRole.employee;
     // Mirrors the server-side `requireAdminSurface` gate on organisation
@@ -979,40 +947,18 @@ $appLink
 
     final fullAddress = _composeFullAddress(address);
 
+    final t = TerminalTheme.forContext(context);
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          l10n.organizationDetails.toUpperCase(),
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back),
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.organizationDetails,
+        centerTitle: false,
+        onBack: () => Navigator.pop(context),
         actions: [
           if (canManageOrganization)
             IconButton(
               onPressed: _navigateToEdit,
-              icon: const Icon(Icons.edit_outlined),
-              color: Theme.of(context).colorScheme.onPrimary,
+              icon: Icon(Icons.edit_outlined, color: t.onPrimary, size: 22),
               tooltip: l10n.editOrganization,
             ),
         ],
@@ -1087,10 +1033,10 @@ $appLink
                         key: _generalKey,
                         title: AppLocalizations.of(context)!.generalInformation,
                         icon: Icons.info_outline,
-                        iconColor: TerminalTheme.primary,
-                        iconBackgroundColor: TerminalTheme.primary.withValues(
-                          alpha: 0.1,
-                        ),
+                        iconColor: TerminalTheme.primaryFor(context),
+                        iconBackgroundColor: TerminalTheme.primaryFor(
+                          context,
+                        ).withValues(alpha: 0.1),
                         children: [
                           _buildDetailRow(
                             context,
@@ -1129,10 +1075,10 @@ $appLink
                         key: _contactKey,
                         title: AppLocalizations.of(context)!.contactDetails,
                         icon: Icons.contact_phone_outlined,
-                        iconColor: TerminalTheme.accent,
-                        iconBackgroundColor: TerminalTheme.accent.withValues(
-                          alpha: 0.16,
-                        ),
+                        iconColor: TerminalTheme.accentFor(context),
+                        iconBackgroundColor: TerminalTheme.accentFor(
+                          context,
+                        ).withValues(alpha: 0.16),
                         children: [
                           _buildVerificationCallout(
                             canManage: canManageOrganization,
@@ -1184,69 +1130,20 @@ $appLink
                           key: _bankingKey,
                           title: AppLocalizations.of(context)!.bankDetailsTitle,
                           icon: Icons.account_balance_outlined,
-                          iconColor: TerminalTheme.warning,
-                          iconBackgroundColor: TerminalTheme.warning.withValues(
-                            alpha: 0.1,
-                          ),
+                          iconColor: TerminalTheme.warningFor(context),
+                          iconBackgroundColor: TerminalTheme.warningFor(
+                            context,
+                          ).withValues(alpha: 0.1),
                           trailing: Builder(
                             builder: (context) {
                               final isVerified = bank['isVerified'] == true;
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isVerified
-                                      ? TerminalTheme.success.withValues(
-                                          alpha: 0.1,
-                                        )
-                                      : TerminalTheme.error.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                  borderRadius: BorderRadius.circular(
-                                    BauhausDesign.radiusSm,
-                                  ),
-                                  border: Border.all(
-                                    color: isVerified
-                                        ? TerminalTheme.success.withValues(
-                                            alpha: 0.5,
-                                          )
-                                        : TerminalTheme.error.withValues(
-                                            alpha: 0.5,
-                                          ),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (isVerified) ...[
-                                      Icon(
-                                        Icons.check_circle,
-                                        size: 12,
-                                        color: TerminalTheme.success,
-                                      ),
-                                      SizedBox(width: 4),
-                                    ],
-                                    Text(
-                                      isVerified
-                                          ? AppLocalizations.of(
-                                              context,
-                                            )!.verified.toUpperCase()
-                                          : AppLocalizations.of(
-                                              context,
-                                            )!.unverified.toUpperCase(),
-                                      style: TerminalTheme.textTheme(context)
-                                          .labelSmall
-                                          ?.copyWith(
-                                            color: isVerified
-                                                ? TerminalTheme.success
-                                                : TerminalTheme.error,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                    ),
-                                  ],
-                                ),
+                              return TerminalStatusChip(
+                                label: isVerified
+                                    ? AppLocalizations.of(context)!.verified
+                                    : AppLocalizations.of(context)!.unverified,
+                                color: isVerified ? t.lime : t.error,
+                                showLed: isVerified,
+                                fontSize: 9,
                               );
                             },
                           ),
@@ -1287,9 +1184,10 @@ $appLink
                           key: _ndisKey,
                           title: AppLocalizations.of(context)!.ndisRegistration,
                           icon: Icons.medical_services_outlined,
-                          iconColor: TerminalTheme.secondary,
-                          iconBackgroundColor: TerminalTheme.secondary
-                              .withValues(alpha: 0.12),
+                          iconColor: TerminalTheme.secondaryFor(context),
+                          iconBackgroundColor: TerminalTheme.secondaryFor(
+                            context,
+                          ).withValues(alpha: 0.12),
                           children: [
                             if ((ndis['status'] as String? ??
                                     (ndis['isRegistered'] == true
@@ -1305,16 +1203,10 @@ $appLink
                                       horizontal: BauhausDesign.space4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.surface,
-                                      borderRadius: BorderRadius.circular(
-                                        BauhausDesign.radiusMd,
-                                      ),
+                                      color: t.panel,
                                       border: Border.all(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.outline,
+                                        color: t.line,
+                                        width: 1,
                                       ),
                                     ),
                                     child: IntrinsicHeight(
@@ -1466,17 +1358,8 @@ $appLink
                                   vertical: BauhausDesign.space3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainer,
-                                  borderRadius: BorderRadius.circular(
-                                    BauhausDesign.radiusMd,
-                                  ),
-                                  border: Border.all(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.outline,
-                                  ),
+                                  color: t.panel,
+                                  border: Border.all(color: t.line, width: 1),
                                 ),
                                 child: Row(
                                   children: [
@@ -1522,31 +1405,22 @@ $appLink
     required String code,
     required String subtitle,
   }) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
     final isVerified = _organizationVerified;
     final logoUrl = _organization?['logoUrl']?.toString();
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(
-        BauhausDesign.space4,
-        BauhausDesign.space6,
-        BauhausDesign.space4,
-        BauhausDesign.space6,
-      ),
-      decoration: BoxDecoration(
-        color: TerminalTheme.secondary,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
+    return TerminalPanel(
+      margin: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+      borderColor: t.line,
+      borderWidth: 1.5,
+      stripeColor: t.lime,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.all(14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1558,93 +1432,67 @@ $appLink
                       height: 64,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Theme.of(context).colorScheme.surface,
+                        color: t.panel,
                         image: (logoUrl != null && logoUrl.isNotEmpty)
                             ? DecorationImage(
                                 image: NetworkImage(logoUrl),
                                 fit: BoxFit.cover,
                               )
                             : null,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                        border: Border.all(color: t.lime, width: 2),
                       ),
                       child: (logoUrl == null || logoUrl.isEmpty)
                           ? Icon(
                               Icons.business_rounded,
-                              color: TerminalTheme.primary,
-                              size: 30,
+                              color: t.lime,
+                              size: 28,
                             )
                           : null,
                     ),
                     if (isVerified)
                       Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(color: TerminalTheme.success),
+                        padding: const EdgeInsets.all(3),
+                        color: t.lime,
                         child: Icon(
                           Icons.check,
-                          color: Theme.of(context).colorScheme.onInverseSurface,
+                          color: terminalInkOn(t.lime),
                           size: 12,
                         ),
                       ),
                   ],
                 ),
-                SizedBox(width: BauhausDesign.space3),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        name,
-                        style: TerminalTheme.textTheme(context)
-                            .headlineMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.surface,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.2,
-                            ),
+                        name.toUpperCase(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 19,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 0.3,
+                        ),
                       ),
-                      SizedBox(height: BauhausDesign.space1),
+                      const SizedBox(height: 3),
                       Text(
-                        subtitle,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surface.withValues(alpha: 0.85),
-                            ),
+                        subtitle.toUpperCase(),
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w600,
+                          color: t.muted,
+                          letterSpacing: 0.7,
+                        ),
                       ),
-                      SizedBox(height: BauhausDesign.space2),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: BauhausDesign.space2,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isVerified
-                              ? TerminalTheme.success
-                              : TerminalTheme.accent,
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusSm,
-                          ),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                        child: Text(
-                          isVerified
-                              ? l10n.verified.toUpperCase()
-                              : l10n.unverified.toUpperCase(),
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                color: BauhausDesign.readableOnColor(
-                                  isVerified
-                                      ? TerminalTheme.success
-                                      : TerminalTheme.accent,
-                                ),
-                                fontWeight: FontWeight.w900,
-                              ),
-                        ),
+                      const SizedBox(height: 8),
+                      TerminalStatusChip(
+                        label: isVerified ? l10n.verified : l10n.unverified,
+                        color: isVerified ? t.lime : t.orange,
+                        showLed: true,
+                        fontSize: 9.5,
                       ),
                     ],
                   ),
@@ -1654,18 +1502,12 @@ $appLink
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
+              color: t.panel,
               border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                bottom: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
+                top: BorderSide(color: t.line, width: 1),
+                bottom: BorderSide(color: t.line, width: 1),
               ),
             ),
             child: Row(
@@ -1676,36 +1518,36 @@ $appLink
                     children: [
                       Text(
                         l10n.organizationCode.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: TerminalTheme.primary,
-                              letterSpacing: 1.2,
-                              fontWeight: FontWeight.w900,
-                            ),
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.lime,
+                          letterSpacing: 1.0,
+                        ),
                       ),
-                      SizedBox(height: BauhausDesign.space2),
+                      const SizedBox(height: 4),
                       Text(
                         code,
-                        style: TerminalTheme.textTheme(context).headlineLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 2,
-                            ),
+                        style: t.mono(
+                          size: 19,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 2.0,
+                        ),
                       ),
-                      SizedBox(height: BauhausDesign.space1),
+                      const SizedBox(height: 3),
                       Text(
                         l10n.shareCodeInvite,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: BauhausDesign.space3),
+                const SizedBox(width: 10),
                 _buildActionIcon(
                   icon: Icons.copy_rounded,
                   label: 'COPY',
@@ -1715,23 +1557,23 @@ $appLink
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.all(12),
             child: Row(
               children: [
                 Expanded(
                   child: _buildInviteActionTile(
                     icon: Icons.qr_code_2_outlined,
                     title: 'SHOW QR',
-                    color: TerminalTheme.accent,
+                    color: t.cobalt,
                     onTap: _showQRCodeDialog,
                   ),
                 ),
-                SizedBox(width: BauhausDesign.space3),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _buildInviteActionTile(
                     icon: Icons.ios_share_outlined,
                     title: 'SHARE LINK',
-                    color: TerminalTheme.primary,
+                    color: t.lime,
                     onTap: _shareOrganizationCode,
                   ),
                 ),
@@ -1739,17 +1581,10 @@ $appLink
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BauhausDesign.space4,
-              0,
-              BauhausDesign.space4,
-              BauhausDesign.space4,
-            ),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             child: Text(
               AppLocalizations.of(context)!.organisationDetailsHelper,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              style: t.mono(size: 10, weight: FontWeight.w500, color: t.muted),
             ),
           ),
         ],
@@ -1763,102 +1598,92 @@ $appLink
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space3,
-          vertical: BauhausDesign.space3,
-        ),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
+    final t = TerminalTheme.forContext(context);
+    final fg = terminalInkOn(color);
+    return Material(
+      color: color,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 42,
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1.5),
           ),
-          boxShadow: const [],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: BauhausDesign.readableOnColor(color), size: 18),
-            SizedBox(width: BauhausDesign.space2),
-            Text(
-              title,
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: BauhausDesign.readableOnColor(color),
-                fontWeight: FontWeight.w900,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: fg, size: 17),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w800,
+                  color: fg,
+                  letterSpacing: 0.7,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildMetaLabel(String text) {
+    final t = TerminalTheme.forContext(context);
     return Text(
       text.toUpperCase(),
-      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-        color: TerminalTheme.secondary,
-        fontWeight: FontWeight.w900,
-        letterSpacing: 1.1,
+      style: t.mono(
+        size: 10,
+        weight: FontWeight.w800,
+        color: t.muted,
+        letterSpacing: 0.9,
       ),
     );
   }
 
   Widget _buildMapCtaChip({required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space2,
-          vertical: BauhausDesign.space2,
-        ),
-        decoration: BoxDecoration(
-          color: TerminalTheme.accent,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.5,
+    final t = TerminalTheme.forContext(context);
+    final fg = terminalInkOn(t.lime);
+    return Material(
+      color: t.lime,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1.5),
           ),
-          boxShadow: const [],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.open_in_new_rounded,
-              size: 14,
-              color: BauhausDesign.readableOnColor(TerminalTheme.accent),
-            ),
-            SizedBox(width: BauhausDesign.space1),
-            Text(
-              AppLocalizations.of(context)!.openMap.toUpperCase(),
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: BauhausDesign.readableOnColor(TerminalTheme.accent),
-                fontWeight: FontWeight.w900,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.open_in_new_rounded, size: 13, color: fg),
+              const SizedBox(width: 4),
+              Text(
+                AppLocalizations.of(context)!.openMap.toUpperCase(),
+                style: t.mono(
+                  size: 9.5,
+                  weight: FontWeight.w800,
+                  color: fg,
+                  letterSpacing: 0.6,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildLocationPanel({required String fullAddress}) {
+    final t = TerminalTheme.forContext(context);
     final hasLocation = _organizationLocation != null;
     final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        boxShadow: const [],
+        border: Border.all(color: t.line, width: 1.5),
+        color: t.panel,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -1869,37 +1694,17 @@ $appLink
               children: [
                 Positioned.fill(child: _buildEmbeddedMap()),
                 Positioned(
-                  top: BauhausDesign.space2,
-                  left: BauhausDesign.space2,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: BauhausDesign.space2,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(
-                        BauhausDesign.radiusSm,
-                      ),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                    child: Text(
-                      hasLocation
-                          ? l10n.location.toUpperCase()
-                          : l10n.locationNotSet.toUpperCase(),
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
+                  top: 8,
+                  left: 8,
+                  child: TerminalStatusChip(
+                    label: hasLocation ? l10n.location : l10n.locationNotSet,
+                    color: hasLocation ? t.lime : t.muted,
+                    fontSize: 9,
                   ),
                 ),
                 Positioned(
-                  bottom: BauhausDesign.space2,
-                  right: BauhausDesign.space2,
+                  bottom: 8,
+                  right: 8,
                   child: _buildMapCtaChip(onTap: _openMap),
                 ),
               ],
@@ -1907,34 +1712,24 @@ $appLink
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space3,
-            ),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-              ),
+              color: t.panel,
+              border: Border(top: BorderSide(color: t.line, width: 1)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.place_outlined,
-                  size: 16,
-                  color: TerminalTheme.secondary,
-                ),
-                SizedBox(width: BauhausDesign.space2),
+                Icon(Icons.place_outlined, size: 16, color: t.lime),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     fullAddress,
-                    style: TerminalTheme.textTheme(
-                      context,
-                    ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                    style: t.mono(
+                      size: 11.5,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
                   ),
                 ),
               ],
@@ -2028,71 +1823,56 @@ $appLink
   Color _tabColorFor(String key) {
     switch (key) {
       case 'General':
-        return TerminalTheme.primary;
+        return TerminalTheme.primaryFor(context);
       case 'Contact':
-        return TerminalTheme.secondary;
+        return TerminalTheme.secondaryFor(context);
       case 'Banking':
-        return TerminalTheme.accent;
+        return TerminalTheme.accentFor(context);
       case 'NDIS':
-        return TerminalTheme.info;
+        return TerminalTheme.infoFor(context);
       default:
-        return TerminalTheme.primary;
+        return TerminalTheme.primaryFor(context);
     }
-  }
-
-  Color _tabTextColorFor(String key, {required bool isSelected}) {
-    if (!isSelected) return Theme.of(context).colorScheme.onSurfaceVariant;
-    final color = _tabColorFor(key);
-    if (color == TerminalTheme.accent || color.computeLuminance() > 0.6) {
-      return Theme.of(context).colorScheme.outline;
-    }
-    return Theme.of(context).colorScheme.surface;
   }
 
   Widget _buildTab(String label, String key, bool isSelected) {
+    final t = TerminalTheme.forContext(context);
     final tabColor = _tabColorFor(key);
-    return GestureDetector(
-      onTap: () => _scrollToSection(key),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space4,
-          vertical: BauhausDesign.space2,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? tabColor : Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusPill),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
+    final fg = isSelected ? terminalInkOn(tabColor) : t.muted;
+    return Material(
+      color: isSelected ? tabColor : t.card,
+      child: InkWell(
+        onTap: () => _scrollToSection(key),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: isSelected ? tabColor : t.line,
+              width: 1.5,
+            ),
           ),
-          boxShadow: isSelected
-              ? const [BauhausDesign.shadowHardSm]
-              : const [BauhausDesign.shadowHardXs],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isSelected) ...[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: _tabTextColorFor(key, isSelected: true),
-                  shape: BoxShape.circle,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isSelected) ...[
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 7),
+              ],
+              Text(
+                label.toUpperCase(),
+                style: t.mono(
+                  size: 10.5,
+                  weight: FontWeight.w800,
+                  color: fg,
+                  letterSpacing: 0.8,
                 ),
               ),
-              SizedBox(width: BauhausDesign.space2),
             ],
-            Text(
-              label.toUpperCase(),
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: _tabTextColorFor(key, isSelected: isSelected),
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -2150,8 +1930,10 @@ $appLink
       context,
       title: l10n.paymentSettingsExistingAccountTitle,
       icon: Icons.payments_outlined,
-      iconColor: TerminalTheme.secondary,
-      iconBackgroundColor: TerminalTheme.secondary.withValues(alpha: 0.12),
+      iconColor: TerminalTheme.secondaryFor(context),
+      iconBackgroundColor: TerminalTheme.secondaryFor(
+        context,
+      ).withValues(alpha: 0.12),
       trailing: trailing,
       children: [
         Text(
@@ -2178,11 +1960,14 @@ $appLink
                   ? null
                   : () => _completeStripeSetup(context, organizationId!),
               style: ElevatedButton.styleFrom(
-                backgroundColor: TerminalTheme.warning,
-                foregroundColor: Theme.of(context).colorScheme.onSurface,
+                backgroundColor: TerminalTheme.warningFor(context),
+                foregroundColor: terminalInkOn(
+                  TerminalTheme.warningFor(context),
+                ),
+                elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               child: _stripeBusy
@@ -2200,11 +1985,14 @@ $appLink
                   ? null
                   : () => _startStripeOAuth(context, l10n),
               style: ElevatedButton.styleFrom(
-                backgroundColor: TerminalTheme.secondary,
-                foregroundColor: Theme.of(context).colorScheme.surface,
+                backgroundColor: TerminalTheme.secondaryFor(context),
+                foregroundColor: terminalInkOn(
+                  TerminalTheme.secondaryFor(context),
+                ),
+                elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
                 ),
               ),
               child: _stripeBusy
@@ -2232,9 +2020,9 @@ $appLink
   ) {
     return _StripeStatusBadge(
       icon: Icons.error_outline,
-      iconColor: TerminalTheme.error,
-      background: TerminalTheme.warning.withValues(alpha: 0.15),
-      border: TerminalTheme.warning.withValues(alpha: 0.6),
+      iconColor: TerminalTheme.errorFor(context),
+      background: TerminalTheme.warningFor(context).withValues(alpha: 0.15),
+      border: TerminalTheme.warningFor(context).withValues(alpha: 0.6),
       label: l10n.paymentSettingsActionNeeded,
     );
   }
@@ -2305,12 +2093,10 @@ $appLink
         icon: Icon(Icons.link_off, size: 18),
         label: Text(AppLocalizations.of(context)!.disconnectStripeCaps),
         style: OutlinedButton.styleFrom(
-          foregroundColor: TerminalTheme.error,
-          side: BorderSide(color: TerminalTheme.error, width: 2),
+          foregroundColor: TerminalTheme.errorFor(context),
+          side: BorderSide(color: TerminalTheme.errorFor(context), width: 1.5),
           padding: const EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
       ),
     );
@@ -2320,16 +2106,14 @@ $appLink
     BuildContext context,
     String organizationId,
   ) async {
+    final t = TerminalTheme.forContext(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: t.panel,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.error, width: 1.5),
         ),
         title: Text(AppLocalizations.of(context)!.disconnectStripeQuestion),
         content: Text(AppLocalizations.of(context)!.disconnectStripeBody),
@@ -2340,7 +2124,7 @@ $appLink
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: TerminalTheme.error,
+              backgroundColor: TerminalTheme.errorFor(context),
               foregroundColor: Theme.of(context).colorScheme.surface,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -2371,9 +2155,9 @@ $appLink
   ) {
     return _StripeStatusBadge(
       icon: Icons.check_circle,
-      iconColor: TerminalTheme.success,
-      background: TerminalTheme.success.withValues(alpha: 0.1),
-      border: TerminalTheme.success.withValues(alpha: 0.5),
+      iconColor: TerminalTheme.successFor(context),
+      background: TerminalTheme.successFor(context).withValues(alpha: 0.1),
+      border: TerminalTheme.successFor(context).withValues(alpha: 0.5),
       label: l10n.paymentSettingsConnected,
     );
   }
@@ -2429,69 +2213,57 @@ $appLink
     Widget? trailing,
     Key? key,
   }) {
-    final accentColor = iconColor ?? TerminalTheme.primary;
+    final t = TerminalTheme.forContext(context);
+    final accentColor = iconColor ?? t.lime;
     return Container(
       key: key,
-      margin: const EdgeInsets.symmetric(horizontal: BauhausDesign.space4),
+      margin: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
+        color: t.card,
+        border: Border.all(color: t.line, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 9,
-            decoration: BoxDecoration(
-              color: accentColor,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(BauhausDesign.radiusLg - 2),
-              ),
-            ),
-          ),
+          Container(height: 3, width: double.infinity, color: accentColor),
           Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
                         color:
                             iconBackgroundColor ??
-                            accentColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusSm,
-                        ),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                            accentColor.withValues(
+                              alpha: t.isLight ? 0.12 : 0.14,
+                            ),
+                        border: Border.all(color: accentColor, width: 1),
                       ),
-                      child: Icon(icon, color: accentColor, size: 20),
+                      child: Icon(icon, color: accentColor, size: 17),
                     ),
-                    SizedBox(width: BauhausDesign.space3),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.0,
-                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 13.5,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 0.8,
+                        ),
                       ),
                     ),
                     ?trailing,
                   ],
                 ),
-                SizedBox(height: BauhausDesign.space4),
+                const SizedBox(height: 14),
                 ...children,
               ],
             ),
@@ -2502,83 +2274,51 @@ $appLink
   }
 
   Widget _buildInstitutionRow(BuildContext context, String bankName) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
     final normalizedName = bankName.trim().isEmpty
         ? l10n.notSet
         : bankName.trim();
     final hasInstitution = _hasDisplayValue(normalizedName);
-    String initials = '';
-    if (hasInstitution) {
-      final parts = normalizedName.split(' ');
-      if (parts.isNotEmpty && parts[0].isNotEmpty) {
-        initials += parts[0][0];
-      }
-      if (parts.length > 1 && parts[1].isNotEmpty) {
-        initials += parts[1][0];
-      }
-      initials = initials.toUpperCase();
-    } else {
-      initials = '?';
-    }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space3),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
+          color: t.panel,
+          border: Border.all(color: t.line, width: 1),
         ),
         child: Row(
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              margin: const EdgeInsets.only(right: BauhausDesign.space3),
-              decoration: BoxDecoration(
-                color: hasInstitution
-                    ? TerminalTheme.warning
-                    : Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initials,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: hasInstitution
-                      ? BauhausDesign.readableOnColor(TerminalTheme.warning)
-                      : Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+            TerminalMonogramTile(
+              name: hasInstitution ? normalizedName : '?',
+              accent: hasInstitution ? t.orange : t.muted,
+              filled: hasInstitution,
+              size: 36,
             ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     l10n.institutionLabel.toUpperCase(),
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: TerminalTheme.secondary,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.8,
-                        ),
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.8,
+                    ),
                   ),
-                  SizedBox(height: BauhausDesign.space1),
+                  const SizedBox(height: 3),
                   Text(
                     normalizedName,
-                    style: TerminalTheme.textTheme(context).bodyLarge
-                        ?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: hasInstitution
-                              ? Theme.of(context).colorScheme.onSurface
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                    style: t.mono(
+                      size: 13,
+                      weight: FontWeight.w700,
+                      color: hasInstitution ? t.text : t.muted,
+                    ),
                   ),
                 ],
               ),
@@ -2599,14 +2339,14 @@ $appLink
     if (registrationStatus == 'applying') {
       return {
         'text': AppLocalizations.of(context)!.ndisStatusApplying,
-        'color': TerminalTheme.warning,
+        'color': TerminalTheme.warningFor(context),
       };
     }
     final dateStr = ndis['renewalDate'] ?? ndis['expiryDate'];
     if (dateStr == null) {
       return {
         'text': AppLocalizations.of(context)!.active,
-        'color': TerminalTheme.success,
+        'color': TerminalTheme.successFor(context),
       };
     }
 
@@ -2619,17 +2359,17 @@ $appLink
       if (expiry.isBefore(today)) {
         return {
           'text': AppLocalizations.of(context)!.expired,
-          'color': TerminalTheme.error,
+          'color': TerminalTheme.errorFor(context),
         };
       }
       return {
         'text': AppLocalizations.of(context)!.active,
-        'color': TerminalTheme.success,
+        'color': TerminalTheme.successFor(context),
       };
     } catch (_) {
       return {
         'text': AppLocalizations.of(context)!.active,
-        'color': TerminalTheme.success,
+        'color': TerminalTheme.successFor(context),
       };
     }
   }
@@ -2667,19 +2407,19 @@ $appLink
     bool isPhone = false,
     bool isWebsite = false,
   }) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
     final normalizedValue = value.trim().isEmpty ? l10n.notSet : value.trim();
     final hasValue = _hasDisplayValue(normalizedValue);
     final showActions = showCopy || isEmail || isPhone || isWebsite;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space3),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
+          color: t.panel,
+          border: Border.all(color: t.line, width: 1),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2689,15 +2429,15 @@ $appLink
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    label,
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: TerminalTheme.secondary,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.8,
-                        ),
+                    label.toUpperCase(),
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.8,
+                    ),
                   ),
-                  SizedBox(height: BauhausDesign.space1),
+                  const SizedBox(height: 3),
                   isWebsite
                       ? Tooltip(
                           message: normalizedValue,
@@ -2706,71 +2446,53 @@ $appLink
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             softWrap: false,
-                            style: TerminalTheme.textTheme(context)
-                                .bodyMedium
-                                ?.copyWith(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: hasValue
-                                      ? Theme.of(context).colorScheme.onSurface
-                                      : Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                ),
+                            style: t.mono(
+                              size: 12,
+                              weight: FontWeight.w700,
+                              color: hasValue ? t.text : t.muted,
+                            ),
                           ),
                         )
                       : Text(
                           normalizedValue,
-                          style: TerminalTheme.textTheme(context).bodyLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: hasValue
-                                    ? Theme.of(context).colorScheme.onSurface
-                                    : Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                              ),
+                          style: t.mono(
+                            size: 12.5,
+                            weight: FontWeight.w700,
+                            color: hasValue ? t.text : t.muted,
+                          ),
                         ),
                 ],
               ),
             ),
             if (showActions && hasValue) ...[
-              SizedBox(width: BauhausDesign.space2),
+              const SizedBox(width: 8),
               Wrap(
-                spacing: BauhausDesign.space1,
-                runSpacing: BauhausDesign.space1,
+                spacing: 4,
+                runSpacing: 4,
                 children: [
                   if (showCopy)
                     _buildRowActionChip(
                       icon: Icons.copy_rounded,
-                      color: TerminalTheme.primary,
-                      onTap: () {
-                        _copyValueToClipboard(normalizedValue);
-                      },
+                      color: t.lime,
+                      onTap: () => _copyValueToClipboard(normalizedValue),
                     ),
                   if (isEmail)
                     _buildRowActionChip(
                       icon: Icons.email_outlined,
-                      color: TerminalTheme.secondary,
-                      onTap: () {
-                        _openEmail(normalizedValue);
-                      },
+                      color: t.cobalt,
+                      onTap: () => _openEmail(normalizedValue),
                     ),
                   if (isPhone)
                     _buildRowActionChip(
                       icon: Icons.phone_outlined,
-                      color: TerminalTheme.accent,
-                      onTap: () {
-                        _openPhone(normalizedValue);
-                      },
+                      color: t.orange,
+                      onTap: () => _openPhone(normalizedValue),
                     ),
                   if (isWebsite)
                     _buildRowActionChip(
                       icon: Icons.open_in_new_rounded,
-                      color: TerminalTheme.info,
-                      onTap: () {
-                        _openWebsite(normalizedValue);
-                      },
+                      color: t.cobalt,
+                      onTap: () => _openWebsite(normalizedValue),
                     ),
                 ],
               ),
@@ -2786,23 +2508,19 @@ $appLink
     required Color color,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-      child: Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-          boxShadow: const [],
-        ),
-        alignment: Alignment.center,
-        child: Icon(
-          icon,
-          size: 15,
-          color: BauhausDesign.readableOnColor(color),
+    final t = TerminalTheme.forContext(context);
+    return Material(
+      color: color,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1),
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 15, color: terminalInkOn(color)),
         ),
       ),
     );
@@ -2820,24 +2538,29 @@ $appLink
     required String label,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    final t = TerminalTheme.forContext(context);
+    return InkWell(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(BauhausDesign.space2),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(color: Theme.of(context).colorScheme.outline),
+              color: t.card,
+              border: Border.all(color: t.lime, width: 1.5),
             ),
-            child: Icon(icon, color: Theme.of(context).colorScheme.onSurface),
+            child: Icon(icon, color: t.lime, size: 18),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+            style: t.mono(
+              size: 9,
+              weight: FontWeight.w800,
+              color: t.muted,
+              letterSpacing: 0.7,
+            ),
           ),
         ],
       ),
@@ -2857,21 +2580,15 @@ class _SectionHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
+    final t = TerminalTheme.forContext(context);
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
+        color: t.panel,
         border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
+          top: BorderSide(color: t.line, width: 1.5),
+          bottom: BorderSide(color: t.line, width: 1.5),
         ),
-        boxShadow: overlapsContent ? const [BauhausDesign.shadowHardXs] : null,
       ),
       alignment: Alignment.centerLeft,
       child: child,

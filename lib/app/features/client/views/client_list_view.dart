@@ -4,22 +4,25 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     hide apiMethodProvider;
 import 'package:carenest/app/features/client/models/client_model.dart';
 import 'package:carenest/app/features/client/providers/client_provider.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:carenest/app/features/realtime_portal/views/family_management_view.dart';
 import 'package:carenest/app/features/stakeholders/views/care_team_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/business_name_dropdown_widget.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/business_name_dropdown_widget.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum _ClientDeleteMode { cancel, soft, force }
+
+enum _ClientListMode { active, history }
+
+enum _ClientFilter { all, active, sil, pending }
 
 /// Controllers for one editable NDIS category envelope in the plan dialog.
 class _PlanCategoryDraft {
@@ -45,7 +48,40 @@ class _PlanCategoryDraft {
   }
 }
 
-enum _ClientListMode { active, history }
+const _fundingTypeLabels = <String, String>{
+  'ndia_managed': 'NDIA Managed',
+  'plan_managed': 'Plan Managed',
+  'self_managed': 'Self Managed',
+  'combination': 'Combination',
+};
+
+String _safeClientName(Patient client) {
+  final first = client.clientFirstName?.trim() ?? '';
+  final last = client.clientLastName?.trim() ?? '';
+  final combined = '$first $last'.trim();
+  if (combined.isNotEmpty && !combined.contains('@')) return combined;
+  final fallback = client.clientName?.trim() ?? '';
+  if (fallback.isNotEmpty && !fallback.contains('@')) return fallback;
+  return 'Participant';
+}
+
+String _formatNdisNumber(String? raw) {
+  final digits = (raw ?? '').replaceAll(RegExp(r'\s+'), '');
+  if (digits.isEmpty) return '';
+  final buffer = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && i % 3 == 0) buffer.write(' ');
+    buffer.write(digits[i]);
+  }
+  return buffer.toString();
+}
+
+bool _isSilClient(Patient client) {
+  final sil = client.sil;
+  if (sil == null) return false;
+  return (sil.propertyId?.trim().isNotEmpty ?? false) ||
+      (sil.rosterOfCareId?.trim().isNotEmpty ?? false);
+}
 
 class ClientListView extends ConsumerStatefulWidget {
   const ClientListView({super.key});
@@ -57,7 +93,10 @@ class ClientListView extends ConsumerStatefulWidget {
 class _ClientListViewState extends ConsumerState<ClientListView> {
   final Set<String> _activatingClientKeys = <String>{};
   final Set<String> _adminActivatingClientKeys = <String>{};
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   _ClientListMode _selectedListMode = _ClientListMode.active;
+  _ClientFilter _selectedFilter = _ClientFilter.all;
 
   @override
   void initState() {
@@ -65,6 +104,12 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadClients();
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadClients({_ClientListMode? mode}) async {
@@ -92,8 +137,25 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
 
   Future<void> _switchListMode(_ClientListMode mode) async {
     if (_selectedListMode == mode) return;
-    setState(() => _selectedListMode = mode);
+    setState(() {
+      _selectedListMode = mode;
+      if (mode == _ClientListMode.active) {
+        _selectedFilter = _ClientFilter.all;
+      }
+    });
     await _loadClients(mode: mode);
+  }
+
+  Future<void> _selectActiveFilter(_ClientFilter filter) async {
+    if (_selectedListMode == _ClientListMode.history) {
+      setState(() {
+        _selectedListMode = _ClientListMode.active;
+        _selectedFilter = filter;
+      });
+      await _loadClients(mode: _ClientListMode.active);
+      return;
+    }
+    setState(() => _selectedFilter = filter);
   }
 
   Future<Map<String, String>?> _getRequiredUserContext() async {
@@ -108,11 +170,9 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
         organizationId == null ||
         organizationId.isEmpty) {
       if (!mounted) return null;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.sessionDataMissing),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: AppLocalizations.of(context)!.sessionDataMissing,
+        isError: true,
       );
       return null;
     }
@@ -120,10 +180,6 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     return {'userEmail': userEmail, 'organizationId': organizationId};
   }
 
-  /// Dispose dialog controllers only after the route's exit animation. A
-  /// TextField still depends on its controller while the dialog is animating
-  /// out; disposing immediately triggers Flutter's `_dependents.isEmpty`
-  /// assertion.
   void _disposeAfterDialog(List<VoidCallback> disposers) {
     Future<void>.delayed(const Duration(milliseconds: 500), () {
       for (final dispose in disposers) {
@@ -132,261 +188,120 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     });
   }
 
-  double _dialogWidth(
-    BuildContext context, {
-    double maxWidth = 760,
-    double horizontalMargin = 24,
-  }) {
-    final available =
-        MediaQuery.of(context).size.width - (horizontalMargin * 2);
-    return available > maxWidth ? maxWidth : available;
-  }
-
-  Future<bool> _showBauhausConfirmDialog({
+  Future<bool> _showConfirmDialog({
     required String title,
     required String message,
     required IconData icon,
     required String confirmText,
-    Color headerColor = TerminalTheme.primary,
-    BauhausActionVariant confirmVariant = BauhausActionVariant.primary,
+    BauhausDialogTone tone = BauhausDialogTone.primary,
+    Color? confirmColor,
   }) async {
-    final colorScheme = Theme.of(context).colorScheme;
-    final headerForeground = headerColor == TerminalTheme.error
-        ? colorScheme.onError
-        : headerColor == TerminalTheme.secondary
-        ? colorScheme.onSecondary
-        : colorScheme.onPrimary;
-
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 24,
-          ),
-          child: Container(
-            width: _dialogWidth(dialogContext, maxWidth: 520),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 3,
-              ),
-              boxShadow: const [],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space4,
-                    vertical: BauhausDesign.space3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: headerColor,
-                    border: Border(
-                      bottom: BorderSide(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(icon, color: headerForeground, size: 22),
-                      const SizedBox(width: BauhausDesign.space2),
-                      Expanded(
-                        child: Text(
-                          title.toUpperCase(),
-                          style: TerminalTheme.textTheme(dialogContext)
-                              .titleMedium
-                              ?.copyWith(
-                                color: headerForeground,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.6,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
-                  child: Text(
-                    message,
-                    style: TerminalTheme.textTheme(dialogContext).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    BauhausDesign.space4,
-                    0,
-                    BauhausDesign.space4,
-                    BauhausDesign.space4,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: BauhausActionButton(
-                          text: 'Cancel',
-                          variant: BauhausActionVariant.secondary,
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(false),
-                        ),
-                      ),
-                      const SizedBox(width: BauhausDesign.space3),
-                      Expanded(
-                        child: BauhausActionButton(
-                          text: confirmText,
-                          variant: confirmVariant,
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(true),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+        final t = TerminalTheme.forContext(dialogContext);
+        final btnColor = confirmColor ?? t.lime;
+        return BauhausDialog(
+          tone: tone,
+          icon: icon,
+          title: Text(title.toUpperCase()),
+          content: Text(
+            message,
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w500,
+              color: t.text,
+              height: 1.45,
             ),
           ),
+          actions: [
+            TerminalActionButton(
+              label: 'Cancel',
+              outlined: true,
+              expand: false,
+              height: 40,
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+            ),
+            TerminalActionButton(
+              label: confirmText,
+              expand: false,
+              height: 40,
+              background: btnColor,
+              foreground: terminalInkOn(btnColor),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+            ),
+          ],
         );
       },
     );
-
     return result == true;
   }
 
   Future<_ClientDeleteMode> _showDeleteClientModeDialog(Patient client) async {
+    final name = _safeClientName(client);
     final result = await showDialog<_ClientDeleteMode>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 24,
-          ),
-          child: Container(
-            width: _dialogWidth(dialogContext, maxWidth: 560),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 3,
+        final t = TerminalTheme.forContext(dialogContext);
+        return BauhausDialog(
+          tone: BauhausDialogTone.danger,
+          icon: Icons.delete_forever_outlined,
+          title: const Text('DELETE CLIENT'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Choose delete type for $name.',
+                style: t.display(
+                  size: 14,
+                  weight: FontWeight.w700,
+                  color: t.text,
+                ),
               ),
-              boxShadow: const [],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space4,
-                    vertical: BauhausDesign.space3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.error,
-                    border: Border(
-                      bottom: BorderSide(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.delete_forever_outlined,
-                        color: Theme.of(context).colorScheme.onError,
-                        size: 22,
-                      ),
-                      const SizedBox(width: BauhausDesign.space2),
-                      Expanded(
-                        child: Text(
-                          'DELETE CLIENT'.toUpperCase(),
-                          style: TerminalTheme.textTheme(dialogContext)
-                              .titleMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  dialogContext,
-                                ).colorScheme.onError,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.6,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
+              const SizedBox(height: 10),
+              Text(
+                'Delete (90 Days): hides participant and deactivates access for 90 days.\nForce Delete: permanently removes participant data.',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.45,
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
-                  child: Text(
-                    'Choose delete type for ${client.displayName}.\n\nDelete: hides client and deactivates access for 90 days.\nForce Delete: permanently removes client data.',
-                    style: TerminalTheme.textTheme(dialogContext).bodyMedium,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    BauhausDesign.space4,
-                    0,
-                    BauhausDesign.space4,
-                    BauhausDesign.space4,
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: BauhausActionButton(
-                              text: 'Cancel',
-                              variant: BauhausActionVariant.secondary,
-                              onPressed: () => Navigator.of(
-                                dialogContext,
-                              ).pop(_ClientDeleteMode.cancel),
-                            ),
-                          ),
-                          const SizedBox(width: BauhausDesign.space3),
-                          Expanded(
-                            child: BauhausActionButton(
-                              text: 'Delete (90 Days)',
-                              variant: BauhausActionVariant.warning,
-                              onPressed: () => Navigator.of(
-                                dialogContext,
-                              ).pop(_ClientDeleteMode.soft),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: BauhausDesign.space3),
-                      SizedBox(
-                        width: double.infinity,
-                        child: BauhausActionButton(
-                          text: 'Force Delete',
-                          variant: BauhausActionVariant.error,
-                          onPressed: () => Navigator.of(
-                            dialogContext,
-                          ).pop(_ClientDeleteMode.force),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 14),
+              TerminalActionButton(
+                label: 'Delete (90 Days)',
+                background: t.orange,
+                foreground: terminalInkOn(t.orange),
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(_ClientDeleteMode.soft),
+              ),
+              const SizedBox(height: 8),
+              TerminalActionButton(
+                label: 'Force Delete',
+                background: t.error,
+                foreground: terminalInkOn(t.error),
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(_ClientDeleteMode.force),
+              ),
+            ],
           ),
+          actions: [
+            TerminalActionButton(
+              label: 'Cancel',
+              outlined: true,
+              expand: false,
+              height: 40,
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(_ClientDeleteMode.cancel),
+            ),
+          ],
         );
       },
     );
-
     return result ?? _ClientDeleteMode.cancel;
   }
 
@@ -395,15 +310,11 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     bool restoreAfterSave = false,
   }) async {
     if (client.id == null || client.id!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            restoreAfterSave
-                ? 'Cannot update this deleted client because ID is missing.'
-                : 'Cannot edit this client because ID is missing.',
-          ),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: restoreAfterSave
+            ? 'Cannot update this deleted client because ID is missing.'
+            : 'Cannot edit this client because ID is missing.',
+        isError: true,
       );
       return;
     }
@@ -428,25 +339,20 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     final ndisNumberController = TextEditingController(
       text: client.ndisNumber ?? '',
     );
-    String selectedFundingType = client.fundingType ?? 'plan_managed';
+    String selectedFundingType =
+        _fundingTypeLabels.containsKey(client.fundingType)
+        ? client.fundingType!
+        : 'plan_managed';
     String selectedBusinessName = client.businessName?.trim() ?? '';
     final formKey = GlobalKey<FormState>();
     bool isSaving = false;
+    final l10n = AppLocalizations.of(context)!;
     final dialogTitle = restoreAfterSave
-        ? AppLocalizations.of(context)!.updateRestoreClientTitle
-        : AppLocalizations.of(context)!.editClient;
-    final dialogColor = restoreAfterSave
-        ? TerminalTheme.warning
-        : TerminalTheme.secondary;
-    final dialogForeground = dialogColor == TerminalTheme.secondary
-        ? Theme.of(context).colorScheme.onSecondary
-        : Theme.of(context).colorScheme.onPrimary;
+        ? l10n.updateRestoreClientTitle
+        : l10n.editClient;
     final saveButtonText = restoreAfterSave
-        ? AppLocalizations.of(context)!.updateRestoreClientAction
-        : AppLocalizations.of(context)!.save;
-    final saveButtonVariant = restoreAfterSave
-        ? BauhausActionVariant.warning
-        : BauhausActionVariant.primary;
+        ? l10n.updateRestoreClientAction
+        : l10n.save;
 
     await showDialog<void>(
       context: context,
@@ -454,418 +360,259 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return Dialog(
-              backgroundColor: Colors.transparent,
-              insetPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 20,
-              ),
-              child: Container(
-                width: _dialogWidth(dialogContext, maxWidth: 760),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 3,
-                  ),
-                  boxShadow: const [],
-                ),
+            final t = TerminalTheme.forContext(context);
+            return BauhausDialog(
+              maxWidth: 680,
+              tone: restoreAfterSave
+                  ? BauhausDialogTone.primary
+                  : BauhausDialogTone.info,
+              icon: restoreAfterSave
+                  ? Icons.restore_from_trash_rounded
+                  : Icons.edit_note_rounded,
+              title: Text(dialogTitle.toUpperCase()),
+              content: Form(
+                key: formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space4,
-                        vertical: BauhausDesign.space3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: dialogColor,
-                        border: Border(
-                          bottom: BorderSide(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 3,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: BauhausTextField(
+                            controller: firstNameController,
+                            label: 'FIRST NAME',
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? 'Required'
+                                : null,
                           ),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            restoreAfterSave
-                                ? Icons.restore_from_trash_rounded
-                                : Icons.edit_note_rounded,
-                            color: dialogForeground,
-                            size: 22,
-                          ),
-                          const SizedBox(width: BauhausDesign.space2),
-                          Expanded(
-                            child: Text(
-                              dialogTitle,
-                              style: TerminalTheme.textTheme(dialogContext)
-                                  .titleMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onError,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.8,
-                                  ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight:
-                            MediaQuery.of(dialogContext).size.height * 0.62,
-                      ),
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(BauhausDesign.space4),
-                        child: Form(
-                          key: formKey,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: BauhausTextField(
-                                      controller: firstNameController,
-                                      label: 'First name',
-                                      validator: (v) =>
-                                          (v == null || v.trim().isEmpty)
-                                          ? 'Required'
-                                          : null,
-                                    ),
-                                  ),
-                                  const SizedBox(width: BauhausDesign.space3),
-                                  Expanded(
-                                    child: BauhausTextField(
-                                      controller: lastNameController,
-                                      label: 'Last name',
-                                      validator: (v) =>
-                                          (v == null || v.trim().isEmpty)
-                                          ? 'Required'
-                                          : null,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              BauhausTextField(
-                                controller: phoneController,
-                                label: 'Phone',
-                                keyboardType: TextInputType.phone,
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              BauhausTextField(
-                                controller: addressController,
-                                label: 'Address',
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    flex: 2,
-                                    child: BauhausTextField(
-                                      controller: cityController,
-                                      label: 'City',
-                                    ),
-                                  ),
-                                  const SizedBox(width: BauhausDesign.space3),
-                                  Expanded(
-                                    child: BauhausTextField(
-                                      controller: stateController,
-                                      label: 'State',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  'BUSINESS INFORMATION',
-                                  style:
-                                      TerminalTheme.textTheme(
-                                        dialogContext,
-                                      ).labelMedium?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.7,
-                                      ),
-                                ),
-                              ),
-                              const SizedBox(height: BauhausDesign.space1),
-                              BusinessNameDropdown(
-                                organizationId: ref.read(
-                                  organizationIdProvider,
-                                ),
-                                initialValue: selectedBusinessName.isEmpty
-                                    ? null
-                                    : selectedBusinessName,
-                                onChanged: (selectedValue) {
-                                  if (selectedValue == 'Select Business Name') {
-                                    selectedBusinessName = '';
-                                  } else {
-                                    selectedBusinessName = selectedValue;
-                                  }
-                                },
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              BauhausTextField(
-                                controller: zipController,
-                                label: 'Postcode',
-                                keyboardType: TextInputType.number,
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  'NDIS',
-                                  style:
-                                      TerminalTheme.textTheme(
-                                        dialogContext,
-                                      ).labelMedium?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.7,
-                                      ),
-                                ),
-                              ),
-                              const SizedBox(height: BauhausDesign.space1),
-                              BauhausTextField(
-                                controller: ndisNumberController,
-                                label: 'NDIS number',
-                                keyboardType: TextInputType.number,
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              DropdownButtonFormField<String>(
-                                initialValue: selectedFundingType,
-                                decoration: const InputDecoration(
-                                  labelText: 'Funding type',
-                                  border: OutlineInputBorder(),
-                                ),
-                                items:
-                                    const [
-                                          'ndia_managed',
-                                          'plan_managed',
-                                          'self_managed',
-                                          'combination',
-                                        ]
-                                        .map(
-                                          (t) => DropdownMenuItem(
-                                            value: t,
-                                            child: Text(t),
-                                          ),
-                                        )
-                                        .toList(),
-                                onChanged: (v) => setDialogState(
-                                  () =>
-                                      selectedFundingType = v ?? 'plan_managed',
-                                ),
-                              ),
-                            ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: BauhausTextField(
+                            controller: lastNameController,
+                            label: 'LAST NAME',
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? 'Required'
+                                : null,
                           ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    BauhausTextField(
+                      controller: phoneController,
+                      label: 'PHONE',
+                      keyboardType: TextInputType.phone,
+                    ),
+                    const SizedBox(height: 10),
+                    BauhausTextField(
+                      controller: addressController,
+                      label: 'ADDRESS',
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: BauhausTextField(
+                            controller: cityController,
+                            label: 'CITY',
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: BauhausTextField(
+                            controller: stateController,
+                            label: 'STATE',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    BauhausTextField(
+                      controller: zipController,
+                      label: 'POSTCODE',
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'PLAN MANAGEMENT BUSINESS',
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.7,
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        BauhausDesign.space4,
-                        0,
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: BauhausActionButton(
-                              text: 'Cancel',
-                              variant: BauhausActionVariant.secondary,
-                              onPressed: isSaving
-                                  ? null
-                                  : () => Navigator.of(dialogContext).pop(),
+                    const SizedBox(height: 6),
+                    BusinessNameDropdown(
+                      organizationId: ref.read(organizationIdProvider),
+                      initialValue: selectedBusinessName.isEmpty
+                          ? null
+                          : selectedBusinessName,
+                      onChanged: (selectedValue) {
+                        selectedBusinessName =
+                            selectedValue == 'Select Business Name'
+                            ? ''
+                            : selectedValue;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    BauhausTextField(
+                      controller: ndisNumberController,
+                      label: 'NDIS NUMBER',
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 10),
+                    BauhausDropdownField<String>(
+                      label: 'FUNDING TYPE',
+                      initialValue: selectedFundingType,
+                      items: _fundingTypeLabels.entries
+                          .map(
+                            (entry) => DropdownMenuItem<String>(
+                              value: entry.key,
+                              child: Text(
+                                entry.value,
+                                style: t.mono(
+                                  size: 12,
+                                  weight: FontWeight.w700,
+                                  color: t.text,
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: BauhausDesign.space3),
-                          Expanded(
-                            child: BauhausActionButton(
-                              text: saveButtonText,
-                              variant: saveButtonVariant,
-                              isLoading: isSaving,
-                              onPressed: isSaving
-                                  ? null
-                                  : () async {
-                                      if (!formKey.currentState!.validate()) {
-                                        return;
-                                      }
-                                      final userContext =
-                                          await _getRequiredUserContext();
-                                      if (userContext == null) return;
-                                      if (!dialogContext.mounted) return;
-
-                                      setDialogState(() => isSaving = true);
-                                      try {
-                                        final notifier = ref.read(
-                                          clientProvider.notifier,
-                                        );
-                                        final response = restoreAfterSave
-                                            ? await notifier.restoreClient(
-                                                clientId: client.id!,
-                                                clientFirstName:
-                                                    firstNameController.text
-                                                        .trim(),
-                                                clientLastName:
-                                                    lastNameController.text
-                                                        .trim(),
-                                                clientPhone: phoneController
-                                                    .text
-                                                    .trim(),
-                                                clientAddress: addressController
-                                                    .text
-                                                    .trim(),
-                                                clientCity: cityController.text
-                                                    .trim(),
-                                                clientState: stateController
-                                                    .text
-                                                    .trim(),
-                                                clientZip: zipController.text
-                                                    .trim(),
-                                                businessName:
-                                                    selectedBusinessName.trim(),
-                                                userEmail:
-                                                    userContext['userEmail']!,
-                                                organizationId:
-                                                    userContext['organizationId']!,
-                                              )
-                                            : await notifier.updateClient(
-                                                clientId: client.id!,
-                                                clientFirstName:
-                                                    firstNameController.text
-                                                        .trim(),
-                                                clientLastName:
-                                                    lastNameController.text
-                                                        .trim(),
-                                                clientPhone: phoneController
-                                                    .text
-                                                    .trim(),
-                                                clientAddress: addressController
-                                                    .text
-                                                    .trim(),
-                                                clientCity: cityController.text
-                                                    .trim(),
-                                                clientState: stateController
-                                                    .text
-                                                    .trim(),
-                                                clientZip: zipController.text
-                                                    .trim(),
-                                                businessName:
-                                                    selectedBusinessName.trim(),
-                                                userEmail:
-                                                    userContext['userEmail']!,
-                                                organizationId:
-                                                    userContext['organizationId']!,
-                                                ndisNumber: ndisNumberController
-                                                    .text
-                                                    .trim(),
-                                                fundingType:
-                                                    selectedFundingType,
-                                              );
-
-                                        if (!mounted || !context.mounted)
-                                          return;
-                                        if (dialogContext.mounted) {
-                                          Navigator.of(dialogContext).pop();
-                                        }
-                                        final message =
-                                            response['message']?.toString() ??
-                                            (restoreAfterSave
-                                                ? AppLocalizations.of(
-                                                    context,
-                                                  )!.clientRestoredSuccess
-                                                : AppLocalizations.of(
-                                                    context,
-                                                  )!.clientUpdatedSuccess);
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(message),
-                                            backgroundColor:
-                                                TerminalTheme.success,
-                                          ),
-                                        );
-                                        if (restoreAfterSave) {
-                                          setState(
-                                            () => _selectedListMode =
-                                                _ClientListMode.active,
-                                          );
-                                          await _loadClients(
-                                            mode: _ClientListMode.active,
-                                          );
-                                        } else {
-                                          await _loadClients();
-                                        }
-                                      } catch (e) {
-                                        if (!mounted || !context.mounted)
-                                          return;
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              restoreAfterSave
-                                                  ? AppLocalizations.of(
-                                                      context,
-                                                    )!.clientRestoreFailed(
-                                                      e.toString(),
-                                                    )
-                                                  : AppLocalizations.of(
-                                                      context,
-                                                    )!.clientUpdateFailed(
-                                                      e.toString(),
-                                                    ),
-                                            ),
-                                            backgroundColor:
-                                                TerminalTheme.error,
-                                          ),
-                                        );
-                                      } finally {
-                                        if (mounted && dialogContext.mounted) {
-                                          setDialogState(
-                                            () => isSaving = false,
-                                          );
-                                        }
-                                      }
-                                    },
-                            ),
-                          ),
-                        ],
+                          )
+                          .toList(),
+                      onChanged: (v) => setDialogState(
+                        () => selectedFundingType = v ?? 'plan_managed',
                       ),
                     ),
                   ],
                 ),
               ),
+              actions: [
+                TerminalActionButton(
+                  label: 'Cancel',
+                  outlined: true,
+                  expand: false,
+                  height: 40,
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                ),
+                TerminalActionButton(
+                  label: saveButtonText,
+                  expand: false,
+                  height: 40,
+                  isLoading: isSaving,
+                  background: restoreAfterSave ? t.orange : t.lime,
+                  foreground: terminalInkOn(
+                    restoreAfterSave ? t.orange : t.lime,
+                  ),
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+                          final userContext = await _getRequiredUserContext();
+                          if (userContext == null) return;
+                          if (!dialogContext.mounted) return;
+
+                          setDialogState(() => isSaving = true);
+                          try {
+                            final notifier = ref.read(clientProvider.notifier);
+                            final response = restoreAfterSave
+                                ? await notifier.restoreClient(
+                                    clientId: client.id!,
+                                    clientFirstName: firstNameController.text
+                                        .trim(),
+                                    clientLastName: lastNameController.text
+                                        .trim(),
+                                    clientPhone: phoneController.text.trim(),
+                                    clientAddress: addressController.text
+                                        .trim(),
+                                    clientCity: cityController.text.trim(),
+                                    clientState: stateController.text.trim(),
+                                    clientZip: zipController.text.trim(),
+                                    businessName: selectedBusinessName.trim(),
+                                    userEmail: userContext['userEmail']!,
+                                    organizationId:
+                                        userContext['organizationId']!,
+                                  )
+                                : await notifier.updateClient(
+                                    clientId: client.id!,
+                                    clientFirstName: firstNameController.text
+                                        .trim(),
+                                    clientLastName: lastNameController.text
+                                        .trim(),
+                                    clientPhone: phoneController.text.trim(),
+                                    clientAddress: addressController.text
+                                        .trim(),
+                                    clientCity: cityController.text.trim(),
+                                    clientState: stateController.text.trim(),
+                                    clientZip: zipController.text.trim(),
+                                    businessName: selectedBusinessName.trim(),
+                                    userEmail: userContext['userEmail']!,
+                                    organizationId:
+                                        userContext['organizationId']!,
+                                    ndisNumber: ndisNumberController.text
+                                        .trim(),
+                                    fundingType: selectedFundingType,
+                                  );
+
+                            if (!mounted || !context.mounted) return;
+                            if (dialogContext.mounted) {
+                              Navigator.of(dialogContext).pop();
+                            }
+                            final message =
+                                response['message']?.toString() ??
+                                (restoreAfterSave
+                                    ? l10n.clientRestoredSuccess
+                                    : l10n.clientUpdatedSuccess);
+                            _showClientActionSnackBar(
+                              message: message,
+                              isError: false,
+                            );
+                            if (restoreAfterSave) {
+                              setState(
+                                () =>
+                                    _selectedListMode = _ClientListMode.active,
+                              );
+                              await _loadClients(mode: _ClientListMode.active);
+                            } else {
+                              await _loadClients();
+                            }
+                          } catch (e) {
+                            if (!mounted || !context.mounted) return;
+                            _showClientActionSnackBar(
+                              message: restoreAfterSave
+                                  ? l10n.clientRestoreFailed(e.toString())
+                                  : l10n.clientUpdateFailed(e.toString()),
+                              isError: true,
+                            );
+                          } finally {
+                            if (mounted && dialogContext.mounted) {
+                              setDialogState(() => isSaving = false);
+                            }
+                          }
+                        },
+                ),
+              ],
             );
           },
         );
       },
     );
 
-    firstNameController.dispose();
-    lastNameController.dispose();
-    phoneController.dispose();
-    addressController.dispose();
-    cityController.dispose();
-    stateController.dispose();
-    zipController.dispose();
-    ndisNumberController.dispose();
+    _disposeAfterDialog([
+      firstNameController.dispose,
+      lastNameController.dispose,
+      phoneController.dispose,
+      addressController.dispose,
+      cityController.dispose,
+      stateController.dispose,
+      zipController.dispose,
+      ndisNumberController.dispose,
+    ]);
   }
 
   Future<void> _showNdisPlanDialog(Patient client) async {
@@ -879,7 +626,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     Map<String, dynamic> plan = {};
     try {
       final details = await api.getClientDetails(
-        client.clientEmail ?? '',
+        client.clientEmail,
         clientId: client.id,
         organizationId: organizationId,
       );
@@ -891,7 +638,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
         if (candidate is Map) plan = Map<String, dynamic>.from(candidate);
       }
     } catch (_) {
-      // A missing plan is a valid starting state; the user can enter it now.
+      // Missing plan is a valid starting state.
     }
     if (!mounted) return;
 
@@ -908,7 +655,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       text: plan['notes']?.toString() ?? '',
     );
     final categoryDrafts = <_PlanCategoryDraft>[];
-    for (final raw in (plan['categories'] as List<dynamic>? ?? [])) {
+    for (final raw in (plan['categories'] as List<dynamic>? ?? const [])) {
       if (raw is! Map) continue;
       categoryDrafts.add(
         _PlanCategoryDraft(
@@ -927,6 +674,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     String? errorText;
     String? uploadWarning;
     PlatformFile? planFile;
+    final participantName = _safeClientName(client);
 
     await showDialog<void>(
       context: context,
@@ -934,7 +682,9 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final t = TerminalTheme.forContext(context);
             final l10n = AppLocalizations.of(dialogContext);
+
             Future<void> pickDate({required bool isStart}) async {
               final now = DateTime.now();
               final initial = (isStart ? startDate : endDate) ?? now;
@@ -954,435 +704,300 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
               });
             }
 
-            return Dialog(
-              backgroundColor: Colors.transparent,
-              insetPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 20,
+            return BauhausDialog(
+              maxWidth: 640,
+              tone: BauhausDialogTone.primary,
+              icon: Icons.account_balance_wallet_outlined,
+              title: Text(
+                (l10n?.ndisPlanTitle(participantName) ?? 'NDIS PLAN')
+                    .toUpperCase(),
               ),
-              child: Container(
-                width: _dialogWidth(dialogContext, maxWidth: 640),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 3,
-                  ),
-                  boxShadow: const [],
-                ),
+              content: Form(
+                key: formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space4,
-                        vertical: BauhausDesign.space3,
-                      ),
-                      color: TerminalTheme.warning,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.account_balance_wallet_outlined,
-                            size: 22,
-                          ),
-                          const SizedBox(width: BauhausDesign.space2),
-                          Expanded(
-                            child: Text(
-                              l10n?.ndisPlanTitle(client.displayName) ??
-                                  'NDIS Plan',
-                              style: TerminalTheme.textTheme(dialogContext)
-                                  .titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.8,
-                                  ),
-                            ),
-                          ),
-                        ],
+                    Text(
+                      l10n?.ndisPlanDescription ??
+                          'The plan period and budget gate NDIA-managed invoices.',
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                        height: 1.4,
                       ),
                     ),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(BauhausDesign.space4),
-                        child: Form(
-                          key: formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                l10n?.ndisPlanDescription ??
-                                    'The plan period and budget gate NDIA-managed invoices.',
-                                style: TerminalTheme.textTheme(
-                                  dialogContext,
-                                ).bodySmall,
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: startDate == null
+                                ? (l10n?.planStart ?? 'Plan Start')
+                                : _formatShortDate(startDate),
+                            icon: Icons.event_outlined,
+                            outlined: true,
+                            height: 40,
+                            onPressed: () => pickDate(isStart: true),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: endDate == null
+                                ? (l10n?.planEnd ?? 'Plan End')
+                                : _formatShortDate(endDate),
+                            icon: Icons.event_available_outlined,
+                            outlined: true,
+                            height: 40,
+                            onPressed: () => pickDate(isStart: false),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    BauhausTextField(
+                      controller: budgetController,
+                      label: (l10n?.planBudget ?? 'TOTAL PLAN BUDGET (AUD)')
+                          .toUpperCase(),
+                      hintText: '0.00',
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) return null;
+                        final parsed = double.tryParse(value);
+                        if (parsed == null || parsed < 0) {
+                          return l10n?.planBudgetInvalid ??
+                              'Enter a valid non-negative amount';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            (l10n?.planCategoryBudgets ?? 'CATEGORY BUDGETS')
+                                .toUpperCase(),
+                            style: t.mono(
+                              size: 10.5,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                        ),
+                        TerminalActionButton(
+                          label: l10n?.planAddCategory ?? 'Add',
+                          icon: Icons.add,
+                          outlined: true,
+                          expand: false,
+                          height: 32,
+                          onPressed: isSaving
+                              ? null
+                              : () => setDialogState(
+                                  () =>
+                                      categoryDrafts.add(_PlanCategoryDraft()),
+                                ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    for (final draft in categoryDrafts)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            SizedBox(
+                              width: 58,
+                              child: BauhausTextField(
+                                controller: draft.number,
+                                label: 'CAT',
                               ),
-                              const SizedBox(height: BauhausDesign.space4),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: () => pickDate(isStart: true),
-                                      icon: const Icon(Icons.event_outlined),
-                                      label: Text(
-                                        startDate == null
-                                            ? (l10n?.planStart ?? 'Plan start')
-                                            : (l10n?.planStartDate(
-                                                    _formatShortDate(startDate),
-                                                  ) ??
-                                                  'Start ${_formatShortDate(startDate)}'),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: BauhausDesign.space3),
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: () => pickDate(isStart: false),
-                                      icon: const Icon(
-                                        Icons.event_available_outlined,
-                                      ),
-                                      label: Text(
-                                        endDate == null
-                                            ? (l10n?.planEnd ?? 'Plan end')
-                                            : (l10n?.planEndDate(
-                                                    _formatShortDate(endDate),
-                                                  ) ??
-                                                  'End ${_formatShortDate(endDate)}'),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: BauhausTextField(
+                                controller: draft.name,
+                                label: 'NAME',
                               ),
-                              const SizedBox(height: BauhausDesign.space4),
-                              TextFormField(
-                                controller: budgetController,
+                            ),
+                            const SizedBox(width: 6),
+                            SizedBox(
+                              width: 88,
+                              child: BauhausTextField(
+                                controller: draft.budget,
+                                label: 'AUD',
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                       decimal: true,
                                     ),
-                                decoration: InputDecoration(
-                                  labelText:
-                                      l10n?.planBudget ??
-                                      'Total plan budget (AUD)',
-                                  prefixText: '\$ ',
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.trim().isEmpty) {
-                                    return null;
-                                  }
-                                  final parsed = double.tryParse(value);
-                                  if (parsed == null || parsed < 0) {
-                                    return l10n?.planBudgetInvalid ??
-                                        'Enter a valid non-negative amount';
-                                  }
-                                  return null;
-                                },
                               ),
-                              const SizedBox(height: BauhausDesign.space4),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      l10n?.planCategoryBudgets ??
-                                          'Category budgets (optional)',
-                                      style: TerminalTheme.textTheme(
-                                        dialogContext,
-                                      ).titleSmall,
+                            ),
+                            IconButton(
+                              tooltip:
+                                  l10n?.planRemoveCategory ?? 'Remove category',
+                              onPressed: isSaving
+                                  ? null
+                                  : () => setDialogState(
+                                      () => categoryDrafts.remove(draft),
                                     ),
-                                  ),
-                                  TextButton.icon(
-                                    onPressed: isSaving
-                                        ? null
-                                        : () => setDialogState(
-                                            () => categoryDrafts.add(
-                                              _PlanCategoryDraft(),
-                                            ),
-                                          ),
-                                    icon: const Icon(Icons.add, size: 18),
-                                    label: Text(
-                                      l10n?.planAddCategory ?? 'Add category',
-                                    ),
-                                  ),
-                                ],
+                              icon: Icon(
+                                Icons.delete_outline,
+                                color: t.error,
+                                size: 20,
                               ),
-                              for (final draft in categoryDrafts)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: BauhausDesign.space2,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      SizedBox(
-                                        width: 64,
-                                        child: TextField(
-                                          controller: draft.number,
-                                          decoration: InputDecoration(
-                                            labelText:
-                                                l10n?.planCategoryNumber ??
-                                                'Cat',
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: BauhausDesign.space2,
-                                      ),
-                                      Expanded(
-                                        child: TextField(
-                                          controller: draft.name,
-                                          decoration: InputDecoration(
-                                            labelText:
-                                                l10n?.planCategoryName ??
-                                                'Category name',
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        width: BauhausDesign.space2,
-                                      ),
-                                      SizedBox(
-                                        width: 104,
-                                        child: TextField(
-                                          controller: draft.budget,
-                                          keyboardType:
-                                              const TextInputType.numberWithOptions(
-                                                decimal: true,
-                                              ),
-                                          decoration: InputDecoration(
-                                            labelText:
-                                                l10n?.planCategoryAmount ??
-                                                'Budget',
-                                            prefixText: '\$ ',
-                                          ),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        tooltip:
-                                            l10n?.planRemoveCategory ??
-                                            'Remove category',
-                                        onPressed: isSaving
-                                            ? null
-                                            : () => setDialogState(
-                                                () => categoryDrafts.remove(
-                                                  draft,
-                                                ),
-                                              ),
-                                        icon: const Icon(Icons.delete_outline),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              const SizedBox(height: BauhausDesign.space4),
-                              TextFormField(
-                                controller: documentNameController,
-                                decoration: InputDecoration(
-                                  labelText:
-                                      l10n?.planDocumentName ??
-                                      'Plan document name (optional)',
-                                ),
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              TextFormField(
-                                controller: documentUrlController,
-                                decoration: InputDecoration(
-                                  labelText:
-                                      l10n?.planDocumentUrl ??
-                                      'Plan document URL (optional)',
-                                ),
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              OutlinedButton.icon(
-                                onPressed: isSaving
-                                    ? null
-                                    : () async {
-                                        final result =
-                                            await FilePicker.pickFiles(
-                                              type: FileType.custom,
-                                              allowedExtensions: const [
-                                                'pdf',
-                                                'doc',
-                                                'docx',
-                                              ],
-                                            );
-                                        final file = result?.files.single;
-                                        if (file == null) return;
-                                        setDialogState(() {
-                                          planFile = file;
-                                          documentNameController.text =
-                                              file.name;
-                                        });
-                                      },
-                                icon: const Icon(Icons.upload_file_outlined),
-                                label: Text(
-                                  planFile == null
-                                      ? (l10n?.planAttachDocument ??
-                                            'Attach plan document')
-                                      : (l10n?.planSelectedFile(
-                                              planFile!.name,
-                                            ) ??
-                                            'Selected: ${planFile!.name}'),
-                                ),
-                              ),
-                              const SizedBox(height: BauhausDesign.space3),
-                              TextFormField(
-                                controller: notesController,
-                                maxLines: 2,
-                                decoration: InputDecoration(
-                                  labelText:
-                                      l10n?.planNotes ?? 'Notes (optional)',
-                                ),
-                              ),
-                              if (errorText != null) ...[
-                                const SizedBox(height: BauhausDesign.space3),
-                                Text(
-                                  errorText!,
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.error,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
+                    const SizedBox(height: 8),
+                    BauhausTextField(
+                      controller: documentNameController,
+                      label: 'PLAN DOCUMENT NAME',
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        BauhausDesign.space4,
-                        0,
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: BauhausActionButton(
-                              text: l10n?.planCancel ?? 'Cancel',
-                              variant: BauhausActionVariant.secondary,
-                              onPressed: isSaving
-                                  ? null
-                                  : () => Navigator.of(dialogContext).pop(),
-                            ),
-                          ),
-                          const SizedBox(width: BauhausDesign.space3),
-                          Expanded(
-                            child: BauhausActionButton(
-                              text: l10n?.planSave ?? 'Save Plan',
-                              variant: BauhausActionVariant.primary,
-                              isLoading: isSaving,
-                              onPressed: isSaving
-                                  ? null
-                                  : () async {
-                                      if (!formKey.currentState!.validate()) {
-                                        return;
-                                      }
-                                      setDialogState(() {
-                                        isSaving = true;
-                                        errorText = null;
-                                      });
-
-                                      String? uploadedPlanUrl;
-                                      if (planFile?.path != null) {
-                                        try {
-                                          final storageRef = FirebaseStorage
-                                              .instance
-                                              .ref()
-                                              .child(
-                                                'ndis_plans/$organizationId/'
-                                                '${client.id}/'
-                                                '${DateTime.now().millisecondsSinceEpoch}_'
-                                                '${planFile!.name}',
-                                              );
-                                          await storageRef.putFile(
-                                            File(planFile!.path!),
-                                          );
-                                          uploadedPlanUrl = await storageRef
-                                              .getDownloadURL();
-                                        } catch (e) {
-                                          // The budget/period is more important
-                                          // than the attachment: keep saving the
-                                          // plan and warn that the file failed.
-                                          uploadWarning =
-                                              l10n?.planUploadFailed('$e') ??
-                                              'Failed to upload the plan document: $e';
-                                          uploadedPlanUrl = null;
-                                        }
-                                      }
-
-                                      final response = await api
-                                          .updateClientPlan(
-                                            clientId: client.id!,
-                                            organizationId: organizationId,
-                                            userEmail: userEmail,
-                                            startDate: startDate,
-                                            endDate: endDate,
-                                            totalBudget:
-                                                budgetController.text
-                                                    .trim()
-                                                    .isEmpty
-                                                ? 0
-                                                : double.tryParse(
-                                                    budgetController.text
-                                                        .trim(),
-                                                  ),
-                                            categories: categoryDrafts
-                                                .map((draft) => draft.toJson())
-                                                .where(
-                                                  (category) =>
-                                                      (category['categoryNumber']
-                                                              as String)
-                                                          .isNotEmpty,
-                                                )
-                                                .toList(),
-                                            documentUrl:
-                                                uploadedPlanUrl ??
-                                                documentUrlController.text
-                                                    .trim(),
-                                            documentName:
-                                                planFile?.name ??
-                                                documentNameController.text
-                                                    .trim(),
-                                            notes: notesController.text.trim(),
-                                          );
-                                      if (!dialogContext.mounted) return;
-                                      if (response['success'] == true ||
-                                          response['data'] != null) {
-                                        Navigator.of(dialogContext).pop();
-                                        ScaffoldMessenger.of(
-                                          this.context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              uploadWarning == null
-                                                  ? (l10n?.planUpdated ??
-                                                        'NDIS plan updated.')
-                                                  : 'NDIS plan updated. $uploadWarning',
-                                            ),
-                                            backgroundColor:
-                                                uploadWarning == null
-                                                ? TerminalTheme.success
-                                                : TerminalTheme.warning,
-                                          ),
-                                        );
-                                      } else {
-                                        setDialogState(() {
-                                          isSaving = false;
-                                          errorText =
-                                              response['message']?.toString() ??
-                                              response['error']?.toString() ??
-                                              (l10n?.planSaveFailed ??
-                                                  'Failed to update the NDIS plan.');
-                                        });
-                                      }
-                                    },
-                            ),
-                          ),
-                        ],
-                      ),
+                    const SizedBox(height: 10),
+                    BauhausTextField(
+                      controller: documentUrlController,
+                      label: 'PLAN DOCUMENT URL',
                     ),
+                    const SizedBox(height: 10),
+                    TerminalActionButton(
+                      label: planFile == null
+                          ? (l10n?.planAttachDocument ?? 'Attach Plan Document')
+                          : (l10n?.planSelectedFile(planFile!.name) ??
+                                'Selected: ${planFile!.name}'),
+                      icon: Icons.upload_file_outlined,
+                      outlined: true,
+                      height: 40,
+                      onPressed: isSaving
+                          ? null
+                          : () async {
+                              final result = await FilePicker.pickFiles(
+                                type: FileType.custom,
+                                allowedExtensions: const ['pdf', 'doc', 'docx'],
+                              );
+                              final file = result?.files.single;
+                              if (file == null) return;
+                              setDialogState(() {
+                                planFile = file;
+                                documentNameController.text = file.name;
+                              });
+                            },
+                    ),
+                    const SizedBox(height: 10),
+                    BauhausTextField(
+                      controller: notesController,
+                      label: 'NOTES',
+                      maxLines: 2,
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 10),
+                      TerminalNoticeBanner(message: errorText!, isError: true),
+                    ],
                   ],
                 ),
               ),
+              actions: [
+                TerminalActionButton(
+                  label: l10n?.planCancel ?? 'Cancel',
+                  outlined: true,
+                  expand: false,
+                  height: 40,
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                ),
+                TerminalActionButton(
+                  label: l10n?.planSave ?? 'Save Plan',
+                  expand: false,
+                  height: 40,
+                  isLoading: isSaving,
+                  background: t.lime,
+                  foreground: terminalInkOn(t.lime),
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+                          setDialogState(() {
+                            isSaving = true;
+                            errorText = null;
+                          });
+
+                          String? uploadedPlanUrl;
+                          if (planFile?.path != null) {
+                            try {
+                              final storageRef = FirebaseStorage.instance
+                                  .ref()
+                                  .child(
+                                    'ndis_plans/$organizationId/'
+                                    '${client.id}/'
+                                    '${DateTime.now().millisecondsSinceEpoch}_'
+                                    '${planFile!.name}',
+                                  );
+                              await storageRef.putFile(File(planFile!.path!));
+                              uploadedPlanUrl = await storageRef
+                                  .getDownloadURL();
+                            } catch (e) {
+                              uploadWarning =
+                                  l10n?.planUploadFailed('$e') ??
+                                  'Failed to upload the plan document: $e';
+                              uploadedPlanUrl = null;
+                            }
+                          }
+
+                          final response = await api.updateClientPlan(
+                            clientId: client.id!,
+                            organizationId: organizationId,
+                            userEmail: userEmail,
+                            startDate: startDate,
+                            endDate: endDate,
+                            totalBudget: budgetController.text.trim().isEmpty
+                                ? 0
+                                : double.tryParse(budgetController.text.trim()),
+                            categories: categoryDrafts
+                                .map((draft) => draft.toJson())
+                                .where(
+                                  (category) =>
+                                      (category['categoryNumber'] as String)
+                                          .isNotEmpty,
+                                )
+                                .toList(),
+                            documentUrl:
+                                uploadedPlanUrl ??
+                                documentUrlController.text.trim(),
+                            documentName:
+                                planFile?.name ??
+                                documentNameController.text.trim(),
+                            notes: notesController.text.trim(),
+                          );
+                          if (!dialogContext.mounted) return;
+                          if (response['success'] == true ||
+                              response['data'] != null) {
+                            Navigator.of(dialogContext).pop();
+                            _showClientActionSnackBar(
+                              message: uploadWarning == null
+                                  ? (l10n?.planUpdated ?? 'NDIS plan updated.')
+                                  : 'NDIS plan updated. $uploadWarning',
+                              isError: false,
+                            );
+                          } else {
+                            setDialogState(() {
+                              isSaving = false;
+                              errorText =
+                                  response['message']?.toString() ??
+                                  response['error']?.toString() ??
+                                  (l10n?.planSaveFailed ??
+                                      'Failed to update the NDIS plan.');
+                            });
+                          }
+                        },
+                ),
+              ],
             );
           },
         );
@@ -1400,13 +1015,9 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
 
   Future<void> _confirmDeleteClient(Patient client) async {
     if (client.id == null || client.id!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.cannotDeleteClientMissingId,
-          ),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: AppLocalizations.of(context)!.cannotDeleteClientMissingId,
+        isError: true,
       );
       return;
     }
@@ -1428,25 +1039,18 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
             forceDelete: forceDelete,
           );
       if (!mounted) return;
-      final message =
-          response['message']?.toString() ??
-          AppLocalizations.of(context)!.clientDeletedSuccess;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: TerminalTheme.success,
-        ),
+      _showClientActionSnackBar(
+        message:
+            response['message']?.toString() ??
+            AppLocalizations.of(context)!.clientDeletedSuccess,
+        isError: false,
       );
       await _loadClients();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.clientDeleteFailed(e.toString()),
-          ),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: AppLocalizations.of(context)!.clientDeleteFailed(e.toString()),
+        isError: true,
       );
     }
   }
@@ -1461,26 +1065,21 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
 
   Future<void> _confirmRestoreClient(Patient client) async {
     if (client.id == null || client.id!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.cannotRestoreClientMissingId,
-          ),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: AppLocalizations.of(context)!.cannotRestoreClientMissingId,
+        isError: true,
       );
       return;
     }
 
-    final confirmed = await _showBauhausConfirmDialog(
-      title: AppLocalizations.of(context)!.restoreClientTitle,
-      message: AppLocalizations.of(
-        context,
-      )!.restoreClientMessage(client.displayName),
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await _showConfirmDialog(
+      title: l10n.restoreClientTitle,
+      message: l10n.restoreClientMessage(_safeClientName(client)),
       icon: Icons.restore_from_trash_outlined,
-      headerColor: TerminalTheme.warning,
-      confirmText: AppLocalizations.of(context)!.restoreClientAction,
-      confirmVariant: BauhausActionVariant.warning,
+      tone: BauhausDialogTone.primary,
+      confirmText: l10n.restoreClientAction,
+      confirmColor: TerminalTheme.forContext(context).orange,
     );
 
     if (!confirmed || !mounted) return;
@@ -1497,53 +1096,39 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
             organizationId: userContext['organizationId']!,
           );
       if (!mounted) return;
-      final message =
-          response['message']?.toString() ??
-          AppLocalizations.of(context)!.clientRestoredSuccess;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: TerminalTheme.success,
-        ),
+      _showClientActionSnackBar(
+        message: response['message']?.toString() ?? l10n.clientRestoredSuccess,
+        isError: false,
       );
       setState(() => _selectedListMode = _ClientListMode.active);
       await _loadClients(mode: _ClientListMode.active);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.clientRestoreFailed(e.toString()),
-          ),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: l10n.clientRestoreFailed(e.toString()),
+        isError: true,
       );
     }
   }
 
   String _activationKeyForClient(Patient client) {
     final id = client.id?.trim();
-    if (id != null && id.isNotEmpty) {
-      return id;
-    }
+    if (id != null && id.isNotEmpty) return id;
     return client.clientEmail.trim().toLowerCase();
   }
 
-  void _showActivationProgressSnackBar(String email) {
+  void _showActivationProgressSnackBar(String clientName) {
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final foregroundColor = colorScheme.onSecondary;
-    messenger
+    final t = TerminalTheme.forContext(context);
+    final fg = terminalInkOn(t.cobalt);
+    ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           duration: const Duration(minutes: 1),
-          backgroundColor: TerminalTheme.secondary,
+          backgroundColor: t.cobalt,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           content: Row(
             children: [
               SizedBox(
@@ -1551,16 +1136,14 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
+                  valueColor: AlwaysStoppedAnimation<Color>(fg),
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space3),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Sending activation email to $email...',
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).bodyMedium?.copyWith(color: foregroundColor),
+                  'Sending activation invite to $clientName...',
+                  style: t.mono(size: 11.5, color: fg),
                 ),
               ),
             ],
@@ -1574,35 +1157,26 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     required bool isError,
   }) {
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final backgroundColor = isError
-        ? TerminalTheme.error
-        : TerminalTheme.success;
-    final foregroundColor = isError
-        ? Theme.of(context).colorScheme.onError
-        : Theme.of(context).colorScheme.onSecondary;
-    final icon = isError ? Icons.error_outline : Icons.check_circle_outline;
-
-    messenger
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
+    final fg = terminalInkOn(bg);
+    ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: backgroundColor,
+          backgroundColor: bg,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           content: Row(
             children: [
-              Icon(icon, color: foregroundColor),
-              const SizedBox(width: BauhausDesign.space2),
+              Icon(
+                isError ? Icons.error_outline : Icons.check_circle_outline,
+                color: fg,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  message,
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).bodyMedium?.copyWith(color: foregroundColor),
-                ),
+                child: Text(message, style: t.mono(size: 11.5, color: fg)),
               ),
             ],
           ),
@@ -1610,72 +1184,26 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       );
   }
 
-  Widget _buildActivationBadge(Patient client) {
-    String label;
-    Color backgroundColor;
-    Color foregroundColor;
-    IconData icon;
-
-    if (client.isActivated) {
-      label = 'Activated';
-      backgroundColor = TerminalTheme.success.withValues(alpha: 0.14);
-      foregroundColor = TerminalTheme.success;
-      icon = Icons.verified_rounded;
-    } else if (client.activationPending == true) {
-      label = 'Pending';
-      backgroundColor = TerminalTheme.warning.withValues(alpha: 0.14);
-      foregroundColor = TerminalTheme.warning;
-      icon = Icons.schedule_rounded;
-    } else {
-      label = 'Not Activated';
-      backgroundColor = Theme.of(context).colorScheme.surfaceContainer;
-      foregroundColor = Theme.of(context).colorScheme.onSurfaceVariant;
-      icon = Icons.person_outline_rounded;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        border: Border.all(color: foregroundColor.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: foregroundColor),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: foregroundColor,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _activateClientAccount(Patient client) async {
     final key = _activationKeyForClient(client);
     if (_activatingClientKeys.contains(key)) return;
+    final name = _safeClientName(client);
 
-    final confirmed = await _showBauhausConfirmDialog(
+    final confirmed = await _showConfirmDialog(
       title: 'Activate Client Account?',
       message: client.activationPending == true
-          ? 'This will resend the account setup email to ${client.clientEmail}.\n\nStatus stays Pending until the client sets a password using the link.'
-          : 'This will send an account setup email to ${client.clientEmail}.',
+          ? 'This will resend the account setup invite to $name.\n\nStatus stays Pending until setup is completed.'
+          : 'This will send an account setup invite to $name.',
       icon: Icons.lock_open_rounded,
-      headerColor: TerminalTheme.secondary,
+      tone: BauhausDialogTone.info,
       confirmText: 'Activate',
-      confirmVariant: BauhausActionVariant.primary,
     );
 
     if (!confirmed || !mounted) return;
 
     setState(() => _activatingClientKeys.add(key));
     await Future<void>.delayed(Duration.zero);
-    _showActivationProgressSnackBar(client.clientEmail);
+    _showActivationProgressSnackBar(name);
 
     try {
       final response = await ref
@@ -1688,7 +1216,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       await _loadClients();
     } catch (e) {
       _showClientActionSnackBar(
-        message: 'Failed to activate ${client.clientEmail}: $e',
+        message: 'Failed to activate $name: $e',
         isError: true,
       );
     } finally {
@@ -1710,15 +1238,16 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
 
     final key = _activationKeyForClient(client);
     if (_adminActivatingClientKeys.contains(key)) return;
+    final name = _safeClientName(client);
 
-    final confirmed = await _showBauhausConfirmDialog(
+    final confirmed = await _showConfirmDialog(
       title: 'Mark Client Activated?',
       message:
-          'This will mark ${client.displayName} as activated immediately without requiring client login.',
+          'This will mark $name as activated immediately without requiring client login.',
       icon: Icons.admin_panel_settings_outlined,
-      headerColor: TerminalTheme.warning,
+      tone: BauhausDialogTone.primary,
       confirmText: 'Mark Activated',
-      confirmVariant: BauhausActionVariant.warning,
+      confirmColor: TerminalTheme.forContext(context).orange,
     );
 
     if (!confirmed || !mounted) return;
@@ -1743,7 +1272,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       await _loadClients();
     } catch (e) {
       _showClientActionSnackBar(
-        message: 'Failed to mark ${client.clientEmail} as activated: $e',
+        message: 'Failed to mark $name as activated: $e',
         isError: true,
       );
     } finally {
@@ -1753,91 +1282,209 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
     }
   }
 
-  Widget _buildListModeToggle() {
-    final isHistory = _selectedListMode == _ClientListMode.history;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        BauhausDesign.space4,
-        BauhausDesign.space3,
-        BauhausDesign.space4,
-        0,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: BauhausActionButton(
-              text: 'Active Clients',
-              variant: isHistory
-                  ? BauhausActionVariant.secondary
-                  : BauhausActionVariant.primary,
-              isSmall: true,
-              onPressed: () => _switchListMode(_ClientListMode.active),
-            ),
-          ),
-          SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: BauhausActionButton(
-              text: 'History',
-              variant: isHistory
-                  ? BauhausActionVariant.warning
-                  : BauhausActionVariant.secondary,
-              isSmall: true,
-              onPressed: () => _switchListMode(_ClientListMode.history),
-            ),
-          ),
-        ],
-      ),
-    );
+  List<Patient> _filterClients(List<Patient> clients) {
+    final q = _searchQuery.trim().toLowerCase();
+    return clients.where((client) {
+      if (_selectedListMode == _ClientListMode.active) {
+        switch (_selectedFilter) {
+          case _ClientFilter.active:
+            if (!client.isActivated) return false;
+          case _ClientFilter.sil:
+            if (!_isSilClient(client)) return false;
+          case _ClientFilter.pending:
+            if (client.isActivated) return false;
+          case _ClientFilter.all:
+            break;
+        }
+      }
+      if (q.isEmpty) return true;
+      final hay = [
+        _safeClientName(client),
+        client.ndisNumber ?? '',
+        client.businessName ?? '',
+        client.clientCity ?? '',
+      ].join(' ').toLowerCase();
+      return hay.contains(q);
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final clientState = ref.watch(clientProvider);
     final l10n = AppLocalizations.of(context)!;
+    final totalCount = clientState.clients.length;
+    final activeCount = clientState.clients.where((c) => c.isActivated).length;
+    final silCount = clientState.clients.where(_isSilClient).length;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        title: Text(
-          l10n.clients,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.clients,
+        centerTitle: false,
         actions: [
           Padding(
-            padding: EdgeInsets.only(right: BauhausDesign.space4),
-            child: BauhausActionButton(
-              text: l10n.addButton,
-              icon: Icons.add,
-              isSmall: true,
-              onPressed: () async {
-                await Navigator.pushNamed(context, Routes.addClientDetails);
-                _loadClients();
-              },
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              heightFactor: 1,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () async {
+                    await Navigator.pushNamed(context, Routes.addClientDetails);
+                    _loadClients();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: t.onPrimary, width: 1.5),
+                    ),
+                    child: Text(
+                      '+ ${l10n.addButton.toUpperCase()}',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: t.onPrimary,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
       ),
       body: Column(
         children: [
-          _buildListModeToggle(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: Column(
+              children: [
+                BauhausSearchBar(
+                  controller: _searchController,
+                  hintText: 'SEARCH CLIENT NAME OR NDIS NO...',
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  onClear: () => setState(() {
+                    _searchQuery = '';
+                    _searchController.clear();
+                  }),
+                ),
+                const SizedBox(height: 10),
+                _buildFilterChipRow(t),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalKpiTile(
+                        label: 'Total',
+                        value: '$totalCount',
+                        accent: t.line,
+                        valueColor: t.text,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TerminalKpiTile(
+                        label: _selectedListMode == _ClientListMode.history
+                            ? 'Deleted'
+                            : 'Active',
+                        value: _selectedListMode == _ClientListMode.history
+                            ? '$totalCount'
+                            : '$activeCount',
+                        accent: _selectedListMode == _ClientListMode.history
+                            ? t.orange
+                            : t.lime,
+                        valueColor: _selectedListMode == _ClientListMode.history
+                            ? t.orange
+                            : t.lime,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TerminalKpiTile(
+                        label: 'SIL',
+                        value: silCount.toString().padLeft(2, '0'),
+                        accent: t.cobalt,
+                        valueColor: t.cobalt,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           Expanded(child: _buildBody(clientState)),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChipRow(TerminalThemeContext t) {
+    final isHistory = _selectedListMode == _ClientListMode.history;
+    Widget chip(String label, bool selected, VoidCallback onTap) {
+      return InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected ? t.lime : t.card,
+            border: Border.all(color: selected ? t.lime : t.line, width: 1.5),
+          ),
+          child: Text(
+            label,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w800,
+              color: selected ? terminalInkOn(t.lime) : t.muted,
+              letterSpacing: 0.7,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            chip(
+              'ALL',
+              !isHistory && _selectedFilter == _ClientFilter.all,
+              () => _selectActiveFilter(_ClientFilter.all),
+            ),
+            const SizedBox(width: 8),
+            chip(
+              'ACTIVE',
+              !isHistory && _selectedFilter == _ClientFilter.active,
+              () => _selectActiveFilter(_ClientFilter.active),
+            ),
+            const SizedBox(width: 8),
+            chip(
+              'SIL',
+              !isHistory && _selectedFilter == _ClientFilter.sil,
+              () => _selectActiveFilter(_ClientFilter.sil),
+            ),
+            const SizedBox(width: 8),
+            chip(
+              'PENDING',
+              !isHistory && _selectedFilter == _ClientFilter.pending,
+              () => _selectActiveFilter(_ClientFilter.pending),
+            ),
+            const SizedBox(width: 8),
+            chip(
+              'HISTORY',
+              isHistory,
+              () => _switchListMode(_ClientListMode.history),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1864,7 +1511,8 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       );
     }
 
-    if (state.clients.isEmpty) {
+    final filtered = _filterClients(state.clients);
+    if (filtered.isEmpty) {
       return Center(
         child: BauhausEmptyState(
           title: isHistoryMode
@@ -1872,7 +1520,9 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
               : l10n.noClientsFoundTitle,
           subtitle: isHistoryMode
               ? 'Soft-deleted clients will appear here for restoration.'
-              : l10n.noClientsFoundSubtitle,
+              : (_searchQuery.trim().isNotEmpty
+                    ? 'No participants match your search or filter.'
+                    : l10n.noClientsFoundSubtitle),
           icon: Icons.people_outline,
           actionLabel: isHistoryMode
               ? 'View Active Clients'
@@ -1889,245 +1539,314 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       );
     }
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(BauhausDesign.space4),
-      child: Column(
-        children: [
-          ...state.clients.map((client) => _buildClientCard(context, client)),
-        ],
-      ),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      itemCount: filtered.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (context, index) =>
+          _buildClientCard(context, filtered[index]),
     );
   }
 
   Widget _buildClientCard(BuildContext context, Patient client) {
+    final t = TerminalTheme.forContext(context);
     final isHistoryMode = _selectedListMode == _ClientListMode.history;
+    final isSil = _isSilClient(client);
     final isActivating = _activatingClientKeys.contains(
       _activationKeyForClient(client),
     );
     final isAdminActivating = _adminActivatingClientKeys.contains(
       _activationKeyForClient(client),
     );
+    final displayName = _safeClientName(client);
+    final ndisFormatted = _formatNdisNumber(client.ndisNumber);
+    final fundingLabel =
+        _fundingTypeLabels[client.fundingType] ?? 'Plan Managed';
+    final hasPlan =
+        client.plan != null &&
+        ((client.plan!.totalBudget > 0) || client.plan!.startDate != null);
+    final stripeColor = isHistoryMode
+        ? t.orange
+        : (isSil
+              ? t.cobalt
+              : (client.isActivated
+                    ? t.lime
+                    : (client.activationPending ? t.orange : t.line)));
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: BauhausDesign.space4),
-      child: BauhausCard(
-        padding: EdgeInsets.all(BauhausDesign.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(BauhausDesign.space3),
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.secondary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                  ),
-                  child: Icon(
-                    Icons.person,
-                    color: TerminalTheme.secondary,
-                    size: 24,
-                  ),
-                ),
-                SizedBox(width: BauhausDesign.space4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              client.displayName,
-                              style: TerminalTheme.textTheme(context)
-                                  .titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                  ),
+    final statusLabel = isHistoryMode
+        ? 'DELETED'
+        : (client.isActivated
+              ? 'ACTIVATED'
+              : (client.activationPending ? 'PENDING' : 'UNVERIFIED'));
+    final statusColor = isHistoryMode
+        ? t.error
+        : (client.isActivated
+              ? t.lime
+              : (client.activationPending ? t.orange : t.muted));
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: stripeColor,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TerminalMonogramTile(
+                name: displayName,
+                accent: isSil ? t.cobalt : t.lime,
+                size: 44,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.display(
+                              size: 16,
+                              weight: FontWeight.w800,
+                              color: t.text,
                             ),
                           ),
-                          SizedBox(width: BauhausDesign.space2),
-                          _buildActivationBadge(client),
-                        ],
-                      ),
-                      SizedBox(height: BauhausDesign.space1),
-                      Text(
-                        client.clientEmail,
-                        style: TerminalTheme.textTheme(context).bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 8),
+                        TerminalStatusChip(
+                          label: statusLabel,
+                          color: statusColor,
+                          filled: false,
+                          fontSize: 9,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      ndisFormatted.isNotEmpty
+                          ? 'NDIS $ndisFormatted'
+                          : fundingLabel.toUpperCase(),
+                      style: t
+                          .mono(
+                            size: 11,
+                            weight: FontWeight.w600,
+                            color: t.muted,
+                            letterSpacing: 0.6,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (client.businessName != null &&
+                            client.businessName!.trim().isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
                             ),
-                      ),
-                    ],
-                  ),
+                            decoration: BoxDecoration(
+                              color: t.panel,
+                              border: Border.all(color: t.line, width: 1),
+                            ),
+                            child: Text(
+                              client.businessName!.trim().toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                        Text(
+                          hasPlan
+                              ? 'PLAN ACTIVE'
+                              : (isSil ? 'SIL LINKED' : 'NO PLAN SET'),
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w800,
+                            color: hasPlan ? t.lime : t.muted,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: BauhausDesign.space4),
-              child: Divider(
-                color: Theme.of(
-                  context,
-                ).colorScheme.outline.withValues(alpha: 0.2),
-                height: 1,
               ),
-            ),
-            if (client.clientPhone != null && client.clientPhone!.isNotEmpty)
-              _buildInfoRow(context, Icons.phone_outlined, client.clientPhone!),
-            if (client.clientPhone != null && client.clientPhone!.isNotEmpty)
-              SizedBox(height: BauhausDesign.space2),
+            ],
+          ),
+          if ((client.clientPhone?.trim().isNotEmpty ?? false) ||
+              (client.clientAddress?.trim().isNotEmpty ?? false) ||
+              isHistoryMode) ...[
+            const SizedBox(height: 12),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 8),
+            if (client.clientPhone != null &&
+                client.clientPhone!.trim().isNotEmpty)
+              _buildInfoRow(t, Icons.phone_outlined, client.clientPhone!),
             if (client.clientAddress != null &&
-                client.clientAddress!.isNotEmpty)
+                client.clientAddress!.trim().isNotEmpty) ...[
+              const SizedBox(height: 4),
               _buildInfoRow(
-                context,
+                t,
                 Icons.location_on_outlined,
-                '${client.clientAddress}, ${client.clientCity ?? ''}',
+                '${client.clientAddress}${(client.clientCity?.trim().isNotEmpty ?? false) ? ', ${client.clientCity}' : ''}',
               ),
-            if (client.businessName != null && client.businessName!.isNotEmpty)
-              SizedBox(height: BauhausDesign.space2),
-            if (client.businessName != null && client.businessName!.isNotEmpty)
-              _buildInfoRow(
-                context,
-                Icons.business_outlined,
-                client.businessName!,
-              ),
+            ],
             if (isHistoryMode) ...[
-              SizedBox(height: BauhausDesign.space2),
+              const SizedBox(height: 4),
               _buildInfoRow(
-                context,
+                t,
                 Icons.history_rounded,
                 'Deleted: ${_formatShortDate(client.deletedAt)} · Purge: ${_formatShortDate(client.purgeAfter)}',
               ),
             ],
-            SizedBox(height: BauhausDesign.space4),
-            Divider(
-              color: Theme.of(
-                context,
-              ).colorScheme.outline.withValues(alpha: 0.2),
-              height: 1,
+          ],
+          const SizedBox(height: 12),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 10),
+          if (isHistoryMode)
+            Row(
+              children: [
+                Expanded(
+                  child: TerminalActionButton(
+                    label: 'Restore',
+                    icon: Icons.restore_rounded,
+                    background: t.orange,
+                    foreground: terminalInkOn(t.orange),
+                    height: 36,
+                    onPressed: () => _confirmRestoreClient(client),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalActionButton(
+                    label: 'Update & Restore',
+                    icon: Icons.edit_note_rounded,
+                    outlined: true,
+                    height: 36,
+                    onPressed: () =>
+                        _showEditClientDialog(client, restoreAfterSave: true),
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: TerminalActionButton(
+                    label: 'Edit',
+                    icon: Icons.edit_outlined,
+                    outlined: true,
+                    height: 36,
+                    onPressed: () => _showEditClientDialog(client),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalActionButton(
+                    label: 'Delete',
+                    icon: Icons.delete_outline,
+                    outlined: true,
+                    borderColor: t.error,
+                    foreground: t.error,
+                    height: 36,
+                    onPressed: () => _confirmDeleteClient(client),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: BauhausDesign.space4),
-            if (isHistoryMode) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TerminalActionButton(
+                    label: 'NDIS Plan',
+                    icon: Icons.account_balance_wallet_outlined,
+                    outlined: true,
+                    borderColor: t.orange,
+                    foreground: t.orange,
+                    height: 36,
+                    onPressed: () => _showNdisPlanDialog(client),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: TerminalActionButton(
+                    label: 'Family',
+                    icon: Icons.family_restroom_outlined,
+                    outlined: true,
+                    height: 36,
+                    onPressed: () => _openFamilyAccess(client),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: TerminalActionButton(
+                    label: 'Care Team',
+                    icon: Icons.diversity_3_outlined,
+                    background: t.lime,
+                    foreground: terminalInkOn(t.lime),
+                    height: 36,
+                    onPressed: () => _openCareTeam(client),
+                  ),
+                ),
+              ],
+            ),
+            if (!client.isActivated) ...[
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
-                    child: BauhausActionButton(
-                      text: 'Restore',
-                      icon: Icons.restore_rounded,
-                      variant: BauhausActionVariant.warning,
-                      isSmall: true,
-                      onPressed: () => _confirmRestoreClient(client),
-                    ),
-                  ),
-                  SizedBox(width: BauhausDesign.space3),
-                  Expanded(
-                    child: BauhausActionButton(
-                      text: 'Update & Restore',
-                      icon: Icons.edit_note_rounded,
-                      variant: BauhausActionVariant.secondary,
-                      isSmall: true,
-                      onPressed: () =>
-                          _showEditClientDialog(client, restoreAfterSave: true),
-                    ),
-                  ),
-                ],
-              ),
-            ] else ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: BauhausActionButton(
-                      text: 'Edit',
-                      icon: Icons.edit_outlined,
-                      variant: BauhausActionVariant.secondary,
-                      isSmall: true,
-                      onPressed: () => _showEditClientDialog(client),
-                    ),
-                  ),
-                  SizedBox(width: BauhausDesign.space3),
-                  Expanded(
-                    child: BauhausActionButton(
-                      text: 'Delete',
-                      icon: Icons.delete_outline,
-                      variant: BauhausActionVariant.error,
-                      isSmall: true,
-                      onPressed: () => _confirmDeleteClient(client),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: BauhausDesign.space3),
-              BauhausActionButton(
-                text: 'NDIS Plan',
-                icon: Icons.account_balance_wallet_outlined,
-                variant: BauhausActionVariant.warning,
-                isSmall: true,
-                isFullWidth: true,
-                onPressed: () => _showNdisPlanDialog(client),
-              ),
-              SizedBox(height: BauhausDesign.space3),
-              BauhausActionButton(
-                text: 'Family Access',
-                icon: Icons.family_restroom_outlined,
-                variant: BauhausActionVariant.warning,
-                isSmall: true,
-                isFullWidth: true,
-                onPressed: () => _openFamilyAccess(client),
-              ),
-              SizedBox(height: BauhausDesign.space3),
-              BauhausActionButton(
-                text: 'Care Team',
-                icon: Icons.diversity_3_outlined,
-                variant: BauhausActionVariant.primary,
-                isSmall: true,
-                isFullWidth: true,
-                onPressed: () => _openCareTeam(client),
-              ),
-            ],
-            if (!isHistoryMode && !client.isActivated) ...[
-              SizedBox(height: BauhausDesign.space4),
-              Divider(
-                color: Theme.of(
-                  context,
-                ).colorScheme.outline.withValues(alpha: 0.2),
-                height: 1,
-              ),
-              SizedBox(height: BauhausDesign.space4),
-              Row(
-                children: [
-                  Expanded(
-                    child: BauhausActionButton(
-                      text: isActivating
-                          ? 'Sending Activation...'
-                          : (client.activationPending == true
-                                ? 'Resend Activation Email'
-                                : 'Activate Client Account'),
+                    child: TerminalActionButton(
+                      label: isActivating
+                          ? 'Sending...'
+                          : (client.activationPending
+                                ? 'Resend Invite'
+                                : 'Activate'),
                       icon: isActivating ? null : Icons.lock_open,
-                      variant: BauhausActionVariant.secondary,
-                      isSmall: true,
+                      background: t.cobalt,
+                      foreground: terminalInkOn(t.cobalt),
+                      height: 36,
                       isLoading: isActivating,
                       onPressed: (isActivating || isAdminActivating)
                           ? null
                           : () => _activateClientAccount(client),
                     ),
                   ),
-                  SizedBox(width: BauhausDesign.space3),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: BauhausActionButton(
-                      text: isAdminActivating
-                          ? 'Marking Activated...'
-                          : 'Mark Activated (Admin)',
+                    child: TerminalActionButton(
+                      label: isAdminActivating ? 'Marking...' : 'Admin Mark',
                       icon: isAdminActivating
                           ? null
                           : Icons.admin_panel_settings_outlined,
-                      variant: BauhausActionVariant.warning,
-                      isSmall: true,
+                      outlined: true,
+                      borderColor: t.orange,
+                      foreground: t.orange,
+                      height: 36,
                       isLoading: isAdminActivating,
                       onPressed: (isActivating || isAdminActivating)
                           ? null
@@ -2138,28 +1857,22 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
               ),
             ],
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, IconData icon, String text) {
+  Widget _buildInfoRow(TerminalThemeContext t, IconData icon, String text) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        SizedBox(width: BauhausDesign.space2),
+        Icon(icon, size: 14, color: t.muted),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            style: t.mono(size: 10.5, weight: FontWeight.w500, color: t.text),
           ),
         ),
       ],
@@ -2169,15 +1882,11 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
   void _openFamilyAccess(Patient client) {
     final clientId = client.id?.trim();
     if (clientId == null || clientId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(
-              context,
-            )!.clientIdMissingUnableToOpenFamilyAccess,
-          ),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: AppLocalizations.of(
+          context,
+        )!.clientIdMissingUnableToOpenFamilyAccess,
+        isError: true,
       );
       return;
     }
@@ -2186,7 +1895,7 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
       MaterialPageRoute(
         builder: (_) => FamilyManagementView(
           clientId: clientId,
-          clientName: client.displayName,
+          clientName: _safeClientName(client),
         ),
       ),
     );
@@ -2195,21 +1904,21 @@ class _ClientListViewState extends ConsumerState<ClientListView> {
   void _openCareTeam(Patient client) {
     final clientId = client.id?.trim();
     if (clientId == null || clientId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.clientIdMissingUnableToOpenCareTeam,
-          ),
-          backgroundColor: TerminalTheme.error,
-        ),
+      _showClientActionSnackBar(
+        message: AppLocalizations.of(
+          context,
+        )!.clientIdMissingUnableToOpenCareTeam,
+        isError: true,
       );
       return;
     }
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            CareTeamView(clientId: clientId, clientName: client.displayName),
+        builder: (_) => CareTeamView(
+          clientId: clientId,
+          clientName: _safeClientName(client),
+        ),
       ),
     );
   }

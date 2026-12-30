@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
-import 'package:carenest/app/features/schedule/models/shift_model.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/schedule/models/shift_model.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:flutter/material.dart';
 
 class WorkerShiftCard extends StatelessWidget {
   final ShiftModel shift;
@@ -10,93 +10,129 @@ class WorkerShiftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BauhausTheme.blockDecorationFor(context).copyWith(
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-      ),
+    final t = TerminalTheme.forContext(context);
+    final statusAccent = _statusColor(t, shift.status);
+    final stripeAccent = shift.isIrregularSil ? t.orange : statusAccent;
+    final rawClientName = (shift.clientName ?? '').trim();
+    final clientName = rawClientName.isNotEmpty
+        ? rawClientName
+        : 'Unknown Client';
+    final hours = shift.durationHours;
+    final hoursTag = hours > 0 ? '${hours.toStringAsFixed(1)}H' : null;
+    final fillChip =
+        shift.status == ShiftStatus.approved ||
+        shift.status == ShiftStatus.pending;
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: shift.isIrregularSil ? t.orange : t.line,
+      borderWidth: 1.5,
+      stripeColor: stripeAccent,
+      padding: EdgeInsets.zero,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Date & Time (Blue Background)
           Container(
-            padding: const EdgeInsets.all(12),
-            color: BauhausTheme.blue,
             width: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border(bottom: BorderSide(color: t.line, width: 1)),
+            ),
+            child: Row(
               children: [
-                Text(
-                  _formatDate(shift.startTime),
-                  style: BauhausTheme.labelStyle.copyWith(
-                    color: BauhausTheme.white,
+                Expanded(
+                  child: Text(
+                    '${_formatDate(shift.startTime)}  •  ${_formatTime(shift.startTime)} - ${_formatTime(shift.endTime)}'
+                        .toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t
+                        .mono(
+                          size: 10.5,
+                          weight: FontWeight.w700,
+                          color: t.text,
+                          letterSpacing: 0.5,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${_formatTime(shift.startTime)} - ${_formatTime(shift.endTime)}',
-                      style: BauhausTheme.subHeaderStyle.copyWith(
-                        color: BauhausTheme.white,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: const BoxDecoration(
-                        color: BauhausTheme.white,
-                      ),
-                      child: Text(
-                        shift.status.value.toUpperCase(),
-                        style: BauhausTheme.labelStyle.copyWith(
-                          color: BauhausTheme.textDark,
+                if (hoursTag != null) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    hoursTag,
+                    style: t
+                        .mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.5,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                      ),
-                    ),
-                  ],
+                  ),
+                ],
+                const SizedBox(width: 8),
+                TerminalStatusChip(
+                  label: shift.status.value.toUpperCase(),
+                  color: statusAccent,
+                  filled: fillChip,
+                  fontSize: 9.5,
                 ),
               ],
             ),
           ),
-          // Body: Client & Location
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.person,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      size: 20,
+                    TerminalMonogramTile(
+                      name: clientName,
+                      accent: statusAccent,
+                      size: 38,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      shift.clientName ?? 'Unknown Client',
-                      style: BauhausTheme.subHeaderStyle,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        'Location details unavailable', // Location string parsing needed if complex
-                        style: BauhausTheme.bodyStyle,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            clientName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.display(
+                              size: 16,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Icon(Icons.location_on, color: t.muted, size: 13),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  'Location details unavailable',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.mono(
+                                    size: 10.5,
+                                    weight: FontWeight.w500,
+                                    color: t.muted,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -108,14 +144,13 @@ class WorkerShiftCard extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
-                      vertical: 6,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: TerminalTheme.primary,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 1.5,
+                      color: t.orange.withValues(
+                        alpha: t.isLight ? 0.14 : 0.16,
                       ),
+                      border: Border.all(color: t.orange, width: 1.5),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,15 +160,18 @@ class WorkerShiftCard extends StatelessWidget {
                             Icon(
                               Icons.warning_amber_rounded,
                               size: 16,
-                              color: TerminalTheme.textDark,
+                              color: t.orange,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'IRREGULAR SIL / CRISIS STAFFING',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: TerminalTheme.textDark,
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'IRREGULAR SIL / CRISIS STAFFING',
+                                style: t.mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w800,
+                                  color: t.orange,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
                             ),
                           ],
@@ -143,9 +181,24 @@ class WorkerShiftCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             shift.crisisJustificationNotes!,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: TerminalTheme.textDark,
+                            style: t.mono(
+                              size: 10.5,
+                              weight: FontWeight.w500,
+                              color: t.text,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                        if (shift.incidentReportReference != null &&
+                            shift.incidentReportReference!.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'REF // ${shift.incidentReportReference!}',
+                            style: t.mono(
+                              size: 9.5,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.6,
                             ),
                           ),
                         ],
@@ -159,6 +212,19 @@ class WorkerShiftCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Color _statusColor(TerminalThemeContext t, ShiftStatus status) {
+    switch (status) {
+      case ShiftStatus.approved:
+        return t.lime;
+      case ShiftStatus.completed:
+        return t.cobalt;
+      case ShiftStatus.cancelled:
+        return t.error;
+      case ShiftStatus.pending:
+        return t.orange;
+    }
   }
 
   String _formatTime(DateTime dt) {

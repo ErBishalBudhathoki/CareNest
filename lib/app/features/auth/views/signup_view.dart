@@ -1,32 +1,28 @@
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/shared/widgets/alert_dialog_widget.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_liquid_animation.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/widgets/flushbar_widget.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
+/// Dark Kinetic Terminal registration screen for new CareNest operators.
 class SignUpView extends ConsumerStatefulWidget {
   final String? prefilledOrgCode;
 
   const SignUpView({super.key, this.prefilledOrgCode});
 
   @override
-  ConsumerState<SignUpView> createState() {
-    return _SignUpViewState();
-  }
+  ConsumerState<SignUpView> createState() => _SignUpViewState();
 }
 
 class _SignUpViewState extends ConsumerState<SignUpView>
-    with TickerProviderStateMixin {
-  ColorScheme get _colorScheme => Theme.of(context).colorScheme;
-
+    with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>(
     debugLabel: 'signup_scaffold_key',
   );
@@ -34,45 +30,32 @@ class _SignUpViewState extends ConsumerState<SignUpView>
     debugLabel: 'signup_form_key',
   );
 
-  // Animation controllers
-  late AnimationController _fadeController;
-  late AnimationController _slideController;
+  late AnimationController _enterController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
-  // Password visibility state
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
 
   @override
   void initState() {
     super.initState();
-
-    // Initialize animations
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
+    _enterController = AnimationController(
+      duration: TerminalTheme.hudEnter,
       vsync: this,
     );
-    _slideController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _enterController, curve: TerminalTheme.hudCurve),
     );
-
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
-
     _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-          CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
+        Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _enterController,
+            curve: TerminalTheme.hudCurve,
+          ),
         );
+    _enterController.forward();
 
-    // Start animations
-    _fadeController.forward();
-    _slideController.forward();
-
-    // Pre-fill organization code if provided
     if (widget.prefilledOrgCode != null &&
         widget.prefilledOrgCode!.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,748 +68,918 @@ class _SignUpViewState extends ConsumerState<SignUpView>
 
   @override
   void dispose() {
-    _fadeController.dispose();
-    _slideController.dispose();
+    _enterController.dispose();
     super.dispose();
+  }
+
+  ThemeData _recessedInputTheme(BuildContext context, TerminalThemeContext t) {
+    final base = Theme.of(context);
+    OutlineInputBorder border(Color color, [double width = 1.5]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return base.copyWith(
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: t.bg,
+        border: border(t.line, 1),
+        enabledBorder: border(t.line, 1),
+        focusedBorder: border(t.lime, 2),
+        errorBorder: border(t.error, 1.5),
+        focusedErrorBorder: border(t.error, 2),
+        hintStyle: t.mono(
+          size: 11.5,
+          weight: FontWeight.w500,
+          color: t.muted.withValues(alpha: 0.7),
+        ),
+        errorStyle: t.mono(size: 10.5, weight: FontWeight.w600, color: t.error),
+      ),
+    );
+  }
+
+  int _passwordStrengthScore(String password) {
+    var score = 0;
+    if (password.length >= 4) score++;
+    if (password.length >= 8) score++;
+    if (RegExp(r'[A-Z]').hasMatch(password) &&
+        RegExp(r'[0-9]').hasMatch(password)) {
+      score++;
+    }
+    if (RegExp(r'[^A-Za-z0-9]').hasMatch(password)) score++;
+    return score;
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final topInset = MediaQuery.of(context).padding.top;
-    final horizontalPadding = size.width > 600 ? 80.0 : 24.0;
-    FlushBarWidget flushBarWidget = FlushBarWidget();
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          final l10n = AppLocalizations.of(context)!;
+          final flushBarWidget = FlushBarWidget();
 
-    // Set system UI overlay style. This has to happen in build(), matching the
-    // other auth screens: Theme.of() is not allowed before initState() finishes,
-    // and calling it there threw and left the whole screen unbuilt.
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: _colorScheme.surface,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
-    );
+          // Watch the int revision counter so notifier mutations trigger rebuilds.
+          ref.watch(signupViewModelProvider);
+          final signupViewModel = ref.read(signupViewModelProvider.notifier);
+          final isLoading = signupViewModel.isLoading ?? false;
 
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: _colorScheme.surface,
-      body: NotificationListener<OverscrollIndicatorNotification>(
-        onNotification: (notification) {
-          notification.disallowIndicator();
-          return true;
-        },
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
-          ),
-          slivers: [
-            SliverAppBar(
-              pinned: true,
-              stretch: true,
-              expandedHeight: 300,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              shadowColor: Colors.transparent,
-              surfaceTintColor: Colors.transparent,
-              backgroundColor: _colorScheme.surface,
-              leading: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: BauhausIconButton(
-                  icon: Icons.arrow_back,
-                  onPressed: () => Navigator.pop(context),
-                  variant: BauhausActionVariant.neutral,
-                  isSmall: true,
+          return Scaffold(
+            key: _scaffoldKey,
+            backgroundColor: t.bg,
+            appBar: TerminalAppBar(
+              title: l10n.signupTitle,
+              centerTitle: false,
+              onBack: () => Navigator.pop(context),
+              actions: [
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(right: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: t.onPrimary, width: 1),
+                    ),
+                    child: Text(
+                      'NDIS // V4.2',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w800,
+                        color: t.onPrimary,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
                 ),
+              ],
+            ),
+            bottomNavigationBar: TerminalBottomActionBar(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Keep uppercase: false so exact label 'Create Account' is present.
+                  TerminalActionButton(
+                    label: l10n.signupTitle,
+                    uppercase: false,
+                    isLoading: isLoading,
+                    height: 48,
+                    onPressed: () =>
+                        _handleSignup(signupViewModel, flushBarWidget),
+                  ),
+                  const SizedBox(height: 10),
+                  _buildLoginLink(t, l10n),
+                ],
               ),
-              systemOverlayStyle: const SystemUiOverlayStyle(
-                statusBarColor: Colors.transparent,
-                statusBarIconBrightness: Brightness.dark,
-              ),
-              flexibleSpace: LayoutBuilder(
-                builder: (context, constraints) {
-                  final minHeight = kToolbarHeight + topInset;
-                  final maxHeight = 300 + topInset;
-                  final currentHeight = constraints.maxHeight;
-                  final bool isCollapsed = currentHeight <= minHeight + 2;
-
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Container(color: _colorScheme.surface),
-                      if (!isCollapsed)
-                        IgnorePointer(
-                          child: BauhausLiquidAnimation(
-                            height: maxHeight + 24,
-                            yOffset: maxHeight * 0.58,
+            ),
+            body: FadeTransition(
+              opacity: _fadeAnimation,
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: Form(
+                  key: _formKey,
+                  child: Theme(
+                    data: _recessedInputTheme(context, t),
+                    child: SingleChildScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildProgressHeader(t, l10n, signupViewModel),
+                              const SizedBox(height: 12),
+                              _buildPersonalInfoPanel(t, l10n, signupViewModel),
+                              const SizedBox(height: 12),
+                              _buildAccountTypePanel(t, l10n, signupViewModel),
+                              const SizedBox(height: 12),
+                              _buildSecurityPanel(t, l10n, signupViewModel),
+                            ],
                           ),
-                        ),
-                      Positioned(
-                        left: 24,
-                        right: 24,
-                        bottom: 20,
-                        child: Visibility(
-                          visible: !isCollapsed,
-                          child: _buildHeader(),
                         ),
                       ),
-                      if (isCollapsed)
-                        Positioned(
-                          top: topInset + 12,
-                          left: 72,
-                          right: 72,
-                          child: IgnorePointer(
-                            child: Container(
-                              color: _colorScheme.surface,
-                              child: Text(
-                                AppLocalizations.of(context)!.signupTitle,
-                                textAlign: TextAlign.center,
-                                style: TerminalTheme.textTheme(context)
-                                    .titleMedium
-                                    ?.copyWith(
-                                      color: _colorScheme.onSurface,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildProgressHeader(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    dynamic signupViewModel,
+  ) {
+    final model = signupViewModel.model;
+    final hasIdentity =
+        model.firstNameController.text.isNotEmpty &&
+        model.lastNameController.text.isNotEmpty &&
+        model.emailController.text.contains('@') &&
+        model.abnController.text.length == 11;
+    final hasRole = model.selectedRole.isNotEmpty;
+    final hasSecurity =
+        model.passwordController.text.length >= 8 &&
+        model.confirmPasswordController.text == model.passwordController.text;
+
+    final completedSteps = [
+      hasIdentity,
+      hasRole,
+      hasSecurity,
+    ].where((done) => done).length;
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'SYS.REG // STEP 01-03',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              Text(
+                completedSteps == 3 ? 'STATUS: COMPLETE' : 'STATUS: READY',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'NEW OPERATOR REGISTRATION',
+            style: t.display(
+              size: 20,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: -0.2,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.signupSubtitle,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: Container(height: 5, color: t.lime)),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Container(
+                  height: 5,
+                  color: hasIdentity ? t.lime : t.line,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Container(
+                  height: 5,
+                  color: hasSecurity ? t.lime : t.line,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPanelHeader({
+    required TerminalThemeContext t,
+    required String number,
+    required String title,
+    required String trailing,
+    Color? trailingColor,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(
+              '$number //',
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w800,
+                color: t.lime,
+                letterSpacing: 0.7,
+              ),
+            ),
+            const SizedBox(width: 6),
+            // Separate Text widget preserves exact localized section title for tests.
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.display(
+                  size: 13,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              trailing.toUpperCase(),
+              style: t.mono(
+                size: 9.5,
+                weight: FontWeight.w800,
+                color: trailingColor ?? t.muted,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Divider(color: t.line, height: 1, thickness: 1),
+      ],
+    );
+  }
+
+  Widget _buildPersonalInfoPanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    dynamic signupViewModel,
+  ) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildPanelHeader(
+            t: t,
+            number: '01',
+            title: l10n.personalInfoSection,
+            trailing: 'REQ',
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: BauhausTextField(
+                  controller: signupViewModel.model.firstNameController,
+                  label: l10n.firstNameHint,
+                  hintText: 'John',
+                  prefixIcon: Icon(Iconsax.user, color: t.muted, size: 17),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return l10n.firstNameRequired;
+                    }
+                    return null;
+                  },
+                  onChanged: (value) {
+                    signupViewModel.model.firstNameController.text = value;
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: BauhausTextField(
+                  controller: signupViewModel.model.lastNameController,
+                  label: l10n.lastNameHint,
+                  hintText: 'Doe',
+                  prefixIcon: Icon(Iconsax.user, color: t.muted, size: 17),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return l10n.lastNameRequired;
+                    }
+                    return null;
+                  },
+                  onChanged: (value) {
+                    signupViewModel.model.lastNameController.text = value;
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          BauhausTextField(
+            controller: signupViewModel.model.emailController,
+            label: l10n.emailLabel,
+            hintText: 'john@example.com',
+            prefixIcon: Icon(Iconsax.sms, color: t.muted, size: 17),
+            keyboardType: TextInputType.emailAddress,
+            validator: (value) {
+              if (value == null ||
+                  value.isEmpty ||
+                  !value.contains('@') ||
+                  !value.contains('.')) {
+                return l10n.emailInvalid;
+              }
+              return null;
+            },
+            onChanged: (value) {
+              signupViewModel.model.isValidEmail(value);
+            },
+          ),
+          const SizedBox(height: 14),
+          Stack(
+            children: [
+              BauhausTextField(
+                controller: signupViewModel.model.abnController,
+                label: l10n.abnHint,
+                hintText: '11 digits (numbers only)',
+                prefixIcon: Icon(Iconsax.building_4, color: t.muted, size: 17),
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(11),
+                ],
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return l10n.abnInvalid;
+                  }
+                  if (value.length != 11) {
+                    return 'ABN must be exactly 11 digits';
+                  }
+                  if (!RegExp(r'^\d{11}$').hasMatch(value)) {
+                    return 'ABN must contain only numbers';
+                  }
+                  return null;
+                },
+                onChanged: (value) {
+                  signupViewModel.model.abnController.text = value;
+                },
+              ),
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Text(
+                  'AU-NDIS',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.cobalt,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAccountTypePanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    dynamic signupViewModel,
+  ) {
+    final isAdmin = signupViewModel.model.selectedRole == 'admin';
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildPanelHeader(
+            t: t,
+            number: '02',
+            title: l10n.accountTypeSection,
+            trailing: 'ROLE',
+            trailingColor: t.lime,
+          ),
+          const SizedBox(height: 14),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildRoleCard(
+                    t: t,
+                    signupViewModel: signupViewModel,
+                    value: 'normal',
+                    levelTag: 'LVL 01',
+                    title: l10n.normalUser,
+                    subtitle: l10n.normalUserDesc,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _buildRoleCard(
+                    t: t,
+                    signupViewModel: signupViewModel,
+                    value: 'admin',
+                    levelTag: isAdmin ? 'LVL 09 // ACTIVE' : 'LVL 09',
+                    title: l10n.administrator,
+                    subtitle: l10n.administratorDesc,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (isAdmin) ...[
+            const SizedBox(height: 12),
+            _buildOrganizationCreationPanel(t, l10n, signupViewModel),
+          ],
+          const SizedBox(height: 12),
+          _buildOrganizationJoinPanel(t, l10n, signupViewModel),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoleCard({
+    required TerminalThemeContext t,
+    required dynamic signupViewModel,
+    required String value,
+    required String levelTag,
+    required String title,
+    required String subtitle,
+  }) {
+    final isSelected = signupViewModel.model.selectedRole == value;
+    final selectedBg = t.isLight
+        ? t.lime.withValues(alpha: 0.12)
+        : TerminalTheme.darkPrimaryContainer;
+
+    return Material(
+      color: isSelected ? selectedBg : t.card,
+      child: InkWell(
+        onTap: () {
+          signupViewModel.model.selectedRole = value;
+          signupViewModel.notifyListeners();
+        },
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: isSelected ? t.lime : t.line,
+              width: isSelected ? 2 : 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      levelTag,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w800,
+                        color: isSelected ? t.lime : t.muted,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: isSelected ? t.lime : t.bg,
+                      border: Border.all(
+                        color: isSelected ? t.lime : t.line,
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                style: t.display(
+                  size: 14,
+                  weight: FontWeight.w800,
+                  color: isSelected ? t.lime : t.text,
+                  letterSpacing: 0.1,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w500,
+                  color: isSelected ? t.text : t.muted,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrganizationCreationPanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    dynamic signupViewModel,
+  ) {
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.organizationSetupSection,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              Text(
+                'NESTED',
+                style: t.mono(
+                  size: 9.5,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.createNewOrg,
+                      style: t.display(
+                        size: 13,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.createNewOrgDesc,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              BauhausSwitch(
+                value: signupViewModel.model.isCreatingOrganization,
+                onChanged: (value) {
+                  signupViewModel.model.isCreatingOrganization = value;
+                  signupViewModel.notifyListeners();
+                },
+                variant: BauhausSwitchVariant.primary,
+              ),
+            ],
+          ),
+          if (signupViewModel.model.isCreatingOrganization) ...[
+            const SizedBox(height: 12),
+            BauhausTextField(
+              controller: signupViewModel.model.organizationNameController,
+              label: l10n.organizationNameHint,
+              hintText: l10n.organizationNameHint,
+              prefixIcon: Icon(Iconsax.building_4, color: t.muted, size: 17),
+              validator: (value) {
+                if (signupViewModel.model.isCreatingOrganization &&
+                    (value == null || value.isEmpty)) {
+                  return l10n.organizationNameRequired;
+                }
+                return null;
+              },
+              onChanged: (value) {
+                signupViewModel.model.organizationNameController.text = value;
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrganizationJoinPanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    dynamic signupViewModel,
+  ) {
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.joinOrgSection,
+                      style: t.display(
+                        size: 13,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.joinExistingOrgDesc,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              BauhausSwitch(
+                value: signupViewModel.model.isJoiningOrganization,
+                onChanged: (value) {
+                  signupViewModel.model.isJoiningOrganization = value;
+                  signupViewModel.notifyListeners();
+                },
+                variant: BauhausSwitchVariant.primary,
+              ),
+            ],
+          ),
+          if (signupViewModel.model.isJoiningOrganization) ...[
+            const SizedBox(height: 12),
+            BauhausTextField(
+              controller: signupViewModel.model.organizationCodeController,
+              label: l10n.organizationCodeHint,
+              hintText: 'Enter code',
+              prefixIcon: Icon(Iconsax.key, color: t.muted, size: 17),
+              validator: (value) {
+                if (signupViewModel.model.isJoiningOrganization &&
+                    (value == null || value.isEmpty)) {
+                  return l10n.organizationCodeRequired;
+                }
+                return null;
+              },
+              onChanged: (value) {
+                signupViewModel.model.organizationCodeController.text = value;
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecurityPanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    dynamic signupViewModel,
+  ) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildPanelHeader(
+            t: t,
+            number: '03',
+            title: l10n.securitySection,
+            trailing: 'ENCRYPTED',
+            trailingColor: t.orange,
+          ),
+          const SizedBox(height: 14),
+          BauhausTextField(
+            controller: signupViewModel.model.passwordController,
+            label: l10n.passwordLabel,
+            hintText: l10n.passwordMinLength,
+            prefixIcon: Icon(Iconsax.lock, color: t.muted, size: 17),
+            obscureText: !_isPasswordVisible,
+            suffixIcon: IconButton(
+              tooltip: _isPasswordVisible
+                  ? l10n.hidePassword
+                  : l10n.showPassword,
+              icon: Icon(
+                _isPasswordVisible ? Iconsax.eye : Iconsax.eye_slash,
+                color: _isPasswordVisible ? t.lime : t.muted,
+                size: 18,
+              ),
+              onPressed: () {
+                setState(() {
+                  _isPasswordVisible = !_isPasswordVisible;
+                });
+              },
+            ),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return l10n.passwordRequired;
+              }
+              if (value.length < 8) {
+                return l10n.passwordRuleMinLength;
+              }
+              if (!RegExp(r'[A-Z]').hasMatch(value)) {
+                return l10n.passwordRuleUppercase;
+              }
+              if (!RegExp(r'[0-9]').hasMatch(value)) {
+                return l10n.passwordRuleDigit;
+              }
+              if (!RegExp(r'[^A-Za-z0-9]').hasMatch(value)) {
+                return l10n.passwordRuleSpecial;
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 14),
+          BauhausTextField(
+            controller: signupViewModel.model.confirmPasswordController,
+            label: l10n.confirmPasswordHint,
+            hintText: l10n.reenterPassword,
+            prefixIcon: Icon(Iconsax.lock, color: t.muted, size: 17),
+            obscureText: !_isConfirmPasswordVisible,
+            suffixIcon: IconButton(
+              tooltip: _isConfirmPasswordVisible
+                  ? l10n.hidePassword
+                  : l10n.showPassword,
+              icon: Icon(
+                _isConfirmPasswordVisible ? Iconsax.eye : Iconsax.eye_slash,
+                color: _isConfirmPasswordVisible ? t.lime : t.muted,
+                size: 18,
+              ),
+              onPressed: () {
+                setState(() {
+                  _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                });
+              },
+            ),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return l10n.confirmPasswordRequired;
+              }
+              if (value != signupViewModel.model.passwordController.text) {
+                return l10n.passwordsDoNotMatch;
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 14),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: signupViewModel.model.passwordController,
+            builder: (context, value, _) {
+              final score = _passwordStrengthScore(value.text);
+              final label = switch (score) {
+                0 => 'STRENGTH: NONE',
+                1 || 2 => 'STRENGTH: WEAK',
+                3 => 'STRENGTH: GOOD',
+                _ => 'STRENGTH: OPTIMAL',
+              };
+              final accent = score == 0
+                  ? t.muted
+                  : (score <= 2 ? t.orange : t.lime);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'ENTROPY METER',
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        label,
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w800,
+                          color: accent,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      for (var i = 0; i < 4; i++) ...[
+                        if (i > 0) const SizedBox(width: 4),
+                        Expanded(
+                          child: Container(
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: i < score ? accent : t.bg,
+                              border: Border.all(
+                                color: i < score ? accent : t.line,
+                                width: 1,
                               ),
                             ),
                           ),
                         ),
+                      ],
                     ],
-                  );
-                },
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: SlideTransition(
-                    position: _slideAnimation,
-                    child: Consumer(
-                      builder: (context, ref, child) {
-                        // The provider's state is an int revision counter, so it
-                        // has to be watched for rebuilds and the notifier read
-                        // separately. Watching the provider returned the int
-                        // itself, and every signupViewModel.model call below
-                        // then threw, leaving the form unbuilt.
-                        ref.watch(signupViewModelProvider);
-                        final signupViewModel = ref.read(
-                          signupViewModelProvider.notifier,
-                        );
-                        return Column(
-                          children: [
-                            const SizedBox(height: 20),
-                            _buildSignupForm(signupViewModel, flushBarWidget),
-                            const SizedBox(height: 24),
-                            _buildLoginLink(),
-                            SizedBox(
-                              height:
-                                  MediaQuery.of(context).padding.bottom + 20,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Column(
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: TerminalTheme.secondary,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(color: _colorScheme.outline, width: 2),
-            boxShadow: const [],
-          ),
-          child: Icon(
-            Iconsax.user_add,
-            color: _colorScheme.onSecondary,
-            size: 36,
-          ),
-        ),
-        const SizedBox(height: 32),
-        Text(
-          AppLocalizations.of(context)!.signupTitle,
-          style: TerminalTheme.textTheme(context).headlineLarge?.copyWith(
-            color: _colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          AppLocalizations.of(context)!.signupSubtitle,
-          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-            color: _colorScheme.onSurface,
-            fontWeight: FontWeight.w400,
-            height: 1.4,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSignupForm(
-    dynamic signupViewModel,
-    FlushBarWidget flushBarWidget,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BauhausDesign.cardDecorationFor(context),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildPersonalInfo(signupViewModel),
-            const SizedBox(height: 24),
-            _buildRoleSelection(signupViewModel),
-            const SizedBox(height: 24),
-            if (signupViewModel.model.selectedRole == 'admin') ...[
-              _buildOrganizationCreation(signupViewModel),
-              const SizedBox(height: 20),
-            ],
-            _buildOrganizationJoin(signupViewModel),
-            const SizedBox(height: 24),
-            _buildPasswordSection(signupViewModel),
-            const SizedBox(height: 32),
-            _buildSignupButton(signupViewModel, flushBarWidget),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPersonalInfo(dynamic signupViewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.personalInfoSection,
-          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: BauhausTextField(
-                controller: signupViewModel.model.firstNameController,
-                label: AppLocalizations.of(context)!.firstNameHint,
-                hintText: 'John',
-                prefixIcon: Icon(
-                  Iconsax.user,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return AppLocalizations.of(context)!.firstNameRequired;
-                  }
-                  return null;
-                },
-                onChanged: (value) {
-                  signupViewModel.model.firstNameController.text = value;
-                },
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: BauhausTextField(
-                controller: signupViewModel.model.lastNameController,
-                label: AppLocalizations.of(context)!.lastNameHint,
-                hintText: 'Doe',
-                prefixIcon: Icon(
-                  Iconsax.user,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return AppLocalizations.of(context)!.lastNameRequired;
-                  }
-                  return null;
-                },
-                onChanged: (value) {
-                  signupViewModel.model.lastNameController.text = value;
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        BauhausTextField(
-          controller: signupViewModel.model.emailController,
-          label: AppLocalizations.of(context)!.emailLabel,
-          hintText: 'john@example.com',
-          prefixIcon: Icon(
-            Iconsax.sms,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          keyboardType: TextInputType.emailAddress,
-          validator: (value) {
-            if (value == null ||
-                value.isEmpty ||
-                !value.contains('@') ||
-                !value.contains('.')) {
-              return AppLocalizations.of(context)!.emailInvalid;
-            }
-            return null;
-          },
-          onChanged: (value) {
-            signupViewModel.model.isValidEmail(value);
-          },
-        ),
-        const SizedBox(height: 20),
-        BauhausTextField(
-          controller: signupViewModel.model.abnController,
-          label: AppLocalizations.of(context)!.abnHint,
-          hintText: '11 digits (numbers only)',
-          prefixIcon: Icon(
-            Iconsax.building_4,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(11),
-          ],
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return AppLocalizations.of(context)!.abnInvalid;
-            }
-            if (value.length != 11) {
-              return 'ABN must be exactly 11 digits';
-            }
-            if (!RegExp(r'^\d{11}$').hasMatch(value)) {
-              return 'ABN must contain only numbers';
-            }
-            return null;
-          },
-          onChanged: (value) {
-            signupViewModel.model.abnController.text = value;
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRoleSelection(dynamic signupViewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.accountTypeSection,
-          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 16),
-        BauhausCard(
-          backgroundColor: _colorScheme.surface,
-          borderColor: TerminalTheme.primary.withValues(alpha: 0.2),
-          padding: EdgeInsets.zero,
-          child: RadioGroup<String>(
-            groupValue: signupViewModel.model.selectedRole,
-            onChanged: (newValue) {
-              signupViewModel.model.selectedRole = newValue!;
-              signupViewModel.notifyListeners();
-            },
-            child: Column(
-              children: [
-                _buildRoleOption(
-                  signupViewModel,
-                  'normal',
-                  AppLocalizations.of(context)!.normalUser,
-                  AppLocalizations.of(context)!.normalUserDesc,
-                  Iconsax.user,
-                ),
-                Container(
-                  height: 1,
-                  color: _colorScheme.outline.withValues(alpha: 0.1),
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                ),
-                _buildRoleOption(
-                  signupViewModel,
-                  'admin',
-                  AppLocalizations.of(context)!.administrator,
-                  AppLocalizations.of(context)!.administratorDesc,
-                  Iconsax.crown,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRoleOption(
-    dynamic signupViewModel,
-    String value,
-    String title,
-    String subtitle,
-    IconData icon,
-  ) {
-    final isSelected = signupViewModel.model.selectedRole == value;
-    return InkWell(
-      onTap: () {
-        signupViewModel.model.selectedRole = value;
-        signupViewModel.notifyListeners();
-      },
-      borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? TerminalTheme.primary.withValues(alpha: 0.1)
-                    : _colorScheme.onSurface.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              ),
-              child: Icon(
-                icon,
-                color: isSelected
-                    ? TerminalTheme.primary
-                    : _colorScheme.onSurface.withValues(alpha: 0.5),
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TerminalTheme.textTheme(context).bodyLarge
-                        ?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: _colorScheme.onSurface,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TerminalTheme.textTheme(
-                      context,
-                    ).bodySmall?.copyWith(color: _colorScheme.onSurfaceVariant),
                   ),
                 ],
-              ),
-            ),
-            Radio<String>(value: value, activeColor: TerminalTheme.primary),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOrganizationCreation(dynamic signupViewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.organizationSetupSection,
-          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 16),
-        BauhausCard(
-          backgroundColor: _colorScheme.surface,
-          borderColor: TerminalTheme.secondary.withValues(alpha: 0.2),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Iconsax.building,
-                    color: TerminalTheme.secondary,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.createNewOrg,
-                          style: TerminalTheme.textTheme(context).bodyLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: _colorScheme.onSurface,
-                              ),
-                        ),
-                        Text(
-                          AppLocalizations.of(context)!.createNewOrgDesc,
-                          style: TerminalTheme.textTheme(context).bodySmall
-                              ?.copyWith(color: _colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  BauhausSwitch(
-                    value: signupViewModel.model.isCreatingOrganization,
-                    onChanged: (value) {
-                      signupViewModel.model.isCreatingOrganization = value;
-                      signupViewModel.notifyListeners();
-                    },
-                    variant: BauhausSwitchVariant.secondary,
-                  ),
-                ],
-              ),
-              if (signupViewModel.model.isCreatingOrganization) ...[
-                const SizedBox(height: 16),
-                BauhausTextField(
-                  controller: signupViewModel.model.organizationNameController,
-                  label: AppLocalizations.of(context)!.organizationNameHint,
-                  hintText: AppLocalizations.of(context)!.organizationNameHint,
-                  prefixIcon: Icon(
-                    Iconsax.building_4,
-                    color: _colorScheme.onSurfaceVariant,
-                  ),
-                  validator: (value) {
-                    if (signupViewModel.model.isCreatingOrganization &&
-                        (value == null || value.isEmpty)) {
-                      return AppLocalizations.of(
-                        context,
-                      )!.organizationNameRequired;
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    signupViewModel.model.organizationNameController.text =
-                        value;
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildOrganizationJoin(dynamic signupViewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.joinOrgSection,
-          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 16),
-        BauhausCard(
-          backgroundColor: _colorScheme.surface,
-          borderColor: _colorScheme.outline.withValues(alpha: 0.2),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Icon(Iconsax.people, color: _colorScheme.onSurface, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.joinExistingOrg,
-                          style: TerminalTheme.textTheme(context).bodyLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: _colorScheme.onSurface,
-                              ),
-                        ),
-                        Text(
-                          AppLocalizations.of(context)!.joinExistingOrgDesc,
-                          style: TerminalTheme.textTheme(context).bodySmall
-                              ?.copyWith(color: _colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  BauhausSwitch(
-                    value: signupViewModel.model.isJoiningOrganization,
-                    onChanged: (value) {
-                      signupViewModel.model.isJoiningOrganization = value;
-                      signupViewModel.notifyListeners();
-                    },
-                    variant: BauhausSwitchVariant.neutral,
-                  ),
-                ],
-              ),
-              if (signupViewModel.model.isJoiningOrganization) ...[
-                const SizedBox(height: 16),
-                BauhausTextField(
-                  controller: signupViewModel.model.organizationCodeController,
-                  label: AppLocalizations.of(context)!.organizationCodeHint,
-                  hintText: 'Enter code',
-                  prefixIcon: Icon(
-                    Iconsax.key,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  validator: (value) {
-                    if (signupViewModel.model.isJoiningOrganization &&
-                        (value == null || value.isEmpty)) {
-                      return AppLocalizations.of(
-                        context,
-                      )!.organizationCodeRequired;
-                    }
-                    return null;
-                  },
-                  onChanged: (value) {
-                    signupViewModel.model.organizationCodeController.text =
-                        value;
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPasswordSection(dynamic signupViewModel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.securitySection,
-          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 16),
-        BauhausTextField(
-          controller: signupViewModel.model.passwordController,
-          label: AppLocalizations.of(context)!.passwordLabel,
-          hintText: AppLocalizations.of(context)!.passwordMinLength,
-          prefixIcon: Icon(
-            Iconsax.lock,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          obscureText: !_isPasswordVisible,
-          suffixIcon: IconButton(
-            tooltip: _isPasswordVisible
-                ? AppLocalizations.of(context)!.hidePassword
-                : AppLocalizations.of(context)!.showPassword,
-            icon: Icon(
-              _isPasswordVisible ? Iconsax.eye : Iconsax.eye_slash,
-              color: _colorScheme.onSurfaceVariant,
-            ),
-            onPressed: () {
-              setState(() {
-                _isPasswordVisible = !_isPasswordVisible;
-              });
+              );
             },
           ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return AppLocalizations.of(context)!.passwordRequired;
-            }
-            // Matches the backend policy (8+ characters, uppercase, number)
-            // and the reset-password screen, so a password accepted here is
-            // never rejected by the server afterwards.
-            if (value.length < 8) {
-              return AppLocalizations.of(context)!.passwordRuleMinLength;
-            }
-            if (!RegExp(r'[A-Z]').hasMatch(value)) {
-              return AppLocalizations.of(context)!.passwordRuleUppercase;
-            }
-            if (!RegExp(r'[0-9]').hasMatch(value)) {
-              return AppLocalizations.of(context)!.passwordRuleDigit;
-            }
-            if (!RegExp(r'[^A-Za-z0-9]').hasMatch(value)) {
-              return AppLocalizations.of(context)!.passwordRuleSpecial;
-            }
-            return null;
-          },
-        ),
-        const SizedBox(height: 20),
-        BauhausTextField(
-          controller: signupViewModel.model.confirmPasswordController,
-          label: AppLocalizations.of(context)!.confirmPasswordHint,
-          hintText: AppLocalizations.of(context)!.reenterPassword,
-          prefixIcon: Icon(
-            Iconsax.lock,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          obscureText: !_isConfirmPasswordVisible,
-          suffixIcon: IconButton(
-            tooltip: _isConfirmPasswordVisible
-                ? AppLocalizations.of(context)!.hidePassword
-                : AppLocalizations.of(context)!.showPassword,
-            icon: Icon(
-              _isConfirmPasswordVisible ? Iconsax.eye : Iconsax.eye_slash,
-              color: _colorScheme.onSurfaceVariant,
-            ),
-            onPressed: () {
-              setState(() {
-                _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
-              });
-            },
-          ),
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return AppLocalizations.of(context)!.confirmPasswordRequired;
-            }
-            if (value != signupViewModel.model.passwordController.text) {
-              return AppLocalizations.of(context)!.passwordsDoNotMatch;
-            }
-            return null;
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSignupButton(
-    dynamic signupViewModel,
-    FlushBarWidget flushBarWidget,
-  ) {
-    return Center(
-      child: Consumer(
-        builder: (context, ref, child) {
-          final isLoading = signupViewModel.isLoading ?? false;
-          return BauhausActionButton(
-            text: AppLocalizations.of(context)!.signupTitle,
-            variant:
-                BauhausActionVariant.secondary, // Uses secondary color (purple)
-            isLoading: isLoading,
-            icon: Iconsax.user_add,
-            backgroundColor: TerminalTheme.secondary,
-            textColor: _colorScheme.onSecondary,
-            onPressed: () => _handleSignup(signupViewModel, flushBarWidget),
-          );
-        },
+        ],
       ),
     );
   }
@@ -855,9 +1008,6 @@ class _SignUpViewState extends ConsumerState<SignUpView>
 
             Future.delayed(const Duration(milliseconds: 1200), () {
               if (!mounted) return;
-              // Only close the signup screen itself. A blind second pop used to
-              // remove the login screen underneath and strand the new account
-              // on an empty stack when a rebuild shifted the timing.
               if (ModalRoute.of(context) != signupRoute) return;
               Navigator.of(context).pop();
             });
@@ -874,44 +1024,46 @@ class _SignUpViewState extends ConsumerState<SignUpView>
           debugPrint("Stack trace: $stackTrace");
           if (!mounted) return;
           Navigator.pop(context);
+          final l10n = AppLocalizations.of(context)!;
+          final t = TerminalTheme.forContext(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                AppLocalizations.of(context)!.anErrorOccurredTryAgain,
-              ),
-              backgroundColor: TerminalTheme.error,
+              content: Text(l10n.anErrorOccurredTryAgain),
+              backgroundColor: t.error,
             ),
           );
         }
       } else {
+        final l10n = AppLocalizations.of(context)!;
+        final t = TerminalTheme.forContext(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.pleaseFillAllFields),
-            backgroundColor: TerminalTheme.warning,
+            content: Text(l10n.pleaseFillAllFields),
+            backgroundColor: t.warning,
           ),
         );
       }
     }
   }
 
-  Widget _buildLoginLink() {
+  Widget _buildLoginLink(TerminalThemeContext t, AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          AppLocalizations.of(context)!.alreadyHaveAccount,
-          style: TerminalTheme.textTheme(
-            context,
-          ).bodyMedium?.copyWith(color: _colorScheme.onSurface),
+          l10n.alreadyHaveAccount,
+          style: t.mono(size: 10.5, weight: FontWeight.w600, color: t.muted),
         ),
         const SizedBox(width: 6),
         GestureDetector(
           onTap: () => Navigator.pop(context),
           child: Text(
-            AppLocalizations.of(context)!.loginLink,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: TerminalTheme.primary,
-              fontWeight: FontWeight.w600,
+            l10n.loginLink.toUpperCase(),
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w800,
+              color: t.lime,
+              letterSpacing: 0.6,
               decoration: TextDecoration.underline,
             ),
           ),

@@ -73,7 +73,8 @@ const _expectedImageCircles = <String, int>{
   'lib/app/features/employee_tracking/widgets/employee_status_card.dart': 2,
   'lib/app/features/organization/views/organization_edit_view.dart': 1,
   'lib/app/features/organization/views/organization_details_view.dart': 3,
-  'lib/app/features/photo/views/photo_upload_view.dart': 2,
+  // Rebuilt onto the Dark Kinetic Terminal design: image frame is now sharp 0px.
+  'lib/app/features/photo/views/photo_upload_view.dart': 0,
   'lib/app/features/settings/widgets/bauhaus_settings_widgets.dart': 1,
   'lib/app/features/client_portal/views/client_appointment_detail_view.dart': 0,
 };

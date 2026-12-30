@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/features/communication/models/communication_models.dart';
 import 'package:carenest/app/features/communication/viewmodels/communication_viewmodel.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class CommunicationHubDashboard extends ConsumerStatefulWidget {
+class CommunicationHubDashboard extends StatelessWidget {
   final String? userId;
   final String? organizationId;
   final String? currentUserId;
@@ -20,12 +19,36 @@ class CommunicationHubDashboard extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<CommunicationHubDashboard> createState() =>
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: _CommunicationHubDashboardBody(
+        userId: userId,
+        organizationId: organizationId,
+        currentUserId: currentUserId,
+      ),
+    );
+  }
+}
+
+class _CommunicationHubDashboardBody extends ConsumerStatefulWidget {
+  final String? userId;
+  final String? organizationId;
+  final String? currentUserId;
+
+  const _CommunicationHubDashboardBody({
+    this.userId,
+    this.organizationId,
+    this.currentUserId,
+  });
+
+  @override
+  ConsumerState<_CommunicationHubDashboardBody> createState() =>
       _CommunicationHubDashboardState();
 }
 
 class _CommunicationHubDashboardState
-    extends ConsumerState<CommunicationHubDashboard> {
+    extends ConsumerState<_CommunicationHubDashboardBody> {
   int _selectedTab = 0;
   String _selectedChannel = 'SMS';
   String _selectedGroup = 'All Workers';
@@ -73,744 +96,763 @@ class _CommunicationHubDashboardState
     super.dispose();
   }
 
+  OutlineInputBorder _inputBorder(Color color, [double width = 1.5]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: color, width: width),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(communicationViewModelProvider);
+    final currentUserId = widget.currentUserId ?? '';
+    final unreadTotal = state.conversations.fold<int>(
+      0,
+      (sum, c) => sum + c.unreadCount,
+    );
+    final activeBroadcastCount = state.activeBroadcasts
+        .where((b) => !b.acknowledgments.contains(currentUserId))
+        .length;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'COMMUNICATION HUB',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'COMMUNICATION HUB',
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  border: Border.all(color: t.onPrimary, width: 1.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(width: 6, height: 6, color: t.onPrimary),
+                    const SizedBox(width: 5),
+                    Text(
+                      'LIVE',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: t.onPrimary,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+        ],
       ),
       body: Column(
         children: [
-          // Tab Selector
-          Container(
-            color: Theme.of(context).colorScheme.surface,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth < 520) {
-                  return SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      children: [
-                        _buildCompactTab('INBOX', 0),
-                        const SizedBox(width: 8),
-                        _buildCompactTab('COMPOSE', 1),
-                        const SizedBox(width: 8),
-                        _buildCompactTab('BROADCAST', 2),
-                      ],
-                    ),
-                  );
-                }
-
-                return Row(
-                  children: [
-                    _buildTab('INBOX', 0),
-                    _buildTab('COMPOSE', 1),
-                    _buildTab('BROADCAST', 2),
-                  ],
-                );
-              },
+          // KPI telemetry strip
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'UNREAD',
+                    value: '$unreadTotal',
+                    accent: unreadTotal > 0 ? t.lime : t.line,
+                    valueColor: unreadTotal > 0 ? t.lime : t.text,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'THREADS',
+                    value: '${state.conversations.length}',
+                    accent: t.line,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalKpiTile(
+                    label: 'BROADCASTS',
+                    value: '$activeBroadcastCount',
+                    accent: activeBroadcastCount > 0 ? t.orange : t.line,
+                    valueColor: activeBroadcastCount > 0 ? t.orange : t.text,
+                  ),
+                ),
+              ],
             ),
           ),
+          // Tab selector
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TerminalFilterBar(
+              labels: const ['INBOX', 'COMPOSE', 'BROADCAST'],
+              selectedIndex: _selectedTab,
+              onSelected: (index) => setState(() => _selectedTab = index),
+            ),
+          ),
+          const SizedBox(height: 4),
           // Content
           Expanded(
             child: _selectedTab == 0
-                ? _buildInboxTab(state)
+                ? _buildInboxTab(t, state)
                 : _selectedTab == 1
-                ? _buildComposeTab(state)
-                : _buildBroadcastTab(state),
+                ? _buildComposeTab(t, state)
+                : _buildBroadcastTab(t, state),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTab(String label, int index) {
-    final isSelected = _selectedTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedTab = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? TerminalTheme.secondary
-                : Theme.of(context).colorScheme.surface,
-            border: Border(
-              bottom: BorderSide(
-                color: isSelected
-                    ? TerminalTheme.secondary
-                    : Theme.of(context).colorScheme.outline,
-                width: isSelected ? 4 : 2,
-              ),
-              right: index < 2
-                  ? BorderSide(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    )
-                  : BorderSide.none,
-            ),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: isSelected
-                  ? Theme.of(context).colorScheme.onSecondary
-                  : Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.7),
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.2,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCompactTab(String label, int index) {
-    final isSelected = _selectedTab == index;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedTab = index),
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 120),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? TerminalTheme.secondary
-              : Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-            color: isSelected
-                ? Theme.of(context).colorScheme.onSecondary
-                : Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.1,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInboxTab(CommunicationState state) {
+  Widget _buildInboxTab(TerminalThemeContext t, CommunicationState state) {
     if (state.isLoading) {
-      return const Center(child: BauhausLoadingState());
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
 
     if (state.conversations.isEmpty) {
-      return const Center(
-        child: BauhausEmptyState(
-          title: 'No Conversations',
-          message: 'You have no conversations yet',
-          icon: Icons.inbox_outlined,
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: TerminalPanel(
+            stripeColor: t.line,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.inbox_outlined, color: t.muted, size: 38),
+                const SizedBox(height: 12),
+                Text(
+                  'NO CONVERSATIONS',
+                  style: t.display(
+                    size: 15,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'You have no conversations yet',
+                  textAlign: TextAlign.center,
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(24),
-      itemCount: state.conversations.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final conversation = state.conversations[index];
-        return BauhausCard(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            leading: Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                // Opaque fill: a translucent one lets the opaque zero-blur
-                // black `shadowHardXs` bleed through and render the tile black.
-                color: Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                boxShadow: const [],
-              ),
-              child: const Icon(
-                Icons.person_outline,
-                color: TerminalTheme.secondary,
-                size: 28,
-              ),
-            ),
-            title: Text(
-              conversation.participantName,
-              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            subtitle: Text(
-              conversation.lastMessage,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: conversation.unreadCount > 0
-                ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.primary,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Text(
-                      '${conversation.unreadCount}',
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                  )
-                : Icon(
-                    Icons.chevron_right,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-            onTap: () {
-              ref
-                  .read(communicationViewModelProvider.notifier)
-                  .loadMessages(conversation.conversationId);
-              _showConversationDialog(context, conversation.participantName);
-            },
-          ),
-        );
-      },
+    final unreadCount = state.conversations
+        .where((c) => c.unreadCount > 0)
+        .length;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        TerminalSectionBar(
+          title: 'ACTIVE THREADS',
+          trailing: '$unreadCount PRIORITY',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 12),
+        for (var i = 0; i < state.conversations.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          _buildConversationTile(t, state.conversations[i]),
+        ],
+      ],
     );
   }
 
-  Widget _buildComposeTab(CommunicationState state) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(title: 'NEW MESSAGE'),
-          const SizedBox(height: 16),
-          // Channel selector
-          BauhausCard(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
+  Widget _buildConversationTile(
+    TerminalThemeContext t,
+    Conversation conversation,
+  ) {
+    final bool hasUnread = conversation.unreadCount > 0;
+    final String participantName = conversation.participantName;
+    final String lastMessage = conversation.lastMessage;
+
+    return InkWell(
+      onTap: () {
+        ref
+            .read(communicationViewModelProvider.notifier)
+            .loadMessages(conversation.conversationId);
+        _showConversationDialog(context, participantName);
+      },
+      child: TerminalPanel(
+        borderColor: hasUnread ? t.lime : t.line,
+        stripeColor: hasUnread ? t.lime : t.line,
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            TerminalMonogramTile(
+              name: participantName,
+              accent: hasUnread ? t.lime : t.muted,
+              size: 42,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BauhausSectionHeader(title: 'CHANNEL'),
-                  const SizedBox(height: 12),
                   Row(
-                    children: ['In-App', 'SMS', 'Email'].map((ch) {
-                      final sel = _selectedChannel == ch;
-                      return Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _selectedChannel = ch),
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              color: sel
-                                  ? TerminalTheme.secondary
-                                  : Theme.of(
-                                      context,
-                                    ).colorScheme.surfaceContainer,
-                              border: Border.all(
-                                color: sel
-                                    ? TerminalTheme.secondary
-                                    : Theme.of(context).colorScheme.outline,
-                                width: 2,
-                              ),
-                              boxShadow: sel
-                                  ? const [BauhausDesign.shadowHardSm]
-                                  : [],
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              ch,
-                              style: TerminalTheme.textTheme(context)
-                                  .labelSmall
-                                  ?.copyWith(
-                                    color: sel
-                                        ? Theme.of(context).colorScheme.surface
-                                        : Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.2,
-                                  ),
-                            ),
+                    children: [
+                      Expanded(
+                        child: Text(
+                          participantName.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.display(
+                            size: 14,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.3,
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 24),
-                  if (_selectedChannel == 'SMS') ...[
-                    BauhausSectionHeader(title: 'RECIPIENT PHONE'),
-                    const SizedBox(height: 8),
-                    BauhausTextField(
-                      controller: _phoneController,
-                      label: 'Phone Number',
-                      hintText: '+61 4XX XXX XXX',
-                      keyboardType: TextInputType.phone,
-                    ),
-                    const SizedBox(height: 16),
-                  ] else if (_selectedChannel == 'Email') ...[
-                    BauhausSectionHeader(title: 'RECIPIENT EMAIL'),
-                    const SizedBox(height: 8),
-                    BauhausTextField(
-                      controller: _emailController,
-                      label: 'Email Address',
-                      hintText: 'employee@example.com',
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                    const SizedBox(height: 8),
-                    BauhausTextField(
-                      controller: _subjectController,
-                      label: 'Subject',
-                      hintText: 'Message subject...',
-                    ),
-                    const SizedBox(height: 16),
-                  ] else ...[
-                    BauhausSectionHeader(title: 'RECIPIENT'),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceContainer,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                          width: 2,
-                        ),
                       ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: _selectedGroup,
-                          dropdownColor: Theme.of(context).colorScheme.surface,
-                          items:
-                              [
-                                    'All Workers',
-                                    'Active Workers',
-                                    'Managers',
-                                    'Clients',
-                                  ]
-                                  .map(
-                                    (g) => DropdownMenuItem(
-                                      value: g,
-                                      child: Text(
-                                        g,
-                                        style: TerminalTheme.textTheme(
-                                          context,
-                                        ).bodyMedium,
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (v) {
-                            if (v != null) setState(() => _selectedGroup = v);
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  BauhausTextField(
-                    controller: _messageController,
-                    label: 'Message',
-                    hintText: _selectedChannel == 'SMS'
-                        ? 'Type SMS (160 chars)...'
-                        : _selectedChannel == 'Email'
-                        ? 'Type email body...'
-                        : 'Type your in-app message...',
-                    maxLines: _selectedChannel == 'Email' ? 8 : 4,
+                      const SizedBox(width: 8),
+                      if (hasUnread)
+                        TerminalStatusChip(
+                          label: '${conversation.unreadCount}',
+                          color: t.lime,
+                          filled: true,
+                          fontSize: 10,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                        )
+                      else
+                        Icon(Icons.chevron_right, color: t.muted, size: 18),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: BauhausActionButton(
-                      onPressed: state.isSending
-                          ? null
-                          : () async {
-                              final message = _messageController.text.trim();
-                              if (message.isEmpty) return;
-
-                              if (_selectedChannel == 'SMS') {
-                                final phone = _phoneController.text.trim();
-                                if (phone.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Please enter a phone number',
-                                      ),
-                                      backgroundColor: TerminalTheme.error,
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                // Launch SMS intent
-                                final Uri smsUri = Uri(
-                                  scheme: 'sms',
-                                  path: phone,
-                                  queryParameters: <String, String>{
-                                    'body': message,
-                                  },
-                                );
-
-                                try {
-                                  if (await canLaunchUrl(smsUri)) {
-                                    await launchUrl(smsUri);
-                                  } else {
-                                    throw 'Could not launch SMS app';
-                                  }
-                                } catch (e) {
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Error launching SMS app: $e',
-                                        ),
-                                        backgroundColor: TerminalTheme.error,
-                                      ),
-                                    );
-                                  }
-                                  return; // Don't log if we couldn't even launch it
-                                }
-                              } else if (_selectedChannel == 'Email') {
-                                final email = _emailController.text.trim();
-                                final subject = _subjectController.text.trim();
-                                if (email.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Please enter an email address',
-                                      ),
-                                      backgroundColor: TerminalTheme.error,
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                final Uri emailUri = Uri(
-                                  scheme: 'mailto',
-                                  path: email,
-                                  query:
-                                      'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(message)}',
-                                );
-
-                                try {
-                                  if (await canLaunchUrl(emailUri)) {
-                                    await launchUrl(emailUri);
-                                  }
-                                } catch (e) {
-                                  // Proceed to log failure or success anyway
-                                }
-                              }
-
-                              // Log to backend
-                              final success = await ref
-                                  .read(communicationViewModelProvider.notifier)
-                                  .sendMessage({
-                                    'userId': widget.userId,
-                                    'message': message,
-                                    'channel': _selectedChannel,
-                                    'group': _selectedChannel == 'In-App'
-                                        ? _selectedGroup
-                                        : (_selectedChannel == 'SMS'
-                                              ? _phoneController.text
-                                              : _emailController.text),
-                                    'timestamp': DateTime.now()
-                                        .toIso8601String(),
-                                  });
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      success
-                                          ? '$_selectedChannel sent and logged!'
-                                          : 'Logged offline/Failed to log',
-                                    ),
-                                    backgroundColor: success
-                                        ? TerminalTheme.success
-                                        : TerminalTheme.warning,
-                                  ),
-                                );
-                                if (success) _messageController.clear();
-                              }
-                            },
-                      text: state.isSending
-                          ? 'SENDING...'
-                          : 'SEND $_selectedChannel',
-                      icon: _selectedChannel == 'SMS'
-                          ? Icons.sms
-                          : _selectedChannel == 'Email'
-                          ? Icons.email
-                          : Icons.send,
-                      isFullWidth: true,
+                  const SizedBox(height: 5),
+                  Text(
+                    lastMessage,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w500,
+                      color: t.muted,
+                      height: 1.35,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          // Templates
-          if (state.templates.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            BauhausSectionHeader(title: 'MESSAGE TEMPLATES'),
-            const SizedBox(height: 16),
-            ...state.templates.map(
-              (t) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: BauhausCard(
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.description_outlined,
-                      color: TerminalTheme.warning,
-                    ),
-                    title: Text(
-                      t.name,
-                      style: TerminalTheme.textTheme(
-                        context,
-                      ).titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      t.content,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: BauhausIconButton(
-                      icon: Icons.add_circle_outline,
-                      onPressed: () =>
-                          setState(() => _messageController.text = t.content),
-                      variant: BauhausActionVariant.primary,
-                      isSmall: true,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildBroadcastTab(CommunicationState state) {
-    final currentUserId = widget.currentUserId ?? '';
-    final active = state.activeBroadcasts
-        .where((b) => !b.acknowledgments.contains(currentUserId))
-        .toList();
-    final hasActive = active.isNotEmpty;
-    final colorScheme = Theme.of(context).colorScheme;
-    final bannerForeground = hasActive
-        ? colorScheme.onSecondary
-        : colorScheme.onInverseSurface;
+  Widget _buildComposeTab(TerminalThemeContext t, CommunicationState state) {
+    final channels = ['In-App', 'SMS', 'Email'];
+    final selectedChannelIndex = channels.indexOf(_selectedChannel);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Active Broadcasts Banner ──
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                color: hasActive
-                    ? colorScheme.secondary
-                    : colorScheme.inverseSurface,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+          TerminalSectionBar(title: 'NEW MESSAGE', accent: t.lime),
+          const SizedBox(height: 12),
+          TerminalPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CHANNEL',
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.8,
+                  ),
                 ),
+                const SizedBox(height: 8),
+                TerminalFilterBar(
+                  labels: channels,
+                  selectedIndex: selectedChannelIndex < 0
+                      ? 1
+                      : selectedChannelIndex,
+                  onSelected: (index) =>
+                      setState(() => _selectedChannel = channels[index]),
+                ),
+                const SizedBox(height: 18),
+                if (_selectedChannel == 'SMS') ...[
+                  Text(
+                    'RECIPIENT PHONE',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w800,
+                      color: t.muted,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    style: t.mono(
+                      size: 12.5,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Phone Number',
+                      hintText: '+61 4XX XXX XXX',
+                      filled: true,
+                      fillColor: t.bg,
+                      border: _inputBorder(t.line),
+                      enabledBorder: _inputBorder(t.line),
+                      focusedBorder: _inputBorder(t.lime, 2),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ] else if (_selectedChannel == 'Email') ...[
+                  Text(
+                    'RECIPIENT EMAIL',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w800,
+                      color: t.muted,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    style: t.mono(
+                      size: 12.5,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Email Address',
+                      hintText: 'employee@example.com',
+                      filled: true,
+                      fillColor: t.bg,
+                      border: _inputBorder(t.line),
+                      enabledBorder: _inputBorder(t.line),
+                      focusedBorder: _inputBorder(t.lime, 2),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _subjectController,
+                    style: t.mono(
+                      size: 12.5,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Subject',
+                      hintText: 'Message subject...',
+                      filled: true,
+                      fillColor: t.bg,
+                      border: _inputBorder(t.line),
+                      enabledBorder: _inputBorder(t.line),
+                      focusedBorder: _inputBorder(t.lime, 2),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ] else ...[
+                  Text(
+                    'RECIPIENT',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w800,
+                      color: t.muted,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: t.bg,
+                      border: Border.all(color: t.line, width: 1.5),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        value: _selectedGroup,
+                        dropdownColor: t.panel,
+                        style: t.mono(
+                          size: 12.5,
+                          weight: FontWeight.w600,
+                          color: t.text,
+                        ),
+                        items:
+                            [
+                                  'All Workers',
+                                  'Active Workers',
+                                  'Managers',
+                                  'Clients',
+                                ]
+                                .map(
+                                  (g) => DropdownMenuItem(
+                                    value: g,
+                                    child: Text(g),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged: (v) {
+                          if (v != null) setState(() => _selectedGroup = v);
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                TextField(
+                  controller: _messageController,
+                  maxLines: _selectedChannel == 'Email' ? 8 : 4,
+                  style: t.mono(
+                    size: 12.5,
+                    weight: FontWeight.w500,
+                    color: t.text,
+                    height: 1.4,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Message',
+                    hintText: _selectedChannel == 'SMS'
+                        ? 'Type SMS (160 chars)...'
+                        : _selectedChannel == 'Email'
+                        ? 'Type email body...'
+                        : 'Type your in-app message...',
+                    filled: true,
+                    fillColor: t.bg,
+                    border: _inputBorder(t.line),
+                    enabledBorder: _inputBorder(t.line),
+                    focusedBorder: _inputBorder(t.lime, 2),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                TerminalActionButton(
+                  onPressed: state.isSending ? null : () => _sendMessage(),
+                  isLoading: state.isSending,
+                  label: state.isSending
+                      ? 'SENDING...'
+                      : 'SEND $_selectedChannel',
+                  icon: _selectedChannel == 'SMS'
+                      ? Icons.sms
+                      : _selectedChannel == 'Email'
+                      ? Icons.email
+                      : Icons.send,
+                ),
+              ],
+            ),
+          ),
+          // Templates
+          if (state.templates.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            TerminalSectionBar(
+              title: 'MESSAGE TEMPLATES',
+              trailing: '${state.templates.length} READY',
+              accent: t.orange,
+            ),
+            const SizedBox(height: 12),
+            for (var i = 0; i < state.templates.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              TerminalPanel(
+                stripeColor: t.orange,
+                padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    Icon(
-                      hasActive ? Icons.campaign : Icons.campaign_outlined,
-                      color: bannerForeground,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      hasActive
-                          ? 'ACTIVE BROADCASTS  ·  ${active.length}'
-                          : 'BROADCAST CHANNEL',
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: bannerForeground,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.5,
+                    Icon(Icons.description_outlined, color: t.orange, size: 20),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            state.templates[i].name.toUpperCase(),
+                            style: t.display(
+                              size: 13,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
                           ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      icon: Icon(
-                        Icons.refresh,
-                        color: bannerForeground,
-                        size: 16,
+                          const SizedBox(height: 3),
+                          Text(
+                            state.templates[i].content,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: t.muted,
+                            ),
+                          ),
+                        ],
                       ),
-                      onPressed: () {
-                        if (widget.organizationId != null) {
-                          ref
-                              .read(communicationViewModelProvider.notifier)
-                              .loadActiveBroadcasts(widget.organizationId!);
-                        }
-                      },
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
                     ),
-                  ],
-                ),
-              ),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: hasActive
-                      ? colorScheme.secondaryContainer
-                      : colorScheme.surfaceContainer,
-                  border: Border.all(
-                    color: hasActive
-                        ? TerminalTheme.secondary
-                        : Theme.of(context).colorScheme.outline,
-                    width: 2,
-                  ),
-                  boxShadow: const [],
-                ),
-                child: Column(
-                  children: [
-                    if (!hasActive)
-                      Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.check_circle_outline,
-                              color: TerminalTheme.success,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'No active broadcasts — all clear.',
-                              style: TerminalTheme.textTheme(
-                                context,
-                              ).bodyMedium,
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      ...active.map(
-                        (b) => _CommsBroadcastTile(
-                          broadcast: b,
-                          onAcknowledge: () {
-                            ref
-                                .read(communicationViewModelProvider.notifier)
-                                .acknowledgeBroadcast(b.id, currentUserId);
-                          },
-                        ),
-                      ),
-                    // Admin send button
-                    GestureDetector(
-                      onTap: () => _showBroadcastDialog(context, state),
-                      child: Container(
-                        width: double.infinity,
-                        color: TerminalTheme.secondary,
-                        padding: const EdgeInsets.symmetric(vertical: 11),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.campaign,
-                              color: colorScheme.onSecondary,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'SEND BROADCAST',
-                              style: TerminalTheme.textTheme(context)
-                                  .labelSmall
-                                  ?.copyWith(
-                                    color: colorScheme.onSecondary,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.5,
-                                  ),
-                            ),
-                          ],
-                        ),
+                    const SizedBox(width: 10),
+                    TerminalActionButton(
+                      label: 'USE',
+                      icon: Icons.add,
+                      expand: false,
+                      height: 34,
+                      background: t.orange,
+                      onPressed: () => setState(
+                        () => _messageController.text =
+                            state.templates[i].content,
                       ),
                     ),
                   ],
                 ),
               ),
             ],
-          ),
-          // ── Broadcast History ──
-          if (state.broadcastHistory.isNotEmpty) ...[
-            const SizedBox(height: 28),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 4,
-                    height: 16,
-                    color: TerminalTheme.secondary,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'BROADCAST HISTORY',
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 2.5,
-                        ),
-                  ),
-                ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _sendMessage() async {
+    final message = _messageController.text.trim();
+    if (message.isEmpty) return;
+
+    if (_selectedChannel == 'SMS') {
+      final phone = _phoneController.text.trim();
+      if (phone.isEmpty) {
+        final t = TerminalTheme.forContext(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Please enter a phone number',
+              style: t.mono(
+                size: 12,
+                weight: FontWeight.w700,
+                color: terminalInkOn(t.error),
               ),
             ),
+            backgroundColor: t.error,
+          ),
+        );
+        return;
+      }
+
+      // Launch SMS intent
+      final Uri smsUri = Uri(
+        scheme: 'sms',
+        path: phone,
+        queryParameters: <String, String>{'body': message},
+      );
+
+      try {
+        if (await canLaunchUrl(smsUri)) {
+          await launchUrl(smsUri);
+        } else {
+          throw 'Could not launch SMS app';
+        }
+      } catch (e) {
+        if (mounted) {
+          final t = TerminalTheme.forContext(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Error launching SMS app: $e',
+                style: t.mono(
+                  size: 12,
+                  weight: FontWeight.w700,
+                  color: terminalInkOn(t.error),
+                ),
+              ),
+              backgroundColor: t.error,
+            ),
+          );
+        }
+        return; // Don't log if we couldn't even launch it
+      }
+    } else if (_selectedChannel == 'Email') {
+      final email = _emailController.text.trim();
+      final subject = _subjectController.text.trim();
+      if (email.isEmpty) {
+        final t = TerminalTheme.forContext(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Please enter an email address',
+              style: t.mono(
+                size: 12,
+                weight: FontWeight.w700,
+                color: terminalInkOn(t.error),
+              ),
+            ),
+            backgroundColor: t.error,
+          ),
+        );
+        return;
+      }
+
+      final Uri emailUri = Uri(
+        scheme: 'mailto',
+        path: email,
+        query:
+            'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(message)}',
+      );
+
+      try {
+        if (await canLaunchUrl(emailUri)) {
+          await launchUrl(emailUri);
+        }
+      } catch (e) {
+        // Proceed to log failure or success anyway
+      }
+    }
+
+    // Log to backend
+    final success = await ref
+        .read(communicationViewModelProvider.notifier)
+        .sendMessage({
+          'userId': widget.userId,
+          'message': message,
+          'channel': _selectedChannel,
+          'group': _selectedChannel == 'In-App'
+              ? _selectedGroup
+              : (_selectedChannel == 'SMS'
+                    ? _phoneController.text
+                    : _emailController.text),
+          'timestamp': DateTime.now().toIso8601String(),
+        });
+    if (mounted) {
+      final t = TerminalTheme.forContext(context);
+      final bg = success ? t.lime : t.orange;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            success
+                ? '$_selectedChannel sent and logged!'
+                : 'Logged offline/Failed to log',
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(bg),
+            ),
+          ),
+          backgroundColor: bg,
+        ),
+      );
+      if (success) _messageController.clear();
+    }
+  }
+
+  Widget _buildBroadcastTab(TerminalThemeContext t, CommunicationState state) {
+    final currentUserId = widget.currentUserId ?? '';
+    final active = state.activeBroadcasts
+        .where((b) => !b.acknowledgments.contains(currentUserId))
+        .toList();
+    final hasActive = active.isNotEmpty;
+    final accent = hasActive ? t.orange : t.cobalt;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TerminalSectionBar(
+                  title: hasActive ? 'ACTIVE BROADCASTS' : 'BROADCAST CHANNEL',
+                  trailing: hasActive ? '${active.length} ACTIVE' : 'ALL CLEAR',
+                  accent: accent,
+                ),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: () {
+                  if (widget.organizationId != null) {
+                    ref
+                        .read(communicationViewModelProvider.notifier)
+                        .loadActiveBroadcasts(widget.organizationId!);
+                  }
+                },
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Icon(Icons.refresh, color: t.text, size: 16),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TerminalPanel(
+            borderColor: accent,
+            borderWidth: 1.5,
+            stripeColor: accent,
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!hasActive)
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Icon(Icons.check_box_outlined, color: t.lime, size: 18),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'No active broadcasts — all clear.',
+                            style: t.mono(
+                              size: 11.5,
+                              weight: FontWeight.w600,
+                              color: t.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ...active.map(
+                    (b) => _CommsBroadcastTile(
+                      broadcast: b,
+                      onAcknowledge: () {
+                        ref
+                            .read(communicationViewModelProvider.notifier)
+                            .acknowledgeBroadcast(b.id, currentUserId);
+                      },
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: TerminalActionButton(
+                    label: 'SEND BROADCAST',
+                    icon: Icons.campaign,
+                    background: t.cobalt,
+                    onPressed: () => _showBroadcastDialog(context, state),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Broadcast History
+          if (state.broadcastHistory.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            TerminalSectionBar(
+              title: 'BROADCAST HISTORY',
+              trailing: '${state.broadcastHistory.length} LOGGED',
+              accent: t.cobalt,
+            ),
+            const SizedBox(height: 12),
             ...state.broadcastHistory.map(
               (b) => _CommsBroadcastHistoryTile(broadcast: b),
             ),
@@ -821,326 +863,251 @@ class _CommunicationHubDashboardState
   }
 
   void _showBroadcastDialog(BuildContext context, CommunicationState state) {
-    final colorScheme = Theme.of(context).colorScheme;
     final msgCtrl = TextEditingController();
     String type = _broadcastType;
     String group = _selectedGroup;
 
     showDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: TerminalTheme.secondary,
-                offset: Offset(6, 6),
-                blurRadius: 0,
+      builder: (ctx) => Theme(
+        data: TerminalTheme.ambient(context),
+        child: Builder(
+          builder: (themedCtx) {
+            final t = TerminalTheme.forContext(themedCtx);
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 24,
               ),
-            ],
-          ),
-          child: StatefulBuilder(
-            builder: (ctx, setS) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  color: colorScheme.inverseSurface,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.campaign,
-                        color: colorScheme.onInverseSurface,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'SEND BROADCAST',
-                        style: TerminalTheme.textTheme(context).titleSmall
-                            ?.copyWith(
-                              color: colorScheme.onInverseSurface,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.8,
-                            ),
-                      ),
-                    ],
-                  ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: t.panel,
+                  border: Border.all(color: t.cobalt, width: 2),
                 ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(context).size.height * 0.65,
-                  ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Type
-                        Text(
-                          'TYPE',
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2,
-                              ),
+                child: StatefulBuilder(
+                  builder: (ctx, setS) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        color: t.cobalt,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: ['announcement', 'reminder', 'update'].map((
-                            t,
-                          ) {
-                            final sel = type == t;
-                            return Expanded(
-                              child: GestureDetector(
-                                onTap: () => setS(() => type = t),
-                                child: Container(
-                                  margin: const EdgeInsets.only(right: 6),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: sel
-                                        ? TerminalTheme.secondary
-                                        : Theme.of(
-                                            context,
-                                          ).colorScheme.surfaceContainer,
-                                    border: Border.all(
-                                      color: sel
-                                          ? TerminalTheme.secondary
-                                          : Theme.of(
-                                              context,
-                                            ).colorScheme.outline,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    t.toUpperCase(),
-                                    style: TerminalTheme.textTheme(context)
-                                        .labelSmall
-                                        ?.copyWith(
-                                          color: sel
-                                              ? colorScheme.onSecondary
-                                              : colorScheme.onSurface,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1,
-                                        ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 16),
-                        // Target group
-                        Text(
-                          'TARGET GROUP',
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainer,
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outline,
-                              width: 2,
-                            ),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              isExpanded: true,
-                              value: group,
-                              dropdownColor: Theme.of(
-                                context,
-                              ).colorScheme.surface,
-                              items:
-                                  [
-                                        'All Workers',
-                                        'Active Workers',
-                                        'Managers',
-                                        'Clients',
-                                      ]
-                                      .map(
-                                        (g) => DropdownMenuItem(
-                                          value: g,
-                                          child: Text(g),
-                                        ),
-                                      )
-                                      .toList(),
-                              onChanged: (v) {
-                                if (v != null) setS(() => group = v);
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        // Message
-                        Text(
-                          'MESSAGE',
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 2,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: msgCtrl,
-                          maxLines: 4,
-                          style: TerminalTheme.textTheme(context).bodyMedium,
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainer,
-                            hintText: 'Type your broadcast message...',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
-                              borderSide: BorderSide(
-                                color: Theme.of(context).colorScheme.outline,
-                                width: 2,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
-                              borderSide: BorderSide(
-                                color: Theme.of(context).colorScheme.outline,
-                                width: 2,
-                              ),
-                            ),
-                            focusedBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
-                              borderSide: BorderSide(
-                                color: TerminalTheme.secondary,
-                                width: 2,
-                              ),
-                            ),
-                            contentPadding: const EdgeInsets.all(12),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
+                        child: Row(
                           children: [
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () => Navigator.pop(ctx),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.surfaceContainer,
-                                    border: Border.all(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.outline,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    'CANCEL',
-                                    style: TerminalTheme.textTheme(context)
-                                        .labelSmall
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                              ),
+                            Icon(
+                              Icons.campaign,
+                              color: terminalInkOn(t.cobalt),
+                              size: 18,
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: GestureDetector(
-                                onTap: () async {
-                                  final msg = msgCtrl.text.trim();
-                                  if (msg.isEmpty) return;
-                                  Navigator.pop(ctx);
-                                  final success = await ref
-                                      .read(
-                                        communicationViewModelProvider.notifier,
-                                      )
-                                      .broadcastMessage({
-                                        'organizationId': widget.organizationId,
-                                        'group': group,
-                                        'type': type,
-                                        'message': msg,
-                                        'timestamp': DateTime.now()
-                                            .toIso8601String(),
-                                      });
-                                  if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          success
-                                              ? 'Broadcast sent!'
-                                              : 'Failed to send broadcast',
-                                        ),
-                                        backgroundColor: success
-                                            ? TerminalTheme.success
-                                            : TerminalTheme.error,
-                                      ),
-                                    );
-                                  }
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: TerminalTheme.secondary,
-                                    border: Border.all(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.outline,
-                                      width: 1.5,
-                                    ),
-                                    boxShadow: const [
-                                      BauhausDesign.shadowHardSm,
-                                    ],
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    'BROADCAST',
-                                    style: TerminalTheme.textTheme(context)
-                                        .labelSmall
-                                        ?.copyWith(
-                                          color: colorScheme.onSecondary,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1.5,
-                                        ),
-                                  ),
-                                ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'SEND BROADCAST',
+                              style: t.display(
+                                size: 15,
+                                weight: FontWeight.w800,
+                                color: terminalInkOn(t.cobalt),
+                                letterSpacing: 1.0,
                               ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.of(context).size.height * 0.65,
+                        ),
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'TYPE',
+                                style: t.mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w800,
+                                  color: t.muted,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TerminalFilterBar(
+                                labels: const [
+                                  'announcement',
+                                  'reminder',
+                                  'update',
+                                ],
+                                selectedIndex: [
+                                  'announcement',
+                                  'reminder',
+                                  'update',
+                                ].indexOf(type),
+                                onSelected: (idx) => setS(
+                                  () => type = [
+                                    'announcement',
+                                    'reminder',
+                                    'update',
+                                  ][idx],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'TARGET GROUP',
+                                style: t.mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w800,
+                                  color: t.muted,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: t.bg,
+                                  border: Border.all(color: t.line, width: 1.5),
+                                ),
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    isExpanded: true,
+                                    value: group,
+                                    dropdownColor: t.panel,
+                                    style: t.mono(
+                                      size: 12,
+                                      weight: FontWeight.w600,
+                                      color: t.text,
+                                    ),
+                                    items:
+                                        [
+                                              'All Workers',
+                                              'Active Workers',
+                                              'Managers',
+                                              'Clients',
+                                            ]
+                                            .map(
+                                              (g) => DropdownMenuItem(
+                                                value: g,
+                                                child: Text(g),
+                                              ),
+                                            )
+                                            .toList(),
+                                    onChanged: (v) {
+                                      if (v != null) setS(() => group = v);
+                                    },
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'MESSAGE',
+                                style: t.mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w800,
+                                  color: t.muted,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: msgCtrl,
+                                maxLines: 4,
+                                style: t.mono(
+                                  size: 12,
+                                  weight: FontWeight.w500,
+                                  color: t.text,
+                                ),
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: t.bg,
+                                  hintText: 'Type your broadcast message...',
+                                  border: _inputBorder(t.line),
+                                  enabledBorder: _inputBorder(t.line),
+                                  focusedBorder: _inputBorder(t.cobalt, 2),
+                                  contentPadding: const EdgeInsets.all(12),
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TerminalActionButton(
+                                      label: 'CANCEL',
+                                      outlined: true,
+                                      height: 40,
+                                      onPressed: () => Navigator.pop(ctx),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: TerminalActionButton(
+                                      label: 'BROADCAST',
+                                      background: t.cobalt,
+                                      height: 40,
+                                      onPressed: () async {
+                                        final msg = msgCtrl.text.trim();
+                                        if (msg.isEmpty) return;
+                                        Navigator.pop(ctx);
+                                        final success = await ref
+                                            .read(
+                                              communicationViewModelProvider
+                                                  .notifier,
+                                            )
+                                            .broadcastMessage({
+                                              'organizationId':
+                                                  widget.organizationId,
+                                              'group': group,
+                                              'type': type,
+                                              'message': msg,
+                                              'timestamp': DateTime.now()
+                                                  .toIso8601String(),
+                                            });
+                                        if (context.mounted) {
+                                          final bt = TerminalTheme.forContext(
+                                            context,
+                                          );
+                                          final bg = success
+                                              ? bt.lime
+                                              : bt.error;
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                success
+                                                    ? 'Broadcast sent!'
+                                                    : 'Failed to send broadcast',
+                                                style: bt.mono(
+                                                  size: 12,
+                                                  weight: FontWeight.w700,
+                                                  color: terminalInkOn(bg),
+                                                ),
+                                              ),
+                                              backgroundColor: bg,
+                                            ),
+                                          );
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -1148,82 +1115,100 @@ class _CommunicationHubDashboardState
 
   void _showConversationDialog(BuildContext context, String participantName) {
     final state = ref.read(communicationViewModelProvider);
-    final colorScheme = Theme.of(context).colorScheme;
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 3,
-          ),
-        ),
-        title: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colorScheme.secondary,
-            border: Border(
-              bottom: BorderSide(color: colorScheme.outline, width: 2),
-            ),
-          ),
-          child: Text(
-            participantName.toUpperCase(),
-            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSecondary,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.5,
-            ),
-          ),
-        ),
-        titlePadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: double.maxFinite,
-          height: 400,
-          child: state.messages.isEmpty
-              ? Center(
-                  child: Text(
-                    'No messages',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  itemCount: state.messages.length,
-                  itemBuilder: (context, index) {
-                    final message = state.messages[index];
-                    return ListTile(
-                      title: Text(
-                        message.message,
-                        style: TerminalTheme.textTheme(context).bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                      ),
-                      subtitle: Text(
-                        message.sentAt,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.7),
-                            ),
-                      ),
-                    );
-                  },
+      builder: (dialogContext) => Theme(
+        data: TerminalTheme.ambient(context),
+        child: Builder(
+          builder: (themedCtx) {
+            final t = TerminalTheme.forContext(themedCtx);
+            return AlertDialog(
+              backgroundColor: t.panel,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero,
+                side: BorderSide(color: t.lime, width: 2),
+              ),
+              titlePadding: EdgeInsets.zero,
+              title: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
                 ),
+                decoration: BoxDecoration(
+                  color: t.cobalt,
+                  border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
+                ),
+                child: Text(
+                  participantName.toUpperCase(),
+                  style: t.display(
+                    size: 15,
+                    weight: FontWeight.w800,
+                    color: terminalInkOn(t.cobalt),
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ),
+              content: SizedBox(
+                width: double.maxFinite,
+                height: 360,
+                child: state.messages.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No messages',
+                          style: t.mono(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: t.muted,
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: state.messages.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final message = state.messages[index];
+                          return TerminalPanel(
+                            color: t.card,
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  message.message,
+                                  style: t.mono(
+                                    size: 12,
+                                    weight: FontWeight.w500,
+                                    color: t.text,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  message.sentAt,
+                                  style: t.mono(
+                                    size: 9.5,
+                                    weight: FontWeight.w600,
+                                    color: t.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+              ),
+              actions: [
+                TerminalActionButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  label: 'CLOSE',
+                  expand: false,
+                  height: 36,
+                ),
+              ],
+            );
+          },
         ),
-        actions: [
-          BauhausActionButton(
-            onPressed: () => Navigator.pop(context),
-            text: 'CLOSE',
-            variant: BauhausActionVariant.primary,
-            isSmall: true,
-          ),
-        ],
       ),
     );
   }
@@ -1240,81 +1225,62 @@ class _CommsBroadcastTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: t.line, width: 1)),
       ),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
+              TerminalStatusChip(
+                label: broadcast.type,
+                color: t.cobalt,
+                filled: true,
+                fontSize: 9,
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.secondary,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1.5,
-                  ),
-                ),
-                child: Text(
-                  broadcast.type.toUpperCase(),
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSecondary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                      ),
-                ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'From: ${broadcast.initiatorName} • ${broadcast.group}',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.7),
-                      ),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               Text(
                 '${broadcast.createdAt.hour}:${broadcast.createdAt.minute.toString().padLeft(2, '0')}',
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+                style: t.mono(size: 10, weight: FontWeight.w700, color: t.text),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             broadcast.message,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface,
+            style: t.mono(
+              size: 11.5,
+              weight: FontWeight.w500,
+              color: t.text,
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Align(
             alignment: Alignment.centerRight,
-            child: BauhausActionButton(
+            child: TerminalActionButton(
               onPressed: onAcknowledge,
-              text: 'ACKNOWLEDGE',
+              label: 'ACKNOWLEDGE',
               icon: Icons.check,
-              isSmall: true,
+              expand: false,
+              height: 34,
             ),
           ),
         ],
@@ -1330,6 +1296,7 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final now = DateTime.now();
     final diff = now.difference(broadcast.createdAt);
     String timeAgo;
@@ -1341,47 +1308,40 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
       timeAgo = '${diff.inMinutes}m ago';
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+    return TerminalPanel(
+      margin: const EdgeInsets.only(bottom: 10),
+      stripeColor: t.line,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                broadcast.type.toUpperCase(),
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: TerminalTheme.secondary,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                ),
+              TerminalStatusChip(
+                label: broadcast.type,
+                color: t.cobalt,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               ),
               const Spacer(),
               Text(
-                timeAgo,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontWeight: FontWeight.bold,
+                timeAgo.toUpperCase(),
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.muted,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             broadcast.message,
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
+            style: t.mono(
+              size: 11.5,
+              weight: FontWeight.w500,
+              color: t.text,
+              height: 1.35,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1389,29 +1349,22 @@ class _CommsBroadcastHistoryTile extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(
-                Icons.group,
-                size: 12,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              const SizedBox(width: 4),
+              Icon(Icons.group, size: 13, color: t.muted),
+              const SizedBox(width: 5),
               Text(
                 broadcast.group,
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  fontSize: 10,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.7),
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w600,
+                  color: t.muted,
                 ),
               ),
               const Spacer(),
-              Text(
-                '${broadcast.acknowledgments.length} ack',
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  fontSize: 10,
-                  color: TerminalTheme.success,
-                  fontWeight: FontWeight.bold,
-                ),
+              TerminalStatusChip(
+                label: '${broadcast.acknowledgments.length} ACK',
+                color: t.lime,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               ),
             ],
           ),

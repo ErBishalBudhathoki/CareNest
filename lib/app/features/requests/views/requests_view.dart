@@ -1,21 +1,21 @@
-import 'package:carenest/app/features/pricing/widgets/bauhaus_dashboard_components.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/shared/widgets/offline_banner.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/requests/models/request_model.dart';
 import 'package:carenest/app/features/requests/viewmodels/requests_viewmodel.dart';
 import 'package:carenest/app/features/requests/views/add_shift_request_view.dart';
 import 'package:carenest/app/features/requests/views/add_time_off_request_view.dart';
 import 'package:carenest/app/features/requests/views/shift_exchange_view.dart';
-import 'package:intl/intl.dart';
-import 'package:carenest/app/features/requests/models/request_model.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/offline_banner.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _RequestsViewBody extends ConsumerStatefulWidget {
   final String? email;
 
@@ -26,6 +26,13 @@ class _RequestsViewBody extends ConsumerStatefulWidget {
 }
 
 class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
+  static const List<String> _statusValues = [
+    'all',
+    'pending',
+    'approved',
+    'rejected',
+  ];
+
   DateTimeRange? _selectedDateRange;
   String _searchQuery = '';
   String _statusFilter = 'all';
@@ -39,112 +46,249 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
   }
 
   void _showRequestOptions(BuildContext context, String email) {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(BauhausDesign.radiusLg),
+      builder: (sheetContext) {
+        final t = TerminalTheme.forContext(sheetContext);
+        return Container(
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border(top: BorderSide(color: t.line, width: 2)),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.outline.withValues(alpha: 0.3),
-                ),
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            Text(
-              AppLocalizations.of(context)!.createRequest,
-              style: TerminalTheme.textTheme(
-                context,
-              ).headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            Row(
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: BauhausActionCard(
-                    title: AppLocalizations.of(context)!.requestTypeShift,
-                    subtitle: AppLocalizations.of(
-                      context,
-                    )!.shiftRequestSubtitle,
-                    icon: Icons.calendar_month,
-                    color: TerminalTheme.primary,
-                    onTap: () {
-                      Navigator.pop(context);
-                      showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) => Padding(
-                          padding: EdgeInsets.only(
-                            bottom: MediaQuery.of(context).viewInsets.bottom,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.lime,
+                    border: Border(bottom: BorderSide(color: t.line, width: 2)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.createRequest.toUpperCase(),
+                          style: t.display(
+                            size: 16,
+                            weight: FontWeight.w800,
+                            color: t.onPrimary,
+                            letterSpacing: 0.7,
                           ),
-                          child: AddShiftRequestView(email: email),
                         ),
-                      );
-                    },
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: t.onPrimary,
+                          size: 20,
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
+                        onPressed: () => Navigator.pop(sheetContext),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space4),
-                Expanded(
-                  child: BauhausActionCard(
-                    title: AppLocalizations.of(context)!.requestTypeTimeOff,
-                    subtitle: AppLocalizations.of(
-                      context,
-                    )!.timeOffRequestSubtitle,
-                    icon: Icons.beach_access,
-                    color: TerminalTheme.secondary,
-                    onTap: () {
-                      Navigator.pop(context);
-                      showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) => Padding(
-                          padding: EdgeInsets.only(
-                            bottom: MediaQuery.of(context).viewInsets.bottom,
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _requestTypeTile(
+                              sheetContext,
+                              title: l10n.requestTypeShift,
+                              subtitle: l10n.shiftRequestSubtitle,
+                              icon: Icons.calendar_month_rounded,
+                              accent: t.lime,
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (context) => Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: MediaQuery.of(
+                                        context,
+                                      ).viewInsets.bottom,
+                                    ),
+                                    child: AddShiftRequestView(email: email),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                          child: AddTimeOffRequestView(email: email),
-                        ),
-                      );
-                    },
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _requestTypeTile(
+                              sheetContext,
+                              title: l10n.requestTypeTimeOff,
+                              subtitle: l10n.timeOffRequestSubtitle,
+                              icon: Icons.beach_access_rounded,
+                              accent: t.cobalt,
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (context) => Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: MediaQuery.of(
+                                        context,
+                                      ).viewInsets.bottom,
+                                    ),
+                                    child: AddTimeOffRequestView(email: email),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      _requestTypeTile(
+                        sheetContext,
+                        title: l10n.requestTypeShiftExchange,
+                        subtitle: l10n.shiftExchangeSubtitle,
+                        icon: Icons.swap_horiz_rounded,
+                        accent: t.orange,
+                        fullWidth: true,
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ShiftExchangeView(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: BauhausDesign.space4),
-            BauhausActionCard(
-              title: AppLocalizations.of(context)!.requestTypeShiftExchange,
-              subtitle: AppLocalizations.of(context)!.shiftExchangeSubtitle,
-              icon: Icons.swap_horiz,
-              color: TerminalTheme.accent,
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ShiftExchangeView(),
-                  ),
-                );
-              },
-              isEnabled: true,
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-          ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _requestTypeTile(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color accent,
+    required VoidCallback onTap,
+    bool fullWidth = false,
+  }) {
+    final t = TerminalTheme.forContext(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: TerminalPanel(
+          borderColor: t.line,
+          stripeColor: accent,
+          padding: const EdgeInsets.all(12),
+          child: fullWidth
+              ? Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(
+                          alpha: t.isLight ? 0.14 : 0.16,
+                        ),
+                        border: Border.all(color: accent, width: 1),
+                      ),
+                      child: Icon(icon, color: accent, size: 18),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title.toUpperCase(),
+                            style: t.display(
+                              size: 13,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w500,
+                              color: t.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(
+                          alpha: t.isLight ? 0.14 : 0.16,
+                        ),
+                        border: Border.all(color: accent, width: 1),
+                      ),
+                      child: Icon(icon, color: accent, size: 18),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      title.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 13,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
@@ -152,12 +296,17 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final requestsState = ref.watch(requestsViewModelProvider);
     final prefs = SharedPreferencesUtils();
     final userEmail = prefs.getUserEmail() ?? '';
+    final filterIdx = _statusValues
+        .indexOf(_statusFilter)
+        .clamp(0, _statusValues.length - 1);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: t.bg,
       body: Column(
         children: [
           const BauhausOfflineBanner(),
@@ -165,109 +314,92 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
             child: RefreshIndicator(
               onRefresh: () =>
                   ref.read(requestsViewModelProvider.notifier).refresh(),
-              color: TerminalTheme.primary,
+              color: t.lime,
+              backgroundColor: t.panel,
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   RequestsAppBar(
-                    title: AppLocalizations.of(context)!.requestsTitle,
-                    actionLabel: AppLocalizations.of(context)!.newRequest,
+                    title: l10n.requestsTitle,
+                    actionLabel: l10n.newRequest,
                     onActionPressed: () =>
                         _showRequestOptions(context, userEmail),
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(BauhausDesign.space4),
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildSummarySection(requestsState),
-                          const SizedBox(height: BauhausDesign.space4),
+                          const SizedBox(height: 14),
                           Row(
                             children: [
                               Expanded(
                                 child: BauhausSearchBar(
                                   controller: _searchController,
-                                  hintText: AppLocalizations.of(
-                                    context,
-                                  )!.searchRequestsHint,
+                                  hintText: l10n.searchRequestsHint,
                                   onChanged: (val) =>
                                       setState(() => _searchQuery = val),
                                   onClear: () =>
                                       setState(() => _searchQuery = ''),
                                 ),
                               ),
-                              const SizedBox(width: BauhausDesign.space3),
-                              _buildDateRangePicker(),
-                            ],
-                          ),
-                          const SizedBox(height: BauhausDesign.space3),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    children: [
-                                      _buildStatusChip(
-                                        'all',
-                                        AppLocalizations.of(context)!.statusAll,
-                                      ),
-                                      const SizedBox(
-                                        width: BauhausDesign.space2,
-                                      ),
-                                      _buildStatusChip(
-                                        'pending',
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.statusPending,
-                                      ),
-                                      const SizedBox(
-                                        width: BauhausDesign.space2,
-                                      ),
-                                      _buildStatusChip(
-                                        'approved',
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.statusApproved,
-                                      ),
-                                      const SizedBox(
-                                        width: BauhausDesign.space2,
-                                      ),
-                                      _buildStatusChip(
-                                        'rejected',
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.statusRejected,
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                              const SizedBox(width: 8),
+                              _buildSquareIconButton(
+                                context,
+                                icon: Icons.calendar_today_rounded,
+                                active: _selectedDateRange != null,
+                                tooltip: l10n.selectDateRange,
+                                onTap: _selectDateRange,
                               ),
-                              BauhausIconButton(
-                                onPressed: () => setState(
+                              const SizedBox(width: 8),
+                              _buildSquareIconButton(
+                                context,
+                                icon: _newestFirst
+                                    ? Icons.arrow_downward_rounded
+                                    : Icons.arrow_upward_rounded,
+                                active: false,
+                                tooltip: _newestFirst
+                                    ? l10n.sortNewest
+                                    : l10n.sortOldest,
+                                onTap: () => setState(
                                   () => _newestFirst = !_newestFirst,
                                 ),
-                                icon: _newestFirst
-                                    ? Icons.arrow_downward
-                                    : Icons.arrow_upward,
-                                variant: BauhausActionVariant.neutral,
-                                isSmall: true,
-                                tooltip: _newestFirst
-                                    ? AppLocalizations.of(context)!.sortNewest
-                                    : AppLocalizations.of(context)!.sortOldest,
                               ),
                             ],
                           ),
-                          const SizedBox(height: BauhausDesign.space4),
+                          const SizedBox(height: 12),
+                          TerminalFilterBar(
+                            labels: [
+                              l10n.statusAll,
+                              l10n.statusPending,
+                              l10n.statusApproved,
+                              l10n.statusRejected,
+                            ],
+                            selectedIndex: filterIdx,
+                            onSelected: (i) => setState(
+                              () => _statusFilter = _statusValues[i],
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                   _buildRequestList(requestsState),
-                  const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
+                  const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
                 ],
               ),
+            ),
+          ),
+          TerminalBottomActionBar(
+            child: TerminalActionButton(
+              label: l10n.newRequest,
+              icon: Icons.add_rounded,
+              background: t.lime,
+              foreground: terminalInkOn(t.lime),
+              height: 46,
+              onPressed: () => _showRequestOptions(context, userEmail),
             ),
           ),
         ],
@@ -275,7 +407,40 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
     );
   }
 
+  Widget _buildSquareIconButton(
+    BuildContext context, {
+    required IconData icon,
+    required bool active,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    final t = TerminalTheme.forContext(context);
+    final bg = active ? t.lime : t.card;
+    final fg = active ? terminalInkOn(t.lime) : t.text;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: bg,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(color: active ? t.lime : t.line, width: 1.5),
+            ),
+            child: Icon(icon, size: 18, color: fg),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSummarySection(AsyncValue<List<RequestModel>> requestsState) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
     return requestsState.when(
       data: (requests) {
         final pending = requests
@@ -291,92 +456,55 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
         return Row(
           children: [
             Expanded(
-              child: BauhausMetricCard(
-                title: AppLocalizations.of(context)!.statusPending,
+              child: TerminalKpiTile(
+                label: l10n.statusPending,
                 value: pending.toString(),
-                icon: Icons.hourglass_empty,
-                iconColor: TerminalTheme.warning,
-                // No trend data available yet, skipping
+                accent: t.orange,
+                valueColor: t.orange,
               ),
             ),
-            const SizedBox(width: BauhausDesign.space3),
+            const SizedBox(width: 8),
             Expanded(
-              child: BauhausMetricCard(
-                title: AppLocalizations.of(context)!.statusApproved,
+              child: TerminalKpiTile(
+                label: l10n.statusApproved,
                 value: approved.toString(),
-                icon: Icons.check_circle_outline,
-                iconColor: TerminalTheme.success,
+                accent: t.lime,
+                valueColor: t.lime,
               ),
             ),
-            const SizedBox(width: BauhausDesign.space3),
+            const SizedBox(width: 8),
             Expanded(
-              child: BauhausMetricCard(
-                title: AppLocalizations.of(context)!.statusRejected,
+              child: TerminalKpiTile(
+                label: l10n.statusRejected,
                 value: rejected.toString(),
-                icon: Icons.cancel_outlined,
-                iconColor: TerminalTheme.error,
+                accent: t.error,
+                valueColor: t.error,
               ),
             ),
           ],
         );
       },
-      loading: () => const Row(
+      loading: () => Row(
         children: [
-          Expanded(
-            child: BauhausLoadingSkeleton(height: 120, width: double.infinity),
-          ),
-          SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: BauhausLoadingSkeleton(height: 120, width: double.infinity),
-          ),
-          SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: BauhausLoadingSkeleton(height: 120, width: double.infinity),
-          ),
-        ],
-      ),
-      error: (_, _) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        decoration: BoxDecoration(
-          color: TerminalTheme.error.withValues(alpha: 0.08),
-          border: Border.all(color: TerminalTheme.error, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.warning_amber_rounded, color: TerminalTheme.error),
-            const SizedBox(width: BauhausDesign.space2),
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                AppLocalizations.of(context)!.errorLoadingRequests,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
+              child: Container(
+                height: 76,
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: Border.all(color: t.line, width: 1),
                 ),
               ),
             ),
-            BauhausActionButton(
-              text: AppLocalizations.of(context)!.retryButton,
-              icon: Icons.refresh,
-              isSmall: true,
-              variant: BauhausActionVariant.error,
-              onPressed: () =>
-                  ref.read(requestsViewModelProvider.notifier).refresh(),
-            ),
           ],
-        ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildDateRangePicker() {
-    return BauhausIconButton(
-      onPressed: _selectDateRange,
-      icon: Icons.calendar_today,
-      variant: _selectedDateRange != null
-          ? BauhausActionVariant.primary
-          : BauhausActionVariant.neutral,
-      tooltip: AppLocalizations.of(context)!.selectDateRange,
+      error: (_, _) => TerminalNoticeBanner(
+        message: l10n.errorLoadingRequests,
+        isError: true,
+        label: 'ALERT',
+      ),
     );
   }
 
@@ -400,54 +528,58 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
     return DateTime.tryParse(startStr)?.toLocal();
   }
 
-  Widget _buildStatusChip(String value, String label) {
-    final selected = _statusFilter == value;
-    return GestureDetector(
-      onTap: () => setState(() => _statusFilter = value),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space3,
-          vertical: BauhausDesign.space2,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? Theme.of(context).colorScheme.inverseSurface
-              : Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.5,
-          ),
-          boxShadow: selected ? const [BauhausDesign.shadowHardSm] : [],
-        ),
-        child: Text(
-          label.toUpperCase(),
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: selected
-                ? Theme.of(context).colorScheme.onInverseSurface
-                : Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildRequestList(AsyncValue<List<RequestModel>> requestsState) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
     return requestsState.when(
       data: (requests) {
         if (requests.isEmpty) {
           return SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32.0),
-              child: BauhausEmptyState(
-                title: AppLocalizations.of(context)!.noRequestsFound,
-                message: AppLocalizations.of(context)!.noRequestsMessage,
-                icon: Icons.assignment_outlined,
-                actionLabel: AppLocalizations.of(context)!.createRequest,
-                onAction: () {
-                  final prefs = SharedPreferencesUtils();
-                  _showRequestOptions(context, prefs.getUserEmail() ?? '');
-                },
+              padding: const EdgeInsets.all(20),
+              child: TerminalPanel(
+                borderColor: t.line,
+                stripeColor: t.cobalt,
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Icon(Icons.assignment_outlined, color: t.muted, size: 32),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.noRequestsFound.toUpperCase(),
+                      style: t.display(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.noRequestsMessage,
+                      textAlign: TextAlign.center,
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TerminalActionButton(
+                      label: l10n.createRequest,
+                      background: t.lime,
+                      foreground: terminalInkOn(t.lime),
+                      height: 42,
+                      onPressed: () {
+                        final prefs = SharedPreferencesUtils();
+                        _showRequestOptions(
+                          context,
+                          prefs.getUserEmail() ?? '',
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -508,13 +640,34 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
         if (filtered.isEmpty) {
           return SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 32.0),
-              child: BauhausEmptyState(
-                title: AppLocalizations.of(context)!.noMatchingRequests,
-                message: AppLocalizations.of(
-                  context,
-                )!.noMatchingRequestsMessage,
-                icon: Icons.search_off,
+              padding: const EdgeInsets.all(20),
+              child: TerminalPanel(
+                borderColor: t.line,
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Icon(Icons.search_off_rounded, color: t.muted, size: 32),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.noMatchingRequests.toUpperCase(),
+                      style: t.display(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.noMatchingRequestsMessage,
+                      textAlign: TextAlign.center,
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -524,10 +677,7 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
           delegate: SliverChildBuilderDelegate((context, index) {
             final request = filtered[index];
             return Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space4,
-                vertical: BauhausDesign.space2,
-              ),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
               child: _buildRequestCard(request),
             );
           }, childCount: filtered.length),
@@ -535,51 +685,58 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
       },
       loading: () => SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
+          padding: const EdgeInsets.all(14),
           child: Column(
             children: List.generate(
               3,
-              (index) => const Padding(
-                padding: EdgeInsets.only(bottom: BauhausDesign.space3),
-                child: BauhausLoadingSkeleton(
+              (_) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Container(
                   height: 100,
                   width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
-      error: (e, s) => SliverToBoxAdapter(
+      error: (e, _) => SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          child: Text(AppLocalizations.of(context)!.requestError(e.toString())),
+          padding: const EdgeInsets.all(14),
+          child: TerminalNoticeBanner(
+            message: l10n.requestError(e.toString()),
+            isError: true,
+          ),
         ),
       ),
     );
   }
 
   Widget _buildRequestCard(RequestModel request) {
+    final t = TerminalTheme.forContext(context);
     Color statusColor;
-    Color statusBgColor;
-    IconData statusIcon;
-
     switch (request.status.name.toLowerCase()) {
       case 'approved':
-        statusColor = TerminalTheme.success;
-        statusBgColor = TerminalTheme.success.withValues(alpha: 0.1);
-        statusIcon = Icons.check_circle;
+        statusColor = t.lime;
         break;
       case 'rejected':
       case 'declined':
-        statusColor = TerminalTheme.error;
-        statusBgColor = TerminalTheme.error.withValues(alpha: 0.1);
-        statusIcon = Icons.cancel;
+        statusColor = t.error;
         break;
       default:
-        statusColor = TerminalTheme.warning;
-        statusBgColor = TerminalTheme.warning.withValues(alpha: 0.1);
-        statusIcon = Icons.hourglass_empty;
+        statusColor = t.orange;
+    }
+
+    Color typeColor = t.cobalt;
+    final lowerType = request.type.toLowerCase();
+    if (lowerType.contains('shift') && !lowerType.contains('swap')) {
+      typeColor = t.lime;
+    } else if (lowerType.contains('swap') || lowerType.contains('exchange')) {
+      typeColor = t.cobalt;
     }
 
     final startStr =
@@ -590,10 +747,8 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
     final endStr =
         request.details['ends'] ??
         request.details['endDate'] ??
-        request
-            .details['endTime']; // endTime might just be time string, careful.
+        request.details['endTime'];
 
-    // Safe parsing
     DateTime startDate;
     try {
       startDate = DateTime.parse(startStr).toLocal();
@@ -606,132 +761,83 @@ class _RequestsViewState extends ConsumerState<_RequestsViewBody> {
       try {
         endDate = DateTime.parse(endStr).toLocal();
       } catch (_) {
-        // fallback if string is just time "17:00" or similar, or null
         endDate = startDate.add(const Duration(hours: 1));
       }
     } else {
       endDate = startDate.add(const Duration(hours: 1));
     }
 
-    // Determine icon based on request type
-    IconData typeIcon = Icons.assignment;
-    if (request.type.toLowerCase().contains('shift')) {
-      typeIcon = Icons.calendar_month;
-    } else if (request.type.toLowerCase().contains('time off')) {
-      typeIcon = Icons.beach_access;
-    }
+    final sameDay =
+        startDate.year == endDate.year &&
+        startDate.month == endDate.month &&
+        startDate.day == endDate.day;
+    final windowLabel = sameDay
+        ? '${DateFormat('dd MMM yyyy').format(startDate).toUpperCase()} · ${DateFormat('HH:mm').format(startDate)}-${DateFormat('HH:mm').format(endDate)}'
+        : '${DateFormat('dd MMM').format(startDate).toUpperCase()} - ${DateFormat('dd MMM yyyy').format(endDate).toUpperCase()}';
+    final duration = endDate.difference(startDate);
+    final durationLabel =
+        '${duration.inHours}h ${duration.inMinutes.remainder(60)}m';
 
-    return BauhausCard(
+    return TerminalPanel(
+      borderColor: t.line,
+      stripeColor: statusColor,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space2),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.primary.withValues(alpha: 0.1),
-                    ),
-                    child: Icon(
-                      typeIcon,
-                      color: TerminalTheme.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space3),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        request.type,
-                        style: TerminalTheme.textTheme(
-                          context,
-                        ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        DateFormat('dd/MM/yyyy').format(startDate),
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
-                ],
+              TerminalStatusChip(
+                label: request.type,
+                color: typeColor,
+                filled: true,
+                fontSize: 9.5,
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                  vertical: BauhausDesign.space1,
-                ),
-                decoration: BoxDecoration(
-                  color: statusBgColor,
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-                  border: Border.all(color: statusColor.withValues(alpha: 0.2)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(statusIcon, size: 14, color: statusColor),
-                    const SizedBox(width: BauhausDesign.space1),
-                    Text(
-                      request.status.name.toUpperCase(),
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: statusColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
-                ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: request.status.name,
+                color: statusColor,
+                showLed: true,
+                fontSize: 9.5,
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 10),
           Row(
             children: [
-              Icon(
-                Icons.access_time,
-                size: 16,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              Expanded(
+                child: Text(
+                  windowLabel,
+                  style: t
+                      .mono(size: 12, weight: FontWeight.w800, color: t.text)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
               ),
-              const SizedBox(width: BauhausDesign.space2),
+              const SizedBox(width: 8),
               Text(
-                '${DateFormat('h:mm a').format(startDate)} - ${DateFormat('h:mm a').format(endDate)}',
-                style: TerminalTheme.textTheme(context).bodyMedium,
-              ),
-              const Spacer(),
-              Icon(
-                Icons.timer,
-                size: 16,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Text(
-                '${endDate.difference(startDate).inHours}h ${endDate.difference(startDate).inMinutes.remainder(60)}m',
-                style: TerminalTheme.textTheme(context).bodyMedium,
+                durationLabel,
+                style: t
+                    .mono(size: 11, weight: FontWeight.w700, color: t.muted)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
               ),
             ],
           ),
           if (request.note != null && request.note!.isNotEmpty) ...[
-            const SizedBox(height: BauhausDesign.space3),
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space2),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              ),
-              child: Text(
-                request.note!,
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  fontStyle: FontStyle.italic,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+            const SizedBox(height: 10),
+            Divider(color: t.line, height: 1),
+            const SizedBox(height: 8),
+            Text(
+              request.note!,
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w500,
+                color: t.muted,
+                height: 1.35,
               ),
             ),
           ],
@@ -772,24 +878,29 @@ class RequestsAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final colorScheme = Theme.of(context).colorScheme;
+    final overlay =
+        ThemeData.estimateBrightnessForColor(t.lime) == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
     return SliverAppBar(
       pinned: true,
       toolbarHeight: BauhausDesign.appBarCompactHeight,
-      backgroundColor: TerminalTheme.primary,
+      backgroundColor: t.lime,
       foregroundColor: colorScheme.onPrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       elevation: 0,
       centerTitle: true,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
+      systemOverlayStyle: overlay,
+      shape: Border(bottom: BorderSide(color: t.line, width: 2)),
       leading: Navigator.canPop(context)
           ? IconButton(
               icon: Icon(
                 Icons.arrow_back,
                 color: colorScheme.onPrimary,
-                size: 24,
+                size: 22,
               ),
               onPressed: () => Navigator.of(context).pop(),
             )
@@ -798,9 +909,11 @@ class RequestsAppBar extends StatelessWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          fontWeight: FontWeight.w800,
+        style: t.display(
+          size: 17,
+          weight: FontWeight.w800,
           color: colorScheme.onPrimary,
+          letterSpacing: 0.8,
         ),
       ),
       actions: [
@@ -825,7 +938,6 @@ class RequestsAppBar extends StatelessWidget {
     );
   }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [RequestsView] so the screen and anything it opens (dialogs, sheets) render in

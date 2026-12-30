@@ -1,14 +1,16 @@
 import 'dart:convert';
+
+import 'package:carenest/app/core/providers/app_providers.dart'
+    as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/pricing/providers/pricing_live_data_providers.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/core/providers/app_providers.dart'
-    as app_providers;
-import 'package:carenest/app/features/pricing/providers/pricing_live_data_providers.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class BulkOperationsView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -28,13 +30,10 @@ class BulkOperationsView extends ConsumerStatefulWidget {
 
 class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
     with SingleTickerProviderStateMixin {
-  static const Color _accentRed = TerminalTheme.error;
-  static const Color _accentBlue = BauhausDesign.primaryBlue;
-
   late final TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _percentageController = TextEditingController(
-    text: '5',
+    text: '3.50',
   );
   final TextEditingController _fixedRateController = TextEditingController();
 
@@ -44,14 +43,30 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
   final Set<String> _selectedItemNumbers = <String>{};
   String _exportCsv = '';
   String _lastImportSummary = '';
+  int _activeTabIndex = 0;
 
   final List<_BulkEvent> _events = <_BulkEvent>[];
+
+  static const _presetDeltas = <double>[2.0, 3.5, 5.0];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    _searchController.addListener(() => setState(() {}));
+    _tabController.addListener(() {
+      if (_activeTabIndex != _tabController.index && mounted) {
+        setState(() => _activeTabIndex = _tabController.index);
+      }
+    });
+    _searchController.addListener(() {
+      if (mounted) setState(() {});
+    });
+    _percentageController.addListener(() {
+      if (mounted) setState(() {});
+    });
+    _fixedRateController.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -85,8 +100,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
       if (values.isEmpty) continue;
       final row = <String, String>{};
       for (var i = 0; i < headers.length; i++) {
-        final header = headers[i];
-        row[header] = i < values.length ? values[i] : '';
+        row[headers[i]] = i < values.length ? values[i] : '';
       }
       rows.add(row);
     }
@@ -199,15 +213,15 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
 
   Future<void> _generateExport(List<PricingLiveRecord> records) async {
     final csv = _buildExportCsv(records);
+    final customCount = records.where((r) => r.isCustom).length;
     setState(() {
       _exportCsv = csv;
       _events.insert(
         0,
         _BulkEvent(
           action: 'CSV Export',
-          detail:
-              'Exported ${records.where((r) => r.isCustom).length} custom records',
-          successCount: records.where((r) => r.isCustom).length,
+          detail: 'Exported $customCount custom records',
+          successCount: customCount,
           failedCount: 0,
           timestamp: DateTime.now(),
         ),
@@ -224,6 +238,16 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
 
     await Clipboard.setData(ClipboardData(text: _exportCsv));
     _showSnackBar(l10n.exportDataQuickDesc);
+  }
+
+  double _previewPriceFor(PricingLiveRecord record) {
+    final base = record.customPrice ?? record.standardPrice;
+    if (_bulkMode == 'fixed') {
+      final fixedRate = pricingToDouble(_fixedRateController.text);
+      return fixedRate > 0 ? fixedRate : base;
+    }
+    final percentage = pricingToDouble(_percentageController.text);
+    return base * (1 + (percentage / 100));
   }
 
   Future<void> _applyBulkUpdate(List<PricingLiveRecord> records) async {
@@ -306,6 +330,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
     final recordsAsync = ref.watch(
       pricingLiveRecordsProvider(widget.organizationId),
@@ -334,47 +359,819 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
     }).toList();
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: RefreshIndicator(
-        onRefresh: _refreshAll,
-        color: TerminalTheme.primary,
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: _buildHeader(l10n)),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildStats(
-                      l10n: l10n,
-                      isLoading: isLoading,
-                      total: records.length,
-                      custom: customCount,
-                      pending: pendingCount,
-                      compliance: compliance,
-                      violations: violations,
-                    ),
-                    const SizedBox(height: 20),
-                    _buildTabs(l10n),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.60,
-                      child: TabBarView(
-                        controller: _tabController,
-                        children: [
-                          _buildImportTab(l10n, records),
-                          _buildExportTab(l10n, records),
-                          _buildBulkTab(l10n, filtered, records),
-                          _buildHistoryTab(l10n, records),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.bulkOperationsTitle,
+        centerTitle: false,
+        actions: [
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: t.onPrimary,
+                border: Border.all(color: t.line, width: 1.5),
+              ),
+              child: Text(
+                'NDIS // PRICE',
+                style: t.mono(
+                  size: 9.5,
+                  weight: FontWeight.w800,
+                  color: t.lime,
+                  letterSpacing: 0.7,
                 ),
               ),
+            ),
+          ),
+          IconButton(
+            icon: Icon(Icons.refresh, color: t.onPrimary, size: 22),
+            tooltip: l10n.refreshAction,
+            onPressed: _refreshAll,
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          _buildSegmentedTabBar(t, l10n),
+          if (isLoading)
+            LinearProgressIndicator(
+              minHeight: 2,
+              color: t.lime,
+              backgroundColor: t.line,
+            ),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildBulkTab(t, l10n, filtered, records, customCount),
+                _buildImportTab(t, l10n, records),
+                _buildExportTab(t, l10n, records),
+                _buildHistoryTab(
+                  t: t,
+                  l10n: l10n,
+                  records: records,
+                  isLoading: isLoading,
+                  customCount: customCount,
+                  pendingCount: pendingCount,
+                  compliance: compliance,
+                  violations: violations,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: _buildStickyBottomBar(t, l10n, records),
+    );
+  }
+
+  Widget _buildSegmentedTabBar(TerminalThemeContext t, AppLocalizations l10n) {
+    final labels = [
+      l10n.tabBulk,
+      l10n.tabImport,
+      l10n.tabExport,
+      l10n.tabHistory,
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0) Container(width: 1, height: 42, color: t.line),
+            Expanded(
+              child: Material(
+                color: i == _activeTabIndex ? t.lime : t.card,
+                child: InkWell(
+                  onTap: () {
+                    _tabController.animateTo(i);
+                    setState(() => _activeTabIndex = i);
+                  },
+                  child: Container(
+                    height: 42,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      labels[i].toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w800,
+                        color: i == _activeTabIndex ? t.onPrimary : t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget? _buildStickyBottomBar(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    List<PricingLiveRecord> records,
+  ) {
+    if (_activeTabIndex == 0) {
+      final count = _selectedItemNumbers.length;
+      return TerminalBottomActionBar(
+        child: TerminalActionButton(
+          label: count > 0
+              ? 'APPLY TO $count ITEMS →'
+              : 'SELECT ITEMS TO APPLY →',
+          isLoading: _isProcessing,
+          onPressed: (_isProcessing || count == 0)
+              ? null
+              : () => _applyBulkUpdate(records),
+        ),
+      );
+    }
+    if (_activeTabIndex == 1) {
+      return TerminalBottomActionBar(
+        child: TerminalActionButton(
+          label: l10n.importDataQuickAction,
+          icon: Icons.upload_file_outlined,
+          isLoading: _isProcessing,
+          onPressed: _isProcessing ? null : () => _importCsv(records),
+        ),
+      );
+    }
+    if (_activeTabIndex == 2) {
+      return TerminalBottomActionBar(
+        child: Row(
+          children: [
+            Expanded(
+              child: TerminalActionButton(
+                label: l10n.exportDataQuickAction,
+                icon: Icons.download_outlined,
+                onPressed: () => _generateExport(records),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalActionButton(
+                label: 'COPY CSV',
+                icon: Icons.copy_outlined,
+                outlined: true,
+                borderColor: t.lime,
+                foreground: t.lime,
+                onPressed: _copyExportCsv,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return null;
+  }
+
+  Widget _buildBulkTab(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    List<PricingLiveRecord> filtered,
+    List<PricingLiveRecord> allRecords,
+    int customCount,
+  ) {
+    final orgLabel = widget.organizationName.trim().isNotEmpty
+        ? widget.organizationName.trim().toUpperCase()
+        : 'ORGANISATION';
+    final previewItems = filtered.take(80).toList();
+    final calculationBase = _selectedItemNumbers.isNotEmpty
+        ? allRecords
+              .where((r) => _selectedItemNumbers.contains(r.supportItemNumber))
+              .toList()
+        : previewItems;
+
+    final pct = pricingToDouble(_percentageController.text);
+    final fixed = pricingToDouble(_fixedRateController.text);
+    final avgDelta = calculationBase.isEmpty
+        ? 0.0
+        : calculationBase.fold<double>(0.0, (sum, r) {
+                final oldP = r.customPrice ?? r.standardPrice;
+                final newP = _previewPriceFor(r);
+                return sum + (newP - oldP);
+              }) /
+              calculationBase.length;
+
+    return RefreshIndicator(
+      onRefresh: _refreshAll,
+      color: t.lime,
+      backgroundColor: t.panel,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+        children: [
+          _buildScopePanel(
+            t: t,
+            l10n: l10n,
+            orgLabel: orgLabel,
+            allCount: allRecords.length,
+            customCount: customCount,
+            filtered: filtered,
+          ),
+          const SizedBox(height: 12),
+          _buildAdjustmentPanel(
+            t: t,
+            l10n: l10n,
+            pct: pct,
+            fixed: fixed,
+            avgDelta: avgDelta,
+            targetCount: _selectedItemNumbers.isNotEmpty
+                ? _selectedItemNumbers.length
+                : previewItems.length,
+          ),
+          const SizedBox(height: 12),
+          _buildAffectedPreviewPanel(
+            t: t,
+            l10n: l10n,
+            filtered: filtered,
+            previewItems: previewItems,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScopePanel({
+    required TerminalThemeContext t,
+    required AppLocalizations l10n,
+    required String orgLabel,
+    required int allCount,
+    required int customCount,
+    required List<PricingLiveRecord> filtered,
+  }) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '01 // SCOPE SELECTOR',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Text(
+                  '${filtered.length} ITEMS',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _buildScopeChip(t, 'ORG: $orgLabel', selected: true),
+              _buildScopeChip(
+                t,
+                'ALL ($allCount)',
+                selected: !_showOnlyCustom,
+                onTap: () => setState(() => _showOnlyCustom = false),
+              ),
+              _buildScopeChip(
+                t,
+                '${l10n.pricingFilterCustom.toUpperCase()} ($customCount)',
+                selected: _showOnlyCustom,
+                onTap: () => setState(() => _showOnlyCustom = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TerminalActionButton(
+                  label: 'SELECT SHOWN',
+                  outlined: true,
+                  height: 36,
+                  borderColor: t.line,
+                  foreground: t.text,
+                  onPressed: filtered.isEmpty
+                      ? null
+                      : () {
+                          setState(() {
+                            for (final r in filtered.take(80)) {
+                              _selectedItemNumbers.add(r.supportItemNumber);
+                            }
+                          });
+                        },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalActionButton(
+                  label: 'CLEAR (${_selectedItemNumbers.length})',
+                  outlined: true,
+                  height: 36,
+                  borderColor: t.line,
+                  foreground: _selectedItemNumbers.isEmpty ? t.muted : t.orange,
+                  onPressed: _selectedItemNumbers.isEmpty
+                      ? null
+                      : () => setState(() => _selectedItemNumbers.clear()),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildScopeChip(
+    TerminalThemeContext t,
+    String label, {
+    required bool selected,
+    VoidCallback? onTap,
+  }) {
+    final child = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: selected ? t.primaryContainer : t.card,
+        border: Border.all(
+          color: selected ? t.lime : t.line,
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: t.mono(
+          size: 10,
+          weight: FontWeight.w700,
+          color: selected ? t.onPrimaryContainer : t.muted,
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+    if (onTap == null) return child;
+    return InkWell(onTap: onTap, child: child);
+  }
+
+  Widget _buildAdjustmentPanel({
+    required TerminalThemeContext t,
+    required AppLocalizations l10n,
+    required double pct,
+    required double fixed,
+    required double avgDelta,
+    required int targetCount,
+  }) {
+    final isPct = _bulkMode == 'percentage';
+    final multiplier = 1 + (pct / 100);
+    final deltaSign = avgDelta >= 0 ? '+' : '-';
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '02 // RATE ADJUSTMENT',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              _buildModeToggle(t, l10n),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            isPct ? 'PERCENTAGE INDEX (%)' : 'FIXED HOURLY RATE (\$)',
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.7,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            decoration: BoxDecoration(
+              color: t.bg,
+              border: Border.all(color: t.lime, width: 1.5),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+            child: TextField(
+              controller: isPct ? _percentageController : _fixedRateController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+                signed: true,
+              ),
+              style: t
+                  .mono(size: 24, weight: FontWeight.w800, color: t.lime)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                prefixText: isPct ? '' : '\$ ',
+                prefixStyle: t.mono(
+                  size: 22,
+                  weight: FontWeight.w800,
+                  color: t.lime,
+                ),
+                suffixText: isPct ? '%' : '/HR',
+                suffixStyle: t.mono(
+                  size: 13,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                ),
+                hintText: isPct ? '3.50' : '67.56',
+                hintStyle: t.mono(
+                  size: 22,
+                  weight: FontWeight.w700,
+                  color: t.muted.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+          ),
+          if (isPct) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (var i = 0; i < _presetDeltas.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildPresetButton(
+                      t,
+                      value: _presetDeltas[i],
+                      selected: (pct - _presetDeltas[i]).abs() < 0.001,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: t.primaryContainer,
+              border: Border.all(color: t.lime, width: 1.5),
+            ),
+            child: Text(
+              isPct
+                  ? 'FORMULA: NEW_RATE = BASE_RATE × ${multiplier.toStringAsFixed(3)}\n'
+                        'AVG DELTA: $deltaSign\$${avgDelta.abs().toStringAsFixed(2)} / HR • $targetCount ITEMS IN SCOPE'
+                  : 'FORMULA: NEW_RATE = \$${fixed.toStringAsFixed(2)} / HR\n'
+                        'AVG DELTA: $deltaSign\$${avgDelta.abs().toStringAsFixed(2)} / HR • $targetCount ITEMS IN SCOPE',
+              style: t
+                  .mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.onPrimaryContainer,
+                    height: 1.45,
+                  )
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModeToggle(TerminalThemeContext t, AppLocalizations l10n) {
+    final isPct = _bulkMode == 'percentage';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildModePill(
+          t,
+          label: 'INDEX %',
+          selected: isPct,
+          onTap: () => setState(() => _bulkMode = 'percentage'),
+        ),
+        _buildModePill(
+          t,
+          label: 'FIXED \$',
+          selected: !isPct,
+          onTap: () => setState(() => _bulkMode = 'fixed'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModePill(
+    TerminalThemeContext t, {
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: selected ? t.lime : t.card,
+          border: Border.all(color: selected ? t.lime : t.line, width: 1),
+        ),
+        child: Text(
+          label,
+          style: t.mono(
+            size: 9.5,
+            weight: FontWeight.w800,
+            color: selected ? t.onPrimary : t.muted,
+            letterSpacing: 0.4,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPresetButton(
+    TerminalThemeContext t, {
+    required double value,
+    required bool selected,
+  }) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _percentageController.text = value.toStringAsFixed(2);
+        });
+      },
+      child: Container(
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? t.primaryContainer : t.card,
+          border: Border.all(
+            color: selected ? t.lime : t.line,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Text(
+          '+${value.toStringAsFixed(1)}%',
+          style: t
+              .mono(
+                size: 11,
+                weight: FontWeight.w800,
+                color: selected ? t.onPrimaryContainer : t.text,
+              )
+              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAffectedPreviewPanel({
+    required TerminalThemeContext t,
+    required AppLocalizations l10n,
+    required List<PricingLiveRecord> filtered,
+    required List<PricingLiveRecord> previewItems,
+  }) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '03 // AFFECTED ITEMS PREVIEW',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              Text(
+                'SHOWING ${previewItems.length} OF ${filtered.length}',
+                style: t.mono(
+                  size: 9.5,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          BauhausTextField(
+            controller: _searchController,
+            hintText: l10n.searchHistoryHint,
+            prefixIcon: Icon(Icons.search, color: t.muted, size: 18),
+            suffixIcon: _searchController.text.isNotEmpty
+                ? IconButton(
+                    icon: Icon(Icons.close, color: t.muted, size: 16),
+                    onPressed: () => _searchController.clear(),
+                  )
+                : null,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'SUPPORT ITEM',
+                  style: t.mono(
+                    size: 9,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              Text(
+                'OLD → NEW RATE',
+                style: t.mono(
+                  size: 9,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Divider(color: t.line, height: 1, thickness: 1),
+          if (previewItems.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Text(
+                l10n.moduleNoDataYet,
+                textAlign: TextAlign.center,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w600,
+                  color: t.muted,
+                ),
+              ),
+            )
+          else
+            for (var i = 0; i < previewItems.length; i++) ...[
+              if (i > 0) Divider(color: t.line, height: 1, thickness: 1),
+              _buildPreviewRow(t, previewItems[i]),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreviewRow(TerminalThemeContext t, PricingLiveRecord record) {
+    final isSelected = _selectedItemNumbers.contains(record.supportItemNumber);
+    final oldPrice = record.customPrice ?? record.standardPrice;
+    final newPrice = _previewPriceFor(record);
+    final overCap = record.priceCap != null && newPrice > record.priceCap!;
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (isSelected) {
+            _selectedItemNumbers.remove(record.supportItemNumber);
+          } else {
+            _selectedItemNumbers.add(record.supportItemNumber);
+          }
+        });
+      },
+      child: Container(
+        color: isSelected
+            ? t.primaryContainer.withValues(alpha: t.isLight ? 0.45 : 0.65)
+            : Colors.transparent,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: BauhausCheckbox(
+                value: isSelected,
+                activeColor: t.lime,
+                checkColor: t.onPrimary,
+                onChanged: (selected) {
+                  setState(() {
+                    if (selected == true) {
+                      _selectedItemNumbers.add(record.supportItemNumber);
+                    } else {
+                      _selectedItemNumbers.remove(record.supportItemNumber);
+                    }
+                  });
+                },
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    record.supportItemNumber,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    record.supportItemName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w500,
+                      color: t.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '\$${oldPrice.toStringAsFixed(2)} → ',
+                        style: t
+                            .mono(
+                              size: 10.5,
+                              weight: FontWeight.w600,
+                              color: t.muted,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                      TextSpan(
+                        text: '\$${newPrice.toStringAsFixed(2)}',
+                        style: t
+                            .mono(
+                              size: 11,
+                              weight: FontWeight.w800,
+                              color: overCap ? t.error : t.lime,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (overCap)
+                  Text(
+                    'OVER CAP \$${record.priceCap!.toStringAsFixed(2)}',
+                    style: t.mono(
+                      size: 8.5,
+                      weight: FontWeight.w800,
+                      color: t.error,
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
@@ -382,300 +1179,74 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
     );
   }
 
-  Widget _buildHeader(AppLocalizations l10n) {
-    return Container(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
-          child: Container(
-            color: Theme.of(context).colorScheme.surface,
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 2),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 2,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.bulkOperationsTitle,
-                        style: TerminalTheme.textTheme(context)
-                            .headlineMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Theme.of(context).colorScheme.onSurface,
-                              letterSpacing: 0.4,
-                            ),
-                      ),
-                    ),
-                    InkWell(
-                      onTap: _refreshAll,
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: _accentBlue,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 2,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.refresh,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.surface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.bulkOperationsDesc,
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _accentRed,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 2,
-                        ),
-                      ),
-                      child: Text(
-                        l10n.systemActive.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.surface,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.6,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Divider(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  height: 1,
-                  thickness: 1,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStats({
-    required AppLocalizations l10n,
-    required bool isLoading,
-    required int total,
-    required int custom,
-    required int pending,
-    required double compliance,
-    required int violations,
-  }) {
-    final List<Map<String, Object>> stats = [
-      {
-        'title': l10n.totalOperations,
-        'value': isLoading ? '--' : total.toString(),
-        'color': TerminalTheme.secondary,
-        'icon': Icons.inventory_2_outlined,
-      },
-      {
-        'title': l10n.activeRatesLabel,
-        'value': isLoading ? '--' : custom.toString(),
-        'color': TerminalTheme.success,
-        'icon': Icons.check_circle_outline,
-      },
-      {
-        'title': l10n.pendingUpdatesLabel,
-        'value': isLoading ? '--' : pending.toString(),
-        'color': TerminalTheme.warning,
-        'icon': Icons.pending_actions_outlined,
-      },
-      {
-        'title': l10n.moduleMetricCompliance,
-        'value': isLoading ? '--' : '${compliance.toStringAsFixed(1)}%',
-        'color': violations > 0 ? TerminalTheme.warning : TerminalTheme.info,
-        'icon': Icons.verified_outlined,
-      },
-    ];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      primary: false,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: stats.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        mainAxisExtent: 88,
-      ),
-      itemBuilder: (context, index) {
-        final stat = stats[index];
-        return Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: stat['color'] as Color,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 2,
-                  ),
-                ),
-                child: Icon(
-                  stat['icon'] as IconData,
-                  size: 12,
-                  color: Theme.of(context).colorScheme.surface,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      stat['value'] as String,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                    Text(
-                      stat['title'] as String,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildTabs(AppLocalizations l10n) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      child: TabBar(
-        controller: _tabController,
-        indicator: BoxDecoration(
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
-        indicatorSize: TabBarIndicatorSize.tab,
-        indicatorPadding: EdgeInsets.zero,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        labelColor: Theme.of(context).colorScheme.surface,
-        unselectedLabelColor: Theme.of(context).colorScheme.onSurface,
-        labelStyle: TerminalTheme.textTheme(
-          context,
-        ).labelSmall?.copyWith(fontWeight: FontWeight.w900),
-        tabs: [
-          Tab(text: l10n.tabImport),
-          Tab(text: l10n.tabExport),
-          Tab(text: l10n.tabBulk),
-          Tab(text: l10n.tabHistory),
-        ],
-      ),
-    );
-  }
-
   Widget _buildImportTab(
+    TerminalThemeContext t,
     AppLocalizations l10n,
     List<PricingLiveRecord> records,
   ) {
     return ListView(
-      primary: false,
-      padding: const EdgeInsets.only(top: 0),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
       children: [
-        _buildPanel(
-          title: l10n.importDataTitle,
-          subtitle: l10n.importDataDesc,
+        TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1.5,
+          stripeColor: t.lime,
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildPrimaryButton(
-                label: l10n.importDataQuickAction,
-                onTap: _isProcessing ? null : () => _importCsv(records),
+              Text(
+                '01 // ${l10n.importDataTitle.toUpperCase()}',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w800,
+                  color: t.lime,
+                  letterSpacing: 0.8,
+                ),
               ),
-              const SizedBox(height: 4),
-              if (_isProcessing) const LinearProgressIndicator(minHeight: 2),
+              const SizedBox(height: 6),
+              Text(
+                l10n.importDataDesc,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Text(
+                  'EXPECTED CSV COLUMNS:\nsupportItemNumber,customPrice\n01_011_0107_1_1,67.56',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+              if (_isProcessing) ...[
+                const SizedBox(height: 12),
+                LinearProgressIndicator(
+                  minHeight: 3,
+                  color: t.lime,
+                  backgroundColor: t.line,
+                ),
+              ],
               if (_lastImportSummary.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  _lastImportSummary,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
+                const SizedBox(height: 12),
+                TerminalNoticeBanner(
+                  label: 'RESULT',
+                  message: _lastImportSummary,
+                  isError: false,
                 ),
               ],
             ],
@@ -686,55 +1257,74 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
   }
 
   Widget _buildExportTab(
+    TerminalThemeContext t,
     AppLocalizations l10n,
     List<PricingLiveRecord> records,
   ) {
+    final customCount = records.where((r) => r.isCustom).length;
     return ListView(
-      primary: false,
-      padding: const EdgeInsets.only(top: 0),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
       children: [
-        _buildPanel(
-          title: l10n.exportDataTitle,
-          subtitle: l10n.exportDataDesc,
+        TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1.5,
+          stripeColor: t.cobalt,
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: _buildPrimaryButton(
-                      label: l10n.exportDataQuickAction,
-                      onTap: () => _generateExport(records),
+                    child: Text(
+                      '01 // ${l10n.exportDataTitle.toUpperCase()}',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: t.cobalt,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildSecondaryButton(
-                      label: l10n.dashboardViewAll,
-                      onTap: _copyExportCsv,
-                    ),
+                  TerminalStatusChip(
+                    label: '$customCount CUSTOM',
+                    color: t.cobalt,
+                    fontSize: 9,
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
+              Text(
+                l10n.exportDataDesc,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
               Container(
-                height: 280,
+                constraints: const BoxConstraints(
+                  minHeight: 220,
+                  maxHeight: 360,
+                ),
                 width: double.infinity,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 2,
-                  ),
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1.5),
                 ),
                 child: SingleChildScrollView(
                   child: SelectableText(
                     _exportCsv.isEmpty ? l10n.moduleNoDataYet : _exportCsv,
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w500,
+                      color: _exportCsv.isEmpty ? t.muted : t.text,
+                      height: 1.45,
+                    ),
                   ),
                 ),
               ),
@@ -745,474 +1335,222 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
     );
   }
 
-  Widget _buildBulkTab(
-    AppLocalizations l10n,
-    List<PricingLiveRecord> filtered,
-    List<PricingLiveRecord> allRecords,
-  ) {
-    return ListView(
-      primary: false,
-      padding: const EdgeInsets.only(top: 0),
-      children: [
-        _buildPanel(
-          title: l10n.bulkUpdatesTitle,
-          subtitle: l10n.bulkUpdatesDesc,
-          child: Column(
-            children: [
-              TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: l10n.searchHistoryHint,
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  isDense: true,
-                  filled: true,
-                  fillColor: Theme.of(context).colorScheme.surface,
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 2,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 2,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Expanded(child: _buildSimpleModeDropdown()),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _bulkMode == 'fixed'
-                          ? _fixedRateController
-                          : _percentageController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: _bulkMode == 'fixed'
-                            ? 'Fixed rate'
-                            : 'Percent',
-                        isDense: true,
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.zero,
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 2,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.zero,
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Checkbox(
-                    value: _showOnlyCustom,
-                    onChanged: (value) {
-                      setState(() => _showOnlyCustom = value ?? false);
-                    },
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                    ),
-                    side: BorderSide(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 2,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.pricingFilterCustom,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ),
-                  Text(
-                    '${_selectedItemNumbers.length} ${l10n.employeesSelected}',
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              _buildPrimaryButton(
-                label: l10n.bulkUpdatesQuickAction,
-                onTap: _isProcessing
-                    ? null
-                    : () => _applyBulkUpdate(allRecords),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 4),
-        ...filtered
-            .take(80)
-            .map(
-              (record) => Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 2,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: _selectedItemNumbers.contains(
-                        record.supportItemNumber,
-                      ),
-                      onChanged: (selected) {
-                        setState(() {
-                          if (selected == true) {
-                            _selectedItemNumbers.add(record.supportItemNumber);
-                          } else {
-                            _selectedItemNumbers.remove(
-                              record.supportItemNumber,
-                            );
-                          }
-                        });
-                      },
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.zero,
-                      ),
-                      side: BorderSide(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 2,
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${record.supportItemNumber} · ${record.supportItemName}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Current: \$${(record.customPrice ?? record.standardPrice).toStringAsFixed(2)} · Cap: ${record.priceCap?.toStringAsFixed(2) ?? '-'}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-      ],
-    );
-  }
-
-  Widget _buildHistoryTab(
-    AppLocalizations l10n,
-    List<PricingLiveRecord> records,
-  ) {
+  Widget _buildHistoryTab({
+    required TerminalThemeContext t,
+    required AppLocalizations l10n,
+    required List<PricingLiveRecord> records,
+    required bool isLoading,
+    required int customCount,
+    required int pendingCount,
+    required double compliance,
+    required int violations,
+  }) {
     final timeline = records
         .where((record) => record.isCustom && record.effectiveTimestamp != null)
         .take(20)
         .toList();
 
-    return ListView(
-      primary: false,
-      padding: const EdgeInsets.only(top: 0),
-      children: [
-        _buildPanel(
-          title: l10n.operationHistoryTitle,
-          subtitle: l10n.operationHistoryDesc,
-          child: _events.isEmpty
-              ? Text(
-                  l10n.moduleNoTrackedChanges,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                )
-              : Column(
-                  children: _events
-                      .take(12)
-                      .map(
-                        (event) => _buildHistoryRow(
-                          title: event.action,
-                          detail: event.detail,
-                          summary:
-                              '${event.successCount} ok / ${event.failedCount} failed',
-                          time: event.timestamp,
-                        ),
-                      )
-                      .toList(),
+    return RefreshIndicator(
+      onRefresh: _refreshAll,
+      color: t.lime,
+      backgroundColor: t.panel,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TerminalKpiTile(
+                  label: l10n.totalOperations,
+                  value: isLoading ? '--' : records.length.toString(),
+                  accent: t.cobalt,
                 ),
-        ),
-        const SizedBox(height: 4),
-        _buildPanel(
-          title: l10n.priceHistoryTitle,
-          subtitle: l10n.trackPricingChanges,
-          child: timeline.isEmpty
-              ? Text(
-                  l10n.moduleNoTrackedChanges,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                )
-              : Column(
-                  children: timeline
-                      .map(
-                        (record) => _buildHistoryRow(
-                          title: record.supportItemNumber,
-                          detail: record.supportItemName,
-                          summary:
-                              '\$${record.customPrice?.toStringAsFixed(2) ?? '-'} · ${record.source}',
-                          time: record.effectiveTimestamp!,
-                        ),
-                      )
-                      .toList(),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalKpiTile(
+                  label: l10n.activeRatesLabel,
+                  value: isLoading ? '--' : customCount.toString(),
+                  accent: t.lime,
+                  valueColor: t.lime,
                 ),
-        ),
-      ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TerminalKpiTile(
+                  label: l10n.pendingUpdatesLabel,
+                  value: isLoading ? '--' : pendingCount.toString(),
+                  accent: t.orange,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalKpiTile(
+                  label: l10n.moduleMetricCompliance,
+                  value: isLoading ? '--' : '${compliance.toStringAsFixed(1)}%',
+                  accent: violations > 0 ? t.error : t.cobalt,
+                  valueColor: violations > 0 ? t.error : t.text,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TerminalSectionBar(
+            title: l10n.operationHistoryTitle,
+            trailing: '${_events.length} SESSION',
+            accent: t.lime,
+          ),
+          const SizedBox(height: 8),
+          if (_events.isEmpty)
+            TerminalPanel(
+              color: t.card,
+              borderColor: t.line,
+              child: Text(
+                l10n.moduleNoTrackedChanges,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                ),
+              ),
+            )
+          else
+            for (final event in _events.take(12)) ...[
+              _buildHistoryRow(
+                t: t,
+                title: event.action,
+                detail: event.detail,
+                summary:
+                    '${event.successCount} OK / ${event.failedCount} FAILED',
+                time: event.timestamp,
+                accent: event.failedCount == 0
+                    ? t.lime
+                    : (event.successCount > 0 ? t.orange : t.error),
+              ),
+              const SizedBox(height: 8),
+            ],
+          const SizedBox(height: 12),
+          TerminalSectionBar(
+            title: l10n.priceHistoryTitle,
+            trailing: '${timeline.length} ITEMS',
+            accent: t.cobalt,
+          ),
+          const SizedBox(height: 8),
+          if (timeline.isEmpty)
+            TerminalPanel(
+              color: t.card,
+              borderColor: t.line,
+              child: Text(
+                l10n.moduleNoTrackedChanges,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                ),
+              ),
+            )
+          else
+            for (final record in timeline) ...[
+              _buildHistoryRow(
+                t: t,
+                title: record.supportItemNumber,
+                detail: record.supportItemName,
+                summary:
+                    '\$${record.customPrice?.toStringAsFixed(2) ?? '-'} • ${record.source.toUpperCase()}',
+                time: record.effectiveTimestamp!,
+                accent: t.cobalt,
+              ),
+              const SizedBox(height: 8),
+            ],
+        ],
+      ),
     );
   }
 
   Widget _buildHistoryRow({
+    required TerminalThemeContext t,
     required String title,
     required String detail,
     required String summary,
     required DateTime time,
+    required Color accent,
   }) {
     final stamp =
-        '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+        '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} '
+        '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 1,
-        ),
-      ),
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: accent,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: accent,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                stamp,
+                style: t.mono(
+                  size: 9.5,
+                  weight: FontWeight.w600,
+                  color: t.muted,
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 3),
           Text(
             detail,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            summary,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
-            stamp,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPanel({
-    required String title,
-    required String subtitle,
-    required Widget child,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title.toUpperCase(),
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            style: t.display(size: 13, weight: FontWeight.w700, color: t.text),
           ),
           const SizedBox(height: 4),
-          child,
+          Text(
+            summary,
+            style: t
+                .mono(size: 10, weight: FontWeight.w700, color: t.muted)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildSimpleModeDropdown() {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: _bulkMode,
-          isExpanded: true,
-          items: [
-            DropdownMenuItem(value: 'percentage', child: Text(l10n.percentage)),
-            DropdownMenuItem(
-              value: 'fixed',
-              child: Text(AppLocalizations.of(context)!.fixedRate),
-            ),
-          ],
-          onChanged: (value) {
-            if (value != null) {
-              setState(() {
-                _bulkMode = value;
-              });
-            }
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPrimaryButton({
-    required String label,
-    required VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: onTap == null
-              ? Theme.of(context).colorScheme.onSurfaceVariant
-              : TerminalTheme.primary,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        child: Text(
-          label.toUpperCase(),
-          textAlign: TextAlign.center,
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.surface,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0.4,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSecondaryButton({
-    required String label,
-    required VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        child: Text(
-          label.toUpperCase(),
-          textAlign: TextAlign.center,
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
       ),
     );
   }
 
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        content: Text(
+          message,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
+        ),
+        backgroundColor: bg,
       ),
     );
   }

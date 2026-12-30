@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/core/providers/invoice_providers.dart';
@@ -5,19 +7,20 @@ import 'package:carenest/app/features/admin/utils/employee_invoice_payload.dart'
 import 'package:carenest/app/features/admin/utils/employee_invoice_validation.dart';
 import 'package:carenest/app/features/admin/viewmodels/bank_details_viewmodel.dart';
 import 'package:carenest/app/features/admin/views/bank_details_view.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/utils/registration_policy_ui.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import 'package:carenest/app/shared/utils/pdf/pdf_viewer_io.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/config/environment.dart';
-import 'dart:io';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EmployeeInvoiceGenerationView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -99,6 +102,20 @@ class _EmployeeInvoiceEmployeeState {
         bsb.isNotEmpty &&
         accountNumber.isNotEmpty;
   }
+
+  String get selectedClientDisplayName {
+    if (allClientsMode) return 'All participants';
+    if (selectedClientEmail.isEmpty) return 'No participant selected';
+    for (final client in clients) {
+      if ((client['clientEmail']?.toString() ?? '') == selectedClientEmail) {
+        return _displayPersonName(
+          client['clientName'],
+          fallback: 'Participant',
+        );
+      }
+    }
+    return 'Participant';
+  }
 }
 
 class _GeneratedPdfResult {
@@ -110,7 +127,10 @@ class _GeneratedPdfResult {
 
 class _EmployeeInvoiceGenerationViewState
     extends ConsumerState<EmployeeInvoiceGenerationView> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   late final ApiMethod _api;
+  late final TextEditingController _taxRateController;
 
   Map<String, _EmployeeInvoiceEmployeeState> _selectedEmployeesByEmail = {};
 
@@ -139,6 +159,9 @@ class _EmployeeInvoiceGenerationViewState
   void initState() {
     super.initState();
     _api = ref.read(app_providers.apiMethodProvider);
+    _taxRateController = TextEditingController(
+      text: (_taxRate * 100).toStringAsFixed(1),
+    );
     final now = DateTime.now();
     _dateRange = DateTimeRange(
       start: DateTime(
@@ -149,6 +172,12 @@ class _EmployeeInvoiceGenerationViewState
       end: DateTime(now.year, now.month, now.day),
     );
     _fetchEmployees();
+  }
+
+  @override
+  void dispose() {
+    _taxRateController.dispose();
+    super.dispose();
   }
 
   Future<void> _fetchEmployees() async {
@@ -201,9 +230,10 @@ class _EmployeeInvoiceGenerationViewState
     final email = employee['email']?.toString() ?? '';
     final first = employee['firstName']?.toString() ?? '';
     final last = employee['lastName']?.toString() ?? '';
-    final name = ('$first $last').trim().isNotEmpty
+    final rawName = ('$first $last').trim().isNotEmpty
         ? ('$first $last').trim()
-        : (employee['name']?.toString() ?? email);
+        : (employee['name']?.toString() ?? '');
+    final name = _displayPersonName(rawName, fallback: 'Employee');
     final id = employee['_id']?.toString() ?? '';
 
     if (email.isEmpty) return;
@@ -263,11 +293,10 @@ class _EmployeeInvoiceGenerationViewState
               (a) => {
                 'clientId': a['clientId']?.toString() ?? '',
                 'clientEmail': a['clientEmail']?.toString() ?? '',
-                'clientName':
-                    (a['clientName']?.toString() ??
-                            a['clientEmail']?.toString() ??
-                            '')
-                        .trim(),
+                'clientName': _displayPersonName(
+                  a['clientName'],
+                  fallback: 'Participant',
+                ),
               },
             )
             .where((c) => (c['clientEmail'] ?? '').toString().isNotEmpty)
@@ -352,7 +381,7 @@ class _EmployeeInvoiceGenerationViewState
           isLoadingBankDetails: false,
           bankDetailsError: _friendlyBankDetailsError(
             resp['message']?.toString(),
-            employeeName: e.name.isNotEmpty ? e.name : e.email,
+            employeeName: _displayPersonName(e.name, fallback: 'Employee'),
           ),
         ),
       );
@@ -364,7 +393,7 @@ class _EmployeeInvoiceGenerationViewState
           isLoadingBankDetails: false,
           bankDetailsError: _friendlyBankDetailsError(
             e.toString(),
-            employeeName: s.name.isNotEmpty ? s.name : s.email,
+            employeeName: _displayPersonName(s.name, fallback: 'Employee'),
           ),
         ),
       );
@@ -376,7 +405,7 @@ class _EmployeeInvoiceGenerationViewState
         .map(
           (e) => EmployeeInvoiceEmployeeSelection(
             employeeEmail: e.email,
-            employeeName: e.name.isNotEmpty ? e.name : e.email,
+            employeeName: e.name.isNotEmpty ? e.name : 'Employee',
             allClientsMode: e.allClientsMode,
             selectedClientEmail: e.selectedClientEmail,
             hasClients: e.clients.isNotEmpty,
@@ -465,7 +494,7 @@ class _EmployeeInvoiceGenerationViewState
         .map(
           (e) => EmployeeInvoiceEmployeePayloadInput(
             employeeEmail: e.email,
-            employeeName: e.name.isNotEmpty ? e.name : e.email,
+            employeeName: e.name.isNotEmpty ? e.name : 'Employee',
             employeeId: e.id,
             allClientsMode: e.allClientsMode,
             selectedClientEmail: e.selectedClientEmail,
@@ -652,25 +681,21 @@ class _EmployeeInvoiceGenerationViewState
   }
 
   void _showSnackBar(String message, {bool isError = false}) {
+    final bg = isError ? t.error : t.lime;
+    final fg = terminalInkOn(bg);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            fontWeight: FontWeight.w600,
-          ),
+          style: t.mono(size: 11.5, weight: FontWeight.w700, color: fg),
         ),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        backgroundColor: bg,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.line, width: 1.5),
         ),
-        margin: const EdgeInsets.all(BauhausDesign.space4),
+        margin: const EdgeInsets.all(14),
       ),
     );
   }
@@ -688,104 +713,65 @@ class _EmployeeInvoiceGenerationViewState
     return deduped;
   }
 
+  String _maskAccountNumber(String raw) {
+    final clean = raw.trim();
+    if (clean.length < 4) return '****';
+    return '${'*' * (clean.length - 4)}${clean.substring(clean.length - 4)}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final showBottomBar =
+        !_isLoadingEmployees && !(_loadError != null && _employees.isEmpty);
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Employee Invoice',
-              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            if (widget.organizationName != null &&
-                widget.organizationName!.isNotEmpty)
-              Text(
-                widget.organizationName!,
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onPrimary.withValues(alpha: 0.85),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-          ],
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'WORKER INVOICE',
+        subtitle: widget.organizationName,
       ),
       body: _isLoadingEmployees
-          ? _buildCenteredLoader('Loading employees...')
+          ? _buildCenteredLoader('LOADING EMPLOYEES...')
           : (_loadError != null && _employees.isEmpty)
           ? _buildErrorState(_loadError!)
           : _buildContent(),
+      bottomNavigationBar: showBottomBar
+          ? TerminalBottomActionBar(
+              child: TerminalActionButton(
+                label: _isGenerating ? 'GENERATING PDF...' : 'GENERATE →',
+                isLoading: _isGenerating,
+                onPressed:
+                    (_selectedEmployeesByEmail.isNotEmpty && !_isGenerating)
+                    ? _generate
+                    : null,
+              ),
+            )
+          : null,
     );
   }
 
   Widget _buildCenteredLoader(String label) {
     return Center(
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-          boxShadow: const [],
-        ),
+      child: TerminalPanel(
+        color: t.panel,
+        borderColor: t.line,
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space4),
-              decoration: BoxDecoration(
-                color: TerminalTheme.secondary,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1.5,
-                ),
-              ),
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  strokeWidth: 3,
-                ),
-              ),
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(color: t.lime, strokeWidth: 3),
             ),
-            const SizedBox(height: BauhausDesign.space4),
+            const SizedBox(height: 14),
             Text(
               label,
-              style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
+              style: t.mono(
+                size: 11.5,
+                weight: FontWeight.w800,
+                color: t.text,
+                letterSpacing: 0.8,
               ),
             ),
           ],
@@ -797,64 +783,11 @@ class _EmployeeInvoiceGenerationViewState
   Widget _buildErrorState(String message) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space6),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.error,
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1.5,
-                  ),
-                ),
-                child: Icon(
-                  Icons.error_outline_rounded,
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space4),
-              ElevatedButton(
-                onPressed: _fetchEmployees,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TerminalTheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onSurface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                    side: BorderSide(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    ),
-                  ),
-                ),
-                child: Text(AppLocalizations.of(context)!.retryButton),
-              ),
-            ],
-          ),
+        padding: const EdgeInsets.all(14),
+        child: BauhausErrorState(
+          title: 'Unable to Load Employees',
+          message: message,
+          onRetry: _fetchEmployees,
         ),
       ),
     );
@@ -862,178 +795,303 @@ class _EmployeeInvoiceGenerationViewState
 
   Widget _buildContent() {
     final isWide = MediaQuery.of(context).size.width >= 900;
-    return Padding(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      child: isWide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(child: _buildSelectionPanel()),
-                ),
-                const SizedBox(width: BauhausDesign.space4),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: _buildConfigurationPanel(),
-                  ),
-                ),
-              ],
-            )
-          : ListView(
-              children: [
-                _buildSelectionPanel(),
-                const SizedBox(height: BauhausDesign.space4),
-                _buildConfigurationPanel(),
-              ],
-            ),
-    );
-  }
+    final selected = _selectedEmployeesByEmail.values.toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final readyCount = selected.where((e) {
+      final hasClient = e.allClientsMode || e.selectedClientEmail.isNotEmpty;
+      return hasClient &&
+          e.bankDetailsComplete &&
+          !e.isLoadingBankDetails &&
+          !e.isLoadingClients;
+    }).length;
+    final allReady = selected.isNotEmpty && readyCount == selected.length;
 
-  static const double _neoBorderWidth = 2.5;
-
-  Widget _buildSelectionPanel() {
-    // Determine height based on content or fixed height if needed.
-    // The design looks like a full-height card.
-    return Container(
-      margin: const EdgeInsets.only(right: 8, bottom: 8),
-      decoration: BoxDecoration(
-        // Terminal panel with a lime frame; the old full-lime fill made the
-        // inner ink labels unreadable in light mode.
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(0), // Sharp corners
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary,
-          width: _neoBorderWidth,
-        ),
-        boxShadow: const [],
-      ),
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1) Header
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onSurface,
-              boxShadow: const [],
-            ),
-            child: Text(
-              '1) SELECT EMPLOYEES & CLIENTS',
-              style: TerminalTheme.display(
-                color: Theme.of(context).colorScheme.surface,
-                size: 18,
-                weight: FontWeight.w700,
-                letterSpacing: 1.0,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+      children: [
+        _buildHeroBanner(selected: selected, allReady: allReady),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'WORKERS',
+                value: selected.length.toString().padLeft(2, '0'),
+                accent: t.lime,
               ),
             ),
-          ),
-          const SizedBox(height: 32),
-
-          // 2) Employees Section
-          _buildSectionHeader('EMPLOYEES'),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'READY',
+                value: readyCount.toString().padLeft(2, '0'),
+                accent: allReady ? t.lime : t.orange,
+                valueColor: selected.isEmpty
+                    ? t.text
+                    : (allReady ? t.lime : t.orange),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: 'TAX',
+                value: _includeTax
+                    ? '${(_taxRate * 100).toStringAsFixed(0)}%'
+                    : 'OFF',
+                accent: _includeTax ? t.cobalt : t.line,
+                valueColor: _includeTax ? t.lime : t.muted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (isWide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _buildSelectionColumn(selected)),
+              const SizedBox(width: 14),
+              Expanded(child: _buildConfigurationColumn(selected)),
+            ],
+          )
+        else ...[
+          _buildSelectionColumn(selected),
           const SizedBox(height: 16),
-          _buildEmployeesList(),
-
-          const SizedBox(height: 32),
-
-          // 3) Selected Employees Section
-          _buildSectionHeader('SELECTED EMPLOYEES'),
-          const SizedBox(height: 16),
-          _buildSelectedEmployeesConfig(),
+          _buildConfigurationColumn(selected),
         ],
+      ],
+    );
+  }
+
+  Widget _buildHeroBanner({
+    required List<_EmployeeInvoiceEmployeeState> selected,
+    required bool allReady,
+  }) {
+    final df = DateFormat('dd MMM yyyy');
+    final range = _dateRange;
+    final rangeText = range != null
+        ? '${df.format(range.start).toUpperCase()} – ${df.format(range.end).toUpperCase()}'
+        : 'SELECT PAY PERIOD';
+
+    final title = selected.isEmpty
+        ? 'SELECT SUPPORT WORKER'
+        : selected.length == 1
+        ? selected.first.name
+        : '${selected.length} WORKERS SELECTED';
+
+    final chipLabel = selected.isEmpty
+        ? 'IDLE'
+        : allReady
+        ? 'READY'
+        : 'ACTION REQ';
+    final chipColor = selected.isEmpty
+        ? t.muted
+        : allReady
+        ? t.lime
+        : t.orange;
+
+    return TerminalContextBanner(
+      label: 'SUPPORT WORKER // BILLING',
+      title: title,
+      subtitle: widget.organizationName?.isNotEmpty == true
+          ? widget.organizationName
+          : 'Employee payout invoice generator',
+      accent: allReady ? t.lime : t.cobalt,
+      trailing: TerminalStatusChip(
+        label: chipLabel,
+        color: chipColor,
+        filled: false,
+        fontSize: 9.5,
+      ),
+      footer: InkWell(
+        onTap: _pickDateRange,
+        child: Row(
+          children: [
+            Icon(Icons.calendar_today_outlined, size: 15, color: t.lime),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'PAY PERIOD: $rangeText',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t
+                    .mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                      letterSpacing: 0.5,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ),
+            Icon(Icons.keyboard_arrow_down, size: 18, color: t.muted),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Row(
+  Widget _buildSelectionColumn(List<_EmployeeInvoiceEmployeeState> selected) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: 8,
-          height: 24,
-          color: Theme.of(context).colorScheme.error,
+        TerminalSectionBar(
+          title: '01 // SELECT WORKERS',
+          trailing: '${_employees.length} STAFF',
+          accent: t.lime,
         ),
-        const SizedBox(width: 12),
-        Text(
-          title,
-          style: TerminalTheme.display(
-            // Section labels sit on the panel now, so follow the ink.
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 20,
-            weight: FontWeight.w700,
-            letterSpacing: 1.2,
+        const SizedBox(height: 8),
+        _buildEmployeesList(),
+        const SizedBox(height: 16),
+        TerminalSectionBar(
+          title: '02 // WORKER CONFIG',
+          trailing: '${selected.length} SELECTED',
+          accent: selected.isEmpty ? t.line : t.cobalt,
+        ),
+        const SizedBox(height: 8),
+        if (selected.isEmpty)
+          _hintBox('Select one or more employees above to configure clients.')
+        else
+          for (var i = 0; i < selected.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            _buildEmployeeConfigCard(selected[i]),
+          ],
+      ],
+    );
+  }
+
+  Widget _buildConfigurationColumn(
+    List<_EmployeeInvoiceEmployeeState> selected,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '03 // INVOICE OPTIONS',
+          trailing: 'NDIS LINE ITEMS',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 8),
+        _buildOptionsPanel(),
+        const SizedBox(height: 16),
+        TerminalSectionBar(
+          title: '04 // BANK DETAILS',
+          trailing: 'WORKER PAYOUT',
+          subtitle: 'Admin bank details will not be used.',
+          accent: t.cobalt,
+        ),
+        const SizedBox(height: 8),
+        _buildBankSummaryPanel(selected),
+        if ((_generateError ?? '').isNotEmpty) ...[
+          const SizedBox(height: 12),
+          TerminalNoticeBanner(
+            label: 'ERROR',
+            message: _generateError!,
+            isError: true,
           ),
-        ),
+        ],
+        if (_generatedResults.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          TerminalSectionBar(
+            title: '05 // GENERATED PDFS',
+            trailing: '${_generatedResults.length} FILES',
+            accent: t.lime,
+          ),
+          const SizedBox(height: 8),
+          _buildGeneratedPdfsPanel(),
+        ],
       ],
     );
   }
 
   Widget _buildEmployeesList() {
+    if (_employees.isEmpty) {
+      return _hintBox('No employees found for this organisation.');
+    }
+
     return Container(
-      // Fixed height or flexible? Design implies a list.
-      // Keeping height constraint but updating style.
-      height: 260,
+      constraints: const BoxConstraints(maxHeight: 264),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1.5),
       ),
       child: ListView.separated(
+        shrinkWrap: true,
         itemCount: _employees.length,
-        separatorBuilder: (_, _) => Divider(
-          height: 1,
-          thickness: 1.5,
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
+        separatorBuilder: (_, _) =>
+            Divider(height: 1, thickness: 1, color: t.line),
         itemBuilder: (context, index) {
           final e = _employees[index];
           final email = e['email']?.toString() ?? '';
           final first = e['firstName']?.toString() ?? '';
           final last = e['lastName']?.toString() ?? '';
-          final name = ('$first $last').trim().isNotEmpty
+          final rawName = ('$first $last').trim().isNotEmpty
               ? ('$first $last').trim()
-              : email;
+              : (e['name']?.toString() ?? '');
+          final name = _displayPersonName(rawName, fallback: 'Employee');
           final isSelected =
               email.isNotEmpty && _selectedEmployeesByEmail.containsKey(email);
 
           return InkWell(
             onTap: () => _toggleEmployee(e),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Container(
+              color: isSelected
+                  ? t.primaryContainer.withValues(alpha: t.isLight ? 0.5 : 0.45)
+                  : Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
+                  TerminalMonogramTile(
+                    name: name,
+                    accent: isSelected ? t.lime : t.cobalt,
+                    filled: isSelected,
+                    size: 36,
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          (name.isNotEmpty ? name : 'UNKNOWN').toUpperCase(),
-                          style: TerminalTheme.display(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            size: 16,
-                            weight: FontWeight.w700,
+                          name.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.display(
+                            size: 14,
+                            weight: FontWeight.w800,
+                            color: t.text,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
-                          email,
-                          style: TerminalTheme.mono(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurface.withValues(alpha: 0.6),
-                            size: 12,
-                            weight: FontWeight.w500,
+                          isSelected ? 'SELECTED' : 'SUPPORT WORKER',
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w700,
+                            color: isSelected ? t.lime : t.muted,
+                            letterSpacing: 0.6,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  _buildNeoCheckbox(isSelected),
+                  const SizedBox(width: 10),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: isSelected ? t.lime : t.card,
+                      border: Border.all(
+                        color: isSelected ? t.lime : t.line,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: isSelected
+                        ? Icon(Icons.check, size: 15, color: t.onPrimary)
+                        : null,
+                  ),
                 ],
               ),
             ),
@@ -1043,316 +1101,152 @@ class _EmployeeInvoiceGenerationViewState
     );
   }
 
-  Widget _buildNeoCheckbox(bool isSelected) {
-    return Container(
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      padding: const EdgeInsets.all(2), // Gap between border and fill
-      child: isSelected
-          ? Container(
-              color: Theme.of(context).colorScheme.error,
-              child: Icon(
-                Icons.check,
-                size: 14,
-                color: Theme.of(context).colorScheme.surface,
-              ),
-            )
-          : null,
-    );
-  }
-
-  Widget _buildSelectedEmployeesConfig() {
-    final selected = _selectedEmployeesByEmail.values.toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-
-    if (selected.isEmpty) {
-      return _hintBox('Select one or more employees to configure clients.');
-    }
-
-    return Column(children: selected.map(_buildEmployeeConfigCard).toList());
-  }
-
   Widget _buildEmployeeConfigCard(_EmployeeInvoiceEmployeeState employee) {
     final hasClientSelectionError =
         !employee.allClientsMode && employee.selectedClientEmail.isEmpty;
     final hasBankError = employee.bankDetailsError.isNotEmpty;
-    final isValid = !hasClientSelectionError && !hasBankError;
+    final isLoading =
+        employee.isLoadingClients || employee.isLoadingBankDetails;
+    final isValid = !hasClientSelectionError && !hasBankError && !isLoading;
+    final accent = isLoading ? t.cobalt : (isValid ? t.lime : t.orange);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
-        boxShadow: const [],
-      ),
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: Theme(
-              data: Theme.of(
-                context,
-              ).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
-                tilePadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                collapsedIconColor: Theme.of(context).colorScheme.onSurface,
-                iconColor: Theme.of(context).colorScheme.onSurface,
-                title: Text(
-                  (employee.name.isNotEmpty ? employee.name : employee.email)
-                      .toUpperCase(),
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 16,
-                    weight: FontWeight.w700,
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: accent,
+      padding: EdgeInsets.zero,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          collapsedIconColor: t.muted,
+          iconColor: t.lime,
+          leading: TerminalMonogramTile(
+            name: employee.name,
+            accent: accent,
+            size: 36,
+          ),
+          title: Text(
+            employee.name.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.display(size: 14, weight: FontWeight.w800, color: t.text),
+          ),
+          subtitle: Text(
+            employee.selectedClientDisplayName.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.5,
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isLoading)
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: t.cobalt,
+                  ),
+                )
+              else
+                TerminalStatusChip(
+                  label: isValid ? 'OK' : (hasBankError ? 'BANK' : 'CLIENT'),
+                  color: accent,
+                  filled: !isValid,
+                  fontSize: 9,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
                   ),
                 ),
-                subtitle: Text(
-                  employee.email,
-                  style: TerminalTheme.mono(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.6),
-                    size: 12,
-                    weight: FontWeight.w500,
-                  ),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (employee.isLoadingClients ||
-                        employee.isLoadingBankDetails)
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      )
-                    else if (!isValid)
-                      Icon(
-                        Icons.error_outline_rounded,
-                        color: Theme.of(context).colorScheme.error,
-                        size: 24,
-                      )
-                    else
-                      Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.secondary,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 1.5,
+              const SizedBox(width: 6),
+              Icon(Icons.expand_more, size: 20, color: t.muted),
+            ],
+          ),
+          children: [
+            Divider(color: t.line, height: 1, thickness: 1),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TerminalFilterBar(
+                    labels: const ['ALL CLIENTS', 'SPECIFIC CLIENT'],
+                    selectedIndex: employee.allClientsMode ? 0 : 1,
+                    onSelected: (index) {
+                      if (index == 0) {
+                        _updateSelectedEmployee(
+                          employee.email,
+                          (e) => e.copyWith(
+                            allClientsMode: true,
+                            selectedClientEmail: '',
                           ),
-                        ),
-                        child: Icon(
-                          Icons.check,
-                          color: Theme.of(context).colorScheme.surface,
-                          size: 16,
-                        ),
-                      ),
-                    const SizedBox(width: 12),
-                    Icon(
-                      Icons.expand_more,
-                      color: Theme.of(context).colorScheme.onSurface,
+                        );
+                      } else {
+                        _updateSelectedEmployee(
+                          employee.email,
+                          (e) => e.copyWith(allClientsMode: false),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  _buildEmployeeClientsList(employee),
+                  if (hasClientSelectionError) ...[
+                    const SizedBox(height: 10),
+                    TerminalNoticeBanner(
+                      label: 'CLIENT',
+                      message:
+                          'Select a participant for ${employee.name} (specific-client mode).',
+                      isError: true,
                     ),
                   ],
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Divider(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          thickness: 1,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildEmployeeClientModeToggle(employee),
-                        const SizedBox(height: 16),
-                        _buildEmployeeClientsList(employee),
-                        if (hasClientSelectionError) ...[
-                          const SizedBox(height: 16),
-                          _buildNeoErrorBox(
-                            'Select a client for ${employee.name} (specific-client mode).',
-                          ),
-                        ],
-                        if (hasBankError) ...[
-                          const SizedBox(height: 16),
-                          _buildBankDetailsErrorBox(employee),
-                        ],
-                      ],
-                    ),
-                  ),
+                  if (hasBankError) ...[
+                    const SizedBox(height: 10),
+                    _buildBankDetailsErrorBox(employee),
+                  ],
                 ],
               ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: 6,
-            child: Container(color: Theme.of(context).colorScheme.error),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmployeeClientModeToggle(
-    _EmployeeInvoiceEmployeeState employee,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
+          ],
         ),
-      ),
-      child: Column(
-        children: [
-          _buildNeoRadioTile(
-            title: 'ALL CLIENTS',
-            subtitle: 'Include all clients for this employee',
-            value: true,
-            groupValue: employee.allClientsMode,
-            onChanged: (v) => _updateSelectedEmployee(
-              employee.email,
-              (e) => e.copyWith(allClientsMode: true, selectedClientEmail: ''),
-            ),
-          ),
-          const SizedBox(height: 8),
-          _buildNeoRadioTile(
-            title: 'SPECIFIC CLIENT',
-            subtitle: 'Select one client to invoice',
-            value: false,
-            groupValue: employee.allClientsMode,
-            onChanged: (v) => _updateSelectedEmployee(
-              employee.email,
-              (e) => e.copyWith(allClientsMode: false),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNeoRadioTile({
-    required String title,
-    required String subtitle,
-    required bool value,
-    required bool groupValue,
-    required ValueChanged<bool?> onChanged,
-  }) {
-    final isSelected = value == groupValue;
-    return InkWell(
-      onTap: () => onChanged(value),
-      child: Row(
-        children: [
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 2,
-              ),
-              color: isSelected
-                  ? Theme.of(context).colorScheme.onSurface
-                  : Theme.of(context).colorScheme.surface,
-            ),
-            child: isSelected
-                ? Center(
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Theme.of(context).colorScheme.surface,
-                      ),
-                    ),
-                  )
-                : null,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: TerminalTheme.mono(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.6),
-                    size: 10,
-                    weight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
 
   Widget _buildEmployeeClientsList(_EmployeeInvoiceEmployeeState employee) {
     if (employee.isLoadingClients) {
-      return _buildNeoHintBox('LOADING CLIENTS...');
+      return _hintBox('Loading participants...');
     }
     if (employee.clients.isEmpty) {
-      return _buildNeoHintBox('NO CLIENTS FOUND.');
+      return _hintBox('No participants assigned.');
     }
 
     return Container(
-      height: 220,
+      constraints: const BoxConstraints(maxHeight: 196),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
       ),
       child: ListView.separated(
+        shrinkWrap: true,
         itemCount: employee.clients.length,
-        separatorBuilder: (_, _) => Divider(
-          height: 1,
-          thickness: 1.5,
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
+        separatorBuilder: (_, _) =>
+            Divider(height: 1, thickness: 1, color: t.line),
         itemBuilder: (context, index) {
           final c = employee.clients[index];
           final email = c['clientEmail']?.toString() ?? '';
-          final name = c['clientName']?.toString() ?? email;
+          final name = _displayPersonName(
+            c['clientName'],
+            fallback: 'Participant',
+          );
           final isSelected =
               !employee.allClientsMode && email == employee.selectedClientEmail;
           final isDisabled = employee.allClientsMode;
@@ -1366,62 +1260,32 @@ class _EmployeeInvoiceGenerationViewState
                   ),
             child: Container(
               color: isSelected
-                  ? Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.05)
-                  : null,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  ? t.primaryContainer.withValues(alpha: 0.45)
+                  : Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    color: isSelected
+                        ? t.lime
+                        : (isDisabled ? t.line : t.muted),
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          (name.isNotEmpty ? name : 'UNKNOWN').toUpperCase(),
-                          style: TerminalTheme.display(
-                            color: isDisabled
-                                ? Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface.withValues(alpha: 0.4)
-                                : Theme.of(context).colorScheme.onSurface,
-                            size: 14,
-                            weight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
-                        ),
-                        Text(
-                          email,
-                          style: TerminalTheme.mono(
-                            color: isDisabled
-                                ? Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface.withValues(alpha: 0.3)
-                                : Theme.of(context).colorScheme.onSurface
-                                      .withValues(alpha: 0.6),
-                            size: 10,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      name.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 12.5,
+                        weight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                        color: isDisabled ? t.muted : t.text,
+                      ),
                     ),
                   ),
-                  if (isSelected)
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.secondary,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.check,
-                        color: Theme.of(context).colorScheme.surface,
-                        size: 12,
-                      ),
-                    ),
+                  if (isSelected) Icon(Icons.check, size: 15, color: t.lime),
                 ],
               ),
             ),
@@ -1431,479 +1295,167 @@ class _EmployeeInvoiceGenerationViewState
     );
   }
 
-  Widget _buildNeoHintBox(String text) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
-      ),
-      child: Text(
-        text,
-        style: TerminalTheme.mono(
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-          size: 12,
-          weight: FontWeight.w600,
-        ),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  Widget _buildNeoErrorBox(String text) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.error,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.error_outline,
-            color: Theme.of(context).colorScheme.surface,
-            size: 20,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text.toUpperCase(),
-              style: TerminalTheme.display(
-                color: Theme.of(context).colorScheme.surface,
-                size: 12,
-                weight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBankDetailsErrorBox(_EmployeeInvoiceEmployeeState employee) {
     final text = employee.bankDetailsError;
     final showActions = _isBankDetailsMissingMessage(text);
 
-    if (!showActions) return _buildNeoErrorBox(text);
+    if (!showActions) {
+      return TerminalNoticeBanner(label: 'BANK', message: text, isError: true);
+    }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.error,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
-      ),
+    return TerminalPanel(
+      color: t.error.withValues(alpha: t.isLight ? 0.1 : 0.12),
+      borderColor: t.error,
+      borderWidth: 1.5,
+      stripeColor: t.error,
+      padding: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.error_outline,
-                color: Theme.of(context).colorScheme.surface,
-                size: 20,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  style: TerminalTheme.mono(
-                    color: Theme.of(context).colorScheme.surface,
-                    size: 11,
-                    weight: FontWeight.w700,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            text,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w600,
+              color: t.text,
+              height: 1.35,
+            ),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                child: InkWell(
-                  onTap: () => _openBankDetailsAndReturn(employee.email),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Text(
-                      'SET NOW',
-                      textAlign: TextAlign.center,
-                      style: TerminalTheme.display(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        size: 12,
-                        weight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                child: TerminalActionButton(
+                  label: 'SET NOW',
+                  height: 36,
+                  background: t.lime,
+                  foreground: t.onPrimary,
+                  onPressed: () => _openBankDetailsAndReturn(employee.email),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: InkWell(
-                  onTap: () => _showSnackBar(
+                child: TerminalActionButton(
+                  label: 'LATER',
+                  outlined: true,
+                  height: 36,
+                  borderColor: t.line,
+                  foreground: t.text,
+                  onPressed: () => _showSnackBar(
                     'You can set bank details later from Bank Details.',
                   ),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.error.withValues(alpha: 0.6),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.surface,
-                        width: 1.5,
-                      ),
-                    ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptionsPanel() {
+    final enabled = _selectedEmployeesByEmail.isNotEmpty;
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          _buildSwitchRow(
+            title: 'Apply Minimum Engagement (2h)',
+            subtitle: 'Adjust short shifts (< 2h) to 2 hours.',
+            value: _applyMinEngagement,
+            enabled: enabled,
+            onChanged: (v) => setState(() => _applyMinEngagement = v),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildSwitchRow(
+            title: 'Include Approved Expenses',
+            subtitle: 'Attach eligible receipt URLs to PDFs.',
+            value: _includeExpenses,
+            enabled: enabled,
+            onChanged: (v) => setState(() => _includeExpenses = v),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildSwitchRow(
+            title: 'Enforce Unregistered-Provider Policy',
+            subtitle:
+                'Block non-invoicable supports and clamp modifiers to unregistered caps.',
+            value: _enforceRegistrationPolicy,
+            enabled: enabled,
+            onChanged: (v) => setState(() => _enforceRegistrationPolicy = v),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildSwitchRow(
+            title: 'Include Tax',
+            subtitle: 'Apply GST / tax percentage to line items.',
+            value: _includeTax,
+            enabled: enabled,
+            onChanged: (v) => setState(() => _includeTax = v),
+          ),
+          if (_includeTax) ...[
+            Divider(color: t.line, height: 1, thickness: 1),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
                     child: Text(
-                      'LATER',
-                      textAlign: TextAlign.center,
-                      style: TerminalTheme.display(
-                        color: Theme.of(context).colorScheme.surface,
-                        size: 12,
-                        weight: FontWeight.w700,
+                      'TAX RATE (%)',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: t.muted,
+                        letterSpacing: 0.7,
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildConfigurationPanel() {
-    return Container(
-      margin: const EdgeInsets.only(right: 8, bottom: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Header
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            color: Theme.of(context).colorScheme.primary,
-            child: Text(
-              '2) CONFIGURE & GENERATE',
-              style: TerminalTheme.display(
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 18,
-                weight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Container(
-            height: _neoBorderWidth,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-
-          // Selection Summary
-          _buildNeoSelectionSummary(),
-
-          // Invoice Options Header
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            color: Theme.of(context).colorScheme.onSurface,
-            child: Text(
-              'INVOICE OPTIONS',
-              style: TerminalTheme.display(
-                color: Theme.of(context).colorScheme.surface,
-                size: 16,
-                weight: FontWeight.w700,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ),
-
-          // Options List
-          _buildNeoOptionsList(context),
-
-          // Date Range (Red Box)
-          _buildNeoDateRange(),
-
-          // Bank Details
-          _buildNeoBankDetails(),
-
-          Container(
-            height: _neoBorderWidth,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-
-          // Generate Section
-          Container(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildNeoGenerateSection(),
-                if ((_generateError ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  _buildNeoErrorBox(_generateError!),
-                ],
-                if (_generatedResults.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  _buildGeneratedPdfsSection(),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNeoSelectionSummary() {
-    final selected = _selectedEmployeesByEmail.values.toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-
-    return Container(
-      color: Theme.of(context).colorScheme.surface,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'SELECTION SUMMARY',
-                style: TerminalTheme.display(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 16,
-                  weight: FontWeight.w700,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                color: Theme.of(context).colorScheme.onSurface,
-                child: Text(
-                  '${selected.length} Selected',
-                  style: TerminalTheme.mono(
-                    color: Theme.of(context).colorScheme.surface,
-                    size: 10,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (selected.isEmpty)
-            Text(
-              'No employees selected',
-              style: TerminalTheme.mono(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-            )
-          else
-            ...selected.asMap().entries.map((entry) {
-              final index = entry.key;
-              final e = entry.value;
-              final clientLabel = e.allClientsMode
-                  ? 'All clients'
-                  : (e.selectedClientEmail.isNotEmpty
-                        ? e.selectedClientEmail
-                        : 'No client selected');
-
-              final bulletColor = index % 2 == 0
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.error;
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Container(width: 8, height: 8, color: bulletColor),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: TerminalTheme.mono(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            size: 12,
+                  SizedBox(
+                    width: 116,
+                    child: BauhausTextField(
+                      controller: _taxRateController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      suffixIcon: Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(
+                            '%',
+                            style: t.mono(
+                              size: 12,
+                              weight: FontWeight.w800,
+                              color: t.lime,
+                            ),
                           ),
-                          children: [
-                            TextSpan(
-                              text: e.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            TextSpan(
-                              text: ': $clientLabel',
-                              style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurface.withValues(alpha: 0.7),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
+                      onChanged: (v) {
+                        final parsed = double.tryParse(v);
+                        if (parsed == null) return;
+                        setState(() => _taxRate = parsed / 100.0);
+                      },
                     ),
-                  ],
-                ),
-              );
-            }),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildNeoOptionsList(BuildContext context) {
-    return Column(
-      children: [
-        _buildNeoSwitchTile(
-          context: context,
-          title: 'Apply Minimum Engagement (2h)',
-          subtitle: 'Automatically adjust short shifts (< 2h) to 2 hours',
-          value: _applyMinEngagement,
-          onChanged: _selectedEmployeesByEmail.isEmpty
-              ? null
-              : (v) => setState(() => _applyMinEngagement = v),
-        ),
-        Container(height: 1, color: Theme.of(context).colorScheme.onSurface),
-        _buildNeoSwitchTile(
-          context: context,
-          title: 'Include Approved Expenses',
-          value: _includeExpenses,
-          onChanged: _selectedEmployeesByEmail.isEmpty
-              ? null
-              : (v) => setState(() => _includeExpenses = v),
-        ),
-        Container(height: 1, color: Theme.of(context).colorScheme.onSurface),
-        _buildNeoSwitchTile(
-          context: context,
-          title: 'Enforce Unregistered-Provider Policy',
-          subtitle:
-              'Block supports unregistered providers cannot invoice and '
-              'clamp modifier categories to the unregistered maximum',
-          value: _enforceRegistrationPolicy,
-          onChanged: _selectedEmployeesByEmail.isEmpty
-              ? null
-              : (v) => setState(() => _enforceRegistrationPolicy = v),
-        ),
-        Container(height: 1, color: Theme.of(context).colorScheme.onSurface),
-        _buildNeoSwitchTile(
-          context: context,
-          title: 'Include Tax',
-          value: _includeTax,
-          onChanged: _selectedEmployeesByEmail.isEmpty
-              ? null
-              : (v) => setState(() => _includeTax = v),
-        ),
-        if (_includeTax) ...[
-          Container(height: 1, color: Theme.of(context).colorScheme.onSurface),
-          Container(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Tax Rate',
-                    style: TerminalTheme.display(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      size: 14,
-                      weight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 100,
-                  child: TextFormField(
-                    initialValue: (_taxRate * 100).toStringAsFixed(1),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    style: TerminalTheme.mono(
-                      size: 14,
-                      weight: FontWeight.w700,
-                    ),
-                    decoration: InputDecoration(
-                      suffixText: '%',
-                      filled: true,
-                      fillColor: Theme.of(context).colorScheme.surface,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 1.5,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 1.5,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.primary,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                    onChanged: (v) {
-                      final parsed = double.tryParse(v);
-                      if (parsed == null) return;
-                      setState(() => _taxRate = parsed / 100.0);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildNeoSwitchTile({
-    required BuildContext context,
+  Widget _buildSwitchRow({
     required String title,
-    String? subtitle,
+    required String subtitle,
     required bool value,
-    required ValueChanged<bool>? onChanged,
+    required bool enabled,
+    required ValueChanged<bool> onChanged,
   }) {
-    return Container(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
           Expanded(
@@ -1912,526 +1464,238 @@ class _EmployeeInvoiceGenerationViewState
               children: [
                 Text(
                   title,
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 14,
+                  style: t.display(
+                    size: 13.5,
                     weight: FontWeight.w700,
+                    color: enabled ? t.text : t.muted,
                   ),
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TerminalTheme.mono(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.6),
-                      size: 10,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          InkWell(
-            onTap: onChanged != null ? () => onChanged(!value) : null,
-            child: Container(
-              width: 48,
-              height: 24,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1.5,
-                ),
-              ),
-              child: Stack(
-                children: [
-                  AnimatedAlign(
-                    duration: const Duration(milliseconds: 200),
-                    alignment: value
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: value
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainerHighest,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNeoDateRange() {
-    final df = DateFormat('dd/MM/yyyy');
-    final range = _dateRange;
-    final startText = range != null ? df.format(range.start) : '--/--/----';
-    final endText = range != null ? df.format(range.end) : '--/--/----';
-
-    return InkWell(
-      onTap: _selectedEmployeesByEmail.isEmpty ? null : _pickDateRange,
-      child: Container(
-        width: double.infinity,
-        color: Theme.of(context).colorScheme.error,
-        padding: const EdgeInsets.all(20),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                const SizedBox(height: 2),
                 Text(
-                  'DATE RANGE',
-                  style: TerminalTheme.display(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surface.withValues(alpha: 0.8),
+                  subtitle,
+                  style: t.mono(
                     size: 10,
-                    weight: FontWeight.w700,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  startText,
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.surface,
-                    size: 24,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  'to $endText',
-                  style: TerminalTheme.display(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surface.withValues(alpha: 0.9),
-                    size: 24,
-                    weight: FontWeight.w700,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.3,
                   ),
                 ),
               ],
             ),
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.surface,
-                    width: 2,
-                  ),
-                ),
-                child: Icon(
-                  Icons.calendar_today_outlined,
-                  color: Theme.of(context).colorScheme.surface,
-                  size: 20,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNeoBankDetails() {
-    return Container(
-      color: Theme.of(context).colorScheme.surface,
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          iconColor: Theme.of(context).colorScheme.onSurface,
-          collapsedIconColor: Theme.of(context).colorScheme.onSurface,
-          title: Text(
-            'Employee Bank Details',
-            style: TerminalTheme.display(
-              color: Theme.of(context).colorScheme.onSurface,
-              size: 16,
-              weight: FontWeight.w700,
-            ),
           ),
-          subtitle: Text(
-            'ADMIN BANK DETAILS WILL NOT BE USED.',
-            style: TerminalTheme.mono(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.5),
-              size: 10,
-              weight: FontWeight.w700,
-            ),
-          ),
-          children: [
-            Container(
-              height: 1,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            // Re-use existing bank details list logic but simplified/styled if needed
-            // For now, using the logic from original code but wrapping in padding
-            _buildBankDetailsList(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBankDetailsList() {
-    final selected = _selectedEmployeesByEmail.values.toList();
-    return Column(
-      children: selected.asMap().entries.map((entry) {
-        final index = entry.key;
-        final e = entry.value;
-        final bank = e.bankDetails;
-        final isLast = index == selected.length - 1;
-
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          decoration: isLast
-              ? null
-              : BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  e.name.toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: TerminalTheme.display(
-                    size: 16,
-                    weight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (bank == null)
-                  Text(
-                    'No bank details found',
-                    textAlign: TextAlign.center,
-                    style: TerminalTheme.mono(
-                      color: Theme.of(context).colorScheme.error,
-                      weight: FontWeight.w500,
-                    ),
-                  )
-                else ...[
-                  Text(
-                    'Bank: ${bank['bankName']}',
-                    textAlign: TextAlign.center,
-                    style: TerminalTheme.mono(
-                      size: 12,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      weight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'BSB: ${bank['bsb']}',
-                    textAlign: TextAlign.center,
-                    style: TerminalTheme.mono(
-                      size: 12,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      weight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'ACC: ${bank['accountNumber']}',
-                    textAlign: TextAlign.center,
-                    style: TerminalTheme.mono(
-                      size: 12,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      weight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-                if (!isLast) ...[
-                  const SizedBox(height: 24),
-                  Container(
-                    width: 100, // Short divider line
-                    height: 1.5,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildNeoGenerateSection() {
-    final canGenerate = _selectedEmployeesByEmail.isNotEmpty && !_isGenerating;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'GENERATE',
-          style: TerminalTheme.display(
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 12,
-            weight: FontWeight.w700,
-            letterSpacing: 1.5,
-          ),
-        ),
-        const SizedBox(height: 12),
-        InkWell(
-          onTap: canGenerate ? _generate : null,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            decoration: BoxDecoration(
-              color: canGenerate
-                  ? Theme.of(context).colorScheme.error
-                  : Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.35),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: _neoBorderWidth,
-              ),
-              boxShadow: const [],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (_isGenerating) ...[
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      color: Theme.of(context).colorScheme.surface,
-                      strokeWidth: 2.2,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                Text(
-                  _isGenerating ? 'GENERATING PDF...' : 'GENERATE PDF',
-                  textAlign: TextAlign.center,
-                  style: TerminalTheme.display(
-                    color: Theme.of(context).colorScheme.surface,
-                    size: 16,
-                    weight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    height: 1.2,
-                  ),
-                ),
-                if (!_isGenerating) ...[
-                  const SizedBox(width: 12),
-                  Icon(
-                    Icons.arrow_forward,
-                    color: Theme.of(context).colorScheme.surface,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        if (_isGenerating) ...[
-          const SizedBox(height: 10),
-          Text(
-            'Building invoices and generating PDFs. Please wait...',
-            style: TerminalTheme.mono(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.7),
-              size: 11,
-              weight: FontWeight.w600,
-            ),
+          const SizedBox(width: 12),
+          BauhausSwitch(
+            value: value,
+            enabled: enabled,
+            variant: BauhausSwitchVariant.primary,
+            semanticLabel: title,
+            onChanged: onChanged,
           ),
         ],
-      ],
+      ),
     );
   }
 
-  Widget _buildGeneratedPdfsSection() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: _neoBorderWidth,
-        ),
-        boxShadow: const [],
-      ),
-      padding: const EdgeInsets.all(24),
+  Widget _buildBankSummaryPanel(List<_EmployeeInvoiceEmployeeState> selected) {
+    if (selected.isEmpty) {
+      return _hintBox('Select a worker to preview payout bank details.');
+    }
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Red underline header
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'GENERATED PDFS',
-                style: TerminalTheme.display(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 24,
-                  weight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                width: 60,
-                height: 4,
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: _generatedResults.length,
-            separatorBuilder: (_, _) => Divider(
-              height: 1,
-              color: Theme.of(context).colorScheme.onSurface,
-              thickness: 1.5,
+          for (var i = 0; i < selected.length; i++) ...[
+            if (i > 0) Divider(color: t.line, height: 1, thickness: 1),
+            Builder(
+              builder: (_) {
+                final e = selected[i];
+                final bank = e.bankDetails;
+                final hasBank = bank != null && e.bankDetailsComplete;
+                return Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              e.name.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 13.5,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              hasBank
+                                  ? '${bank['bankName']} • BSB ${bank['bsb']} • ${_maskAccountNumber(bank['accountNumber']?.toString() ?? '')}'
+                                  : 'Bank details missing or incomplete',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: t
+                                  .mono(
+                                    size: 10.5,
+                                    weight: FontWeight.w600,
+                                    color: hasBank ? t.muted : t.error,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TerminalStatusChip(
+                        label: hasBank ? 'VERIFIED' : 'MISSING',
+                        color: hasBank ? t.lime : t.error,
+                        filled: !hasBank,
+                        fontSize: 9,
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-            itemBuilder: (context, index) {
-              final item = _generatedResults[index];
-              final path = item.pdfPath;
-              final name = path.split('/').last;
-
-              String sizeStr = '0.0 KB';
-              try {
-                final file = File(path);
-                if (file.existsSync()) {
-                  final bytes = file.lengthSync();
-                  if (bytes >= 1024 * 1024) {
-                    sizeStr =
-                        '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-                  } else {
-                    sizeStr = '${(bytes / 1024).toStringAsFixed(1)} KB';
-                  }
-                }
-              } catch (_) {}
-
-              final size = sizeStr;
-
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            style: TerminalTheme.mono(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              size: 14,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            size,
-                            style: TerminalTheme.mono(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.5),
-                              size: 12,
-                              weight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => PdfViewPage(
-                              pdfPath: path,
-                              receiptUrls: item.receiptUrls,
-                            ),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.error,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 1.5,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Text(
-                          'PDF',
-                          style: TerminalTheme.display(
-                            color: Theme.of(context).colorScheme.surface,
-                            size: 12,
-                            weight: FontWeight.w700,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+          ],
         ],
       ),
     );
+  }
+
+  Widget _buildGeneratedPdfsPanel() {
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: t.lime,
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < _generatedResults.length; i++) ...[
+            if (i > 0) Divider(color: t.line, height: 1, thickness: 1),
+            Builder(
+              builder: (_) {
+                final item = _generatedResults[i];
+                final path = item.pdfPath;
+                final name = path.split('/').last;
+                final sizeStr = _fileSizeLabel(path);
+                return Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.picture_as_pdf_outlined,
+                        size: 20,
+                        color: t.lime,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 11.5,
+                                weight: FontWeight.w700,
+                                color: t.text,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              item.receiptUrls.isNotEmpty
+                                  ? '$sizeStr • ${item.receiptUrls.length} RECEIPTS'
+                                  : sizeStr,
+                              style: t
+                                  .mono(
+                                    size: 10,
+                                    weight: FontWeight.w600,
+                                    color: t.muted,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      TerminalActionButton(
+                        label: 'OPEN PDF',
+                        expand: false,
+                        height: 36,
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PdfViewPage(
+                                pdfPath: path,
+                                receiptUrls: item.receiptUrls,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _fileSizeLabel(String path) {
+    try {
+      final file = File(path);
+      if (file.existsSync()) {
+        final bytes = file.lengthSync();
+        if (bytes >= 1024 * 1024) {
+          return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+        }
+        return '${(bytes / 1024).toStringAsFixed(1)} KB';
+      }
+    } catch (_) {}
+    return '0.0 KB';
   }
 
   Widget _hintBox(String text) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-      ),
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       child: Text(
         text,
-        style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.outline,
-          fontWeight: FontWeight.w700,
-        ),
+        textAlign: TextAlign.center,
+        style: t.mono(size: 11, weight: FontWeight.w600, color: t.muted),
       ),
     );
   }
+}
+
+final _invoiceObjectIdPattern = RegExp(r'^[a-fA-F0-9]{24}$');
+
+String _displayPersonName(dynamic raw, {required String fallback}) {
+  final text = (raw ?? '').toString().trim();
+  if (text.isEmpty ||
+      text.contains('@') ||
+      _invoiceObjectIdPattern.hasMatch(text)) {
+    return fallback;
+  }
+  return text;
 }

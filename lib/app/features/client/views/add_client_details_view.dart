@@ -1,13 +1,13 @@
+import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/widgets/business_name_dropdown_widget.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/core/providers/app_providers.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class AddClientDetails extends ConsumerStatefulWidget {
   const AddClientDetails({super.key});
@@ -35,15 +35,14 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
   final _clientBusinessNameController = TextEditingController();
   final _ndisNumberController = TextEditingController();
   String _fundingType = 'plan_managed';
-
   bool _isSubmitting = false;
 
-  static const _fundingTypes = [
-    'ndia_managed',
-    'plan_managed',
-    'self_managed',
-    'combination',
-  ];
+  static const _fundingTypes = <String, String>{
+    'ndia_managed': 'NDIA Managed',
+    'plan_managed': 'Plan Managed',
+    'self_managed': 'Self Managed',
+    'combination': 'Combination',
+  };
 
   bool _isCompactLayout(BuildContext context) {
     return MediaQuery.of(context).size.width < 390;
@@ -64,51 +63,47 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
     super.dispose();
   }
 
-  Color _contentColorOn(BuildContext context, Color background) {
-    final colorScheme = Theme.of(context).colorScheme;
-    if (background == TerminalTheme.error) return colorScheme.onError;
-    if (background == TerminalTheme.secondary) {
-      return colorScheme.onSecondary;
-    }
-    return colorScheme.onPrimary;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final isCompact = _isCompactLayout(context);
-    final horizontalPadding = isCompact
-        ? BauhausDesign.space3
-        : BauhausDesign.space4;
-    final sectionSpacing = isCompact
-        ? BauhausDesign.space3
-        : BauhausDesign.space4;
+    final hPad = isCompact ? BauhausDesign.space3 : BauhausDesign.space4;
+    final gap = isCompact ? BauhausDesign.space3 : BauhausDesign.space4;
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.addClient,
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              heightFactor: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1.5),
+                ),
+                child: Text(
+                  'NDIS // NEW',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        title: Text(
-          l10n.addClient.toUpperCase(),
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onPrimary,
-            letterSpacing: 1.0,
-          ),
-        ),
+        ],
       ),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
@@ -117,235 +112,96 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              horizontalPadding,
-              horizontalPadding,
-              isCompact ? BauhausDesign.space6 : BauhausDesign.space8,
+              hPad,
+              hPad,
+              hPad,
+              BauhausDesign.space6,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildHeroCard(context, l10n, isCompact: isCompact),
-                SizedBox(height: sectionSpacing),
                 _buildPersonalInfoSection(context, l10n, isCompact: isCompact),
-                SizedBox(height: sectionSpacing),
-                _buildContactInfoSection(context, l10n, isCompact: isCompact),
-                SizedBox(height: sectionSpacing),
-                _buildAddressInfoSection(context, l10n, isCompact: isCompact),
-                SizedBox(height: sectionSpacing),
-                _buildBusinessInfoSection(context, l10n, isCompact: isCompact),
-                SizedBox(
-                  height: isCompact
-                      ? BauhausDesign.space5
-                      : BauhausDesign.space6,
+                SizedBox(height: gap),
+                _buildNdisSection(context, isCompact: isCompact),
+                SizedBox(height: gap),
+                _buildContactAndAddressSection(
+                  context,
+                  l10n,
+                  isCompact: isCompact,
                 ),
-                _buildActionButtons(context, l10n, isCompact: isCompact),
+                SizedBox(height: gap),
+                _buildBusinessInfoSection(context, l10n, isCompact: isCompact),
               ],
             ),
           ),
         ),
       ),
+      bottomNavigationBar: TerminalBottomActionBar(
+        child: _buildActionButtons(context, l10n, isCompact: isCompact),
+      ),
     );
   }
 
-  Widget _buildHeroCard(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required bool isCompact,
+  Widget _buildTerminalSection(
+    BuildContext context, {
+    required String index,
+    required String title,
+    required String tag,
+    required List<Widget> children,
+    bool accentHeader = false,
   }) {
-    const heroColor = TerminalTheme.primary;
-    final foreground = _contentColorOn(context, heroColor);
+    final t = TerminalTheme.forContext(context);
+    final headerBg = accentHeader ? t.primaryContainer : t.panel;
+    final headerFg = accentHeader ? t.onPrimaryContainer : t.text;
+    final tagFg = accentHeader ? t.onPrimaryContainer : t.muted;
 
     return Container(
-      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: heroColor,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1.5),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.all(
-              isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: headerBg,
+              border: Border(bottom: BorderSide(color: t.line, width: 1)),
             ),
             child: Row(
               children: [
-                Container(
-                  width: isCompact ? 40 : 44,
-                  height: isCompact ? 40 : 44,
-                  decoration: BoxDecoration(
-                    color: foreground.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
+                Expanded(
+                  child: Text(
+                    '$index // ${title.toUpperCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: headerFg,
+                      letterSpacing: 1.0,
                     ),
                   ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.person_add_rounded,
-                    color: foreground,
-                    size: isCompact ? 22 : 24,
-                  ),
                 ),
-                SizedBox(
-                  width: isCompact
-                      ? BauhausDesign.space2
-                      : BauhausDesign.space3,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.newClientTitle.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).titleLarge
-                            ?.copyWith(
-                              color: foreground,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
-                            ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: BauhausDesign.space1),
-                      Text(
-                        l10n.addClientDesc,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: foreground.withValues(alpha: 0.92),
-                            ),
-                        maxLines: isCompact ? 3 : 4,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                const SizedBox(width: 8),
+                Text(
+                  tag.toUpperCase(),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: tagFg,
+                    letterSpacing: 0.9,
                   ),
                 ),
               ],
-            ),
-          ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: isCompact
-                  ? BauhausDesign.space3
-                  : BauhausDesign.space4,
-              vertical: isCompact ? BauhausDesign.space2 : BauhausDesign.space3,
-            ),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Text(
-              'ENTER CLIENT DETAILS',
-              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                color: TerminalTheme.primary,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionCard(
-    BuildContext context, {
-    required String title,
-    required IconData icon,
-    required Color accentColor,
-    required List<Widget> children,
-    required bool isCompact,
-  }) {
-    final iconForeground = _contentColorOn(context, accentColor);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 8,
-            decoration: BoxDecoration(
-              color: accentColor,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(BauhausDesign.radiusLg - 2),
-              ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(
-              isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-            ),
+            padding: const EdgeInsets.all(14),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: isCompact ? 32 : 36,
-                      height: isCompact ? 32 : 36,
-                      decoration: BoxDecoration(
-                        color: accentColor,
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusSm,
-                        ),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        icon,
-                        size: isCompact ? 16 : 18,
-                        color: iconForeground,
-                      ),
-                    ),
-                    SizedBox(
-                      width: isCompact
-                          ? BauhausDesign.space2
-                          : BauhausDesign.space3,
-                    ),
-                    Expanded(
-                      child: Text(
-                        title.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
-                            ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(
-                  height: isCompact
-                      ? BauhausDesign.space3
-                      : BauhausDesign.space4,
-                ),
-                ...children,
-              ],
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
             ),
           ),
         ],
@@ -358,102 +214,173 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
     AppLocalizations l10n, {
     required bool isCompact,
   }) {
-    return _buildSectionCard(
+    final t = TerminalTheme.forContext(context);
+
+    return _buildTerminalSection(
       context,
+      index: '01',
       title: l10n.personalInfoSection,
-      icon: Icons.person_outline_rounded,
-      accentColor: TerminalTheme.primary,
-      isCompact: isCompact,
+      tag: 'REQ',
+      accentHeader: true,
+      children: [
+        Text(
+          l10n.addClientDesc,
+          style: t.mono(
+            size: 10.5,
+            weight: FontWeight.w500,
+            color: t.muted,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (isCompact) ...[
+          BauhausTextField(
+            label: l10n.firstNameHint.toUpperCase(),
+            hintText: l10n.firstNameHint,
+            controller: _clientFirstNameController,
+            prefixIcon: const Icon(Icons.person_outline, size: 18),
+            validator: (value) {
+              if ((value ?? '').trim().isEmpty) return l10n.firstNameRequired;
+              return null;
+            },
+          ),
+          const SizedBox(height: 12),
+          BauhausTextField(
+            label: l10n.lastNameHint.toUpperCase(),
+            hintText: l10n.lastNameHint,
+            controller: _clientLastNameController,
+            prefixIcon: const Icon(Icons.badge_outlined, size: 18),
+            validator: (value) {
+              if ((value ?? '').trim().isEmpty) return l10n.lastNameRequired;
+              return null;
+            },
+          ),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: BauhausTextField(
+                  label: l10n.firstNameHint.toUpperCase(),
+                  hintText: l10n.firstNameHint,
+                  controller: _clientFirstNameController,
+                  prefixIcon: const Icon(Icons.person_outline, size: 18),
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) {
+                      return l10n.firstNameRequired;
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: BauhausTextField(
+                  label: l10n.lastNameHint.toUpperCase(),
+                  hintText: l10n.lastNameHint,
+                  controller: _clientLastNameController,
+                  prefixIcon: const Icon(Icons.badge_outlined, size: 18),
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) {
+                      return l10n.lastNameRequired;
+                    }
+                    return null;
+                  },
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _buildNdisSection(BuildContext context, {required bool isCompact}) {
+    final t = TerminalTheme.forContext(context);
+
+    return _buildTerminalSection(
+      context,
+      index: '02',
+      title: 'NDIS Number & Funding',
+      tag: 'NDIS',
       children: [
         BauhausTextField(
-          label: l10n.firstNameHint.toUpperCase(),
-          hintText: l10n.firstNameHint,
-          controller: _clientFirstNameController,
-          prefixIcon: const Icon(Icons.person_outline, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) return l10n.firstNameRequired;
-            return null;
-          },
+          label: 'NDIS PARTICIPANT NUMBER',
+          hintText: '430 891 204',
+          keyboardType: TextInputType.number,
+          controller: _ndisNumberController,
+          prefixIcon: Icon(
+            Icons.verified_user_outlined,
+            size: 18,
+            color: t.lime,
+          ),
         ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
+        const SizedBox(height: 12),
+        BauhausDropdownField<String>(
+          label: 'FUNDING TYPE',
+          initialValue: _fundingType,
+          items: _fundingTypes.entries
+              .map(
+                (entry) => DropdownMenuItem<String>(
+                  value: entry.key,
+                  child: Text(
+                    entry.value,
+                    style: t.mono(
+                      size: 12,
+                      weight: FontWeight.w700,
+                      color: t.text,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+          onChanged: (value) =>
+              setState(() => _fundingType = value ?? 'plan_managed'),
         ),
-        BauhausTextField(
-          label: l10n.lastNameHint.toUpperCase(),
-          hintText: l10n.lastNameHint,
-          controller: _clientLastNameController,
-          prefixIcon: const Icon(Icons.badge_outlined, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) return l10n.lastNameRequired;
-            return null;
-          },
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: t.card,
+            border: Border.all(color: t.line, width: 1),
+          ),
+          child: Row(
+            children: [
+              Container(width: 6, height: 6, color: t.cobalt),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Configure plan start/end dates and category budgets from the Clients list after registration.',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildContactInfoSection(
+  Widget _buildContactAndAddressSection(
     BuildContext context,
     AppLocalizations l10n, {
     required bool isCompact,
   }) {
-    return _buildSectionCard(
+    return _buildTerminalSection(
       context,
-      title: l10n.contactInformation,
-      icon: Icons.contact_mail_outlined,
-      accentColor: TerminalTheme.secondary,
-      isCompact: isCompact,
-      children: [
-        BauhausTextField(
-          label: l10n.emailAddressLabel.toUpperCase(),
-          hintText: l10n.emailAddress,
-          keyboardType: TextInputType.emailAddress,
-          controller: _clientEmailController,
-          prefixIcon: const Icon(Icons.email_outlined, size: 20),
-          validator: (value) {
-            final email = (value ?? '').trim();
-            if (email.isEmpty) return l10n.emailRequired;
-            if (!RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)) {
-              return l10n.emailInvalid;
-            }
-            return null;
-          },
-        ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        BauhausTextField(
-          label: l10n.phoneNumber.toUpperCase(),
-          hintText: l10n.phoneNumber,
-          keyboardType: TextInputType.phone,
-          controller: _clientPhoneController,
-          prefixIcon: const Icon(Icons.phone_outlined, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) return l10n.phoneRequired;
-            return null;
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAddressInfoSection(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required bool isCompact,
-  }) {
-    return _buildSectionCard(
-      context,
+      index: '03',
       title: l10n.addressInformation,
-      icon: Icons.location_on_outlined,
-      accentColor: TerminalTheme.accent,
-      isCompact: isCompact,
+      tag: 'AU',
       children: [
         BauhausTextField(
           label: l10n.addressLine1.toUpperCase(),
           hintText: l10n.streetAddressHint,
           controller: _clientAddressController,
-          prefixIcon: const Icon(Icons.home_outlined, size: 20),
+          prefixIcon: const Icon(Icons.home_outlined, size: 18),
           validator: (value) {
             if ((value ?? '').trim().isEmpty) {
               return l10n.streetAddressRequired;
@@ -461,47 +388,135 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
             return null;
           },
         ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        if (isCompact)
-          Column(
-            children: [
-              BauhausTextField(
-                label: l10n.city.toUpperCase(),
-                hintText: l10n.city,
-                controller: _clientCityController,
-                prefixIcon: const Icon(Icons.location_city_outlined, size: 20),
-                validator: (value) {
-                  if ((value ?? '').trim().isEmpty) return l10n.cityRequired;
-                  return null;
-                },
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              BauhausTextField(
-                label: l10n.state.toUpperCase(),
-                hintText: l10n.state,
-                controller: _clientStateController,
-                prefixIcon: const Icon(Icons.map_outlined, size: 20),
-                validator: (value) {
-                  if ((value ?? '').trim().isEmpty) return l10n.stateRequired;
-                  return null;
-                },
-              ),
-            ],
-          )
-        else
+        const SizedBox(height: 12),
+        if (isCompact) ...[
+          BauhausTextField(
+            label: l10n.phoneNumber.toUpperCase(),
+            hintText: l10n.phoneNumber,
+            keyboardType: TextInputType.phone,
+            controller: _clientPhoneController,
+            prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+            validator: (value) {
+              if ((value ?? '').trim().isEmpty) return l10n.phoneRequired;
+              return null;
+            },
+          ),
+          const SizedBox(height: 12),
+          BauhausTextField(
+            label: l10n.emailAddressLabel.toUpperCase(),
+            hintText: l10n.emailAddress,
+            keyboardType: TextInputType.emailAddress,
+            controller: _clientEmailController,
+            prefixIcon: const Icon(Icons.email_outlined, size: 18),
+            validator: (value) {
+              final email = (value ?? '').trim();
+              if (email.isEmpty) return l10n.emailRequired;
+              if (!RegExp(
+                r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$',
+              ).hasMatch(email)) {
+                return l10n.emailInvalid;
+              }
+              return null;
+            },
+          ),
+        ] else
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                flex: 7,
+                child: BauhausTextField(
+                  label: l10n.phoneNumber.toUpperCase(),
+                  hintText: l10n.phoneNumber,
+                  keyboardType: TextInputType.phone,
+                  controller: _clientPhoneController,
+                  prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) return l10n.phoneRequired;
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: BauhausTextField(
+                  label: l10n.emailAddressLabel.toUpperCase(),
+                  hintText: l10n.emailAddress,
+                  keyboardType: TextInputType.emailAddress,
+                  controller: _clientEmailController,
+                  prefixIcon: const Icon(Icons.email_outlined, size: 18),
+                  validator: (value) {
+                    final email = (value ?? '').trim();
+                    if (email.isEmpty) return l10n.emailRequired;
+                    if (!RegExp(
+                      r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$',
+                    ).hasMatch(email)) {
+                      return l10n.emailInvalid;
+                    }
+                    return null;
+                  },
+                ),
+              ),
+            ],
+          ),
+        const SizedBox(height: 12),
+        if (isCompact) ...[
+          BauhausTextField(
+            label: l10n.city.toUpperCase(),
+            hintText: l10n.city,
+            controller: _clientCityController,
+            prefixIcon: const Icon(Icons.location_city_outlined, size: 18),
+            validator: (value) {
+              if ((value ?? '').trim().isEmpty) return l10n.cityRequired;
+              return null;
+            },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: BauhausTextField(
+                  label: l10n.state.toUpperCase(),
+                  hintText: l10n.state,
+                  controller: _clientStateController,
+                  prefixIcon: const Icon(Icons.map_outlined, size: 18),
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) return l10n.stateRequired;
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: BauhausTextField(
+                  label: l10n.postcodeLabel.toUpperCase(),
+                  hintText: l10n.zipCodeHint,
+                  keyboardType: TextInputType.number,
+                  controller: _clientZipController,
+                  prefixIcon: const Icon(Icons.pin_drop_outlined, size: 18),
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) {
+                      return l10n.zipCodeRequired;
+                    }
+                    return null;
+                  },
+                ),
+              ),
+            ],
+          ),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
                 child: BauhausTextField(
                   label: l10n.city.toUpperCase(),
                   hintText: l10n.city,
                   controller: _clientCityController,
                   prefixIcon: const Icon(
                     Icons.location_city_outlined,
-                    size: 20,
+                    size: 18,
                   ),
                   validator: (value) {
                     if ((value ?? '').trim().isEmpty) return l10n.cityRequired;
@@ -509,36 +524,37 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
                   },
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space3),
+              const SizedBox(width: 10),
               Expanded(
-                flex: 8,
+                flex: 3,
                 child: BauhausTextField(
                   label: l10n.state.toUpperCase(),
                   hintText: l10n.state,
                   controller: _clientStateController,
-                  prefixIcon: const Icon(Icons.map_outlined, size: 20),
                   validator: (value) {
                     if ((value ?? '').trim().isEmpty) return l10n.stateRequired;
                     return null;
                   },
                 ),
               ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 4,
+                child: BauhausTextField(
+                  label: l10n.postcodeLabel.toUpperCase(),
+                  hintText: l10n.zipCodeHint,
+                  keyboardType: TextInputType.number,
+                  controller: _clientZipController,
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) {
+                      return l10n.zipCodeRequired;
+                    }
+                    return null;
+                  },
+                ),
+              ),
             ],
           ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        BauhausTextField(
-          label: l10n.postcodeLabel.toUpperCase(),
-          hintText: l10n.zipCodeHint,
-          keyboardType: TextInputType.number,
-          controller: _clientZipController,
-          prefixIcon: const Icon(Icons.pin_drop_outlined, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) return l10n.zipCodeRequired;
-            return null;
-          },
-        ),
       ],
     );
   }
@@ -548,72 +564,41 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
     AppLocalizations l10n, {
     required bool isCompact,
   }) {
-    return _buildSectionCard(
+    final t = TerminalTheme.forContext(context);
+
+    return _buildTerminalSection(
       context,
+      index: '04',
       title: l10n.clientBusinessLinkSection,
-      icon: Icons.business_outlined,
-      accentColor: TerminalTheme.info,
-      isCompact: isCompact,
+      tag: 'BILLING',
       children: [
         Text(
           l10n.clientBusinessLinkLabel.toUpperCase(),
-          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
+          style: t.mono(
+            size: 11,
+            weight: FontWeight.w700,
+            color: t.text,
+            letterSpacing: 0.6,
           ),
         ),
-        const SizedBox(height: BauhausDesign.space1),
+        const SizedBox(height: 6),
         BusinessNameDropdown(
           organizationId: ref.read(organizationIdProvider),
           onChanged: (selectedValue) {
-            _clientBusinessNameController.text = selectedValue;
+            _clientBusinessNameController.text =
+                selectedValue == 'Select Business Name' ? '' : selectedValue;
             debugPrint('Selected Business Name: $selectedValue');
           },
         ),
-        const SizedBox(height: BauhausDesign.space1),
+        const SizedBox(height: 8),
         Text(
           l10n.clientBusinessLinkHint,
-          style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          style: t.mono(
+            size: 10,
+            weight: FontWeight.w500,
+            color: t.muted,
+            height: 1.35,
           ),
-        ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        Text(
-          'NDIS',
-          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space1),
-        BauhausTextField(
-          label: 'NDIS NUMBER',
-          hintText: 'e.g. 430123456',
-          keyboardType: TextInputType.number,
-          controller: _ndisNumberController,
-          prefixIcon: const Icon(Icons.badge_outlined, size: 20),
-        ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        Text(
-          'FUNDING TYPE',
-          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space1),
-        DropdownButtonFormField<String>(
-          initialValue: _fundingType,
-          decoration: const InputDecoration(border: OutlineInputBorder()),
-          items: _fundingTypes
-              .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-              .toList(),
-          onChanged: (value) =>
-              setState(() => _fundingType = value ?? 'plan_managed'),
         ),
       ],
     );
@@ -624,52 +609,29 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
     AppLocalizations l10n, {
     required bool isCompact,
   }) {
-    if (isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BauhausActionButton(
-            text: l10n.addClientButton.toUpperCase(),
-            variant: BauhausActionVariant.primary,
-            icon: Icons.check_rounded,
-            isLoading: _isSubmitting,
-            onPressed: _isSubmitting
-                ? null
-                : () => _showConfirmationDialog(context),
-            isFullWidth: true,
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          BauhausActionButton(
-            text: l10n.cancelButton.toUpperCase(),
-            isOutlined: true,
-            onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-            isFullWidth: true,
-          ),
-        ],
-      );
-    }
+    final t = TerminalTheme.forContext(context);
 
     return Row(
       children: [
-        Expanded(
-          child: BauhausActionButton(
-            text: l10n.cancelButton.toUpperCase(),
-            isOutlined: true,
-            onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
-            isFullWidth: true,
-          ),
+        TerminalActionButton(
+          label: l10n.cancelButton,
+          outlined: true,
+          expand: false,
+          background: t.card,
+          borderColor: t.line,
+          foreground: t.text,
+          onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
         ),
-        const SizedBox(width: BauhausDesign.space3),
+        const SizedBox(width: 10),
         Expanded(
-          child: BauhausActionButton(
-            text: l10n.addClientButton.toUpperCase(),
-            variant: BauhausActionVariant.primary,
-            icon: Icons.check_rounded,
+          child: TerminalActionButton(
+            label: '${l10n.addClientButton} →',
             isLoading: _isSubmitting,
+            background: t.lime,
+            foreground: terminalInkOn(t.lime),
             onPressed: _isSubmitting
                 ? null
                 : () => _showConfirmationDialog(context),
-            isFullWidth: true,
           ),
         ),
       ],
@@ -678,39 +640,39 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
 
   void _showConfirmationDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
+    if (!_formKey.currentState!.validate()) return;
+
     showDialog(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-            side: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: BauhausDesign.borderThick,
-            ),
-          ),
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          title: Text(
-            l10n.addClient.toUpperCase(),
-            style: TerminalTheme.textTheme(
-              dialogContext,
-            ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
+        return BauhausDialog(
+          tone: BauhausDialogTone.primary,
+          icon: Icons.person_add_alt_1_outlined,
+          title: Text(l10n.addClient.toUpperCase()),
           content: Text(
             l10n.confirmAddClient,
-            style: TerminalTheme.textTheme(dialogContext).bodyMedium,
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w500,
+              color: t.text,
+              height: 1.45,
+            ),
           ),
           actions: [
-            BauhausActionButton(
-              text: l10n.cancelButton.toUpperCase(),
-              semanticsLabel: 'Cancel Add Client Dialog',
-              variant: BauhausActionVariant.ghost,
+            TerminalActionButton(
+              label: l10n.cancelButton,
+              outlined: true,
+              expand: false,
+              height: 40,
               onPressed: () => Navigator.of(dialogContext).pop(),
             ),
-            BauhausActionButton(
-              text: l10n.confirmButton.toUpperCase(),
-              semanticsLabel: 'Confirm Add Client Dialog',
-              variant: BauhausActionVariant.primary,
+            TerminalActionButton(
+              label: l10n.confirmButton,
+              expand: false,
+              height: 40,
+              background: t.lime,
+              foreground: terminalInkOn(t.lime),
               onPressed: () async {
                 Navigator.of(dialogContext).pop();
                 await _addClient();
@@ -764,16 +726,19 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
               false);
 
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
 
       if (isSuccess) {
-        final messenger = ScaffoldMessenger.of(context);
-        messenger.showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.clientAddedSuccess),
-            backgroundColor: TerminalTheme.success,
+            content: Text(
+              l10n.clientAddedSuccess,
+              style: t.mono(size: 12, color: terminalInkOn(t.lime)),
+            ),
+            backgroundColor: t.lime,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
             ),
           ),
         );
@@ -783,11 +748,12 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
           SnackBar(
             content: Text(
               response['message']?.toString() ?? l10n.clientAddFailed,
+              style: t.mono(size: 12, color: terminalInkOn(t.error)),
             ),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: t.error,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
             ),
           ),
         );
@@ -797,14 +763,16 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
         debugPrint('Error adding client: $e');
       }
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.errorGenericMessage),
-          backgroundColor: TerminalTheme.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+          content: Text(
+            l10n.errorGenericMessage,
+            style: t.mono(size: 12, color: terminalInkOn(t.error)),
           ),
+          backgroundColor: t.error,
+          behavior: SnackBarBehavior.floating,
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
       );
     } finally {

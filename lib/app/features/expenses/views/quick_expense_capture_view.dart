@@ -1,21 +1,20 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:carenest/app/shared/widgets/thumbnail_image.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
-import 'package:permission_handler/permission_handler.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
 import 'package:carenest/app/features/expenses/views/add_expense_view.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/ocr/services/ocr_service.dart';
-import 'package:carenest/app/features/ocr/models/ocr_result.dart';
-import 'package:carenest/backend/api_method.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/ocr/models/ocr_result.dart';
+import 'package:carenest/app/features/ocr/services/ocr_service.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/app/shared/widgets/thumbnail_image.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
+
 class _QuickExpenseCaptureViewBody extends ConsumerStatefulWidget {
   final String adminEmail;
   final String organizationId;
@@ -47,207 +46,475 @@ class _QuickExpenseCaptureViewState
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.quickCaptureTitle,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: AppLocalizations.of(context)!.quickCaptureTitle,
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              heightFactor: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: t.onPrimary,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(width: 6, height: 6, color: t.lime),
+                    const SizedBox(width: 5),
+                    Text(
+                      'OCR // LIVE',
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w800,
+                        color: t.lime,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
+        ],
       ),
       body: _isCapturing ? _buildCaptureLauncher() : _buildConfirmation(),
+      bottomNavigationBar: _isCapturing
+          ? (_isProcessing
+                ? null
+                : TerminalBottomActionBar(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: 'Open Gallery',
+                            icon: Icons.photo_library_outlined,
+                            outlined: true,
+                            borderColor: t.line,
+                            uppercase: false,
+                            onPressed: _scanFromGallery,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: 'Open Camera',
+                            icon: Icons.camera_alt_outlined,
+                            background: t.lime,
+                            uppercase: false,
+                            onPressed: _scanWithNativeCamera,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ))
+          : TerminalBottomActionBar(
+              child: TerminalActionButton(
+                label: AppLocalizations.of(context)!.confirmAndEdit,
+                icon: Icons.arrow_forward,
+                uppercase: false,
+                onPressed: _navigateToAddExpenseFromState,
+              ),
+            ),
+    );
+  }
+
+  Widget _buildViewfinderFrame({
+    required BuildContext context,
+    required Widget child,
+    required String badgeLabel,
+    String? footerLabel,
+    double height = 280,
+  }) {
+    final t = TerminalTheme.forContext(context);
+    return Container(
+      height: height,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1.5),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          child,
+          // Four sharp L-shaped corner brackets
+          Positioned(
+            top: 12,
+            left: 12,
+            child: _cornerBracket(t.lime, true, true),
+          ),
+          Positioned(
+            top: 12,
+            right: 12,
+            child: _cornerBracket(t.lime, true, false),
+          ),
+          Positioned(
+            bottom: 12,
+            left: 12,
+            child: _cornerBracket(t.lime, false, true),
+          ),
+          Positioned(
+            bottom: 12,
+            right: 12,
+            child: _cornerBracket(t.lime, false, false),
+          ),
+          Positioned(
+            top: 20,
+            left: 22,
+            child: TerminalStatusChip(
+              label: badgeLabel,
+              color: t.lime,
+              showLed: true,
+              fontSize: 9,
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            ),
+          ),
+          if (footerLabel != null)
+            Positioned(
+              bottom: 20,
+              right: 22,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: t.bg.withValues(alpha: 0.9),
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Text(
+                  footerLabel,
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cornerBracket(Color color, bool isTop, bool isLeft) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        border: Border(
+          top: isTop ? BorderSide(color: color, width: 2.5) : BorderSide.none,
+          bottom: !isTop
+              ? BorderSide(color: color, width: 2.5)
+              : BorderSide.none,
+          left: isLeft ? BorderSide(color: color, width: 2.5) : BorderSide.none,
+          right: !isLeft
+              ? BorderSide(color: color, width: 2.5)
+              : BorderSide.none,
+        ),
+      ),
     );
   }
 
   Widget _buildCaptureLauncher() {
+    final t = TerminalTheme.forContext(context);
     if (_isProcessing) {
       return Center(
-        child: CircularProgressIndicator(
-          color: Theme.of(context).colorScheme.onPrimary, // Standardized
-        ),
-      );
-    }
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.camera_alt,
-              size: 72,
-              color: Theme.of(context).colorScheme.onInverseSurface,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Scan a receipt with the native camera or pick from gallery.',
-              style: BauhausTheme.bodyStyle.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Row(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
+            stripeColor: t.lime,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: _scanWithNativeCamera,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.inverseSurface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(0),
-                        ),
-                      ),
-                      child: Text(
-                        'Open Camera',
-                        style: BauhausTheme.subHeaderStyle.copyWith(
-                          color: Theme.of(context).colorScheme.onInverseSurface,
-                        ),
-                      ),
-                    ),
+                CircularProgressIndicator(color: t.lime, strokeWidth: 2.5),
+                const SizedBox(height: 16),
+                Text(
+                  'PROCESSING RECEIPT...',
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.9,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: SizedBox(
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: _scanFromGallery,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(
-                          context,
-                        ).colorScheme.inverseSurface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(0),
-                        ),
-                      ),
-                      child: Text(
-                        'Open Gallery',
-                        style: BauhausTheme.subHeaderStyle.copyWith(
-                          color: Theme.of(context).colorScheme.onInverseSurface,
-                        ),
-                      ),
-                    ),
+                const SizedBox(height: 4),
+                Text(
+                  'EXTRACTING OCR TELEMETRY',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                    letterSpacing: 0.8,
                   ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
+      );
+    }
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+        children: [
+          _buildViewfinderFrame(
+            context: context,
+            height: 290,
+            badgeLabel: 'SCANNER READY',
+            footerLabel: 'OCR // AUTO-PARSE',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 68,
+                    height: 68,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: t.lime.withValues(alpha: 0.12),
+                      border: Border.all(color: t.lime, width: 1.5),
+                    ),
+                    child: Icon(Icons.camera_alt, size: 34, color: t.lime),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Scan a receipt with the native camera or pick from gallery.',
+                    style: t.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                      height: 1.45,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: TerminalKpiTile(
+                  label: 'ENGINE',
+                  value: 'OCR',
+                  detail: 'Auto total',
+                  accent: t.lime,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalKpiTile(
+                  label: 'SOURCE',
+                  value: 'CAM',
+                  detail: 'Or gallery',
+                  accent: t.cobalt,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalKpiTile(
+                  label: 'OUTPUT',
+                  value: 'EXP',
+                  detail: 'Pre-filled',
+                  accent: t.orange,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const TerminalNoticeBanner(
+            label: 'GUIDE',
+            message:
+                'Frame the entire receipt flat under good lighting so merchant, date, and total amount parse accurately.',
+            isError: false,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildConfirmation() {
-    return Container(
-      color: Theme.of(context).colorScheme.surface,
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
         children: [
-          if (_capturedImage != null) ...[
-            SizedBox(
-              height: 300,
-              width: double.infinity,
-              child: ThumbnailImage(
-                image: FileImage(File(_capturedImage!.path)),
-              ),
-            ),
-          ] else ...[
-            Container(
-              height: 300,
-              width: double.infinity,
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              child: Center(
-                child: Text(AppLocalizations.of(context)!.capturedReceipt),
-              ),
-            ),
-          ],
-          const SizedBox(height: 24),
-          Text(
-            AppLocalizations.of(context)!.receiptScanned,
-            style: BauhausTheme.headerStyle.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+          _buildViewfinderFrame(
+            context: context,
+            height: 290,
+            badgeLabel: 'RECEIPT LOCKED',
+            footerLabel: _ocrResult != null ? 'OCR // PARSED' : 'IMG // READY',
+            child: _capturedImage != null
+                ? ThumbnailImage(image: FileImage(File(_capturedImage!.path)))
+                : Center(
+                    child: Text(
+                      l10n.capturedReceipt,
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                      ),
+                    ),
+                  ),
           ),
-          const SizedBox(height: 12),
-          if (_ocrResult != null) ...[
-            Text(
-              _ocrResult!.merchant.isNotEmpty
-                  ? _ocrResult!.merchant
-                  : 'Unknown Merchant',
-              style: BauhausTheme.bodyStyle.copyWith(
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Amount: \$${_ocrResult!.totalAmount.toStringAsFixed(2)} • Date: ${_ocrResult!.date}',
-              style: BauhausTheme.bodyStyle,
-              textAlign: TextAlign.center,
-            ),
-          ],
-
-          const SizedBox(height: 48),
-
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: _navigateToAddExpenseFromState,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: BauhausDesign
-                    .primary, // Standardized: Bauhaus primary (amber/yellow)
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(0),
-                ),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.confirmAndEdit,
-                style: BauhausTheme.subHeaderStyle.copyWith(
-                  color: Theme.of(context).colorScheme.onInverseSurface,
-                ),
-              ),
-            ),
+          const SizedBox(height: 14),
+          TerminalSectionBar(
+            title: l10n.receiptScanned,
+            trailing: 'NDIS // TAX INV',
+            accent: t.lime,
           ),
+          const SizedBox(height: 10),
+          if (_ocrResult != null)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: TerminalPanel(
+                      color: t.card,
+                      borderColor: t.line,
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'VENDOR',
+                            style: t.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _ocrResult!.merchant.isNotEmpty
+                                ? _ocrResult!.merchant
+                                : 'Unknown Merchant',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.display(
+                              size: 12.5,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 4,
+                    child: TerminalPanel(
+                      color: t.card,
+                      borderColor: t.line,
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'DATE',
+                            style: t.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _ocrResult!.date.isNotEmpty
+                                ? _ocrResult!.date
+                                : '--',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: t
+                                .mono(
+                                  size: 11.5,
+                                  weight: FontWeight.w800,
+                                  color: t.text,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 4,
+                    child: TerminalPanel(
+                      color: t.lime.withValues(alpha: 0.14),
+                      borderColor: t.lime,
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'TOTAL',
+                            style: t.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: t.lime,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '\$${_ocrResult!.totalAmount.toStringAsFixed(2)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t
+                                .mono(
+                                  size: 15,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 16),
-          TextButton(
+          TerminalActionButton(
+            label: l10n.retake,
+            icon: Icons.refresh,
+            outlined: true,
+            uppercase: false,
             onPressed: () {
               setState(() {
                 _isCapturing = true;
                 _ocrResult = null;
               });
             },
-            child: Text(
-              AppLocalizations.of(context)!.retake,
-              style: BauhausTheme.bodyStyle.copyWith(
-                decoration: TextDecoration.underline,
-              ),
-            ),
           ),
         ],
       ),
@@ -360,7 +627,6 @@ class _QuickExpenseCaptureViewState
       }
       final req = await Permission.camera.request();
       if (req.isGranted) return true;
-      // Show guidance sheet if still denied
       if (mounted) {
         await _showPermissionSheet(
           title: AppLocalizations.of(context)!.permissionRequired,
@@ -395,85 +661,71 @@ class _QuickExpenseCaptureViewState
 
   Future<bool> _showCameraRationaleDialog() async {
     final localizations = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final message =
         '${localizations.permissionCamera}\n\nWe only use the camera when you tap Scan Receipt.';
     final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor:
-          TerminalTheme.primary, // Standardized: Bauhaus primary (amber/yellow)
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      backgroundColor: t.panel,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: t.lime, width: 1.5),
+      ),
       builder: (ctx) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TerminalStatusChip(
+                    label: 'CAMERA ACCESS',
+                    color: t.orange,
+                    showLed: true,
+                    fontSize: 9,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Text(
                   localizations.permissionRequired,
-                  style: BauhausTheme.headerStyle.copyWith(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
+                  style: t.display(
+                    size: 18,
+                    weight: FontWeight.w800,
+                    color: t.text,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   message,
-                  style: BauhausTheme.bodyStyle.copyWith(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 Row(
                   children: [
                     Expanded(
-                      child: SizedBox(
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.inverseSurface,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                          ),
-                          child: Text(
-                            localizations.cancelButtonCaps,
-                            style: BauhausTheme.subHeaderStyle.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onInverseSurface,
-                            ),
-                          ),
-                        ),
+                      child: TerminalActionButton(
+                        label: localizations.cancelButtonCaps,
+                        outlined: true,
+                        uppercase: false,
+                        onPressed: () => Navigator.pop(ctx, false),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: SizedBox(
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.inverseSurface,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                          ),
-                          child: Text(
-                            localizations.grantPermission,
-                            style: BauhausTheme.subHeaderStyle.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onInverseSurface,
-                            ),
-                          ),
-                        ),
+                      child: TerminalActionButton(
+                        label: localizations.grantPermission,
+                        background: t.lime,
+                        uppercase: false,
+                        onPressed: () => Navigator.pop(ctx, true),
                       ),
                     ),
                   ],
@@ -491,89 +743,74 @@ class _QuickExpenseCaptureViewState
     required String title,
     required String message,
   }) async {
+    final t = TerminalTheme.forContext(context);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor:
-          TerminalTheme.primary, // Standardized: Bauhaus primary (amber/yellow)
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      backgroundColor: t.panel,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: t.error, width: 1.5),
+      ),
       builder: (ctx) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TerminalStatusChip(
+                    label: 'PERMISSION DENIED',
+                    color: t.error,
+                    showLed: true,
+                    fontSize: 9,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Text(
                   title,
-                  style: BauhausTheme.headerStyle.copyWith(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
+                  style: t.display(
+                    size: 18,
+                    weight: FontWeight.w800,
+                    color: t.text,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   message,
-                  style: BauhausTheme.bodyStyle.copyWith(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 Row(
                   children: [
                     Expanded(
-                      child: SizedBox(
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            await openAppSettings();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.inverseSurface,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                          ),
-                          child: Text(
-                            'Open Settings',
-                            style: BauhausTheme.subHeaderStyle.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onInverseSurface,
-                            ),
-                          ),
-                        ),
+                      child: TerminalActionButton(
+                        label: 'Open Settings',
+                        outlined: true,
+                        uppercase: false,
+                        onPressed: () async {
+                          await openAppSettings();
+                        },
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: SizedBox(
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            Navigator.pop(ctx);
-                            // Try again
-                            await _scanWithNativeCamera();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.inverseSurface,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
-                            ),
-                          ),
-                          child: Text(
-                            'Retry',
-                            style: BauhausTheme.subHeaderStyle.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onInverseSurface,
-                            ),
-                          ),
-                        ),
+                      child: TerminalActionButton(
+                        label: 'Retry',
+                        background: t.lime,
+                        uppercase: false,
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _scanWithNativeCamera();
+                        },
                       ),
                     ),
                   ],
@@ -929,7 +1166,6 @@ class _AmountCandidate {
   _AmountCandidate(this.value, this.score);
 }
 
-
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [QuickExpenseCaptureView] so the screen and anything it opens (dialogs, sheets) render in
 /// the terminal palette.
@@ -937,13 +1173,20 @@ class QuickExpenseCaptureView extends StatelessWidget {
   final String adminEmail;
   final String organizationId;
 
-  const QuickExpenseCaptureView({super.key, required this.adminEmail, required this.organizationId});
+  const QuickExpenseCaptureView({
+    super.key,
+    required this.adminEmail,
+    required this.organizationId,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _QuickExpenseCaptureViewBody(adminEmail: adminEmail, organizationId: organizationId),
+      child: _QuickExpenseCaptureViewBody(
+        adminEmail: adminEmail,
+        organizationId: organizationId,
+      ),
     );
   }
 }

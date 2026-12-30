@@ -1,29 +1,42 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
+import 'dart:math' as math;
+
+import 'package:carenest/app/core/providers/app_providers.dart'
+    as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/backend/pinned_http_client.dart';
 import 'package:carenest/config/environment.dart';
-import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/core/providers/app_providers.dart'
-    as app_providers;
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
-class ApiUsageDashboardView extends ConsumerStatefulWidget {
+class ApiUsageDashboardView extends StatelessWidget {
   const ApiUsageDashboardView({super.key});
 
   @override
-  ConsumerState<ApiUsageDashboardView> createState() =>
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: const _ApiUsageDashboardViewBody(),
+    );
+  }
+}
+
+class _ApiUsageDashboardViewBody extends ConsumerStatefulWidget {
+  const _ApiUsageDashboardViewBody();
+
+  @override
+  ConsumerState<_ApiUsageDashboardViewBody> createState() =>
       _ApiUsageDashboardViewState();
 }
 
-class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
+class _ApiUsageDashboardViewState
+    extends ConsumerState<_ApiUsageDashboardViewBody> {
   late final ApiMethod _api;
   Map<String, dynamic>? _analyticsData;
   Map<String, dynamic>? _realTimeData;
@@ -156,8 +169,8 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
         _failedAttempts = _analyticsData?['security']?['failedAttempts'] ?? [];
 
         // If admin status endpoint succeeded, prefer its data
-        if (statusResult is Map) {
-          final Map statusMap = statusResult as Map;
+        if (statusResult != null) {
+          final Map<String, dynamic> statusMap = statusResult;
           if (statusMap['success'] == true) {
             final statusData = statusMap['data'] as Map<String, dynamic>?;
             if (statusData != null) {
@@ -301,7 +314,7 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
         _showSuccessSnackbar(
           AppLocalizations.of(context)!.ipUnblockedSuccess(ipAddress),
         );
-        _loadAll(); // Reload data to reflect changes
+        _loadAll();
       } else {
         _showErrorSnackbar(
           AppLocalizations.of(context)!.failedToUnblockIp(
@@ -366,7 +379,6 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
       if (result['success'] == true) {
         setState(() {
           _realTimeData = result['data'] ?? {};
-          // Also update active connections from real-time endpoint if available
           final ac = _realTimeData?['activeConnections'];
           if (ac is List) {
             _activeConnections = ac;
@@ -382,743 +394,75 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
   }
 
   void _showSuccessSnackbar(String message) {
+    final t = TerminalTheme.forContext(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        backgroundColor: t.card,
+        elevation: 0,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.lime, width: 1.5),
+        ),
         content: Row(
           children: [
-            const Icon(Icons.check_circle, color: TerminalTheme.success),
-            const SizedBox(width: BauhausDesign.space3),
+            Container(width: 6, height: 6, color: t.lime),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: t.mono(size: 11, weight: FontWeight.w700, color: t.text),
               ),
             ),
           ],
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          side: const BorderSide(color: TerminalTheme.success, width: 2),
         ),
       ),
     );
   }
 
   void _showErrorSnackbar(String message) {
+    final t = TerminalTheme.forContext(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        backgroundColor: t.card,
+        elevation: 0,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.error, width: 1.5),
+        ),
         content: Row(
           children: [
-            const Icon(Icons.error_outline, color: TerminalTheme.error),
-            const SizedBox(width: BauhausDesign.space3),
+            Container(width: 6, height: 6, color: t.error),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 message,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: t.mono(size: 11, weight: FontWeight.w700, color: t.text),
               ),
             ),
           ],
         ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          side: const BorderSide(color: TerminalTheme.error, width: 2),
-        ),
       ),
     );
   }
 
-  TextStyle? get _sectionTitleStyle =>
-      TerminalTheme.textTheme(context).titleMedium?.copyWith(
-        color: Theme.of(context).colorScheme.onSurface,
-        fontWeight: FontWeight.w700,
-      );
-
-  TextStyle? get _itemTitleStyle =>
-      TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-        color: Theme.of(context).colorScheme.onSurface,
-        fontWeight: FontWeight.w600,
-      );
-
-  TextStyle? get _itemSubtitleStyle => TerminalTheme.textTheme(
-    context,
-  ).bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildBauhausAppBar(),
-      body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: TerminalTheme.primary),
-            )
-          : _error != null
-          ? Center(
-              child: BauhausErrorState(message: _error!, onRetry: _loadAll),
-            )
-          : RefreshIndicator(
-              onRefresh: _loadAll,
-              color: TerminalTheme.primary,
-              child: ListView(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                children: [
-                  _buildStatusStrip(),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildOverviewCards(),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildSecuritySection(),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildMetricsSection(),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildRateLimitSection(),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildActiveConnections(),
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildLiveEvents(),
-                ],
-              ),
-            ),
-    );
-  }
-
-  PreferredSizeWidget _buildBauhausAppBar() {
-    return AppBar(
-      title: Text(
-        AppLocalizations.of(context)!.apiSecurity,
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      actions: [
-        IconButton(
-          tooltip: AppLocalizations.of(context)!.realTimeTooltip,
-          onPressed: _refreshRealTimeData,
-          icon: Icon(
-            Icons.refresh,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-        ),
-        IconButton(
-          tooltip: AppLocalizations.of(context)!.reloadAllTooltip,
-          onPressed: _loadAll,
-          icon: Icon(
-            Icons.download,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatusStrip() {
-    final activeCount = _activeConnections.length;
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.verified_user, color: TerminalTheme.secondary),
-          const SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context)!.apiSecurity,
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ),
-          BauhausChip(
-            text: '${AppLocalizations.of(context)!.activeUsers}: $activeCount',
-            color: TerminalTheme.secondary,
-            isSmall: true,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOverviewCards() {
-    final metrics = _analyticsData?['metrics'] ?? {};
-    final totalCalls = metrics['totalCalls'] ?? 0;
-    final successRate = metrics['successRate']?.toStringAsFixed(1) ?? '0.0';
-    final avgResponseTime =
-        metrics['responseTime']?['average']?.toStringAsFixed(1) ?? '0.0';
-    final activeUsers = _activeConnections.length;
-
-    return Wrap(
-      spacing: BauhausDesign.space4,
-      runSpacing: BauhausDesign.space4,
-      children: [
-        _buildStatCard(
-          title: AppLocalizations.of(context)!.totalApiCalls,
-          value: '$totalCalls',
-          color: TerminalTheme.secondary,
-          icon: Icons.api,
-        ),
-        _buildStatCard(
-          title: AppLocalizations.of(context)!.successRate,
-          value: '$successRate%',
-          color: TerminalTheme.success,
-          icon: Icons.check_circle,
-        ),
-        _buildStatCard(
-          title: AppLocalizations.of(context)!.avgResponseTime,
-          value: '${avgResponseTime}ms',
-          color: TerminalTheme.warning,
-          icon: Icons.speed,
-        ),
-        _buildStatCard(
-          title: AppLocalizations.of(context)!.activeUsers,
-          value: '$activeUsers',
-          color: TerminalTheme.primary,
-          icon: Icons.people,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatCard({
-    required String title,
-    required String value,
-    required Color color,
-    IconData? icon,
-  }) {
-    return Container(
-      width:
-          (MediaQuery.of(context).size.width - (BauhausDesign.space4 * 3)) /
-          2, // 2 columns
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: color,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1,
-                    ),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 13,
-                    color: Theme.of(context).colorScheme.surface,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space2),
-              ],
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          Text(
-            value,
-            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _CardSection({required String title, required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: _sectionTitleStyle),
-          Divider(
-            height: BauhausDesign.space6,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            thickness: 1.2,
-          ),
-          child,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSecuritySection() {
-    return _CardSection(
-      title: AppLocalizations.of(context)!.securityStatus,
-      child: Column(
-        children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(
-              Icons.block,
-              size: 20,
-              color: TerminalTheme.error,
-            ),
-            title: Text(
-              AppLocalizations.of(context)!.blockedIpAddresses,
-              style: _itemTitleStyle,
-            ),
-            subtitle: Text(
-              AppLocalizations.of(
-                context,
-              )!.ipsCurrentlyBlocked('${_blockedIPs.length}'),
-              style: _itemSubtitleStyle,
-            ),
-            trailing: BauhausChip(
-              text: '${_blockedIPs.length}',
-              color: TerminalTheme.error,
-              isSmall: true,
-            ),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(
-              Icons.warning,
-              size: 20,
-              color: TerminalTheme.warning,
-            ),
-            title: Text(
-              AppLocalizations.of(context)!.failedAttempts,
-              style: _itemTitleStyle,
-            ),
-            subtitle: Text(
-              AppLocalizations.of(
-                context,
-              )!.recentFailedAttempts('${_failedAttempts.length}'),
-              style: _itemSubtitleStyle,
-            ),
-            trailing: BauhausChip(
-              text: '${_failedAttempts.length}',
-              color: TerminalTheme.warning,
-              isSmall: true,
-            ),
-          ),
-          if (_blockedIPs.isNotEmpty)
-            ..._blockedIPs
-                .take(3)
-                .map(
-                  (ip) => ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.computer, size: 16),
-                    title: Text(
-                      ip['ip'] ?? AppLocalizations.of(context)!.unknown,
-                      style: _itemTitleStyle,
-                    ),
-                    subtitle: Text(
-                      AppLocalizations.of(context)!.expiresDetailLabel(
-                        ip['expiresAt']?.split('T').isNotEmpty == true
-                            ? ip['expiresAt']?.split('T')[0] ??
-                                  AppLocalizations.of(context)!.unknown
-                            : AppLocalizations.of(context)!.unknown,
-                      ),
-                      style: _itemSubtitleStyle,
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.lock_open, size: 16),
-                      onPressed: () => _unblockIpAddress(ip['ip']),
-                      tooltip: AppLocalizations.of(context)!.unblockThisIp,
-                    ),
-                  ),
-                ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetricsSection() {
-    final metrics = _analyticsData?['metrics'] ?? {};
-    final endpointStats = metrics['endpointStats'] ?? {};
-    final userPatterns = _analyticsData?['userPatterns'] ?? [];
-
-    return Column(
-      children: [
-        _CardSection(
-          title: AppLocalizations.of(context)!.topEndpoints,
-          child: Column(
-            children: endpointStats.entries.take(5).map<Widget>((entry) {
-              final endpoint = entry.key;
-              final stats = entry.value;
-              final successRate = stats['successRate'] ?? 0;
-              return ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.http, size: 16),
-                title: Text(
-                  endpoint,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _itemTitleStyle,
-                ),
-                subtitle: Text(
-                  AppLocalizations.of(context)!.calls(
-                    '${stats['count']}',
-                    stats['avgTime']?.toStringAsFixed(1) ?? '0',
-                  ),
-                  style: _itemSubtitleStyle,
-                ),
-                trailing: BauhausChip(
-                  text: '${successRate.toStringAsFixed(0)}%',
-                  color: successRate > 90
-                      ? TerminalTheme.success
-                      : TerminalTheme.warning,
-                  isSmall: true,
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space4),
-        _CardSection(
-          title: AppLocalizations.of(context)!.topUsers,
-          child: Column(
-            children: userPatterns.take(5).map<Widget>((user) {
-              final displayName =
-                  user['userEmail'] ??
-                  user['userId'] ??
-                  AppLocalizations.of(context)!.unknown;
-              return ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person, size: 16),
-                title: Text(displayName, style: _itemTitleStyle),
-                subtitle: Text(
-                  AppLocalizations.of(context)!.callsAndLast(
-                    '${user['totalCalls']}',
-                    user['lastActivity']?.split('T').isNotEmpty == true
-                        ? user['lastActivity']?.split('T')[0] ??
-                              AppLocalizations.of(context)!.unknown
-                        : AppLocalizations.of(context)!.unknown,
-                  ),
-                  style: _itemSubtitleStyle,
-                ),
-                trailing: BauhausChip(
-                  text: user['activityLevel'] ?? 'low',
-                  color: user['activityLevel'] == 'high'
-                      ? TerminalTheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                  isSmall: true,
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRateLimitSection() {
-    return _CardSection(
-      title: AppLocalizations.of(context)!.rateLimit,
-      child: Column(
-        children: () {
-          final List<Widget> items = [];
-
-          // Show configured limits (if available)
-          final data = _rateLimitConfig;
-          if (data == null) {
-            items.add(
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  AppLocalizations.of(context)!.noRateLimitConfig,
-                  style: _itemTitleStyle,
-                ),
-                leading: const Icon(Icons.info, size: 16),
-              ),
-            );
-          } else {
-            final mapData = data as Map;
-            mapData.entries
-                .where((entry) => entry.key != 'default')
-                .take(6)
-                .forEach((entry) {
-                  final endpoint = entry.key.toString();
-                  final cfg = entry.value;
-                  final maxVal = _asInt(cfg is Map ? cfg['max'] : null);
-                  final windowMsVal = _asInt(
-                    cfg is Map ? cfg['windowMs'] : null,
-                    fallback: 60000,
-                  );
-
-                  items.add(
-                    ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.lock_clock, size: 16),
-                      title: Text(
-                        endpoint,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _itemTitleStyle,
-                      ),
-                      subtitle: Text(
-                        AppLocalizations.of(context)!.requestsPerMinutes(
-                          '$maxVal',
-                          '${windowMsVal ~/ 60000}',
-                        ),
-                        style: _itemSubtitleStyle,
-                      ),
-                      trailing: BauhausChip(
-                        text: '$maxVal',
-                        color: maxVal <= 5
-                            ? TerminalTheme.error
-                            : maxVal <= 10
-                            ? TerminalTheme.warning
-                            : TerminalTheme.success,
-                        isSmall: true,
-                      ),
-                    ),
-                  );
-                });
-          }
-
-          // Divider between config and current rate-limited users
-          items.add(
-            Divider(
-              color: Theme.of(context).colorScheme.outline,
-              thickness: 0.5,
-            ),
-          );
-
-          // Aggregate current rate-limited entries by IP (blocked IPs + failed attempts)
-          final Map<String, Map<String, dynamic>> rateLimitedByIp = {};
-
-          for (final fa in _failedAttempts) {
-            final ip = fa is Map ? (fa['ip']?.toString() ?? '') : '';
-            if (ip.isEmpty) continue;
-            rateLimitedByIp[ip] = {
-              'ip': ip,
-              'attempts': _asInt(fa['attempts']),
-              'lastAttemptAt': (fa['lastAttemptAt'] ?? '').toString(),
-              'blockedUntil': null,
-            };
-          }
-
-          for (final b in _blockedIPs) {
-            final ip = b is Map ? (b['ip']?.toString() ?? '') : '';
-            if (ip.isEmpty) continue;
-            final existing =
-                rateLimitedByIp[ip] ??
-                {'ip': ip, 'attempts': 0, 'lastAttemptAt': ''};
-            existing['blockedUntil'] = (b['expiresAt'] ?? '').toString();
-            rateLimitedByIp[ip] = existing;
-          }
-
-          final entries = rateLimitedByIp.values.toList();
-          // Sort: blocked first, then by attempts desc
-          entries.sort((a, b) {
-            final aBlocked = (a['blockedUntil'] ?? '').toString().isNotEmpty;
-            final bBlocked = (b['blockedUntil'] ?? '').toString().isNotEmpty;
-            if (aBlocked != bBlocked) return bBlocked ? 1 : -1; // blocked first
-            return (_asInt(b['attempts']) - _asInt(a['attempts']));
-          });
-
-          items.add(
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.security, size: 18),
-              title: Text(
-                AppLocalizations.of(context)!.rateLimitedUsers,
-                style: _itemTitleStyle,
-              ),
-              subtitle: Text(
-                AppLocalizations.of(context)!.entries('${entries.length}'),
-                style: _itemSubtitleStyle,
-              ),
-              trailing: TextButton.icon(
-                onPressed: entries.isEmpty
-                    ? null
-                    : () async {
-                        // Reset all - use with caution
-                        try {
-                          final res = await _api.post(
-                            'security/rate-limit/reset',
-                            headers: _organizationHeaders(),
-                            body: {
-                              'resetAll': true,
-                              if (_organizationId != null)
-                                'organizationId': _organizationId,
-                            },
-                          );
-                          if (!mounted) return;
-                          if (res['success'] == true) {
-                            _showSuccessSnackbar(
-                              AppLocalizations.of(context)!.allRateLimitsReset,
-                            );
-                            _loadAll();
-                          } else {
-                            _showErrorSnackbar(
-                              AppLocalizations.of(context)!.failedToResetAll(
-                                (res['message'] ??
-                                    AppLocalizations.of(context)!.unknown),
-                              ),
-                            );
-                          }
-                        } catch (e) {
-                          if (!mounted) return;
-                          _showErrorSnackbar(
-                            AppLocalizations.of(
-                              context,
-                            )!.errorResettingAll(e.toString()),
-                          );
-                        }
-                      },
-                icon: const Icon(Icons.refresh, size: 16),
-                label: Text(AppLocalizations.of(context)!.resetAll),
-                style: TextButton.styleFrom(
-                  foregroundColor: TerminalTheme.primary,
-                ),
-              ),
-            ),
-          );
-
-          if (entries.isEmpty) {
-            items.add(
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.verified_user,
-                  size: 16,
-                  color: TerminalTheme.success,
-                ),
-                title: Text(
-                  AppLocalizations.of(context)!.noRateLimitedUsers,
-                  style: _itemTitleStyle,
-                ),
-              ),
-            );
-          } else {
-            items.addAll(
-              entries.take(10).map((e) {
-                final ip = (e['ip'] ?? AppLocalizations.of(context)!.unknown)
-                    .toString();
-                final attempts = _asInt(e['attempts']);
-                final lastAttemptAt = (e['lastAttemptAt'] ?? '').toString();
-                final blockedUntil = (e['blockedUntil'] ?? '').toString();
-                final isBlocked = blockedUntil.isNotEmpty;
-                final subtitleParts = <String>[
-                  AppLocalizations.of(context)!.attempts('$attempts'),
-                  if (lastAttemptAt.isNotEmpty)
-                    AppLocalizations.of(context)!.last(
-                      (lastAttemptAt.split('T').isNotEmpty
-                          ? lastAttemptAt.split('T').first
-                          : lastAttemptAt),
-                    ),
-                  if (isBlocked)
-                    AppLocalizations.of(context)!.blockedUntil(
-                      (blockedUntil.split('T').length > 1
-                          ? '${blockedUntil.split('T')[0]} ${blockedUntil.split('T')[1].substring(0, 5)}'
-                          : blockedUntil),
-                    ),
-                ];
-
-                return ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    isBlocked ? Icons.lock : Icons.error_outline,
-                    size: 16,
-                    color: isBlocked
-                        ? TerminalTheme.error
-                        : TerminalTheme.warning,
-                  ),
-                  title: Text(ip, style: _itemTitleStyle),
-                  subtitle: Text(
-                    subtitleParts.join(' • '),
-                    style: _itemSubtitleStyle,
-                  ),
-                  trailing: TextButton.icon(
-                    onPressed: () => _resetRateLimitForIp(ip),
-                    icon: const Icon(Icons.restore_from_trash, size: 16),
-                    label: Text(AppLocalizations.of(context)!.reset),
-                    style: TextButton.styleFrom(
-                      foregroundColor: TerminalTheme.primary,
-                    ),
-                  ),
-                );
-              }),
-            );
-          }
-
-          return items;
-        }(),
-      ),
-    );
+  String _resolveDisplayName(dynamic raw, {String fallback = 'Team member'}) {
+    if (raw is Map) {
+      final first = (raw['firstName'] ?? raw['userFirstName'] ?? '')
+          .toString()
+          .trim();
+      final last = (raw['lastName'] ?? raw['userLastName'] ?? '')
+          .toString()
+          .trim();
+      final combined = [first, last].where((s) => s.isNotEmpty).join(' ');
+      if (combined.isNotEmpty) return combined;
+      for (final key in const ['userName', 'displayName', 'name', 'fullName']) {
+        final v = (raw[key] ?? '').toString().trim();
+        if (v.isNotEmpty && !v.contains('@')) return v;
+      }
+    }
+    return fallback;
   }
 
   int _asInt(dynamic v, {int fallback = 0}) {
@@ -1127,88 +471,1117 @@ class _ApiUsageDashboardViewState extends ConsumerState<ApiUsageDashboardView> {
     return fallback;
   }
 
-  Widget _buildActiveConnections() {
-    return _CardSection(
-      title: AppLocalizations.of(context)!.activeConnections,
-      child: Column(
-        children: _activeConnections.isEmpty
-            ? [
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    AppLocalizations.of(context)!.noActiveConnections,
-                    style: _itemTitleStyle,
-                  ),
-                  leading: const Icon(Icons.wifi_off, size: 16),
-                ),
-              ]
-            : _activeConnections.take(5).map<Widget>((connection) {
-                return ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.wifi,
-                    size: 16,
-                    color: TerminalTheme.success,
-                  ),
-                  title: Text(
-                    connection['email'] ??
-                        connection['userId'] ??
-                        connection['ip'] ??
-                        AppLocalizations.of(context)!.unknown,
-                    style: _itemTitleStyle,
-                  ),
-                  subtitle: Text(
-                    AppLocalizations.of(context)!.connected(
-                      connection['connectedAt']?.split('T').length > 1
-                          ? connection['connectedAt']
-                                    ?.split('T')[1]
-                                    ?.substring(0, 5) ??
-                                AppLocalizations.of(context)!.unknown
-                          : AppLocalizations.of(context)!.unknown,
+  String _inferMethod(String endpoint) {
+    final trimmed = endpoint.trim().toUpperCase();
+    for (final verb in const ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      if (trimmed.startsWith('$verb ')) return verb;
+    }
+    return 'API';
+  }
+
+  String _stripMethod(String endpoint) {
+    final trimmed = endpoint.trim();
+    for (final verb in const ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      if (trimmed.toUpperCase().startsWith('$verb ')) {
+        return trimmed.substring(verb.length + 1);
+      }
+    }
+    return trimmed;
+  }
+
+  Color _methodColor(TerminalThemeContext t, String method) {
+    switch (method.toUpperCase()) {
+      case 'POST':
+      case 'PUT':
+      case 'PATCH':
+        return t.lime;
+      case 'DELETE':
+        return t.error;
+      case 'GET':
+      default:
+        return t.cobalt;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.apiSecurity,
+        subtitle: 'NDIS // API',
+        centerTitle: false,
+        actions: [
+          IconButton(
+            tooltip: l10n.realTimeTooltip,
+            onPressed: _realTimeLoading ? null : _refreshRealTimeData,
+            icon: _realTimeLoading
+                ? SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: t.onPrimary,
                     ),
-                    style: _itemSubtitleStyle,
+                  )
+                : Icon(Icons.refresh, color: t.onPrimary, size: 20),
+          ),
+          IconButton(
+            tooltip: l10n.reloadAllTooltip,
+            onPressed: _loadAll,
+            icon: Icon(Icons.download, color: t.onPrimary, size: 20),
+          ),
+        ],
+      ),
+      body: _loading
+          ? Center(
+              child: TerminalPanel(
+                stripeColor: t.lime,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 18,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: t.lime,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'LOADING TELEMETRY...',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : _error != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TerminalNoticeBanner(
+                      label: 'ERROR',
+                      message: _error!,
+                      isError: true,
+                    ),
+                    const SizedBox(height: 14),
+                    TerminalActionButton(
+                      label: l10n.retry,
+                      icon: Icons.refresh,
+                      onPressed: _loadAll,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadAll,
+              color: t.lime,
+              backgroundColor: t.panel,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+                children: [
+                  _buildOverviewKpis(t, l10n),
+                  const SizedBox(height: 14),
+                  _buildTrafficChartPanel(t, l10n),
+                  const SizedBox(height: 16),
+                  _buildEndpointLedger(t, l10n),
+                  const SizedBox(height: 16),
+                  _buildSecuritySection(t, l10n),
+                  const SizedBox(height: 16),
+                  _buildTopUsersSection(t, l10n),
+                  const SizedBox(height: 16),
+                  _buildRateLimitSection(t, l10n),
+                  const SizedBox(height: 16),
+                  _buildActiveConnections(t, l10n),
+                  const SizedBox(height: 16),
+                  _buildLiveEvents(t, l10n),
+                ],
+              ),
+            ),
+    );
+  }
+
+  Widget _buildOverviewKpis(TerminalThemeContext t, AppLocalizations l10n) {
+    final metrics = _analyticsData?['metrics'] ?? {};
+    final totalCalls = metrics['totalCalls'] ?? 0;
+    final successRateVal = metrics['successRate'];
+    final successRate = successRateVal is num
+        ? successRateVal.toStringAsFixed(1)
+        : '0.0';
+    final avgRespVal = metrics['responseTime']?['average'];
+    final avgResponseTime = avgRespVal is num
+        ? avgRespVal.toStringAsFixed(1)
+        : '0.0';
+    final activeUsers = _activeConnections.length;
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.totalApiCalls,
+                value: '$totalCalls',
+                detail: 'TOTAL VOLUME',
+                accent: t.lime,
+                icon: Icons.api,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.successRate,
+                value: '$successRate%',
+                detail: (successRateVal is num && successRateVal < 95)
+                    ? 'DEGRADED'
+                    : 'NOMINAL',
+                accent: (successRateVal is num && successRateVal < 95)
+                    ? t.orange
+                    : t.cobalt,
+                valueColor: (successRateVal is num && successRateVal < 95)
+                    ? t.orange
+                    : t.text,
+                icon: Icons.check_circle_outline,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.avgResponseTime,
+                value: '${avgResponseTime}ms',
+                detail: 'MEAN LATENCY',
+                accent: t.orange,
+                icon: Icons.speed,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.activeUsers,
+                value: '$activeUsers',
+                detail: 'LIVE SESSIONS',
+                accent: t.lime,
+                icon: Icons.people_outline,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTrafficChartPanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    final metrics = _analyticsData?['metrics'] ?? {};
+    final endpointStats = metrics['endpointStats'] is Map
+        ? metrics['endpointStats'] as Map
+        : const {};
+    final bars = endpointStats.entries.take(12).toList();
+    final maxCount = bars.fold<int>(
+      1,
+      (best, entry) =>
+          math.max(best, _asInt(entry.value is Map ? entry.value['count'] : 0)),
+    );
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'REQUEST VOLUME',
+                  style: t.display(
+                    size: 13.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.8,
                   ),
-                  trailing: BauhausChip(
-                    text: '${connection['requests'] ?? 0}',
-                    color: TerminalTheme.primary,
-                    isSmall: true,
+                ),
+              ),
+              TerminalStatusChip(
+                label: _liveEvents.isNotEmpty
+                    ? 'LIVE // ${_liveEvents.length}'
+                    : 'LIVE // 24H',
+                color: t.lime,
+                showLed: true,
+                fontSize: 9,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (bars.isEmpty)
+            Container(
+              height: 92,
+              width: double.infinity,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              child: Text(
+                'NO TRAFFIC SAMPLES',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            )
+          else ...[
+            SizedBox(
+              height: 104,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < bars.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: Builder(
+                        builder: (_) {
+                          final raw = bars[i].value;
+                          final count = _asInt(raw is Map ? raw['count'] : 0);
+                          final sr = raw is Map
+                              ? (raw['successRate'] is num
+                                    ? (raw['successRate'] as num).toDouble()
+                                    : 100.0)
+                              : 100.0;
+                          final factor = (count / maxCount).clamp(0.08, 1.0);
+                          final barColor = sr < 90
+                              ? t.orange
+                              : (i.isEven ? t.lime : t.cobalt);
+                          return FractionallySizedBox(
+                            heightFactor: factor,
+                            alignment: Alignment.bottomCenter,
+                            child: Container(color: barColor),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${bars.length} ENDPOINTS',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.6,
                   ),
-                );
-              }).toList(),
+                ),
+                Text(
+                  'PEAK $maxCount CALLS',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.lime,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _buildLiveEvents() {
-    return _CardSection(
-      title: AppLocalizations.of(context)!.liveSse,
-      child: Column(
-        children: _liveEvents.map<Widget>((ev) {
-          final method = ev['method'] ?? '';
-          final path = ev['path'] ?? '';
-          // Backend payload uses 'status' for HTTP status code
-          final status = (ev['status'] ?? '').toString();
-          final ip = ev['ip'] ?? '';
-          final userEmail = ev['userEmail'] ?? '';
-          final userInfo = userEmail.isNotEmpty ? ' • User: $userEmail' : '';
-          return ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.bolt, size: 20),
-            title: Text(
-              '$method $path',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _itemTitleStyle,
+  Widget _buildEndpointLedger(TerminalThemeContext t, AppLocalizations l10n) {
+    final metrics = _analyticsData?['metrics'] ?? {};
+    final endpointStats = metrics['endpointStats'] is Map
+        ? metrics['endpointStats'] as Map
+        : const {};
+    final entries = endpointStats.entries.take(5).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: l10n.topEndpoints,
+          trailing: '${entries.length.toString().padLeft(2, '0')} ACTIVE',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 8),
+        if (entries.isEmpty)
+          TerminalPanel(
+            padding: const EdgeInsets.all(14),
+            child: Text(
+              'NO ENDPOINT ACTIVITY',
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w600,
+                color: t.muted,
+              ),
             ),
-            subtitle: Text(
-              'Status: $status • IP: $ip$userInfo',
-              style: _itemSubtitleStyle,
+          )
+        else
+          ...entries.map((entry) {
+            final endpoint = entry.key.toString();
+            final stats = entry.value is Map ? entry.value as Map : const {};
+            final successRate = stats['successRate'] is num
+                ? (stats['successRate'] as num).toDouble()
+                : 0.0;
+            final avgMs = stats['avgTime'] is num
+                ? (stats['avgTime'] as num).toStringAsFixed(0)
+                : '0';
+            final method = _inferMethod(endpoint);
+            final path = _stripMethod(endpoint);
+            final healthy = successRate > 90;
+            final ledColor = healthy ? t.lime : t.orange;
+            final methodBg = _methodColor(t, method);
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: t.card,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: methodBg,
+                      border: Border.all(color: t.line, width: 1),
+                    ),
+                    child: Text(
+                      method,
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w800,
+                        color: terminalInkOn(methodBg),
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          path,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w700,
+                            color: t.text,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.calls('${stats['count'] ?? 0}', avgMs),
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w500,
+                            color: t.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${avgMs}ms',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w700,
+                      color: healthy ? t.muted : t.orange,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(width: 7, height: 7, color: ledColor),
+                ],
+              ),
+            );
+          }),
+      ],
+    );
+  }
+
+  Widget _buildSecuritySection(TerminalThemeContext t, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: l10n.securityStatus,
+          trailing: _blockedIPs.isNotEmpty ? 'ALERT' : 'CLEAR',
+          accent: _blockedIPs.isNotEmpty ? t.error : t.lime,
+        ),
+        const SizedBox(height: 8),
+        TerminalPanel(
+          padding: EdgeInsets.zero,
+          borderWidth: 1.5,
+          child: Column(
+            children: [
+              _buildMetricRow(
+                t: t,
+                icon: Icons.block,
+                iconColor: t.error,
+                title: l10n.blockedIpAddresses,
+                subtitle: l10n.ipsCurrentlyBlocked('${_blockedIPs.length}'),
+                trailing: TerminalStatusChip(
+                  label: '${_blockedIPs.length}',
+                  color: t.error,
+                  fontSize: 10,
+                ),
+              ),
+              Divider(color: t.line, height: 1, thickness: 1),
+              _buildMetricRow(
+                t: t,
+                icon: Icons.warning_amber_rounded,
+                iconColor: t.orange,
+                title: l10n.failedAttempts,
+                subtitle: l10n.recentFailedAttempts(
+                  '${_failedAttempts.length}',
+                ),
+                trailing: TerminalStatusChip(
+                  label: '${_failedAttempts.length}',
+                  color: t.orange,
+                  fontSize: 10,
+                ),
+              ),
+              if (_blockedIPs.isNotEmpty)
+                ..._blockedIPs.take(3).map((ip) {
+                  final ipStr = (ip['ip'] ?? l10n.unknown).toString();
+                  final expiresRaw = ip['expiresAt']?.toString() ?? '';
+                  final expiresDate =
+                      expiresRaw.split('T').isNotEmpty && expiresRaw.isNotEmpty
+                      ? expiresRaw.split('T')[0]
+                      : l10n.unknown;
+                  return Column(
+                    children: [
+                      Divider(color: t.line, height: 1, thickness: 1),
+                      _buildMetricRow(
+                        t: t,
+                        icon: Icons.computer,
+                        iconColor: t.muted,
+                        title: ipStr,
+                        subtitle: l10n.expiresDetailLabel(expiresDate),
+                        trailing: IconButton(
+                          icon: Icon(Icons.lock_open, size: 17, color: t.lime),
+                          onPressed: () => _unblockIpAddress(ipStr),
+                          tooltip: l10n.unblockThisIp,
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTopUsersSection(TerminalThemeContext t, AppLocalizations l10n) {
+    final userPatterns = _analyticsData?['userPatterns'] is List
+        ? _analyticsData!['userPatterns'] as List
+        : const [];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: l10n.topUsers,
+          trailing: '${userPatterns.length} TRACKED',
+          accent: t.cobalt,
+        ),
+        const SizedBox(height: 8),
+        TerminalPanel(
+          padding: EdgeInsets.zero,
+          child: userPatterns.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Text(
+                    'NO USER ACTIVITY',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                    ),
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < math.min(5, userPatterns.length); i++)
+                      () {
+                        final user = userPatterns[i];
+                        final displayName = _resolveDisplayName(user);
+                        final lastRaw = user is Map
+                            ? (user['lastActivity']?.toString() ?? '')
+                            : '';
+                        final lastDate = lastRaw.isNotEmpty
+                            ? lastRaw.split('T').first
+                            : l10n.unknown;
+                        final level = user is Map
+                            ? (user['activityLevel'] ?? 'low').toString()
+                            : 'low';
+                        final totalCalls = user is Map
+                            ? (user['totalCalls'] ?? 0)
+                            : 0;
+                        final levelColor = level == 'high' ? t.lime : t.muted;
+
+                        return Column(
+                          children: [
+                            if (i > 0)
+                              Divider(color: t.line, height: 1, thickness: 1),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              child: Row(
+                                children: [
+                                  TerminalMonogramTile(
+                                    name: displayName,
+                                    accent: levelColor,
+                                    size: 36,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: t.display(
+                                            size: 13.5,
+                                            weight: FontWeight.w700,
+                                            color: t.text,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          l10n.callsAndLast(
+                                            '$totalCalls',
+                                            lastDate,
+                                          ),
+                                          style: t.mono(
+                                            size: 9.5,
+                                            weight: FontWeight.w500,
+                                            color: t.muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  TerminalStatusChip(
+                                    label: level,
+                                    color: levelColor,
+                                    fontSize: 9,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      }(),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRateLimitSection(TerminalThemeContext t, AppLocalizations l10n) {
+    final data = _rateLimitConfig;
+    final configEntries = data == null
+        ? const <MapEntry<String, dynamic>>[]
+        : data.entries
+              .where((entry) => entry.key != 'default')
+              .take(6)
+              .toList();
+
+    final Map<String, Map<String, dynamic>> rateLimitedByIp = {};
+    for (final fa in _failedAttempts) {
+      final ip = fa is Map ? (fa['ip']?.toString() ?? '') : '';
+      if (ip.isEmpty) continue;
+      rateLimitedByIp[ip] = {
+        'ip': ip,
+        'attempts': _asInt(fa['attempts']),
+        'lastAttemptAt': (fa['lastAttemptAt'] ?? '').toString(),
+        'blockedUntil': null,
+      };
+    }
+    for (final b in _blockedIPs) {
+      final ip = b is Map ? (b['ip']?.toString() ?? '') : '';
+      if (ip.isEmpty) continue;
+      final existing =
+          rateLimitedByIp[ip] ?? {'ip': ip, 'attempts': 0, 'lastAttemptAt': ''};
+      existing['blockedUntil'] = (b['expiresAt'] ?? '').toString();
+      rateLimitedByIp[ip] = existing;
+    }
+    final entries = rateLimitedByIp.values.toList()
+      ..sort((a, b) {
+        final aBlocked = (a['blockedUntil'] ?? '').toString().isNotEmpty;
+        final bBlocked = (b['blockedUntil'] ?? '').toString().isNotEmpty;
+        if (aBlocked != bBlocked) return bBlocked ? 1 : -1;
+        return _asInt(b['attempts']) - _asInt(a['attempts']);
+      });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: l10n.rateLimit,
+          trailing: l10n.entries('${entries.length}'),
+          accent: t.orange,
+        ),
+        const SizedBox(height: 8),
+        TerminalPanel(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              if (configEntries.isEmpty)
+                _buildMetricRow(
+                  t: t,
+                  icon: Icons.info_outline,
+                  iconColor: t.muted,
+                  title: l10n.noRateLimitConfig,
+                )
+              else
+                for (var i = 0; i < configEntries.length; i++) ...[
+                  if (i > 0) Divider(color: t.line, height: 1, thickness: 1),
+                  () {
+                    final entry = configEntries[i];
+                    final cfg = entry.value;
+                    final maxVal = _asInt(cfg is Map ? cfg['max'] : null);
+                    final windowMsVal = _asInt(
+                      cfg is Map ? cfg['windowMs'] : null,
+                      fallback: 60000,
+                    );
+                    final chipColor = maxVal <= 5
+                        ? t.error
+                        : maxVal <= 10
+                        ? t.orange
+                        : t.lime;
+                    return _buildMetricRow(
+                      t: t,
+                      icon: Icons.lock_clock,
+                      iconColor: chipColor,
+                      title: entry.key.toString(),
+                      subtitle: l10n.requestsPerMinutes(
+                        '$maxVal',
+                        '${windowMsVal ~/ 60000}',
+                      ),
+                      trailing: TerminalStatusChip(
+                        label: '$maxVal',
+                        color: chipColor,
+                        fontSize: 10,
+                      ),
+                    );
+                  }(),
+                ],
+              Divider(color: t.line, height: 1, thickness: 1.5),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.security, size: 17, color: t.orange),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.rateLimitedUsers,
+                            style: t.display(
+                              size: 13,
+                              weight: FontWeight.w700,
+                              color: t.text,
+                            ),
+                          ),
+                          Text(
+                            l10n.entries('${entries.length}'),
+                            style: t.mono(
+                              size: 9.5,
+                              weight: FontWeight.w500,
+                              color: t.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TerminalActionButton(
+                      label: l10n.resetAll,
+                      icon: Icons.refresh,
+                      outlined: true,
+                      expand: false,
+                      height: 32,
+                      borderColor: entries.isEmpty ? t.line : t.lime,
+                      foreground: entries.isEmpty ? t.muted : t.lime,
+                      onPressed: entries.isEmpty
+                          ? null
+                          : () async {
+                              try {
+                                final res = await _api.post(
+                                  'security/rate-limit/reset',
+                                  headers: _organizationHeaders(),
+                                  body: {
+                                    'resetAll': true,
+                                    if (_organizationId != null)
+                                      'organizationId': _organizationId,
+                                  },
+                                );
+                                if (!mounted) return;
+                                if (res['success'] == true) {
+                                  _showSuccessSnackbar(l10n.allRateLimitsReset);
+                                  _loadAll();
+                                } else {
+                                  _showErrorSnackbar(
+                                    l10n.failedToResetAll(
+                                      (res['message'] ?? l10n.unknown),
+                                    ),
+                                  );
+                                }
+                              } catch (e) {
+                                if (!mounted) return;
+                                _showErrorSnackbar(
+                                  l10n.errorResettingAll(e.toString()),
+                                );
+                              }
+                            },
+                    ),
+                  ],
+                ),
+              ),
+              Divider(color: t.line, height: 1, thickness: 1),
+              if (entries.isEmpty)
+                _buildMetricRow(
+                  t: t,
+                  icon: Icons.verified_user_outlined,
+                  iconColor: t.lime,
+                  title: l10n.noRateLimitedUsers,
+                )
+              else
+                for (var i = 0; i < math.min(10, entries.length); i++) ...[
+                  if (i > 0) Divider(color: t.line, height: 1, thickness: 1),
+                  () {
+                    final e = entries[i];
+                    final ip = (e['ip'] ?? l10n.unknown).toString();
+                    final attempts = _asInt(e['attempts']);
+                    final lastAttemptAt = (e['lastAttemptAt'] ?? '').toString();
+                    final blockedUntil = (e['blockedUntil'] ?? '').toString();
+                    final isBlocked = blockedUntil.isNotEmpty;
+                    final subtitleParts = <String>[
+                      l10n.attempts('$attempts'),
+                      if (lastAttemptAt.isNotEmpty)
+                        l10n.last(lastAttemptAt.split('T').first),
+                      if (isBlocked)
+                        l10n.blockedUntil(
+                          blockedUntil.split('T').length > 1 &&
+                                  blockedUntil.split('T')[1].length >= 5
+                              ? '${blockedUntil.split('T')[0]} ${blockedUntil.split('T')[1].substring(0, 5)}'
+                              : blockedUntil,
+                        ),
+                    ];
+                    return _buildMetricRow(
+                      t: t,
+                      icon: isBlocked ? Icons.lock : Icons.error_outline,
+                      iconColor: isBlocked ? t.error : t.orange,
+                      title: ip,
+                      subtitle: subtitleParts.join(' • '),
+                      trailing: TerminalActionButton(
+                        label: l10n.reset,
+                        outlined: true,
+                        expand: false,
+                        height: 30,
+                        borderColor: t.lime,
+                        foreground: t.lime,
+                        onPressed: () => _resetRateLimitForIp(ip),
+                      ),
+                    );
+                  }(),
+                ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActiveConnections(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: l10n.activeConnections,
+          trailing: '${_activeConnections.length} LIVE',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 8),
+        TerminalPanel(
+          padding: EdgeInsets.zero,
+          child: _activeConnections.isEmpty
+              ? _buildMetricRow(
+                  t: t,
+                  icon: Icons.wifi_off,
+                  iconColor: t.muted,
+                  title: l10n.noActiveConnections,
+                )
+              : Column(
+                  children: [
+                    for (
+                      var i = 0;
+                      i < math.min(5, _activeConnections.length);
+                      i++
+                    ) ...[
+                      if (i > 0)
+                        Divider(color: t.line, height: 1, thickness: 1),
+                      () {
+                        final connection = _activeConnections[i];
+                        final ipFallback =
+                            (connection is Map ? (connection['ip'] ?? '') : '')
+                                .toString()
+                                .trim();
+                        final label = _resolveDisplayName(
+                          connection,
+                          fallback: ipFallback.isNotEmpty
+                              ? ipFallback
+                              : 'Active session',
+                        );
+                        final connectedRaw = connection is Map
+                            ? (connection['connectedAt']?.toString() ?? '')
+                            : '';
+                        final timePart =
+                            connectedRaw.split('T').length > 1 &&
+                                connectedRaw.split('T')[1].length >= 5
+                            ? connectedRaw.split('T')[1].substring(0, 5)
+                            : l10n.unknown;
+                        return _buildMetricRow(
+                          t: t,
+                          icon: Icons.wifi,
+                          iconColor: t.lime,
+                          title: label,
+                          subtitle: l10n.connected(timePart),
+                          trailing: TerminalStatusChip(
+                            label:
+                                '${connection is Map ? (connection['requests'] ?? 0) : 0}',
+                            color: t.lime,
+                            fontSize: 10,
+                          ),
+                        );
+                      }(),
+                    ],
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLiveEvents(TerminalThemeContext t, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: l10n.liveSse,
+          trailing: _liveEvents.isNotEmpty ? 'STREAMING' : 'STANDBY',
+          accent: _liveEvents.isNotEmpty ? t.lime : t.muted,
+        ),
+        const SizedBox(height: 8),
+        TerminalPanel(
+          padding: EdgeInsets.zero,
+          child: _liveEvents.isEmpty
+              ? _buildMetricRow(
+                  t: t,
+                  icon: Icons.bolt,
+                  iconColor: t.muted,
+                  title: 'Waiting for live request events…',
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < _liveEvents.length; i++) ...[
+                      if (i > 0)
+                        Divider(color: t.line, height: 1, thickness: 1),
+                      () {
+                        final ev = _liveEvents[i];
+                        final method = (ev['method'] ?? 'API').toString();
+                        final path = (ev['path'] ?? '').toString();
+                        final statusStr = (ev['status'] ?? '').toString();
+                        final statusInt = int.tryParse(statusStr) ?? 0;
+                        final ip = (ev['ip'] ?? '').toString();
+                        final userName = _resolveDisplayName(ev, fallback: '');
+                        final userInfo = userName.isNotEmpty
+                            ? ' • $userName'
+                            : '';
+                        final statusColor = statusInt >= 400
+                            ? t.error
+                            : statusInt >= 300
+                            ? t.orange
+                            : t.lime;
+                        final methodBg = _methodColor(t, method);
+
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 2.5,
+                                ),
+                                alignment: Alignment.center,
+                                color: methodBg,
+                                child: Text(
+                                  method.toUpperCase(),
+                                  style: t.mono(
+                                    size: 8.5,
+                                    weight: FontWeight.w800,
+                                    color: terminalInkOn(methodBg),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      path,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: t.mono(
+                                        size: 11,
+                                        weight: FontWeight.w700,
+                                        color: t.text,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'IP: $ip$userInfo',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: t.mono(
+                                        size: 9.5,
+                                        weight: FontWeight.w500,
+                                        color: t.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (statusStr.isNotEmpty)
+                                TerminalStatusChip(
+                                  label: statusStr,
+                                  color: statusColor,
+                                  fontSize: 9,
+                                ),
+                            ],
+                          ),
+                        );
+                      }(),
+                    ],
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMetricRow({
+    required TerminalThemeContext t,
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    String? subtitle,
+    Widget? trailing,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 17, color: iconColor),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
+                ),
+                if (subtitle != null && subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w500,
+                      color: t.muted,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          );
-        }).toList(),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing],
+        ],
       ),
     );
   }

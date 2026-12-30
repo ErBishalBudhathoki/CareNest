@@ -630,6 +630,11 @@ class BauhausTextField extends StatelessWidget {
   final bool readOnly;
   final List<TextInputFormatter>? inputFormatters;
 
+  /// When true the [label] is rendered inside the field's decoration
+  /// (`InputDecoration.labelText`), so it stays part of the `TextField`
+  /// subtree. Defaults to false (label rendered above the field).
+  final bool labelInside;
+
   const BauhausTextField({
     super.key,
     this.controller,
@@ -649,6 +654,7 @@ class BauhausTextField extends StatelessWidget {
     this.enabled = true,
     this.readOnly = false,
     this.inputFormatters,
+    this.labelInside = false,
   });
 
   @override
@@ -658,7 +664,7 @@ class BauhausTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (label != null) ...[
+        if (label != null && !labelInside) ...[
           Text(
             label!,
             style: BauhausDesign.getTextTheme(context).labelMedium?.copyWith(
@@ -695,6 +701,7 @@ class BauhausTextField extends StatelessWidget {
             focusedErrorBorder: theme.inputDecorationTheme.focusedErrorBorder,
             hintStyle: theme.inputDecorationTheme.hintStyle,
             errorStyle: theme.inputDecorationTheme.errorStyle,
+            labelText: labelInside ? label : null,
             hintText: hintText,
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,

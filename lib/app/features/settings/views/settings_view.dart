@@ -12,6 +12,7 @@ import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:carenest/app/core/providers/theme_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
@@ -27,10 +28,10 @@ import 'package:carenest/app/features/requests/models/request_model.dart';
 import 'package:carenest/app/features/requests/repositories/request_repository.dart';
 import 'package:carenest/app/shared/widgets/confirmation_alert_dialog_widget.dart';
 import 'package:carenest/app/features/settings/widgets/bauhaus_settings_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/config/environment.dart';
-
-/// Modernized Settings View using Bauhaus Design System
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+
 class _SettingsViewBody extends ConsumerStatefulWidget {
   final String? organizationId;
   final String? organizationName;
@@ -127,7 +128,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
           SnackBar(
             content: Text(AppLocalizations.of(context)!.restrictedOwnerOnly),
             behavior: SnackBarBehavior.floating,
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: TerminalTheme.errorFor(context),
           ),
         );
       }
@@ -178,22 +179,21 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
           ),
           content: Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: TerminalTheme.primary,
+                  color: TerminalTheme.primaryFor(context),
                 ),
               ),
               const SizedBox(width: BauhausDesign.space3),
               Expanded(
                 child: Text(
                   AppLocalizations.of(context)!.loadingDashboard,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
               ),
             ],
@@ -251,7 +251,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
         title: AppLocalizations.of(context)!.logoutConfirmTitle,
         content: AppLocalizations.of(context)!.logoutConfirmMessage,
         confirmText: AppLocalizations.of(context)!.logoutButton,
-        confirmColor: TerminalTheme.error,
+        confirmColor: TerminalTheme.errorFor(context),
         confirmAction: () async {
           Navigator.pop(dialogContext);
           await _performLogout();
@@ -267,7 +267,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
         title: AppLocalizations.of(context)!.deleteAccountConfirmTitle,
         content: AppLocalizations.of(context)!.deleteAccountConfirmMessage,
         confirmText: AppLocalizations.of(context)!.deleteButton,
-        confirmColor: TerminalTheme.error,
+        confirmColor: TerminalTheme.errorFor(context),
         confirmAction: () async {
           Navigator.pop(dialogContext);
           await _deleteAccount();
@@ -319,7 +319,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
         SnackBar(
           content: Text(AppLocalizations.of(context)!.somethingWentWrong),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: TerminalTheme.error,
+          backgroundColor: TerminalTheme.errorFor(context),
         ),
       );
       return false;
@@ -358,21 +358,63 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final userRole = ref.watch(userRoleProvider);
     final isClient = userRole == UserRole.client;
     final isProductionFlavor = AppConfig.isProduction;
     final showSecurityDashboard = !kReleaseMode && !isProductionFlavor;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: BauhausSettingsHeader(
-              title: AppLocalizations.of(context)!.settingsTitle,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: AppLocalizations.of(context)!.settingsTitle,
+        showBack: false,
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  border: Border.all(color: t.onPrimary, width: 1.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(width: 6, height: 6, color: t.onPrimary),
+                    const SizedBox(width: 6),
+                    Text(
+                      'SYS_OK',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: t.onPrimary,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
+        ],
+      ),
+      body: CustomScrollView(
+        slivers: [
           SliverToBoxAdapter(child: _buildUserProfileCard()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                BauhausDesign.space4,
+                BauhausDesign.space3,
+                BauhausDesign.space4,
+                0,
+              ),
+              child: _buildSecureConfigStrip(),
+            ),
+          ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -395,7 +437,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                         items: [
                           _buildSettingsItem(
                             icon: Icons.lock_outline,
-                            color: TerminalTheme.success,
+                            color: TerminalTheme.successFor(context),
                             title: AppLocalizations.of(context)!.changePassword,
                             subtitle: AppLocalizations.of(
                               context,
@@ -415,8 +457,8 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                                 ? Icons.verified_user_outlined
                                 : Icons.mark_email_unread_outlined,
                             color: _isEmailVerified
-                                ? TerminalTheme.success
-                                : TerminalTheme.warning,
+                                ? TerminalTheme.successFor(context)
+                                : TerminalTheme.warningFor(context),
                             title: _isEmailVerified
                                 ? 'Email verified'
                                 : 'Verify email',
@@ -435,7 +477,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                           items: [
                             _buildSettingsItem(
                               icon: Icons.groups_outlined,
-                              color: TerminalTheme.info,
+                              color: TerminalTheme.infoFor(context),
                               title: AppLocalizations.of(
                                 context,
                               )!.teamDashboardTitle,
@@ -458,7 +500,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                         items: [
                           _buildSettingsItem(
                             icon: Icons.business_center_outlined,
-                            color: TerminalTheme.secondary,
+                            color: TerminalTheme.secondaryFor(context),
                             title: AppLocalizations.of(
                               context,
                             )!.organizationDetails,
@@ -486,7 +528,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                         items: [
                           _buildSettingsItem(
                             icon: Icons.notifications_outlined,
-                            color: TerminalTheme.warning,
+                            color: TerminalTheme.warningFor(context),
                             title: AppLocalizations.of(
                               context,
                             )!.notificationsTitle,
@@ -505,7 +547,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.event_outlined,
-                            color: TerminalTheme.primary,
+                            color: TerminalTheme.primaryFor(context),
                             title: AppLocalizations.of(
                               context,
                             )!.dateFormatTitle,
@@ -524,7 +566,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.palette_outlined,
-                            color: TerminalTheme.info,
+                            color: TerminalTheme.infoFor(context),
                             title: AppLocalizations.of(context)!.themeTitle,
                             subtitle: AppLocalizations.of(
                               context,
@@ -541,7 +583,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.feedback_outlined,
-                            color: TerminalTheme.accent,
+                            color: TerminalTheme.accentFor(context),
                             title:
                                 AppLocalizations.of(context)?.feedbackTitle ??
                                 'Submit Feedback',
@@ -574,7 +616,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                                 UserRole.employee)
                               _buildSettingsItem(
                                 icon: Icons.badge_outlined,
-                                color: TerminalTheme.secondary,
+                                color: TerminalTheme.secondaryFor(context),
                                 title: AppLocalizations.of(
                                   context,
                                 )!.employeeOptionTitle,
@@ -588,7 +630,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                                 UserRole.employee)
                               _buildSettingsItem(
                                 icon: Icons.admin_panel_settings_outlined,
-                                color: TerminalTheme.primary,
+                                color: TerminalTheme.primaryFor(context),
                                 title: AppLocalizations.of(
                                   context,
                                 )!.adminDashboard,
@@ -600,7 +642,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                             if (showSecurityDashboard)
                               _buildSettingsItem(
                                 icon: Icons.shield_outlined,
-                                color: TerminalTheme.success,
+                                color: TerminalTheme.successFor(context),
                                 title: AppLocalizations.of(
                                   context,
                                 )!.securityDashboard,
@@ -621,7 +663,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                                 (widget.organizationName ?? '').isNotEmpty)
                               _buildSettingsItem(
                                 icon: Icons.trending_up_outlined,
-                                color: TerminalTheme.secondary,
+                                color: TerminalTheme.secondaryFor(context),
                                 title: AppLocalizations.of(
                                   context,
                                 )!.pricingAnalytics,
@@ -646,7 +688,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                               ),
                             _buildSettingsItem(
                               icon: Icons.payments_outlined,
-                              color: TerminalTheme.success,
+                              color: TerminalTheme.successFor(context),
                               title: 'Payment Settings',
                               subtitle: 'Stripe payouts and app subscription',
                               onTap: () {
@@ -661,13 +703,78 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                             ),
                           ],
                         ),
+                      // Stitch "SYSTEM & DATA": appearance mode selector.
+                      _buildSettingsSection(
+                        title: 'SYSTEM & DATA',
+                        items: [
+                          Consumer(
+                            builder: (context, ref, child) {
+                              final t = TerminalTheme.forContext(context);
+                              final mode = ref.watch(themeModeProvider);
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: BauhausDesign.space2,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.contrast,
+                                      color: t.lime,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: BauhausDesign.space3),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Appearance Mode',
+                                            style: t.display(
+                                              size: 14,
+                                              weight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Dark Obsidian / Daylight selector',
+                                            style: t.mono(
+                                              size: 11,
+                                              color: t.muted,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    _ModeChip(
+                                      label: 'DARK',
+                                      active: mode == ThemeMode.dark,
+                                      onTap: () => ref
+                                          .read(themeModeProvider.notifier)
+                                          .setMode(ThemeMode.dark),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    _ModeChip(
+                                      label: 'LIGHT',
+                                      active: mode == ThemeMode.light,
+                                      onTap: () => ref
+                                          .read(themeModeProvider.notifier)
+                                          .setMode(ThemeMode.light),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                       _buildSettingsSection(
                         title: AppLocalizations.of(context)!.dangerZoneSection,
                         isDangerZone: true,
                         items: [
                           _buildSettingsItem(
                             icon: Icons.logout,
-                            color: TerminalTheme.error,
+                            color: TerminalTheme.errorFor(context),
                             title: AppLocalizations.of(context)!.logoutButton,
                             subtitle: AppLocalizations.of(
                               context,
@@ -676,7 +783,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
                           ),
                           _buildSettingsItem(
                             icon: Icons.delete_forever_outlined,
-                            color: TerminalTheme.error,
+                            color: TerminalTheme.errorFor(context),
                             title: AppLocalizations.of(context)!.deleteAccount,
                             subtitle: AppLocalizations.of(
                               context,
@@ -721,6 +828,34 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Stitch design strip: "SECURE // CONFIGURATION" with SYS_OK status.
+  Widget _buildSecureConfigStrip() {
+    final t = TerminalTheme.forContext(context);
+    final mono = t.mono(size: 11, weight: FontWeight.w700, letterSpacing: 1.0);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(width: 8, height: 8, color: t.lime),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'SECURE // CONFIGURATION',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: mono,
+            ),
+          ),
+          Text('SYS_OK', style: mono.copyWith(color: t.muted)),
         ],
       ),
     );
@@ -774,7 +909,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
           child: _buildQuickActionButton(
             icon: Icons.business_center_outlined,
             label: 'ORG',
-            color: TerminalTheme.secondary,
+            color: TerminalTheme.secondaryFor(context),
             onTap: () {
               Navigator.push(
                 context,
@@ -795,7 +930,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
           child: _buildQuickActionButton(
             icon: Icons.lock_outline,
             label: 'PASSWORD',
-            color: TerminalTheme.success,
+            color: TerminalTheme.successFor(context),
             onTap: () {
               Navigator.push(
                 context,
@@ -811,7 +946,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
           child: _buildQuickActionButton(
             icon: Icons.logout,
             label: 'LOGOUT',
-            color: TerminalTheme.error,
+            color: TerminalTheme.errorFor(context),
             onTap: _showLogoutConfirmation,
           ),
         ),
@@ -825,41 +960,35 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
     required Color color,
     required VoidCallback onTap,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final foregroundColor = color == TerminalTheme.error
-        ? colorScheme.onError
-        : color == TerminalTheme.secondary
-        ? colorScheme.onSecondary
-        : colorScheme.onPrimary;
+    final t = TerminalTheme.forContext(context);
+    final foregroundColor = terminalInkOn(color);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: BauhausDesign.space3,
-          horizontal: BauhausDesign.space2,
-        ),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
+    return Material(
+      color: color,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1.5),
           ),
-          boxShadow: const [],
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: foregroundColor, size: 18),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: foregroundColor,
-                letterSpacing: 0.6,
+          child: Column(
+            children: [
+              Icon(icon, color: foregroundColor, size: 18),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w800,
+                  color: foregroundColor,
+                  letterSpacing: 0.7,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -870,12 +999,20 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
     required List<Widget> items,
     bool isDangerZone = false,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BauhausSectionTitle(title: title, isDangerZone: isDangerZone),
-        ...items,
-      ],
+    final t = TerminalTheme.forContext(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TerminalSectionBar(
+            title: title,
+            accent: isDangerZone ? t.error : t.lime,
+          ),
+          const SizedBox(height: 10),
+          ...items,
+        ],
+      ),
     );
   }
 
@@ -1057,12 +1194,13 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        backgroundColor: isError
+            ? TerminalTheme.errorFor(context)
+            : TerminalTheme.successFor(context),
       ),
     );
   }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [SettingsView] so the screen and anything it opens (dialogs, sheets) render in
@@ -1078,13 +1216,72 @@ class SettingsView extends StatelessWidget {
   final VoidCallback? onPhotoUpdated;
   final UserRole? currentDashboardRole;
 
-  const SettingsView({super.key, this.organizationId, this.organizationName, this.organizationCode, required this.userEmail, required this.userName, this.photoData, this.imageUrl, this.onPhotoUpdated, this.currentDashboardRole});
+  const SettingsView({
+    super.key,
+    this.organizationId,
+    this.organizationName,
+    this.organizationCode,
+    required this.userEmail,
+    required this.userName,
+    this.photoData,
+    this.imageUrl,
+    this.onPhotoUpdated,
+    this.currentDashboardRole,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _SettingsViewBody(organizationId: organizationId, organizationName: organizationName, organizationCode: organizationCode, userEmail: userEmail, userName: userName, photoData: photoData, imageUrl: imageUrl, onPhotoUpdated: onPhotoUpdated, currentDashboardRole: currentDashboardRole),
+      child: _SettingsViewBody(
+        organizationId: organizationId,
+        organizationName: organizationName,
+        organizationCode: organizationCode,
+        userEmail: userEmail,
+        userName: userName,
+        photoData: photoData,
+        imageUrl: imageUrl,
+        onPhotoUpdated: onPhotoUpdated,
+        currentDashboardRole: currentDashboardRole,
+      ),
+    );
+  }
+}
+
+class _ModeChip extends StatelessWidget {
+  const _ModeChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: active ? t.lime : t.panel,
+            border: Border.all(color: t.line),
+          ),
+          child: Text(
+            label,
+            style: t.mono(
+              size: 11,
+              color: active ? t.textDark : t.muted,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,19 +1,21 @@
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/core/providers/organization_provider.dart';
-import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/features/client_portal/views/client_invoice_detail_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/viewmodels/payment_viewmodel.dart';
 import 'package:carenest/app/features/invoice/viewmodels/stripe_dashboard_viewmodel.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// In-app Stripe revenue dashboard for organisation billing staff.
 ///
@@ -71,12 +73,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
   }
 
   void _invalidateAll(String organizationId) {
-    // Drop the transport cache first. Riverpod invalidation alone only re-runs
-    // the provider, and the provider's GET is served from the shared read cache
-    // — so without this an explicit refresh would silently return the same
-    // figures it just displayed.
     ApiMethod.invalidateResponseCache(const ['billing/dashboard/']);
-
     ref.invalidate(stripeDashboardOverviewProvider(organizationId));
     ref.invalidate(stripeDashboardBalanceProvider(organizationId));
     ref.invalidate(stripeDashboardPayoutsProvider(organizationId));
@@ -99,220 +96,52 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final organizationId = _resolveOrganizationId();
-
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          l10n.stripeDashboardTitle,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        backgroundColor: BauhausDesign
-            .primary, // Standardized: Bauhaus primary (amber/yellow)
-        foregroundColor: Theme.of(
-          context,
-        ).colorScheme.onPrimary, // Standardized
-        systemOverlayStyle: BauhausDesign.appBarOverlayStyle,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onPrimary, // Standardized
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(2.0),
-          child: Container(
-            color: Theme.of(context).colorScheme.outline,
-            height: 2.0,
-          ),
-        ),
-      ),
-      body: organizationId == null
-          ? Center(
-              child: Text(
-                l10n.stripeDashboardRefreshFailed,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              color: TerminalTheme.secondary,
-              onRefresh: () => _refresh(organizationId),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.stripeDashboardSubtitle,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildOverview(context, organizationId),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildBalance(context, organizationId),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildRevenue(context, organizationId),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildPayments(context, organizationId),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildPayouts(context, organizationId),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _buildRisk(context, organizationId),
-                  ],
-                ),
-              ),
-            ),
-    );
-  }
-
-  // ---------- shared widgets ----------
-
-  Widget _sectionCard({
-    required BuildContext context,
-    required String title,
-    required Widget child,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          child,
-        ],
-      ),
-    );
-  }
-
-  Widget _badge(BuildContext context, String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space2,
-        vertical: BauhausDesign.space1,
-      ),
-      decoration: BoxDecoration(
-        color: color,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
-      ),
-      child: Text(
-        text,
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-
-  Widget _loadingBox() {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(BauhausDesign.space4),
-        child: CircularProgressIndicator(color: TerminalTheme.secondary),
-      ),
-    );
-  }
-
-  Widget _errorBox(BuildContext context, Object error, VoidCallback onRetry) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          friendlyStripeError(error),
-          style: TerminalTheme.textTheme(
-            context,
-          ).bodySmall?.copyWith(color: TerminalTheme.error),
-        ),
-        const SizedBox(height: BauhausDesign.space2),
-        InkWell(
-          onTap: onRetry,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space2,
-            ),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.retryButton,
-              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   String _money(dynamic amount, [String currency = 'AUD']) {
     final value = double.tryParse('$amount') ?? 0;
-    return '$currency ${value.toStringAsFixed(2)}';
+    final symbol = currency.toUpperCase() == 'AUD' ? '\$' : '$currency ';
+    return '$symbol${value.toStringAsFixed(2)}';
   }
 
-  Color _statusColor(String status) {
+  String _moneyCompact(dynamic amount) {
+    final value = double.tryParse('$amount') ?? 0;
+    return '\$${NumberFormat('#,##0.00').format(value)}';
+  }
+
+  String _extractPrimaryAmount(dynamic entries) {
+    final list = (entries as List?) ?? [];
+    final aud = list.cast<Map?>().firstWhere(
+      (e) => '${e?['currency']}'.toUpperCase() == 'AUD',
+      orElse: () => list.isNotEmpty ? list.first : null,
+    );
+    if (aud == null) return '\$0.00';
+    return _moneyCompact(aud['amount']);
+  }
+
+  String _formatDateLabel(dynamic raw) {
+    if (raw == null) return '—';
+    final parsed = DateTime.tryParse('$raw');
+    if (parsed != null) {
+      return DateFormat('dd MMM yyyy').format(parsed.toLocal()).toUpperCase();
+    }
+    return '$raw'.split('T').first.toUpperCase();
+  }
+
+  Color _statusColor(TerminalThemeContext t, String status) {
     switch (status.toLowerCase()) {
       case 'paid':
       case 'succeeded':
-        return TerminalTheme.success;
+        return t.lime;
       case 'partial':
       case 'pending':
       case 'in_transit':
-        return TerminalTheme.warning;
+        return t.orange;
       case 'overdue':
       case 'failed':
       case 'needs_response':
       case 'lost':
-        return TerminalTheme.error;
+        return t.error;
       default:
-        return Theme.of(context).colorScheme.surfaceContainer;
+        return t.muted;
     }
   }
 
@@ -328,164 +157,428 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
         return l10n.stripeOverdue;
       case 'refunded':
         return l10n.stripeRefunded;
+      case 'in_transit':
+        return 'IN TRANSIT';
       default:
-        return status.toUpperCase();
+        return status.replaceAll('_', ' ').toUpperCase();
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final organizationId = _resolveOrganizationId();
+
+    return Scaffold(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.stripeDashboardTitle,
+        centerTitle: false,
+        actions: [
+          if (organizationId != null)
+            IconButton(
+              tooltip: l10n.retryButton,
+              icon: Icon(Icons.refresh_sharp, color: t.onPrimary, size: 20),
+              onPressed: () => _refresh(organizationId),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                'SYS // LIVE',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.onPrimary.withValues(alpha: 0.78),
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: organizationId == null
+          ? Padding(
+              padding: const EdgeInsets.all(14),
+              child: TerminalNoticeBanner(
+                message: l10n.stripeDashboardRefreshFailed,
+                isError: true,
+              ),
+            )
+          : RefreshIndicator(
+              color: t.lime,
+              backgroundColor: t.panel,
+              onRefresh: () => _refresh(organizationId),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildHeroBanner(context, t, l10n, organizationId),
+                    const SizedBox(height: 12),
+                    _buildKpiStrip(t, l10n, organizationId),
+                    const SizedBox(height: 14),
+                    _buildOverviewSection(context, t, l10n, organizationId),
+                    const SizedBox(height: 14),
+                    _buildRevenueSection(t, l10n, organizationId),
+                    const SizedBox(height: 14),
+                    _buildPayoutsSection(t, l10n, organizationId),
+                    const SizedBox(height: 14),
+                    _buildPaymentsSection(context, t, l10n, organizationId),
+                    const SizedBox(height: 14),
+                    _buildRiskSection(context, t, l10n, organizationId),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _buildHeroBanner(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String organizationId,
+  ) {
+    final overview = ref.watch(stripeDashboardOverviewProvider(organizationId));
+    final org = ref.read(organizationProvider).currentOrganization;
+    final data = overview.asData?.value;
+    final charges = data?['chargesEnabled'] == true;
+    final payouts = data?['payoutsEnabled'] == true;
+    final isLive = charges && payouts;
+    final hasErr = overview.hasError;
+    final accent = isLive
+        ? t.lime
+        : (hasErr ? t.error : (data == null ? t.secondary : t.orange));
+    final bg = isLive ? t.primaryContainer : t.panel;
+    final titleColor = isLive ? t.onPrimaryContainer : accent;
+    final businessName = (data?['businessName'] as String?)?.trim();
+    final displayBiz = (businessName != null && businessName.isNotEmpty)
+        ? businessName
+        : (org?.name.trim().isNotEmpty == true ? org!.name.trim() : null);
+    final acctId = org?.stripeAccountId?.trim();
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: accent, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(width: 9, height: 9, color: titleColor),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isLive
+                      ? 'LIVE PAYOUTS'
+                      : (hasErr
+                            ? 'STATUS UNAVAILABLE'
+                            : (data == null
+                                  ? 'CHECKING ACCOUNT'
+                                  : 'ACTION REQUIRED')),
+                  style: t.display(
+                    size: 16,
+                    weight: FontWeight.w800,
+                    color: titleColor,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text(
+            [
+              if (displayBiz != null) displayBiz.toUpperCase(),
+              if (acctId != null && acctId.isNotEmpty) acctId.toUpperCase(),
+              if (displayBiz == null && (acctId == null || acctId.isEmpty))
+                l10n.stripeDashboardSubtitle.toUpperCase(),
+            ].join('  •  '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t
+                .mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: isLive
+                      ? t.onPrimaryContainer.withValues(alpha: 0.9)
+                      : t.text,
+                  letterSpacing: 0.5,
+                )
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKpiStrip(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String organizationId,
+  ) {
+    final balance = ref.watch(stripeDashboardBalanceProvider(organizationId));
+    final revenue = ref.watch(stripeDashboardRevenueProvider(organizationId));
+
+    final availableVal = balance.asData != null
+        ? _extractPrimaryAmount(balance.asData!.value['available'])
+        : (balance.hasError ? 'ERR' : '—');
+    final pendingVal = balance.asData != null
+        ? _extractPrimaryAmount(balance.asData!.value['pending'])
+        : (balance.hasError ? 'ERR' : '—');
+    final volumeVal = revenue.asData != null
+        ? _moneyCompact(revenue.asData!.value['total'])
+        : (revenue.hasError ? 'ERR' : '—');
+
+    return Container(
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _kpiCell(t, l10n.stripeAvailable, availableVal, t.lime),
+            Container(width: 1, color: t.line),
+            _kpiCell(t, l10n.stripePending, pendingVal, t.orange),
+            Container(width: 1, color: t.line),
+            _kpiCell(t, '30D VOLUME', volumeVal, t.text),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _kpiCell(
+    TerminalThemeContext t,
+    String label,
+    String value,
+    Color valueColor,
+  ) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 9,
+                weight: FontWeight.w700,
+                color: t.muted,
+                letterSpacing: 0.6,
+              ),
+            ),
+            const SizedBox(height: 5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: t
+                    .mono(
+                      size: 13.5,
+                      weight: FontWeight.w800,
+                      color: valueColor,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _loadingBox(TerminalThemeContext t) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Center(
+        heightFactor: 1,
+        child: SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(strokeWidth: 2, color: t.lime),
+        ),
+      ),
+    );
+  }
+
+  Widget _errorBox(
+    TerminalThemeContext t,
+    Object error,
+    VoidCallback onRetry,
+    AppLocalizations l10n,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalNoticeBanner(
+          message: friendlyStripeError(error),
+          isError: true,
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TerminalActionButton(
+            label: l10n.retryButton,
+            icon: Icons.refresh_sharp,
+            outlined: true,
+            expand: false,
+            height: 36,
+            borderColor: t.error,
+            foreground: t.error,
+            onPressed: onRetry,
+          ),
+        ),
+      ],
+    );
   }
 
   // ---------- section 1: account health ----------
 
-  Widget _buildOverview(BuildContext context, String organizationId) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildOverviewSection(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String organizationId,
+  ) {
     final overview = ref.watch(stripeDashboardOverviewProvider(organizationId));
-    return overview.when(
-      loading: () => _sectionCard(
-        context: context,
-        title: l10n.stripeAccountHealth,
-        child: _loadingBox(),
-      ),
-      error: (e, _) => _sectionCard(
-        context: context,
-        title: l10n.stripeAccountHealth,
-        child: _errorBox(
-          context,
-          e,
-          () => ref.invalidate(stripeDashboardOverviewProvider(organizationId)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '01 // ${l10n.stripeAccountHealth}',
+          accent: t.lime,
         ),
-      ),
-      data: (data) {
-        final charges = data['chargesEnabled'] == true;
-        final payouts = data['payoutsEnabled'] == true;
-        final details = data['detailsSubmitted'] == true;
-        final requirements =
-            (data['requirementsDue'] as List?)?.cast<Map>() ?? [];
-        return _sectionCard(
-          context: context,
-          title: l10n.stripeAccountHealth,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if ((data['businessName'] as String?)?.isNotEmpty == true)
-                Text(
-                  '${data['businessName']}',
-                  style: TerminalTheme.textTheme(context).titleMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              if ((data['email'] as String?)?.isNotEmpty == true)
-                Text(
-                  '${data['email']}',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              const SizedBox(height: BauhausDesign.space3),
-              Wrap(
-                spacing: BauhausDesign.space2,
-                runSpacing: BauhausDesign.space2,
+        const SizedBox(height: 8),
+        overview.when(
+          loading: () => _loadingBox(t),
+          error: (e, _) => _errorBox(
+            t,
+            e,
+            () =>
+                ref.invalidate(stripeDashboardOverviewProvider(organizationId)),
+            l10n,
+          ),
+          data: (data) {
+            final charges = data['chargesEnabled'] == true;
+            final payouts = data['payoutsEnabled'] == true;
+            final details = data['detailsSubmitted'] == true;
+            final requirements =
+                (data['requirementsDue'] as List?)?.cast<Map>() ?? [];
+            return TerminalPanel(
+              color: t.panel,
+              borderColor: t.line,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _badge(
-                    context,
-                    charges
-                        ? l10n.stripeChargesEnabled
-                        : l10n.stripeChargesDisabled,
-                    charges ? TerminalTheme.success : TerminalTheme.error,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      TerminalStatusChip(
+                        label: charges
+                            ? l10n.stripeChargesEnabled
+                            : l10n.stripeChargesDisabled,
+                        color: charges ? t.lime : t.error,
+                        showLed: true,
+                      ),
+                      TerminalStatusChip(
+                        label: payouts
+                            ? l10n.stripePayoutsEnabled
+                            : l10n.stripePayoutsDisabled,
+                        color: payouts ? t.lime : t.orange,
+                        showLed: true,
+                      ),
+                      TerminalStatusChip(
+                        label: details
+                            ? l10n.stripeDetailsDone
+                            : l10n.stripeDetailsPending,
+                        color: details ? t.lime : t.orange,
+                        showLed: true,
+                      ),
+                    ],
                   ),
-                  _badge(
-                    context,
-                    payouts
-                        ? l10n.stripePayoutsEnabled
-                        : l10n.stripePayoutsDisabled,
-                    payouts ? TerminalTheme.success : TerminalTheme.warning,
-                  ),
-                  _badge(
-                    context,
-                    details
-                        ? l10n.stripeDetailsDone
-                        : l10n.stripeDetailsPending,
-                    details ? TerminalTheme.success : TerminalTheme.warning,
-                  ),
+                  if (requirements.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Divider(color: t.line, height: 1, thickness: 1),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.stripeRequirementsTitle.toUpperCase(),
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: t.orange,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    for (final req in requirements)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            Container(width: 6, height: 6, color: t.orange),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${req['label'] ?? req['code']}',
+                                style: t.mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w600,
+                                  color: t.text,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    TerminalActionButton(
+                      label: l10n.stripeCompleteVerification,
+                      icon: Icons.verified_user_outlined,
+                      background: t.orange,
+                      onPressed: () => _relaunchOnboarding(organizationId),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.stripeRequirementsNone,
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
                 ],
               ),
-              if (requirements.isNotEmpty) ...[
-                const SizedBox(height: BauhausDesign.space3),
-                Text(
-                  l10n.stripeRequirementsTitle,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                for (final req in requirements)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.warning_amber_rounded,
-                          size: 16,
-                          color: TerminalTheme.warning,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            '${req['label'] ?? req['code']}',
-                            style: TerminalTheme.textTheme(context).bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: BauhausDesign.space2),
-                InkWell(
-                  onTap: () => _relaunchOnboarding(organizationId),
-                  child: Container(
-                    height: 46,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.secondary,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 2,
-                      ),
-                      boxShadow: const [],
-                    ),
-                    child: Text(
-                      l10n.stripeCompleteVerification,
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainer,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                  ),
-                ),
-              ] else ...[
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  l10n.stripeRequirementsNone,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ],
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -510,338 +603,320 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
     }
   }
 
-  // ---------- section 2: balance ----------
+  // ---------- section 2: revenue chart ----------
 
-  Widget _buildBalance(BuildContext context, String organizationId) {
-    final l10n = AppLocalizations.of(context)!;
-    final balance = ref.watch(stripeDashboardBalanceProvider(organizationId));
-    final payouts = ref.watch(stripeDashboardPayoutsProvider(organizationId));
-    return _sectionCard(
-      context: context,
-      title: l10n.stripeBalance,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          balance.when(
-            loading: () => _loadingBox(),
-            error: (e, _) => _errorBox(
-              context,
-              e,
-              () => ref.invalidate(
-                stripeDashboardBalanceProvider(organizationId),
-              ),
-            ),
-            data: (data) => Column(
-              children: [
-                _balanceRow(
-                  context,
-                  l10n.stripeAvailable,
-                  data['available'],
-                  TerminalTheme.success,
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                _balanceRow(
-                  context,
-                  l10n.stripePending,
-                  data['pending'],
-                  TerminalTheme.warning,
-                ),
-              ],
-            ),
+  Widget _buildRevenueSection(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String organizationId,
+  ) {
+    final revenue = ref.watch(stripeDashboardRevenueProvider(organizationId));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '02 // ${l10n.stripeRevenue30d}',
+          trailing: 'LAST 30 DAYS',
+          accent: t.secondary,
+        ),
+        const SizedBox(height: 8),
+        revenue.when(
+          loading: () => _loadingBox(t),
+          error: (e, _) => _errorBox(
+            t,
+            e,
+            () =>
+                ref.invalidate(stripeDashboardRevenueProvider(organizationId)),
+            l10n,
           ),
-          const SizedBox(height: BauhausDesign.space3),
-          payouts.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, _) => const SizedBox.shrink(),
-            data: (data) {
-              final list = (data['payouts'] as List?) ?? [];
-              final next = list.cast<Map?>().firstWhere(
-                (p) =>
-                    p?['status'] == 'pending' || p?['status'] == 'in_transit',
-                orElse: () => null,
-              );
-              if (next == null) {
-                return Text(
-                  l10n.stripeNoPayouts,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+          data: (data) {
+            final series = (data['series'] as List? ?? []).cast<Map>();
+            final maxY = series.fold<double>(
+              0,
+              (m, e) => (double.tryParse('${e['total']}') ?? 0) > m
+                  ? (double.tryParse('${e['total']}') ?? 0)
+                  : m,
+            );
+            return TerminalPanel(
+              color: t.panel,
+              borderColor: t.line,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _money(data['total'], '${data['currency'] ?? 'AUD'}'),
+                          style: t
+                              .mono(
+                                size: 22,
+                                weight: FontWeight.w800,
+                                color: t.lime,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
                       ),
-                );
-              }
-              return Container(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1,
+                      Text(
+                        '${data['invoiceCount'] ?? 0} '
+                        '${l10n.stripeRevenueInvoices.toUpperCase()}',
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.schedule, color: TerminalTheme.secondary),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.stripeNextPayout,
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w700,
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    height: 170,
+                    child: BarChart(
+                      BarChartData(
+                        maxY: maxY <= 0 ? 10 : maxY * 1.15,
+                        barTouchData: BarTouchData(
+                          enabled: true,
+                          touchTooltipData: BarTouchTooltipData(
+                            getTooltipColor: (_) => t.bg,
+                            tooltipBorder: BorderSide(color: t.lime, width: 1),
+                            getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                              return BarTooltipItem(
+                                '\$${rod.toY.toStringAsFixed(2)}',
+                                t.mono(
+                                  size: 10,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
                                 ),
+                              );
+                            },
                           ),
-                          Text(
-                            _money(next['amount'], '${next['currency']}'),
-                            style: TerminalTheme.textTheme(context)
-                                .titleMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.w900,
+                        ),
+                        gridData: FlGridData(
+                          show: true,
+                          drawVerticalLine: false,
+                          getDrawingHorizontalLine: (_) =>
+                              FlLine(color: t.line, strokeWidth: 1),
+                        ),
+                        borderData: FlBorderData(
+                          show: true,
+                          border: Border(
+                            bottom: BorderSide(color: t.line, width: 1),
+                          ),
+                        ),
+                        titlesData: FlTitlesData(
+                          show: true,
+                          topTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          rightTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          leftTitles: const AxisTitles(
+                            sideTitles: SideTitles(showTitles: false),
+                          ),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 22,
+                              getTitlesWidget: (value, _) {
+                                final i = value.toInt();
+                                if (i < 0 || i >= series.length || i % 5 != 0) {
+                                  return const SizedBox.shrink();
+                                }
+                                final raw = '${series[i]['date'] ?? ''}';
+                                final day = raw.split('-');
+                                final label = day.length >= 3
+                                    ? '${day[2]}/${day[1]}'
+                                    : raw;
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 5),
+                                  child: Text(
+                                    label,
+                                    style: t
+                                        .mono(
+                                          size: 8.5,
+                                          weight: FontWeight.w600,
+                                          color: t.muted,
+                                        )
+                                        .copyWith(
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        barGroups: [
+                          for (var i = 0; i < series.length; i++)
+                            BarChartGroupData(
+                              x: i,
+                              barRods: [
+                                BarChartRodData(
+                                  toY:
+                                      double.tryParse(
+                                        '${series[i]['total']}',
+                                      ) ??
+                                      0,
+                                  color: t.lime,
+                                  width: 6,
+                                  borderRadius: BorderRadius.zero,
                                 ),
-                          ),
+                              ],
+                            ),
                         ],
                       ),
                     ),
-                    _badge(
-                      context,
-                      '${next['status']}'.toUpperCase(),
-                      TerminalTheme.warning,
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _balanceRow(
-    BuildContext context,
-    String label,
-    dynamic entries,
-    Color color,
-  ) {
-    final list = (entries as List?) ?? [];
-    final aud = list.cast<Map?>().firstWhere(
-      (e) => '${e?['currency']}'.toUpperCase() == 'AUD',
-      orElse: () => list.isNotEmpty ? list.first : null,
-    );
-    final currency = aud == null ? 'AUD' : '${aud['currency']}'.toUpperCase();
-    final amount = aud == null ? 0 : aud['amount'];
-    return Row(
-      children: [
-        Container(width: 12, height: 12, color: color),
-        const SizedBox(width: BauhausDesign.space2),
-        Expanded(
-          child: Text(
-            label,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-        ),
-        Text(
-          _money(amount, currency),
-          style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w900,
-          ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ],
     );
   }
 
-  // ---------- section 3: revenue chart ----------
+  // ---------- section 3: payout ledger ----------
 
-  Widget _buildRevenue(BuildContext context, String organizationId) {
-    final l10n = AppLocalizations.of(context)!;
-    final revenue = ref.watch(stripeDashboardRevenueProvider(organizationId));
-    return revenue.when(
-      loading: () => _sectionCard(
-        context: context,
-        title: l10n.stripeRevenue30d,
-        child: _loadingBox(),
-      ),
-      error: (e, _) => _sectionCard(
-        context: context,
-        title: l10n.stripeRevenue30d,
-        child: _errorBox(
-          context,
-          e,
-          () => ref.invalidate(stripeDashboardRevenueProvider(organizationId)),
-        ),
-      ),
-      data: (data) {
-        final series = (data['series'] as List? ?? []).cast<Map>();
-        final maxY = series.fold<double>(
-          0,
-          (m, e) => (double.tryParse('${e['total']}') ?? 0) > m
-              ? (double.tryParse('${e['total']}') ?? 0)
-              : m,
-        );
-        return _sectionCard(
-          context: context,
-          title: l10n.stripeRevenue30d,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _money(data['total'], '${data['currency'] ?? 'AUD'}'),
-                style: TerminalTheme.textTheme(context).displaySmall
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                    ),
-              ),
-              Text(
-                '${data['invoiceCount'] ?? 0} ${l10n.stripeRevenueInvoices}',
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              SizedBox(
-                height: 180,
-                child: BarChart(
-                  BarChartData(
-                    maxY: maxY <= 0 ? 10 : maxY * 1.15,
-                    barTouchData: BarTouchData(enabled: true),
-                    gridData: const FlGridData(show: false),
-                    borderData: FlBorderData(show: false),
-                    titlesData: FlTitlesData(
-                      show: true,
-                      topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      rightTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      leftTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          getTitlesWidget: (value, _) {
-                            final i = value.toInt();
-                            if (i < 0 || i >= series.length || i % 5 != 0) {
-                              return const SizedBox.shrink();
-                            }
-                            final day = '${series[i]['date']}'.split('-');
-                            return Text(
-                              '${day[2]}/${day[1]}',
-                              style: const TextStyle(fontSize: 9),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    barGroups: [
-                      for (var i = 0; i < series.length; i++)
-                        BarChartGroupData(
-                          x: i,
-                          barRods: [
-                            BarChartRodData(
-                              toY:
-                                  double.tryParse('${series[i]['total']}') ?? 0,
-                              color: TerminalTheme.secondary,
-                              width: 6,
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // ---------- section 4: recent payments (+ dev refund) ----------
-
-  Widget _buildPayments(BuildContext context, String organizationId) {
-    final l10n = AppLocalizations.of(context)!;
-    final payments = ref.watch(stripeDashboardPaymentsProvider(organizationId));
-    final overview = ref.watch(stripeDashboardOverviewProvider(organizationId));
-    final refundsEnabled = overview.asData?.value['refundsEnabled'] == true;
-    return payments.when(
-      loading: () => _sectionCard(
-        context: context,
-        title: l10n.stripeRecentPayments,
-        child: _loadingBox(),
-      ),
-      error: (e, _) => _sectionCard(
-        context: context,
-        title: l10n.stripeRecentPayments,
-        child: _errorBox(
-          context,
-          e,
-          () => ref.invalidate(stripeDashboardPaymentsProvider(organizationId)),
-        ),
-      ),
-      data: (data) {
-        final list = data;
-        if (list.isEmpty) {
-          return _sectionCard(
-            context: context,
-            title: l10n.stripeRecentPayments,
-            child: Text(
-              l10n.stripeNoPayments,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          );
-        }
-        return _sectionCard(
-          context: context,
-          title: l10n.stripeRecentPayments,
-          child: Column(
-            children: [
-              for (final payment in list)
-                _paymentRow(context, organizationId, payment, refundsEnabled),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _paymentRow(
-    BuildContext context,
+  Widget _buildPayoutsSection(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
     String organizationId,
-    Map payment,
-    bool refundsEnabled,
   ) {
-    final l10n = AppLocalizations.of(context)!;
-    final canRefund =
-        refundsEnabled &&
-        (payment['status'] == 'paid' || payment['status'] == 'partial') &&
-        (double.tryParse('${payment['paidAmount']}') ?? 0) > 0;
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
+    final payouts = ref.watch(stripeDashboardPayoutsProvider(organizationId));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '03 // ${l10n.stripePayoutHistory}',
+          trailing: 'LAST 30 DAYS',
+          accent: t.lime,
         ),
-      ),
+        const SizedBox(height: 8),
+        payouts.when(
+          loading: () => _loadingBox(t),
+          error: (e, _) => _errorBox(
+            t,
+            e,
+            () =>
+                ref.invalidate(stripeDashboardPayoutsProvider(organizationId)),
+            l10n,
+          ),
+          data: (data) {
+            final list = (data['payouts'] as List? ?? []).cast<Map>();
+            final bank = data['bankLabel'] as String?;
+            final next = list.cast<Map?>().firstWhere(
+              (p) => p?['status'] == 'pending' || p?['status'] == 'in_transit',
+              orElse: () => null,
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (next != null) ...[
+                  TerminalPanel(
+                    color: t.primaryContainer,
+                    borderColor: t.lime,
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.schedule_sharp,
+                          size: 18,
+                          color: t.onPrimaryContainer,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.stripeNextPayout.toUpperCase(),
+                                style: t.mono(
+                                  size: 9.5,
+                                  weight: FontWeight.w800,
+                                  color: t.onPrimaryContainer,
+                                  letterSpacing: 0.7,
+                                ),
+                              ),
+                              Text(
+                                _money(next['amount'], '${next['currency']}'),
+                                style: t
+                                    .mono(
+                                      size: 16,
+                                      weight: FontWeight.w800,
+                                      color: t.onPrimaryContainer,
+                                    )
+                                    .copyWith(
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TerminalStatusChip(
+                          label: _statusLabel(l10n, '${next['status']}'),
+                          color: t.orange,
+                          filled: true,
+                          fontSize: 9.5,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (list.isEmpty)
+                  TerminalPanel(
+                    color: t.panel,
+                    borderColor: t.line,
+                    padding: const EdgeInsets.all(14),
+                    child: Text(
+                      l10n.stripeNoPayouts,
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
+                  )
+                else
+                  for (final payout in list) ...[
+                    _payoutCard(t, l10n, payout, bank),
+                    const SizedBox(height: 8),
+                  ],
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _payoutCard(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    Map payout,
+    String? bankLabel,
+  ) {
+    final statusRaw = '${payout['status'] ?? ''}';
+    final accent = _statusColor(t, statusRaw);
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -849,70 +924,220 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
             children: [
               Expanded(
                 child: Text(
-                  '${payment['invoiceNumber']} · ${payment['clientName']}',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
+                  _formatDateLabel(payout['arrivalDate']),
+                  style: t
+                      .mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                 ),
               ),
-              _badge(
-                context,
-                _statusLabel(l10n, '${payment['status']}'),
-                _statusColor('${payment['status']}'),
+              TerminalStatusChip(
+                label: _statusLabel(l10n, statusRaw),
+                color: accent,
+                fontSize: 9.5,
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  _money(payout['amount'], '${payout['currency'] ?? 'AUD'}'),
+                  style: t
+                      .mono(size: 21, weight: FontWeight.w800, color: t.text)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+              if (bankLabel != null && bankLabel.trim().isNotEmpty)
+                Text(
+                  bankLabel.trim(),
+                  style: t
+                      .mono(size: 10, weight: FontWeight.w600, color: t.muted)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+            ],
+          ),
+          if (payout['failureMessage'] != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              '${payout['failureMessage']}',
+              style: t.mono(size: 10, weight: FontWeight.w600, color: t.error),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ---------- section 4: recent payments (+ dev refund) ----------
+
+  Widget _buildPaymentsSection(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String organizationId,
+  ) {
+    final payments = ref.watch(stripeDashboardPaymentsProvider(organizationId));
+    final overview = ref.watch(stripeDashboardOverviewProvider(organizationId));
+    final refundsEnabled = overview.asData?.value['refundsEnabled'] == true;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '04 // ${l10n.stripeRecentPayments}',
+          trailing: payments.asData != null
+              ? '${payments.asData!.value.length} ITEMS'
+              : null,
+          accent: t.secondary,
+        ),
+        const SizedBox(height: 8),
+        payments.when(
+          loading: () => _loadingBox(t),
+          error: (e, _) => _errorBox(
+            t,
+            e,
+            () =>
+                ref.invalidate(stripeDashboardPaymentsProvider(organizationId)),
+            l10n,
+          ),
+          data: (list) {
+            if (list.isEmpty) {
+              return TerminalPanel(
+                color: t.panel,
+                borderColor: t.line,
+                padding: const EdgeInsets.all(14),
+                child: Text(
+                  l10n.stripeNoPayments,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+              );
+            }
+            return Column(
+              children: [
+                for (final payment in list) ...[
+                  _paymentRow(
+                    context,
+                    t,
+                    l10n,
+                    organizationId,
+                    payment,
+                    refundsEnabled,
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _paymentRow(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String organizationId,
+    Map payment,
+    bool refundsEnabled,
+  ) {
+    final statusRaw = '${payment['status'] ?? ''}';
+    final accent = _statusColor(t, statusRaw);
+    final canRefund =
+        refundsEnabled &&
+        (statusRaw == 'paid' || statusRaw == 'partial') &&
+        (double.tryParse('${payment['paidAmount']}') ?? 0) > 0;
+    final rawClient = '${payment['clientName'] ?? ''}'.trim();
+    final clientLabel = rawClient.isNotEmpty ? rawClient : 'Client';
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Row(
             children: [
               Expanded(
                 child: Text(
-                  '${l10n.stripePaid}: ${_money(payment['paidAmount'])} · '
-                  '${l10n.stripeStatus}: ${_money(payment['balanceDue'])}',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  '${payment['invoiceNumber'] ?? 'INV'} · $clientLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 13.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: _statusLabel(l10n, statusRaw),
+                color: accent,
+                fontSize: 9,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${l10n.stripePaid.toUpperCase()}: ${_money(payment['paidAmount'])} · '
+                  '${l10n.stripeStatus.toUpperCase()}: ${_money(payment['balanceDue'])}',
+                  style: t
+                      .mono(size: 10, weight: FontWeight.w600, color: t.muted)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                 ),
               ),
               Text(
                 _money(payment['totalAmount']),
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: t
+                    .mono(size: 13, weight: FontWeight.w800, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
               ),
             ],
           ),
           if (canRefund) ...[
-            const SizedBox(height: BauhausDesign.space2),
-            InkWell(
-              onTap: () => _showRefundDialog(
+            const SizedBox(height: 10),
+            TerminalActionButton(
+              label: l10n.stripeRefund,
+              icon: Icons.undo_sharp,
+              outlined: true,
+              expand: false,
+              height: 36,
+              borderColor: t.error,
+              foreground: t.error,
+              onPressed: () => _showRefundDialog(
                 context,
                 organizationId,
                 '${payment['invoiceId']}',
                 '${payment['invoiceNumber']}',
                 double.tryParse('${payment['paidAmount']}') ?? 0,
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                  vertical: BauhausDesign.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  border: Border.all(color: TerminalTheme.error, width: 2),
-                ),
-                child: Text(
-                  l10n.stripeRefund,
-                  style: TerminalTheme.textTheme(context).labelMedium
-                      ?.copyWith(
-                        color: TerminalTheme.error,
-                        fontWeight: FontWeight.w900,
-                      ),
-                ),
               ),
             ),
           ],
@@ -929,57 +1154,49 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
     double paidAmount,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final controller = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-        ),
-        title: Text('${l10n.stripeRefundTitle} $invoiceNumber'),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.danger,
+        icon: Icons.undo_sharp,
+        title: Text('${l10n.stripeRefundTitle} $invoiceNumber'.toUpperCase()),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${l10n.stripePaid}: ${_money(paidAmount)}',
-              style: TerminalTheme.textTheme(dialogContext).bodySmall
-                  ?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+              '${l10n.stripePaid.toUpperCase()}: ${_money(paidAmount)}',
+              style: t
+                  .mono(size: 11, weight: FontWeight.w700, color: t.muted)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
-            const SizedBox(height: BauhausDesign.space2),
-            TextField(
+            const SizedBox(height: 10),
+            BauhausTextField(
               controller: controller,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: BauhausDesign.inputDecoration(
-                context,
-                l10n.stripeRefundAmountHint,
-              ),
+              label: 'REFUND AMOUNT (OPTIONAL)',
+              hintText: l10n.stripeRefundAmountHint,
             ),
           ],
         ),
         actions: [
-          TextButton(
+          TerminalActionButton(
+            label: l10n.stripeRefundCancel,
+            outlined: true,
+            expand: false,
+            height: 40,
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.stripeRefundCancel),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TerminalTheme.error,
-              foregroundColor: Theme.of(
-                context,
-              ).colorScheme.onPrimary, // Standardized
-            ),
+          TerminalActionButton(
+            label: l10n.stripeRefundConfirm,
+            background: t.error,
+            expand: false,
+            height: 40,
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.stripeRefundConfirm),
           ),
         ],
       ),
@@ -1006,257 +1223,147 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
     }
   }
 
-  // ---------- section 5: payout history ----------
+  // ---------- section 5: refunds & disputes ----------
 
-  Widget _buildPayouts(BuildContext context, String organizationId) {
-    final l10n = AppLocalizations.of(context)!;
-    final payouts = ref.watch(stripeDashboardPayoutsProvider(organizationId));
-    return payouts.when(
-      loading: () => _sectionCard(
-        context: context,
-        title: l10n.stripePayoutHistory,
-        child: _loadingBox(),
-      ),
-      error: (e, _) => _sectionCard(
-        context: context,
-        title: l10n.stripePayoutHistory,
-        child: _errorBox(
-          context,
-          e,
-          () => ref.invalidate(stripeDashboardPayoutsProvider(organizationId)),
-        ),
-      ),
-      data: (data) {
-        final list = (data['payouts'] as List? ?? []).cast<Map>();
-        final bank = data['bankLabel'] as String?;
-        return _sectionCard(
-          context: context,
-          title: l10n.stripePayoutHistory,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (bank != null)
-                Text(
-                  '${l10n.stripeBankLabel}: $bank',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              if (bank != null) const SizedBox(height: BauhausDesign.space2),
-              if (list.isEmpty)
-                Text(
-                  l10n.stripeNoPayouts,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-              for (final payout in list)
-                Container(
-                  margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _money(payout['amount'], '${payout['currency']}'),
-                              style: TerminalTheme.textTheme(context)
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                            ),
-                            if (payout['arrivalDate'] != null)
-                              Text(
-                                '${payout['arrivalDate']}'.split('T').first,
-                                style: TerminalTheme.textTheme(context)
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            if (payout['failureMessage'] != null)
-                              Text(
-                                '${payout['failureMessage']}',
-                                style: TerminalTheme.textTheme(context)
-                                    .bodySmall
-                                    ?.copyWith(color: TerminalTheme.error),
-                              ),
-                          ],
-                        ),
-                      ),
-                      _badge(
-                        context,
-                        '${payout['status']}'.toUpperCase(),
-                        _statusColor('${payout['status']}'),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // ---------- section 6: refunds & disputes ----------
-
-  Widget _buildRisk(BuildContext context, String organizationId) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildRiskSection(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String organizationId,
+  ) {
     final risk = ref.watch(stripeDashboardRiskProvider(organizationId));
-    return risk.when(
-      loading: () => _sectionCard(
-        context: context,
-        title: l10n.stripeRiskTitle,
-        child: _loadingBox(),
-      ),
-      error: (e, _) => _sectionCard(
-        context: context,
-        title: l10n.stripeRiskTitle,
-        child: _errorBox(
-          context,
-          e,
-          () => ref.invalidate(stripeDashboardRiskProvider(organizationId)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '05 // ${l10n.stripeRiskTitle}',
+          accent: t.orange,
         ),
-      ),
-      data: (data) {
-        final refunds = (data['refunds'] as List? ?? []).cast<Map>();
-        final disputes = (data['disputes'] as List? ?? []).cast<Map>();
-        if (refunds.isEmpty && disputes.isEmpty) {
-          return _sectionCard(
-            context: context,
-            title: l10n.stripeRiskTitle,
-            child: Text(
-              l10n.stripeRiskEmpty,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          );
-        }
-        return _sectionCard(
-          context: context,
-          title: l10n.stripeRiskTitle,
-          child: Column(
-            children: [
-              for (final item in [...disputes, ...refunds])
-                _riskRow(context, item),
-            ],
+        const SizedBox(height: 8),
+        risk.when(
+          loading: () => _loadingBox(t),
+          error: (e, _) => _errorBox(
+            t,
+            e,
+            () => ref.invalidate(stripeDashboardRiskProvider(organizationId)),
+            l10n,
           ),
-        );
-      },
+          data: (data) {
+            final refunds = (data['refunds'] as List? ?? []).cast<Map>();
+            final disputes = (data['disputes'] as List? ?? []).cast<Map>();
+            if (refunds.isEmpty && disputes.isEmpty) {
+              return TerminalPanel(
+                color: t.panel,
+                borderColor: t.line,
+                padding: const EdgeInsets.all(14),
+                child: Text(
+                  l10n.stripeRiskEmpty,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+              );
+            }
+            return Column(
+              children: [
+                for (final item in [...disputes, ...refunds]) ...[
+                  _riskRow(context, t, l10n, item),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 
-  Widget _riskRow(BuildContext context, Map item) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _riskRow(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    Map item,
+  ) {
     final isDispute = item['kind'] == 'dispute';
     final invoiceId = item['invoiceId'] as String?;
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
-      ),
+    final statusRaw = '${item['status'] ?? ''}';
+    final accent = isDispute ? t.error : t.orange;
+    final refLabel = '${item['invoiceNumber'] ?? 'N/A'}';
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Icon(
-                isDispute ? Icons.gavel : Icons.undo,
-                size: 18,
-                color: isDispute ? TerminalTheme.error : TerminalTheme.warning,
+                isDispute ? Icons.gavel_sharp : Icons.undo_sharp,
+                size: 16,
+                color: accent,
               ),
-              const SizedBox(width: BauhausDesign.space2),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${isDispute ? 'DISPUTE' : 'REFUND'} · '
-                  '${item['invoiceNumber'] ?? item['id']}',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  '${isDispute ? 'DISPUTE' : 'REFUND'} · $refLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 13.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 _money(item['amount'], '${item['currency'] ?? 'AUD'}'),
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: t
+                    .mono(size: 13, weight: FontWeight.w800, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  '${item['reason'] ?? item['status'] ?? ''}'
-                  '${item['dueBy'] != null ? ' · ${l10n.stripeDisputeRespondBy} ${'${item['dueBy']}'.split('T').first}' : ''}',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                  '${item['reason'] ?? statusRaw}'
+                  '${item['dueBy'] != null ? ' · ${l10n.stripeDisputeRespondBy} ${_formatDateLabel(item['dueBy'])}' : ''}',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
                 ),
               ),
-              _badge(
-                context,
-                '${item['status']}'.toUpperCase(),
-                _statusColor('${item['status']}'),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: _statusLabel(l10n, statusRaw),
+                color: _statusColor(t, statusRaw),
+                fontSize: 9,
               ),
             ],
           ),
           if (invoiceId != null) ...[
-            const SizedBox(height: BauhausDesign.space2),
-            InkWell(
-              onTap: () => Navigator.of(context).push(
+            const SizedBox(height: 10),
+            TerminalActionButton(
+              label: l10n.stripeViewInvoice,
+              icon: Icons.receipt_long_sharp,
+              background: t.secondary,
+              expand: false,
+              height: 36,
+              onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => ClientInvoiceDetailView(invoiceId: invoiceId),
-                ),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                  vertical: BauhausDesign.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.secondary,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 2,
-                  ),
-                ),
-                child: Text(
-                  l10n.stripeViewInvoice,
-                  style: TerminalTheme.textTheme(context).labelMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.surfaceContainer,
-                        fontWeight: FontWeight.w900,
-                      ),
                 ),
               ),
             ),

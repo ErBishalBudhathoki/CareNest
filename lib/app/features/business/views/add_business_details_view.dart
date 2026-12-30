@@ -1,15 +1,14 @@
-import 'package:carenest/app/features/business/viewmodels/add_business_viewmodel.dart';
 import 'package:carenest/app/core/providers/app_providers.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/business/viewmodels/add_business_viewmodel.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// View for adding business details
-/// Handles UI interactions using the existing viewmodel flow.
+/// Dark Kinetic Terminal form for registering a plan-management [Business]
+/// under the current Organisation.
 class AddBusinessDetails extends ConsumerStatefulWidget {
   const AddBusinessDetails({super.key});
 
@@ -29,9 +28,8 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
 
   bool _isProcessingDialogVisible = false;
 
-  bool _isCompactLayout(BuildContext context) {
-    return MediaQuery.of(context).size.width < 390;
-  }
+  bool _isCompactLayout(BuildContext context) =>
+      MediaQuery.of(context).size.width < 360;
 
   @override
   void dispose() {
@@ -45,22 +43,12 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     super.dispose();
   }
 
-  Color _contentColorOn(BuildContext context, Color background) {
-    final colorScheme = Theme.of(context).colorScheme;
-    if (background == TerminalTheme.error) return colorScheme.onError;
-    if (background == TerminalTheme.secondary) {
-      return colorScheme.onSecondary;
-    }
-    return colorScheme.onPrimary;
-  }
-
   void _dismissProcessingDialogIfVisible() {
     if (!mounted || !_isProcessingDialogVisible) return;
     Navigator.of(context, rootNavigator: true).maybePop();
     _isProcessingDialogVisible = false;
   }
 
-  /// Handles status changes from ViewModel and updates UI accordingly.
   void _handleStatusChange(
     BuildContext context,
     AddBusinessStatus status,
@@ -87,37 +75,29 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     }
   }
 
-  /// Shows processing dialog.
   void _showProcessingDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     _isProcessingDialogVisible = true;
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: BauhausDesign.borderThick,
-          ),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.sync,
+        title: Text(l10n.addBusinessTitle.toUpperCase()),
         content: Row(
           children: [
-            const SizedBox(
+            SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.2,
-                color: TerminalTheme.primary,
-              ),
+              child: CircularProgressIndicator(strokeWidth: 2.2, color: t.lime),
             ),
-            const SizedBox(width: BauhausDesign.space3),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 l10n.addingBusinessMessage,
-                style: TerminalTheme.textTheme(dialogContext).bodyMedium,
+                style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
               ),
             ),
           ],
@@ -128,73 +108,220 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     });
   }
 
-  /// Handles success state.
   void _handleSuccess(BuildContext context, AddBusinessViewModel viewModel) {
     if (!mounted) return;
 
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
+    final t = TerminalTheme.forContext(context);
+    showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-            side: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: BauhausDesign.borderThick,
-            ),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.check_box_outlined,
+        title: Text(l10n.success.toUpperCase()),
+        content: Text(
+          l10n.businessAddedSuccess,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w600,
+            color: t.text,
+            height: 1.4,
           ),
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          title: Text(
-            l10n.success.toUpperCase(),
-            style: TerminalTheme.textTheme(
-              dialogContext,
-            ).headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+        ),
+        actions: [
+          BauhausActionButton(
+            text: l10n.ok.toUpperCase(),
+            variant: BauhausActionVariant.primary,
+            semanticsLabel: 'Success OK Dialog',
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              ref
+                  .read(businessStatsProvider.notifier)
+                  .loadBusinessStats(ref.read(organizationIdProvider));
+              if (mounted && Navigator.canPop(context)) {
+                Navigator.of(context).pop(true);
+              }
+            },
           ),
-          content: Text(
-            l10n.businessAddedSuccess,
-            style: TerminalTheme.textTheme(
-              dialogContext,
-            ).bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          actions: [
-            BauhausActionButton(
-              text: l10n.ok.toUpperCase(),
-              variant: BauhausActionVariant.primary,
-              semanticsLabel: 'Success OK Dialog',
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                // Refresh business stats to update the count dynamically
-                ref
-                    .read(businessStatsProvider.notifier)
-                    .loadBusinessStats(ref.read(organizationIdProvider));
-                if (mounted && Navigator.canPop(context)) {
-                  Navigator.of(context).pop(true);
-                }
-              },
-            ),
-          ],
-        );
-      },
+        ],
+      ),
     );
     viewModel.resetStatus();
   }
 
-  /// Handles error state.
   void _handleError(BuildContext context, AddBusinessViewModel viewModel) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final errorMessage = viewModel.errorMessage ?? l10n.businessAddFailed;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(errorMessage),
-        backgroundColor: TerminalTheme.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+        content: Text(
+          errorMessage,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(t.error),
+          ),
         ),
+        backgroundColor: t.error,
+        behavior: SnackBarBehavior.floating,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
     );
     viewModel.resetStatus();
+  }
+
+  ThemeData _fieldTheme(BuildContext context, TerminalThemeContext t) {
+    final base = Theme.of(context);
+    OutlineInputBorder outline(Color color, [double width = 1.0]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return base.copyWith(
+      textTheme: base.textTheme.copyWith(
+        bodyMedium: t.mono(size: 13, weight: FontWeight.w600, color: t.text),
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: t.bg,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+        hintStyle: t.mono(size: 12, weight: FontWeight.w500, color: t.muted),
+        errorStyle: t.mono(size: 10.5, weight: FontWeight.w600, color: t.error),
+        prefixIconColor: t.muted,
+        border: outline(t.line),
+        enabledBorder: outline(t.line),
+        focusedBorder: outline(t.lime, 1.5),
+        errorBorder: outline(t.error, 1.5),
+        focusedErrorBorder: outline(t.error, 1.5),
+      ),
+    );
+  }
+
+  Widget _buildAppBarTag(TerminalThemeContext t, String text) {
+    final fg = t.onPrimary;
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Center(
+        heightFactor: 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(border: Border.all(color: fg, width: 1.5)),
+          child: Text(
+            text.toUpperCase(),
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w800,
+              color: fg,
+              letterSpacing: 0.7,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEntityBanner(TerminalThemeContext t, AppLocalizations l10n) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: t.cobalt,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(Icons.info_outline, size: 18, color: t.cobalt),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ENTITY LINKAGE',
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: t.cobalt,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.addBusinessDesc.isNotEmpty
+                      ? l10n.addBusinessDesc
+                      : 'A Business links to NDIS clients as their plan-management entity under the Organisation.',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.text,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNumberedPanel(
+    TerminalThemeContext t, {
+    required String code,
+    required String title,
+    required String tag,
+    required List<Widget> children,
+  }) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '$code // ${title.toUpperCase()}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                tag.toUpperCase(),
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w800,
+                  color: t.lime,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 14),
+          ...children,
+        ],
+      ),
+    );
   }
 
   @override
@@ -202,13 +329,9 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     ref.watch(addBusinessViewModelProvider);
     final viewModel = ref.read(addBusinessViewModelProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final isCompact = _isCompactLayout(context);
-    final horizontalPadding = isCompact
-        ? BauhausDesign.space3
-        : BauhausDesign.space4;
-    final sectionSpacing = isCompact
-        ? BauhausDesign.space3
-        : BauhausDesign.space4;
+    final fieldTheme = _fieldTheme(context, t);
 
     return ValueListenableBuilder<AddBusinessStatus>(
       valueListenable: viewModel.addBusinessStatus,
@@ -219,87 +342,222 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
 
         final isSubmitting = status == AddBusinessStatus.processing;
         return Scaffold(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          appBar: AppBar(
-            title: Text(
-              l10n.addBusinessTitle.toUpperCase(),
-              style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: Theme.of(context).colorScheme.onPrimary,
-                letterSpacing: 1.0,
-              ),
-            ),
-            centerTitle: true,
-            backgroundColor: TerminalTheme.primary,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            surfaceTintColor: Colors.transparent,
-            scrolledUnderElevation: 0,
-            systemOverlayStyle: SystemUiOverlayStyle.light,
-            elevation: 0,
-            shape: Border(
-              bottom: BorderSide(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 2,
-              ),
-            ),
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+          backgroundColor: t.bg,
+          appBar: TerminalAppBar(
+            title: l10n.addBusinessTitle,
+            centerTitle: false,
+            onBack: () => Navigator.of(context).pop(),
+            actions: [_buildAppBarTag(t, 'ORG // PM')],
           ),
           body: GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),
             child: Form(
               key: _formKey,
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  horizontalPadding,
-                  horizontalPadding,
-                  isCompact ? BauhausDesign.space6 : BauhausDesign.space8,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildHeroCard(context, l10n, isCompact: isCompact),
-                    SizedBox(height: sectionSpacing),
-                    _buildBusinessInfoSection(
-                      context,
-                      l10n,
-                      isCompact: isCompact,
-                    ),
-                    SizedBox(height: sectionSpacing),
-                    _buildContactInfoSection(
-                      context,
-                      l10n,
-                      isCompact: isCompact,
-                    ),
-                    SizedBox(height: sectionSpacing),
-                    _buildAddressInfoSection(
-                      context,
-                      l10n,
-                      isCompact: isCompact,
-                    ),
-                    SizedBox(
-                      height: isCompact
-                          ? BauhausDesign.space5
-                          : BauhausDesign.space6,
-                    ),
-                    _buildActionButtons(
-                      context,
-                      l10n,
-                      viewModel,
-                      isSubmitting,
-                      isCompact: isCompact,
-                    ),
-                  ],
+              child: Theme(
+                data: fieldTheme,
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildEntityBanner(t, l10n),
+                      const SizedBox(height: 14),
+                      _buildNumberedPanel(
+                        t,
+                        code: '01',
+                        title: l10n.businessInformation,
+                        tag: 'REQ',
+                        children: [
+                          BauhausTextField(
+                            label: l10n.businessName.toUpperCase(),
+                            hintText: l10n.businessName,
+                            controller: _businessNameController,
+                            textInputAction: TextInputAction.next,
+                            prefixIcon: const Icon(
+                              Icons.business_outlined,
+                              size: 18,
+                            ),
+                            validator: (value) {
+                              if ((value ?? '').trim().isEmpty) {
+                                return l10n.businessNameRequired;
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _buildNumberedPanel(
+                        t,
+                        code: '02',
+                        title: 'CONTACT & BILLING EMAIL',
+                        tag: 'REQ',
+                        children: [
+                          BauhausTextField(
+                            label: l10n.businessEmail.toUpperCase(),
+                            hintText: l10n.businessEmail,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            controller: _businessEmailController,
+                            prefixIcon: const Icon(
+                              Icons.email_outlined,
+                              size: 18,
+                            ),
+                            validator: (value) {
+                              final email = (value ?? '').trim();
+                              if (email.isEmpty) {
+                                return l10n.businessEmailRequired;
+                              }
+                              if (!RegExp(
+                                r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$',
+                              ).hasMatch(email)) {
+                                return l10n.emailInvalid;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          BauhausTextField(
+                            label: l10n.businessPhone.toUpperCase(),
+                            hintText: l10n.businessPhone,
+                            keyboardType: TextInputType.phone,
+                            textInputAction: TextInputAction.next,
+                            controller: _businessPhoneController,
+                            prefixIcon: const Icon(
+                              Icons.phone_outlined,
+                              size: 18,
+                            ),
+                            validator: (value) {
+                              if ((value ?? '').trim().isEmpty) {
+                                return l10n.businessPhoneRequired;
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _buildNumberedPanel(
+                        t,
+                        code: '03',
+                        title: l10n.addressInformation,
+                        tag: 'REQ',
+                        children: [
+                          BauhausTextField(
+                            label: l10n.addressLine1.toUpperCase(),
+                            hintText: l10n.businessAddress,
+                            textInputAction: TextInputAction.next,
+                            controller: _businessAddressController,
+                            prefixIcon: const Icon(
+                              Icons.home_outlined,
+                              size: 18,
+                            ),
+                            validator: (value) {
+                              if ((value ?? '').trim().isEmpty) {
+                                return l10n.businessAddressRequired;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          BauhausTextField(
+                            label: l10n.city.toUpperCase(),
+                            hintText: l10n.city,
+                            textInputAction: TextInputAction.next,
+                            controller: _businessCityController,
+                            prefixIcon: const Icon(
+                              Icons.location_city_outlined,
+                              size: 18,
+                            ),
+                            validator: (value) {
+                              if ((value ?? '').trim().isEmpty) {
+                                return l10n.cityRequired;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          if (isCompact) ...[
+                            BauhausTextField(
+                              label: l10n.state.toUpperCase(),
+                              hintText: l10n.state,
+                              textInputAction: TextInputAction.next,
+                              controller: _businessStateController,
+                              validator: (value) {
+                                if ((value ?? '').trim().isEmpty) {
+                                  return l10n.stateRequired;
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                            BauhausTextField(
+                              label: l10n.postcodeLabel.toUpperCase(),
+                              hintText: l10n.zipCodeHint,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              controller: _businessZipController,
+                              validator: (value) {
+                                if ((value ?? '').trim().isEmpty) {
+                                  return l10n.zipCodeRequired;
+                                }
+                                return null;
+                              },
+                            ),
+                          ] else
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: BauhausTextField(
+                                    label: l10n.state.toUpperCase(),
+                                    hintText: l10n.state,
+                                    textInputAction: TextInputAction.next,
+                                    controller: _businessStateController,
+                                    validator: (value) {
+                                      if ((value ?? '').trim().isEmpty) {
+                                        return l10n.stateRequired;
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: BauhausTextField(
+                                    label: l10n.postcodeLabel.toUpperCase(),
+                                    hintText: l10n.zipCodeHint,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.done,
+                                    controller: _businessZipController,
+                                    validator: (value) {
+                                      if ((value ?? '').trim().isEmpty) {
+                                        return l10n.zipCodeRequired;
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            ),
+          ),
+          bottomNavigationBar: TerminalBottomActionBar(
+            child: TerminalActionButton(
+              label: '${l10n.addBusinessButton.toUpperCase()} →',
+              isLoading: isSubmitting,
+              height: 48,
+              onPressed: isSubmitting
+                  ? null
+                  : () => _handleSubmit(context, viewModel, l10n),
             ),
           ),
         );
@@ -307,448 +565,6 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     );
   }
 
-  Widget _buildHeroCard(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required bool isCompact,
-  }) {
-    const heroColor = TerminalTheme.secondary;
-    final foreground = _contentColorOn(context, heroColor);
-
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: heroColor,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.all(
-              isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: isCompact ? 40 : 44,
-                  height: isCompact ? 40 : 44,
-                  decoration: BoxDecoration(
-                    color: foreground.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.business_rounded,
-                    color: foreground,
-                    size: isCompact ? 22 : 24,
-                  ),
-                ),
-                SizedBox(
-                  width: isCompact
-                      ? BauhausDesign.space2
-                      : BauhausDesign.space3,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.newBusinessTitle.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).titleLarge
-                            ?.copyWith(
-                              color: foreground,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
-                            ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: BauhausDesign.space1),
-                      Text(
-                        l10n.addBusinessDesc,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: foreground.withValues(alpha: 0.92),
-                            ),
-                        maxLines: isCompact ? 3 : 4,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: isCompact
-                  ? BauhausDesign.space3
-                  : BauhausDesign.space4,
-              vertical: isCompact ? BauhausDesign.space2 : BauhausDesign.space3,
-            ),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Text(
-              'ENTER BUSINESS DETAILS',
-              style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                color: TerminalTheme.secondary,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionCard(
-    BuildContext context, {
-    required String title,
-    required IconData icon,
-    required Color accentColor,
-    required List<Widget> children,
-    required bool isCompact,
-  }) {
-    final iconForeground = _contentColorOn(context, accentColor);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 8,
-            decoration: BoxDecoration(
-              color: accentColor,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(BauhausDesign.radiusLg - 2),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(
-              isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: isCompact ? 32 : 36,
-                      height: isCompact ? 32 : 36,
-                      decoration: BoxDecoration(
-                        color: accentColor,
-                        borderRadius: BorderRadius.circular(
-                          BauhausDesign.radiusSm,
-                        ),
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        icon,
-                        size: isCompact ? 16 : 18,
-                        color: iconForeground,
-                      ),
-                    ),
-                    SizedBox(
-                      width: isCompact
-                          ? BauhausDesign.space2
-                          : BauhausDesign.space3,
-                    ),
-                    Expanded(
-                      child: Text(
-                        title.toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
-                            ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(
-                  height: isCompact
-                      ? BauhausDesign.space3
-                      : BauhausDesign.space4,
-                ),
-                ...children,
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBusinessInfoSection(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required bool isCompact,
-  }) {
-    return _buildSectionCard(
-      context,
-      title: l10n.businessInformation,
-      icon: Icons.business_center_outlined,
-      accentColor: TerminalTheme.primary,
-      isCompact: isCompact,
-      children: [
-        BauhausTextField(
-          label: l10n.businessName.toUpperCase(),
-          hintText: l10n.businessName,
-          controller: _businessNameController,
-          prefixIcon: const Icon(Icons.business_outlined, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) return l10n.businessNameRequired;
-            return null;
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildContactInfoSection(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required bool isCompact,
-  }) {
-    return _buildSectionCard(
-      context,
-      title: l10n.contactInformation,
-      icon: Icons.contact_mail_outlined,
-      accentColor: TerminalTheme.secondary,
-      isCompact: isCompact,
-      children: [
-        BauhausTextField(
-          label: l10n.businessEmail.toUpperCase(),
-          hintText: l10n.businessEmail,
-          keyboardType: TextInputType.emailAddress,
-          controller: _businessEmailController,
-          prefixIcon: const Icon(Icons.email_outlined, size: 20),
-          validator: (value) {
-            final email = (value ?? '').trim();
-            if (email.isEmpty) return l10n.businessEmailRequired;
-            if (!RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)) {
-              return l10n.emailInvalid;
-            }
-            return null;
-          },
-        ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        BauhausTextField(
-          label: l10n.businessPhone.toUpperCase(),
-          hintText: l10n.businessPhone,
-          keyboardType: TextInputType.phone,
-          controller: _businessPhoneController,
-          prefixIcon: const Icon(Icons.phone_outlined, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) return l10n.businessPhoneRequired;
-            return null;
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAddressInfoSection(
-    BuildContext context,
-    AppLocalizations l10n, {
-    required bool isCompact,
-  }) {
-    return _buildSectionCard(
-      context,
-      title: l10n.addressInformation,
-      icon: Icons.location_on_outlined,
-      accentColor: TerminalTheme.accent,
-      isCompact: isCompact,
-      children: [
-        BauhausTextField(
-          label: l10n.addressLine1.toUpperCase(),
-          hintText: l10n.businessAddress,
-          controller: _businessAddressController,
-          prefixIcon: const Icon(Icons.home_outlined, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) {
-              return l10n.businessAddressRequired;
-            }
-            return null;
-          },
-        ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        if (isCompact)
-          Column(
-            children: [
-              BauhausTextField(
-                label: l10n.city.toUpperCase(),
-                hintText: l10n.city,
-                controller: _businessCityController,
-                prefixIcon: const Icon(Icons.location_city_outlined, size: 20),
-                validator: (value) {
-                  if ((value ?? '').trim().isEmpty) return l10n.cityRequired;
-                  return null;
-                },
-              ),
-              const SizedBox(height: BauhausDesign.space3),
-              BauhausTextField(
-                label: l10n.state.toUpperCase(),
-                hintText: l10n.state,
-                controller: _businessStateController,
-                prefixIcon: const Icon(Icons.map_outlined, size: 20),
-                validator: (value) {
-                  if ((value ?? '').trim().isEmpty) return l10n.stateRequired;
-                  return null;
-                },
-              ),
-            ],
-          )
-        else
-          Row(
-            children: [
-              Expanded(
-                flex: 7,
-                child: BauhausTextField(
-                  label: l10n.city.toUpperCase(),
-                  hintText: l10n.city,
-                  controller: _businessCityController,
-                  prefixIcon: const Icon(
-                    Icons.location_city_outlined,
-                    size: 20,
-                  ),
-                  validator: (value) {
-                    if ((value ?? '').trim().isEmpty) return l10n.cityRequired;
-                    return null;
-                  },
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                flex: 8,
-                child: BauhausTextField(
-                  label: l10n.state.toUpperCase(),
-                  hintText: l10n.state,
-                  controller: _businessStateController,
-                  prefixIcon: const Icon(Icons.map_outlined, size: 20),
-                  validator: (value) {
-                    if ((value ?? '').trim().isEmpty) return l10n.stateRequired;
-                    return null;
-                  },
-                ),
-              ),
-            ],
-          ),
-        SizedBox(
-          height: isCompact ? BauhausDesign.space3 : BauhausDesign.space4,
-        ),
-        BauhausTextField(
-          label: l10n.postcodeLabel.toUpperCase(),
-          hintText: l10n.zipCodeHint,
-          keyboardType: TextInputType.number,
-          controller: _businessZipController,
-          prefixIcon: const Icon(Icons.code_outlined, size: 20),
-          validator: (value) {
-            if ((value ?? '').trim().isEmpty) return l10n.zipCodeRequired;
-            return null;
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButtons(
-    BuildContext context,
-    AppLocalizations l10n,
-    AddBusinessViewModel viewModel,
-    bool isSubmitting, {
-    required bool isCompact,
-  }) {
-    if (isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BauhausActionButton(
-            text: l10n.addBusinessButton.toUpperCase(),
-            variant: BauhausActionVariant.primary,
-            icon: Icons.check_rounded,
-            isLoading: isSubmitting,
-            onPressed: isSubmitting
-                ? null
-                : () => _handleSubmit(context, viewModel, l10n),
-            isFullWidth: true,
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          BauhausActionButton(
-            text: l10n.cancelButton.toUpperCase(),
-            isOutlined: true,
-            onPressed: isSubmitting ? null : () => Navigator.of(context).pop(),
-            isFullWidth: true,
-          ),
-        ],
-      );
-    }
-
-    return Row(
-      children: [
-        Expanded(
-          child: BauhausActionButton(
-            text: l10n.cancelButton.toUpperCase(),
-            isOutlined: true,
-            onPressed: isSubmitting ? null : () => Navigator.of(context).pop(),
-            isFullWidth: true,
-          ),
-        ),
-        const SizedBox(width: BauhausDesign.space3),
-        Expanded(
-          child: BauhausActionButton(
-            text: l10n.addBusinessButton.toUpperCase(),
-            variant: BauhausActionVariant.primary,
-            icon: Icons.check_rounded,
-            isLoading: isSubmitting,
-            onPressed: isSubmitting
-                ? null
-                : () => _handleSubmit(context, viewModel, l10n),
-            isFullWidth: true,
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Handles form submission with validation and confirmation.
   void _handleSubmit(
     BuildContext context,
     AddBusinessViewModel viewModel,
@@ -759,55 +575,46 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
     }
   }
 
-  /// Shows confirmation dialog before submitting.
   void _showConfirmationDialog(
     BuildContext context,
     AddBusinessViewModel viewModel,
     AppLocalizations l10n,
   ) {
-    showDialog(
+    final t = TerminalTheme.forContext(context);
+    showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-            side: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: BauhausDesign.borderThick,
-            ),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.business_outlined,
+        title: Text(l10n.addBusinessTitle.toUpperCase()),
+        content: Text(
+          l10n.confirmAddBusiness,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w500,
+            color: t.text,
+            height: 1.4,
           ),
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          title: Text(
-            l10n.addBusinessTitle.toUpperCase(),
-            style: TerminalTheme.textTheme(
-              dialogContext,
-            ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        actions: [
+          BauhausActionButton(
+            text: l10n.cancelButton.toUpperCase(),
+            variant: BauhausActionVariant.ghost,
+            onPressed: () => Navigator.of(dialogContext).pop(),
           ),
-          content: Text(
-            l10n.confirmAddBusiness,
-            style: TerminalTheme.textTheme(dialogContext).bodyMedium,
+          BauhausActionButton(
+            text: l10n.addBusinessButton.toUpperCase(),
+            variant: BauhausActionVariant.primary,
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _submitBusinessData(viewModel);
+            },
           ),
-          actions: [
-            BauhausActionButton(
-              text: l10n.cancelButton.toUpperCase(),
-              variant: BauhausActionVariant.ghost,
-              onPressed: () => Navigator.of(dialogContext).pop(),
-            ),
-            BauhausActionButton(
-              text: l10n.addBusinessButton.toUpperCase(),
-              variant: BauhausActionVariant.primary,
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                _submitBusinessData(viewModel);
-              },
-            ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
 
-  /// Submits business data to ViewModel.
   void _submitBusinessData(AddBusinessViewModel viewModel) {
     final businessData = {
       'businessName': _businessNameController.text.trim(),

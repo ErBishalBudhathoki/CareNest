@@ -1,14 +1,13 @@
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import '../../../shared/widgets/flushbar_widget.dart';
-import '../../../shared/widgets/confirmation_alert_dialog_widget.dart';
-import '../viewmodels/bank_details_viewmodel.dart';
 import '../models/bank_details_state.dart';
+import '../viewmodels/bank_details_viewmodel.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _BankDetailsViewBody extends ConsumerStatefulWidget {
   final BankDetailsScope scope;
 
@@ -19,6 +18,8 @@ class _BankDetailsViewBody extends ConsumerStatefulWidget {
 }
 
 class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   late final TextEditingController bankNameController;
   late final TextEditingController accountNameController;
   late final TextEditingController bsbController;
@@ -83,272 +84,267 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
     ]);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'BANK DETAILS',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onPrimary,
-            letterSpacing: 1.2,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 980;
-            final horizontalPadding = constraints.maxWidth >= 1280
-                ? BauhausDesign.space10
-                : BauhausDesign.space6;
-
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                BauhausDesign.space6,
-                horizontalPadding,
-                BauhausDesign.space8,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'BANK DETAILS',
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Center(
+              heightFactor: 1,
+              child: Text(
+                _isOrganizationScope ? 'ORG // PAY' : 'NDIS // PAY',
+                style: t.mono(
+                  size: 10.5,
+                  weight: FontWeight.w800,
+                  color: t.onPrimary,
+                  letterSpacing: 0.8,
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeroSection(context),
-                  const SizedBox(height: BauhausDesign.space6),
-                  isWide
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          _buildTelemetryStrip(),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 980;
+                final horizontalPadding = constraints.maxWidth >= 1280
+                    ? 28.0
+                    : 14.0;
+
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    16,
+                    horizontalPadding,
+                    24,
+                  ),
+                  child: isWide
                       ? Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              flex: 7,
-                              child: _buildFormSection(context, state),
-                            ),
-                            const SizedBox(width: BauhausDesign.space6),
+                            Expanded(flex: 7, child: _buildFormPanel(state)),
+                            const SizedBox(width: 16),
                             Expanded(
                               flex: 5,
                               child: AnimatedBuilder(
                                 animation: detailsListenable,
-                                builder: (context, _) {
-                                  return _buildSummarySection(context);
-                                },
+                                builder: (context, _) => Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _buildSummaryPanel(),
+                                    const SizedBox(height: 12),
+                                    _buildNoticePanel(),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
                         )
                       : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _buildFormSection(context, state),
-                            const SizedBox(height: BauhausDesign.space6),
+                            _buildFormPanel(state),
+                            const SizedBox(height: 12),
                             AnimatedBuilder(
                               animation: detailsListenable,
-                              builder: (context, _) {
-                                return _buildSummarySection(context);
-                              },
+                              builder: (context, _) => _buildSummaryPanel(),
                             ),
+                            const SizedBox(height: 12),
+                            _buildNoticePanel(),
                           ],
                         ),
-                ],
-              ),
-            );
-          },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: TerminalBottomActionBar(
+        child: TerminalActionButton(
+          label: 'SAVE BANK DETAILS',
+          icon: Icons.save_outlined,
+          isLoading: state.isLoading,
+          onPressed: state.isLoading
+              ? null
+              : () => _showSaveConfirmation(context),
         ),
       ),
     );
   }
 
-  Widget _buildHeroSection(BuildContext context) {
+  Widget _buildTelemetryStrip() {
     return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
+        color: t.primaryContainer,
+        border: Border(bottom: BorderSide(color: t.line, width: 1)),
       ),
+      child: Row(
+        children: [
+          Icon(Icons.lock_outline, size: 15, color: t.onPrimaryContainer),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              '256-BIT ENCRYPTED',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w800,
+                color: t.onPrimaryContainer,
+                letterSpacing: 0.9,
+              ),
+            ),
+          ),
+          Text(
+            'TLS 1.3',
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w700,
+              color: t.onPrimaryContainer.withValues(alpha: 0.8),
+              letterSpacing: 0.8,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormPanel(BankDetailsState state) {
+    final errorMessage = state.errorMessage?.trim();
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(14),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Container(
-                  color: TerminalTheme.primary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space5,
-                    vertical: BauhausDesign.space5,
-                  ),
-                  child: Text(
-                    _isOrganizationScope
-                        ? 'SET PAYOUT ACCOUNT'
-                        : 'SET MY BANK ACCOUNT',
-                    style: TerminalTheme.textTheme(context).titleMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.surface,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.1,
-                        ),
+                child: Text(
+                  _isOrganizationScope
+                      ? '01 // ORG PAYOUT ACCOUNT'
+                      : '01 // PAYOUT ACCOUNT',
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.8,
                   ),
                 ),
               ),
-              Container(
-                width: 76,
-                height: 76,
-                color: TerminalTheme.accent,
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.account_balance,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 32,
+              Text(
+                'AUD',
+                style: t.mono(
+                  size: 10.5,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.8,
                 ),
               ),
             ],
           ),
-          Container(height: 2, color: Theme.of(context).colorScheme.outline),
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.surface,
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            child: Text(
-              _isOrganizationScope
-                  ? 'This organization account appears on invoices and is used for payout exports.'
-                  : 'This personal account is used for your payroll and reimbursement payouts.',
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-                height: 1.45,
-              ),
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 14),
+          _buildLabeledField(
+            label: 'BANK NAME',
+            controller: bankNameController,
+            hintText: 'e.g., Commonwealth Bank',
+            prefixIcon: Icon(
+              Icons.account_balance_outlined,
+              size: 18,
+              color: t.muted,
             ),
           ),
+          const SizedBox(height: 14),
+          _buildLabeledField(
+            label: 'ACCOUNT NAME',
+            controller: accountNameController,
+            hintText: 'Full name as shown on account',
+            prefixIcon: Icon(Icons.person_outline, size: 18, color: t.muted),
+          ),
+          const SizedBox(height: 14),
+          _buildLabeledField(
+            label: 'BSB',
+            controller: bsbController,
+            hintText: '000-000',
+            keyboardType: TextInputType.number,
+            prefixIcon: Icon(Icons.tag, size: 18, color: t.muted),
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+              _BSBFormatter(),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _buildLabeledField(
+            label: 'ACCOUNT NUMBER',
+            controller: accountNumberController,
+            hintText: '6–10 digits',
+            keyboardType: TextInputType.number,
+            prefixIcon: Icon(Icons.numbers, size: 18, color: t.muted),
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
+          ),
+          if (errorMessage != null && errorMessage.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            TerminalNoticeBanner(
+              label: 'ERROR',
+              message: errorMessage,
+              isError: true,
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildFormSection(BuildContext context, BankDetailsState state) {
-    final errorMessage = state.errorMessage?.trim();
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
+  Widget _buildLabeledField({
+    required String label,
+    required TextEditingController controller,
+    required String hintText,
+    Widget? prefixIcon,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: t.mono(
+            size: 10.5,
+            weight: FontWeight.w700,
+            color: t.muted,
+            letterSpacing: 0.7,
+          ),
         ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.onSurface,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space5,
-              vertical: BauhausDesign.space4,
-            ),
-            child: Text(
-              'ACCOUNT INPUTS',
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.surface,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildFieldBlock(
-                  context: context,
-                  controller: bankNameController,
-                  label: 'Bank Name',
-                  hint: 'e.g., Commonwealth Bank',
-                  icon: Icons.account_balance_outlined,
-                  labelColor: TerminalTheme.accent,
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                _buildFieldBlock(
-                  context: context,
-                  controller: accountNameController,
-                  label: 'Account Name',
-                  hint: 'Full name as shown on account',
-                  icon: Icons.person_outline,
-                  labelColor: TerminalTheme.secondary,
-                  darkLabel: true,
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                _buildFieldBlock(
-                  context: context,
-                  controller: bsbController,
-                  label: 'BSB',
-                  hint: '000-000',
-                  icon: Icons.tag,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(6),
-                    _BSBFormatter(),
-                  ],
-                  labelColor: TerminalTheme.primary,
-                  darkLabel: true,
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                _buildFieldBlock(
-                  context: context,
-                  controller: accountNumberController,
-                  label: 'Account Number',
-                  hint: '6-10 digits',
-                  icon: Icons.numbers,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(10),
-                  ],
-                  labelColor: Theme.of(context).colorScheme.surfaceContainer,
-                ),
-                const SizedBox(height: BauhausDesign.space5),
-                _buildFormatRules(context),
-                const SizedBox(height: BauhausDesign.space6),
-                SizedBox(
-                  width: double.infinity,
-                  child: BauhausActionButton(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => _showSaveConfirmation(context),
-                    text: 'Save Bank Details',
-                    icon: Icons.save_outlined,
-                    variant: BauhausActionVariant.primary,
-                    isLoading: state.isLoading,
-                  ),
-                ),
-                if (errorMessage != null && errorMessage.isNotEmpty) ...[
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildInlineError(context, errorMessage),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
+        const SizedBox(height: 6),
+        BauhausTextField(
+          controller: controller,
+          hintText: hintText,
+          prefixIcon: prefixIcon,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+        ),
+      ],
     );
   }
 
-  Widget _buildSummarySection(BuildContext context) {
+  Widget _buildSummaryPanel() {
     final bankName = bankNameController.text.trim();
     final accountName = accountNameController.text.trim();
     final bsb = bsbController.text.trim();
@@ -364,281 +360,99 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
       hasBsb,
       hasAccountNumber,
     ].where((v) => v).length;
+    final allReady = completed == 4;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: Column(
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      stripeColor: allReady ? t.lime : t.orange,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      color: TerminalTheme.accent,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space4,
-                        vertical: BauhausDesign.space3,
-                      ),
-                      child: Text(
-                        _isOrganizationScope
-                            ? 'LIVE ORG SUMMARY'
-                            : 'LIVE PERSONAL SUMMARY',
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w900,
-                            ),
-                      ),
-                    ),
-                  ),
-                  Container(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: BauhausDesign.space4,
-                      vertical: BauhausDesign.space3,
-                    ),
-                    child: Text(
-                      '$completed/4',
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.surface,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                height: 2,
-                color: Theme.of(context).colorScheme.outline,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                child: Column(
-                  children: [
-                    _buildSummaryRow(
-                      context,
-                      label: 'Bank',
-                      value: hasBankName ? bankName : 'Not set',
-                    ),
-                    const SizedBox(height: BauhausDesign.space3),
-                    _buildSummaryRow(
-                      context,
-                      label: 'Account Name',
-                      value: hasAccountName ? accountName : 'Not set',
-                    ),
-                    const SizedBox(height: BauhausDesign.space3),
-                    _buildSummaryRow(
-                      context,
-                      label: 'BSB',
-                      value: hasBsb ? bsb : 'Format required',
-                    ),
-                    const SizedBox(height: BauhausDesign.space3),
-                    _buildSummaryRow(
-                      context,
-                      label: 'Account',
-                      value: hasAccountNumber
-                          ? _maskAccountNumber(accountNumber)
-                          : 'Format required',
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space5),
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                color: TerminalTheme.secondary,
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.lock_outline,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.surface,
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
               Expanded(
                 child: Text(
-                  'Credentials are encrypted before transmission and stored securely. '
-                  'Only masked account details are shown in this UI.',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                        height: 1.45,
-                      ),
+                  _isOrganizationScope
+                      ? '02 // LIVE ORG SUMMARY'
+                      : '02 // LIVE SUMMARY',
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.8,
+                  ),
                 ),
+              ),
+              TerminalStatusChip(
+                label: '$completed/4',
+                color: allReady ? t.lime : t.orange,
+                filled: true,
+                fontSize: 9.5,
               ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFieldBlock({
-    required BuildContext context,
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    required String hint,
-    required Color labelColor,
-    bool darkLabel = false,
-    TextInputType? keyboardType,
-    List<TextInputFormatter>? inputFormatters,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: labelColor,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildSummaryRow(
+            'BANK',
+            hasBankName ? bankName : 'NOT SET',
+            hasBankName,
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: BauhausDesign.space3,
-            vertical: BauhausDesign.space2,
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildSummaryRow(
+            'ACCOUNT NAME',
+            hasAccountName ? accountName : 'NOT SET',
+            hasAccountName,
           ),
-          child: Text(
-            label.toUpperCase(),
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: darkLabel
-                  ? Theme.of(context).colorScheme.surface
-                  : Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.7,
-            ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildSummaryRow('BSB', hasBsb ? bsb : 'XXX-XXX REQ', hasBsb),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildSummaryRow(
+            'ACCOUNT',
+            hasAccountNumber
+                ? _maskAccountNumber(accountNumber)
+                : '6–10 DIGITS REQ',
+            hasAccountNumber,
           ),
-        ),
-        const SizedBox(height: BauhausDesign.space2),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: TextFormField(
-            controller: controller,
-            keyboardType: keyboardType,
-            inputFormatters: inputFormatters,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TerminalTheme.textTheme(context).bodyMedium
-                  ?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-              prefixIcon: Container(
-                margin: const EdgeInsets.all(BauhausDesign.space2),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1.5,
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 20,
-                ),
-              ),
-              filled: true,
-              fillColor: Theme.of(context).colorScheme.surface,
-              border: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space4,
-                vertical: BauhausDesign.space4,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSummaryRow(
-    BuildContext context, {
-    required String label,
-    required String value,
-  }) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.5,
-        ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildSummaryRow(String label, String value, bool valid) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
-          Container(
-            width: 120,
-            color: Theme.of(context).colorScheme.surface,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space3,
-            ),
+          Container(width: 6, height: 6, color: valid ? t.lime : t.line),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 104,
             child: Text(
               label,
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w900,
+              style: t.mono(
+                size: 10,
+                weight: FontWeight.w700,
+                color: t.muted,
+                letterSpacing: 0.6,
               ),
             ),
           ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space3,
-                vertical: BauhausDesign.space3,
-              ),
-              child: Text(
-                value,
-                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t
+                  .mono(
+                    size: 11.5,
+                    weight: FontWeight.w700,
+                    color: valid ? t.text : t.muted,
+                  )
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ),
         ],
@@ -646,77 +460,26 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
     );
   }
 
-  Widget _buildFormatRules(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-      ),
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+  Widget _buildNoticePanel() {
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline,
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 20,
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'REQUIREMENTS',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.5,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space1),
-                Text(
-                  '• BSB: exactly 6 digits (XXX-XXX format is auto-applied)\n'
-                  '• Account: 6 to 10 digits\n'
-                  '• Check details carefully—wrong info delays payouts.',
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                        height: 1.4,
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInlineError(BuildContext context, String message) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: TerminalTheme.error.withValues(alpha: 0.1),
-        border: Border.all(color: TerminalTheme.error, width: 2),
-      ),
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline, color: TerminalTheme.error),
-          const SizedBox(width: BauhausDesign.space2),
+          Icon(Icons.info_outline, size: 18, color: t.lime),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              message,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: TerminalTheme.error,
-                fontWeight: FontWeight.w700,
+              _isOrganizationScope
+                  ? 'This organization account appears on invoices and payout exports. BSB requires 6 digits (auto-formatted XXX-XXX) and account number requires 6–10 digits. Only masked details are shown in this UI.'
+                  : 'Used for payroll and reimbursement payouts. BSB requires 6 digits (auto-formatted XXX-XXX) and account number requires 6–10 digits. Credentials are encrypted before transmission and masked in this UI.',
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w500,
+                color: t.muted,
+                height: 1.45,
               ),
             ),
           ),
@@ -733,23 +496,86 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
     final displayBank = bankName.isNotEmpty ? bankName : 'Bank details';
     final displayBsb = bsb.isNotEmpty ? bsb : '—';
 
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) {
-        return ConfirmationAlertDialog(
-          title: 'Confirm save',
-          content:
-              '$displayBank\nAccount: $maskedAcc\nBSB: $displayBsb\n\nProceed to save these details?',
-          confirmText: 'Save',
-          cancelText: 'Cancel',
-          confirmColor: TerminalTheme.primary,
-          confirmAction: () {
-            Navigator.of(dialogContext).pop();
-            _handleSaveWithAlerts(context);
-          },
+        return BauhausDialog(
+          tone: BauhausDialogTone.primary,
+          icon: Icons.account_balance_outlined,
+          title: const Text('CONFIRM SAVE'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                displayBank.toUpperCase(),
+                style: t.display(
+                  size: 15,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _dialogKvRow('BSB', displayBsb),
+              const SizedBox(height: 6),
+              _dialogKvRow('ACCOUNT', maskedAcc),
+              const SizedBox(height: 12),
+              Text(
+                'Proceed to save these payout details?',
+                style: t.mono(
+                  size: 11.5,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TerminalActionButton(
+              label: 'CANCEL',
+              outlined: true,
+              expand: false,
+              height: 40,
+              onPressed: () => Navigator.of(dialogContext).pop(),
+            ),
+            TerminalActionButton(
+              label: 'SAVE',
+              expand: false,
+              height: 40,
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _handleSaveWithAlerts(context);
+              },
+            ),
+          ],
         );
       },
+    );
+  }
+
+  Widget _dialogKvRow(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: t.mono(size: 10, weight: FontWeight.w700, color: t.muted),
+          ),
+          const Spacer(),
+          Text(
+            value,
+            style: t
+                .mono(size: 12, weight: FontWeight.w800, color: t.text)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ],
+      ),
     );
   }
 
@@ -773,7 +599,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
         title: 'Save failed',
         message:
             '${currentState.errorMessage}\nYour changes are saved locally.',
-        backgroundColor: TerminalTheme.error,
+        backgroundColor: t.error,
       );
     } else {
       final maskedAcc = _maskAccountNumber(currentState.accountNumber);
@@ -789,7 +615,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
             ? 'Organization bank details saved'
             : 'Bank details saved',
         message: '$displayBank • Account $maskedAcc • BSB $displayBsb',
-        backgroundColor: TerminalTheme.success,
+        backgroundColor: t.lime,
       );
     }
   }
@@ -826,10 +652,9 @@ class _BSBFormatter extends TextInputFormatter {
   }
 }
 
-
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
-/// [BankDetailsView] so the screen and anything it opens (dialogs, sheets) render in
-/// the terminal palette.
+/// [BankDetailsView] so the screen and anything it opens (dialogs, sheets)
+/// render in the terminal palette.
 class BankDetailsView extends StatelessWidget {
   final BankDetailsScope scope;
 

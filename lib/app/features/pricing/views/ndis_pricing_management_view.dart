@@ -1,32 +1,32 @@
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
 import 'package:carenest/app/features/invoice/models/ndis_matcher.dart';
-import 'package:carenest/app/shared/utils/logging.dart';
-import 'package:carenest/backend/api_method.dart';
-import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:carenest/app/features/invoice/presentation/widgets/price_prompt_dialog.dart';
-import 'package:carenest/app/features/pricing/views/pricing_configuration_view.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/pricing/views/pricing_configuration_view.dart';
+import 'package:carenest/app/shared/utils/logging.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// NDIS Pricing Management View for the Pricing Management Dashboard
-/// Allows users to view, search, and manage custom pricing for NDIS items
+/// NDIS Pricing Management View — Dark Kinetic Terminal catalogue with
+/// National / Remote / Very Remote tabular cap grids and dual client + org
+/// custom `$` override controls.
 class NdisPricingManagementView extends ConsumerStatefulWidget {
   final String? organizationId;
   final String? adminEmail;
   final String? organizationName;
 
-  /// Optional client ID. When provided, saving custom pricing will be
-  /// applied specifically to this client rather than organization-wide.
+  /// Optional client ID. When provided, saving custom pricing defaults to this
+  /// client while also letting admins toggle to the organisation override level.
   final String? clientId;
 
   const NdisPricingManagementView({
@@ -44,9 +44,12 @@ class NdisPricingManagementView extends ConsumerStatefulWidget {
 
 class _NdisPricingManagementViewState
     extends ConsumerState<NdisPricingManagementView> {
-  static const Color _accentRed = TerminalTheme.error;
-  static const Color _accentBlue = BauhausDesign.primaryBlue;
-  static const Color _accentYellow = Color(0xFFF5D000);
+  static const List<String> _catalogueCategories = [
+    'CORE',
+    'CAPACITY',
+    'CAPITAL',
+    'SIL',
+  ];
 
   late final NDISMatcher _ndisMatcher;
   late final ApiMethod _apiMethod;
@@ -58,24 +61,27 @@ class _NdisPricingManagementViewState
   final Map<String, Map<String, dynamic>> _pricingData = {};
   bool _isLoading = true;
   String _searchQuery = '';
-  String _userState = 'NSW'; // Default state
+  String _userState = 'NSW';
   String? _organizationState;
   double? _fallbackBaseRate;
+
+  String?
+  _selectedCategory; // null = All categories, else CORE/CAPACITY/CAPITAL/SIL
   String _selectedFilter =
-      'All'; // Filter options: All, Custom Pricing, Standard Pricing, High Intensity
-  String _selectedStateFilter =
-      'All'; // State filter options: All, NSW, VIC, QLD, WA, SA, TAS, ACT, NT
+      'All'; // All, Custom Pricing, Standard Pricing, High Intensity
+  String _selectedStateFilter = 'All'; // All, National, Remote, Very Remote
 
   String? get _clientId {
     final id = widget.clientId?.trim();
     return id == null || id.isEmpty ? null : id;
   }
 
-  // Price override controls
+  // Price override controls (supports both client & organisation override scopes)
   final Map<String, TextEditingController> _priceControllers = {};
   final Map<String, bool> _showPriceOverride = {};
   final Map<String, bool> _isCustomPriceEnabled = {};
   final Map<String, bool> _isSavingPrice = {};
+  final Map<String, bool> _overrideClientScope = {};
   final Map<String, PriceRegion?> _selectedRegion = {};
 
   @override
@@ -91,18 +97,17 @@ class _NdisPricingManagementViewState
   @override
   void dispose() {
     _searchController.dispose();
-    // Dispose all price controllers
     for (final controller in _priceControllers.values) {
       controller.dispose();
     }
     super.dispose();
   }
 
-  /// Initialize user state from preferences
   Future<void> _initializeUserState() async {
     await _sharedPrefs.init();
     final state = _sharedPrefs.getString('userState') ?? 'NSW';
     final normalized = _normalizeStateCode(state) ?? 'NSW';
+    if (!mounted) return;
     setState(() {
       _userState = normalized;
     });
@@ -218,7 +223,6 @@ class _NdisPricingManagementViewState
     }
   }
 
-  /// Load NDIS items and their pricing data
   Future<void> _loadNdisItems() async {
     try {
       setState(() {
@@ -226,12 +230,12 @@ class _NdisPricingManagementViewState
       });
 
       await _ndisMatcher.loadItems();
+      if (!mounted) return;
       setState(() {
         _allNdisItems = _ndisMatcher.items;
         _filteredNdisItems = _allNdisItems;
       });
 
-      // Load pricing data for all items
       await _loadPricingData();
 
       if (mounted) {
@@ -257,13 +261,10 @@ class _NdisPricingManagementViewState
     }
   }
 
-  /// Load pricing data for all NDIS items using bulk lookup
   Future<void> _loadPricingData() async {
     if (widget.organizationId == null) return;
 
     try {
-      // Load organization fallback base rate once for display when item-level
-      // custom pricing does not exist.
       final fallbackRate = await _apiMethod.getFallbackBaseRate(
         widget.organizationId!,
       );
@@ -275,13 +276,11 @@ class _NdisPricingManagementViewState
         });
       }
 
-      // Get all item numbers for bulk lookup
       final allItemNumbers = _allNdisItems
           .map((item) => item.itemNumber)
           .toList();
       log.info("Loading pricing data for ${allItemNumbers.length} items");
 
-      // Use bulk pricing lookup to get all custom pricing data at once
       final bulkPricingData = await _apiMethod.getBulkPricingLookup(
         widget.organizationId!,
         allItemNumbers,
@@ -292,31 +291,26 @@ class _NdisPricingManagementViewState
         "Bulk pricing data received: ${bulkPricingData?.keys.length ?? 0} items with custom pricing",
       );
 
-      // Initialize pricing data with custom pricing for all items
-      if (bulkPricingData != null && bulkPricingData.isNotEmpty) {
-        for (final itemNumber in bulkPricingData.keys) {
-          final customPricingData = bulkPricingData[itemNumber];
-          if (customPricingData != null && mounted) {
-            setState(() {
+      if (bulkPricingData != null && bulkPricingData.isNotEmpty && mounted) {
+        setState(() {
+          for (final itemNumber in bulkPricingData.keys) {
+            final customPricingData = bulkPricingData[itemNumber];
+            if (customPricingData != null) {
               _pricingData[itemNumber] = {
                 'customPricing': customPricingData,
-                'supportItem': null, // Will be loaded when needed
+                'supportItem': null,
               };
-            });
-            log.fine(
-              "Loaded custom pricing for item $itemNumber: ${customPricingData['price']}",
-            );
+            }
           }
-        }
+        });
       } else {
         log.info(
           "No custom pricing data found for organization ${widget.organizationId}",
         );
       }
 
-      // Load support item details for the first 50 items to start with
       for (final item in _allNdisItems.take(50)) {
-        if (!mounted) break; // Exit early if widget is disposed
+        if (!mounted) break;
 
         final supportItemDetails = await _apiMethod.getSupportItemDetails(
           item.itemNumber,
@@ -336,15 +330,6 @@ class _NdisPricingManagementViewState
     }
   }
 
-  bool _isFallbackSource(String? source) {
-    if (source == null) return false;
-    final normalized = source.toLowerCase().trim();
-    return normalized == 'base-rate' ||
-        normalized == 'fallback-base-rate' ||
-        normalized == 'fallback' ||
-        normalized == 'ndis_default';
-  }
-
   double? _toPositiveDouble(dynamic value) {
     if (value is num && value > 0) return value.toDouble();
     if (value is String) {
@@ -361,18 +346,26 @@ class _NdisPricingManagementViewState
     return (_scopedOverride(lookup) ?? _scopedOverrideOrOrg(lookup)) != null;
   }
 
-  Map<String, dynamic>? _scopedOverride(dynamic lookup) {
+  bool _isClientSpecificOverride(Map<String, dynamic>? pricingData) {
+    final lookup = pricingData?['customPricing'];
+    final client = _scopedOverride(lookup);
+    return client != null && client['clientSpecific'] == true;
+  }
+
+  Map<String, dynamic>? _scopedOverride(dynamic lookup, {String? clientId}) {
     if (lookup is! Map) return null;
+    final targetClient = clientId ?? _clientId;
     final value = Map<String, dynamic>.from(lookup);
     final savedClient = value['clientId']?.toString();
     if (savedClient != null && savedClient.isNotEmpty) {
-      if (savedClient != _clientId) return null;
+      if (savedClient != targetClient) return null;
       value['clientSpecific'] = true;
     }
     if (value['organizationId'] != null &&
-        value['organizationId'].toString() != widget.organizationId)
+        value['organizationId'].toString() != widget.organizationId) {
       return null;
-    return scopedPricing(value, clientId: _clientId);
+    }
+    return scopedPricing(value, clientId: targetClient);
   }
 
   /// Org-scope view of a saved record for display fallback (invoice charges
@@ -381,8 +374,9 @@ class _NdisPricingManagementViewState
     if (lookup is! Map) return null;
     final value = Map<String, dynamic>.from(lookup);
     if (value['organizationId'] != null &&
-        value['organizationId'].toString() != widget.organizationId)
+        value['organizationId'].toString() != widget.organizationId) {
       return null;
+    }
     return scopedPricing(value, clientId: null);
   }
 
@@ -407,7 +401,27 @@ class _NdisPricingManagementViewState
     return null;
   }
 
-  /// Filter NDIS items based on search query and filter type
+  bool _matchesCategory(NDISItem item, String category) {
+    switch (category) {
+      case 'CORE':
+        return item.generalCategory == 'Core Supports';
+      case 'CAPACITY':
+        return item.generalCategory == 'Capacity-Building Supports';
+      case 'CAPITAL':
+        return item.generalCategory == 'Capital Supports';
+      case 'SIL':
+        final lowerName = item.itemName.toLowerCase();
+        final lowerCat = item.supportCategoryName.toLowerCase();
+        return item.registrationGroupNumber == '0115' ||
+            item.irregularSILSupports?.toLowerCase() == 'yes' ||
+            lowerName.contains('supported independent living') ||
+            RegExp(r'\bsil\b').hasMatch(lowerName) ||
+            lowerCat.contains('supported independent living');
+      default:
+        return true;
+    }
+  }
+
   void _filterNdisItems(String query) {
     setState(() {
       _searchQuery = query;
@@ -415,11 +429,15 @@ class _NdisPricingManagementViewState
     });
   }
 
-  /// Apply search and filter criteria
   void _applyFilters() {
-    List<NDISItem> filtered = _allNdisItems;
+    var filtered = _allNdisItems;
 
-    // Apply search filter
+    if (_selectedCategory != null) {
+      filtered = filtered
+          .where((item) => _matchesCategory(item, _selectedCategory!))
+          .toList();
+    }
+
     if (_searchQuery.isNotEmpty) {
       final lowerQuery = _searchQuery.toLowerCase();
       filtered = filtered.where((item) {
@@ -428,43 +446,18 @@ class _NdisPricingManagementViewState
       }).toList();
     }
 
-    // Apply pricing filter
     if (_selectedFilter != 'All') {
-      log.info("Applying pricing filter: $_selectedFilter");
-
       filtered = filtered.where((item) {
-        // Handle High Intensity filter
         if (_selectedFilter == 'High Intensity') {
           return _isHighIntensityItem(item);
         }
-
-        final pricingData = _pricingData[item.itemNumber];
-
-        // Check if item has actual custom pricing (not just base rate pricing)
-        final hasCustomPricing = _hasItemLevelCustomPricing(pricingData);
-
-        // Debug logging for first few items
-        if (filtered.indexOf(item) < 5) {
-          log.info(
-            "Item ${item.itemNumber}: hasCustomPricing=$hasCustomPricing, pricingData=${pricingData != null ? 'exists' : 'null'}",
-          );
-          if (pricingData != null && pricingData['customPricing'] != null) {
-            final customPricing = pricingData['customPricing'];
-            log.info(
-              "  customPricing source: ${customPricing['source']}, price: ${customPricing['price']}, shouldInclude: ${_selectedFilter == 'Custom Pricing' ? hasCustomPricing : !hasCustomPricing}",
-            );
-          }
-        }
-
-        final shouldInclude = _selectedFilter == 'Custom Pricing'
+        final hasCustomPricing = _hasItemLevelCustomPricing(
+          _pricingData[item.itemNumber],
+        );
+        return _selectedFilter == 'Custom Pricing'
             ? hasCustomPricing
             : !hasCustomPricing;
-        return shouldInclude;
       }).toList();
-
-      log.info(
-        "After pricing filter: ${filtered.length} items (filter: $_selectedFilter)",
-      );
     }
 
     if (_selectedStateFilter != 'All') {
@@ -482,19 +475,16 @@ class _NdisPricingManagementViewState
       _filteredNdisItems = filtered;
     });
 
-    // Load support item details for newly filtered items if needed
     _loadSupportItemDetailsForFilteredItems();
   }
 
-  /// Load support item details for filtered items that don't have them yet
   Future<void> _loadSupportItemDetailsForFilteredItems() async {
     if (widget.organizationId == null) return;
 
     try {
       for (final item in _filteredNdisItems.take(50)) {
-        if (!mounted) break; // Exit early if widget is disposed
+        if (!mounted) break;
 
-        // Only load if we don't already have support item details
         if (_pricingData[item.itemNumber]?['supportItem'] == null) {
           final supportItemDetails = await _apiMethod.getSupportItemDetails(
             item.itemNumber,
@@ -515,21 +505,15 @@ class _NdisPricingManagementViewState
     }
   }
 
-  /// Get standard NDIS cap for an item (metadata only; not used as rate)
   double _getStandardPrice(NDISItem item) {
     final price = _regionalCap(
       item,
       _selectedRegion[item.itemNumber] ?? PriceRegion.national,
     );
     if (price != null && price > 0) return price;
-
-    // No standard price for selected state or missing support item details
-    // Return 0.0 to avoid silent use of a dummy $30 rate
     return 0.0;
   }
 
-  /// Get current billable price (custom only) for an item.
-  ///
   /// Display follows invoice precedence (client record, then org record) so
   /// the shown rate matches what invoicing charges. Save paths stay
   /// scope-strict via [_scopedOverride].
@@ -546,7 +530,6 @@ class _NdisPricingManagementViewState
       }
     }
 
-    // Fallback to organization-level base rate when configured.
     if (_fallbackBaseRate != null && _fallbackBaseRate! > 0) {
       return _fallbackBaseRate!;
     }
@@ -554,9 +537,6 @@ class _NdisPricingManagementViewState
     return 50.0;
   }
 
-  /// Resolve a national NDIS cap from old or new catalogue shapes.
-  /// New format stores scalar `national` / `remote` / `veryRemote` values;
-  /// old documents store per-state maps. National always wins.
   double? _resolveNationalPrice(dynamic capValue) {
     final scalar = _toPositiveDouble(capValue);
     if (scalar != null) return scalar;
@@ -574,7 +554,6 @@ class _NdisPricingManagementViewState
   }
 
   double? _resolveStatePrice(dynamic capValue, String targetState) {
-    // National cap is the single source of truth (2026-27 format).
     final national = _resolveNationalPrice(capValue);
     if (national != null) return national;
     if (capValue is Map) {
@@ -615,33 +594,6 @@ class _NdisPricingManagementViewState
   double? _regionalCap(NDISItem item, PriceRegion region) =>
       regionalPricingCap(item, region, caps: _extractPriceCapsContainer(item));
 
-  Map<PriceRegion, double?> _getRegionalPrices(NDISItem item) {
-    return item.regionalPrices;
-  }
-
-  PriceRegion? _stateToPriceRegion(String stateCode) {
-    switch (_normalizeStateCode(stateCode)) {
-      case 'ACT':
-        return PriceRegion.act;
-      case 'NSW':
-        return PriceRegion.nsw;
-      case 'NT':
-        return PriceRegion.nt;
-      case 'QLD':
-        return PriceRegion.qld;
-      case 'SA':
-        return PriceRegion.sa;
-      case 'TAS':
-        return PriceRegion.tas;
-      case 'VIC':
-        return PriceRegion.vic;
-      case 'WA':
-        return PriceRegion.wa;
-      default:
-        return null;
-    }
-  }
-
   double? _normalizeRegionalValue(double? value) {
     if (value == null || value <= 0) return null;
     return value;
@@ -652,8 +604,7 @@ class _NdisPricingManagementViewState
     String targetState,
     bool isHighIntensity,
   ) {
-    final regionalPrices = _getRegionalPrices(item);
-    // NDIS publishes National / Remote / Very Remote caps only (2026-27).
+    final regionalPrices = item.regionalPrices;
     final nationalPrice = _normalizeRegionalValue(
       regionalPrices[PriceRegion.national],
     );
@@ -664,15 +615,12 @@ class _NdisPricingManagementViewState
       regionalPrices[PriceRegion.veryRemote],
     );
 
-    final selectedPrice = nationalPrice;
-    const selectedLabel = 'STD';
-
     return {
-      'price': selectedPrice,
+      'price': nationalPrice,
       'state': 'National',
-      'label': selectedLabel,
+      'label': 'STD',
       'standardPrice': nationalPrice,
-      'highIntensityPrice': isHighIntensity ? selectedPrice : null,
+      'highIntensityPrice': isHighIntensity ? nationalPrice : null,
       'remotePrice': remotePrice,
       'veryRemotePrice': veryRemotePrice,
       'isHighIntensity': isHighIntensity,
@@ -689,20 +637,12 @@ class _NdisPricingManagementViewState
     if (pricingData == null) return null;
 
     bool hasUsableCapData(Map<String, dynamic> caps) {
-      // National cap is the single source of truth (2026-27 format).
-      if (_resolveNationalPrice(caps['national']) != null) {
-        return true;
-      }
-      if (_resolveNationalPrice(caps['remote']) != null) {
-        return true;
-      }
-      if (_resolveNationalPrice(caps['veryRemote']) != null) {
-        return true;
-      }
+      if (_resolveNationalPrice(caps['national']) != null) return true;
+      if (_resolveNationalPrice(caps['remote']) != null) return true;
+      if (_resolveNationalPrice(caps['veryRemote']) != null) return true;
       final targetState = _getTargetPricingState();
-      if (_resolveStatePrice(caps['standard'], targetState) != null) {
+      if (_resolveStatePrice(caps['standard'], targetState) != null)
         return true;
-      }
       if (_resolveStatePrice(
             caps['highIntensity'] ?? caps['high_intensity'],
             targetState,
@@ -713,12 +653,8 @@ class _NdisPricingManagementViewState
       if (_resolveStatePrice(caps['maxByState'], targetState) != null) {
         return true;
       }
-      if (_resolveStatePrice(caps['P01'], targetState) != null) {
-        return true;
-      }
-      if (_resolveStatePrice(caps['P02'], targetState) != null) {
-        return true;
-      }
+      if (_resolveStatePrice(caps['P01'], targetState) != null) return true;
+      if (_resolveStatePrice(caps['P02'], targetState) != null) return true;
       return _resolveLabelledCaps(caps['labelled'], targetState).isNotEmpty;
     }
 
@@ -747,13 +683,6 @@ class _NdisPricingManagementViewState
     return null;
   }
 
-  /// Resolve the primary NDIS cap (National / Remote / Very Remote, 2026-27).
-  ///
-  /// Selection priority:
-  /// - national cap (single source of truth)
-  /// - remote cap for high-intensity items
-  /// - legacy per-state maps (old catalogue documents)
-  /// - labelled remote loadings (P01/P02)
   Map<String, dynamic>? _getNdisMaxCapInfo(NDISItem item) {
     final targetState = _getTargetPricingState();
     final isHighIntensity = _isHighIntensityItem(item);
@@ -772,14 +701,13 @@ class _NdisPricingManagementViewState
     if (nationalPrice != null ||
         remotePrice != null ||
         priceCaps['veryRemote'] != null) {
-      final selected = nationalPrice;
       final regionalFallback = _resolveCapInfoFromRegionalPrices(
         item,
         targetState,
         isHighIntensity,
       );
       return {
-        'price': selected,
+        'price': nationalPrice,
         'state': 'National',
         'label': isHighIntensity ? 'REMOTE' : 'STD',
         'standardPrice': nationalPrice,
@@ -880,29 +808,31 @@ class _NdisPricingManagementViewState
     };
   }
 
-  /// Check if an NDIS item is high intensity
   bool _isHighIntensityItem(NDISItem item) {
     return isHighIntensityPricingItem(item);
   }
 
-  /// Toggle price override section for an item
-  void _togglePriceOverride(String itemNumber) {
+  String? _effectiveSaveClientId(String itemNumber) {
+    final parentClient = _clientId;
+    if (parentClient == null) return null;
+    final useClient = _overrideClientScope[itemNumber] ?? true;
+    return useClient ? parentClient : null;
+  }
+
+  void _togglePriceOverride(NDISItem item) {
+    final itemNumber = item.itemNumber;
     setState(() {
       _showPriceOverride[itemNumber] =
           !(_showPriceOverride[itemNumber] ?? false);
       if (_showPriceOverride[itemNumber] == true) {
-        // Initialize controller with current price
-        final item = _filteredNdisItems.firstWhere(
-          (item) => item.itemNumber == itemNumber,
-        );
-        // Default the region picker to the saved override's region,
-        // falling back to national so save never fails on untouched picker.
+        _overrideClientScope[itemNumber] = _clientId != null;
         final savedCustom = _pricingData[itemNumber]?['customPricing'] as Map?;
         final savedRegion = savedCustom?['region'];
         _selectedRegion[itemNumber] = savedRegion != null
             ? pricingRegion(savedRegion)
             : PriceRegion.national;
         final current = _getCurrentPrice(item);
+        _priceControllers[itemNumber]?.dispose();
         _priceControllers[itemNumber] = TextEditingController(
           text: current > 0 ? current.toStringAsFixed(2) : '',
         );
@@ -910,7 +840,6 @@ class _NdisPricingManagementViewState
           _pricingData[itemNumber],
         );
       } else {
-        // Dispose controller
         _priceControllers[itemNumber]?.dispose();
         _priceControllers.remove(itemNumber);
         _isCustomPriceEnabled[itemNumber] = false;
@@ -918,7 +847,6 @@ class _NdisPricingManagementViewState
     });
   }
 
-  /// Save custom pricing for an NDIS item
   Future<void> _saveCustomPricing(NDISItem item) async {
     if (widget.organizationId == null) return;
 
@@ -941,7 +869,6 @@ class _NdisPricingManagementViewState
     });
 
     try {
-      // Resolve user email: prefer adminEmail, fallback to stored user email
       final userEmail =
           (widget.adminEmail != null && widget.adminEmail!.trim().isNotEmpty)
           ? widget.adminEmail!
@@ -952,25 +879,19 @@ class _NdisPricingManagementViewState
           AppLocalizations.of(context)!.missingUserEmail,
           isError: true,
         );
-        setState(() {
-          _isSavingPrice[item.itemNumber] = false;
-        });
         return;
       }
 
-      Map<String, dynamic> result;
-      final targetClient = _clientId;
+      final targetClient = _effectiveSaveClientId(item.itemNumber);
       final selectedRegion = _selectedRegion[item.itemNumber];
       if (selectedRegion == null) {
         _showSnackBar(
           AppLocalizations.of(context)!.pricingCapUnavailable,
           isError: true,
         );
-        setState(() {
-          _isSavingPrice[item.itemNumber] = false;
-        });
         return;
       }
+
       final selectedCap = _regionalCap(item, selectedRegion);
       if (selectedCap == null || price > selectedCap) {
         _showSnackBar(
@@ -979,28 +900,26 @@ class _NdisPricingManagementViewState
               : AppLocalizations.of(context)!.priceExceedsCap,
           isError: true,
         );
-        setState(() {
-          _isSavingPrice[item.itemNumber] = false;
-        });
         return;
       }
+
       final lookup = await _apiMethod.getPricingLookup(
         widget.organizationId!,
         item.itemNumber,
         clientId: targetClient,
       );
-      if (!mounted || lookup == null) {
+      if (!mounted) return;
+      if (lookup == null) {
         _showSnackBar(
           AppLocalizations.of(context)!.errorOccurred,
           isError: true,
         );
-        setState(() {
-          _isSavingPrice[item.itemNumber] = false;
-        });
         return;
       }
-      final existing = _scopedOverride(lookup);
+
+      final existing = _scopedOverride(lookup, clientId: targetClient);
       final pricingId = existing?['_id']?.toString();
+      Map<String, dynamic> result;
       if (targetClient != null) {
         if (pricingId != null && pricingId.isNotEmpty) {
           result = await _apiMethod.updateCustomPricing(
@@ -1047,9 +966,7 @@ class _NdisPricingManagementViewState
       if (!mounted) return;
 
       if (result['success'] == true) {
-        // Update local pricing data
         setState(() {
-          final targetClient = _clientId;
           _pricingData[item.itemNumber] = {
             ..._pricingData[item.itemNumber] ?? {},
             'customPricing': {
@@ -1057,6 +974,7 @@ class _NdisPricingManagementViewState
               'source': targetClient != null
                   ? 'client_specific'
                   : 'organization',
+              'clientSpecific': targetClient != null,
               'clientId': ?targetClient,
               'region': selectedRegion.name,
               'createdAt': DateTime.now().toIso8601String(),
@@ -1075,201 +993,40 @@ class _NdisPricingManagementViewState
       }
     } catch (e) {
       if (!mounted) return;
-
       log.severe("Failed to save custom pricing: $e");
       _showSnackBar(AppLocalizations.of(context)!.errorOccurred, isError: true);
     } finally {
-      setState(() {
-        _isSavingPrice[item.itemNumber] = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isSavingPrice[item.itemNumber] = false;
+        });
+      }
     }
   }
 
-  /// Show snackbar message
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: TerminalTheme.textTheme(
-            context,
-          ).bodyMedium?.copyWith(color: Theme.of(context).colorScheme.surface),
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
         ),
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        backgroundColor: bg,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        ),
-        margin: const EdgeInsets.all(BauhausDesign.space4),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        margin: const EdgeInsets.all(14),
         duration: const Duration(seconds: 3),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: _buildModernHeader()),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSearchAndFilters(),
-                  const SizedBox(height: 10),
-                  _buildInfoBanner(),
-                  const SizedBox(height: 10),
-                ],
-              ),
-            ),
-          ),
-          _buildItemsList(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModernHeader() {
-    return Container(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-          child: Container(
-            color: Theme.of(context).colorScheme.surface,
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 10),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 2,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'NDIS PRICING',
-                        style: TerminalTheme.textTheme(context)
-                            .headlineMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Theme.of(context).colorScheme.onSurface,
-                              letterSpacing: 0.4,
-                            ),
-                      ),
-                    ),
-                    InkWell(
-                      onTap: _openPricingSettings,
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: _accentBlue,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 2,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.settings,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.surface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Text(
-                      'PRICING ENGINE V2.1',
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
-                          ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _accentRed,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 2,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.stop_circle_outlined,
-                            size: 10,
-                            color: Theme.of(context).colorScheme.surface,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'SYSTEM ACTIVE',
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.6,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Divider(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  height: 1,
-                  thickness: 1,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Build modern header section with title and status
-
-  /// Opens the PricingConfigurationView for managing organization pricing settings.
-  ///
-  /// Validates that `organizationId`, `adminEmail`, and `organizationName` are
-  /// available before navigating. Shows an error snackbar if any are missing.
   void _openPricingSettings() {
     final orgId = widget.organizationId;
     final admin = widget.adminEmail;
@@ -1294,262 +1051,293 @@ class _NdisPricingManagementViewState
     );
   }
 
-  /// Build search and filter section
-  Widget _buildSearchAndFilters() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionLabel('SEARCH ITEM CODE'),
-        const SizedBox(height: 6),
-        Container(
-          height: 46,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.search,
-                size: 18,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: _filterNdisItems,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    isDense: true,
-                    hintText: '01_002_0107_1_1',
-                  ),
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: _buildPricingFilter()),
-            const SizedBox(width: 10),
-            Expanded(child: _buildStateFilter()),
-          ],
-        ),
-      ],
-    );
-  }
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
 
-  Widget _buildPricingFilter() {
-    return DropdownButtonFormField<String>(
-      initialValue: _selectedFilter,
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        filled: true,
-        fillColor: Theme.of(context).colorScheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-      ),
-      items: ['All', 'Custom', 'Standard', 'High Intensity']
-          .map(
-            (filter) => DropdownMenuItem(
-              value: filter == 'Custom'
-                  ? 'Custom Pricing' // Keeping values as strings for logic match
-                  : filter == 'Standard'
-                  ? 'Standard Pricing'
-                  : filter == 'High Intensity'
-                  ? 'High Intensity'
-                  : filter,
+    return Scaffold(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'NDIS PRICING',
+        centerTitle: false,
+        actions: [
+          Center(
+            heightFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                border: Border.all(color: t.onPrimary, width: 1.5),
+              ),
               child: Text(
-                filter == 'Custom'
-                    ? 'Custom Rates'
-                    : filter == 'Standard'
-                    ? 'Standard Rates'
-                    : filter == 'High Intensity'
-                    ? 'High Intensity'
-                    : 'All Cats',
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
+                'V25.26',
+                maxLines: 1,
+                softWrap: false,
+                style: t
+                    .mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: t.onPrimary,
+                      letterSpacing: 0.6,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
               ),
             ),
-          )
-          .toList(),
-      onChanged: (value) {
-        setState(() {
-          _selectedFilter = value ?? 'All';
-          _applyFilters();
-        });
-      },
-      icon: Icon(
-        Icons.keyboard_arrow_down,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
-      dropdownColor: Theme.of(context).colorScheme.surface,
-    );
-  }
-
-  Widget _buildStateFilter() {
-    return DropdownButtonFormField<String>(
-      initialValue: _selectedStateFilter,
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        filled: true,
-        fillColor: Theme.of(context).colorScheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
           ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
+          IconButton(
+            icon: Icon(Icons.settings, size: 20, color: t.onPrimary),
+            tooltip: l10n.pricingConfigurationTitle,
+            onPressed: _openPricingSettings,
           ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+        ],
       ),
-      items: ['All', 'National', 'Remote', 'Very Remote']
-          .map(
-            (state) => DropdownMenuItem(
-              value: state,
-              child: Text(
-                state == 'All' ? 'All Rates' : state,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          )
-          .toList(),
-      onChanged: (value) {
-        setState(() {
-          _selectedStateFilter = value ?? 'All';
-          _applyFilters();
-        });
-      },
-      icon: Icon(
-        Icons.keyboard_arrow_down,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
-      dropdownColor: Theme.of(context).colorScheme.surface,
-    );
-  }
-
-  /// Build information banner
-  Widget _buildInfoBanner() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(width: 6, height: 82, color: _accentRed),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              child: Row(
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(color: _accentRed),
-                    child: Icon(
-                      Icons.info,
-                      color: Theme.of(context).colorScheme.surface,
-                      size: 12,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Notice: Pricing shown at National NDIS rates. '
-                      'Custom pricing overrides standard rates.',
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                            height: 1.35,
-                          ),
-                    ),
-                  ),
+                  _buildSearchBar(t),
+                  const SizedBox(height: 10),
+                  _buildCategoryStrip(t),
+                  const SizedBox(height: 10),
+                  _buildCatalogueBanner(t),
+                  const SizedBox(height: 10),
+                  _buildSecondaryFilters(t),
+                  const SizedBox(height: 10),
                 ],
               ),
             ),
           ),
+          _buildItemsList(t, l10n),
         ],
       ),
     );
   }
 
-  Widget _buildSectionLabel(String text) {
-    return Text(
-      text,
-      style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-        color: Theme.of(context).colorScheme.onSurface,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 0.6,
+  Widget _buildSearchBar(TerminalThemeContext t) {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.search, size: 18, color: t.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              onChanged: _filterNdisItems,
+              style: t.mono(size: 12, weight: FontWeight.w700, color: t.text),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+                hintText: 'SEARCH NDIS CODE OR ITEM...',
+                hintStyle: t.mono(
+                  size: 11,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+          ),
+          if (_searchQuery.isNotEmpty)
+            InkWell(
+              onTap: () {
+                _searchController.clear();
+                _filterNdisItems('');
+              },
+              child: Icon(Icons.close, size: 16, color: t.muted),
+            ),
+        ],
       ),
     );
   }
 
-  /// Build NDIS items list
-  Widget _buildItemsList() {
+  Widget _buildCategoryStrip(TerminalThemeContext t) {
+    return Row(
+      children: [
+        for (var i = 0; i < _catalogueCategories.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(child: _buildCategoryButton(t, _catalogueCategories[i])),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCategoryButton(TerminalThemeContext t, String category) {
+    final selected = _selectedCategory == category;
+    final bg = selected ? t.lime : t.panel;
+    final fg = selected ? terminalInkOn(t.lime) : t.muted;
+    final stroke = selected ? t.lime : t.line;
+
+    return Material(
+      color: bg,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            _selectedCategory = selected ? null : category;
+            _applyFilters();
+          });
+        },
+        child: Container(
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: stroke, width: 1),
+          ),
+          child: Text(
+            category,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w800,
+              color: fg,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCatalogueBanner(TerminalThemeContext t) {
+    final bannerText = _clientId != null
+        ? 'CLIENT + ORG OVERRIDE SCOPE // 2025-26'
+        : 'OFFICIAL PRICE GUIDE // 2025-26 CATALOGUE';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: t.primaryContainer,
+        border: Border.all(color: t.lime, width: 1),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              bannerText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w800,
+                color: t.onPrimaryContainer,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(width: 8, height: 8, color: t.onPrimaryContainer),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSecondaryFilters(TerminalThemeContext t) {
+    return Row(
+      children: [
+        Expanded(
+          child: BauhausDropdownField<String>(
+            key: ValueKey('pricing-scope-$_selectedFilter'),
+            initialValue: _selectedFilter,
+            items: const [
+              DropdownMenuItem(value: 'All', child: Text('All Cats')),
+              DropdownMenuItem(
+                value: 'Custom Pricing',
+                child: Text('Custom Rates'),
+              ),
+              DropdownMenuItem(
+                value: 'Standard Pricing',
+                child: Text('Standard Rates'),
+              ),
+              DropdownMenuItem(
+                value: 'High Intensity',
+                child: Text('High Intensity'),
+              ),
+            ],
+            onChanged: (value) {
+              setState(() {
+                _selectedFilter = value ?? 'All';
+                _applyFilters();
+              });
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: BauhausDropdownField<String>(
+            key: ValueKey('pricing-region-$_selectedStateFilter'),
+            initialValue: _selectedStateFilter,
+            items: const [
+              DropdownMenuItem(value: 'All', child: Text('All Rates')),
+              DropdownMenuItem(value: 'National', child: Text('National')),
+              DropdownMenuItem(value: 'Remote', child: Text('Remote')),
+              DropdownMenuItem(
+                value: 'Very Remote',
+                child: Text('Very Remote'),
+              ),
+            ],
+            onChanged: (value) {
+              setState(() {
+                _selectedStateFilter = value ?? 'All';
+                _applyFilters();
+              });
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildItemsList(TerminalThemeContext t, AppLocalizations l10n) {
     if (_isLoading) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: Center(
-          child: CircularProgressIndicator(
-            color: Theme.of(context).colorScheme.onSurface,
-            semanticsLabel: AppLocalizations.of(context)!.loadingNdisItems,
+          child: TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: t.lime,
+                    semanticsLabel: l10n.loadingNdisItems,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  'LOADING CATALOGUE...',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -1558,403 +1346,288 @@ class _NdisPricingManagementViewState
     if (_filteredNdisItems.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.search_off,
-                size: 48,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                _searchQuery.isNotEmpty
-                    ? AppLocalizations.of(
-                        context,
-                      )!.noNdisItemsFoundMatch(_searchQuery)
-                    : AppLocalizations.of(context)!.noNdisItemsFound,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            stripeColor: t.orange,
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _searchQuery.isNotEmpty
+                      ? l10n.noNdisItemsFoundMatch(_searchQuery)
+                      : l10n.noNdisItemsFound,
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () {
-                  _searchController.clear();
-                  setState(() {
-                    _searchQuery = '';
-                    _selectedFilter = 'All';
-                    _selectedStateFilter = 'All';
-                    _applyFilters();
-                  });
-                },
-                child: Text(AppLocalizations.of(context)!.clearFiltersAction),
-              ),
-            ],
+                const SizedBox(height: 12),
+                TerminalActionButton(
+                  label: l10n.clearFiltersAction,
+                  outlined: true,
+                  expand: false,
+                  height: 38,
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() {
+                      _searchQuery = '';
+                      _selectedCategory = null;
+                      _selectedFilter = 'All';
+                      _selectedStateFilter = 'All';
+                      _applyFilters();
+                    });
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate((context, index) {
           final item = _filteredNdisItems[index];
           return Semantics(
             label: 'NDIS item ${item.itemNumber}',
-            child: _buildNdisItemCard(item, index),
+            child: _buildNdisItemCard(t, l10n, item),
           );
         }, childCount: _filteredNdisItems.length),
       ),
     );
   }
 
-  /// Build individual NDIS item card
-  Widget _buildNdisItemCard(NDISItem item, int index) {
+  Widget _buildNdisItemCard(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    NDISItem item,
+  ) {
+    final pricingData = _pricingData[item.itemNumber];
+    final hasOverride = _hasItemLevelCustomPricing(pricingData);
+    final isClientOverride = _isClientSpecificOverride(pricingData);
     final currentPrice = _getCurrentPrice(item);
     final ndisCapInfo = _getNdisMaxCapInfo(item);
     final ndisCapPrice = ndisCapInfo?['price'] as double?;
-    final ndisCapState = (ndisCapInfo?['state'] as String?) ?? 'National';
     final p01Price = ndisCapInfo?['p01Price'] as double?;
-    // Remote cap for the second metric block (new format; legacy P01 fallback).
     final remoteCapPrice = (ndisCapInfo?['remotePrice'] as double?) ?? p01Price;
-    // Very Remote cap for the third metric block.
     final veryRemoteCapPrice =
         (ndisCapInfo?['veryRemotePrice'] as double?) ??
         _resolveNationalPrice(_extractPriceCapsContainer(item)?['veryRemote']);
     final showOverride = _showPriceOverride[item.itemNumber] ?? false;
     final updatedText = _formatLastUpdated(item.itemNumber);
-    final subtitle = _extractSubtitle(item.itemName);
-    final capText = ndisCapPrice != null
-        ? '\$${ndisCapPrice.toStringAsFixed(2)}'
+
+    final unitLabel = item.unit.trim().isEmpty
+        ? 'HR'
+        : item.unit.trim().toLowerCase().startsWith('hour')
+        ? 'HR'
+        : item.unit.trim().toUpperCase();
+
+    final nationalText = ndisCapPrice != null
+        ? '\$${ndisCapPrice.toStringAsFixed(2)}/$unitLabel'
         : 'N/A';
-    final p01Text = remoteCapPrice != null
-        ? '\$${remoteCapPrice.toStringAsFixed(2)}'
+    final remoteText = remoteCapPrice != null
+        ? '\$${remoteCapPrice.toStringAsFixed(2)}/$unitLabel'
         : 'N/A';
     final veryRemoteText = veryRemoteCapPrice != null
-        ? '\$${veryRemoteCapPrice.toStringAsFixed(2)}'
+        ? '\$${veryRemoteCapPrice.toStringAsFixed(2)}/$unitLabel'
         : 'N/A';
 
+    final String statusLabel;
+    final Color statusColor;
+    if (hasOverride) {
+      statusLabel = isClientOverride ? 'CLIENT' : 'OVERRIDE';
+      statusColor = isClientOverride ? t.cobalt : t.orange;
+    } else if (item.isLegacy) {
+      final end = item.endDate;
+      final expired =
+          end != null &&
+          end.year < 9999 &&
+          DateTime.now().isAfter(end.add(const Duration(days: 1)));
+      statusLabel = expired ? 'EXPIRED' : 'LEGACY';
+      statusColor = expired ? t.error : t.orange;
+    } else if (ndisCapPrice != null) {
+      statusLabel = 'ACTIVE';
+      statusColor = t.lime;
+    } else {
+      statusLabel = 'INDEXED';
+      statusColor = t.cobalt;
+    }
+
     return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(
+          color: showOverride ? t.lime : t.line,
+          width: showOverride ? 1.5 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.itemNumber,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(size: 12, weight: FontWeight.w800, color: t.lime)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: statusLabel,
+                color: statusColor,
+                fontSize: 9.5,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            item.itemName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.display(
+              size: 14,
+              weight: FontWeight.w700,
+              color: t.text,
+              height: 1.28,
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                color: Theme.of(context).colorScheme.inverseSurface,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      'PRICING ITEM',
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onInverseSurface,
-                            letterSpacing: 0.6,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '\$',
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onInverseSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.itemName.toUpperCase(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TerminalTheme.textTheme(context)
-                                    .headlineMedium
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
-                                      fontWeight: FontWeight.w900,
-                                      height: 1.1,
-                                    ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                subtitle,
-                                style: TerminalTheme.textTheme(context)
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 24,
-                            minHeight: 24,
-                          ),
-                          icon: Icon(
-                            showOverride
-                                ? Icons.keyboard_arrow_up
-                                : Icons.keyboard_arrow_down,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            size: 22,
-                          ),
-                          onPressed: () =>
-                              _togglePriceOverride(item.itemNumber),
-                          tooltip: AppLocalizations.of(
-                            context,
-                          )!.setCustomPriceTooltip,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerLow,
-                        border: Border.all(color: _accentRed, width: 2),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.qr_code_2, size: 15, color: _accentRed),
-                          const SizedBox(width: 8),
-                          Text(
-                            item.itemNumber,
-                            style: TerminalTheme.textTheme(context)
-                                .labelLarge
-                                ?.copyWith(
-                                  color: _accentRed,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.5,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _buildTagChip('FALLBACK BASE'),
-                        _buildTagChip('NDIS CAP: $ndisCapState'),
-                        if (item.isLegacy) _buildLegacyChip(item),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                      decoration: BoxDecoration(
-                        color: _accentYellow,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 2,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            color: Theme.of(context).colorScheme.inverseSurface,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            child: Text(
-                              'BILLABLE RATE',
-                              style: TerminalTheme.textTheme(context)
-                                  .labelSmall
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onInverseSurface,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.4,
-                                  ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                currentPrice > 0
-                                    ? '\$${currentPrice.toStringAsFixed(2)}'
-                                    : '\$0.00',
-                                style: TerminalTheme.textTheme(context)
-                                    .displaySmall
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 40,
-                                    ),
-                              ),
-                              const Spacer(),
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Text(
-                                  '/ hr',
-                                  style: TerminalTheme.textTheme(context)
-                                      .labelLarge
-                                      ?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    // "VERY REMOTE CAP" wraps to two lines, which left the
-                    // other two tiles shorter and vertically offset. The row
-                    // needs IntrinsicHeight because the cards live in a
-                    // CustomScrollView, where the incoming height is
-                    // unbounded and a bare CrossAxisAlignment.stretch would
-                    // assert.
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: _buildMetricBlock(
-                              title: 'NATIONAL',
-                              value: capText,
-                              valueColor: _accentBlue,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _buildMetricBlock(
-                              title: 'REMOTE',
-                              value: p01Text,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _buildMetricBlock(
-                              title: 'VERY REMOTE',
-                              value: veryRemoteText,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (showOverride) ...[
-                      const SizedBox(height: 10),
-                      _buildPriceOverrideSection(item),
-                    ],
-                  ],
-                ),
-              ),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  border: Border(
-                    top: BorderSide(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 2,
+          if (item.isLegacy || hasOverride) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (hasOverride)
+                  TerminalStatusChip(
+                    label:
+                        '${isClientOverride ? 'CLIENT' : 'ORG'} \$${currentPrice.toStringAsFixed(2)}/$unitLabel',
+                    color: isClientOverride ? t.cobalt : t.orange,
+                    fontSize: 9,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
                     ),
                   ),
-                ),
+                if (item.isLegacy) _buildLegacyChip(t, item),
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          // Equal-height 3-column regional cap grid (guard: cap_tile_alignment_test)
+          Container(
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line, width: 1),
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildCapCell(
+                      t: t,
+                      title: 'NATIONAL',
+                      value: nationalText,
+                    ),
+                  ),
+                  Container(width: 1, color: t.line),
+                  Expanded(
+                    child: _buildCapCell(
+                      t: t,
+                      title: 'REMOTE',
+                      value: remoteText,
+                    ),
+                  ),
+                  Container(width: 1, color: t.line),
+                  Expanded(
+                    child: _buildCapCell(
+                      t: t,
+                      title: 'VERY REMOTE',
+                      value: veryRemoteText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
                 child: Text(
-                  // No per-item timestamp exists for catalogue-seeded items,
-                  // so say so rather than implying a fresh edit.
-                  updatedText ?? 'LAST UPDATED: NOT RECORDED',
-                  textAlign: TextAlign.center,
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.3,
+                  updatedText ??
+                      (hasOverride
+                          ? 'RATE: \$${currentPrice.toStringAsFixed(2)}/$unitLabel'
+                          : 'GUIDE // ${item.generalCategory == 'Unknown' ? 'NDIS' : item.generalCategory.replaceAll(' Supports', '').toUpperCase()}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Semantics(
+                button: true,
+                label: l10n.setCustomPriceTooltip,
+                child: Material(
+                  color: showOverride ? t.lime : t.panel,
+                  child: InkWell(
+                    onTap: () => _togglePriceOverride(item),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
                       ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: t.lime, width: 1),
+                      ),
+                      child: Text(
+                        showOverride ? 'CLOSE' : r'$ OVERRIDE',
+                        style: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w800,
+                          color: showOverride ? terminalInkOn(t.lime) : t.lime,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-        )
-        .animate(delay: (index * 40).ms)
-        .fadeIn(duration: 350.ms)
-        .slideY(begin: 0.1, end: 0);
-  }
-
-  Widget _buildTagChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      child: Text(
-        label,
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.4,
-        ),
+          if (showOverride) ...[
+            const SizedBox(height: 12),
+            _buildPriceOverrideSection(t, l10n, item),
+          ],
+        ],
       ),
     );
   }
 
-  /// Legacy catalogue badge: shows the item's expiry date so support
-  /// coordinators can see at a glance which caps are being retired.
-  Widget _buildLegacyChip(NDISItem item) {
+  Widget _buildLegacyChip(TerminalThemeContext t, NDISItem item) {
     final end = item.endDate;
     final expired =
         end != null &&
@@ -1968,72 +1641,44 @@ class _NdisPricingManagementViewState
       label: expired
           ? 'Legacy item, expired $dateText'
           : 'Legacy item, expires $dateText',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          color: expired ? TerminalTheme.error : TerminalTheme.warning,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        child: Text(
-          expired ? 'LEGACY — EXPIRED $dateText' : 'LEGACY — EXPIRES $dateText',
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: expired
-                ? Theme.of(context).colorScheme.surface
-                : Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.4,
-          ),
-        ),
+      child: TerminalStatusChip(
+        label: expired
+            ? 'LEGACY — EXPIRED $dateText'
+            : 'LEGACY — EXPIRES $dateText',
+        color: expired ? t.error : t.orange,
+        filled: true,
+        fontSize: 9,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       ),
     );
   }
 
-  Widget _buildMetricBlock({
+  Widget _buildCapCell({
+    required TerminalThemeContext t,
     required String title,
     required String value,
-    Color? valueColor,
   }) {
-    final resolvedValueColor =
-        valueColor ?? Theme.of(context).colorScheme.onSurface;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 7, 8, 9),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 7, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Labels are short enough to sit on one line at their natural size.
-          // Scaling them individually would give each tile a different scale
-          // factor and therefore a different height, so they are left unscaled.
           Text(
             title,
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.clip,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0,
+            style: t.mono(
+              size: 9,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.4,
             ),
           ),
-          const SizedBox(height: 4),
-          // The amount is held to one line. FittedBox scales it down when the
-          // value is wide, but a plain FittedBox would let that scale factor
-          // change each tile's height ("$82.57" and "$123.86" are different
-          // widths in a proportional face). Pinning the height keeps all three
-          // tiles identical while still guaranteeing the value never wraps or
-          // overflows.
+          const SizedBox(height: 3),
           SizedBox(
-            height: 24,
+            height: 20,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -2041,11 +1686,10 @@ class _NdisPricingManagementViewState
                 value,
                 maxLines: 1,
                 softWrap: false,
-                style: TerminalTheme.textTheme(context).headlineMedium
-                    ?.copyWith(
-                      color: resolvedValueColor,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 20,
+                style: t
+                    .mono(size: 12, weight: FontWeight.w800, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
               ),
             ),
@@ -2055,19 +1699,6 @@ class _NdisPricingManagementViewState
     );
   }
 
-  String _extractSubtitle(String itemName) {
-    final parts = itemName.split(' - ');
-    if (parts.length <= 1) return itemName;
-    return parts.skip(1).join(' - ');
-  }
-
-  /// Relative "last updated" label for a pricing item, or `null` when the
-  /// backend holds no per-item timestamp.
-  ///
-  /// Items seeded from the NDIS pricing catalogue carry no `updatedAt`/
-  /// `createdAt`, and `supportItem` is only populated lazily. Returning
-  /// "JUST NOW" in that case asserted something untrue: nothing had been
-  /// edited, and the catalogue snapshot was simply never stamped.
   String? _formatLastUpdated(String itemNumber) {
     final pricing = _pricingData[itemNumber];
     final customPricing = pricing?['customPricing'];
@@ -2089,191 +1720,198 @@ class _NdisPricingManagementViewState
     if (updatedAt == null) return null;
 
     final diff = DateTime.now().difference(updatedAt.toLocal());
-    if (diff.isNegative) return 'LAST UPDATED: JUST NOW';
-    if (diff.inMinutes < 1) return 'LAST UPDATED: JUST NOW';
-    if (diff.inMinutes < 60) return 'LAST UPDATED: ${diff.inMinutes} MINS AGO';
-    if (diff.inHours < 24) return 'LAST UPDATED: ${diff.inHours} HRS AGO';
-    if (diff.inDays < 7) return 'LAST UPDATED: ${diff.inDays} DAYS AGO';
-    if (diff.inDays < 365) {
-      return 'LAST UPDATED: ${(diff.inDays / 7).floor()} WKS AGO';
-    }
-    return 'LAST UPDATED: ${(diff.inDays / 365).floor()} YR AGO';
+    if (diff.isNegative || diff.inMinutes < 1) return 'UPDATED: JUST NOW';
+    if (diff.inMinutes < 60) return 'UPDATED: ${diff.inMinutes}M AGO';
+    if (diff.inHours < 24) return 'UPDATED: ${diff.inHours}H AGO';
+    if (diff.inDays < 7) return 'UPDATED: ${diff.inDays}D AGO';
+    if (diff.inDays < 365) return 'UPDATED: ${(diff.inDays / 7).floor()}W AGO';
+    return 'UPDATED: ${(diff.inDays / 365).floor()}Y AGO';
   }
 
-  /// Build modern price override section for an item
-  Widget _buildPriceOverrideSection(NDISItem item) {
+  Widget _buildPriceOverrideSection(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    NDISItem item,
+  ) {
     final standardPrice = _getStandardPrice(item);
     final fallbackRate = _fallbackBaseRate ?? 0.0;
     final hasFallbackRate = fallbackRate > 0;
     final controller = _priceControllers[item.itemNumber];
     final isCustomEnabled = _isCustomPriceEnabled[item.itemNumber] ?? false;
     final isSaving = _isSavingPrice[item.itemNumber] ?? false;
+    final hasClientScope = _clientId != null;
+    final useClientScope =
+        hasClientScope && (_overrideClientScope[item.itemNumber] ?? true);
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
+        color: t.panel,
+        border: Border.all(color: t.lime, width: 1),
       ),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.inverseSurface,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: Text(
-              'CUSTOM PRICING OVERRIDE',
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.6,
-              ),
+          TerminalSectionBar(
+            title: 'CUSTOM PRICING OVERRIDE',
+            trailing: useClientScope ? 'CLIENT' : 'ORG',
+            accent: useClientScope ? t.cobalt : t.lime,
+          ),
+          const SizedBox(height: 10),
+          if (hasClientScope) ...[
+            TerminalFilterBar(
+              labels: const ['CLIENT OVERRIDE', 'ORG OVERRIDE'],
+              selectedIndex: useClientScope ? 0 : 1,
+              onSelected: (index) {
+                setState(() {
+                  _overrideClientScope[item.itemNumber] = index == 0;
+                });
+              },
+            ),
+            const SizedBox(height: 10),
+          ],
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
+            stripeColor: standardPrice > 0 || hasFallbackRate
+                ? t.cobalt
+                : t.orange,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    standardPrice > 0
+                        ? 'STANDARD NDIS CAP'
+                        : (hasFallbackRate
+                              ? 'FALLBACK BASE RATE'
+                              : 'NO BASE RATE FOUND'),
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+                Text(
+                  standardPrice > 0
+                      ? '\$${standardPrice.toStringAsFixed(2)} / HR'
+                      : (hasFallbackRate
+                            ? '\$${fallbackRate.toStringAsFixed(2)} / HR'
+                            : l10n.naLabel),
+                  style: t
+                      .mono(
+                        size: 12,
+                        weight: FontWeight.w800,
+                        color: standardPrice > 0 || hasFallbackRate
+                            ? t.cobalt
+                            : t.orange,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 2,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(width: 6, height: 62, color: _accentRed),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                standardPrice > 0
-                                    ? 'STANDARD NDIS RATE'
-                                    : (hasFallbackRate
-                                          ? 'FALLBACK BASE RATE'
-                                          : 'NO BASE RATE FOUND'),
-                                style: TerminalTheme.textTheme(context)
-                                    .labelSmall
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.5,
-                                    ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                standardPrice > 0
-                                    ? '\$${standardPrice.toStringAsFixed(2)} / hr'
-                                    : (hasFallbackRate
-                                          ? '\$${fallbackRate.toStringAsFixed(2)} / hr'
-                                          : AppLocalizations.of(
-                                              context,
-                                            )!.pleaseEnterCustomPrice),
-                                style: TerminalTheme.textTheme(context)
-                                    .bodyLarge
-                                    ?.copyWith(
-                                      color:
-                                          standardPrice > 0 || hasFallbackRate
-                                          ? _accentBlue
-                                          : _accentRed,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildOverrideQuickButton(
-                        label: 'USE STANDARD',
-                        onTap: standardPrice > 0
-                            ? () {
-                                setState(() {
-                                  _isCustomPriceEnabled[item.itemNumber] = true;
-                                  controller?.text = standardPrice
-                                      .toStringAsFixed(2);
-                                });
-                              }
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildOverrideQuickButton(
-                        label: 'USE FALLBACK',
-                        onTap: hasFallbackRate
-                            ? () {
-                                setState(() {
-                                  _isCustomPriceEnabled[item.itemNumber] = true;
-                                  controller?.text = fallbackRate
-                                      .toStringAsFixed(2);
-                                });
-                              }
-                            : null,
-                      ),
-                    ),
-                  ],
-                ),
-                if (standardPrice <= 0 && !hasFallbackRate) ...[
-                  const SizedBox(height: 10),
-                  _buildOverrideQuickButton(
-                    label: AppLocalizations.of(
-                      context,
-                    )!.enterPriceAction.toUpperCase(),
-                    isPrimary: true,
-                    onTap: () async {
-                      final resolution = await showPricePromptDialog(
-                        context: context,
-                        promptData: {
-                          'ndisItemNumber': item.itemNumber,
-                          'itemDescription': item.itemName,
-                          'quantity': 1.0,
-                          'unit': 'hour',
-                          'priceCap': null,
-                          'suggestedPrice': null,
-                        },
-                      );
-                      if (resolution != null) {
-                        final providedPrice =
-                            (resolution['providedPrice'] as num?)?.toDouble();
-                        if (providedPrice != null && providedPrice > 0) {
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TerminalActionButton(
+                  label: 'USE STANDARD',
+                  outlined: true,
+                  height: 36,
+                  onPressed: standardPrice > 0
+                      ? () {
                           setState(() {
                             _isCustomPriceEnabled[item.itemNumber] = true;
-                            controller?.text = providedPrice.toStringAsFixed(2);
+                            controller?.text = standardPrice.toStringAsFixed(2);
                           });
-                          if (resolution['applyToOrganization'] == true) {
-                            await _saveCustomPricing(item);
-                          }
                         }
-                      }
-                    },
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalActionButton(
+                  label: 'USE FALLBACK',
+                  outlined: true,
+                  height: 36,
+                  onPressed: hasFallbackRate
+                      ? () {
+                          setState(() {
+                            _isCustomPriceEnabled[item.itemNumber] = true;
+                            controller?.text = fallbackRate.toStringAsFixed(2);
+                          });
+                        }
+                      : null,
+                ),
+              ),
+            ],
+          ),
+          if (standardPrice <= 0 && !hasFallbackRate) ...[
+            const SizedBox(height: 8),
+            TerminalActionButton(
+              label: l10n.enterPriceAction,
+              height: 38,
+              background: t.orange,
+              borderColor: t.orange,
+              foreground: terminalInkOn(t.orange),
+              onPressed: () async {
+                final resolution = await showPricePromptDialog(
+                  context: context,
+                  promptData: {
+                    'ndisItemNumber': item.itemNumber,
+                    'itemDescription': item.itemName,
+                    'quantity': 1.0,
+                    'unit': 'hour',
+                    'priceCap': null,
+                    'suggestedPrice': null,
+                  },
+                );
+                if (!mounted || resolution == null) return;
+                final providedPrice = (resolution['providedPrice'] as num?)
+                    ?.toDouble();
+                if (providedPrice != null && providedPrice > 0) {
+                  setState(() {
+                    _isCustomPriceEnabled[item.itemNumber] = true;
+                    controller?.text = providedPrice.toStringAsFixed(2);
+                  });
+                  if (resolution['applyToOrganization'] == true) {
+                    await _saveCustomPricing(item);
+                  }
+                }
+              },
+            ),
+          ],
+          const SizedBox(height: 10),
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    useClientScope
+                        ? 'Enable custom price for this participant'
+                        : l10n.setCustomPriceOrgLabel,
+                    style: t.display(
+                      size: 12.5,
+                      weight: FontWeight.w700,
+                      color: t.text,
+                    ),
                   ),
-                ],
-                const SizedBox(height: 10),
-                InkWell(
-                  onTap: () {
+                ),
+                const SizedBox(width: 8),
+                BauhausSwitch(
+                  value: isCustomEnabled,
+                  onChanged: (val) {
                     setState(() {
-                      _isCustomPriceEnabled[item.itemNumber] = !isCustomEnabled;
-                      if (!isCustomEnabled) {
+                      _isCustomPriceEnabled[item.itemNumber] = val;
+                      if (val && (controller?.text.trim().isEmpty ?? true)) {
                         controller?.text = standardPrice > 0
                             ? standardPrice.toStringAsFixed(2)
                             : (hasFallbackRate
@@ -2282,286 +1920,109 @@ class _NdisPricingManagementViewState
                       }
                     });
                   },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 2,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        BauhausCheckbox(
-                          value: isCustomEnabled,
-                          onChanged: (val) {
-                            setState(() {
-                              _isCustomPriceEnabled[item.itemNumber] =
-                                  val ?? false;
-                              if (val == true) {
-                                controller?.text = standardPrice > 0
-                                    ? standardPrice.toStringAsFixed(2)
-                                    : (hasFallbackRate
-                                          ? fallbackRate.toStringAsFixed(2)
-                                          : '');
-                              }
-                            });
-                          },
-                          activeColor: _accentRed,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.setCustomPriceOrgLabel,
-                            style: TerminalTheme.textTheme(context)
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
-                if (isCustomEnabled) ...[
-                  const SizedBox(height: 10),
-                  _buildRegionPicker(item),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 2,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.customPriceHourlyLabel.toUpperCase(),
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.5,
-                              ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: controller,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'^\d*\.?\d{0,2}'),
-                            ),
-                          ],
-                          style: TerminalTheme.textTheme(context)
-                              .headlineMedium
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w900,
-                              ),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            prefixText: '\$ ',
-                            hintText: '0.00',
-                            filled: true,
-                            fillColor: Theme.of(context).colorScheme.surface,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
-                              borderSide: BorderSide(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                width: 2,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
-                              borderSide: BorderSide(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                width: 2,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.zero,
-                              borderSide: BorderSide(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildOverrideQuickButton(
-                          label: isSaving
-                              ? 'SAVING...'
-                              : AppLocalizations.of(
-                                  context,
-                                )!.saveCustomPriceAction.toUpperCase(),
-                          isPrimary: true,
-                          onTap: isSaving
-                              ? null
-                              : () => _saveCustomPricing(item),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildOverrideQuickButton(
-                          label: AppLocalizations.of(
-                            context,
-                          )!.cancelAction.toUpperCase(),
-                          onTap: () {
-                            setState(() {
-                              _showPriceOverride[item.itemNumber] = false;
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: 2,
-                      ),
-                    ),
-                    child: Text(
-                      AppLocalizations.of(context)!.customPricingAppliedOrgWide,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOverrideQuickButton({
-    required String label,
-    required VoidCallback? onTap,
-    bool isPrimary = false,
-  }) {
-    final backgroundColor = onTap == null
-        ? Theme.of(context).colorScheme.outlineVariant
-        : (isPrimary ? _accentRed : Theme.of(context).colorScheme.surface);
-    final textColor = onTap == null
-        ? Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5)
-        : (isPrimary
-              ? Theme.of(context).colorScheme.surface
-              : Theme.of(context).colorScheme.onSurface);
-
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: textColor,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRegionPicker(NDISItem item) {
-    final selected = _selectedRegion[item.itemNumber];
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      child: DropdownButtonFormField<PriceRegion>(
-        initialValue: selected,
-        isExpanded: true,
-        decoration: InputDecoration(
-          isDense: true,
-          labelText: l10n.pricingRegionLabel,
-          border: InputBorder.none,
-        ),
-        items: [
-          for (final region in pricingRegions)
-            DropdownMenuItem<PriceRegion>(
-              value: region,
-              child: Text(switch (region) {
-                PriceRegion.remote => l10n.pricingRemoteRegion,
-                PriceRegion.veryRemote => l10n.pricingVeryRemoteRegion,
-                _ => l10n.pricingNationalRegion,
-              }),
+          if (isCustomEnabled) ...[
+            const SizedBox(height: 10),
+            _buildRegionPicker(t, l10n, item),
+            const SizedBox(height: 10),
+            BauhausTextField(
+              controller: controller,
+              label: l10n.customPriceHourlyLabel.toUpperCase(),
+              hintText: '0.00',
+              prefixIcon: Icon(Icons.attach_money, size: 18, color: t.lime),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+              ],
             ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: TerminalActionButton(
+                    label: isSaving ? 'SAVING...' : l10n.saveCustomPriceAction,
+                    isLoading: isSaving,
+                    height: 40,
+                    onPressed: isSaving ? null : () => _saveCustomPricing(item),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TerminalActionButton(
+                    label: l10n.cancelAction,
+                    outlined: true,
+                    height: 40,
+                    onPressed: () {
+                      setState(() {
+                        _showPriceOverride[item.itemNumber] = false;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: t.primaryContainer,
+                border: Border.all(color: t.lime, width: 1),
+              ),
+              child: Text(
+                useClientScope
+                    ? 'Applies to this participant only and overrides the organisation rate.'
+                    : l10n.customPricingAppliedOrgWide,
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.onPrimaryContainer,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
         ],
-        onChanged: (value) => setState(() {
-          _selectedRegion[item.itemNumber] = value;
-          final controller = _priceControllers[item.itemNumber];
-          if (value != null && controller != null) {
-            // Only suggest the cap when no usable price is typed yet, so
-            // switching region never destroys the user's entered price.
-            // Out-of-cap prices are rejected at save with a clear message.
-            if (double.tryParse(controller.text.trim()) == null) {
-              final cap = _regionalCap(item, value);
-              if (cap != null) controller.text = cap.toStringAsFixed(2);
-            }
-          }
-        }),
       ),
+    );
+  }
+
+  Widget _buildRegionPicker(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    NDISItem item,
+  ) {
+    final selected = _selectedRegion[item.itemNumber] ?? PriceRegion.national;
+    return BauhausDropdownField<PriceRegion>(
+      key: ValueKey('region-picker-${item.itemNumber}-${selected.name}'),
+      label: l10n.pricingRegionLabel,
+      initialValue: selected,
+      items: [
+        for (final region in pricingRegions)
+          DropdownMenuItem<PriceRegion>(
+            value: region,
+            child: Text(switch (region) {
+              PriceRegion.remote => l10n.pricingRemoteRegion,
+              PriceRegion.veryRemote => l10n.pricingVeryRemoteRegion,
+              _ => l10n.pricingNationalRegion,
+            }),
+          ),
+      ],
+      onChanged: (value) => setState(() {
+        _selectedRegion[item.itemNumber] = value;
+        final controller = _priceControllers[item.itemNumber];
+        if (value != null && controller != null) {
+          if (double.tryParse(controller.text.trim()) == null) {
+            final cap = _regionalCap(item, value);
+            if (cap != null) controller.text = cap.toStringAsFixed(2);
+          }
+        }
+      }),
     );
   }
 }

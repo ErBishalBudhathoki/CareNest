@@ -1,20 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/backend/api_method.dart';
-import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
-import 'package:carenest/app/features/invoice/models/ndis_matcher.dart';
-import 'package:carenest/app/features/assignment/views/enhanced_ndis_item_selection_view.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/assignment/views/enhanced_ndis_item_selection_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
+import 'package:carenest/app/features/invoice/models/ndis_matcher.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../viewmodels/assignment_list_viewmodel.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class EditAssignmentView extends ConsumerStatefulWidget {
   final Map<String, dynamic> assignment;
@@ -36,7 +35,12 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
   bool isLoading = false;
   NDISItem? _selectedNdisItem;
   String? _selectedNdisItemNumber;
+  Map<String, dynamic>? _selectedCustomPricing;
+  double? _selectedCustomPrice;
   late final NDISMatcher _ndisMatcher;
+
+  String? _resolvedEmployeeName;
+  String? _resolvedClientName;
 
   late List<dynamic> dateList;
   late List<dynamic> startTimeList;
@@ -44,7 +48,6 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
   late List<dynamic> breakList;
   late List<bool> highIntensityList;
 
-  // Support for individual NDIS items per schedule entry
   late List<NDISItem?> scheduleNdisItems;
   late List<Map<String, dynamic>?> scheduleCustomPricing;
 
@@ -56,6 +59,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
     editedAssignment = Map<String, dynamic>.from(widget.assignment);
     _selectedNdisItemNumber = editedAssignment['assignedNdisItemNumber'];
     _loadInitialNdisItem();
+    _resolvePeopleNames();
 
     final List<dynamic> scheduleArray = editedAssignment['schedule'] ?? [];
     dateList = scheduleArray.map((item) => item['date'] ?? '').toList();
@@ -68,12 +72,73 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
         .map((item) => item['highIntensity'] as bool? ?? false)
         .toList();
 
-    // Initialize NDIS items and custom pricing for each schedule entry
     scheduleNdisItems = List<NDISItem?>.filled(scheduleArray.length, null);
     scheduleCustomPricing = List<Map<String, dynamic>?>.filled(
       scheduleArray.length,
       null,
     );
+  }
+
+  Future<void> _resolvePeopleNames() async {
+    final userEmail = (editedAssignment['userEmail'] ?? '').toString().trim();
+    final clientEmail = (editedAssignment['clientEmail'] ?? '')
+        .toString()
+        .trim();
+
+    try {
+      if (clientEmail.isNotEmpty) {
+        final clients = await _apiMethod.fetchMultiplePatientData(clientEmail);
+        if (mounted && clients.isNotEmpty) {
+          final full =
+              ('${clients.first.clientFirstName} ${clients.first.clientLastName}')
+                  .trim();
+          if (full.isNotEmpty) {
+            setState(() => _resolvedClientName = full);
+          }
+        }
+      }
+      if (userEmail.isNotEmpty) {
+        final user = await _apiMethod.checkEmail(userEmail);
+        if (mounted && user != null && user['statusCode'] == 200) {
+          final full = ('${user['firstName'] ?? ''} ${user['lastName'] ?? ''}')
+              .trim();
+          if (full.isNotEmpty) {
+            setState(() => _resolvedEmployeeName = full);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error resolving assignment names: $e');
+    }
+  }
+
+  String get _employeeDisplayName {
+    if (_resolvedEmployeeName != null && _resolvedEmployeeName!.isNotEmpty) {
+      return _resolvedEmployeeName!;
+    }
+    final inline =
+        (editedAssignment['employeeName'] ?? editedAssignment['userName'] ?? '')
+            .toString()
+            .trim();
+    if (inline.isNotEmpty && !inline.contains('@')) return inline;
+    final firstLast =
+        ('${editedAssignment['employeeFirstName'] ?? ''} ${editedAssignment['employeeLastName'] ?? ''}')
+            .trim();
+    if (firstLast.isNotEmpty) return firstLast;
+    return 'Employee';
+  }
+
+  String get _clientDisplayName {
+    if (_resolvedClientName != null && _resolvedClientName!.isNotEmpty) {
+      return _resolvedClientName!;
+    }
+    final inline = (editedAssignment['clientName'] ?? '').toString().trim();
+    if (inline.isNotEmpty && !inline.contains('@')) return inline;
+    final firstLast =
+        ('${editedAssignment['clientFirstName'] ?? ''} ${editedAssignment['clientLastName'] ?? ''}')
+            .trim();
+    if (firstLast.isNotEmpty) return firstLast;
+    return 'Participant';
   }
 
   Future<void> _loadInitialNdisItem() async {
@@ -86,12 +151,24 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
       });
     }
 
-    // Load NDIS items for each schedule entry
     final List<dynamic> scheduleArray = editedAssignment['schedule'] ?? [];
     for (int i = 0; i < scheduleArray.length; i++) {
       final scheduleItem = scheduleArray[i];
-      if (scheduleItem['ndisItem'] != null) {
-        _loadScheduleNdisItem(i, scheduleItem['ndisItem']);
+      if (scheduleItem['ndisItem'] is Map<String, dynamic>) {
+        _loadScheduleNdisItem(
+          i,
+          scheduleItem['ndisItem'] as Map<String, dynamic>,
+        );
+      } else if (scheduleItem['ndisItem'] is String && mounted) {
+        final itemNumber = scheduleItem['ndisItem'] as String;
+        setState(() {
+          scheduleNdisItems[i] = _ndisMatcher.getItemByNumber(itemNumber);
+        });
+      }
+      if (scheduleItem['customPricing'] is Map) {
+        scheduleCustomPricing[i] = Map<String, dynamic>.from(
+          scheduleItem['customPricing'] as Map,
+        );
       }
     }
   }
@@ -111,7 +188,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
     }
   }
 
-  void _selectScheduleNdisItem(int index) async {
+  Future<void> _selectScheduleNdisItem(int index) async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -122,20 +199,24 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
               highIntensityList.isNotEmpty && index < highIntensityList.length
               ? highIntensityList[index]
               : false,
-          userState: 'NSW', // You can get this from SharedPreferences if needed
+          userState: 'NSW',
         ),
       ),
     );
 
     if (result != null && result is EnhancedNdisItemSelectionResult) {
       setState(() {
-        editedAssignment['scheduleItems'][index]['assignedNdisItem'] =
-            result.ndisItem;
+        if (index < scheduleNdisItems.length) {
+          scheduleNdisItems[index] = result.ndisItem;
+        }
+        if (index < scheduleCustomPricing.length) {
+          scheduleCustomPricing[index] = result.customPricing;
+        }
       });
     }
   }
 
-  void _selectNdisItem() async {
+  Future<void> _selectNdisItem() async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -145,7 +226,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
           highIntensity: highIntensityList.isNotEmpty
               ? highIntensityList.first
               : false,
-          userState: 'NSW', // You can get this from SharedPreferences if needed
+          userState: 'NSW',
         ),
       ),
     );
@@ -153,8 +234,50 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
     if (result != null && result is EnhancedNdisItemSelectionResult) {
       setState(() {
         _selectedNdisItem = result.ndisItem;
+        _selectedNdisItemNumber = result.ndisItem.itemNumber;
+        _selectedCustomPricing = result.customPricing;
+        _selectedCustomPrice = result.isCustomPriceSet
+            ? result.customPrice
+            : null;
       });
     }
+  }
+
+  double _calculateHours(String startTime, String endTime, String breakStr) {
+    DateTime? parse(String raw) {
+      final clean = raw.trim();
+      if (clean.isEmpty) return null;
+      final now = DateTime.now();
+      try {
+        if (clean.toUpperCase().contains('AM') ||
+            clean.toUpperCase().contains('PM')) {
+          final dt = DateFormat('h:mm a').parse(clean);
+          return DateTime(now.year, now.month, now.day, dt.hour, dt.minute);
+        }
+        if (clean.contains(':')) {
+          final parts = clean.split(':');
+          return DateTime(
+            now.year,
+            now.month,
+            now.day,
+            int.parse(parts[0]),
+            int.parse(parts[1]),
+          );
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    final s = parse(startTime);
+    final e = parse(endTime);
+    if (s == null || e == null) return 0;
+    var duration = e.difference(s).inMinutes / 60.0;
+    if (duration < 0) duration += 24;
+    final bLower = breakStr.trim().toLowerCase();
+    final breakHrs = (bLower == 'no' || bLower == 'none' || bLower.isEmpty)
+        ? 0.0
+        : (bLower == 'yes' ? 0.5 : (double.tryParse(bLower) ?? 0.0));
+    return (duration - breakHrs).clamp(0.0, 24.0);
   }
 
   Future<void> _saveChanges() async {
@@ -163,10 +286,9 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
     });
 
     try {
-      // Prepare the updated schedule array
-      List<Map<String, dynamic>> updatedSchedule = [];
+      final List<Map<String, dynamic>> updatedSchedule = [];
       for (int i = 0; i < dateList.length; i++) {
-        Map<String, dynamic> scheduleItem = {
+        final Map<String, dynamic> scheduleItem = {
           'date': dateList[i],
           'startTime': startTimeList[i],
           'endTime': endTimeList[i],
@@ -174,24 +296,21 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
           'highIntensity': highIntensityList[i],
         };
 
-        // Add NDIS item if selected for this schedule entry
-        if (scheduleNdisItems[i] != null) {
+        if (i < scheduleNdisItems.length && scheduleNdisItems[i] != null) {
           scheduleItem['ndisItem'] = scheduleNdisItems[i]!.itemNumber;
         }
 
-        // Add custom pricing if available
-        if (scheduleCustomPricing[i] != null) {
+        if (i < scheduleCustomPricing.length &&
+            scheduleCustomPricing[i] != null) {
           scheduleItem['customPricing'] = scheduleCustomPricing[i];
         }
 
         updatedSchedule.add(scheduleItem);
       }
 
-      // Update the assignment with new data
       editedAssignment['schedule'] = updatedSchedule;
       editedAssignment['assignedNdisItem'] = _selectedNdisItem;
 
-      // Call API to update assignment using assignClientToUser method
       final response = await _apiMethod.assignClientToUser(
         editedAssignment['userEmail'] ?? '',
         editedAssignment['clientEmail'] ?? '',
@@ -204,7 +323,6 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
       );
 
       if (response['success'] == true) {
-        // Refresh the assignment list
         ref
             .read(assignmentListViewModelProvider.notifier)
             .loadOrganizationAssignments(widget.organizationId);
@@ -239,306 +357,108 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final hasSil = editedAssignment['silContext'] != null;
+    final hasOverride =
+        _selectedCustomPrice != null || _selectedCustomPricing != null;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-        ),
-        title: Text(
-          'Edit Assignment',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'EDIT ASSIGNMENT',
+        centerTitle: false,
         actions: [
-          if (isLoading)
-            Container(
-              margin: const EdgeInsets.only(right: BauhausDesign.space4),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      TerminalTheme.primary,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      color: isLoading ? t.orange : t.lime,
                     ),
-                  ),
+                    const SizedBox(width: 6),
+                    Text(
+                      isLoading ? 'SAVING' : 'SYNCED',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
+          ),
         ],
       ),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Assignment Info Card
-                  BauhausCard(
-                    padding: const EdgeInsets.all(BauhausDesign.space4),
-                    backgroundColor: TerminalTheme.primary.withValues(
-                      alpha: 0.05,
-                    ),
-                    borderColor: TerminalTheme.primary.withValues(alpha: 0.1),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.person,
-                              color: TerminalTheme.primary,
-                              size: 20,
-                            ),
-                            const SizedBox(width: BauhausDesign.space2),
-                            Text(
-                              'Employee',
-                              style: TerminalTheme.textTheme(context)
-                                  .labelMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                            ),
-                          ],
+                  _buildPairBanner(t, hasSil),
+                  const SizedBox(height: 12),
+                  _buildNdisItemPanel(t, hasOverride),
+                  const SizedBox(height: 12),
+                  _buildShiftsHeaderPanel(t),
+                  const SizedBox(height: 10),
+                  if (dateList.isEmpty)
+                    TerminalPanel(
+                      borderColor: t.line,
+                      stripeColor: t.orange,
+                      child: Text(
+                        'No shifts scheduled in this assignment yet. Tap ADD SHIFT above.',
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w500,
+                          color: t.muted,
                         ),
-                        const SizedBox(height: BauhausDesign.space1),
-                        Text(
-                          editedAssignment['userEmail'] ?? 'Unknown',
-                          style: TerminalTheme.textTheme(context).bodyLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                        ),
-                        const SizedBox(height: BauhausDesign.space3),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.groups_outlined,
-                              color: TerminalTheme.primary,
-                              size: 20,
-                            ),
-                            const SizedBox(width: BauhausDesign.space2),
-                            Text(
-                              'Client',
-                              style: TerminalTheme.textTheme(context)
-                                  .labelMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: BauhausDesign.space1),
-                        Text(
-                          editedAssignment['clientEmail'] ?? 'Unknown',
-                          style: TerminalTheme.textTheme(context).bodyLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // NDIS Item Selection
-                  Text(
-                    'NDIS Item Assignment',
-                    style: TerminalTheme.textTheme(context).titleMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space3),
-                  GestureDetector(
-                    onTap: _selectNdisItem,
-                    child: BauhausCard(
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.description_outlined,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: BauhausDesign.space3),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _selectedNdisItem?.itemName ??
-                                      'Select NDIS Item',
-                                  style: TerminalTheme.textTheme(context)
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w500,
-                                        color: _selectedNdisItem != null
-                                            ? Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface
-                                            : Theme.of(
-                                                context,
-                                              ).colorScheme.onSurfaceVariant,
-                                      ),
-                                ),
-                                if (_selectedNdisItem != null) ...[
-                                  const SizedBox(height: BauhausDesign.space1),
-                                  Text(
-                                    _selectedNdisItem!.itemNumber,
-                                    style: TerminalTheme.textTheme(context)
-                                        .bodySmall
-                                        ?.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
-                                        ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          if (_selectedNdisItem != null)
-                            IconButton(
-                              onPressed: () {
-                                setState(() {
-                                  _selectedNdisItem = null;
-                                  _selectedNdisItemNumber = null;
-                                });
-                              },
-                              icon: Icon(
-                                Icons.cancel,
-                                color: TerminalTheme.error,
-                              ),
-                            )
-                          else
-                            Icon(
-                              Icons.chevron_right,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                        ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space6),
-
-                  // Shifts Section
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Shifts (${dateList.length})',
-                        style: TerminalTheme.textTheme(context).titleMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                      ),
-                      BauhausActionButton(
-                        onPressed: () {
-                          setState(() {
-                            dateList.add('');
-                            startTimeList.add('');
-                            endTimeList.add('');
-                            breakList.add('');
-                            highIntensityList.add(false);
-                            scheduleNdisItems.add(null);
-                            scheduleCustomPricing.add(null);
-                          });
-                        },
-                        text: 'Add Shift',
-                        icon: Icons.add,
-                        variant: BauhausActionVariant.primary,
-                        isOutlined: true,
-                        isSmall: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: BauhausDesign.space4),
-
-                  // Shifts List
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: dateList.length,
-                    itemBuilder: (context, index) {
-                      return _buildEditableShiftCard(
-                        index,
-                        dateList,
-                        startTimeList,
-                        endTimeList,
-                        breakList,
-                        highIntensityList,
-                      );
-                    },
-                  ),
+                    )
+                  else
+                    for (var i = 0; i < dateList.length; i++)
+                      _buildEditableShiftCard(i, t),
                 ],
               ),
             ),
           ),
-
-          // Bottom Action Bar
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border(
-                top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1,
-                ),
-              ),
-            ),
+          TerminalBottomActionBar(
             child: Row(
               children: [
                 Expanded(
-                  child: BauhausActionButton(
-                    text: 'Cancel',
-                    onPressed: () => Navigator.of(context).pop(),
-                    variant: BauhausActionVariant.secondary,
-                    isOutlined: true,
+                  child: TerminalActionButton(
+                    label: 'CANCEL',
+                    outlined: true,
+                    borderColor: t.error,
+                    foreground: t.error,
+                    onPressed: isLoading
+                        ? null
+                        : () => Navigator.of(context).pop(),
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space4),
+                const SizedBox(width: 10),
                 Expanded(
                   flex: 2,
-                  child: BauhausActionButton(
-                    text: 'Save Changes',
-                    onPressed: isLoading ? null : _saveChanges,
+                  child: TerminalActionButton(
+                    label: 'SAVE CHANGES',
                     isLoading: isLoading,
-                    variant: BauhausActionVariant.primary,
+                    background: t.lime,
+                    foreground: t.onPrimary,
+                    onPressed: isLoading ? null : _saveChanges,
                   ),
                 ),
               ],
@@ -549,30 +469,442 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
     );
   }
 
-  Widget _buildEditableShiftCard(
-    int index,
-    List<dynamic> dateList,
-    List<dynamic> startTimeList,
-    List<dynamic> endTimeList,
-    List<dynamic> breakList,
-    List<bool> highIntensityList,
-  ) {
-    return BauhausCard(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+  Widget _buildPairBanner(TerminalThemeContext t, bool hasSil) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: t.primaryContainer,
+        border: Border.all(color: t.lime, width: 1.5),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Shift ${index + 1}',
-                style: TerminalTheme.textTheme(context).titleMedium
-                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+              Expanded(
+                child: Text(
+                  'ASSIGNMENT PAIR // ACTIVE',
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: t.onPrimaryContainer,
+                    letterSpacing: 0.7,
+                  ),
+                ),
               ),
-              IconButton(
-                onPressed: () {
+              Text(
+                hasSil ? 'SIL ROSTER' : 'NDIS CORE',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.onPrimaryContainer.withValues(alpha: 0.75),
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Divider(
+            color: t.onPrimaryContainer.withValues(alpha: 0.25),
+            height: 1,
+            thickness: 1,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'SUPPORT WORKER',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w700,
+                        color: t.onPrimaryContainer.withValues(alpha: 0.75),
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _employeeDisplayName.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: t.onPrimaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: Border.all(color: t.line, width: 1.5),
+                ),
+                child: Icon(Icons.swap_horiz, color: t.lime, size: 18),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'PARTICIPANT',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w700,
+                        color: t.onPrimaryContainer.withValues(alpha: 0.75),
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _clientDisplayName.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: t.display(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: t.onPrimaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNdisItemPanel(TerminalThemeContext t, bool hasOverride) {
+    final capPrice = _selectedNdisItem?.getPriceForRegion(PriceRegion.national);
+    final overridePrice =
+        _selectedCustomPrice ??
+        (_selectedCustomPricing?['price'] is num
+            ? (_selectedCustomPricing!['price'] as num).toDouble()
+            : null);
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '01 // NDIS ITEM & OVERRIDE',
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              if (hasOverride)
+                Text(
+                  'RATE OVERRIDE',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.orange,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          InkWell(
+            onTap: _selectNdisItem,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: t.card,
+                border: Border.all(color: t.line, width: 1.5),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (_selectedNdisItem != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: t.primaryContainer,
+                            border: Border.all(color: t.lime, width: 1),
+                          ),
+                          child: Text(
+                            _selectedNdisItem!.itemNumber,
+                            style: t.mono(
+                              size: 10.5,
+                              weight: FontWeight.w800,
+                              color: t.onPrimaryContainer,
+                            ),
+                          ),
+                        )
+                      else
+                        Text(
+                          'UNSELECTED',
+                          style: t.mono(
+                            size: 10,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                          ),
+                        ),
+                      const Spacer(),
+                      if (_selectedNdisItem != null) ...[
+                        InkWell(
+                          onTap: () {
+                            setState(() {
+                              _selectedNdisItem = null;
+                              _selectedNdisItemNumber = null;
+                              _selectedCustomPricing = null;
+                              _selectedCustomPrice = null;
+                            });
+                          },
+                          child: Text(
+                            'CLEAR',
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w800,
+                              color: t.error,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                      ],
+                      Text(
+                        _selectedNdisItem != null ? 'CHANGE' : 'SELECT →',
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w800,
+                          color: t.lime,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _selectedNdisItem?.itemName ??
+                        'Tap to select NDIS support item and configure overrides',
+                    style: t.display(
+                      size: 13.5,
+                      weight: FontWeight.w700,
+                      color: _selectedNdisItem != null ? t.text : t.muted,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_selectedNdisItem != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: t.card,
+                      border: Border.all(color: t.line, width: 1),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'STANDARD CAP',
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          capPrice != null && capPrice > 0
+                              ? '\$${capPrice.toStringAsFixed(2)} / HR'
+                              : 'QUOTABLE',
+                          style: t
+                              .mono(
+                                size: 12.5,
+                                weight: FontWeight.w700,
+                                color: overridePrice != null ? t.muted : t.text,
+                                decoration: overridePrice != null
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: overridePrice != null
+                          ? t.orange.withValues(alpha: t.isLight ? 0.12 : 0.14)
+                          : t.card,
+                      border: Border.all(
+                        color: overridePrice != null ? t.orange : t.line,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          overridePrice != null
+                              ? '\$ ACTIVE OVERRIDE'
+                              : 'RATE MODE',
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w800,
+                            color: overridePrice != null ? t.orange : t.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          overridePrice != null
+                              ? '\$${overridePrice.toStringAsFixed(2)} / HR'
+                              : 'STANDARD CAP',
+                          style: t
+                              .mono(
+                                size: 12.5,
+                                weight: FontWeight.w800,
+                                color: overridePrice != null ? t.lime : t.text,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShiftsHeaderPanel(TerminalThemeContext t) {
+    return Row(
+      children: [
+        Expanded(
+          child: TerminalSectionBar(
+            title: '02 // SCHEDULE WINDOWS',
+            trailing:
+                '${dateList.length} SHIFT${dateList.length == 1 ? '' : 'S'}',
+            accent: t.lime,
+          ),
+        ),
+        const SizedBox(width: 8),
+        TerminalActionButton(
+          label: 'ADD SHIFT',
+          icon: Icons.add,
+          expand: false,
+          height: 36,
+          outlined: true,
+          borderColor: t.lime,
+          foreground: t.lime,
+          onPressed: () {
+            setState(() {
+              dateList.add('');
+              startTimeList.add('');
+              endTimeList.add('');
+              breakList.add('');
+              highIntensityList.add(false);
+              scheduleNdisItems.add(null);
+              scheduleCustomPricing.add(null);
+            });
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEditableShiftCard(int index, TerminalThemeContext t) {
+    final dateVal = dateList.length > index ? dateList[index].toString() : '';
+    final startVal = startTimeList.length > index
+        ? startTimeList[index].toString()
+        : '';
+    final endVal = endTimeList.length > index
+        ? endTimeList[index].toString()
+        : '';
+    final breakVal = breakList.length > index
+        ? breakList[index].toString()
+        : '';
+    final hours = _calculateHours(startVal, endVal, breakVal);
+    final shiftNdis = scheduleNdisItems.length > index
+        ? scheduleNdisItems[index]
+        : null;
+    final isHighIntensity = highIntensityList.length > index
+        ? highIntensityList[index]
+        : false;
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${(index + 1).toString().padLeft(2, '0')} // SHIFT WINDOW',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              Text(
+                '${hours.toStringAsFixed(1)} HRS',
+                style: t
+                    .mono(size: 10.5, weight: FontWeight.w700, color: t.muted)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: () {
                   setState(() {
                     if (dateList.length > index) dateList.removeAt(index);
                     if (startTimeList.length > index) {
@@ -591,27 +923,43 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                     }
                   });
                 },
-                icon: const Icon(Icons.delete),
-                color: TerminalTheme.error,
-                style: IconButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: t.bg,
+                    border: Border.all(color: t.error, width: 1.5),
                   ),
+                  child: Icon(Icons.delete_outline, color: t.error, size: 16),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space4),
-
-          // Date Field
+          const SizedBox(height: 12),
           TextFormField(
-            initialValue: dateList.length > index ? dateList[index] : '',
-            decoration: BauhausDesign.inputDecorationFor(context).copyWith(
-              labelText: 'Date',
-              prefixIcon: Icon(
-                Icons.calendar_today,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            key: ValueKey('shift-date-$index-$dateVal'),
+            initialValue: dateVal,
+            style: t
+                .mono(size: 12.5, weight: FontWeight.w700, color: t.text)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            decoration: _inputDecoration(
+              t,
+              label: 'SHIFT DATE',
+              prefixIcon: Icons.calendar_today,
+              onSuffixTap: () async {
+                final initial = DateTime.tryParse(dateVal) ?? DateTime.now();
+                final picked = await showBauhausDatePicker(
+                  context: context,
+                  initialDate: initial,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime.now().add(const Duration(days: 730)),
+                );
+                if (picked != null && dateList.length > index) {
+                  setState(() {
+                    dateList[index] = DateFormat('yyyy-MM-dd').format(picked);
+                  });
+                }
+              },
+              suffixIcon: Icons.date_range,
             ),
             onChanged: (value) {
               if (dateList.length > index) {
@@ -619,24 +967,34 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
               }
             },
           ),
-          const SizedBox(height: BauhausDesign.space3),
-
-          // Time Fields Row
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: TextFormField(
-                  initialValue: startTimeList.length > index
-                      ? startTimeList[index]
-                      : '',
-                  decoration: BauhausDesign.inputDecorationFor(context)
+                  key: ValueKey('shift-start-$index-$startVal'),
+                  initialValue: startVal,
+                  style: t
+                      .mono(size: 12.5, weight: FontWeight.w700, color: t.text)
                       .copyWith(
-                        labelText: 'Start Time',
-                        prefixIcon: Icon(
-                          Icons.access_time,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
+                  decoration: _inputDecoration(
+                    t,
+                    label: 'START TIME',
+                    suffixIcon: Icons.access_time,
+                    onSuffixTap: () async {
+                      final picked = await showTimePicker(
+                        context: context,
+                        initialTime: const TimeOfDay(hour: 9, minute: 0),
+                      );
+                      if (picked != null && startTimeList.length > index) {
+                        setState(() {
+                          startTimeList[index] = picked.format(context);
+                        });
+                      }
+                    },
+                  ),
                   onChanged: (value) {
                     if (startTimeList.length > index) {
                       startTimeList[index] = value;
@@ -644,20 +1002,32 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                   },
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space3),
+              const SizedBox(width: 10),
               Expanded(
                 child: TextFormField(
-                  initialValue: endTimeList.length > index
-                      ? endTimeList[index]
-                      : '',
-                  decoration: BauhausDesign.inputDecorationFor(context)
+                  key: ValueKey('shift-end-$index-$endVal'),
+                  initialValue: endVal,
+                  style: t
+                      .mono(size: 12.5, weight: FontWeight.w700, color: t.text)
                       .copyWith(
-                        labelText: 'End Time',
-                        prefixIcon: Icon(
-                          Icons.access_time,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
+                  decoration: _inputDecoration(
+                    t,
+                    label: 'END TIME',
+                    suffixIcon: Icons.access_time,
+                    onSuffixTap: () async {
+                      final picked = await showTimePicker(
+                        context: context,
+                        initialTime: const TimeOfDay(hour: 13, minute: 0),
+                      );
+                      if (picked != null && endTimeList.length > index) {
+                        setState(() {
+                          endTimeList[index] = picked.format(context);
+                        });
+                      }
+                    },
+                  ),
                   onChanged: (value) {
                     if (endTimeList.length > index) {
                       endTimeList[index] = value;
@@ -667,17 +1037,16 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space3),
-
-          // Break Field
+          const SizedBox(height: 10),
           TextFormField(
-            initialValue: breakList.length > index ? breakList[index] : '',
-            decoration: BauhausDesign.inputDecorationFor(context).copyWith(
-              labelText: 'Break Duration',
-              prefixIcon: Icon(
-                Icons.pause,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            initialValue: breakVal,
+            style: t
+                .mono(size: 12.5, weight: FontWeight.w700, color: t.text)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            decoration: _inputDecoration(
+              t,
+              label: 'BREAK DURATION',
+              prefixIcon: Icons.pause,
             ),
             onChanged: (value) {
               if (breakList.length > index) {
@@ -685,98 +1054,159 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
               }
             },
           ),
-          const SizedBox(height: BauhausDesign.space3),
-
-          // High Intensity Toggle
-          Row(
-            children: [
-              Icon(
-                Icons.flash_on,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                size: 20,
+          const SizedBox(height: 10),
+          // High intensity square switch row
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: t.card,
+              border: Border.all(
+                color: isHighIntensity ? t.orange : t.line,
+                width: 1.5,
               ),
-              const SizedBox(width: BauhausDesign.space2),
-              Text(
-                'High Intensity Support',
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: Theme.of(context).colorScheme.onSurface,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.flash_on,
+                  color: isHighIntensity ? t.orange : t.muted,
+                  size: 18,
                 ),
-              ),
-              const Spacer(),
-              BauhausSwitch(
-                value: highIntensityList.length > index
-                    ? highIntensityList[index]
-                    : false,
-                onChanged: (value) {
-                  setState(() {
-                    if (highIntensityList.length > index) {
-                      highIntensityList[index] = value;
-                    }
-                  });
-                },
-                variant: BauhausSwitchVariant.primary,
-              ),
-            ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'HIGH INTENSITY SUPPORT',
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      Text(
+                        isHighIntensity
+                            ? 'ENABLED // HI-INTENSITY RATE FILTER'
+                            : 'STANDARD SUPPORT TIER',
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                BauhausSwitch(
+                  value: isHighIntensity,
+                  onChanged: (value) {
+                    setState(() {
+                      if (highIntensityList.length > index) {
+                        highIntensityList[index] = value;
+                      }
+                    });
+                  },
+                  variant: BauhausSwitchVariant.primary,
+                ),
+              ],
+            ),
           ),
-
-          // NDIS Item for this shift
-          const SizedBox(height: BauhausDesign.space4),
-          GestureDetector(
+          const SizedBox(height: 10),
+          InkWell(
             onTap: () => _selectScheduleNdisItem(index),
-            child: BauhausCard(
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              backgroundColor: Theme.of(context).colorScheme.surface,
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: t.bg,
+                border: Border.all(color: t.line, width: 1.5),
+              ),
               child: Row(
                 children: [
                   Icon(
                     Icons.description_outlined,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: shiftNdis != null ? t.lime : t.muted,
                     size: 16,
                   ),
-                  const SizedBox(width: BauhausDesign.space2),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      scheduleNdisItems.length > index &&
-                              scheduleNdisItems[index] != null
-                          ? scheduleNdisItems[index]!.itemName
-                          : 'Select NDIS Item for this shift',
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color:
-                                scheduleNdisItems.length > index &&
-                                    scheduleNdisItems[index] != null
-                                ? Theme.of(context).colorScheme.onSurface
-                                : Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                          ),
+                      shiftNdis != null
+                          ? '${shiftNdis.itemNumber} — ${shiftNdis.itemName}'
+                          : 'SELECT NDIS ITEM FOR THIS SHIFT',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w700,
+                        color: shiftNdis != null ? t.text : t.muted,
+                      ),
                     ),
                   ),
-                  if (scheduleNdisItems.length > index &&
-                      scheduleNdisItems[index] != null)
+                  if (shiftNdis != null)
                     IconButton(
                       onPressed: () {
                         setState(() {
                           scheduleNdisItems[index] = null;
+                          if (scheduleCustomPricing.length > index) {
+                            scheduleCustomPricing[index] = null;
+                          }
                         });
                       },
-                      icon: const Icon(Icons.cancel, size: 16),
-                      color: TerminalTheme.error,
+                      icon: Icon(Icons.close, size: 16, color: t.error),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     )
                   else
-                    Icon(
-                      Icons.chevron_right,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      size: 16,
-                    ),
+                    Icon(Icons.chevron_right, color: t.muted, size: 18),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration(
+    TerminalThemeContext t, {
+    required String label,
+    IconData? prefixIcon,
+    IconData? suffixIcon,
+    VoidCallback? onSuffixTap,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: t.card,
+      labelStyle: t.mono(size: 10, weight: FontWeight.w700, color: t.muted),
+      floatingLabelStyle: t.mono(
+        size: 10,
+        weight: FontWeight.w800,
+        color: t.lime,
+      ),
+      prefixIcon: prefixIcon != null
+          ? Icon(prefixIcon, color: t.lime, size: 17)
+          : null,
+      suffixIcon: suffixIcon != null
+          ? IconButton(
+              onPressed: onSuffixTap,
+              icon: Icon(suffixIcon, color: t.muted, size: 17),
+            )
+          : null,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: t.line, width: 1.5),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: t.line, width: 1.5),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: t.lime, width: 2),
       ),
     );
   }

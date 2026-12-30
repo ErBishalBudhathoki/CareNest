@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import '../../../../shared/widgets/bauhaus_widgets.dart';
-import '../../../../shared/widgets/button_widget.dart';
+import '../../../../shared/widgets/terminal_kit.dart';
 import '../../providers/onboarding_providers.dart';
 import '../../utils/australian_validators.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 enum _FundType { apra, smsf }
 
@@ -17,6 +16,8 @@ class SuperannuationForm extends ConsumerStatefulWidget {
   final String? memberNumber;
   final String? usi;
   final VoidCallback onComplete;
+  final bool showInlineActions;
+  final Listenable? submitTrigger;
 
   const SuperannuationForm({
     super.key,
@@ -25,6 +26,8 @@ class SuperannuationForm extends ConsumerStatefulWidget {
     this.fundName,
     this.memberNumber,
     this.usi,
+    this.showInlineActions = true,
+    this.submitTrigger,
   });
 
   @override
@@ -32,6 +35,8 @@ class SuperannuationForm extends ConsumerStatefulWidget {
 }
 
 class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   final _formKey = GlobalKey<FormState>();
   _FundType _fundType = _FundType.apra;
 
@@ -55,10 +60,21 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
     _smsfEsaCtrl = TextEditingController();
     _smsfBsbCtrl = TextEditingController();
     _smsfAccountCtrl = TextEditingController();
+    widget.submitTrigger?.addListener(_onExternalSubmit);
+  }
+
+  @override
+  void didUpdateWidget(covariant SuperannuationForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.submitTrigger != widget.submitTrigger) {
+      oldWidget.submitTrigger?.removeListener(_onExternalSubmit);
+      widget.submitTrigger?.addListener(_onExternalSubmit);
+    }
   }
 
   @override
   void dispose() {
+    widget.submitTrigger?.removeListener(_onExternalSubmit);
     _fundNameCtrl.dispose();
     _fundAbnCtrl.dispose();
     _usiCtrl.dispose();
@@ -70,49 +86,155 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
     super.dispose();
   }
 
+  void _onExternalSubmit() {
+    if (!mounted || ref.read(onboardingViewModelProvider).isLoading) return;
+    _submit();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final isLoading = ref.watch(onboardingViewModelProvider).isLoading;
     final isApra = _fundType == _FundType.apra;
 
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _FundTypeToggle(
-            selected: _fundType,
-            onChanged: (v) => setState(() => _fundType = v),
-          ),
-          const SizedBox(height: 20),
-          if (isApra) ..._apraFields() else ..._smsfFields(),
-          const SizedBox(height: 24),
-          ButtonWidget(buttonText: 'Save & Continue', onPressed: _submit),
-          const SizedBox(height: 12),
-          GestureDetector(
-            onTap: _skip,
-            child: Container(
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                border: Border.all(
-                  color: colorScheme.outline.withValues(alpha: 0.3),
-                  width: 2,
+          TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            borderWidth: 1.5,
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border(bottom: BorderSide(color: t.line, width: 1)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '04 // SUPERANNUATION',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TerminalStatusChip(
+                        label: 'ATO-COMPLIANT',
+                        color: t.lime,
+                        fontSize: 8.5,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              child: Text(
-                'Skip for now',
-                style: TerminalTheme.neoMonoStyle(
-                  context,
-                  color: colorScheme.onSurfaceVariant,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'FUND SELECTION MODE',
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      _FundTypeToggle(
+                        selected: _fundType,
+                        onChanged: (v) => setState(() => _fundType = v),
+                      ),
+                      const SizedBox(height: 14),
+                      TerminalPanel(
+                        color: t.bg,
+                        borderColor: t.line,
+                        borderWidth: 1,
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    isApra
+                                        ? 'APRA FUND DETAILS'
+                                        : 'SMSF FUND DETAILS',
+                                    style: t.mono(
+                                      size: 10,
+                                      weight: FontWeight.w800,
+                                      color: t.lime,
+                                      letterSpacing: 0.7,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  isApra ? 'APRA VERIFIED' : 'SELF-MANAGED',
+                                  style: t.mono(
+                                    size: 9.5,
+                                    weight: FontWeight.w700,
+                                    color: t.muted,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            if (isApra) ..._apraFields() else ..._smsfFields(),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const TerminalNoticeBanner(
+                        isError: false,
+                        label: 'ATO',
+                        message:
+                            'You can skip superannuation now and update fund details later from your profile.',
+                      ),
+                      const SizedBox(height: 12),
+                      TerminalActionButton(
+                        label: 'Skip for now',
+                        outlined: true,
+                        height: 44,
+                        icon: Icons.skip_next,
+                        onPressed: isLoading ? null : _skip,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
+          if (widget.showInlineActions) ...[
+            const SizedBox(height: 18),
+            TerminalActionButton(
+              label: 'Save & Continue',
+              icon: Icons.arrow_forward,
+              isLoading: isLoading,
+              onPressed: isLoading ? null : _submit,
+            ),
+          ],
         ],
       ),
     );
@@ -122,41 +244,55 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
     return [
       BauhausTextField(
         controller: _fundNameCtrl,
-        label: 'Fund Name',
+        label: 'FUND NAME',
         hintText: 'e.g. AustralianSuper',
+        textInputAction: TextInputAction.next,
         validator: _required,
       ),
-      const SizedBox(height: 16),
-      BauhausTextField(
-        controller: _fundAbnCtrl,
-        label: 'Fund ABN',
-        hintText: '12 345 678 901',
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(11),
+      const SizedBox(height: 12),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: BauhausTextField(
+              controller: _usiCtrl,
+              label: 'USI',
+              hintText: 'ABN + 3 digits',
+              textInputAction: TextInputAction.next,
+              validator: _validateUsi,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: BauhausTextField(
+              controller: _fundAbnCtrl,
+              label: 'FUND ABN',
+              hintText: '11 digits',
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(11),
+              ],
+              validator: _validateAbn,
+            ),
+          ),
         ],
-        validator: _validateAbn,
       ),
-      const SizedBox(height: 16),
-      BauhausTextField(
-        controller: _usiCtrl,
-        label: 'USI',
-        hintText: 'Usually ABN + 3 digits',
-        validator: _validateUsi,
-      ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
       BauhausTextField(
         controller: _memberNumberCtrl,
-        label: 'Member / Account Number',
+        label: 'MEMBER / ACCOUNT NUMBER',
         hintText: 'Your fund member number',
+        textInputAction: TextInputAction.next,
         validator: _validateMemberNumber,
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
       BauhausTextField(
         controller: _employeeNameCtrl,
-        label: 'Full Name (as on fund record)',
+        label: 'FULL NAME (AS ON FUND RECORD)',
         hintText: 'Must match your fund record',
+        textInputAction: TextInputAction.done,
         validator: _required,
       ),
     ];
@@ -166,52 +302,68 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
     return [
       BauhausTextField(
         controller: _fundNameCtrl,
-        label: 'SMSF Name',
+        label: 'SMSF NAME',
         hintText: 'e.g. Smith Family Super Fund',
+        textInputAction: TextInputAction.next,
         validator: _required,
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
       BauhausTextField(
         controller: _fundAbnCtrl,
         label: 'SMSF ABN',
         hintText: '12 345 678 901',
         keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.next,
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(11),
         ],
         validator: _validateAbn,
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 12),
       BauhausTextField(
         controller: _smsfEsaCtrl,
-        label: 'ESA (Electronic Service Address)',
+        label: 'ESA (ELECTRONIC SERVICE ADDRESS)',
         hintText: 'Alphanumeric, no spaces',
+        textInputAction: TextInputAction.next,
         validator: _validateEsa,
       ),
-      const SizedBox(height: 16),
-      BauhausTextField(
-        controller: _smsfBsbCtrl,
-        label: 'BSB',
-        hintText: 'XXX-XXX',
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(6),
+      const SizedBox(height: 12),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 5,
+            child: BauhausTextField(
+              controller: _smsfBsbCtrl,
+              label: 'BSB',
+              hintText: 'XXX-XXX',
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(6),
+              ],
+              validator: _validateBsb,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 7,
+            child: BauhausTextField(
+              controller: _smsfAccountCtrl,
+              label: 'ACCOUNT NUMBER',
+              hintText: 'Up to 9 digits',
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(9),
+              ],
+              validator: _validateSmsfAccount,
+            ),
+          ),
         ],
-        validator: _validateBsb,
-      ),
-      const SizedBox(height: 16),
-      BauhausTextField(
-        controller: _smsfAccountCtrl,
-        label: 'Account Number',
-        hintText: 'Up to 9 digits',
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(9),
-        ],
-        validator: _validateSmsfAccount,
       ),
     ];
   }
@@ -284,7 +436,9 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
         'skipped': true,
       },
     );
-    widget.onComplete();
+    if (mounted) {
+      widget.onComplete();
+    }
   }
 
   Future<void> _submit() async {
@@ -312,7 +466,9 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
         .read(onboardingViewModelProvider.notifier)
         .updateStep('superannuation', data);
 
-    widget.onComplete();
+    if (mounted) {
+      widget.onComplete();
+    }
   }
 }
 
@@ -324,24 +480,30 @@ class _FundTypeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _Option(
-            label: 'Standard Fund\n(APRA)',
-            isSelected: selected == _FundType.apra,
-            onTap: () => onChanged(_FundType.apra),
+    final t = TerminalTheme.forContext(context);
+
+    return Container(
+      decoration: BoxDecoration(border: Border.all(color: t.line, width: 1.5)),
+      child: Row(
+        children: [
+          Expanded(
+            child: _Option(
+              label: 'STANDARD FUND\n(APRA)',
+              isSelected: selected == _FundType.apra,
+              showRightBorder: true,
+              onTap: () => onChanged(_FundType.apra),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _Option(
-            label: 'SMSF',
-            isSelected: selected == _FundType.smsf,
-            onTap: () => onChanged(_FundType.smsf),
+          Expanded(
+            child: _Option(
+              label: 'SELF-MANAGED\n(SMSF)',
+              isSelected: selected == _FundType.smsf,
+              showRightBorder: false,
+              onTap: () => onChanged(_FundType.smsf),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -349,45 +511,48 @@ class _FundTypeToggle extends StatelessWidget {
 class _Option extends StatelessWidget {
   final String label;
   final bool isSelected;
+  final bool showRightBorder;
   final VoidCallback onTap;
 
   const _Option({
     required this.label,
     required this.isSelected,
+    required this.showRightBorder,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: 64,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected ? colorScheme.inverseSurface : colorScheme.surface,
-          border: Border.all(
-            color: isSelected
-                ? colorScheme.outline
-                : colorScheme.outline.withValues(alpha: 0.5),
-            width: isSelected ? 2.5 : 2,
-          ),
-          boxShadow: isSelected ? const [BauhausDesign.shadowHardSm] : const [],
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TerminalTheme.neoMonoStyle(
-            context,
-            color: isSelected
-                ? colorScheme.onInverseSurface
-                : colorScheme.onSurface,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label.replaceAll('\n', ' '),
+      child: Material(
+        color: isSelected ? t.lime : t.card,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 52,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              border: showRightBorder
+                  ? Border(right: BorderSide(color: t.line, width: 1))
+                  : null,
+            ),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w800,
+                color: isSelected ? t.onPrimary : t.muted,
+                letterSpacing: 0.5,
+                height: 1.25,
+              ),
+            ),
           ),
         ),
       ),

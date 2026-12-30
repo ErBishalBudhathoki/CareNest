@@ -1,17 +1,36 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/auth/models/user_model.dart';
 import 'package:carenest/app/features/bulk_actions/models/bulk_action_models.dart';
 import 'package:carenest/app/features/bulk_actions/repositories/bulk_actions_repository.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/schedule/models/shift_model.dart';
 import 'package:carenest/app/features/timesheet/models/timesheet_model.dart';
 import 'package:carenest/app/features/timesheet/repositories/timesheet_repository.dart';
-import 'package:carenest/app/features/schedule/models/shift_model.dart';
-import 'package:carenest/app/features/auth/models/user_model.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Ensures person/entity display labels never expose raw IDs or emails.
+String _displayName(String? raw, {required String fallback}) {
+  final value = (raw ?? '').trim();
+  if (value.isEmpty) return fallback;
+  if (value.contains('@')) return fallback;
+  if (RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(value)) return fallback;
+  return value;
+}
+
+String _resolveEmailToName(
+  String? email,
+  Map<String, String> namesByEmail, {
+  required String fallback,
+}) {
+  final key = (email ?? '').trim().toLowerCase();
+  if (key.isEmpty) return fallback;
+  return _displayName(namesByEmail[key], fallback: fallback);
+}
 
 /// Bulk Actions View - Tabbed interface for all bulk operations.
 /// Every tab loads live data and calls the real bulk endpoints; there are
@@ -48,63 +67,94 @@ class _BulkActionsViewState extends ConsumerState<BulkActionsView>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.bulkActions,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-          indicatorSize: TabBarIndicatorSize.tab,
-          indicatorColor: Theme.of(context).colorScheme.onPrimary,
-          physics: const BouncingScrollPhysics(),
-          labelColor: Theme.of(context).colorScheme.onPrimary,
-          unselectedLabelColor: Theme.of(
-            context,
-          ).colorScheme.onPrimary.withValues(alpha: 0.7),
-          labelStyle: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
-          ),
-          tabs: const [
-            Tab(text: 'TIMESHEETS'),
-            Tab(text: 'INVOICES'),
-            Tab(text: 'ASSIGNMENTS'),
-            Tab(text: 'MESSAGES'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _BulkTimesheetTab(
-            organizationId: widget.organizationId,
-            userEmail: widget.userEmail,
-          ),
-          _BulkInvoiceTab(organizationId: widget.organizationId),
-          _BulkAssignmentTab(organizationId: widget.organizationId),
-          _BulkMessagingTab(organizationId: widget.organizationId),
-        ],
+    final l10n = AppLocalizations.of(context)!;
+
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          return Scaffold(
+            backgroundColor: t.bg,
+            appBar: TerminalAppBar(
+              title: l10n.bulkActions,
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: t.onPrimary, width: 1.5),
+                      ),
+                      child: Text(
+                        'NDIS // OPS',
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w800,
+                          color: t.onPrimary,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            body: Column(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: t.panel,
+                    border: Border(bottom: BorderSide(color: t.line, width: 2)),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    isScrollable: false,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: BoxDecoration(color: t.lime),
+                    dividerColor: Colors.transparent,
+                    labelColor: t.onPrimary,
+                    unselectedLabelColor: t.muted,
+                    labelStyle: t.mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                    ),
+                    unselectedLabelStyle: t.mono(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                    tabs: const [
+                      Tab(text: 'TIMESHEETS'),
+                      Tab(text: 'INVOICES'),
+                      Tab(text: 'ASSIGNMENTS'),
+                      Tab(text: 'MESSAGES'),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _BulkTimesheetTab(
+                        organizationId: widget.organizationId,
+                        userEmail: widget.userEmail,
+                      ),
+                      _BulkInvoiceTab(organizationId: widget.organizationId),
+                      _BulkAssignmentTab(organizationId: widget.organizationId),
+                      _BulkMessagingTab(organizationId: widget.organizationId),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -119,36 +169,171 @@ Widget _buildTabError(
   String message,
   VoidCallback onRetry,
 ) {
+  final l10n = AppLocalizations.of(context)!;
   return Center(
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.error_outline, size: 48, color: TerminalTheme.error),
-          const SizedBox(height: 12),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
+          TerminalNoticeBanner(label: 'ERROR', message: message, isError: true),
+          const SizedBox(height: 14),
+          TerminalActionButton(
+            label: l10n.retryCaps,
+            icon: Icons.refresh,
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh, size: 20),
-            label: Text(AppLocalizations.of(context)!.retryCaps),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TerminalTheme.primary,
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            ),
+            expand: false,
+            uppercase: false,
           ),
         ],
       ),
     ),
   );
+}
+
+class _MatrixActionTile extends StatelessWidget {
+  final String label;
+  final String subtitle;
+  final IconData icon;
+  final Color accent;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  const _MatrixActionTile({
+    required this.label,
+    required this.subtitle,
+    required this.icon,
+    required this.accent,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final activeAccent = enabled ? accent : t.line;
+    final fg = enabled ? t.text : t.muted;
+
+    return Material(
+      color: enabled ? accent.withValues(alpha: 0.1) : t.panel,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: enabled ? accent : t.line,
+              width: enabled ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(width: 3, height: 44, color: activeAccent),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(icon, size: 18, color: activeAccent),
+                        Text(
+                          enabled ? 'READY' : 'LOCKED',
+                          style: t.mono(
+                            size: 8.5,
+                            weight: FontWeight.w800,
+                            color: enabled ? accent : t.muted,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 14,
+                        weight: FontWeight.w800,
+                        color: fg,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w600,
+                        color: t.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectionBanner extends StatelessWidget {
+  final String label;
+  final String title;
+  final String subtitle;
+  final bool hasSelection;
+  final VoidCallback onClear;
+
+  const _SelectionBanner({
+    required this.label,
+    required this.title,
+    required this.subtitle,
+    required this.hasSelection,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return TerminalContextBanner(
+      label: label,
+      title: title,
+      subtitle: subtitle,
+      accent: t.lime,
+      trailing: hasSelection
+          ? Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onClear,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: t.lime, width: 1.5),
+                  ),
+                  child: Text(
+                    'CLEAR',
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : null,
+    );
+  }
 }
 
 // ============================================================================
@@ -170,6 +355,7 @@ class _BulkTimesheetTab extends ConsumerStatefulWidget {
 
 class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
   final Set<String> _selectedTimesheets = {};
+  Map<String, String> _namesByEmail = {};
   bool _isLoading = true;
   bool _isActing = false;
   String? _error;
@@ -196,9 +382,23 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
             endDate: now,
             status: 'submitted',
           );
+      final names = <String, String>{};
+      try {
+        final users = await apiMethod.fetchUserData();
+        for (final u in users) {
+          final emailKey = u.email.trim().toLowerCase();
+          final cleanName = _displayName(u.name, fallback: '');
+          if (emailKey.isNotEmpty && cleanName.isNotEmpty) {
+            names[emailKey] = cleanName;
+          }
+        }
+      } catch (_) {
+        // Secondary lookup failure falls back to neutral label.
+      }
       if (!mounted) return;
       setState(() {
         _timesheets = items;
+        _namesByEmail = names;
         _selectedTimesheets.removeWhere((id) => items.every((t) => t.id != id));
         _isLoading = false;
       });
@@ -224,6 +424,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
         approvedBy: widget.userEmail,
       );
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -232,18 +433,31 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
               result.approvedCount.toString(),
               result.totalRequested.toString(),
             ),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.lime),
+            ),
           ),
-          backgroundColor: TerminalTheme.success,
+          backgroundColor: t.lime,
         ),
       );
       setState(() => _selectedTimesheets.clear());
       await _loadTimesheets();
     } catch (e) {
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {
@@ -264,6 +478,7 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
         reason: reason.isEmpty ? 'Rejected by admin' : reason,
       );
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -272,18 +487,31 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
               result.rejectedCount.toString(),
               result.totalRequested.toString(),
             ),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
           ),
-          backgroundColor: TerminalTheme.error,
+          backgroundColor: t.error,
         ),
       );
       setState(() => _selectedTimesheets.clear());
       await _loadTimesheets();
     } catch (e) {
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {
@@ -294,26 +522,41 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
   Future<String?> _showRejectDialog() async {
     final controller = TextEditingController();
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.bulkRejectTitle),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: t.panel,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.error, width: 1.5),
+        ),
+        title: Text(
+          l10n.bulkRejectTitle.toUpperCase(),
+          style: t.display(size: 17, weight: FontWeight.w800, color: t.text),
+        ),
         content: TextField(
           controller: controller,
-          decoration: InputDecoration(hintText: l10n.bulkRejectReasonHint),
+          style: t.mono(size: 12, weight: FontWeight.w500, color: t.text),
+          decoration: InputDecoration(
+            hintText: l10n.bulkRejectReasonHint,
+            filled: true,
+            fillColor: t.card,
+          ),
           maxLines: 3,
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(l10n.cancel),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TerminalTheme.error,
-            ),
-            child: Text(l10n.rejectAction),
+          TerminalActionButton(
+            label: l10n.rejectAction,
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            background: t.error,
+            expand: false,
+            height: 38,
+            uppercase: false,
           ),
         ],
       ),
@@ -322,109 +565,97 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final canAct = _selectedTimesheets.isNotEmpty && !_isActing && !_isLoading;
+
     return Column(
       children: [
-        // Action Bar
-        Container(
-          padding: const EdgeInsets.all(16),
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 900;
-              final approveButton = ElevatedButton.icon(
-                onPressed:
-                    (_selectedTimesheets.isEmpty || _isActing || _isLoading)
-                    ? null
-                    : () => _approveTimesheets(),
-                icon: const Icon(Icons.check_circle, size: 20),
-                label: Text(AppLocalizations.of(context)!.approve),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TerminalTheme.success,
-                  foregroundColor: Theme.of(context).colorScheme.onSecondary,
-                ),
-              );
-              final rejectButton = ElevatedButton.icon(
-                onPressed:
-                    (_selectedTimesheets.isEmpty || _isActing || _isLoading)
-                    ? null
-                    : () => _rejectTimesheets(),
-                icon: const Icon(Icons.cancel, size: 20),
-                label: Text(AppLocalizations.of(context)!.reject),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TerminalTheme.error,
-                  foregroundColor: Theme.of(context).colorScheme.onError,
-                ),
-              );
-
-              if (isCompact) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${_selectedTimesheets.length} selected',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [approveButton, rejectButton],
-                    ),
-                  ],
-                );
-              }
-
-              return Row(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SelectionBanner(
+                label: 'TIMESHEETS QUEUE',
+                title: '${_selectedTimesheets.length} selected',
+                subtitle: '${_timesheets.length} submitted items',
+                hasSelection: _selectedTimesheets.isNotEmpty,
+                onClear: () => setState(() => _selectedTimesheets.clear()),
+              ),
+              const SizedBox(height: 12),
+              TerminalSectionBar(
+                title: 'EXECUTION MATRIX',
+                trailing: 'SELECT ACTION',
+                accent: t.lime,
+              ),
+              const SizedBox(height: 8),
+              Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '${_selectedTimesheets.length} selected',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: _MatrixActionTile(
+                      label: l10n.approve,
+                      subtitle: 'Verify & lock',
+                      icon: Icons.check_circle,
+                      accent: t.lime,
+                      enabled: canAct,
+                      onTap: () => _approveTimesheets(),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.end,
-                      children: [approveButton, rejectButton],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _MatrixActionTile(
+                      label: l10n.reject,
+                      subtitle: 'Return with note',
+                      icon: Icons.cancel,
+                      accent: t.error,
+                      enabled: canAct,
+                      onTap: () => _rejectTimesheets(),
                     ),
                   ),
                 ],
-              );
-            },
+              ),
+              const SizedBox(height: 12),
+              TerminalSectionBar(
+                title: 'SUBMITTED QUEUE',
+                trailing:
+                    'SHOWING ${_selectedTimesheets.length} OF ${_timesheets.length}',
+                accent: t.cobalt,
+              ),
+            ],
           ),
         ),
-        // Timesheet List
         Expanded(child: _buildBody()),
       ],
     );
   }
 
   Widget _buildBody() {
+    final t = TerminalTheme.forContext(context);
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
     if (_error != null) {
       return _buildTabError(context, _error!, _loadTimesheets);
     }
     if (_timesheets.isEmpty) {
       return Center(
-        child: Text(AppLocalizations.of(context)!.noSubmittedTimesheets),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: TerminalPanel(
+            child: Text(
+              AppLocalizations.of(context)!.noSubmittedTimesheets,
+              style: t.mono(size: 12, weight: FontWeight.w600, color: t.muted),
+            ),
+          ),
+        ),
       );
     }
     return RefreshIndicator(
+      color: t.lime,
       onRefresh: _loadTimesheets,
       child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         itemCount: _timesheets.length,
         itemBuilder: (context, index) {
           final entry = _timesheets[index];
@@ -434,19 +665,95 @@ class _BulkTimesheetTabState extends ConsumerState<_BulkTimesheetTab> {
               entry.shiftDate ??
               entry.workDate?.toString().split(' ').first ??
               '';
-          return CheckboxListTile(
-            value: isSelected,
-            onChanged: (value) {
-              setState(() {
-                if (value == true) {
-                  _selectedTimesheets.add(entry.id);
-                } else {
-                  _selectedTimesheets.remove(entry.id);
-                }
-              });
-            },
-            title: Text(entry.userEmail),
-            subtitle: Text('$date • $hours hours'),
+          final workerName = _resolveEmailToName(
+            entry.userEmail,
+            _namesByEmail,
+            fallback: 'Employee',
+          );
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Material(
+              color: t.card,
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    if (isSelected) {
+                      _selectedTimesheets.remove(entry.id);
+                    } else {
+                      _selectedTimesheets.add(entry.id);
+                    }
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: isSelected ? t.lime : t.line,
+                      width: isSelected ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: isSelected,
+                        onChanged: (value) {
+                          setState(() {
+                            if (value == true) {
+                              _selectedTimesheets.add(entry.id);
+                            } else {
+                              _selectedTimesheets.remove(entry.id);
+                            }
+                          });
+                        },
+                      ),
+                      TerminalMonogramTile(
+                        name: workerName,
+                        accent: isSelected ? t.lime : t.cobalt,
+                        size: 38,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              workerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 14,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$date • $hours hours',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w600,
+                                color: t.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TerminalStatusChip(
+                        label: (entry.status ?? 'SUBMITTED').toUpperCase(),
+                        color: t.lime,
+                        fontSize: 9,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           );
         },
       ),
@@ -469,6 +776,7 @@ class _BulkInvoiceTab extends ConsumerStatefulWidget {
 
 class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
   final Set<String> _selectedAppointments = {};
+  Map<String, String> _namesByEmail = {};
   bool _groupByClient = true;
   bool _isLoading = true;
   bool _isActing = false;
@@ -506,8 +814,23 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
           .map((e) => Map<String, dynamic>.from(e))
           .where((a) => a['invoiced'] != true)
           .toList();
+      final names = <String, String>{};
+      try {
+        final users = await apiMethod.fetchUserData();
+        for (final u in users) {
+          final emailKey = u.email.trim().toLowerCase();
+          final cleanName = _displayName(u.name, fallback: '');
+          if (emailKey.isNotEmpty && cleanName.isNotEmpty) {
+            names[emailKey] = cleanName;
+          }
+        }
+      } catch (_) {
+        // Fallback to neutral label.
+      }
+      if (!mounted) return;
       setState(() {
         _appointments = all;
+        _namesByEmail = names;
         _selectedAppointments.removeWhere(
           (id) => all.every((a) => _stringId(a) != id),
         );
@@ -527,150 +850,223 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final canAct =
+        _selectedAppointments.isNotEmpty && !_isActing && !_isLoading;
+
     return Column(
       children: [
-        // Action Bar
-        Container(
-          padding: const EdgeInsets.all(16),
-          color: Theme.of(context).colorScheme.surfaceContainer,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final isCompact = constraints.maxWidth < 900;
-                  final previewButton = ElevatedButton.icon(
-                    onPressed:
-                        (_selectedAppointments.isEmpty ||
-                            _isActing ||
-                            _isLoading)
-                        ? null
-                        : () => _previewInvoices(),
-                    icon: const Icon(Icons.preview, size: 20),
-                    label: Text(AppLocalizations.of(context)!.preview),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: TerminalTheme.secondary,
-                      foregroundColor: Theme.of(
-                        context,
-                      ).colorScheme.onSecondary,
-                    ),
-                  );
-                  final generateButton = ElevatedButton.icon(
-                    onPressed:
-                        (_selectedAppointments.isEmpty ||
-                            _isActing ||
-                            _isLoading)
-                        ? null
-                        : () => _generateInvoices(),
-                    icon: const Icon(Icons.receipt_long, size: 20),
-                    label: Text(AppLocalizations.of(context)!.generateCaps),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: TerminalTheme.primary,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  );
-
-                  if (isCompact) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${_selectedAppointments.length} selected',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [previewButton, generateButton],
-                        ),
-                      ],
-                    );
-                  }
-
-                  return Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${_selectedAppointments.length} selected',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.end,
-                          children: [previewButton, generateButton],
-                        ),
-                      ),
-                    ],
-                  );
-                },
+              _SelectionBanner(
+                label: 'INVOICES QUEUE',
+                title: '${_selectedAppointments.length} selected',
+                subtitle: '${_appointments.length} invoiceable appointments',
+                hasSelection: _selectedAppointments.isNotEmpty,
+                onClear: () => setState(() => _selectedAppointments.clear()),
               ),
-              const SizedBox(height: 8),
-              CheckboxListTile(
-                value: _groupByClient,
-                onChanged: (value) {
-                  setState(() => _groupByClient = value ?? true);
-                },
-                title: Text(AppLocalizations.of(context)!.groupByClient),
-                dense: true,
-                contentPadding: EdgeInsets.zero,
+              const SizedBox(height: 10),
+              TerminalPanel(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                child: CheckboxListTile(
+                  value: _groupByClient,
+                  onChanged: (value) {
+                    setState(() => _groupByClient = value ?? true);
+                  },
+                  title: Text(
+                    l10n.groupByClient,
+                    style: t.mono(
+                      size: 11.5,
+                      weight: FontWeight.w700,
+                      color: t.text,
+                    ),
+                  ),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: l10n.preview,
+                      icon: Icons.preview,
+                      background: t.cobalt,
+                      onPressed: canAct ? () => _previewInvoices() : null,
+                      uppercase: false,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: l10n.generateCaps,
+                      icon: Icons.receipt_long,
+                      background: t.lime,
+                      onPressed: canAct ? () => _generateInvoices() : null,
+                      uppercase: false,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TerminalSectionBar(
+                title: 'READY TO INVOICE',
+                trailing: '${_appointments.length} ITEMS',
+                accent: t.lime,
               ),
             ],
           ),
         ),
-        // Appointment List
         Expanded(child: _buildBody()),
       ],
     );
   }
 
   Widget _buildBody() {
+    final t = TerminalTheme.forContext(context);
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
     if (_error != null) {
       return _buildTabError(context, _error!, _loadAppointments);
     }
     if (_appointments.isEmpty) {
       return Center(
-        child: Text(AppLocalizations.of(context)!.noInvoiceableAppointments),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: TerminalPanel(
+            child: Text(
+              AppLocalizations.of(context)!.noInvoiceableAppointments,
+              style: t.mono(size: 12, weight: FontWeight.w600, color: t.muted),
+            ),
+          ),
+        ),
       );
     }
     return RefreshIndicator(
+      color: t.lime,
       onRefresh: _loadAppointments,
       child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         itemCount: _appointments.length,
         itemBuilder: (context, index) {
           final apt = _appointments[index];
           final id = _stringId(apt);
           final isSelected = _selectedAppointments.contains(id);
-          final client = (apt['clientEmail'] ?? apt['clientName'] ?? '')
-              .toString();
-          final worker = (apt['userEmail'] ?? '').toString();
-          return CheckboxListTile(
-            value: isSelected,
-            onChanged: (value) {
-              setState(() {
-                if (value == true) {
-                  _selectedAppointments.add(id);
-                } else {
-                  _selectedAppointments.remove(id);
-                }
-              });
-            },
-            title: Text(client.isEmpty ? id : client),
-            subtitle: Text(worker),
+          final clientRaw = apt['clientName']?.toString();
+          final clientName = _displayName(clientRaw, fallback: '').isNotEmpty
+              ? _displayName(clientRaw, fallback: 'Client')
+              : _resolveEmailToName(
+                  apt['clientEmail']?.toString(),
+                  _namesByEmail,
+                  fallback: 'Client',
+                );
+          final workerName =
+              _displayName(
+                apt['workerName']?.toString() ??
+                    apt['employeeName']?.toString(),
+                fallback: '',
+              ).isNotEmpty
+              ? _displayName(
+                  apt['workerName']?.toString() ??
+                      apt['employeeName']?.toString(),
+                  fallback: 'Employee',
+                )
+              : _resolveEmailToName(
+                  apt['userEmail']?.toString(),
+                  _namesByEmail,
+                  fallback: 'Employee',
+                );
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Material(
+              color: t.card,
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    if (isSelected) {
+                      _selectedAppointments.remove(id);
+                    } else {
+                      _selectedAppointments.add(id);
+                    }
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: isSelected ? t.lime : t.line,
+                      width: isSelected ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: isSelected,
+                        onChanged: (value) {
+                          setState(() {
+                            if (value == true) {
+                              _selectedAppointments.add(id);
+                            } else {
+                              _selectedAppointments.remove(id);
+                            }
+                          });
+                        },
+                      ),
+                      TerminalMonogramTile(
+                        name: clientName,
+                        accent: isSelected ? t.lime : t.cobalt,
+                        size: 38,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              clientName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 14,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              workerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w600,
+                                color: t.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TerminalStatusChip(
+                        label: 'READY',
+                        color: t.cobalt,
+                        fontSize: 9,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           );
         },
       ),
@@ -679,6 +1075,7 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
 
   Future<void> _previewInvoices() async {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     setState(() => _isActing = true);
     try {
       final preview = await _repo.previewInvoices(
@@ -689,34 +1086,75 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
       if (!mounted) return;
       showDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.invoicePreviewTitle),
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: t.panel,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+            side: BorderSide(color: t.lime, width: 1.5),
+          ),
+          title: Text(
+            l10n.invoicePreviewTitle.toUpperCase(),
+            style: t.display(size: 17, weight: FontWeight.w800, color: t.text),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${preview.invoiceCount} invoices • '
-                  '${preview.totalAppointments} appointments • '
-                  '\$${preview.totalAmount.toStringAsFixed(2)}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                TerminalPanel(
+                  stripeColor: t.lime,
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    '${preview.invoiceCount} invoices • '
+                    '${preview.totalAppointments} appointments • '
+                    '\$${preview.totalAmount.toStringAsFixed(2)}',
+                    style: t.mono(
+                      size: 11.5,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 for (final item in preview.invoices) ...[
-                  Text(
-                    '${item.clientName} — '
-                    '\$${item.totalAmount.toStringAsFixed(2)}',
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _displayName(item.clientName, fallback: 'Client'),
+                            style: t.display(
+                              size: 13,
+                              weight: FontWeight.w700,
+                              color: t.text,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '\$${item.totalAmount.toStringAsFixed(2)}',
+                          style: t.mono(
+                            size: 12,
+                            weight: FontWeight.w800,
+                            color: t.lime,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 4),
                 ],
               ],
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.closeButton),
+            TerminalActionButton(
+              label: l10n.closeButton,
+              onPressed: () => Navigator.pop(dialogContext),
+              outlined: true,
+              expand: false,
+              height: 38,
+              uppercase: false,
             ),
           ],
         ),
@@ -725,8 +1163,15 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {
@@ -736,6 +1181,7 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
 
   Future<void> _generateInvoices() async {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     setState(() => _isActing = true);
     try {
       final result = await _repo.generateInvoices(
@@ -751,8 +1197,13 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
               result.invoiceCount.toString(),
               result.appointmentCount.toString(),
             ),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.lime),
+            ),
           ),
-          backgroundColor: TerminalTheme.success,
+          backgroundColor: t.lime,
         ),
       );
       setState(() => _selectedAppointments.clear());
@@ -761,8 +1212,15 @@ class _BulkInvoiceTabState extends ConsumerState<_BulkInvoiceTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {
@@ -839,127 +1297,185 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final canAct = _selectedShifts.isNotEmpty && !_isActing && !_isLoading;
+
     return Column(
       children: [
-        // Action Bar
-        Container(
-          padding: const EdgeInsets.all(16),
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 900;
-              final suggestButton = ElevatedButton.icon(
-                onPressed: (_selectedShifts.isEmpty || _isActing || _isLoading)
-                    ? null
-                    : () => _getSuggestions(),
-                icon: const Icon(Icons.lightbulb, size: 20),
-                label: Text(AppLocalizations.of(context)!.suggest),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TerminalTheme.secondary,
-                  foregroundColor: Theme.of(context).colorScheme.onSecondary,
-                ),
-              );
-              final assignButton = ElevatedButton.icon(
-                onPressed: (_selectedShifts.isEmpty || _isActing || _isLoading)
-                    ? null
-                    : () => _assignShifts(),
-                icon: const Icon(Icons.assignment_turned_in, size: 20),
-                label: Text(AppLocalizations.of(context)!.assign),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TerminalTheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                ),
-              );
-
-              if (isCompact) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${_selectedShifts.length} shifts to assign',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [suggestButton, assignButton],
-                    ),
-                  ],
-                );
-              }
-
-              return Row(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SelectionBanner(
+                label: 'ASSIGNMENTS QUEUE',
+                title: '${_selectedShifts.length} shifts to assign',
+                subtitle: '${_shifts.length} unassigned shifts loaded',
+                hasSelection: _selectedShifts.isNotEmpty,
+                onClear: () => setState(() => _selectedShifts.clear()),
+              ),
+              const SizedBox(height: 10),
+              Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '${_selectedShifts.length} shifts to assign',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: TerminalActionButton(
+                      label: l10n.suggest,
+                      icon: Icons.lightbulb,
+                      background: t.cobalt,
+                      onPressed: canAct ? () => _getSuggestions() : null,
+                      uppercase: false,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.end,
-                      children: [suggestButton, assignButton],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: l10n.assign,
+                      icon: Icons.assignment_turned_in,
+                      background: t.lime,
+                      onPressed: canAct ? () => _assignShifts() : null,
+                      uppercase: false,
                     ),
                   ),
                 ],
-              );
-            },
+              ),
+              const SizedBox(height: 12),
+              TerminalSectionBar(
+                title: 'UNASSIGNED SHIFTS',
+                trailing: '${_shifts.length} ITEMS',
+                accent: t.orange,
+              ),
+            ],
           ),
         ),
-        // Shift List
         Expanded(child: _buildBody()),
       ],
     );
   }
 
   Widget _buildBody() {
+    final t = TerminalTheme.forContext(context);
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
     if (_error != null) {
       return _buildTabError(context, _error!, _loadShifts);
     }
     if (_shifts.isEmpty) {
       return Center(
-        child: Text(AppLocalizations.of(context)!.noUnassignedShifts),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: TerminalPanel(
+            child: Text(
+              AppLocalizations.of(context)!.noUnassignedShifts,
+              style: t.mono(size: 12, weight: FontWeight.w600, color: t.muted),
+            ),
+          ),
+        ),
       );
     }
     return RefreshIndicator(
+      color: t.lime,
       onRefresh: _loadShifts,
       child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
         itemCount: _shifts.length,
         itemBuilder: (context, index) {
           final shift = _shifts[index];
           final isSelected = _selectedShifts.contains(shift.id);
-          final suggested = _suggestedWorkerNames[shift.id];
-          return CheckboxListTile(
-            value: isSelected,
-            onChanged: (value) {
-              setState(() {
-                if (value == true) {
-                  _selectedShifts.add(shift.id);
-                } else {
-                  _selectedShifts.remove(shift.id);
-                }
-              });
-            },
-            title: Text(shift.clientName ?? shift.id),
-            subtitle: Text(
-              '${shift.startTime.toString().split(' ').first}'
-              '${suggested != null ? ' • $suggested' : ''}',
+          final suggested = _displayName(
+            _suggestedWorkerNames[shift.id],
+            fallback: '',
+          );
+          final clientName = _displayName(
+            shift.clientName,
+            fallback: 'Unassigned Shift',
+          );
+          final dateStr = shift.startTime.toString().split(' ').first;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Material(
+              color: t.card,
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    if (isSelected) {
+                      _selectedShifts.remove(shift.id);
+                    } else {
+                      _selectedShifts.add(shift.id);
+                    }
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: isSelected ? t.lime : t.line,
+                      width: isSelected ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: isSelected,
+                        onChanged: (value) {
+                          setState(() {
+                            if (value == true) {
+                              _selectedShifts.add(shift.id);
+                            } else {
+                              _selectedShifts.remove(shift.id);
+                            }
+                          });
+                        },
+                      ),
+                      TerminalMonogramTile(
+                        name: clientName,
+                        accent: suggested.isNotEmpty ? t.lime : t.orange,
+                        size: 38,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              clientName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 14,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$dateStr${suggested.isNotEmpty ? ' • $suggested' : ''}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w600,
+                                color: suggested.isNotEmpty ? t.lime : t.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      TerminalStatusChip(
+                        label: suggested.isNotEmpty ? 'MATCHED' : 'OPEN',
+                        color: suggested.isNotEmpty ? t.lime : t.orange,
+                        fontSize: 9,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           );
         },
@@ -968,6 +1484,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
   }
 
   Future<void> _getSuggestions() async {
+    final t = TerminalTheme.forContext(context);
     setState(() => _isActing = true);
     try {
       final suggestions = await _repo.suggestAssignments(
@@ -980,22 +1497,39 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
           if (s.suggestedWorkers.isNotEmpty) {
             final best = s.suggestedWorkers.first;
             _suggestedWorkers[s.shiftId] = best.workerId;
-            _suggestedWorkerNames[s.shiftId] = best.workerName;
+            _suggestedWorkerNames[s.shiftId] = _displayName(
+              best.workerName,
+              fallback: 'Employee',
+            );
           }
         }
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)!.suggestionsLoaded),
-          backgroundColor: TerminalTheme.success,
+          content: Text(
+            AppLocalizations.of(context)!.suggestionsLoaded,
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.lime),
+            ),
+          ),
+          backgroundColor: t.lime,
         ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {
@@ -1004,6 +1538,7 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
   }
 
   Future<void> _assignShifts() async {
+    final t = TerminalTheme.forContext(context);
     final pairs = _selectedShifts
         .where((id) => _suggestedWorkers[id] != null)
         .map(
@@ -1015,8 +1550,13 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
         SnackBar(
           content: Text(
             AppLocalizations.of(context)!.runSuggestFirstToPickWorkers,
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.orange),
+            ),
           ),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: t.orange,
         ),
       );
       return;
@@ -1036,8 +1576,13 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
               result.successfulCount.toString(),
               result.failedCount.toString(),
             ),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.lime),
+            ),
           ),
-          backgroundColor: TerminalTheme.success,
+          backgroundColor: t.lime,
         ),
       );
       setState(() {
@@ -1050,8 +1595,15 @@ class _BulkAssignmentTabState extends ConsumerState<_BulkAssignmentTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {
@@ -1133,160 +1685,193 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       )
       .toList();
 
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Recipients
-          const Text(
-            'Recipients',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          _buildRecipientSelector(),
-          const SizedBox(height: 24),
-
-          // Channels
-          const Text(
-            'Channels',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              FilterChip(
-                label: Text(AppLocalizations.of(context)!.push),
-                selected: _selectedChannels.contains('push'),
-                onSelected: (value) {
-                  setState(() {
-                    if (value) {
-                      _selectedChannels.add('push');
-                    } else {
-                      _selectedChannels.remove('push');
-                    }
-                  });
-                },
-              ),
-              FilterChip(
-                label: Text(AppLocalizations.of(context)!.sms),
-                selected: _selectedChannels.contains('sms'),
-                onSelected: (value) {
-                  setState(() {
-                    if (value) {
-                      _selectedChannels.add('sms');
-                    } else {
-                      _selectedChannels.remove('sms');
-                    }
-                  });
-                },
-              ),
-              FilterChip(
-                label: Text(AppLocalizations.of(context)!.emailLabel),
-                selected: _selectedChannels.contains('email'),
-                onSelected: (value) {
-                  setState(() {
-                    if (value) {
-                      _selectedChannels.add('email');
-                    } else {
-                      _selectedChannels.remove('email');
-                    }
-                  });
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Subject
-          TextField(
-            controller: _subjectController,
-            decoration: const InputDecoration(
-              labelText: 'Subject',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Message
-          TextField(
-            controller: _messageController,
-            decoration: const InputDecoration(
-              labelText: 'Message',
-              border: OutlineInputBorder(),
-            ),
-            maxLines: 5,
-          ),
-          const SizedBox(height: 24),
-
-          // Actions
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 520;
-              final sendButton = ElevatedButton.icon(
-                onPressed: (_canSend() && !_isActing)
-                    ? () => _sendMessages()
-                    : null,
-                icon: const Icon(Icons.send),
-                label: Text(AppLocalizations.of(context)!.sendNow),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TerminalTheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  minimumSize: const Size.fromHeight(48),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                ),
-              );
-              final scheduleButton = OutlinedButton.icon(
-                onPressed: (_canSend() && !_isActing)
-                    ? () => _scheduleMessages()
-                    : null,
-                icon: const Icon(Icons.schedule),
-                label: Text(AppLocalizations.of(context)!.schedule),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                ),
-              );
-
-              if (isCompact) {
-                return Column(
-                  children: [
-                    SizedBox(width: double.infinity, child: sendButton),
-                    const SizedBox(height: 12),
-                    SizedBox(width: double.infinity, child: scheduleButton),
-                  ],
-                );
+  Widget _buildChannelButton({
+    required TerminalThemeContext t,
+    required String channelKey,
+    required String label,
+    required IconData icon,
+  }) {
+    final selected = _selectedChannels.contains(channelKey);
+    return Expanded(
+      child: Material(
+        color: selected ? t.lime : t.card,
+        child: InkWell(
+          onTap: () {
+            setState(() {
+              if (selected) {
+                _selectedChannels.remove(channelKey);
+              } else {
+                _selectedChannels.add(channelKey);
               }
-
-              return Row(
-                children: [
-                  Expanded(child: sendButton),
-                  const SizedBox(width: 16),
-                  Expanded(child: scheduleButton),
-                ],
-              );
-            },
+            });
+          },
+          child: Container(
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(color: selected ? t.lime : t.line, width: 1.5),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 14, color: selected ? t.onPrimary : t.muted),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: selected ? t.onPrimary : t.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
 
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TerminalSectionBar(
+                  title: 'Recipients',
+                  trailing: '${_selectedRecipients.length} SELECTED',
+                  accent: t.lime,
+                ),
+                const SizedBox(height: 8),
+                _buildRecipientSelector(),
+                const SizedBox(height: 18),
+                TerminalSectionBar(
+                  title: 'Channels',
+                  trailing: '${_selectedChannels.length} ACTIVE',
+                  accent: t.cobalt,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _buildChannelButton(
+                      t: t,
+                      channelKey: 'push',
+                      label: l10n.push,
+                      icon: Icons.notifications_active,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildChannelButton(
+                      t: t,
+                      channelKey: 'sms',
+                      label: l10n.sms,
+                      icon: Icons.sms,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildChannelButton(
+                      t: t,
+                      channelKey: 'email',
+                      label: l10n.emailLabel,
+                      icon: Icons.email,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                TerminalSectionBar(title: 'Payload', accent: t.lime),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _subjectController,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Subject',
+                    filled: true,
+                    fillColor: t.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _messageController,
+                  onChanged: (_) => setState(() {}),
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w500,
+                    color: t.text,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Message',
+                    filled: true,
+                    fillColor: t.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                  ),
+                  maxLines: 5,
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+        TerminalBottomActionBar(
+          child: Row(
+            children: [
+              Expanded(
+                child: TerminalActionButton(
+                  label: l10n.schedule,
+                  icon: Icons.schedule,
+                  outlined: true,
+                  onPressed: (_canSend() && !_isActing)
+                      ? () => _scheduleMessages()
+                      : null,
+                  uppercase: false,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TerminalActionButton(
+                  label: l10n.sendNow,
+                  icon: Icons.send,
+                  background: t.lime,
+                  onPressed: (_canSend() && !_isActing)
+                      ? () => _sendMessages()
+                      : null,
+                  uppercase: false,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildRecipientSelector() {
+    final t = TerminalTheme.forContext(context);
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: CircularProgressIndicator(),
+          padding: const EdgeInsets.all(24),
+          child: CircularProgressIndicator(color: t.lime),
         ),
       );
     }
@@ -1294,35 +1879,111 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       return _buildTabError(context, _error!, _loadUsers);
     }
     if (_users.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(AppLocalizations.of(context)!.noTeamMembersFound),
+      return TerminalPanel(
+        child: Center(
+          child: Text(
+            AppLocalizations.of(context)!.noTeamMembersFound,
+            style: t.mono(size: 12, weight: FontWeight.w600, color: t.muted),
+          ),
         ),
       );
     }
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
       ),
       child: Column(
-        children: _users.map((user) {
-          final isSelected = _selectedRecipients.contains(user.id);
-          return CheckboxListTile(
-            value: isSelected,
-            onChanged: (value) {
-              setState(() {
-                if (value == true) {
-                  _selectedRecipients.add(user.id);
-                } else {
-                  _selectedRecipients.remove(user.id);
-                }
-              });
-            },
-            title: Text(user.name),
-            subtitle: Text(user.email),
-          );
-        }).toList(),
+        children: [
+          for (var i = 0; i < _users.length; i++) ...[
+            if (i > 0) Divider(color: t.line, height: 1, thickness: 1),
+            Builder(
+              builder: (context) {
+                final user = _users[i];
+                final isSelected = _selectedRecipients.contains(user.id);
+                final memberName = _displayName(
+                  user.name,
+                  fallback: 'Team member',
+                );
+                final roleLabel = (user.jobRole?.trim().isNotEmpty == true)
+                    ? user.jobRole!.trim()
+                    : user.role.name.toUpperCase();
+                return Material(
+                  color: isSelected
+                      ? t.lime.withValues(alpha: 0.1)
+                      : Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        if (isSelected) {
+                          _selectedRecipients.remove(user.id);
+                        } else {
+                          _selectedRecipients.add(user.id);
+                        }
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Checkbox(
+                            value: isSelected,
+                            onChanged: (value) {
+                              setState(() {
+                                if (value == true) {
+                                  _selectedRecipients.add(user.id);
+                                } else {
+                                  _selectedRecipients.remove(user.id);
+                                }
+                              });
+                            },
+                          ),
+                          TerminalMonogramTile(
+                            name: memberName,
+                            accent: isSelected ? t.lime : t.cobalt,
+                            size: 36,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  memberName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.display(
+                                    size: 13.5,
+                                    weight: FontWeight.w800,
+                                    color: t.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  roleLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.mono(
+                                    size: 9.5,
+                                    weight: FontWeight.w600,
+                                    color: t.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -1335,6 +1996,7 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
 
   Future<void> _sendMessages() async {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     setState(() => _isActing = true);
     try {
       final result = await _repo.sendMessages(
@@ -1347,8 +2009,15 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.bulkMessagesSent(result.sentCount.toString())),
-          backgroundColor: TerminalTheme.success,
+          content: Text(
+            l10n.bulkMessagesSent(result.sentCount.toString()),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.lime),
+            ),
+          ),
+          backgroundColor: t.lime,
         ),
       );
       setState(() {
@@ -1360,8 +2029,15 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {
@@ -1391,6 +2067,7 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
     );
 
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     setState(() => _isActing = true);
     try {
       final result = await _repo.scheduleMessages(
@@ -1406,8 +2083,13 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
         SnackBar(
           content: Text(
             l10n.bulkMessagesScheduled(result.scheduledCount.toString()),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.lime),
+            ),
           ),
-          backgroundColor: TerminalTheme.success,
+          backgroundColor: t.lime,
         ),
       );
       setState(() {
@@ -1419,8 +2101,15 @@ class _BulkMessagingTabState extends ConsumerState<_BulkMessagingTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: TerminalTheme.error,
+          content: Text(
+            e.toString(),
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
+          backgroundColor: t.error,
         ),
       );
     } finally {

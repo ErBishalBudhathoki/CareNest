@@ -1,17 +1,15 @@
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/assignment_list/views/edit_assignment_view.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/assignment_list/viewmodels/assignment_list_viewmodel.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/assignment_list/viewmodels/assignment_list_viewmodel.dart';
+import 'package:carenest/app/features/assignment_list/views/edit_assignment_view.dart';
 import 'package:carenest/app/features/client/models/client_model.dart';
-import 'package:intl/intl.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 class AssignmentListView extends ConsumerStatefulWidget {
   final String userEmail;
@@ -30,21 +28,7 @@ class AssignmentListView extends ConsumerStatefulWidget {
 class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-
-  BoxDecoration _panelDecoration({
-    Color? color,
-    Color? borderColor,
-    double borderWidth = 2,
-  }) {
-    return BoxDecoration(
-      color: color ?? Theme.of(context).colorScheme.surface,
-      border: Border.all(
-        color: borderColor ?? Theme.of(context).colorScheme.outline,
-        width: borderWidth,
-      ),
-      boxShadow: const [],
-    );
-  }
+  int _selectedFilterIndex = 0; // 0 = ALL, 1 = ACTIVE, 2 = SIL
 
   @override
   void initState() {
@@ -71,17 +55,37 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
     super.dispose();
   }
 
+  bool _isCompleted(Map<String, dynamic> assignment) {
+    final status = (assignment['status'] ?? '').toString().toLowerCase();
+    return status == 'completed' ||
+        status == 'inactive' ||
+        status == 'archived';
+  }
+
   List<Map<String, dynamic>> _getFilteredAssignments(
     List<Map<String, dynamic>> assignments,
   ) {
-    if (_searchQuery.isEmpty) return assignments;
+    final tabFiltered = switch (_selectedFilterIndex) {
+      1 => assignments.where((a) => !_isCompleted(a)).toList(),
+      2 => assignments.where((a) => a['silContext'] != null).toList(),
+      _ => assignments,
+    };
+
+    if (_searchQuery.isEmpty) return tabFiltered;
 
     final query = _searchQuery.toLowerCase();
-    return assignments.where((assignment) {
+    return tabFiltered.where((assignment) {
       final userEmail = (assignment['userEmail'] ?? '')
           .toString()
           .toLowerCase();
       final clientEmail = (assignment['clientEmail'] ?? '')
+          .toString()
+          .toLowerCase();
+      final employeeName =
+          (assignment['employeeName'] ?? assignment['userName'] ?? '')
+              .toString()
+              .toLowerCase();
+      final clientName = (assignment['clientName'] ?? '')
           .toString()
           .toLowerCase();
       final assignmentId = (assignment['_id'] ?? '').toString().toLowerCase();
@@ -95,7 +99,9 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
           .join(' ')
           .toLowerCase();
 
-      return userEmail.contains(query) ||
+      return employeeName.contains(query) ||
+          clientName.contains(query) ||
+          userEmail.contains(query) ||
           clientEmail.contains(query) ||
           assignmentId.contains(query) ||
           scheduleText.contains(query);
@@ -104,215 +110,130 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(assignmentListViewModelProvider);
     final viewModel = ref.read(assignmentListViewModelProvider.notifier);
     final filteredAssignments = _getFilteredAssignments(state.assignments);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 24,
-          ),
-        ),
-        title: Text(
-          AppLocalizations.of(context)!.assignmentList.toUpperCase(),
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.assignmentList.toUpperCase(),
+        centerTitle: false,
         actions: [
           IconButton(
             onPressed: () =>
                 viewModel.refreshAssignments(widget.organizationId),
-            icon: Icon(
-              Icons.refresh,
-              color: Theme.of(context).colorScheme.onPrimary,
-              size: 24,
-            ),
+            tooltip: l10n.retryButton,
+            icon: Icon(Icons.refresh, color: t.onPrimary, size: 22),
           ),
         ],
       ),
       body: Column(
         children: [
-          _buildHeaderStats(state, viewModel),
+          _buildHeaderControls(state, viewModel, filteredAssignments.length),
           Expanded(child: _buildBody(state, viewModel, filteredAssignments)),
         ],
       ),
     );
   }
 
-  Widget _buildHeaderStats(
+  Widget _buildHeaderControls(
     AssignmentListState state,
     AssignmentListViewModel viewModel,
+    int filteredCount,
   ) {
-    final filteredAssignments = _getFilteredAssignments(state.assignments);
+    final t = TerminalTheme.forContext(context);
+    final activeCount = state.assignments.where((a) => !_isCompleted(a)).length;
+    final silCount = state.assignments
+        .where((a) => a['silContext'] != null)
+        .length;
+    final totalHours = viewModel.getTotalHours().toStringAsFixed(1);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-        BauhausDesign.space4,
-        BauhausDesign.space3,
-        BauhausDesign.space4,
-        BauhausDesign.space3,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border(bottom: BorderSide(color: t.line, width: 2)),
       ),
-      color: Theme.of(context).colorScheme.surface,
       child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: _panelDecoration(),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildHeaderStat(
-                    title: AppLocalizations.of(context)!.assignments,
-                    value: '${state.assignments.length}',
-                    icon: Icons.assignment_outlined,
-                    color: TerminalTheme.secondary,
-                  ),
-                ),
-                Container(
-                  width: 2,
-                  height: 42,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.outline.withValues(alpha: 0.2),
-                ),
-                Expanded(
-                  child: _buildHeaderStat(
-                    title: AppLocalizations.of(context)!.totalHours,
-                    value: viewModel.getTotalHours().toStringAsFixed(1),
-                    icon: Icons.schedule,
-                    color: TerminalTheme.primary,
-                  ),
-                ),
-                if (_searchQuery.isNotEmpty) ...[
-                  Container(
-                    width: 2,
-                    height: 42,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.outline.withValues(alpha: 0.2),
-                  ),
-                  Expanded(
-                    child: _buildHeaderStat(
-                      title: 'Filtered',
-                      value: '${filteredAssignments.length}',
-                      icon: Icons.filter_alt,
-                      color: TerminalTheme.success,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Container(
-            decoration: _panelDecoration(),
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.search,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  size: 18,
-                ),
-                const SizedBox(width: BauhausDesign.space2),
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Search by employee, client, date, or ID',
-                      hintStyle: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ),
-                ),
-                if (_searchQuery.isNotEmpty)
-                  InkWell(
-                    onTap: () {
-                      _searchController.clear();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(BauhausDesign.space1),
-                      child: Icon(
-                        Icons.close,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeaderStat({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: BauhausDesign.space1),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: color),
-              const SizedBox(width: BauhausDesign.space1),
               Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                child: TerminalKpiTile(
+                  label: 'ACTIVE',
+                  value: '$activeCount',
+                  accent: t.lime,
+                  valueColor: t.lime,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalKpiTile(
+                  label: 'HOURS',
+                  value: totalHours,
+                  accent: t.line,
+                  valueColor: t.text,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TerminalKpiTile(
+                  label: _searchQuery.isNotEmpty ? 'FILTERED' : 'SIL LINKED',
+                  value: _searchQuery.isNotEmpty
+                      ? '$filteredCount'
+                      : '$silCount',
+                  accent: t.orange,
+                  valueColor: t.orange,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space1),
-          Text(
-            value,
-            style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+          const SizedBox(height: 10),
+          TerminalFilterBar(
+            labels: const ['ALL', 'ACTIVE', 'SIL'],
+            selectedIndex: _selectedFilterIndex,
+            onSelected: (index) => setState(() => _selectedFilterIndex = index),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _searchController,
+            style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: t.bg,
+              hintText: 'SEARCH EMPLOYEE, PARTICIPANT, OR DATE...',
+              hintStyle: t.mono(
+                size: 11,
+                weight: FontWeight.w600,
+                color: t.muted,
+                letterSpacing: 0.5,
+              ),
+              prefixIcon: Icon(Icons.search, color: t.muted, size: 18),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      onPressed: () => _searchController.clear(),
+                      icon: Icon(Icons.close, color: t.muted, size: 18),
+                    )
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: t.line, width: 1.5),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: t.line, width: 1.5),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: t.lime, width: 2),
+              ),
             ),
           ),
         ],
@@ -325,56 +246,147 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
     AssignmentListViewModel viewModel,
     List<Map<String, dynamic>> filteredAssignments,
   ) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
     if (state.isLoading) {
-      return const BauhausLoadingState();
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
 
     if (state.errorMessage.isNotEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: BauhausErrorState(
-          title: AppLocalizations.of(context)!.errorLoadingAssignments,
-          description: state.errorMessage,
-          onRetry: () =>
-              viewModel.loadOrganizationAssignments(widget.organizationId),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: TerminalPanel(
+            borderColor: t.error,
+            stripeColor: t.error,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TerminalStatusChip(
+                  label: 'ERROR',
+                  color: t.error,
+                  filled: true,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.errorLoadingAssignments.toUpperCase(),
+                  style: t.display(size: 16, weight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  state.errorMessage,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TerminalActionButton(
+                  label: l10n.retryButton,
+                  icon: Icons.refresh,
+                  onPressed: () => viewModel.loadOrganizationAssignments(
+                    widget.organizationId,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
 
     if (state.assignments.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: BauhausEmptyState(
-          title: AppLocalizations.of(context)!.noAssignmentsFound,
-          message: AppLocalizations.of(context)!.noAssignmentsMessage,
-          icon: Icons.assignment_outlined,
-          onAction: () =>
-              viewModel.loadOrganizationAssignments(widget.organizationId),
-          actionLabel: AppLocalizations.of(context)!.retryButton,
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: TerminalPanel(
+            borderColor: t.line,
+            stripeColor: t.cobalt,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.assignment_outlined, color: t.cobalt, size: 32),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.noAssignmentsFound.toUpperCase(),
+                  style: t.display(size: 16, weight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.noAssignmentsMessage,
+                  textAlign: TextAlign.center,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TerminalActionButton(
+                  label: l10n.retryButton,
+                  icon: Icons.refresh,
+                  onPressed: () => viewModel.loadOrganizationAssignments(
+                    widget.organizationId,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
 
     if (filteredAssignments.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: BauhausEmptyState(
-          title: 'No Matching Assignments',
-          message: 'Try a different search term.',
-          icon: Icons.search_off,
-          onAction: () => _searchController.clear(),
-          actionLabel: 'Clear Search',
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: TerminalPanel(
+            borderColor: t.line,
+            stripeColor: t.orange,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.search_off, color: t.orange, size: 30),
+                const SizedBox(height: 10),
+                Text(
+                  'NO MATCHING ASSIGNMENTS',
+                  style: t.display(size: 15, weight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Try a different filter or search query.',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TerminalActionButton(
+                  label: 'CLEAR FILTERS',
+                  outlined: true,
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() => _selectedFilterIndex = 0);
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
 
     return RefreshIndicator(
+      color: t.lime,
       onRefresh: () => viewModel.refreshAssignments(widget.organizationId),
       child: ListView.separated(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
+        padding: const EdgeInsets.all(12),
         itemCount: filteredAssignments.length,
-        separatorBuilder: (_, _) =>
-            const SizedBox(height: BauhausDesign.space3),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final assignment = filteredAssignments[index];
           return _buildAssignmentCard(assignment, context);
@@ -394,33 +406,9 @@ class _AssignmentListViewState extends ConsumerState<AssignmentListView> {
       );
     } catch (e, stackTrace) {
       debugPrint('Error building assignment card: $e\n$stackTrace');
-      return Container(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        decoration: _panelDecoration(
-          color: TerminalTheme.error.withValues(alpha: 0.08),
-          borderColor: TerminalTheme.error,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.error_outline, color: TerminalTheme.error),
-            const SizedBox(height: BauhausDesign.space2),
-            Text(
-              'Error displaying assignment',
-              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                color: TerminalTheme.error,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space1),
-            Text(
-              e.toString(),
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
+      return TerminalNoticeBanner(
+        isError: true,
+        message: 'Error displaying assignment: $e',
       );
     }
   }
@@ -461,21 +449,6 @@ class _EnhancedAssignmentCardState
   bool isLoadingDetails = false;
   bool showFullDetails = false;
 
-  BoxDecoration _panelDecoration({
-    Color? color,
-    Color? borderColor,
-    double borderWidth = 2,
-  }) {
-    return BoxDecoration(
-      color: color ?? Theme.of(context).colorScheme.surface,
-      border: Border.all(
-        color: borderColor ?? Theme.of(context).colorScheme.outline,
-        width: borderWidth,
-      ),
-      boxShadow: const [],
-    );
-  }
-
   @override
   void initState() {
     super.initState();
@@ -493,14 +466,20 @@ class _EnhancedAssignmentCardState
       final String userEmail = widget.assignment['userEmail'] ?? '';
       final String clientEmail = widget.assignment['clientEmail'] ?? '';
 
-      final clientData = await _apiMethod.fetchMultiplePatientData(clientEmail);
-      if (mounted && clientData.isNotEmpty) {
-        clientDetails = clientData.first;
+      if (clientEmail.isNotEmpty) {
+        final clientData = await _apiMethod.fetchMultiplePatientData(
+          clientEmail,
+        );
+        if (mounted && clientData.isNotEmpty) {
+          clientDetails = clientData.first;
+        }
       }
 
-      final userData = await _apiMethod.checkEmail(userEmail);
-      if (mounted && userData != null && userData['statusCode'] == 200) {
-        employeeDetails = userData;
+      if (userEmail.isNotEmpty) {
+        final userData = await _apiMethod.checkEmail(userEmail);
+        if (mounted && userData != null && userData['statusCode'] == 200) {
+          employeeDetails = userData;
+        }
       }
     } catch (e) {
       debugPrint('Error loading detailed info: $e');
@@ -513,32 +492,60 @@ class _EnhancedAssignmentCardState
     }
   }
 
+  String _resolveEmployeeName(AppLocalizations l10n) {
+    final loaded =
+        ('${employeeDetails?['firstName'] ?? ''} ${employeeDetails?['lastName'] ?? ''}')
+            .trim();
+    if (loaded.isNotEmpty) return loaded;
+
+    final inline =
+        (widget.assignment['employeeName'] ??
+                widget.assignment['userName'] ??
+                '')
+            .toString()
+            .trim();
+    if (inline.isNotEmpty && !inline.contains('@')) return inline;
+
+    final firstLast =
+        ('${widget.assignment['employeeFirstName'] ?? ''} ${widget.assignment['employeeLastName'] ?? ''}')
+            .trim();
+    if (firstLast.isNotEmpty) return firstLast;
+
+    return l10n.employee;
+  }
+
+  String _resolveClientName(AppLocalizations l10n) {
+    final loaded =
+        ('${clientDetails?.clientFirstName ?? ''} ${clientDetails?.clientLastName ?? ''}')
+            .trim();
+    if (loaded.isNotEmpty) return loaded;
+
+    final inline = (widget.assignment['clientName'] ?? '').toString().trim();
+    if (inline.isNotEmpty && !inline.contains('@')) return inline;
+
+    final firstLast =
+        ('${widget.assignment['clientFirstName'] ?? ''} ${widget.assignment['clientLastName'] ?? ''}')
+            .trim();
+    if (firstLast.isNotEmpty) return firstLast;
+
+    return 'Participant';
+  }
+
   Widget _buildSilBadge(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space2,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: TerminalTheme.secondary.withValues(alpha: 0.15),
-        border: Border.all(color: TerminalTheme.secondary, width: 2),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-      ),
-      child: Text(
-        AppLocalizations.of(context)!.silBadgeShort,
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
+    final t = TerminalTheme.forContext(context);
+    return TerminalStatusChip(
+      label: AppLocalizations.of(context)!.silBadgeShort,
+      color: t.cobalt,
+      filled: true,
+      fontSize: 9.5,
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final String userEmail = widget.assignment['userEmail'] ?? '';
-    final String clientEmail = widget.assignment['clientEmail'] ?? '';
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final List<dynamic> scheduleArray = widget.assignment['schedule'] ?? [];
     final List<dynamic> dateList = scheduleArray.isNotEmpty
@@ -564,274 +571,213 @@ class _EnhancedAssignmentCardState
         : dateList.length;
     final String createdAt = widget.assignment['createdAt'] ?? '';
 
-    final employeeFullName =
-        ('${employeeDetails?['firstName'] ?? ''} ${employeeDetails?['lastName'] ?? ''}')
-            .trim();
-    final employeeName = employeeFullName.isNotEmpty
-        ? employeeFullName
-        : _getDisplayName(userEmail, AppLocalizations.of(context)!.employee);
+    final employeeName = _resolveEmployeeName(l10n);
+    final clientName = _resolveClientName(l10n);
+    final hasSil = widget.assignment['silContext'] != null;
+    final rawStatus = (widget.assignment['status'] ?? 'active')
+        .toString()
+        .toLowerCase();
+    final isCompleted =
+        rawStatus == 'completed' ||
+        rawStatus == 'inactive' ||
+        rawStatus == 'archived';
+    final isPending = rawStatus == 'pending' || rawStatus == 'unassigned';
 
-    final clientFullName =
-        ('${clientDetails?.clientFirstName ?? ''} ${clientDetails?.clientLastName ?? ''}')
-            .trim();
-    final clientName = clientFullName.isNotEmpty
-        ? clientFullName
-        : _getDisplayName(clientEmail, AppLocalizations.of(context)!.client);
+    final Color stripeColor = isCompleted
+        ? t.cobalt
+        : (isPending || hasSil ? t.orange : t.lime);
+    final String statusLabel = isCompleted
+        ? 'COMPLETED'
+        : (isPending ? 'PENDING' : 'ACTIVE');
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        boxShadow: const [],
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            // Colored accent strip on the left
-            Container(
-              width: 5,
-              decoration: BoxDecoration(
-                color: TerminalTheme.secondary,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(BauhausDesign.radiusSm - 1),
-                  bottomLeft: Radius.circular(BauhausDesign.radiusSm - 1),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.assignment['silContext'] != null)
-                      _buildSilBadge(context),
-                    _buildHeader(employeeName, clientName, shiftCount),
-                    const SizedBox(height: BauhausDesign.space3),
-                    _buildMetaRow(
-                      createdAt,
-                      startTimeList,
-                      endTimeList,
-                      breakList,
-                    ),
-                    const SizedBox(height: BauhausDesign.space3),
-                    _buildShiftPreview(
-                      dateList,
-                      startTimeList,
-                      endTimeList,
-                      breakList,
-                      highIntensityList,
-                      shiftCount,
-                    ),
-                    const SizedBox(height: BauhausDesign.space3),
-                    _buildDetailsToggle(),
-                    if (showFullDetails) ...[
-                      const SizedBox(height: BauhausDesign.space3),
-                      ..._buildDetailedInfo(),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final totalHours = _calculateTotalHours(
+      startTimeList,
+      endTimeList,
+      breakList,
     );
-  }
+    final rangeLabel = _formatDateRange(dateList, createdAt);
 
-  Widget _buildHeader(String employeeName, String clientName, int shiftCount) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildLabeledValue(
-                AppLocalizations.of(context)!.employee,
-                employeeName,
-                icon: Icons.person_outline,
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              _buildLabeledValue(
-                AppLocalizations.of(context)!.client,
-                clientName,
-                icon: Icons.business_outlined,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: BauhausDesign.space2),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space3,
-                vertical: BauhausDesign.space1,
-              ),
-              decoration: _panelDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderColor: TerminalTheme.primary,
-                borderWidth: 2,
-              ),
-              child: Text(
-                '$shiftCount Shift${shiftCount == 1 ? '' : 's'}',
-                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                  fontSize: BauhausDesign.fontMd,
-                  color: TerminalTheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            Container(
-              decoration: _panelDecoration(),
-              child: InkWell(
-                onTap: widget.onEdit,
-                child: Padding(
-                  padding: const EdgeInsets.all(BauhausDesign.space2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.edit,
-                        size: 16,
-                        color: TerminalTheme.primary,
-                      ),
-                      const SizedBox(width: BauhausDesign.space1),
-                      Text(
-                        AppLocalizations.of(context)!.edit,
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              fontSize: BauhausDesign.fontSm,
-                              color: TerminalTheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLabeledValue(
-    String label,
-    String value, {
-    required IconData icon,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          size: 16,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: BauhausDesign.space1),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label.toUpperCase(),
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: TerminalTheme.textTheme(context).titleMedium
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMetaRow(
-    String createdAt,
-    List<dynamic> startTimeList,
-    List<dynamic> endTimeList,
-    List<dynamic> breakList,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space2,
-      ),
-      decoration: BoxDecoration(
-        color: TerminalTheme.secondary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: TerminalTheme.secondary.withValues(alpha: 0.25),
-          width: 1.5,
-        ),
-      ),
-      child: Row(
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: stripeColor,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
+          InkWell(
+            onTap: widget.onEdit,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.calendar_today,
-                  size: 14,
-                  color: TerminalTheme.secondary,
-                ),
-                const SizedBox(width: BauhausDesign.space1),
                 Expanded(
-                  child: Text(
-                    '${AppLocalizations.of(context)!.createdLabel}: ${_formatDate(createdAt)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$employeeName → $clientName',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 15,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          height: 1.2,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            rangeLabel.toUpperCase(),
+                            style: t
+                                .mono(
+                                  size: 10,
+                                  weight: FontWeight.w700,
+                                  color: t.muted,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: t.primaryContainer,
+                              border: Border.all(
+                                color: t.lime.withValues(alpha: 0.7),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              '$shiftCount SHIFT${shiftCount == 1 ? '' : 'S'} · $totalHours HRS',
+                              style: t
+                                  .mono(
+                                    size: 9.5,
+                                    weight: FontWeight.w800,
+                                    color: t.onPrimaryContainer,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                          ),
+                          TerminalStatusChip(
+                            label: statusLabel,
+                            color: stripeColor,
+                            filled: true,
+                            fontSize: 9.5,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                          ),
+                          if (hasSil) _buildSilBadge(context),
+                        ],
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.bg,
+                        border: Border.all(color: t.line, width: 1.5),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.edit, size: 13, color: t.lime),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.edit.toUpperCase(),
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          const SizedBox(width: BauhausDesign.space2),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space2,
-              vertical: 2,
+          if (dateList.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 8),
+            _buildShiftPreview(
+              dateList,
+              startTimeList,
+              endTimeList,
+              breakList,
+              highIntensityList,
+              shiftCount,
             ),
-            decoration: BoxDecoration(
-              color: TerminalTheme.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              border: Border.all(
-                color: TerminalTheme.primary.withValues(alpha: 0.3),
+          ],
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () {
+              setState(() {
+                showFullDetails = !showFullDetails;
+              });
+            },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
+              decoration: BoxDecoration(
+                color: showFullDetails ? t.lime : t.bg,
+                border: Border.all(
+                  color: showFullDetails ? t.lime : t.line,
+                  width: 1,
+                ),
               ),
-            ),
-            child: Text(
-              '${AppLocalizations.of(context)!.totalHours}: ${_calculateTotalHours(startTimeList, endTimeList, breakList)}',
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: TerminalTheme.primary,
-                fontWeight: FontWeight.w700,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    showFullDetails ? Icons.expand_less : Icons.expand_more,
+                    size: 16,
+                    color: showFullDetails ? t.onPrimary : t.muted,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    showFullDetails ? 'HIDE DETAILS' : 'SHOW DETAILS',
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: showFullDetails ? t.onPrimary : t.text,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
+          if (showFullDetails) ...[
+            const SizedBox(height: 10),
+            ..._buildDetailedInfo(employeeName, clientName),
+          ],
         ],
       ),
     );
@@ -845,228 +791,41 @@ class _EnhancedAssignmentCardState
     List<dynamic> highIntensityList,
     int shiftCount,
   ) {
-    if (dateList.isEmpty) {
-      return Text(
-        AppLocalizations.of(context)!.noAssignmentData,
-        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      );
-    }
-
+    final t = TerminalTheme.forContext(context);
     final previewCount = shiftCount > 3 ? 3 : shiftCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.schedule,
-              size: 16,
-              color: TerminalTheme.secondary,
-            ),
-            const SizedBox(width: BauhausDesign.space1),
-            Text(
-              AppLocalizations.of(context)!.shiftDetails,
-              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: BauhausDesign.space2),
-        ...List.generate(
-          previewCount,
-          (index) => Padding(
-            padding: EdgeInsets.only(
-              bottom: index == previewCount - 1 ? 0 : BauhausDesign.space2,
-            ),
-            child: _buildShiftRow(
-              dateList.length > index ? dateList[index]?.toString() ?? '' : '',
-              startTimeList.length > index
-                  ? startTimeList[index]?.toString() ?? ''
-                  : '',
-              endTimeList.length > index
-                  ? endTimeList[index]?.toString() ?? ''
-                  : '',
-              breakList.length > index
-                  ? breakList[index]?.toString() ?? ''
-                  : '',
-              highIntensityList.length > index
-                  ? highIntensityList[index] as bool
-                  : false,
-            ),
+        for (var index = 0; index < previewCount; index++) ...[
+          if (index > 0) const SizedBox(height: 6),
+          _buildShiftRow(
+            dateList.length > index ? dateList[index]?.toString() ?? '' : '',
+            startTimeList.length > index
+                ? startTimeList[index]?.toString() ?? ''
+                : '',
+            endTimeList.length > index
+                ? endTimeList[index]?.toString() ?? ''
+                : '',
+            breakList.length > index ? breakList[index]?.toString() ?? '' : '',
+            highIntensityList.length > index
+                ? highIntensityList[index] as bool
+                : false,
           ),
-        ),
+        ],
         if (shiftCount > 3) ...[
-          const SizedBox(height: BauhausDesign.space2),
+          const SizedBox(height: 6),
           Text(
-            'and ${shiftCount - 3} more shift${shiftCount - 3 == 1 ? '' : 's'}',
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            '+${shiftCount - 3} MORE SHIFT${shiftCount - 3 == 1 ? '' : 'S'}',
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.6,
             ),
           ),
         ],
       ],
-    );
-  }
-
-  Widget _buildDetailsToggle() {
-    return Container(
-      decoration: _panelDecoration(
-        color: showFullDetails
-            ? TerminalTheme.primary
-            : Theme.of(context).colorScheme.surface,
-        borderColor: showFullDetails
-            ? Theme.of(context).colorScheme.outline
-            : Theme.of(context).colorScheme.outline,
-      ),
-      child: InkWell(
-        onTap: () {
-          setState(() {
-            showFullDetails = !showFullDetails;
-          });
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BauhausDesign.space3,
-            vertical: BauhausDesign.space2,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                showFullDetails ? Icons.expand_less : Icons.expand_more,
-                size: 18,
-                color: showFullDetails
-                    ? Theme.of(context).colorScheme.surface
-                    : Theme.of(context).colorScheme.onSurface,
-              ),
-              const SizedBox(width: BauhausDesign.space1),
-              Text(
-                showFullDetails ? 'Hide Details' : 'Show Details',
-                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                  color: showFullDetails
-                      ? Theme.of(context).colorScheme.surface
-                      : Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _buildDetailedInfo() {
-    return [
-      if (isLoadingDetails)
-        const Padding(
-          padding: EdgeInsets.all(BauhausDesign.space3),
-          child: BauhausLoadingState(showMessage: false),
-        )
-      else ...[
-        _buildInfoSection(AppLocalizations.of(context)!.clientInformationTitle, [
-          if (clientDetails != null) ...[
-            _buildInfoRow(
-              'Name',
-              '${clientDetails!.clientFirstName} ${clientDetails!.clientLastName}',
-            ),
-            _buildInfoRow('Email', clientDetails!.clientEmail),
-            _buildInfoRow(
-              'Phone',
-              clientDetails!.clientPhone ?? 'Phone Number Not Provided',
-            ),
-            _buildInfoRow(
-              'Address',
-              '${clientDetails!.clientAddress}, ${clientDetails!.clientCity}, ${clientDetails!.clientState} ${clientDetails!.clientZip}',
-            ),
-          ] else ...[
-            _buildInfoRow('Email', widget.assignment['clientEmail'] ?? ''),
-            _buildInfoRow('Details', 'Additional client details not available'),
-          ],
-        ]),
-        const SizedBox(height: BauhausDesign.space3),
-        _buildInfoSection('Employee Information', [
-          if (employeeDetails != null) ...[
-            _buildInfoRow('Email', employeeDetails!['email'] ?? ''),
-            _buildInfoRow(
-              'Details',
-              'Additional employee details available via user management',
-            ),
-          ] else ...[
-            _buildInfoRow('Email', widget.assignment['userEmail'] ?? ''),
-            _buildInfoRow(
-              'Details',
-              'Additional employee details not available',
-            ),
-          ],
-        ]),
-      ],
-    ];
-  }
-
-  Widget _buildInfoSection(String title, List<Widget> children) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: _panelDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderColor: Theme.of(
-          context,
-        ).colorScheme.outline.withValues(alpha: 0.3),
-        borderWidth: 1.5,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          ...children,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    final hasValue = value.trim().isNotEmpty;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space1),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 84,
-            child: Text(
-              '$label:',
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              hasValue ? value : 'Not provided',
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: hasValue
-                    ? Theme.of(context).colorScheme.onSurface
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                fontStyle: hasValue ? FontStyle.normal : FontStyle.italic,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1077,132 +836,153 @@ class _EnhancedAssignmentCardState
     String breakTime,
     bool isHighIntensity,
   ) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final dateValue = _formatShiftDate(date);
-    final timeValue =
-        '${_toInlineValue(startTime)} - ${_toInlineValue(endTime)}';
+    final timeValue = '${_toInlineValue(startTime)}–${_toInlineValue(endTime)}';
     final breakValue = _toInlineValue(breakTime).isEmpty
-        ? AppLocalizations.of(context)!.unknown
+        ? l10n.unknown
         : _toInlineValue(breakTime);
 
     return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.4),
-          width: 1.5,
+        color: t.bg,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '$dateValue · $timeValue',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t
+                  .mono(size: 10.5, weight: FontWeight.w700, color: t.text)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'BRK $breakValue'.toUpperCase(),
+            style: t
+                .mono(size: 9.5, weight: FontWeight.w600, color: t.muted)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+          if (isHighIntensity) ...[
+            const SizedBox(width: 6),
+            TerminalStatusChip(
+              label: 'HI',
+              color: t.orange,
+              filled: true,
+              fontSize: 8.5,
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildDetailedInfo(String employeeName, String clientName) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    if (isLoadingDetails) {
+      return [
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(color: t.lime, strokeWidth: 2),
+            ),
+          ),
         ),
+      ];
+    }
+
+    return [
+      _buildInfoSection(l10n.clientInformationTitle, [
+        _buildInfoRow('NAME', clientName),
+        if (clientDetails != null) ...[
+          _buildInfoRow('PHONE', clientDetails!.clientPhone ?? 'Not provided'),
+          _buildInfoRow(
+            'ADDRESS',
+            '${clientDetails!.clientAddress}, ${clientDetails!.clientCity}, ${clientDetails!.clientState} ${clientDetails!.clientZip}',
+          ),
+        ] else
+          _buildInfoRow('STATUS', 'Additional participant details unavailable'),
+      ]),
+      const SizedBox(height: 8),
+      _buildInfoSection('EMPLOYEE INFORMATION', [
+        _buildInfoRow('NAME', employeeName),
+        _buildInfoRow(
+          'PHONE',
+          (employeeDetails?['phone'] ?? employeeDetails?['mobile'] ?? '')
+                  .toString()
+                  .trim()
+                  .isNotEmpty
+              ? (employeeDetails?['phone'] ?? employeeDetails?['mobile'])
+                    .toString()
+              : 'Not provided',
+        ),
+      ]),
+    ];
+  }
+
+  Widget _buildInfoSection(String title, List<Widget> children) {
+    final t = TerminalTheme.forContext(context);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.calendar_today_outlined,
-                size: 14,
-                color: TerminalTheme.secondary,
-              ),
-              const SizedBox(width: BauhausDesign.space1),
-              Text(
-                '${AppLocalizations.of(context)!.dateLabel}: ',
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  dateValue,
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        fontSize: BauhausDesign.fontMd,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-            ],
+          Text(
+            title.toUpperCase(),
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w800,
+              color: t.lime,
+              letterSpacing: 0.8,
+            ),
           ),
-          const SizedBox(height: BauhausDesign.space1),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.schedule,
-                size: 14,
-                color: TerminalTheme.secondary,
-              ),
-              const SizedBox(width: BauhausDesign.space1),
-              Text(
-                '${AppLocalizations.of(context)!.startLabel} - ${AppLocalizations.of(context)!.endLabel}: ',
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  timeValue,
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        fontSize: BauhausDesign.fontMd,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-            ],
+          const SizedBox(height: 6),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    final t = TerminalTheme.forContext(context);
+    final hasValue = value.trim().isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 72,
+            child: Text(
+              label,
+              style: t.mono(size: 9.5, weight: FontWeight.w700, color: t.muted),
+            ),
           ),
-          const SizedBox(height: BauhausDesign.space1),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.coffee_outlined,
-                size: 14,
-                color: TerminalTheme.secondary,
+          Expanded(
+            child: Text(
+              hasValue ? value : 'Not provided',
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w600,
+                color: hasValue ? t.text : t.muted,
               ),
-              const SizedBox(width: BauhausDesign.space1),
-              Text(
-                '${AppLocalizations.of(context)!.breakLabel}: ',
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  breakValue,
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        fontSize: BauhausDesign.fontMd,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-              if (isHighIntensity)
-                Container(
-                  margin: const EdgeInsets.only(left: BauhausDesign.space1),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space1,
-                    vertical: 2,
-                  ),
-                  decoration: _panelDecoration(
-                    color: TerminalTheme.primary.withValues(alpha: 0.1),
-                    borderColor: TerminalTheme.primary,
-                    borderWidth: 1.5,
-                  ),
-                  child: const Icon(
-                    Icons.fitness_center,
-                    size: 12,
-                    color: TerminalTheme.primary,
-                  ),
-                ),
-            ],
+            ),
           ),
         ],
       ),
@@ -1213,20 +993,26 @@ class _EnhancedAssignmentCardState
     return value.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
-  String _getDisplayName(String email, String fallback) {
-    if (email.isEmpty) return fallback;
-    final parts = email.split('@');
-    if (parts.isNotEmpty) {
-      return parts[0].replaceAll('.', ' ').replaceAll('_', ' ');
+  String _formatDateRange(List<dynamic> dateList, String createdAt) {
+    final parsed = <DateTime>[];
+    for (final raw in dateList) {
+      final dt = DateTime.tryParse(raw?.toString() ?? '');
+      if (dt != null) parsed.add(dt);
     }
-    return email;
+    if (parsed.isNotEmpty) {
+      parsed.sort();
+      final fmt = DateFormat('dd MMM');
+      if (parsed.length == 1) return fmt.format(parsed.first);
+      return '${fmt.format(parsed.first)} – ${fmt.format(parsed.last)}';
+    }
+    return _formatDate(createdAt);
   }
 
   String _formatDate(String dateString) {
     if (dateString.isEmpty) return AppLocalizations.of(context)!.unknown;
     try {
       final date = DateTime.parse(dateString);
-      return DateFormat('dd/MM/yyyy').format(date);
+      return DateFormat('dd MMM yyyy').format(date);
     } catch (_) {
       return dateString;
     }
@@ -1236,7 +1022,7 @@ class _EnhancedAssignmentCardState
     if (dateString.isEmpty) return AppLocalizations.of(context)!.unknown;
     try {
       final date = DateTime.parse(dateString);
-      return DateFormat('EEE, dd/MM').format(date);
+      return DateFormat('EEE dd MMM').format(date).toUpperCase();
     } catch (_) {
       return dateString;
     }

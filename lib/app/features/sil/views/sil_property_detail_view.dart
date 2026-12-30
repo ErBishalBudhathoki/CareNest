@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:carenest/app/features/client/models/client_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/repositories/sil_repository.dart';
@@ -12,9 +12,33 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
-/// Property detail: vacancy board + occupancy management (Phase 4).
+/// Never exposes raw emails or database IDs for people.
+String _safePatientName(Patient? client) {
+  if (client == null) return 'Participant';
+  final first = client.clientFirstName?.trim() ?? '';
+  final last = client.clientLastName?.trim() ?? '';
+  if (first.isNotEmpty || last.isNotEmpty) {
+    return [first, last].where((s) => s.isNotEmpty).join(' ');
+  }
+  final name = client.clientName?.trim() ?? '';
+  if (name.isNotEmpty && !name.contains('@')) return name;
+  return 'Participant';
+}
+
+String _formatFundingType(String raw) {
+  return switch (raw) {
+    'ndia_managed' => 'NDIA MANAGED',
+    'plan_managed' => 'PLAN MANAGED',
+    'self_managed' => 'SELF MANAGED',
+    'combination' => 'COMBINATION',
+    _ =>
+      raw.trim().isEmpty ? 'NDIS CORE' : raw.replaceAll('_', ' ').toUpperCase(),
+  };
+}
+
+/// Property detail: vacancy board + resident occupancy management.
 class SILPropertyDetailView extends ConsumerStatefulWidget {
   const SILPropertyDetailView({
     super.key,
@@ -36,6 +60,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
   List<Patient> _clients = const [];
   bool _loading = true;
   String? _error;
+  int _roomFilterIndex = 0; // 0 = All, 1 = Occupied, 2 = Vacant
 
   @override
   void initState() {
@@ -73,9 +98,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
     try {
       final api = ref.read(app_providers.apiMethodProvider);
       final clients = await api.fetchClientData();
-      // B56: only offer clients from the active organisation. A foreign-org
-      // client in this list was pre-selected and the occupancy POST then
-      // failed with 403 CROSS_ORG_CLIENT.
+      // Only offer clients from the active organisation.
       final orgId = ref.read(app_providers.organizationIdProvider);
       final scoped = (orgId == null || orgId.isEmpty)
           ? clients
@@ -88,176 +111,441 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
     } catch (_) {}
   }
 
+  Patient? _findClient(String clientId) {
+    for (final client in _clients) {
+      if (client.id != null && client.id == clientId) return client;
+    }
+    return null;
+  }
+
+  void _openRoster() {
+    Navigator.of(context).pushNamed(
+      Routes.silRoster,
+      arguments: {
+        'propertyId': widget.propertyId,
+        'propertyName': widget.propertyName,
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
+    final board = _board;
+
     return Scaffold(
-      appBar: AppBar(
-        // Standardized: Bauhaus primary AppBar matching "All Invoices" reference design
-        title: Text(
-          widget.propertyName,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'PROPERTY DETAIL',
+        subtitle: widget.propertyName,
+        centerTitle: false,
         actions: [
           IconButton(
             tooltip: l10n.silPropertyRosterTooltip,
-            icon: const Icon(Icons.calendar_month_outlined),
-            onPressed: () => Navigator.of(context).pushNamed(
-              Routes.silRoster,
-              arguments: {
-                'propertyId': widget.propertyId,
-                'propertyName': widget.propertyName,
-              },
-            ),
+            icon: Icon(Icons.calendar_month_outlined, color: t.onPrimary),
+            onPressed: _openRoster,
           ),
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: CircularProgressIndicator(color: t.lime))
           : _error != null
-          ? Center(child: Text(_error!))
+          ? Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TerminalNoticeBanner(message: _error!, isError: true),
+                  const SizedBox(height: 12),
+                  TerminalActionButton(
+                    label: l10n.retry,
+                    outlined: true,
+                    onPressed: _load,
+                  ),
+                ],
+              ),
+            )
           : RefreshIndicator(
+              color: t.lime,
+              backgroundColor: t.panel,
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
                 children: [
-                  if (_board != null) _buildSummary(context, _board!),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.silPropertyRooms,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  ..._buildRooms(context, _board),
+                  if (board != null) ...[
+                    _buildHeroPanel(t, l10n, board),
+                    const SizedBox(height: 12),
+                    _buildKpiStrip(t, l10n, board),
+                    const SizedBox(height: 14),
+                    Text(
+                      'ROOM STATUS FILTER',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TerminalFilterBar(
+                      labels: [
+                        'ALL',
+                        l10n.silPropertyOccupied,
+                        l10n.silPropertyVacant,
+                      ],
+                      selectedIndex: _roomFilterIndex,
+                      onSelected: (idx) =>
+                          setState(() => _roomFilterIndex = idx),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  ..._buildRoomsSection(context, t, l10n, board),
                 ],
               ),
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.person_add_alt),
-        label: Text(l10n.silPropertyOccupy),
-        onPressed: _board == null ? null : _showCreateOccupancyDialog,
+      bottomNavigationBar: TerminalBottomActionBar(
+        child: Row(
+          children: [
+            Expanded(
+              child: TerminalActionButton(
+                label: 'BUILD ROSTER',
+                icon: Icons.calendar_month_outlined,
+                onPressed: _openRoster,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TerminalActionButton(
+                label: l10n.silPropertyOccupy,
+                icon: Icons.person_add_alt,
+                background: t.card,
+                borderColor: t.line,
+                foreground: t.text,
+                onPressed: board == null
+                    ? null
+                    : () => _showCreateOccupancyDialog(),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildSummary(BuildContext context, SILVacancyBoard board) {
-    final l10n = AppLocalizations.of(context)!;
-    return BauhausCard(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+  Widget _buildHeroPanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    SILVacancyBoard board,
+  ) {
+    final ratio = board.totalRooms > 0
+        ? (board.occupiedCount / board.totalRooms).clamp(0.0, 1.0)
+        : 0.0;
+    final hasVacancy = board.vacantCount > 0;
+    final accent = hasVacancy ? t.orange : t.lime;
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _stat(context, l10n.silPropertyRooms, '${board.totalRooms}'),
-          _stat(context, l10n.silPropertyOccupied, '${board.occupiedCount}'),
-          _stat(context, l10n.silPropertyVacant, '${board.vacantCount}'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.propertyName.toUpperCase(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 21,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              TerminalStatusChip(
+                label: hasVacancy ? 'VACANCY' : 'ACTIVE SIL',
+                color: accent,
+                filled: false,
+                fontSize: 9.5,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'SIL RESIDENCE • ${(ratio * 100).round()}% OCCUPIED',
+            style: t
+                .mono(
+                  size: 10.5,
+                  weight: FontWeight.w600,
+                  color: t.muted,
+                  letterSpacing: 0.6,
+                )
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'CAPACITY',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              Text(
+                '${board.occupiedCount}/${board.totalRooms} BEDS',
+                style: t
+                    .mono(size: 11, weight: FontWeight.w800, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          TerminalProgressBar(value: ratio, color: accent, height: 8),
         ],
       ),
     );
   }
 
-  Widget _stat(BuildContext context, String label, String value) {
-    return Column(
+  Widget _buildKpiStrip(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    SILVacancyBoard board,
+  ) {
+    final hasVacancy = board.vacantCount > 0;
+    return Row(
       children: [
-        Text(
-          value,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+        Expanded(
+          child: TerminalKpiTile(
+            label: l10n.silPropertyVacant,
+            value: board.vacantCount.toString().padLeft(2, '0'),
+            accent: hasVacancy ? t.error : t.lime,
+            valueColor: hasVacancy ? t.orange : t.lime,
+          ),
         ),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: l10n.silPropertyOccupied,
+            value: board.occupiedCount.toString().padLeft(2, '0'),
+            accent: t.lime,
+            valueColor: t.lime,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: l10n.silPropertyRooms,
+            value: board.totalRooms.toString().padLeft(2, '0'),
+            accent: t.line,
+            valueColor: t.text,
+          ),
+        ),
       ],
     );
   }
 
-  List<Widget> _buildRooms(BuildContext context, SILVacancyBoard? board) {
+  List<Widget> _buildRoomsSection(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    SILVacancyBoard? board,
+  ) {
     if (board == null || board.rooms.isEmpty) {
-      return [Text(AppLocalizations.of(context)!.silPropertyNoRooms)];
+      return [
+        TerminalSectionBar(
+          title: 'RESIDENT ROSTER',
+          trailing: '00 SHOWN',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 10),
+        TerminalPanel(
+          color: t.card,
+          borderColor: t.line,
+          padding: const EdgeInsets.all(20),
+          child: Text(
+            l10n.silPropertyNoRooms,
+            style: t.mono(size: 11.5, color: t.muted),
+          ),
+        ),
+      ];
     }
-    return board.rooms.map((room) {
-      final occupancy = _occupancy
-          .where((o) => o.roomId == room.roomId)
-          .toList();
-      final occupied = occupancy.isNotEmpty;
-      final l10n = AppLocalizations.of(context)!;
-      final colorScheme = Theme.of(context).colorScheme;
-      return Padding(
-        padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-        child: BauhausCard(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          child: Row(
+
+    final filtered = board.rooms.where((room) {
+      final isOccupied = _occupancy.any((o) => o.roomId == room.roomId);
+      if (_roomFilterIndex == 1) return isOccupied;
+      if (_roomFilterIndex == 2) return !isOccupied;
+      return true;
+    }).toList();
+
+    return [
+      TerminalSectionBar(
+        title: 'RESIDENT ROSTER',
+        trailing: '${filtered.length.toString().padLeft(2, '0')} ACTIVE',
+        accent: t.lime,
+      ),
+      const SizedBox(height: 10),
+      if (filtered.isEmpty)
+        TerminalPanel(
+          color: t.card,
+          borderColor: t.line,
+          padding: const EdgeInsets.all(20),
+          child: Text(
+            'NO ROOMS MATCH THIS FILTER.',
+            style: t.mono(size: 11, color: t.muted, letterSpacing: 0.6),
+          ),
+        )
+      else
+        for (final room in filtered) ...[
+          _buildRoomCard(context, t, l10n, room),
+          const SizedBox(height: 10),
+        ],
+    ];
+  }
+
+  Widget _buildRoomCard(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    SILVacancyRoom room,
+  ) {
+    final occupancyMatches = _occupancy
+        .where((o) => o.roomId == room.roomId)
+        .toList();
+    final occupied = occupancyMatches.isNotEmpty;
+    final roomLabel = room.label.isNotEmpty ? room.label : 'Room';
+    final resident = occupied
+        ? _findClient(occupancyMatches.first.clientId)
+        : null;
+    final residentName = occupied ? _safePatientName(resident) : 'Vacant Room';
+    final fundingLabel = occupied
+        ? _formatFundingType(occupancyMatches.first.fundingType)
+        : 'AVAILABLE FOR PLACEMENT';
+    final accent = occupied ? t.lime : t.error;
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: occupied ? t.line : t.error,
+      borderWidth: occupied ? 1 : 1.5,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Icon(
-                occupied ? Icons.bed : Icons.bed_outlined,
-                color: occupied
-                    ? colorScheme.tertiary
-                    : colorScheme.onSurfaceVariant,
+              TerminalMonogramTile(
+                name: occupied ? residentName : '--',
+                accent: accent,
+                filled: !occupied,
+                size: 40,
               ),
-              const SizedBox(width: BauhausDesign.space3),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      room.label.isNotEmpty ? room.label : room.roomId,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                      residentName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: occupied ? t.text : t.error,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
-                      occupied
-                          ? l10n.silPropertyOccupied
-                          : l10n.silPropertyVacant,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      '${roomLabel.toUpperCase()} • $fundingLabel',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w600,
+                        color: t.muted,
+                        letterSpacing: 0.5,
                       ),
                     ),
                   ],
                 ),
               ),
-              if (occupied) ...[
-                const SizedBox(width: BauhausDesign.space2),
-                BauhausIconButton(
-                  tooltip: l10n.silAbsencesAction,
-                  icon: Icons.local_hospital_outlined,
-                  isSmall: true,
-                  onPressed: () => _showAbsences(
-                    context,
-                    occupancy.first,
-                    residentLabel: room.label.isNotEmpty
-                        ? room.label
-                        : room.roomId,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space1),
-                BauhausActionButton(
-                  text: l10n.silPropertyVacate,
-                  isSmall: true,
-                  isOutlined: true,
-                  onPressed: () => _endOccupancy(occupancy.first),
-                ),
-              ],
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: occupied
+                    ? l10n.silPropertyOccupied
+                    : l10n.silPropertyVacant,
+                color: accent,
+                filled: !occupied,
+                fontSize: 9.5,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              ),
             ],
           ),
-        ),
-      );
-    }).toList();
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (occupied) ...[
+                TerminalActionButton(
+                  label: l10n.silAbsencesAction,
+                  icon: Icons.local_hospital_outlined,
+                  outlined: true,
+                  expand: false,
+                  height: 34,
+                  borderColor: t.orange,
+                  foreground: t.orange,
+                  onPressed: () => _showAbsences(
+                    context,
+                    occupancyMatches.first,
+                    residentLabel: residentName,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TerminalActionButton(
+                  label: l10n.silPropertyVacate,
+                  icon: Icons.logout,
+                  outlined: true,
+                  expand: false,
+                  height: 34,
+                  borderColor: t.line,
+                  foreground: t.text,
+                  onPressed: () => _endOccupancy(occupancyMatches.first),
+                ),
+              ] else
+                TerminalActionButton(
+                  label: l10n.silPropertyOccupy,
+                  icon: Icons.person_add_alt,
+                  outlined: true,
+                  expand: false,
+                  height: 34,
+                  borderColor: t.lime,
+                  foreground: t.lime,
+                  onPressed: () => _showCreateOccupancyDialog(
+                    preselectedRoomId: room.roomId,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   void _showAbsences(
@@ -269,6 +557,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => SilAbsenceSheet(
         occupancyId: occupancy.id,
         residentLabel: residentLabel,
@@ -289,7 +578,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
     }
   }
 
-  Future<void> _showCreateOccupancyDialog() async {
+  Future<void> _showCreateOccupancyDialog({String? preselectedRoomId}) async {
     final l10n = AppLocalizations.of(context)!;
     if (_clients.isEmpty) {
       ScaffoldMessenger.of(
@@ -303,7 +592,11 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
     final vacantRooms = (_board?.rooms ?? [])
         .where((r) => !r.occupied)
         .toList();
-    String? roomId = vacantRooms.isNotEmpty ? vacantRooms.first.roomId : null;
+    String? roomId =
+        preselectedRoomId != null &&
+            vacantRooms.any((r) => r.roomId == preselectedRoomId)
+        ? preselectedRoomId
+        : (vacantRooms.isNotEmpty ? vacantRooms.first.roomId : null);
 
     if (vacantRooms.isEmpty) {
       ScaffoldMessenger.of(
@@ -321,7 +614,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
           title: Text(l10n.silPropertyCreateOccupancy),
           content: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BauhausDropdownField<String>(
                 label: l10n.client,
@@ -331,11 +624,7 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
                     .map(
                       (c) => DropdownMenuItem(
                         value: c.id,
-                        child: Text(
-                          c.clientName ??
-                              '${c.clientFirstName ?? ''} ${c.clientLastName ?? ''}'
-                                  .trim(),
-                        ),
+                        child: Text(_safePatientName(c)),
                       ),
                     )
                     .toList(),
@@ -372,8 +661,9 @@ class _SILPropertyDetailViewState extends ConsumerState<SILPropertyDetailView> {
                     'roomId': roomId,
                     'clientId': clientId,
                   });
-                  if (dialogContext.mounted)
+                  if (dialogContext.mounted) {
                     Navigator.of(dialogContext).pop(true);
+                  }
                 } catch (e) {
                   if (dialogContext.mounted) {
                     ScaffoldMessenger.of(

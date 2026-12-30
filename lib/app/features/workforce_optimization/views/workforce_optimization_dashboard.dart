@@ -1,16 +1,14 @@
-import 'package:carenest/app/routes/app_pages.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/workforce_optimization/viewmodels/business_intelligence_viewmodel.dart';
 import 'package:carenest/app/features/workforce_optimization/viewmodels/quality_assurance_viewmodel.dart';
 import 'package:carenest/app/features/workforce_optimization/viewmodels/resource_allocation_viewmodel.dart';
 import 'package:carenest/app/features/workforce_optimization/viewmodels/workforce_planning_viewmodel.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class WorkforceOptimizationDashboard extends ConsumerStatefulWidget {
   const WorkforceOptimizationDashboard({super.key});
@@ -25,142 +23,14 @@ class _WorkforceOptimizationDashboardState
   String? _loadedOrgId;
   bool _isFetching = false;
 
-  static const List<_CapabilityLane> _lanes = [
-    _CapabilityLane(
-      title: 'Plan',
-      subtitle: 'Demand and assignment architecture',
-      accent: TerminalTheme.secondary,
-      modules: [
-        _WorkforceModule(
-          title: 'Workforce Planning',
-          description: 'Shape staffing against forecasted demand windows.',
-          icon: Icons.groups_rounded,
-          accent: TerminalTheme.secondary,
-          route: Routes.workforcePlanning,
-        ),
-        _WorkforceModule(
-          title: 'Resource Allocation',
-          description: 'Assign by skill mix, geography, and continuity goals.',
-          icon: Icons.route_rounded,
-          accent: TerminalTheme.primary,
-          route: Routes.resourceAllocation,
-        ),
-      ],
-    ),
-    _CapabilityLane(
-      title: 'Execute',
-      subtitle: 'Quality and throughput control',
-      accent: TerminalTheme.primary,
-      modules: [
-        _WorkforceModule(
-          title: 'Performance Analytics',
-          description: 'Track productivity and reliability trends.',
-          icon: Icons.query_stats_rounded,
-          accent: TerminalTheme.success,
-          route: Routes.performanceAnalytics,
-        ),
-        _WorkforceModule(
-          title: 'Quality Assurance',
-          description: 'Detect delivery variance and compliance gaps.',
-          icon: Icons.verified_user_rounded,
-          accent: TerminalTheme.warning,
-          route: Routes.qualityAssurance,
-        ),
-      ],
-    ),
-    _CapabilityLane(
-      title: 'Optimize',
-      subtitle: 'Business intelligence and reporting',
-      accent: TerminalTheme.accent,
-      modules: [
-        _WorkforceModule(
-          title: 'Business Intelligence',
-          description: 'Connect operations to financial and service outcomes.',
-          icon: Icons.analytics_rounded,
-          accent: TerminalTheme.primary,
-          route: Routes.businessIntelligence,
-        ),
-        _WorkforceModule(
-          title: 'Report Builder',
-          description: 'Generate tailored dashboards and executive packs.',
-          icon: Icons.description_rounded,
-          accent: TerminalTheme.accent,
-          route: Routes.reportBuilder,
-        ),
-      ],
-    ),
-  ];
-
-  static const List<_CommandMetric> _commandMetrics = [
-    _CommandMetric(
-      label: 'Schedule Fill',
-      value: '96.2%',
-      delta: '+1.8%',
-      accent: TerminalTheme.success,
-      icon: Icons.event_available_rounded,
-    ),
-    _CommandMetric(
-      label: 'Utilization',
-      value: '89%',
-      delta: '+2.4%',
-      accent: TerminalTheme.secondary,
-      icon: Icons.timelapse_rounded,
-    ),
-    _CommandMetric(
-      label: 'OT Hours',
-      value: '62h',
-      delta: '-11h',
-      accent: TerminalTheme.warning,
-      icon: Icons.access_time_filled_rounded,
-    ),
-    _CommandMetric(
-      label: 'QA Pass',
-      value: '94.7%',
-      delta: '+0.9%',
-      accent: TerminalTheme.primary,
-      icon: Icons.fact_check_rounded,
-    ),
-  ];
-
-  static const List<_CoverageDay> _coverage = [
-    _CoverageDay(day: 'Mon', morning: 0.82, afternoon: 0.88, evening: 0.74),
-    _CoverageDay(day: 'Tue', morning: 0.85, afternoon: 0.91, evening: 0.77),
-    _CoverageDay(day: 'Wed', morning: 0.88, afternoon: 0.94, evening: 0.8),
-    _CoverageDay(day: 'Thu', morning: 0.9, afternoon: 0.95, evening: 0.82),
-    _CoverageDay(day: 'Fri', morning: 0.87, afternoon: 0.9, evening: 0.78),
-    _CoverageDay(day: 'Sat', morning: 0.72, afternoon: 0.79, evening: 0.67),
-    _CoverageDay(day: 'Sun', morning: 0.69, afternoon: 0.76, evening: 0.63),
-  ];
-
-  static const List<_ExecutionLog> _logs = [
-    _ExecutionLog(
-      area: 'North Region',
-      event: 'Night shift gap closed after reassignment',
-      timestamp: '1h ago',
-      status: 'Resolved',
-      accent: TerminalTheme.success,
-    ),
-    _ExecutionLog(
-      area: 'Training',
-      event: 'Certification expiry warning for 3 workers',
-      timestamp: '3h ago',
-      status: 'Watch',
-      accent: TerminalTheme.warning,
-    ),
-    _ExecutionLog(
-      area: 'Routing',
-      event: 'Travel time reduced by 12% in eastern cluster',
-      timestamp: '8h ago',
-      status: 'Gain',
-      accent: TerminalTheme.secondary,
-    ),
-    _ExecutionLog(
-      area: 'Quality',
-      event: 'Callback queue above threshold for repeat issue group',
-      timestamp: '1d ago',
-      status: 'Action',
-      accent: TerminalTheme.error,
-    ),
+  static const List<_CoverageDay> _fallbackCoverage = [
+    _CoverageDay(day: 'MON', morning: 0.82, afternoon: 0.88, evening: 0.74),
+    _CoverageDay(day: 'TUE', morning: 0.85, afternoon: 0.91, evening: 0.77),
+    _CoverageDay(day: 'WED', morning: 0.88, afternoon: 0.94, evening: 0.80),
+    _CoverageDay(day: 'THU', morning: 0.90, afternoon: 0.95, evening: 0.82),
+    _CoverageDay(day: 'FRI', morning: 0.87, afternoon: 0.90, evening: 0.78),
+    _CoverageDay(day: 'SAT', morning: 0.72, afternoon: 0.79, evening: 0.67),
+    _CoverageDay(day: 'SUN', morning: 0.69, afternoon: 0.76, evening: 0.63),
   ];
 
   @override
@@ -227,6 +97,7 @@ class _WorkforceOptimizationDashboardState
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final organizationId = ref.watch(app_providers.organizationIdProvider);
     final businessState = ref.watch(businessIntelligenceViewModelProvider);
     final planningState = ref.watch(workforcePlanningViewModelProvider);
@@ -243,25 +114,6 @@ class _WorkforceOptimizationDashboardState
         }
       });
     }
-
-    final summary = _buildLiveSummary(
-      businessState: businessState,
-      planningState: planningState,
-      allocationState: allocationState,
-      qualityState: qualityState,
-    );
-    final commandMetrics = _buildLiveCommandMetrics(
-      businessState: businessState,
-      planningState: planningState,
-      qualityState: qualityState,
-    );
-    final coverage = _buildLiveCoverage(allocationState);
-    final logs = _buildLiveLogs(
-      businessState: businessState,
-      planningState: planningState,
-      allocationState: allocationState,
-      qualityState: qualityState,
-    );
 
     final hasAnyData =
         businessState.dashboard != null ||
@@ -281,1006 +133,511 @@ class _WorkforceOptimizationDashboardState
         allocationState.error ??
         qualityState.error;
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildAppBar(context),
-      body: organizationId == null || organizationId.isEmpty
-          ? _buildMissingOrganizationState(context)
-          : isLoading
-          ? const Center(child: BauhausLoadingState())
-          : RefreshIndicator(
-              color: TerminalTheme.primary,
-              onRefresh: () async {
-                if (organizationId.isNotEmpty) {
-                  await _initializeDashboard(organizationId, force: true);
-                }
-              },
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                        BauhausDesign.space8,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (error != null) ...[
-                            _buildErrorBanner(context, error),
-                            const SizedBox(height: BauhausDesign.space4),
-                          ],
-                          _buildOperationsDeck(context, summary),
-                          const SizedBox(height: BauhausDesign.space6),
-                          _buildCommandStrip(context, commandMetrics),
-                          const SizedBox(height: BauhausDesign.space6),
-                          _buildCapabilityLanes(context),
-                          const SizedBox(height: BauhausDesign.space6),
-                          _buildCoverageHeatmap(context, coverage),
-                          const SizedBox(height: BauhausDesign.space6),
-                          _buildExecutionLedger(context, logs),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+    final summary = _buildLiveSummary(
+      t: t,
+      businessState: businessState,
+      planningState: planningState,
+      allocationState: allocationState,
+      qualityState: qualityState,
+    );
+    final commandMetrics = _buildLiveCommandMetrics(
+      t: t,
+      businessState: businessState,
+      planningState: planningState,
+      qualityState: qualityState,
+    );
+    final coverage = _buildLiveCoverage(allocationState);
+    final logs = _buildLiveLogs(
+      t: t,
+      businessState: businessState,
+      planningState: planningState,
+      allocationState: allocationState,
+      qualityState: qualityState,
+    );
+    final modules = _buildModules(t);
+
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Scaffold(
+        backgroundColor: t.bg,
+        appBar: TerminalAppBar(
+          title: 'Workforce Ops',
+          subtitle: 'Optimization Command',
+          centerTitle: false,
+          actions: [
+            _buildHeaderTag(t, 'NDIS // OPS'),
+            if (organizationId != null && organizationId.isNotEmpty)
+              IconButton(
+                icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
+                tooltip: 'Refresh',
+                onPressed: () =>
+                    _initializeDashboard(organizationId, force: true),
               ),
-            ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    return AppBar(
-      title: Text(
-        'WORKFORCE OPTIMIZATION',
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.7,
-        ),
-      ),
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-        onPressed: () => Navigator.pop(context),
-      ),
-    );
-  }
-
-  Widget _buildOperationsDeck(BuildContext context, _WorkforceSummary summary) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxWidth < 980;
-            final left = _buildDeckPrimary(context, summary);
-            final right = _buildDeckSide(context, summary);
-
-            if (compact) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  left,
-                  const SizedBox(height: BauhausDesign.space3),
-                  right,
-                ],
-              );
-            }
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 6, child: left),
-                const SizedBox(width: BauhausDesign.space4),
-                Expanded(flex: 4, child: right),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDeckPrimary(BuildContext context, _WorkforceSummary summary) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _buildBadge(
-                context,
-                text: 'OPS COMMAND',
-                accent: TerminalTheme.secondary,
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              _buildBadge(
-                context,
-                text: summary.periodLabel,
-                accent: TerminalTheme.success,
-              ),
-            ],
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Text(
-            summary.primaryMetricLabel,
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space1),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                summary.primaryMetricValue,
-                style: TerminalTheme.textTheme(context).displayLarge
-                    ?.copyWith(
-                      color: TerminalTheme.secondary,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Padding(
-                padding: const EdgeInsets.only(bottom: BauhausDesign.space1),
-                child: Text(
-                  summary.primaryMetricSuffix,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: BauhausDesign.space1),
-          Text(
-            summary.primaryDetail,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Wrap(
-            spacing: BauhausDesign.space2,
-            runSpacing: BauhausDesign.space2,
-            children: [
-              _buildActionChip(
-                context,
-                label: 'Plan Workforce',
-                icon: Icons.calendar_month_rounded,
-                accent: TerminalTheme.secondary,
-                onTap: () =>
-                    Navigator.pushNamed(context, Routes.workforcePlanning),
-              ),
-              _buildActionChip(
-                context,
-                label: 'Allocate Resources',
-                icon: Icons.route_rounded,
-                accent: TerminalTheme.primary,
-                onTap: () =>
-                    Navigator.pushNamed(context, Routes.resourceAllocation),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDeckSide(BuildContext context, _WorkforceSummary summary) {
-    return Column(
-      children: [
-        _buildSideStat(
-          context,
-          title: 'Open Shift Gaps',
-          value: summary.openShiftGapValue,
-          detail: summary.openShiftGapDetail,
-          icon: Icons.event_busy_rounded,
-          accent: summary.openShiftGapAccent,
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        _buildSideStat(
-          context,
-          title: 'Operational Efficiency',
-          value: summary.efficiencyValue,
-          detail: summary.efficiencyDetail,
-          icon: Icons.savings_rounded,
-          accent: summary.efficiencyAccent,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSideStat(
-    BuildContext context, {
-    required String title,
-    required String value,
-    required String detail,
-    required IconData icon,
-    required Color accent,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.3,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              border: Border.all(color: Theme.of(context).colorScheme.outline),
-            ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: TerminalTheme.textTheme(context).titleMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  detail,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCommandStrip(
-    BuildContext context,
-    List<_CommandMetric> commandMetrics,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const BauhausSectionHeader(
-          title: 'Command Strip',
-          subtitle:
-              'Fast-read operations metrics for throughput, quality, and cost control.',
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 1080
-                ? 4
-                : constraints.maxWidth >= 620
-                ? 2
-                : 1;
-            final spacing = BauhausDesign.space3;
-            final cardWidth = columns == 1
-                ? constraints.maxWidth
-                : (constraints.maxWidth - spacing * (columns - 1)) / columns;
-
-            return Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              children: commandMetrics
-                  .map(
-                    (metric) => SizedBox(
-                      width: cardWidth,
-                      child: _buildCommandCard(context, metric),
-                    ),
-                  )
-                  .toList(),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCommandCard(BuildContext context, _CommandMetric metric) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.5,
-        ),
-        boxShadow: const [],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: metric.accent.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              border: Border.all(color: Theme.of(context).colorScheme.outline),
-            ),
-            child: Icon(
-              metric.icon,
-              size: 18,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  metric.label,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  metric.value,
-                  style: TerminalTheme.textTheme(context).titleMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                Text(
-                  metric.delta,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: metric.accent,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCapabilityLanes(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const BauhausSectionHeader(
-          title: 'Capability Lanes',
-          subtitle: 'A structured workflow from planning through optimization.',
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxWidth < 1100;
-            if (compact) {
-              return Column(
-                children: [
-                  for (var i = 0; i < _lanes.length; i++) ...[
-                    _buildLaneCard(context, _lanes[i]),
-                    if (i != _lanes.length - 1)
-                      const SizedBox(height: BauhausDesign.space3),
-                  ],
-                ],
-              );
-            }
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: _lanes
-                  .asMap()
-                  .entries
-                  .map(
-                    (entry) => Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: entry.key == _lanes.length - 1
-                              ? 0
-                              : BauhausDesign.space3,
-                        ),
-                        child: _buildLaneCard(context, entry.value),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLaneCard(BuildContext context, _CapabilityLane lane) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space2,
-            ),
-            decoration: BoxDecoration(
-              color: lane.accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 1.2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  lane.title,
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                Text(
-                  lane.subtitle,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          for (var i = 0; i < lane.modules.length; i++) ...[
-            _buildLaneAction(context, lane.modules[i]),
-            if (i != lane.modules.length - 1)
-              const SizedBox(height: BauhausDesign.space2),
           ],
+        ),
+        body: organizationId == null || organizationId.isEmpty
+            ? _buildMissingOrganizationState(t)
+            : isLoading
+            ? _buildLoadingState(t)
+            : RefreshIndicator(
+                color: t.lime,
+                backgroundColor: t.panel,
+                onRefresh: () =>
+                    _initializeDashboard(organizationId, force: true),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                  children: [
+                    if (error != null) ...[
+                      TerminalNoticeBanner(message: error, isError: true),
+                      const SizedBox(height: 14),
+                    ],
+                    _buildTopKpiRow(t, summary),
+                    const SizedBox(height: 14),
+                    _buildOperationsBanner(t, summary),
+                    const SizedBox(height: 18),
+                    const TerminalSectionBar(
+                      title: 'Optimization Modules',
+                      trailing: '06 ACTIVE',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildModulesGrid(t, modules),
+                    const SizedBox(height: 18),
+                    const TerminalSectionBar(
+                      title: 'Command Strip',
+                      trailing: 'TELEMETRY',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildCommandGrid(t, commandMetrics),
+                    const SizedBox(height: 18),
+                    const TerminalSectionBar(
+                      title: 'Coverage Heatmap',
+                      trailing: '7D MATRIX',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildCoverageHeatmap(t, coverage),
+                    const SizedBox(height: 18),
+                    TerminalSectionBar(
+                      title: 'Execution Ledger',
+                      trailing:
+                          '${logs.length.toString().padLeft(2, '0')} LOGS',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildExecutionLedger(t, logs),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildHeaderTag(TerminalThemeContext t, String label) {
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.only(right: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          border: Border.all(color: t.onPrimary, width: 1.2),
+        ),
+        child: Text(
+          label,
+          style: t.mono(
+            size: 9.5,
+            weight: FontWeight.w800,
+            color: t.onPrimary,
+            letterSpacing: 0.7,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopKpiRow(TerminalThemeContext t, _WorkforceSummary summary) {
+    return Row(
+      children: [
+        Expanded(
+          child: TerminalKpiTile(
+            label: 'Efficiency',
+            value: summary.efficiencyValue,
+            accent: summary.efficiencyAccent,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: 'Overloaded',
+            value: summary.overloadedValue,
+            accent: summary.overloadedAccent,
+            valueColor: summary.overloadedAccent,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: 'Coverage',
+            value: summary.coverageValue,
+            accent: t.lime,
+            valueColor: t.lime,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOperationsBanner(
+    TerminalThemeContext t,
+    _WorkforceSummary summary,
+  ) {
+    return TerminalContextBanner(
+      label: 'OPS COMMAND // ${summary.periodLabel}',
+      title: '${summary.primaryMetricValue} ${summary.primaryMetricLabel}',
+      subtitle: summary.primaryDetail,
+      trailing: TerminalStatusChip(
+        label: summary.periodLabel,
+        color: t.lime,
+        showLed: true,
+      ),
+      footer: Row(
+        children: [
+          Expanded(
+            child: TerminalActionButton(
+              label: 'Plan Workforce',
+              icon: Icons.calendar_month_outlined,
+              height: 38,
+              onPressed: () =>
+                  Navigator.pushNamed(context, Routes.workforcePlanning),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TerminalActionButton(
+              label: 'Allocate',
+              icon: Icons.route_outlined,
+              height: 38,
+              outlined: true,
+              borderColor: t.line,
+              foreground: t.text,
+              onPressed: () =>
+                  Navigator.pushNamed(context, Routes.resourceAllocation),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildLaneAction(BuildContext context, _WorkforceModule module) {
+  List<_WorkforceModule> _buildModules(TerminalThemeContext t) => [
+    _WorkforceModule(
+      title: 'BI',
+      subtitle: 'Executive Intel',
+      icon: Icons.bar_chart_sharp,
+      accent: t.lime,
+      route: Routes.businessIntelligence,
+    ),
+    _WorkforceModule(
+      title: 'Performance',
+      subtitle: 'Worker Trends',
+      icon: Icons.trending_up_sharp,
+      accent: t.cobalt,
+      route: Routes.performanceAnalytics,
+    ),
+    _WorkforceModule(
+      title: 'QA',
+      subtitle: 'Compliance & Risk',
+      icon: Icons.fact_check_outlined,
+      accent: t.lime,
+      route: Routes.qualityAssurance,
+    ),
+    _WorkforceModule(
+      title: 'Reports',
+      subtitle: 'Export Builder',
+      icon: Icons.description_outlined,
+      accent: t.orange,
+      route: Routes.reportBuilder,
+    ),
+    _WorkforceModule(
+      title: 'Allocation',
+      subtitle: 'Capacity Balance',
+      icon: Icons.assignment_ind_outlined,
+      accent: t.cobalt,
+      route: Routes.resourceAllocation,
+    ),
+    _WorkforceModule(
+      title: 'Planning',
+      subtitle: 'Demand Forecast',
+      icon: Icons.date_range_outlined,
+      accent: t.lime,
+      route: Routes.workforcePlanning,
+    ),
+  ];
+
+  Widget _buildModulesGrid(
+    TerminalThemeContext t,
+    List<_WorkforceModule> modules,
+  ) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: modules.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.32,
+      ),
+      itemBuilder: (context, index) => _buildModuleTile(t, modules[index]),
+    );
+  }
+
+  Widget _buildModuleTile(TerminalThemeContext t, _WorkforceModule module) {
     return Material(
-      color: Colors.transparent,
+      color: t.card,
       child: InkWell(
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
         onTap: () => Navigator.pushNamed(context, module.route),
         child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1.2,
-            ),
+            border: Border.all(color: t.line, width: 1.2),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: module.accent.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: module.accent.withValues(
+                        alpha: t.isLight ? 0.14 : 0.16,
+                      ),
+                      border: Border.all(color: module.accent, width: 1.5),
+                    ),
+                    child: Icon(module.icon, size: 20, color: module.accent),
                   ),
-                ),
-                child: Icon(
-                  module.icon,
-                  size: 18,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+                  Icon(Icons.arrow_forward_sharp, size: 16, color: t.muted),
+                ],
               ),
-              const SizedBox(width: BauhausDesign.space2),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      module.title,
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    module.title.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.display(
+                      size: 15,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                      letterSpacing: 0.6,
                     ),
-                    Text(
-                      module.description,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    module.subtitle.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                      letterSpacing: 0.5,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Icon(
-                Icons.arrow_forward_rounded,
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 16,
+                  ),
+                ],
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCommandGrid(
+    TerminalThemeContext t,
+    List<_CommandMetric> metrics,
+  ) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: metrics.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 1.75,
+      ),
+      itemBuilder: (context, index) {
+        final metric = metrics[index];
+        return TerminalKpiTile(
+          label: metric.label,
+          value: metric.value,
+          detail: metric.delta,
+          accent: metric.accent,
+          icon: metric.icon,
+        );
+      },
     );
   }
 
   Widget _buildCoverageHeatmap(
-    BuildContext context,
+    TerminalThemeContext t,
     List<_CoverageDay> coverage,
   ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const BauhausSectionHeader(
-          title: 'Coverage Heatmap',
-          subtitle:
-              'Morning, afternoon, and evening staffing confidence by day.',
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        Container(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: Column(
+    return TerminalPanel(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const SizedBox(width: 60),
-                  Expanded(
-                    child: _buildHeatLabel(
-                      context,
-                      'Morning',
-                      TerminalTheme.secondary,
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: _buildHeatLabel(
-                      context,
-                      'Afternoon',
-                      TerminalTheme.primary,
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: _buildHeatLabel(
-                      context,
-                      'Evening',
-                      TerminalTheme.accent,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              for (var i = 0; i < coverage.length; i++) ...[
-                _buildHeatRow(context, coverage[i]),
-                if (i != coverage.length - 1)
-                  const SizedBox(height: BauhausDesign.space2),
-              ],
+              const SizedBox(width: 44),
+              Expanded(child: _buildHeatHeader(t, 'AM', t.cobalt)),
+              const SizedBox(width: 6),
+              Expanded(child: _buildHeatHeader(t, 'PM', t.lime)),
+              const SizedBox(width: 6),
+              Expanded(child: _buildHeatHeader(t, 'EVE', t.orange)),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: 8),
+          for (var i = 0; i < coverage.length; i++) ...[
+            _buildHeatRow(t, coverage[i]),
+            if (i != coverage.length - 1) const SizedBox(height: 6),
+          ],
+        ],
+      ),
     );
   }
 
-  Widget _buildHeatLabel(BuildContext context, String text, Color accent) {
+  Widget _buildHeatHeader(TerminalThemeContext t, String label, Color accent) {
     return Container(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space1),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
+        color: accent.withValues(alpha: t.isLight ? 0.14 : 0.16),
+        border: Border.all(color: accent, width: 1),
       ),
       child: Text(
-        text,
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
+        label,
+        style: t.mono(
+          size: 9.5,
+          weight: FontWeight.w800,
+          color: accent,
+          letterSpacing: 0.7,
         ),
       ),
     );
   }
 
-  Widget _buildHeatRow(BuildContext context, _CoverageDay day) {
+  Widget _buildHeatRow(TerminalThemeContext t, _CoverageDay day) {
     return Row(
       children: [
         SizedBox(
-          width: 60,
+          width: 44,
           child: Text(
             day.day,
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.5,
             ),
           ),
         ),
-        Expanded(
-          child: _buildHeatCell(context, day.morning, TerminalTheme.secondary),
-        ),
-        const SizedBox(width: BauhausDesign.space2),
-        Expanded(
-          child: _buildHeatCell(context, day.afternoon, TerminalTheme.primary),
-        ),
-        const SizedBox(width: BauhausDesign.space2),
-        Expanded(
-          child: _buildHeatCell(context, day.evening, TerminalTheme.accent),
-        ),
+        Expanded(child: _buildHeatCell(t, day.morning, t.cobalt)),
+        const SizedBox(width: 6),
+        Expanded(child: _buildHeatCell(t, day.afternoon, t.lime)),
+        const SizedBox(width: 6),
+        Expanded(child: _buildHeatCell(t, day.evening, t.orange)),
       ],
     );
   }
 
-  Widget _buildHeatCell(BuildContext context, double value, Color accent) {
-    final opacity = 0.18 + (value * 0.65);
-    final percent = (value * 100).round();
+  Widget _buildHeatCell(TerminalThemeContext t, double value, Color accent) {
+    final pct = (value.clamp(0.0, 1.0) * 100).round();
+    final fillAlpha = t.isLight
+        ? 0.14 + (value.clamp(0.0, 1.0) * 0.65)
+        : 0.18 + (value.clamp(0.0, 1.0) * 0.62);
+    final fill = Color.alphaBlend(accent.withValues(alpha: fillAlpha), t.panel);
+    final fg = terminalInkOn(fill);
+
     return Container(
-      height: 36,
+      height: 30,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: opacity),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1,
-        ),
+        color: fill,
+        border: Border.all(color: t.line, width: 1),
       ),
       child: Text(
-        '$percent%',
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
+        '$pct%',
+        style: t
+            .mono(size: 10.5, weight: FontWeight.w800, color: fg)
+            .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       ),
     );
   }
 
-  Widget _buildExecutionLedger(BuildContext context, List<_ExecutionLog> logs) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const BauhausSectionHeader(
-          title: 'Execution Ledger',
-          subtitle: 'Event log for operations, quality, and staffing actions.',
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxWidth < 860;
-              return Column(
-                children: [
-                  if (!compact) _buildLedgerHeader(context),
-                  for (var i = 0; i < logs.length; i++) ...[
-                    compact
-                        ? _buildLedgerRowCompact(context, logs[i])
-                        : _buildLedgerRow(context, logs[i]),
-                    if (i != logs.length - 1)
-                      Container(
-                        margin: EdgeInsets.symmetric(
-                          horizontal: compact
-                              ? BauhausDesign.space3
-                              : BauhausDesign.space4,
-                        ),
-                        height: 1,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.outline.withValues(alpha: 0.25),
-                      ),
-                  ],
-                ],
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLedgerHeader(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space4,
-        vertical: BauhausDesign.space3,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(BauhausDesign.radiusLg - 1),
-          topRight: Radius.circular(BauhausDesign.radiusLg - 1),
-        ),
-      ),
-      child: Row(
+  Widget _buildExecutionLedger(
+    TerminalThemeContext t,
+    List<_ExecutionLog> logs,
+  ) {
+    return TerminalPanel(
+      padding: EdgeInsets.zero,
+      child: Column(
         children: [
-          SizedBox(
-            width: 130,
-            child: Text(
-              'Area',
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              'Event',
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          SizedBox(
-            width: 84,
-            child: Text(
-              'Time',
-              textAlign: TextAlign.right,
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          SizedBox(
-            width: 90,
-            child: Text(
-              'Status',
-              textAlign: TextAlign.right,
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
+          for (var i = 0; i < logs.length; i++) ...[
+            _buildLedgerRow(t, logs[i]),
+            if (i != logs.length - 1)
+              Divider(color: t.line, height: 1, thickness: 1),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildLedgerRow(BuildContext context, _ExecutionLog log) {
+  Widget _buildLedgerRow(TerminalThemeContext t, _ExecutionLog log) {
     return Padding(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 130,
-            child: Text(
-              log.area,
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              log.event,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          SizedBox(
-            width: 84,
-            child: Text(
-              log.timestamp,
-              textAlign: TextAlign.right,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          SizedBox(
-            width: 90,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space2,
-                  vertical: BauhausDesign.space1,
-                ),
-                decoration: BoxDecoration(
-                  color: log.accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-                child: Text(
-                  log.status.toUpperCase(),
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLedgerRowCompact(BuildContext context, _ExecutionLog log) {
-    return Padding(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              Container(width: 6, height: 6, color: log.accent),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  log.area,
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space2,
-                  vertical: BauhausDesign.space1,
-                ),
-                decoration: BoxDecoration(
-                  color: log.accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
+                  log.area.toUpperCase(),
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
                   ),
                 ),
-                child: Text(
-                  log.status.toUpperCase(),
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
               ),
+              TerminalStatusChip(label: log.status, color: log.accent),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space1),
+          const SizedBox(height: 5),
           Text(
             log.event,
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.35,
             ),
           ),
-          const SizedBox(height: BauhausDesign.space1),
+          const SizedBox(height: 4),
           Text(
-            log.timestamp,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
+            log.timestamp.toUpperCase(),
+            style: t.mono(
+              size: 9,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.6,
             ),
           ),
         ],
@@ -1288,34 +645,22 @@ class _WorkforceOptimizationDashboardState
     );
   }
 
-  Widget _buildMissingOrganizationState(BuildContext context) {
+  Widget _buildLoadingState(TerminalThemeContext t) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
+      child: TerminalPanel(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.business_rounded,
-              size: 44,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(color: t.lime, strokeWidth: 2),
             ),
-            const SizedBox(height: BauhausDesign.space2),
+            const SizedBox(height: 12),
             Text(
-              'Organization not available',
-              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space1),
-            Text(
-              'Set organization context to load Workforce Optimization data.',
-              textAlign: TextAlign.center,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
+              'LOADING WORKFORCE TELEMETRY...',
+              style: t.mono(size: 10.5, color: t.muted, letterSpacing: 0.8),
             ),
           ],
         ),
@@ -1323,42 +668,47 @@ class _WorkforceOptimizationDashboardState
     );
   }
 
-  Widget _buildErrorBanner(BuildContext context, String error) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: TerminalTheme.error.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.2,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            color: TerminalTheme.error,
-            size: 18,
-          ),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(
-            child: Text(
-              error,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
+  Widget _buildMissingOrganizationState(TerminalThemeContext t) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          stripeColor: t.orange,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.business_outlined, size: 22, color: t.orange),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'ORGANIZATION REQUIRED',
+                      style: t.display(size: 15, color: t.text),
+                    ),
+                  ),
+                ],
               ),
-            ),
+              const SizedBox(height: 8),
+              Text(
+                'Set an active organization context to load Workforce Optimization telemetry.',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   _WorkforceSummary _buildLiveSummary({
+    required TerminalThemeContext t,
     required BusinessIntelligenceState businessState,
     required WorkforcePlanningState planningState,
     required ResourceAllocationState allocationState,
@@ -1374,10 +724,6 @@ class _WorkforceOptimizationDashboardState
         0;
     final efficiency = dashboard?.operations.efficiency ?? 0;
 
-    final highRiskTurnover = planningState.turnoverPredictions
-        .where((item) => item.riskLevel.toLowerCase() == 'high')
-        .length;
-
     final overloadedWorkers = allocationState.workloadAnalysis
         .where((item) => item.utilization > 0.9)
         .length;
@@ -1386,38 +732,33 @@ class _WorkforceOptimizationDashboardState
         .where((item) => item.utilization < 0.5)
         .length;
 
+    final highRiskTurnover = planningState.turnoverPredictions
+        .where((item) => item.riskLevel.toLowerCase() == 'high')
+        .length;
+
     final incidentCount = qualityState.incidentPattern?.totalIncidents ?? 0;
 
     return _WorkforceSummary(
       periodLabel: dashboard != null ? dashboard.period.toUpperCase() : 'LIVE',
-      primaryMetricLabel: 'Completed Appointments',
+      primaryMetricLabel: 'COMPLETED',
       primaryMetricValue: completedAppointments > 0
           ? '$completedAppointments'
-          : 'N/A',
-      primaryMetricSuffix: dashboard != null ? 'this ${dashboard.period}' : '',
+          : '—',
       primaryDetail: dashboard != null
-          ? 'Completion ${_ratioPercent(completionRate)} across $totalAppointments scheduled appointments.'
-          : 'Live operational metrics will appear once the BI feed responds for this organization.',
-      openShiftGapValue: '$overloadedWorkers',
-      openShiftGapDetail: overloadedWorkers > 0
-          ? '$overloadedWorkers workers are above 90% utilization in the active period.'
-          : 'No overloaded workers detected in current workload analysis.',
-      openShiftGapAccent: overloadedWorkers > 0
-          ? TerminalTheme.warning
-          : TerminalTheme.success,
-      efficiencyValue: dashboard != null ? _ratioPercent(efficiency) : 'N/A',
-      efficiencyDetail: dashboard != null
-          ? 'Workforce utilization ${_ratioPercent(utilization)} with $underutilizedWorkers underutilized workers.'
-          : 'Efficiency will be computed when workforce and operations metrics are available.',
+          ? 'Completion ${_ratioPercent(completionRate)} across $totalAppointments appointments • Utilization ${_ratioPercent(utilization)} • $underutilizedWorkers underutilized'
+          : 'Live operational metrics populate once the BI feed responds for this organization.',
+      overloadedValue: '$overloadedWorkers',
+      overloadedAccent: overloadedWorkers > 0 ? t.orange : t.lime,
+      coverageValue: dashboard != null ? _ratioPercent(completionRate) : '—',
+      efficiencyValue: dashboard != null ? _ratioPercent(efficiency) : '—',
       efficiencyAccent: efficiency >= 0.85
-          ? TerminalTheme.success
-          : (incidentCount > 0 || highRiskTurnover > 0
-                ? TerminalTheme.warning
-                : TerminalTheme.secondary),
+          ? t.lime
+          : (incidentCount > 0 || highRiskTurnover > 0 ? t.orange : t.cobalt),
     );
   }
 
   List<_CommandMetric> _buildLiveCommandMetrics({
+    required TerminalThemeContext t,
     required BusinessIntelligenceState businessState,
     required WorkforcePlanningState planningState,
     required QualityAssuranceState qualityState,
@@ -1426,7 +767,36 @@ class _WorkforceOptimizationDashboardState
     if (dashboard == null &&
         planningState.turnoverPredictions.isEmpty &&
         qualityState.incidentPattern == null) {
-      return _commandMetrics;
+      return [
+        _CommandMetric(
+          label: 'Schedule Fill',
+          value: '96.2%',
+          delta: '+1.8%',
+          accent: t.lime,
+          icon: Icons.event_available_outlined,
+        ),
+        _CommandMetric(
+          label: 'Utilization',
+          value: '89.0%',
+          delta: '+2.4%',
+          accent: t.cobalt,
+          icon: Icons.timelapse_outlined,
+        ),
+        _CommandMetric(
+          label: 'OT Hours',
+          value: '62h',
+          delta: '-11h',
+          accent: t.orange,
+          icon: Icons.access_time_outlined,
+        ),
+        _CommandMetric(
+          label: 'QA Pass',
+          value: '94.7%',
+          delta: '+0.9%',
+          accent: t.lime,
+          icon: Icons.fact_check_outlined,
+        ),
+      ];
     }
 
     final completionRate = dashboard?.kpis.completionRate ?? 0;
@@ -1434,12 +804,10 @@ class _WorkforceOptimizationDashboardState
         dashboard?.workforce.utilization ??
         dashboard?.operations.utilization ??
         0;
-
     final highTurnover = planningState.turnoverPredictions
         .where((item) => item.riskLevel.toLowerCase() == 'high')
         .length;
     final totalTurnoverTracked = planningState.turnoverPredictions.length;
-
     final incidentCount = qualityState.incidentPattern?.totalIncidents ?? 0;
     final recurringCount =
         qualityState.incidentPattern?.recurringIssues.length ?? 0;
@@ -1449,35 +817,29 @@ class _WorkforceOptimizationDashboardState
         label: 'Schedule Fill',
         value: _ratioPercent(completionRate),
         delta: _trendDelta(dashboard?.trends['appointments']),
-        accent: completionRate >= 0.9
-            ? TerminalTheme.success
-            : TerminalTheme.warning,
-        icon: Icons.event_available_rounded,
+        accent: completionRate >= 0.9 ? t.lime : t.orange,
+        icon: Icons.event_available_outlined,
       ),
       _CommandMetric(
         label: 'Utilization',
         value: _ratioPercent(utilization),
         delta: _trendDelta(dashboard?.trends['revenue']),
-        accent: utilization >= 0.7
-            ? TerminalTheme.secondary
-            : TerminalTheme.warning,
-        icon: Icons.timelapse_rounded,
+        accent: utilization >= 0.7 ? t.cobalt : t.orange,
+        icon: Icons.timelapse_outlined,
       ),
       _CommandMetric(
         label: 'Turnover Risk',
         value: '$highTurnover high',
         delta: '$totalTurnoverTracked tracked',
-        accent: highTurnover > 0 ? TerminalTheme.error : TerminalTheme.success,
-        icon: Icons.person_search_rounded,
+        accent: highTurnover > 0 ? t.error : t.lime,
+        icon: Icons.person_search_outlined,
       ),
       _CommandMetric(
         label: 'QA Signals',
         value: '$incidentCount',
         delta: '$recurringCount recurring',
-        accent: incidentCount > 0
-            ? TerminalTheme.warning
-            : TerminalTheme.primary,
-        icon: Icons.fact_check_rounded,
+        accent: incidentCount > 0 ? t.orange : t.lime,
+        icon: Icons.fact_check_outlined,
       ),
     ];
   }
@@ -1486,7 +848,7 @@ class _WorkforceOptimizationDashboardState
     ResourceAllocationState allocationState,
   ) {
     if (allocationState.workloadAnalysis.isEmpty) {
-      return _coverage;
+      return _fallbackCoverage;
     }
 
     final workloads = allocationState.workloadAnalysis;
@@ -1496,8 +858,8 @@ class _WorkforceOptimizationDashboardState
             .fold<double>(0.0, (sum, value) => sum + value)) /
         workloads.length;
 
-    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const factors = [0.94, 0.98, 1.00, 1.02, 0.97, 0.84, 0.8];
+    const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const factors = [0.94, 0.98, 1.00, 1.02, 0.97, 0.84, 0.80];
 
     return List<_CoverageDay>.generate(dayNames.length, (index) {
       final base = (avgUtilization * factors[index]).clamp(0.0, 1.0);
@@ -1511,6 +873,7 @@ class _WorkforceOptimizationDashboardState
   }
 
   List<_ExecutionLog> _buildLiveLogs({
+    required TerminalThemeContext t,
     required BusinessIntelligenceState businessState,
     required WorkforcePlanningState planningState,
     required ResourceAllocationState allocationState,
@@ -1527,9 +890,7 @@ class _WorkforceOptimizationDashboardState
               'Completion ${_ratioPercent(dashboard.kpis.completionRate)} across ${dashboard.kpis.totalAppointments} appointments.',
           timestamp: _relativeTime(dashboard.generatedAt),
           status: dashboard.kpis.completionRate >= 0.9 ? 'Stable' : 'Watch',
-          accent: dashboard.kpis.completionRate >= 0.9
-              ? TerminalTheme.success
-              : TerminalTheme.warning,
+          accent: dashboard.kpis.completionRate >= 0.9 ? t.lime : t.orange,
         ),
       );
     }
@@ -1545,7 +906,7 @@ class _WorkforceOptimizationDashboardState
               '$highRisk high-turnover signals detected across ${planningState.turnoverPredictions.length} staff predictions.',
           timestamp: 'today',
           status: highRisk > 0 ? 'Action' : 'Stable',
-          accent: highRisk > 0 ? TerminalTheme.warning : TerminalTheme.success,
+          accent: highRisk > 0 ? t.orange : t.lime,
         ),
       );
     }
@@ -1559,9 +920,7 @@ class _WorkforceOptimizationDashboardState
               '${pattern.totalIncidents} incident signals and ${pattern.recurringIssues.length} recurring issue groups identified.',
           timestamp: 'today',
           status: pattern.totalIncidents > 0 ? 'Watch' : 'Clear',
-          accent: pattern.totalIncidents > 0
-              ? TerminalTheme.warning
-              : TerminalTheme.success,
+          accent: pattern.totalIncidents > 0 ? t.orange : t.lime,
         ),
       );
     }
@@ -1580,20 +939,49 @@ class _WorkforceOptimizationDashboardState
               '$overloaded overloaded and $underutilized underutilized workers in latest balance analysis.',
           timestamp: 'today',
           status: overloaded > 0 ? 'Watch' : 'Gain',
-          accent: overloaded > 0
-              ? TerminalTheme.warning
-              : TerminalTheme.secondary,
+          accent: overloaded > 0 ? t.orange : t.cobalt,
         ),
       );
     }
 
-    if (liveLogs.isEmpty) return _logs;
-    return liveLogs.take(6).toList();
+    if (liveLogs.isNotEmpty) return liveLogs.take(6).toList();
+
+    return [
+      _ExecutionLog(
+        area: 'North Region',
+        event: 'Night shift gap closed after reassignment',
+        timestamp: '1h ago',
+        status: 'Resolved',
+        accent: t.lime,
+      ),
+      _ExecutionLog(
+        area: 'Training',
+        event: 'Certification expiry warning for 3 workers',
+        timestamp: '3h ago',
+        status: 'Watch',
+        accent: t.orange,
+      ),
+      _ExecutionLog(
+        area: 'Routing',
+        event: 'Travel time reduced by 12% in eastern cluster',
+        timestamp: '8h ago',
+        status: 'Gain',
+        accent: t.cobalt,
+      ),
+      _ExecutionLog(
+        area: 'Quality',
+        event: 'Callback queue above threshold for repeat issue group',
+        timestamp: '1d ago',
+        status: 'Action',
+        accent: t.error,
+      ),
+    ];
   }
 
   String _ratioPercent(double ratio) {
-    final safe = ratio.isFinite ? ratio : 0;
-    return '${(safe.clamp(0.0, 1.0) * 100).toStringAsFixed(1)}%';
+    final safe = ratio.isFinite ? ratio : 0.0;
+    final normalized = safe > 1.0 ? safe : safe * 100.0;
+    return '${normalized.clamp(0.0, 100.0).toStringAsFixed(1)}%';
   }
 
   String _trendDelta(dynamic trend) {
@@ -1612,108 +1000,18 @@ class _WorkforceOptimizationDashboardState
     if (diff.inDays < 1) return '${diff.inHours}h ago';
     return '${diff.inDays}d ago';
   }
-
-  Widget _buildBadge(
-    BuildContext context, {
-    required String text,
-    required Color accent,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space2,
-        vertical: BauhausDesign.space1,
-      ),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.1,
-        ),
-      ),
-      child: Text(
-        text,
-        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionChip(
-    BuildContext context, {
-    required String label,
-    required IconData icon,
-    required Color accent,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BauhausDesign.space3,
-            vertical: BauhausDesign.space2,
-          ),
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1.2,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              const SizedBox(width: BauhausDesign.space1),
-              Text(
-                label,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CapabilityLane {
-  final String title;
-  final String subtitle;
-  final Color accent;
-  final List<_WorkforceModule> modules;
-
-  const _CapabilityLane({
-    required this.title,
-    required this.subtitle,
-    required this.accent,
-    required this.modules,
-  });
 }
 
 class _WorkforceModule {
   final String title;
-  final String description;
+  final String subtitle;
   final IconData icon;
   final Color accent;
   final String route;
 
   const _WorkforceModule({
     required this.title,
-    required this.description,
+    required this.subtitle,
     required this.icon,
     required this.accent,
     required this.route,
@@ -1770,26 +1068,22 @@ class _WorkforceSummary {
   final String periodLabel;
   final String primaryMetricLabel;
   final String primaryMetricValue;
-  final String primaryMetricSuffix;
   final String primaryDetail;
-  final String openShiftGapValue;
-  final String openShiftGapDetail;
-  final Color openShiftGapAccent;
+  final String overloadedValue;
+  final Color overloadedAccent;
+  final String coverageValue;
   final String efficiencyValue;
-  final String efficiencyDetail;
   final Color efficiencyAccent;
 
   const _WorkforceSummary({
     required this.periodLabel,
     required this.primaryMetricLabel,
     required this.primaryMetricValue,
-    required this.primaryMetricSuffix,
     required this.primaryDetail,
-    required this.openShiftGapValue,
-    required this.openShiftGapDetail,
-    required this.openShiftGapAccent,
+    required this.overloadedValue,
+    required this.overloadedAccent,
+    required this.coverageValue,
     required this.efficiencyValue,
-    required this.efficiencyDetail,
     required this.efficiencyAccent,
   });
 }

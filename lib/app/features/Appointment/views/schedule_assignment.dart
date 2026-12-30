@@ -1,26 +1,26 @@
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/assignment/views/enhanced_ndis_item_selection_view.dart';
-import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
 import 'package:carenest/app/features/auth/models/user_role.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
+import 'package:carenest/app/features/pricing/widgets/regional_price_editor.dart';
+import 'package:carenest/app/features/shift_assignment/views/shift_assignment_success_view.dart';
 import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/flushbar_widget.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:carenest/app/shared/widgets/flushbar_widget.dart';
-import 'package:carenest/backend/api_method.dart';
-import 'package:carenest/app/features/shift_assignment/views/shift_assignment_success_view.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class ScheduleAssignment extends ConsumerStatefulWidget {
   final String userEmail;
@@ -35,6 +35,7 @@ class ScheduleAssignment extends ConsumerStatefulWidget {
   final String? initialBreakValue;
   final bool? initialHighIntensity;
   final Map<String, dynamic>? initialNdisItem;
+
   const ScheduleAssignment({
     super.key,
     required this.userEmail,
@@ -73,8 +74,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
   bool _isVisibleDate = true;
   bool _isVisibleTime = true;
   bool _isVisibleTime1 = true;
-  String _selectedBreak = "No";
-  List<String> breakOptionItems = ["Yes", "No"];
+  String _selectedBreak = 'No';
+  final List<String> breakOptionItems = ['Yes', 'No'];
 
   late final ApiMethod apiMethod;
   List<String> dateList = [];
@@ -86,6 +87,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
   List<bool> customPricingSetList = [];
   List<double?> customPriceList = [];
   List<String?> pricingTypeList = [];
+  List<String?> pricingScopeList = [];
   bool _isSubmitting = false;
   bool _isHighIntensity = false;
   String? _resolvedOrganizationId;
@@ -100,6 +102,12 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
   bool _isCustomPriceSet = false;
   double? _customPrice;
   String? _pricingType;
+  String? _customPriceScope;
+
+  // Error states
+  String? _ndisError;
+  String? _scheduleError;
+  List<String> _validationErrors = [];
 
   String? get _effectiveOrganizationId {
     final candidate = (widget.organizationId?.trim().isNotEmpty ?? false)
@@ -123,111 +131,10 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
     return emailFallback.isNotEmpty ? emailFallback : null;
   }
 
-  // Error states
-  String? _ndisError;
-  String? _scheduleError;
-  List<String> _validationErrors = [];
-
-  BoxDecoration _panelDecoration({
-    Color? color,
-    Color? borderColor,
-    double borderWidth = 2,
-  }) {
-    return BoxDecoration(
-      color: color ?? Theme.of(context).colorScheme.surface,
-      border: Border.all(
-        color: borderColor ?? Theme.of(context).colorScheme.outline,
-        width: borderWidth,
-      ),
-      boxShadow: const [],
-    );
-  }
-
-  Widget _squareCard({
-    required Widget child,
-    EdgeInsetsGeometry padding = const EdgeInsets.all(BauhausDesign.space4),
-    EdgeInsetsGeometry? margin,
-  }) {
-    return Container(
-      margin: margin,
-      padding: padding,
-      decoration: _panelDecoration(),
-      child: child,
-    );
-  }
-
-  Widget _squareActionButton({
-    required String text,
-    required IconData icon,
-    required VoidCallback? onPressed,
-    bool isLoading = false,
-    bool isOutlined = false,
-    bool isFullWidth = false,
-    Color? backgroundColor,
-    Color? textColor,
-    Color? borderColor,
-  }) {
-    final Color bg =
-        backgroundColor ??
-        (isOutlined
-            ? Theme.of(context).colorScheme.surface
-            : TerminalTheme.primary);
-    final Color fg =
-        textColor ??
-        (isOutlined
-            ? TerminalTheme.primary
-            : Theme.of(context).colorScheme.surface);
-    final Color bd =
-        borderColor ??
-        (isOutlined ? fg : Theme.of(context).colorScheme.onSurface);
-
-    return Container(
-      width: isFullWidth ? double.infinity : null,
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border.all(color: bd, width: 2),
-        boxShadow: (isOutlined || onPressed == null)
-            ? const []
-            : const [BauhausDesign.shadowHardSm],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: isLoading ? null : onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space4,
-              vertical: BauhausDesign.space3,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (isLoading)
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(fg),
-                    ),
-                  )
-                else
-                  Icon(icon, size: 18, color: fg),
-                const SizedBox(width: BauhausDesign.space2),
-                Flexible(
-                  child: Text(
-                    text,
-                    overflow: TextOverflow.ellipsis,
-                    style: TerminalTheme.textTheme(context).labelLarge
-                        ?.copyWith(color: fg, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  String _safePersonName(String? raw, String fallback) {
+    final cleaned = (raw ?? '').trim();
+    if (cleaned.isEmpty || cleaned.contains('@')) return fallback;
+    return cleaned;
   }
 
   Future<void> _returnToAdminDashboard() async {
@@ -273,17 +180,20 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
           parsedDate.month,
           parsedDate.day,
         );
+        _isVisibleDate = false;
       }
     }
 
     final startTime = _parseTimeOfDay(widget.initialStartTime);
     if (startTime != null) {
       _focusedTime = startTime;
+      _isVisibleTime = false;
     }
 
     final endTime = _parseTimeOfDay(widget.initialEndTime);
     if (endTime != null) {
       _focusedTime1 = endTime;
+      _isVisibleTime1 = false;
     }
 
     if (widget.initialBreakValue == 'Yes' || widget.initialBreakValue == 'No') {
@@ -439,7 +349,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       _validationErrors.clear();
     });
 
-    String? validationError = _validateCurrentSchedule();
+    final validationError = _validateCurrentSchedule();
     if (validationError != null) {
       setState(() {
         _scheduleError = validationError;
@@ -448,7 +358,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
     }
 
     setState(() {
-      dateList.add(DateFormat("yyyy-MM-dd").format(_focusedDay));
+      dateList.add(DateFormat('yyyy-MM-dd').format(_focusedDay));
       startTimeList.add(_focusedTime.format(context));
       endTimeList.add(_focusedTime1.format(context));
       breakList.add(_selectedBreak);
@@ -457,6 +367,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       customPricingSetList.add(_isCustomPriceSet);
       customPriceList.add(_customPrice);
       pricingTypeList.add(_pricingType);
+      pricingScopeList.add(_customPriceScope);
       _scheduleError = null;
       _validationErrors.clear();
     });
@@ -472,12 +383,12 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
   }
 
   String? _validateCurrentSchedule() {
-    DateTime selectedDate = DateTime(
+    final selectedDate = DateTime(
       _focusedDay.year,
       _focusedDay.month,
       _focusedDay.day,
     );
-    DateTime today = DateTime(
+    final today = DateTime(
       DateTime.now().year,
       DateTime.now().month,
       DateTime.now().day,
@@ -487,7 +398,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       return AppLocalizations.of(context)!.cannotSchedulePast;
     }
 
-    DateTime startDateTime = DateTime(
+    final startDateTime = DateTime(
       _focusedDay.year,
       _focusedDay.month,
       _focusedDay.day,
@@ -495,7 +406,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       _focusedTime.minute,
     );
 
-    DateTime rawEndDateTime = DateTime(
+    final rawEndDateTime = DateTime(
       _focusedDay.year,
       _focusedDay.month,
       _focusedDay.day,
@@ -503,18 +414,18 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       _focusedTime1.minute,
     );
 
-    DateTime endDateTime = _normalizeEndDateTime(startDateTime, rawEndDateTime);
+    final endDateTime = _normalizeEndDateTime(startDateTime, rawEndDateTime);
 
     if (!endDateTime.isAfter(startDateTime)) {
       return AppLocalizations.of(context)!.startBeforeEnd;
     }
 
-    Duration duration = endDateTime.difference(startDateTime);
+    final duration = endDateTime.difference(startDateTime);
     if (duration.inMinutes < 30) {
       return AppLocalizations.of(context)!.minimumDuration30;
     }
 
-    for (int i = 0; i < dateList.length; i++) {
+    for (var i = 0; i < dateList.length; i++) {
       if (_hasTimeConflict(i, startDateTime, endDateTime)) {
         return AppLocalizations.of(context)!.timeConflictExisting;
       }
@@ -523,8 +434,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
     return null;
   }
 
-  /// Inline validation for the currently picked time range, shown
-  /// directly under the time selectors so mistakes surface immediately.
+  /// Inline validation for the currently picked time range.
   String? _currentTimeRangeError() {
     final start = DateTime(
       _focusedDay.year,
@@ -551,7 +461,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
   }
 
   List<String> _validateAllSchedules() {
-    List<String> errors = [];
+    final errors = <String>[];
     if (dateList.isEmpty) {
       errors.add(AppLocalizations.of(context)!.addAtLeastOne);
       return errors;
@@ -563,8 +473,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       errors.add(AppLocalizations.of(context)!.scheduleDataInconsistent);
       return errors;
     }
-    for (int i = 0; i < dateList.length; i++) {
-      String? scheduleError = _validateScheduleAtIndex(i);
+    for (var i = 0; i < dateList.length; i++) {
+      final scheduleError = _validateScheduleAtIndex(i);
       if (scheduleError != null) {
         errors.add(
           AppLocalizations.of(
@@ -573,8 +483,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         );
       }
     }
-    for (int i = 0; i < dateList.length; i++) {
-      for (int j = i + 1; j < dateList.length; j++) {
+    for (var i = 0; i < dateList.length; i++) {
+      for (var j = i + 1; j < dateList.length; j++) {
         if (_hasTimeConflictBetweenSchedules(i, j)) {
           errors.add(
             AppLocalizations.of(
@@ -588,7 +498,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
   }
 
   bool _areListsConsistent() {
-    int expectedLength = dateList.length;
+    final expectedLength = dateList.length;
     return startTimeList.length == expectedLength &&
         endTimeList.length == expectedLength &&
         breakList.length == expectedLength &&
@@ -601,8 +511,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
 
   String? _validateScheduleAtIndex(int index) {
     try {
-      DateTime scheduleDate = DateTime.parse(dateList[index]);
-      DateTime today = DateTime(
+      final scheduleDate = DateTime.parse(dateList[index]);
+      final today = DateTime(
         DateTime.now().year,
         DateTime.now().month,
         DateTime.now().day,
@@ -612,7 +522,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         return AppLocalizations.of(context)!.dateCannotBePast;
       }
 
-      String? timeValidation = _validateTimeLogic(index);
+      final timeValidation = _validateTimeLogic(index);
       if (timeValidation != null) {
         return timeValidation;
       }
@@ -621,22 +531,20 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         return AppLocalizations.of(context)!.ndisItemRequired;
       }
 
-      // High-intensity shifts must carry a high-intensity NDIS item; the
-      // picker filters, this is the server-parity guard at submit time.
       if (highIntensityList[index] == true &&
           !isHighIntensityPricingItem(ndisItemList[index]!)) {
         return AppLocalizations.of(context)!.highIntensityItemMismatch;
       }
 
       return null;
-    } catch (e) {
+    } catch (_) {
       return AppLocalizations.of(context)!.invalidScheduleData;
     }
   }
 
   String? _validateTimeLogic(int index) {
     try {
-      DateTime scheduleDate = DateTime.parse(dateList[index]);
+      final scheduleDate = DateTime.parse(dateList[index]);
       final scheduleRange = _buildScheduleDateTimeRange(
         scheduleDate,
         startTimeList[index],
@@ -654,27 +562,26 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         return AppLocalizations.of(context)!.startBeforeEnd;
       }
 
-      Duration duration = endDateTime.difference(startDateTime);
-      if (duration.inMinutes < 30) {
+      if (endDateTime.difference(startDateTime).inMinutes < 30) {
         return AppLocalizations.of(context)!.minimumDuration;
       }
 
       return null;
-    } catch (e) {
+    } catch (_) {
       return AppLocalizations.of(context)!.timeValidationError;
     }
   }
 
   DateTime? _parseTimeString(String timeStr, DateTime date) {
     try {
-      List<String> timeParts = timeStr.split(':');
+      final timeParts = timeStr.split(':');
       if (timeParts.length != 2) return null;
 
-      int hour = int.parse(timeParts[0]);
-      String minuteAndPeriod = timeParts[1];
+      var hour = int.parse(timeParts[0]);
+      final minuteAndPeriod = timeParts[1];
 
       int minute;
-      bool isPM = false;
+      var isPM = false;
 
       if (minuteAndPeriod.toLowerCase().contains('pm')) {
         isPM = true;
@@ -692,7 +599,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       }
 
       return DateTime(date.year, date.month, date.day, hour, minute);
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }
@@ -738,8 +645,8 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       final existingStart = existingScheduleRange['start']!;
       final existingEnd = existingScheduleRange['end']!;
 
-      return (newStart.isBefore(existingEnd) && newEnd.isAfter(existingStart));
-    } catch (e) {
+      return newStart.isBefore(existingEnd) && newEnd.isAfter(existingStart);
+    } catch (_) {
       return false;
     }
   }
@@ -766,60 +673,977 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       final start2 = schedule2['start']!;
       final end2 = schedule2['end']!;
 
-      return (start1.isBefore(end2) && start2.isBefore(end1));
-    } catch (e) {
+      return start1.isBefore(end2) && start2.isBefore(end1);
+    } catch (_) {
       return false;
     }
   }
 
-  Widget _card(int index) {
-    return _squareCard(
+  String _format24Hour(TimeOfDay time) =>
+      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+  double? _resolveGuideRate(NDISItem? item) {
+    if (item == null) return null;
+    return positivePricingValue(item.regionalPrices[PriceRegion.national]) ??
+        positivePricingValue(item.regionalPrices[PriceRegion.remote]) ??
+        positivePricingValue(item.regionalPrices[PriceRegion.veryRemote]);
+  }
+
+  Future<void> _openNdisPicker({int? scheduleIndex}) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EnhancedNdisItemSelectionView(
+          organizationId: _effectiveOrganizationId,
+          clientId: _effectiveClientId,
+          highIntensity: scheduleIndex != null
+              ? highIntensityList[scheduleIndex]
+              : _isHighIntensity,
+          userState: _resolvedUserState,
+        ),
+      ),
+    );
+
+    if (result == null || !mounted) return;
+    setState(() {
+      _clearValidationErrors();
+      final scopeTag = result.customPricing is Map
+          ? (result.customPricing['clientSpecific'] == true ? 'CLIENT' : 'ORG')
+          : null;
+
+      if (scheduleIndex != null) {
+        ndisItemList[scheduleIndex] = result.ndisItem;
+        if (result.isCustomPriceSet && result.customPrice != null) {
+          customPricingSetList[scheduleIndex] = true;
+          customPriceList[scheduleIndex] = result.customPrice;
+          pricingTypeList[scheduleIndex] = result.pricingType;
+          if (pricingScopeList.length > scheduleIndex) {
+            pricingScopeList[scheduleIndex] = scopeTag;
+          }
+        } else {
+          customPricingSetList[scheduleIndex] = false;
+          customPriceList[scheduleIndex] = null;
+          pricingTypeList[scheduleIndex] = null;
+          if (pricingScopeList.length > scheduleIndex) {
+            pricingScopeList[scheduleIndex] = null;
+          }
+        }
+      } else {
+        _selectedNdisItem = result.ndisItem;
+        _searchController.text =
+            '${result.ndisItem.itemNumber} - ${result.ndisItem.itemName}';
+        if (result.isCustomPriceSet && result.customPrice != null) {
+          _isCustomPriceSet = true;
+          _customPrice = result.customPrice;
+          _pricingType = result.pricingType;
+          _customPriceScope = scopeTag;
+        } else {
+          _isCustomPriceSet = false;
+          _customPrice = null;
+          _pricingType = null;
+          _customPriceScope = null;
+        }
+      }
+    });
+  }
+
+  /// Opens the scoped `$ PRICE OVERRIDE` editor preserving BOTH
+  /// organisation-level and client-level override options.
+  Future<void> _openPriceOverrideDialog(
+    BuildContext context, {
+    required NDISItem? item,
+    int? scheduleIndex,
+  }) async {
+    final orgId = _effectiveOrganizationId;
+    if (item == null || orgId == null) {
+      await _openNdisPicker(scheduleIndex: scheduleIndex);
+      return;
+    }
+
+    final ambient = TerminalTheme.ambient(context);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return Theme(
+          data: ambient,
+          child: Builder(
+            builder: (innerContext) {
+              final t = TerminalTheme.forContext(innerContext);
+              return BauhausDialog(
+                tone: BauhausDialogTone.primary,
+                icon: Icons.attach_money,
+                title: const Text('PRICE OVERRIDE // CLIENT & ORG'),
+                contentPadding: EdgeInsets.zero,
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      decoration: BoxDecoration(
+                        color: t.card,
+                        border: Border(
+                          bottom: BorderSide(color: t.line, width: 1),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.itemNumber,
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w800,
+                              color: t.lime,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            item.itemName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.display(
+                              size: 14,
+                              weight: FontWeight.w700,
+                              color: t.text,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    RegionalPriceEditor(
+                      item: item,
+                      organizationId: orgId,
+                      clientId: _effectiveClientId,
+                      onSaved: (saved) {
+                        final savedPrice = positivePricingValue(saved['price']);
+                        final scopeLabel = saved['clientSpecific'] == true
+                            ? 'CLIENT'
+                            : 'ORG';
+                        if (mounted) {
+                          setState(() {
+                            if (scheduleIndex != null) {
+                              customPricingSetList[scheduleIndex] =
+                                  savedPrice != null;
+                              customPriceList[scheduleIndex] = savedPrice;
+                              pricingTypeList[scheduleIndex] = 'custom';
+                              if (pricingScopeList.length > scheduleIndex) {
+                                pricingScopeList[scheduleIndex] = scopeLabel;
+                              }
+                            } else {
+                              _isCustomPriceSet = savedPrice != null;
+                              _customPrice = savedPrice;
+                              _pricingType = 'custom';
+                              _customPriceScope = scopeLabel;
+                            }
+                          });
+                        }
+                        Navigator.of(dialogContext).pop();
+                      },
+                    ),
+                  ],
+                ),
+                actions: [
+                  TerminalActionButton(
+                    label: 'CLOSE',
+                    outlined: true,
+                    expand: false,
+                    height: 38,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                  ),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  void _showDatePicker() {
+    _clearValidationErrors();
+    showBauhausDatePicker(
+      context: context,
+      initialDate: _focusedDay,
+      firstDate: DateTime(2010),
+      lastDate: DateTime(2030),
+    ).then((value) {
+      if (value != null && mounted) {
+        final dateFormat = DateFormat('yyyy-MM-dd');
+        final formattedDate = dateFormat.format(value);
+        setState(() {
+          _isVisibleDate = false;
+          _focusedDay = dateFormat.parse(formattedDate);
+        });
+      }
+    });
+  }
+
+  void _showTimePicker(bool isStartTime) {
+    _clearValidationErrors();
+    showBauhausTimePicker(
+      context: context,
+      initialTime: isStartTime ? _focusedTime : _focusedTime1,
+    ).then((value) {
+      if (value != null && mounted) {
+        setState(() {
+          if (isStartTime) {
+            _isVisibleTime = false;
+            _focusedTime = value;
+          } else {
+            _isVisibleTime1 = false;
+            _focusedTime1 = value;
+          }
+        });
+      }
+    });
+  }
+
+  Widget _buildContextTags(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final workerName = _safePersonName(widget.userFullName, 'Employee');
+    final clientName = _safePersonName(widget.clientFullName, 'Participant');
+
+    Widget pill(String label, String name, Color color) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: t.panel,
+          border: Border.all(color: t.line, width: 1),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 7, height: 7, color: color),
+            const SizedBox(width: 7),
+            Flexible(
+              child: Text(
+                '$label: ${name.toUpperCase()}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        pill('WORKER', workerName, t.lime),
+        pill('CLIENT', clientName, t.cobalt),
+        if (dateList.isNotEmpty)
+          TerminalStatusChip(
+            label: '${dateList.length} QUEUED',
+            color: t.orange,
+            fontSize: 10,
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildParticipantWorkerSection(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final workerName = _safePersonName(widget.userFullName, 'Employee');
+    final clientName = _safePersonName(widget.clientFullName, 'Participant');
+    final isSil = widget.silContext != null;
+
+    Widget rowTile({
+      required String name,
+      required String badge,
+      required Color badgeColor,
+      required IconData icon,
+      required String meta,
+    }) {
+      return TerminalPanel(
+        color: t.panel,
+        borderColor: t.line,
+        borderWidth: 1,
+        stripeColor: badgeColor,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 16,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                      TerminalStatusChip(
+                        label: badge,
+                        color: badgeColor,
+                        filled: true,
+                        fontSize: 9,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      Icon(icon, size: 13, color: t.muted),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          meta,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 10.5,
+                            weight: FontWeight.w500,
+                            color: t.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TerminalSectionBar(
+          title: '01 // PARTICIPANT & WORKER',
+          trailing: 'REQUIRED',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 10),
+        rowTile(
+          name: clientName,
+          badge: isSil ? 'SIL PARTICIPANT' : 'NDIS PARTICIPANT',
+          badgeColor: t.cobalt,
+          icon: Icons.location_on_outlined,
+          meta: 'REGION: $_resolvedUserState',
+        ),
+        const SizedBox(height: 8),
+        rowTile(
+          name: workerName,
+          badge: 'ASSIGNED',
+          badgeColor: t.lime,
+          icon: Icons.verified_user_outlined,
+          meta: isSil ? 'ROSTER OF CARE LINKED' : 'SHIFT ASSIGNMENT',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildShiftWindowSection(BuildContext context, AppLocalizations l10n) {
+    final t = TerminalTheme.forContext(context);
+    final startDt = DateTime(
+      _focusedDay.year,
+      _focusedDay.month,
+      _focusedDay.day,
+      _focusedTime.hour,
+      _focusedTime.minute,
+    );
+    final rawEndDt = DateTime(
+      _focusedDay.year,
+      _focusedDay.month,
+      _focusedDay.day,
+      _focusedTime1.hour,
+      _focusedTime1.minute,
+    );
+    final endDt = _normalizeEndDateTime(startDt, rawEndDt);
+    final isOvernight = endDt.day != startDt.day;
+    final durationMinutes = endDt.difference(startDt).inMinutes;
+    final durationHours = durationMinutes / 60.0;
+    final timeError = _currentTimeRangeError();
+    final formattedDate = DateFormat(
+      'EEE dd MMM yyyy',
+      l10n.localeName,
+    ).format(_focusedDay).toUpperCase();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TerminalSectionBar(
+          title: '02 // SHIFT WINDOW',
+          trailing: _resolvedUserState,
+          accent: t.cobalt,
+        ),
+        const SizedBox(height: 10),
+        // Date selector
+        InkWell(
+          onTap: _showDatePicker,
+          child: TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            borderWidth: 1,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'DATE',
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _isVisibleDate
+                            ? '$formattedDate (${l10n.selectDate.toUpperCase()})'
+                            : formattedDate,
+                        style: t
+                            .mono(
+                              size: 14,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                              letterSpacing: 0.5,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.calendar_today_outlined, color: t.muted, size: 20),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        // Start / End time selectors
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: () => _showTimePicker(true),
+                child: TerminalPanel(
+                  color: t.panel,
+                  borderColor: timeError != null ? t.error : t.line,
+                  borderWidth: 1,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.startLabel.toUpperCase(),
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _isVisibleTime
+                                  ? _format24Hour(_focusedTime)
+                                  : _focusedTime.format(context),
+                              style: t
+                                  .mono(
+                                    size: 20,
+                                    weight: FontWeight.w800,
+                                    color: t.text,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.access_time_outlined,
+                        color: t.muted,
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: InkWell(
+                onTap: () => _showTimePicker(false),
+                child: TerminalPanel(
+                  color: t.panel,
+                  borderColor: timeError != null ? t.error : t.line,
+                  borderWidth: 1,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.endLabel.toUpperCase(),
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _isVisibleTime1
+                                  ? _format24Hour(_focusedTime1)
+                                  : _focusedTime1.format(context),
+                              style: t
+                                  .mono(
+                                    size: 20,
+                                    weight: FontWeight.w800,
+                                    color: t.text,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.access_time_outlined,
+                        color: t.muted,
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (timeError != null) ...[
+          const SizedBox(height: 8),
+          TerminalNoticeBanner(
+            message: timeError,
+            isError: true,
+            label: 'TIME ERR',
+          ),
+        ],
+        const SizedBox(height: 8),
+        // Break dropdown (preserves "Yes" / "No" API contract)
+        TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1,
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: BauhausDropdownField<String>(
+                  label: l10n.breakAllowed.toUpperCase(),
+                  initialValue: _selectedBreak,
+                  items: breakOptionItems.map((item) {
+                    return DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        (item == 'Yes' ? l10n.yes : l10n.no).toUpperCase(),
+                        style: t.mono(
+                          size: 13,
+                          weight: FontWeight.w700,
+                          color: t.text,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedBreak = value);
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(Icons.free_breakfast_outlined, color: t.muted, size: 22),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        // Live computed shift window strip (lime-bordered telemetry bar)
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: t.primaryContainer,
+            border: Border.all(color: t.lime, width: 1.5),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'WINDOW: ${durationHours > 0 ? durationHours.toStringAsFixed(1) : '0.0'} HRS',
+                  style: t
+                      .mono(
+                        size: 11.5,
+                        weight: FontWeight.w800,
+                        color: t.onPrimaryContainer,
+                        letterSpacing: 0.7,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+              Text(
+                '${_format24Hour(_focusedTime)}-${_format24Hour(_focusedTime1)}${isOvernight ? ' (+1D)' : ''}',
+                style: t
+                    .mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: t.onPrimaryContainer,
+                      letterSpacing: 0.5,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        // High-intensity toggle strip
+        TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              Icon(Icons.fitness_center_outlined, color: t.muted, size: 18),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.highIntensityCare.toUpperCase(),
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              BauhausSwitch(
+                value: _isHighIntensity,
+                variant: BauhausSwitchVariant.primary,
+                onChanged: (value) => setState(() {
+                  _clearValidationErrors();
+                  _isHighIntensity = value;
+                }),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNdisSupportSection(BuildContext context, AppLocalizations l10n) {
+    final t = TerminalTheme.forContext(context);
+    final item = _selectedNdisItem;
+    final guideRate = _resolveGuideRate(item);
+    final displayedRate = _isCustomPriceSet && _customPrice != null
+        ? _customPrice
+        : guideRate;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TerminalSectionBar(
+          title: '03 // NDIS SUPPORT ITEM',
+          trailing: 'PRICE GUIDE',
+          accent: t.lime,
+        ),
+        const SizedBox(height: 10),
+        if (item == null)
+          TerminalPanel(
+            color: t.panel,
+            borderColor: _ndisError != null ? t.error : t.line,
+            borderWidth: 1.5,
+            stripeColor: t.orange,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.selectNdisServiceItem.toUpperCase(),
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.selectNdisItemTitleNormal,
+                        icon: Icons.search,
+                        background: t.lime,
+                        foreground: terminalInkOn(t.lime),
+                        onPressed: () => _openNdisPicker(),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          )
+        else
+          TerminalPanel(
+            color: t.panel,
+            borderColor: _ndisError != null ? t.error : t.line,
+            borderWidth: 1,
+            stripeColor: _isCustomPriceSet ? t.orange : t.lime,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.itemNumber,
+                            style: t
+                                .mono(
+                                  size: 12,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                  letterSpacing: 0.7,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            item.itemName,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.display(
+                              size: 14,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: Icon(Icons.edit_outlined, color: t.muted, size: 20),
+                      tooltip: l10n.changeNdisItem,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _openNdisPicker(),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close, color: t.muted, size: 20),
+                      tooltip: l10n.clearSearch,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        setState(() {
+                          _selectedNdisItem = null;
+                          _searchController.clear();
+                          _isCustomPriceSet = false;
+                          _customPrice = null;
+                          _pricingType = null;
+                          _customPriceScope = null;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Divider(color: t.line, height: 1, thickness: 1),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'UNIT RATE',
+                                style: t.mono(
+                                  size: 9.5,
+                                  weight: FontWeight.w700,
+                                  color: t.muted,
+                                  letterSpacing: 0.7,
+                                ),
+                              ),
+                              if (_isCustomPriceSet) ...[
+                                const SizedBox(width: 6),
+                                TerminalStatusChip(
+                                  label: _customPriceScope != null
+                                      ? '$_customPriceScope OVERRIDE'
+                                      : 'CUSTOM',
+                                  color: t.orange,
+                                  fontSize: 8.5,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 1,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            displayedRate != null
+                                ? '\$${displayedRate.toStringAsFixed(2)} / ${item.unit}'
+                                : 'GUIDE RATE',
+                            style: t
+                                .mono(
+                                  size: 14,
+                                  weight: FontWeight.w800,
+                                  color: _isCustomPriceSet ? t.orange : t.text,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Explicit `$ PRICE OVERRIDE` trigger (client & org scopes)
+                    TerminalActionButton(
+                      label: '\$ PRICE OVERRIDE',
+                      outlined: true,
+                      expand: false,
+                      height: 36,
+                      borderColor: t.orange,
+                      foreground: t.orange,
+                      onPressed: () =>
+                          _openPriceOverrideDialog(context, item: item),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        if (_ndisError != null) ...[
+          const SizedBox(height: 8),
+          TerminalNoticeBanner(message: _ndisError!, isError: true),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildQueuedScheduleCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    int index,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final item = index < ndisItemList.length ? ndisItemList[index] : null;
+    final hasCustomPrice =
+        customPricingSetList.length > index &&
+        customPricingSetList[index] &&
+        customPriceList[index] != null;
+    final scopeTag = pricingScopeList.length > index
+        ? pricingScopeList[index]
+        : null;
+
+    final formattedDate = DateFormat(
+      'EEE, MMM d, yyyy',
+      l10n.localeName,
+    ).format(DateFormat('yyyy-MM-dd').parse(dateList[index])).toUpperCase();
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: highIntensityList[index] ? t.orange : t.lime,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space2),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.secondary.withValues(alpha: 0.1),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1,
-                  ),
-                ),
-                child: Icon(
-                  Icons.event_available_outlined,
-                  color: TerminalTheme.secondary,
-                  size: 24,
+              TerminalStatusChip(
+                label: 'SHIFT ${index + 1}',
+                color: t.cobalt,
+                filled: true,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  formattedDate,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(size: 11.5, weight: FontWeight.w800, color: t.text)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space4),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.scheduleDetails,
-                    style: TerminalTheme.textTheme(context).titleMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                  ),
-                  Text(
-                    AppLocalizations.of(context)!.addedOn(
-                      DateFormat(
-                        'MMM d, yyyy',
-                        AppLocalizations.of(context)!.localeName,
-                      ).format(DateTime.now()),
-                    ),
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ),
-              const Spacer(),
               InkWell(
                 onTap: () {
                   setState(() {
@@ -844,959 +1668,257 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
                     if (pricingTypeList.length > index) {
                       pricingTypeList.removeAt(index);
                     }
+                    if (pricingScopeList.length > index) {
+                      pricingScopeList.removeAt(index);
+                    }
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space2),
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    border: Border.all(color: TerminalTheme.error, width: 1.5),
+                    border: Border.all(color: t.error, width: 1),
                   ),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    size: 18,
-                    color: TerminalTheme.error,
-                  ),
+                  child: Icon(Icons.delete_outline, size: 17, color: t.error),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          _buildScheduleDetailRow(
-            icon: Icons.calendar_today_outlined,
-            label: AppLocalizations.of(context)!.appointmentDateLabel,
-            value: DateFormat(
-              'EEEE, MMMM d, y',
-              AppLocalizations.of(context)!.localeName,
-            ).format(DateFormat('yyyy-MM-dd').parse(dateList[index])),
-            iconColor: TerminalTheme.primary,
-            backgroundColor: TerminalTheme.primary.withValues(alpha: 0.1),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                child: _buildScheduleDetailRow(
-                  icon: Icons.access_time_outlined,
-                  label: AppLocalizations.of(context)!.startLabel,
-                  value: startTimeList[index],
-                ),
+                child: _miniCell(t, l10n.startLabel, startTimeList[index]),
               ),
-              const SizedBox(width: BauhausDesign.space3),
+              const SizedBox(width: 6),
+              Expanded(child: _miniCell(t, l10n.endLabel, endTimeList[index])),
+              const SizedBox(width: 6),
               Expanded(
-                child: _buildScheduleDetailRow(
-                  icon: Icons.access_time_filled_outlined,
-                  label: AppLocalizations.of(context)!.endLabel,
-                  value: endTimeList[index],
+                child: _miniCell(
+                  t,
+                  l10n.breakDurationLabel,
+                  breakList[index] == 'Yes' ? l10n.yes : l10n.no,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildScheduleDetailRow(
-            icon: Icons.coffee_outlined,
-            label: AppLocalizations.of(context)!.breakDurationLabel,
-            value: breakList[index],
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildScheduleDetailRow(
-            icon: Icons.medical_services_outlined,
-            label: AppLocalizations.of(context)!.ndisServiceItemLabel,
-            value: ndisItemList[index] != null
-                ? '${ndisItemList[index]!.itemNumber} - ${ndisItemList[index]!.itemName}'
-                : AppLocalizations.of(context)!.selectNdisServiceItem,
-            iconColor: _ndisError != null ? TerminalTheme.error : null,
-            backgroundColor: _ndisError != null
-                ? TerminalTheme.error.withValues(alpha: 0.1)
-                : null,
-          ),
-          if (_ndisError != null)
-            Padding(
-              padding: const EdgeInsets.only(
-                top: BauhausDesign.space2,
-                left: BauhausDesign.space4,
-              ),
-              child: Text(
-                _ndisError!,
-                style: TerminalTheme.textTheme(
-                  context,
-                ).labelSmall?.copyWith(color: TerminalTheme.error),
-              ),
-            ),
-          const SizedBox(height: BauhausDesign.space3),
-          SizedBox(
+          const SizedBox(height: 10),
+          Container(
             width: double.infinity,
-            child: _squareActionButton(
-              onPressed: () async {
-                final result = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => EnhancedNdisItemSelectionView(
-                      organizationId: _effectiveOrganizationId,
-                      clientId: _effectiveClientId,
-                      highIntensity: highIntensityList[index],
-                      userState: _resolvedUserState,
-                    ),
-                  ),
-                );
-                if (result != null) {
-                  setState(() {
-                    ndisItemList[index] = result.ndisItem;
-                    if (result.isCustomPriceSet && result.customPrice != null) {
-                      customPricingSetList[index] = true;
-                      customPriceList[index] = result.customPrice;
-                      pricingTypeList[index] = result.pricingType;
-                    } else {
-                      customPricingSetList[index] = false;
-                      customPriceList[index] = null;
-                      pricingTypeList[index] = null;
-                    }
-                  });
-                }
-              },
-              text: ndisItemList[index] != null
-                  ? AppLocalizations.of(context)!.changeNdisItem
-                  : AppLocalizations.of(context)!.selectNdisItemTitleNormal,
-              icon: ndisItemList[index] != null ? Icons.edit : Icons.add,
-              isOutlined: true,
-              isFullWidth: true,
-              textColor: TerminalTheme.primary,
-              borderColor: TerminalTheme.primary,
-            ),
-          ),
-          if (customPricingSetList.length > index &&
-              customPricingSetList[index] &&
-              customPriceList[index] != null)
-            Padding(
-              padding: const EdgeInsets.only(top: BauhausDesign.space2),
-              child: Container(
-                padding: const EdgeInsets.all(BauhausDesign.space2),
-                decoration: _panelDecoration(
-                  color: TerminalTheme.success.withValues(alpha: 0.08),
-                  borderColor: TerminalTheme.success,
-                  borderWidth: 1.5,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.attach_money,
-                      color: TerminalTheme.success,
-                      size: 16,
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Text(
-                      AppLocalizations.of(context)!.customPrice(
-                        '\$${customPriceList[index]!.toStringAsFixed(2)}',
-                      ),
-                      style: TerminalTheme.textTheme(context).labelMedium
-                          ?.copyWith(
-                            color: TerminalTheme.success,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(height: BauhausDesign.space3),
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: _panelDecoration(),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.fitness_center_outlined,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface, // Changed to textDark
-                ),
-                const SizedBox(width: BauhausDesign.space3),
-                Text(
-                  AppLocalizations.of(context)!.highIntensityCare,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface, // Changed to textDark
-                      ),
-                ),
-                const Spacer(),
-                BauhausSwitch(
-                  value: highIntensityList[index],
-                  variant: BauhausSwitchVariant.primary,
-                  onChanged: (value) {
-                    setState(() {
-                      highIntensityList[index] = value;
-                    });
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn().slideY(begin: 0.1, end: 0);
-  }
-
-  Widget _buildScheduleDetailRow({
-    required IconData icon,
-    required String label,
-    required String value,
-    Color? iconColor,
-    Color? backgroundColor,
-  }) {
-    final effectiveIconColor = iconColor ?? TerminalTheme.primary;
-    final effectiveBackgroundColor =
-        backgroundColor ?? TerminalTheme.primary.withValues(alpha: 0.1);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: BauhausDesign.space3,
-        horizontal: BauhausDesign.space4,
-      ),
-      decoration: _panelDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderColor: Theme.of(context).colorScheme.outline,
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space2),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: effectiveBackgroundColor,
+              color: t.card,
               border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
+                color: _ndisError != null && item == null ? t.error : t.line,
                 width: 1,
               ),
             ),
-            child: Icon(icon, color: effectiveIconColor, size: 18),
-          ),
-          const SizedBox(width: BauhausDesign.space3),
-          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  item != null
+                      ? item.itemNumber
+                      : l10n.ndisServiceItemLabel.toUpperCase(),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: item != null ? t.lime : t.error,
+                    letterSpacing: 0.6,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  value,
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  item != null ? item.itemName : l10n.selectNdisServiceItem,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  style: t.display(size: 13, weight: FontWeight.w700),
                 ),
+                if (hasCustomPrice) ...[
+                  const SizedBox(height: 6),
+                  TerminalStatusChip(
+                    label:
+                        '${scopeTag != null ? '$scopeTag: ' : ''}${l10n.customPrice('\$${customPriceList[index]!.toStringAsFixed(2)}')}',
+                    color: t.orange,
+                    fontSize: 9.5,
+                  ),
+                ],
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  void _showDatePicker() {
-    _clearValidationErrors();
-    showBauhausDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2010),
-      lastDate: DateTime(2030),
-    ).then((value) {
-      if (value != null) {
-        DateFormat dateFormat = DateFormat("yyyy-MM-dd");
-        String formattedDate = dateFormat.format(value);
-        setState(() {
-          _isVisibleDate = false;
-          _focusedDay = dateFormat.parse(formattedDate);
-        });
-      }
-    });
-  }
-
-  void _showTimePicker(bool isStartTime) {
-    _clearValidationErrors();
-    showBauhausTimePicker(
-      context: context,
-      initialTime: isStartTime ? _focusedTime : _focusedTime1,
-    ).then((value) {
-      if (value != null) {
-        setState(() {
-          if (isStartTime) {
-            _isVisibleTime = false;
-            _focusedTime = value;
-          } else {
-            _isVisibleTime1 = false;
-            _focusedTime1 = value;
-          }
-        });
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        await _returnToAdminDashboard();
-      },
-      child: Scaffold(
-        key: _scaffoldKey,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(
-          backgroundColor: TerminalTheme.primary,
-          foregroundColor: Theme.of(context).colorScheme.onPrimary,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          shape: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
-            ),
-          ),
-          title: Text(
-            AppLocalizations.of(context)!.scheduleAssignmentTitle,
-            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          centerTitle: true,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-            tooltip: AppLocalizations.of(context)!.backButton,
-            onPressed: _returnToAdminDashboard,
-          ),
-        ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(BauhausDesign.space6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildStatusStrip(),
-              const SizedBox(height: BauhausDesign.space6),
-              _buildHeaderSection(),
-              const SizedBox(height: BauhausDesign.space6),
-              _buildDateTimeSection(),
-              const SizedBox(height: BauhausDesign.space6),
-              _buildScheduleList(),
-              const SizedBox(height: BauhausDesign.space6),
-              _buildActionButtons(),
-              const SizedBox(height: BauhausDesign.space4),
-            ],
-          ),
-        ).animate().fadeIn().slideY(begin: 0.1, end: 0),
-      ),
-    );
-  }
-
-  Widget _buildStatusStrip() {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: _panelDecoration(),
-      child: Row(
-        children: [
-          const Icon(Icons.event_note, color: TerminalTheme.secondary),
-          const SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context)!.addedSchedules,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space2,
-              vertical: BauhausDesign.space1,
-            ),
-            decoration: BoxDecoration(
-              color: TerminalTheme.warning,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 1,
-              ),
-            ),
-            child: Text(
-              '${dateList.length}',
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeaderSection() {
-    return _squareCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(
-            title: AppLocalizations.of(context)!.assignmentDetails,
-            subtitle: AppLocalizations.of(context)!.assignmentDetailsSubtitle,
-            action: Container(
-              padding: const EdgeInsets.all(BauhausDesign.space2),
-              decoration: BoxDecoration(
-                color: TerminalTheme.primary.withValues(alpha: 0.1),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1,
-                ),
-              ),
-              child: Icon(
-                Icons.assignment_ind_rounded,
-                color: TerminalTheme.primary,
-                size: 24,
-              ),
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space4),
-          _buildEnhancedInfoRow(
-            AppLocalizations.of(context)!.employeeLabel,
-            widget.userFullName ?? widget.userEmail,
-            Icons.person_rounded,
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildEnhancedInfoRow(
-            AppLocalizations.of(context)!.clientLabel,
-            widget.clientFullName ?? widget.clientEmail,
-            Icons.business_rounded,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEnhancedInfoRow(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: _panelDecoration(),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space2),
-            decoration: BoxDecoration(
-              color: TerminalTheme.primary.withValues(alpha: 0.1),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 1,
-              ),
-            ),
-            child: Icon(icon, color: TerminalTheme.primary, size: 18),
-          ),
-          const SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-                Text(
-                  value,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDateTimeSection() {
-    return _squareCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(
-            title: AppLocalizations.of(context)!.scheduleConfiguration,
-            subtitle: AppLocalizations.of(
-              context,
-            )!.scheduleConfigurationSubtitle,
-            action: Container(
-              padding: const EdgeInsets.all(BauhausDesign.space2),
-              decoration: BoxDecoration(
-                color: TerminalTheme.secondary.withValues(alpha: 0.1),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1,
-                ),
-              ),
-              child: Icon(
-                Icons.schedule_rounded,
-                color: TerminalTheme.secondary,
-                size: 24,
-              ),
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space4),
-          _buildDateSelector(),
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
-                child: _buildTimeSelector(
-                  AppLocalizations.of(context)!.startTimeLabel,
-                  _focusedTime,
-                  _isVisibleTime,
-                  () => _showTimePicker(true),
+                child: TerminalActionButton(
+                  label: item != null
+                      ? l10n.changeNdisItem
+                      : l10n.selectNdisItemTitleNormal,
+                  icon: item != null ? Icons.edit_outlined : Icons.add,
+                  outlined: true,
+                  height: 36,
+                  borderColor: t.line,
+                  foreground: t.text,
+                  onPressed: () => _openNdisPicker(scheduleIndex: index),
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space4),
-              Expanded(
-                child: _buildTimeSelector(
-                  AppLocalizations.of(context)!.endTimeLabel,
-                  _focusedTime1,
-                  _isVisibleTime1,
-                  () => _showTimePicker(false),
+              if (item != null) ...[
+                const SizedBox(width: 8),
+                TerminalActionButton(
+                  label: '\$',
+                  outlined: true,
+                  expand: false,
+                  height: 36,
+                  borderColor: t.orange,
+                  foreground: t.orange,
+                  onPressed: () => _openPriceOverrideDialog(
+                    context,
+                    item: item,
+                    scheduleIndex: index,
+                  ),
                 ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(Icons.fitness_center_outlined, size: 16, color: t.muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.highIntensityCare.toUpperCase(),
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
+                ),
+              ),
+              BauhausSwitch(
+                value: highIntensityList[index],
+                variant: BauhausSwitchVariant.primary,
+                onChanged: (value) {
+                  setState(() {
+                    highIntensityList[index] = value;
+                  });
+                },
               ),
             ],
           ),
-          Builder(
-            builder: (context) {
-              final timeError = _currentTimeRangeError();
-              if (timeError == null) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: BauhausDesign.space2),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 16,
-                      color: TerminalTheme.error,
-                    ),
-                    const SizedBox(width: BauhausDesign.space1),
-                    Expanded(
-                      child: Text(
-                        timeError,
-                        style: TerminalTheme.textTheme(
-                          context,
-                        ).bodySmall?.copyWith(color: TerminalTheme.error),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: BauhausDesign.space4),
-          _buildBreakSelector(),
-          const SizedBox(height: BauhausDesign.space4),
-          SizedBox(
-            width: double.infinity,
-            child: _squareActionButton(
-              onPressed: () async {
-                final result = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => EnhancedNdisItemSelectionView(
-                      organizationId: _effectiveOrganizationId,
-                      clientId: _effectiveClientId,
-                      highIntensity: _isHighIntensity,
-                      userState: _resolvedUserState,
-                    ),
-                  ),
-                );
-                if (result != null) {
-                  setState(() {
-                    _clearValidationErrors();
-                    _selectedNdisItem = result.ndisItem;
-                    _searchController.text =
-                        '${result.ndisItem.itemNumber} - ${result.ndisItem.itemName}';
+        ],
+      ),
+    ).animate().fadeIn(duration: 220.ms).slideY(begin: 0.06, end: 0);
+  }
 
-                    if (result.isCustomPriceSet && result.customPrice != null) {
-                      _isCustomPriceSet = true;
-                      _customPrice = result.customPrice;
-                      _pricingType = result.pricingType;
-                    } else {
-                      _isCustomPriceSet = false;
-                      _customPrice = null;
-                      _pricingType = null;
-                    }
-                  });
-                }
-              },
-              text: _selectedNdisItem != null
-                  ? '${_selectedNdisItem!.itemNumber} - ${_selectedNdisItem!.itemName}'
-                  : AppLocalizations.of(context)!.selectNdisItemTitleNormal,
-              icon: Icons.search,
-              isFullWidth: true,
-              backgroundColor: TerminalTheme.primary,
-              textColor: Theme.of(context).colorScheme.surface,
-            ),
+  Widget _miniCell(TerminalThemeContext t, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(size: 8.5, weight: FontWeight.w700, color: t.muted),
           ),
-          if (_selectedNdisItem != null) ...[
-            const SizedBox(height: BauhausDesign.space3),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space3,
-                vertical: BauhausDesign.space2,
-              ),
-              decoration: BoxDecoration(
-                color: TerminalTheme.primary.withValues(alpha: 0.1),
-                border: Border.all(color: TerminalTheme.primary, width: 1.5),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: TerminalTheme.primary,
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: Text(
-                      '${_selectedNdisItem!.itemName} ${_selectedNdisItem!.itemNumber}',
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      setState(() {
-                        _selectedNdisItem = null;
-                        _searchController.clear();
-                      });
-                    },
-                    child: Icon(
-                      Icons.close,
-                      size: 16,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          const SizedBox(height: 2),
+          Text(
+            value.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t
+                .mono(size: 11.5, weight: FontWeight.w800, color: t.text)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildDateSelector() {
-    return GestureDetector(
-      onTap: _showDatePicker,
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        decoration: _panelDecoration(),
-        child: Row(
-          children: [
-            Icon(Icons.calendar_today_rounded, color: TerminalTheme.primary),
-            const SizedBox(width: BauhausDesign.space3),
-            Expanded(
-              child: Text(
-                _isVisibleDate
-                    ? AppLocalizations.of(context)!.selectDate
-                    : DateFormat(
-                        'MMM dd, yyyy',
-                        AppLocalizations.of(context)!.localeName,
-                      ).format(_focusedDay),
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTimeSelector(
-    String label,
-    TimeOfDay time,
-    bool isVisible,
-    VoidCallback onTap,
+  Widget _buildQueuedSchedulesSection(
+    BuildContext context,
+    AppLocalizations l10n,
   ) {
+    final t = TerminalTheme.forContext(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+        TerminalSectionBar(
+          title: '04 // ${l10n.addedSchedules.toUpperCase()}',
+          trailing:
+              '${dateList.length} ${dateList.length == 1 ? 'SHIFT' : 'SHIFTS'}',
+          accent: t.orange,
         ),
-        const SizedBox(height: BauhausDesign.space2),
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: _panelDecoration(),
-            child: Row(
+        const SizedBox(height: 10),
+        if (_scheduleError != null || _validationErrors.isNotEmpty) ...[
+          TerminalNoticeBanner(
+            isError: true,
+            label: 'VALIDATION',
+            message: [
+              ?_scheduleError,
+              ..._validationErrors.where((e) => e != _scheduleError),
+            ].join('\n• '),
+          ),
+          const SizedBox(height: 10),
+        ],
+        TerminalActionButton(
+          label: l10n.addSchedule,
+          icon: Icons.add,
+          outlined: true,
+          borderColor: t.lime,
+          foreground: t.lime,
+          height: 44,
+          onPressed: _addCardWidget,
+        ),
+        const SizedBox(height: 12),
+        if (dateList.isEmpty)
+          TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            borderWidth: 1,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+            child: Column(
               children: [
-                Icon(Icons.access_time_rounded, color: TerminalTheme.secondary),
-                const SizedBox(width: BauhausDesign.space3),
-                Expanded(
-                  child: Text(
-                    isVisible
-                        ? AppLocalizations.of(context)!.selectTime
-                        : time.format(context),
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                Icon(Icons.schedule_outlined, color: t.muted, size: 28),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.noSchedulesAdded.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.noSchedulesMessage,
+                  textAlign: TextAlign.center,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
                   ),
                 ),
               ],
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBreakSelector() {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.breakAllowed,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                ),
-                decoration: _panelDecoration(),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedBreak,
-                    isExpanded: true,
-                    icon: Icon(
-                      Icons.arrow_drop_down,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    dropdownColor: Theme.of(context).colorScheme.surface,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                    items: breakOptionItems.map((String item) {
-                      // Values stay "Yes"/"No" (API contract) — only the
-                      // displayed label is localized.
-                      final l10n = AppLocalizations.of(context)!;
-                      return DropdownMenuItem<String>(
-                        value: item,
-                        child: Text(
-                          item == 'Yes' ? l10n.yes : l10n.no,
-                          style: TerminalTheme.textTheme(context).bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (String? value) {
-                      setState(() {
-                        _selectedBreak = value!;
-                      });
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: BauhausDesign.space4),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.highIntensity,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                ),
-                decoration: _panelDecoration(),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.fitness_center_outlined,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    const Spacer(),
-                    BauhausSwitch(
-                      value: _isHighIntensity,
-                      variant: BauhausSwitchVariant.primary,
-                      onChanged: (value) => setState(() {
-                        _clearValidationErrors();
-                        _isHighIntensity = value;
-                      }),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildScheduleList() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BauhausSectionHeader(
-          title: AppLocalizations.of(context)!.addedSchedules,
-          subtitle:
-              '${dateList.length} schedule${dateList.length != 1 ? 's' : ''}',
-        ),
-        const SizedBox(height: BauhausDesign.space4),
-        if (dateList.isEmpty)
-          BauhausEmptyState(
-            title: AppLocalizations.of(context)!.noSchedulesAdded,
-            message: AppLocalizations.of(context)!.noSchedulesMessage,
-            icon: Icons.schedule_outlined,
           )
         else
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: dateList.length,
-            separatorBuilder: (context, index) =>
-                const SizedBox(height: BauhausDesign.space4),
-            itemBuilder: (context, index) => _card(index),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, index) =>
+                _buildQueuedScheduleCard(context, l10n, index),
           ),
-      ],
-    );
-  }
-
-  Widget _buildActionButtons() {
-    return Column(
-      children: [
-        if (_scheduleError != null || _validationErrors.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            decoration: _panelDecoration(
-              color: TerminalTheme.error.withValues(alpha: 0.08),
-              borderColor: TerminalTheme.error,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      color: TerminalTheme.error,
-                      size: 20,
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Text(
-                      AppLocalizations.of(context)!.validationErrors,
-                      style: TerminalTheme.textTheme(
-                        context,
-                      ).labelMedium?.copyWith(color: TerminalTheme.error),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                if (_scheduleError != null)
-                  Text(
-                    _scheduleError!,
-                    style: TerminalTheme.textTheme(
-                      context,
-                    ).bodySmall?.copyWith(color: TerminalTheme.error),
-                  ),
-                ..._validationErrors.map(
-                  (error) => Text(
-                    '• $error',
-                    style: TerminalTheme.textTheme(
-                      context,
-                    ).bodySmall?.copyWith(color: TerminalTheme.error),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        SizedBox(
-          width: double.infinity,
-          child: _squareActionButton(
-            onPressed: _addCardWidget,
-            text: AppLocalizations.of(context)!.addSchedule,
-            icon: Icons.add_rounded,
-            isOutlined: true,
-            isFullWidth: true,
-            textColor: TerminalTheme.primary,
-            borderColor: TerminalTheme.primary,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space3),
-        SizedBox(
-          width: double.infinity,
-          child: _squareActionButton(
-            onPressed: () {
-              if (_isSubmitting || dateList.isEmpty) return;
-              _handleSubmit();
-            },
-            text: _isSubmitting
-                ? AppLocalizations.of(context)!.submitting
-                : AppLocalizations.of(context)!.submitAssignment,
-            icon: Icons.send_rounded,
-            isLoading: _isSubmitting,
-            isFullWidth: true,
-            backgroundColor: dateList.isEmpty
-                ? Theme.of(context).colorScheme.outline.withValues(alpha: 0.2)
-                : TerminalTheme.primary,
-            textColor: dateList.isEmpty
-                ? Theme.of(context).colorScheme.onSurfaceVariant
-                : Theme.of(context).colorScheme.surface,
-            borderColor: dateList.isEmpty
-                ? Theme.of(context).colorScheme.outline
-                : Theme.of(context).colorScheme.outline,
-          ),
-        ),
       ],
     );
   }
@@ -1810,19 +1932,18 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       _validationErrors.clear();
     });
 
-    List<String> validationErrors = _validateAllSchedules();
+    final validationErrors = _validateAllSchedules();
     if (validationErrors.isNotEmpty) {
       setState(() {
         _validationErrors = validationErrors;
         _scheduleError = validationErrors.first;
       });
 
-      FlushBarWidget fbw = FlushBarWidget();
-      fbw.flushBar(
+      FlushBarWidget().flushBar(
         context: context,
         title: AppLocalizations.of(context)!.validationError,
         message: validationErrors.first,
-        backgroundColor: TerminalTheme.error,
+        backgroundColor: TerminalTheme.errorFor(context),
       );
       return;
     }
@@ -1832,83 +1953,79 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
     });
 
     try {
-      var response = await _submitAssignedAppointment();
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
+      final response = await _submitAssignedAppointment();
+      if (!mounted) return;
 
-        FlushBarWidget fbw = FlushBarWidget();
-        final Map<String, dynamic> responseData =
-            response is Map<String, dynamic>
-            ? response
-            : <String, dynamic>{
-                'success': false,
-                'statusCode': 0,
-                'message': AppLocalizations.of(context)!.requestFailed,
-              };
-        final statusCode = responseData['statusCode'] as int?;
-        final message =
-            (responseData['message']?.toString().trim().isNotEmpty ?? false)
-            ? responseData['message'].toString()
-            : AppLocalizations.of(context)!.requestFailed;
+      setState(() {
+        _isSubmitting = false;
+      });
 
-        if (responseData['success'] == true) {
-          Map<String, dynamic> shiftData = {
-            'dateList': dateList,
-            'startTimeList': startTimeList,
-            'endTimeList': endTimeList,
-            'breakList': breakList,
-            'ndisItem': _selectedNdisItem?.toJson() ?? {},
-            'isHighIntensity': highIntensityList,
-          };
+      final fbw = FlushBarWidget();
+      final Map<String, dynamic> responseData = response is Map<String, dynamic>
+          ? response
+          : <String, dynamic>{
+              'success': false,
+              'statusCode': 0,
+              'message': AppLocalizations.of(context)!.requestFailed,
+            };
+      final statusCode = responseData['statusCode'] as int?;
+      final message =
+          (responseData['message']?.toString().trim().isNotEmpty ?? false)
+          ? responseData['message'].toString()
+          : AppLocalizations.of(context)!.requestFailed;
 
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ShiftAssignmentSuccessView(
-                userEmail: widget.userEmail,
-                clientEmail: widget.clientEmail,
-                userFullName: widget.userFullName,
-                clientFullName: widget.clientFullName,
-                shiftData: shiftData,
-                assignmentId: responseData['assignmentId']?.toString(),
-              ),
+      if (responseData['success'] == true) {
+        final shiftData = <String, dynamic>{
+          'dateList': dateList,
+          'startTimeList': startTimeList,
+          'endTimeList': endTimeList,
+          'breakList': breakList,
+          'ndisItem': _selectedNdisItem?.toJson() ?? {},
+          'isHighIntensity': highIntensityList,
+        };
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ShiftAssignmentSuccessView(
+              userEmail: widget.userEmail,
+              clientEmail: widget.clientEmail,
+              userFullName: widget.userFullName,
+              clientFullName: widget.clientFullName,
+              shiftData: shiftData,
+              assignmentId: responseData['assignmentId']?.toString(),
             ),
-          );
+          ),
+        );
 
-          fbw.flushBar(
-            context: context,
-            title: AppLocalizations.of(context)!.successTitle,
-            message: message,
-            backgroundColor: TerminalTheme.success,
-          );
-        } else {
-          final errorMessage = statusCode == 403
-              ? AppLocalizations.of(context)!.adminAccessRequiredMessage
-              : message;
-          fbw.flushBar(
-            context: context,
-            title: AppLocalizations.of(context)!.errorTitle,
-            message: errorMessage,
-            backgroundColor: TerminalTheme.error,
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-
-        FlushBarWidget fbw = FlushBarWidget();
+        fbw.flushBar(
+          context: context,
+          title: AppLocalizations.of(context)!.successTitle,
+          message: message,
+          backgroundColor: TerminalTheme.successFor(context),
+        );
+      } else {
+        final errorMessage = statusCode == 403
+            ? AppLocalizations.of(context)!.adminAccessRequiredMessage
+            : message;
         fbw.flushBar(
           context: context,
           title: AppLocalizations.of(context)!.errorTitle,
-          message: AppLocalizations.of(context)!.requestFailed,
-          backgroundColor: TerminalTheme.error,
+          message: errorMessage,
+          backgroundColor: TerminalTheme.errorFor(context),
         );
       }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+      });
+      FlushBarWidget().flushBar(
+        context: context,
+        title: AppLocalizations.of(context)!.errorTitle,
+        message: AppLocalizations.of(context)!.requestFailed,
+        backgroundColor: TerminalTheme.errorFor(context),
+      );
     }
   }
 
@@ -1924,10 +2041,10 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       };
     }
 
-    final List<Map<String, dynamic>> scheduleWithNdisItems = [];
+    final scheduleWithNdisItems = <Map<String, dynamic>>[];
 
-    for (int i = 0; i < dateList.length; i++) {
-      Map<String, dynamic> scheduleEntry = {
+    for (var i = 0; i < dateList.length; i++) {
+      final scheduleEntry = <String, dynamic>{
         'date': dateList[i],
         'startTime': startTimeList[i],
         'endTime': endTimeList[i],
@@ -1935,12 +2052,10 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
         'highIntensity': highIntensityList[i],
       };
 
-      NDISItem? scheduleNdisItem;
-      if (i < ndisItemList.length && ndisItemList[i] != null) {
-        scheduleNdisItem = ndisItemList[i];
-      } else {
-        scheduleNdisItem = _selectedNdisItem;
-      }
+      final scheduleNdisItem =
+          (i < ndisItemList.length && ndisItemList[i] != null)
+          ? ndisItemList[i]
+          : _selectedNdisItem;
 
       if (scheduleNdisItem != null) {
         scheduleEntry['ndisItem'] = scheduleNdisItem.toJson();
@@ -1967,7 +2082,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       scheduleWithNdisItems.add(scheduleEntry);
     }
 
-    var ins = await apiMethod.assignClientToUserWithScheduleItems(
+    return apiMethod.assignClientToUserWithScheduleItems(
       widget.userEmail,
       widget.clientEmail,
       dateList,
@@ -1979,6 +2094,69 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       scheduleWithNdisItems,
       widget.silContext,
     );
-    return ins;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          final canSubmit = !_isSubmitting && dateList.isNotEmpty;
+
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) async {
+              if (didPop) return;
+              await _returnToAdminDashboard();
+            },
+            child: Scaffold(
+              key: _scaffoldKey,
+              backgroundColor: t.bg,
+              appBar: TerminalAppBar(
+                title: l10n.scheduleAssignmentTitle,
+                subtitle: widget.silContext != null
+                    ? 'SIL ROSTER SHIFT'
+                    : 'SHIFT ASSIGNMENT',
+                onBack: _returnToAdminDashboard,
+              ),
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildContextTags(context),
+                    const SizedBox(height: 16),
+                    _buildParticipantWorkerSection(context),
+                    const SizedBox(height: 18),
+                    _buildShiftWindowSection(context, l10n),
+                    const SizedBox(height: 18),
+                    _buildNdisSupportSection(context, l10n),
+                    const SizedBox(height: 18),
+                    _buildQueuedSchedulesSection(context, l10n),
+                  ],
+                ),
+              ).animate().fadeIn(duration: 240.ms).slideY(begin: 0.04, end: 0),
+              bottomNavigationBar: TerminalBottomActionBar(
+                child: TerminalActionButton(
+                  label: _isSubmitting
+                      ? l10n.submitting
+                      : '${l10n.submitAssignment} →',
+                  icon: Icons.send_rounded,
+                  isLoading: _isSubmitting,
+                  height: 48,
+                  background: canSubmit ? t.lime : t.card,
+                  foreground: canSubmit ? terminalInkOn(t.lime) : t.muted,
+                  borderColor: canSubmit ? t.lime : t.line,
+                  onPressed: canSubmit ? _handleSubmit : null,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }

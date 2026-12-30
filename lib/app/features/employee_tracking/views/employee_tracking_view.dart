@@ -1,24 +1,22 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, TargetPlatform, listEquals;
-import 'package:google_maps_flutter/google_maps_flutter.dart' as google_maps;
-import 'package:apple_maps_flutter/apple_maps_flutter.dart' as apple_maps;
 
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:carenest/app/routes/app_pages.dart';
+import 'package:apple_maps_flutter/apple_maps_flutter.dart' as apple_maps;
 import 'package:carenest/app/features/auth/models/user_role.dart';
-import '../viewmodels/employee_tracking_viewmodel.dart';
-import '../widgets/employee_status_card.dart';
-import '../widgets/employee_stats_overview.dart';
-import '../models/employee_tracking_model.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, listEquals;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as google_maps;
+
+import '../models/employee_tracking_model.dart';
+import '../viewmodels/employee_tracking_viewmodel.dart';
+import '../widgets/employee_stats_overview.dart';
+import '../widgets/employee_status_card.dart';
 
 class EmployeeTrackingView extends ConsumerStatefulWidget {
   const EmployeeTrackingView({super.key});
@@ -38,20 +36,13 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
   @override
   void initState() {
     super.initState();
-
-    // Debug statements for EmployeeTrackingView initialization
     _tabController = TabController(length: 3, vsync: this);
-
-    // Add lifecycle observer
     WidgetsBinding.instance.addObserver(this);
 
-    // Load employee tracking data when view is initialized
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
           .read(employeeTrackingViewModelProvider.notifier)
           .loadEmployeeTrackingData();
-
-      // Start periodic refresh timer
       _startPeriodicRefresh();
     });
   }
@@ -61,14 +52,12 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
     super.didChangeAppLifecycleState(state);
     switch (state) {
       case AppLifecycleState.resumed:
-        // App came to foreground, restart timer and refresh data
         _startPeriodicRefresh();
         _refreshData();
         break;
       case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
-        // App went to background, stop timer to save battery
         _stopPeriodicRefresh();
         break;
       case AppLifecycleState.hidden:
@@ -77,12 +66,10 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
   }
 
   void _startPeriodicRefresh() {
-    // Don't start a new timer if one is already running
     if (_refreshTimer?.isActive == true) {
       return;
     }
-
-    _refreshTimer = Timer.periodic(_refreshInterval, (timer) {
+    _refreshTimer = Timer.periodic(_refreshInterval, (_) {
       _refreshData();
     });
   }
@@ -97,11 +84,8 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
       await ref
           .read(employeeTrackingViewModelProvider.notifier)
           .refreshEmployeeTrackingData();
-    } catch (e) {
-      // A failed background refresh is not worth interrupting the user for: the
-      // screen still shows the last data it had, and the periodic refresh will
-      // try again. Swallowed deliberately, and previously logged with a
-      // debugPrint that dumped the whole state object including client emails.
+    } catch (_) {
+      // Preserve last rendered data when periodic background refresh fails.
     }
   }
 
@@ -116,403 +100,141 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final trackingState = ref.watch(employeeTrackingViewModelProvider);
     final stats = ref.watch(employeeStatsProvider);
+    final isRefreshing = trackingState.value?.isRefreshing ?? false;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildAppBar(),
+      backgroundColor: t.bg,
+      appBar: _buildAppBar(t, isRefreshing),
       body: trackingState.when(
-        data: (state) => _buildContent(state, stats),
-        loading: () => _buildLoadingState(),
-        error: (error, stackTrace) => _buildErrorState(error.toString()),
+        data: (state) => _buildContent(state, stats, t),
+        loading: () => _buildLoadingState(t),
+        error: (error, _) => _buildErrorState(error.toString(), t),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
-    final colorScheme = Theme.of(context).colorScheme;
-    return AppBar(
-      title: Text(
-        'Employee Insights',
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          color: colorScheme.onPrimary,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
-      shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
+  PreferredSizeWidget _buildAppBar(TerminalThemeContext t, bool isRefreshing) {
+    return TerminalAppBar(
+      title: 'Employee Tracking',
+      centerTitle: false,
       actions: [
-        BauhausActionButton(
-          icon: Icons.refresh,
-          onPressed: () => _refreshData(),
-          backgroundColor: colorScheme.onPrimary.withValues(alpha: 0.2),
-          textColor: colorScheme.onPrimary,
-          variant: BauhausActionVariant.ghost,
+        Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: Center(
+            heightFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                border: Border.all(color: t.onPrimary, width: 1.25),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(width: 6, height: 6, color: t.onPrimary),
+                  const SizedBox(width: 6),
+                  Text(
+                    isRefreshing ? 'SYNCING' : 'GPS // LIVE',
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: t.onPrimary,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        const SizedBox(width: BauhausDesign.space2),
-        BauhausActionButton(
-          icon: Icons.filter_list,
-          onPressed: () => _showFilterBottomSheet(),
-          backgroundColor: colorScheme.onPrimary.withValues(alpha: 0.2),
-          textColor: colorScheme.onPrimary,
-          variant: BauhausActionVariant.ghost,
+        IconButton(
+          icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
+          tooltip: 'Refresh',
+          onPressed: _refreshData,
         ),
-        const SizedBox(width: BauhausDesign.space4),
+        IconButton(
+          icon: Icon(Icons.filter_list, color: t.onPrimary, size: 20),
+          tooltip: 'Filter',
+          onPressed: _showFilterBottomSheet,
+        ),
       ],
-      bottom: TabBar(
+    );
+  }
+
+  Widget _buildTabBar(TerminalThemeContext t) {
+    return Container(
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
+      ),
+      child: TabBar(
         controller: _tabController,
-        indicatorColor: colorScheme.onPrimary,
+        indicatorColor: t.lime,
         indicatorWeight: 3,
-        labelColor: colorScheme.onPrimary,
-        unselectedLabelColor: colorScheme.onPrimary.withValues(alpha: 0.7),
-        labelStyle: TerminalTheme.textTheme(
-          context,
-        ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        labelColor: t.lime,
+        unselectedLabelColor: t.muted,
+        labelStyle: t.mono(
+          size: 11,
+          weight: FontWeight.w800,
+          letterSpacing: 0.7,
+        ),
+        unselectedLabelStyle: t.mono(
+          size: 11,
+          weight: FontWeight.w700,
+          letterSpacing: 0.7,
+        ),
         tabs: const [
-          Tab(text: 'Overview', icon: Icon(Icons.dashboard, size: 20)),
-          Tab(text: 'Employees', icon: Icon(Icons.people, size: 20)),
-          Tab(text: 'Shifts', icon: Icon(Icons.schedule, size: 20)),
+          Tab(height: 44, text: 'OVERVIEW'),
+          Tab(height: 44, text: 'EMPLOYEES'),
+          Tab(height: 44, text: 'SHIFTS'),
         ],
       ),
     );
   }
 
-  Widget _buildContent(EmployeeTrackingState state, Map<String, int> stats) {
-    return RefreshIndicator(
-      onRefresh: _refreshData,
-      color: TerminalTheme.primary,
-      child: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildOverviewTab(state, stats),
-          _buildEmployeesTab(state, stats),
-          _buildShiftsTab(state),
-        ],
-      ),
+  Widget _buildContent(
+    EmployeeTrackingState state,
+    Map<String, int> stats,
+    TerminalThemeContext t,
+  ) {
+    return Column(
+      children: [
+        _buildTabBar(t),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _refreshData,
+            color: t.lime,
+            backgroundColor: t.panel,
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildOverviewTab(state, stats, t),
+                _buildEmployeesTab(state, t),
+                _buildShiftsTab(state, t),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildOverviewTab(
     EmployeeTrackingState state,
     Map<String, int> stats,
+    TerminalThemeContext t,
   ) {
-    // Debug print to inspect state before passing to _buildRecentActivitySection
-    return RefreshIndicator(
-      onRefresh: _refreshData,
-      child: SingleChildScrollView(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildOverviewHeader(state.isRefreshing),
-            const SizedBox(height: BauhausDesign.space5),
-            _buildWorkforceStatusSection(stats),
-            const SizedBox(height: BauhausDesign.space6),
-            _buildLiveZoneSection(state),
-            const SizedBox(height: BauhausDesign.space6),
-            _buildQuickActionsSection(),
-            const SizedBox(height: BauhausDesign.space6),
-            _buildRecentActivitySection(state),
-            const SizedBox(height: BauhausDesign.space6),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOverviewHeader(bool isRefreshing) {
-    final statusTextColor = isRefreshing
-        ? Theme.of(context).colorScheme.onPrimary
-        : Theme.of(context).colorScheme.onError;
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'SYSTEM v2.024',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        letterSpacing: 0.8,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space1),
-                Text(
-                  'EMPLOYEE\nINSIGHTS',
-                  style: TerminalTheme.textTheme(context).headlineLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                        height: 1.0,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space2,
-                    vertical: BauhausDesign.space1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: isRefreshing
-                          ? TerminalTheme.warning
-                          : TerminalTheme.accent,
-                      width: 2,
-                    ),
-                  ),
-                  child: Text(
-                    isRefreshing ? 'SYNCING' : 'LIVE FEED',
-                    style: TerminalTheme.textTheme(context).labelSmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: TerminalTheme.accent,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Icon(
-              Icons.track_changes,
-              color: Theme.of(context).colorScheme.onError,
-              size: 18,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(String index, String title) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '$index/ $title',
-          style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onSurface,
-            letterSpacing: 0.6,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space2),
-        Container(height: 2, color: Theme.of(context).colorScheme.outline),
-      ],
-    );
-  }
-
-  Widget _buildWorkforceStatusSection(Map<String, int> stats) {
-    final total = stats['total'] ?? 0;
     final active = stats['active'] ?? 0;
     final onBreak = stats['onBreak'] ?? 0;
     final offline = stats['offline'] ?? 0;
-    final activePct = total > 0 ? ((active / total) * 100).round() : 0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('01', 'WORKFORCE STATUS'),
-        const SizedBox(height: BauhausDesign.space4),
-        Container(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'ACTIVE NOW',
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            letterSpacing: 0.8,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      active.toString().padLeft(2, '0'),
-                      style: TerminalTheme.textTheme(context).displayMedium
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space2,
-                  vertical: BauhausDesign.space1,
-                ),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.success,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 2,
-                  ),
-                ),
-                child: Text(
-                  '+$activePct%',
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        // Lime fill carries dark ink (onPrimary); white here
-                        // failed the 3.6 contrast floor.
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space4),
-        Row(
-          children: [
-            Expanded(
-              child: _smallStatusCard(
-                title: 'ON BREAK',
-                value: onBreak,
-                subtitle: 'Δ INCREASE',
-                background: Theme.of(context).colorScheme.surface,
-                accent: TerminalTheme.primary,
-              ),
-            ),
-            const SizedBox(width: BauhausDesign.space4),
-            Expanded(
-              child: _smallStatusCard(
-                title: 'OFFLINE',
-                value: offline,
-                subtitle: 'NO CHANGE',
-                background: Theme.of(context).colorScheme.inverseSurface,
-                accent: Theme.of(context).colorScheme.onInverseSurface,
-                invertText: true,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _smallStatusCard({
-    required String title,
-    required int value,
-    required String subtitle,
-    required Color background,
-    required Color accent,
-    bool invertText = false,
-  }) {
-    final textColor = invertText
-        ? Theme.of(context).colorScheme.onInverseSurface
-        : Theme.of(context).colorScheme.onSurface;
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: background,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TerminalTheme.textTheme(
-              context,
-            ).labelSmall?.copyWith(color: textColor, letterSpacing: 0.8),
-          ),
-          const SizedBox(height: BauhausDesign.space1),
-          Text(
-            value.toString().padLeft(2, '0'),
-            style: TerminalTheme.textTheme(context).headlineLarge?.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space1),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space2,
-              vertical: BauhausDesign.space1,
-            ),
-            decoration: BoxDecoration(
-              color: accent,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-            ),
-            child: Text(
-              subtitle,
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: BauhausDesign.readableOnColor(accent),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLiveZoneSection(EmployeeTrackingState state) {
     final liveEmployees =
         state.data.employees
-            .where(
-              (employee) =>
-                  employee.liveLatitude != null &&
-                  employee.liveLongitude != null,
-            )
+            .where((e) => e.liveLatitude != null && e.liveLongitude != null)
             .toList()
           ..sort((a, b) {
             final aSeen =
@@ -522,265 +244,535 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
             return bSeen.compareTo(aSeen);
           });
 
+    final activeTelemetryCount = liveEmployees.isNotEmpty
+        ? liveEmployees.length
+        : (active + onBreak);
+
+    final selectedFilterIndex = switch (state.selectedFilter) {
+      WorkStatus.active => 1,
+      WorkStatus.onBreak => 2,
+      _ => 0,
+    };
+
+    final visibleWorkers = switch (state.selectedFilter) {
+      WorkStatus.active =>
+        state.data.employees
+            .where((e) => e.status == WorkStatus.active)
+            .toList(),
+      WorkStatus.onBreak =>
+        state.data.employees
+            .where((e) => e.status == WorkStatus.onBreak)
+            .toList(),
+      _ => state.data.employees,
+    };
+
+    return SingleChildScrollView(
+      controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 3-column Live Shift KPI strip
+          Row(
+            children: [
+              Expanded(
+                child: _TrackingKpiTile(
+                  label: 'ON SHIFT',
+                  value: active.toString(),
+                  accent: t.lime,
+                  valueColor: t.lime,
+                  t: t,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _TrackingKpiTile(
+                  label: 'IDLE',
+                  value: onBreak.toString(),
+                  accent: t.orange,
+                  valueColor: t.orange,
+                  t: t,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _TrackingKpiTile(
+                  label: 'OFF',
+                  value: offline.toString(),
+                  accent: t.line,
+                  valueColor: t.muted,
+                  t: t,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // Live Telemetry Map panel
+          _buildLiveTelemetryPanel(
+            liveEmployees: liveEmployees,
+            activeTelemetryCount: activeTelemetryCount,
+            t: t,
+          ),
+
+          const SizedBox(height: 12),
+
+          // Segmented status filter bar
+          TerminalFilterBar(
+            labels: const ['ALL', 'ON SHIFT', 'IDLE'],
+            selectedIndex: selectedFilterIndex,
+            onSelected: (index) {
+              final nextFilter = switch (index) {
+                1 => WorkStatus.active,
+                2 => WorkStatus.onBreak,
+                _ => null,
+              };
+              ref
+                  .read(employeeTrackingViewModelProvider.notifier)
+                  .setEmployeeFilter(nextFilter);
+            },
+          ),
+
+          const SizedBox(height: 12),
+
+          // Worker status list
+          if (visibleWorkers.isEmpty)
+            _buildCompactEmptyPanel(
+              title: 'NO WORKERS MATCH FILTER',
+              subtitle: state.isRefreshing
+                  ? 'Synchronizing live telemetry...'
+                  : 'No employee records match the selected status.',
+              actionLabel: 'FORCE SYNC',
+              onAction: _refreshData,
+              t: t,
+            )
+          else
+            Column(
+              children: [
+                for (var i = 0; i < visibleWorkers.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  _buildWorkerStatusRow(visibleWorkers[i], t),
+                ],
+              ],
+            ),
+
+          const SizedBox(height: 18),
+
+          // Quick actions matrix
+          _buildQuickActionsSection(t),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLiveTelemetryPanel({
+    required List<EmployeeStatus> liveEmployees,
+    required int activeTelemetryCount,
+    required TerminalThemeContext t,
+  }) {
+    return Container(
+      height: 196,
+      decoration: BoxDecoration(
+        color: t.bg,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (liveEmployees.isNotEmpty)
+            _LiveZoneMap(employees: liveEmployees)
+          else
+            CustomPaint(
+              painter: _TacticalGridPainter(
+                gridColor: t.card,
+                axisColor: t.line,
+              ),
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.panel,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.gps_fixed, size: 14, color: t.lime),
+                      const SizedBox(width: 8),
+                      Text(
+                        'NO LIVE GPS SIGNALS',
+                        style: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          // Top-left live telemetry overlay badge
+          Positioned(
+            top: 8,
+            left: 8,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    color: liveEmployees.isNotEmpty ? t.lime : t.muted,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'LIVE TELEMETRY // $activeTelemetryCount ACTIVE',
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          if (liveEmployees.isNotEmpty)
+            Positioned(
+              bottom: 8,
+              right: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: t.panel,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Text(
+                  '${liveEmployees.length} GPS PINS',
+                  style: t
+                      .mono(
+                        size: 9.5,
+                        weight: FontWeight.w800,
+                        color: t.lime,
+                        letterSpacing: 0.6,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWorkerStatusRow(
+    EmployeeStatus employee,
+    TerminalThemeContext t,
+  ) {
+    final isActive = employee.status == WorkStatus.active;
+    final isIdle = employee.status == WorkStatus.onBreak;
+    final stripeColor = isActive ? t.lime : (isIdle ? t.orange : t.muted);
+
+    final avatarBg = isActive ? t.primaryContainer : t.panel;
+    final avatarFg = isActive
+        ? t.onPrimaryContainer
+        : (isIdle ? t.orange : t.muted);
+
+    final displayName = _safeDisplayName(employee.name);
+    final siteLabel = _workerSiteLabel(employee);
+    final hasGps =
+        employee.liveLatitude != null && employee.liveLongitude != null;
+    final statusBadgeText = switch (employee.status) {
+      WorkStatus.active => hasGps ? 'GPS OK' : 'ACTIVE',
+      WorkStatus.onBreak => 'IDLE',
+      WorkStatus.offline => 'OFFLINE',
+      WorkStatus.clockedOut => 'CLOCKED OUT',
+    };
+    final statusTextColor = isActive ? t.lime : (isIdle ? t.orange : t.muted);
+    final metricColor = isIdle ? t.orange : (isActive ? t.text : t.muted);
+
+    return Material(
+      color: t.card,
+      child: InkWell(
+        onTap: () => _showEmployeeDetails(employee),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: stripeColor),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        // Square monogram tile
+                        Container(
+                          width: 40,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: avatarBg,
+                            border: Border.all(color: t.line, width: 1),
+                          ),
+                          child: Text(
+                            _initialsOf(displayName),
+                            style: t.mono(
+                              size: 12,
+                              weight: FontWeight.w800,
+                              color: avatarFg,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+
+                        // Name & site badge
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.display(
+                                  size: 14.5,
+                                  weight: FontWeight.w700,
+                                  color: t.text,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: t.panel,
+                                  border: Border.all(color: t.line, width: 1),
+                                ),
+                                child: Text(
+                                  siteLabel.toUpperCase(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.mono(
+                                    size: 10,
+                                    weight: FontWeight.w700,
+                                    color: t.muted,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+
+                        // Right telemetry readout & LED status
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _formatHoursTelemetry(employee.hoursWorked),
+                              style: t
+                                  .mono(
+                                    size: 12.5,
+                                    weight: FontWeight.w800,
+                                    color: metricColor,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                            const SizedBox(height: 5),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  color: stripeColor,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  statusBadgeText,
+                                  style: t.mono(
+                                    size: 10,
+                                    weight: FontWeight.w800,
+                                    color: statusTextColor,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionsSection(TerminalThemeContext t) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('02', 'LIVE ZONE'),
-        const SizedBox(height: BauhausDesign.space4),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                  vertical: BauhausDesign.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: BauhausDesign.primaryBlue,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    ),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'DISTRICT ALPHA // GRID 7',
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: BauhausDesign.readableOnColor(
-                                BauhausDesign.primaryBlue,
-                              ),
-                              letterSpacing: 0.6,
-                            ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space2,
-                        vertical: BauhausDesign.space1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.outline,
-                          width: 2,
-                        ),
-                      ),
-                      child: Text(
-                        '${liveEmployees.length} LIVE',
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
+        const TerminalSectionBar(title: 'Actions', trailing: '04'),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _buildActionTile(
+                title: 'ENROLL\nPERSONNEL',
+                icon: Icons.person_add,
+                background: t.lime,
+                foreground: terminalInkOn(t.lime),
+                border: t.lime,
+                onTap: () => debugPrint('Enroll Personnel tapped'),
+                t: t,
               ),
-              if (liveEmployees.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainer,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 2,
-                          ),
-                          boxShadow: const [],
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: 46,
-                            height: 46,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              border: Border.all(
-                                color: Theme.of(context).colorScheme.outline,
-                                width: 2,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.gps_fixed,
-                              color: TerminalTheme.primary,
-                              size: 22,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: BauhausDesign.space3),
-                      Text(
-                        'NO LIVE SIGNALS',
-                        style: TerminalTheme.textTheme(
-                          context,
-                        ).headlineLarge?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: BauhausDesign.space1),
-                      Text(
-                        'Employee live zones will appear once activity begins.',
-                        textAlign: TextAlign.center,
-                        style: TerminalTheme.textTheme(context).bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 220,
-                        child: _LiveZoneMap(employees: liveEmployees),
-                      ),
-                      const SizedBox(height: BauhausDesign.space4),
-                      Column(
-                        children: liveEmployees
-                            .map(_buildLiveZoneEmployeeCard)
-                            .toList(),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildActionTile(
+                title: 'DEPLOY\nSHIFT',
+                icon: Icons.schedule,
+                background: t.card,
+                foreground: t.text,
+                border: t.orange,
+                onTap: _navigateToAssignTab,
+                t: t,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _buildActionTile(
+                title: 'ARCHIVE\nREPORT',
+                icon: Icons.archive,
+                background: t.card,
+                foreground: t.text,
+                border: t.line,
+                onTap: _exportReport,
+                t: t,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildActionTile(
+                title: 'CONFIG\nSYSTEM',
+                icon: Icons.settings,
+                background: t.panel,
+                foreground: t.text,
+                border: t.line,
+                onTap: () => debugPrint('Config tapped'),
+                t: t,
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildLiveZoneEmployeeCard(EmployeeStatus employee) {
-    final statusColor = _statusColor(employee.status);
-    final statusLabel = _statusLabel(employee.status);
-    final location =
-        (employee.liveClientName == null || employee.liveClientName!.isEmpty)
-        ? (employee.currentLocation == null ||
-                  employee.currentLocation!.isEmpty)
-              ? 'Location pending'
-              : employee.currentLocation!
-        : employee.liveClientName!;
-    final lastSeen = _formatLastSeen(
-      employee.liveUpdatedAt ?? employee.lastSeen,
-    );
-    final coords = _formatCoordinates(employee);
-    final distance = employee.liveDistanceMeters != null
-        ? '${employee.liveDistanceMeters!.round()}m'
-        : null;
-
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+  Widget _buildActionTile({
+    required String title,
+    required IconData icon,
+    required Color background,
+    required Color foreground,
+    required Color border,
+    required VoidCallback onTap,
+    required TerminalThemeContext t,
+  }) {
+    return Material(
+      color: background,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            border: Border.all(color: border, width: 1.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: statusColor,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1,
-                  ),
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Expanded(
-                child: Text(
-                  employee.name,
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              Icon(icon, color: foreground, size: 20),
+              const SizedBox(height: 10),
               Text(
-                statusLabel,
-                style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                title,
+                style: t.mono(
+                  size: 11.5,
+                  weight: FontWeight.w800,
+                  color: foreground,
+                  height: 1.15,
                   letterSpacing: 0.6,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space2),
-          Text(
-            location,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space1),
-          if (coords != null)
-            Text(
-              coords,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              ),
-            ),
-          if (distance != null) ...[
-            const SizedBox(height: BauhausDesign.space1),
-            Text(
-              'Distance to geofence: $distance',
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              ),
-            ),
-          ],
-          Text(
-            'Last seen: $lastSeen',
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 12,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildEmployeesTab(
     EmployeeTrackingState state,
-    Map<String, int> stats,
+    TerminalThemeContext t,
   ) {
+    final filteredEmployees = state.selectedFilter == null
+        ? state.data.employees
+        : state.data.employees
+              .where((e) => e.status == state.selectedFilter)
+              .toList();
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: BauhausDesign.space4),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: TerminalSectionBar(
+            title: 'Personnel Roster',
+            trailing:
+                '${filteredEmployees.length.toString().padLeft(2, '0')} SHOWN',
+          ),
+        ),
         EmployeeFilterChips(
           selectedFilter: state.selectedFilter,
           onFilterChanged: (filter) {
@@ -790,83 +782,100 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
           },
           statusCounts: ref.watch(employeeStatusCountsProvider),
         ),
-        const SizedBox(height: BauhausDesign.space4),
-        Expanded(child: _buildEmployeesList(state)),
+        const SizedBox(height: 12),
+        Expanded(
+          child: filteredEmployees.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: _buildCompactEmptyPanel(
+                      title: 'NO EMPLOYEES FOUND',
+                      subtitle:
+                          'Try another status filter or refresh telemetry.',
+                      t: t,
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: filteredEmployees.length,
+                  itemBuilder: (context, index) {
+                    final employee = filteredEmployees[index];
+                    return EmployeeStatusCard(
+                      employee: employee,
+                      onTap: () => _showEmployeeDetails(employee),
+                    );
+                  },
+                ),
+        ),
       ],
     );
   }
 
-  Widget _buildShiftsTab(EmployeeTrackingState state) {
+  Widget _buildShiftsTab(EmployeeTrackingState state, TerminalThemeContext t) {
     if (state.data.shifts.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space4),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
+          padding: const EdgeInsets.all(14),
+          child: TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            stripeColor: t.lime,
+            padding: const EdgeInsets.all(18),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 72,
-                  height: 72,
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    ),
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 1),
                   ),
-                  child: Icon(
-                    Icons.schedule,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    size: 30,
-                  ),
+                  child: Icon(Icons.schedule, color: t.lime, size: 24),
                 ),
-                const SizedBox(height: BauhausDesign.space3),
+                const SizedBox(height: 12),
                 Text(
                   'NO SHIFTS SCHEDULED',
-                  style: TerminalTheme.textTheme(
-                    context,
-                  ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
                   textAlign: TextAlign.center,
+                  style: t.display(
+                    size: 16,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.5,
+                  ),
                 ),
-                const SizedBox(height: BauhausDesign.space1),
+                const SizedBox(height: 6),
                 Text(
                   'Assign employees to shifts to see live coverage and activity.',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
                   textAlign: TextAlign.center,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.4,
+                  ),
                 ),
-                const SizedBox(height: BauhausDesign.space3),
-                Wrap(
-                  spacing: BauhausDesign.space3,
-                  runSpacing: BauhausDesign.space3,
-                  alignment: WrapAlignment.center,
+                const SizedBox(height: 14),
+                Row(
                   children: [
-                    BauhausActionButton(
-                      text: 'CREATE SHIFT',
-                      onPressed: _navigateToAssignTab,
-                      backgroundColor: TerminalTheme.primary,
-                      textColor: Theme.of(context).colorScheme.onPrimary,
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: 'CREATE SHIFT',
+                        onPressed: _navigateToAssignTab,
+                        height: 44,
+                      ),
                     ),
-                    BauhausActionButton(
-                      text: 'REFRESH',
-                      onPressed: _refreshData,
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.inverseSurface,
-                      textColor: Theme.of(context).colorScheme.onInverseSurface,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: 'REFRESH',
+                        outlined: true,
+                        onPressed: _refreshData,
+                        height: 44,
+                      ),
                     ),
                   ],
                 ),
@@ -877,245 +886,230 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
       );
     }
 
-    return SingleChildScrollView(
+    return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+      itemCount: state.data.shifts.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: TerminalSectionBar(
+              title: 'Shift Schedule',
+              trailing:
+                  '${state.data.shifts.length.toString().padLeft(2, '0')} TOTAL',
+            ),
+          );
+        }
+        return _buildShiftCard(state.data.shifts[index - 1], t);
+      },
+    );
+  }
+
+  Widget _buildShiftCard(ShiftDetail shift, TerminalThemeContext t) {
+    final (accent, badgeLabel) = switch (shift.status) {
+      ShiftStatus.scheduled => (t.cobalt, 'SCHEDULED'),
+      ShiftStatus.inProgress => (t.lime, 'IN PROGRESS'),
+      ShiftStatus.completed => (t.muted, 'COMPLETED'),
+      ShiftStatus.cancelled => (t.error, 'CANCELLED'),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TerminalPanel(
+        color: t.card,
+        borderColor: t.line,
+        stripeColor: accent,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    shift.title.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.display(
+                      size: 15,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.panel,
+                    border: Border.all(color: accent, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(width: 6, height: 6, color: accent),
+                      const SizedBox(width: 5),
+                      Text(
+                        badgeLabel,
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _safeDisplayName(shift.employeeName),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.display(
+                size: 13.5,
+                weight: FontWeight.w700,
+                color: t.text,
+              ),
+            ),
+            if (shift.clientName != null && shift.clientName!.trim().isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                  'CLIENT: ${shift.clientName!.trim().toUpperCase()}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.only(top: 8),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: t.line, width: 1)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.access_time, size: 14, color: t.muted),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${_formatTime(shift.startTime)} - ${_formatTime(shift.endTime)}',
+                    style: t
+                        .mono(size: 11, weight: FontWeight.w700, color: t.text)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                  if (shift.location != null &&
+                      shift.location!.trim().isNotEmpty) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        shift.location!.trim().toUpperCase(),
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w600,
+                          color: t.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactEmptyPanel({
+    required String title,
+    required String subtitle,
+    String? actionLabel,
+    VoidCallback? onAction,
+    required TerminalThemeContext t,
+  }) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      stripeColor: t.lime,
+      padding: const EdgeInsets.all(16),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: BauhausDesign.space4),
-          ...state.data.shifts.map((shift) => _buildShiftCard(shift)),
-          const SizedBox(height: BauhausDesign.space8),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: t.display(
+              size: 14.5,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.4,
+            ),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 12),
+            TerminalActionButton(
+              label: actionLabel,
+              outlined: true,
+              height: 40,
+              onPressed: onAction,
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildEmployeesList(EmployeeTrackingState state) {
-    final filteredEmployees = state.selectedFilter == null
-        ? state.data.employees
-        : state.data.employees
-              .where((e) => e.status == state.selectedFilter)
-              .toList();
-
-    if (filteredEmployees.isEmpty) {
-      return _buildEmptyState('No employees found');
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space4,
-        vertical: BauhausDesign.space2,
-      ),
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: filteredEmployees.length,
-      itemBuilder: (context, index) {
-        final employee = filteredEmployees[index];
-        return EmployeeStatusCard(
-              employee: employee,
-              onTap: () => _showEmployeeDetails(employee),
-            )
-            .animate(delay: Duration(milliseconds: index * 100))
-            .fadeIn(duration: 400.ms)
-            .slideX(begin: 0.2, end: 0);
-      },
-    );
-  }
-
-  Widget _buildRecentActivitySection(EmployeeTrackingState state) {
-    final recentEmployees = state.data.employees.where((e) {
-      return e.lastSeen != null;
-    }).toList()..sort((a, b) => b.lastSeen!.compareTo(a.lastSeen!));
-
-    if (recentEmployees.isNotEmpty) {}
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('04', 'RECENT ACTIVITY'),
-        const SizedBox(height: BauhausDesign.space4),
-        if (recentEmployees.isNotEmpty)
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space4),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Column(
-              children: recentEmployees
-                  .take(3)
-                  .map(
-                    (employee) => EmployeeStatusCard(
-                      employee: employee,
-                      onTap: () => _showEmployeeDetails(employee),
-                      showDetails: false,
-                    ),
-                  )
-                  .toList(),
-            ),
-          )
-        else
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Container(
-              decoration: const BoxDecoration(
-                border: Border(
-                  left: BorderSide(color: TerminalTheme.primary, width: 6),
-                ),
-              ),
-              padding: const EdgeInsets.all(BauhausDesign.space4),
-              child: Column(
-                children: [
-                  const SizedBox(height: BauhausDesign.space1),
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainer,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.inbox,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space3),
-                  Text(
-                    'QUEUE EMPTY',
-                    style: TerminalTheme.textTheme(
-                      context,
-                    ).headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: BauhausDesign.space1),
-                  Text(
-                    'Synchronizing modules — check in will be logged once data pipelines are online.',
-                    textAlign: TextAlign.center,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space3),
-                  BauhausActionButton(
-                    text: 'FORCE SYNC',
-                    onPressed: _refreshData,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.inverseSurface,
-                    textColor: Theme.of(context).colorScheme.onInverseSurface,
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildQuickActionsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('03', 'ACTIONS'),
-        const SizedBox(height: BauhausDesign.space4),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isNarrow = constraints.maxWidth < 360;
-            final tileWidth = isNarrow
-                ? constraints.maxWidth
-                : (constraints.maxWidth - BauhausDesign.space4) / 2;
-
-            return Wrap(
-              spacing: BauhausDesign.space4,
-              runSpacing: BauhausDesign.space4,
-              children: [
-                _buildActionTile(
-                  width: tileWidth,
-                  title: 'ENROLL\nPERSONNEL',
-                  icon: Icons.person_add,
-                  color: TerminalTheme.primary,
-                  textColor: Theme.of(context).colorScheme.onPrimary,
-                  onTap: () => debugPrint('Enroll Personnel tapped'),
-                ),
-                _buildActionTile(
-                  width: tileWidth,
-                  title: 'DEPLOY\nSHIFT',
-                  icon: Icons.schedule,
-                  color: TerminalTheme.accent,
-                  // Safety orange carries dark ink in both modes (DESIGN.md
-                  // on-tertiary); white here failed the 3.6 contrast floor.
-                  textColor: TerminalTheme.bg,
-                  onTap: () => debugPrint('Deploy Shift tapped'),
-                ),
-                _buildActionTile(
-                  width: tileWidth,
-                  title: 'ARCHIVE\nREPORT',
-                  icon: Icons.archive,
-                  color: Theme.of(context).colorScheme.surface,
-                  textColor: Theme.of(context).colorScheme.onSurface,
-                  onTap: _exportReport,
-                ),
-                _buildActionTile(
-                  width: tileWidth,
-                  title: 'CONFIG\nSYSTEM',
-                  icon: Icons.settings,
-                  color: Theme.of(context).colorScheme.inverseSurface,
-                  textColor: Theme.of(context).colorScheme.onInverseSurface,
-                  onTap: () => debugPrint('Config tapped'),
-                ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionTile({
-    required double width,
-    required String title,
-    required IconData icon,
-    required Color color,
-    required Color textColor,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        decoration: BoxDecoration(
-          color: color,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-          boxShadow: const [],
-        ),
+  Widget _buildLoadingState(TerminalThemeContext t) {
+    return Center(
+      child: TerminalPanel(
+        color: t.panel,
+        borderColor: t.line,
+        padding: const EdgeInsets.all(20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: textColor, size: 22),
-            const SizedBox(height: BauhausDesign.space3),
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5, color: t.lime),
+            ),
+            const SizedBox(height: 12),
             Text(
-              title,
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: textColor,
-                fontWeight: FontWeight.w800,
-                height: 1.1,
+              'LOADING TELEMETRY DATA...',
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                color: t.muted,
+                letterSpacing: 0.8,
               ),
             ),
           ],
@@ -1124,173 +1118,26 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
     );
   }
 
-  Widget _buildShiftCard(ShiftDetail shift) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space4,
-        vertical: BauhausDesign.space2,
-      ),
-      child: BauhausCard(
+  Widget _buildErrorState(String error, TerminalThemeContext t) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    shift.title,
-                    style: TerminalTheme.textTheme(context).titleLarge,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space2),
-                _buildShiftStatusBadge(shift.status),
-              ],
+            TerminalNoticeBanner(
+              message: error,
+              isError: true,
+              label: 'SYNC ERR',
             ),
-            const SizedBox(height: BauhausDesign.space2),
-            Text(
-              shift.employeeName,
-              style: TerminalTheme.textTheme(context).bodyMedium,
-            ),
-            if (shift.clientName != null) ...[
-              const SizedBox(height: BauhausDesign.space1),
-              Text(
-                'Client: ${shift.clientName}',
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-            const SizedBox(height: BauhausDesign.space2),
-            Row(
-              children: [
-                Icon(
-                  Icons.access_time,
-                  size: 16,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: BauhausDesign.space1),
-                Text(
-                  '${_formatTime(shift.startTime)} - ${_formatTime(shift.endTime)}',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                      ),
-                ),
-              ],
+            const SizedBox(height: 12),
+            TerminalActionButton(
+              label: 'RETRY SYNC',
+              icon: Icons.refresh,
+              onPressed: _refreshData,
             ),
           ],
         ),
-      ),
-    ).animate().fadeIn(duration: 300.ms).slideX(begin: 0.2, end: 0);
-  }
-
-  Widget _buildShiftStatusBadge(ShiftStatus status) {
-    Color color;
-    String text;
-
-    switch (status) {
-      case ShiftStatus.scheduled:
-        color = TerminalTheme.info;
-        text = 'Scheduled';
-        break;
-      case ShiftStatus.inProgress:
-        color = TerminalTheme.success;
-        text = 'In Progress';
-        break;
-      case ShiftStatus.completed:
-        color = Theme.of(context).colorScheme.onSurfaceVariant;
-        text = 'Completed';
-        break;
-      case ShiftStatus.cancelled:
-        color = TerminalTheme.error;
-        text = 'Cancelled';
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space2,
-        vertical: BauhausDesign.space1,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Text(
-        text,
-        style: TerminalTheme.textTheme(
-          context,
-        ).labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurface),
-      ),
-    );
-  }
-
-  Color _statusColor(WorkStatus status) {
-    switch (status) {
-      case WorkStatus.active:
-        return TerminalTheme.success;
-      case WorkStatus.onBreak:
-        return TerminalTheme.warning;
-      case WorkStatus.offline:
-      case WorkStatus.clockedOut:
-        return Theme.of(context).colorScheme.onSurfaceVariant;
-    }
-  }
-
-  String _statusLabel(WorkStatus status) {
-    switch (status) {
-      case WorkStatus.active:
-        return 'ACTIVE';
-      case WorkStatus.onBreak:
-        return 'ON BREAK';
-      case WorkStatus.offline:
-        return 'OFFLINE';
-      case WorkStatus.clockedOut:
-        return 'CLOCKED OUT';
-    }
-  }
-
-  String _formatLastSeen(DateTime? lastSeen) {
-    if (lastSeen == null) return 'No check-in';
-    final now = DateTime.now();
-    final diff = now.difference(lastSeen);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
-
-  String? _formatCoordinates(EmployeeStatus employee) {
-    final lat = employee.liveLatitude;
-    final lng = employee.liveLongitude;
-    if (lat == null || lng == null) return null;
-    return 'LAT ${lat.toStringAsFixed(4)} • LNG ${lng.toStringAsFixed(4)}';
-  }
-
-  Widget _buildLoadingState() {
-    return const Center(
-      child: BauhausLoadingState(message: 'Loading employee data...'),
-    ).animate().fadeIn(duration: 500.ms);
-  }
-
-  Widget _buildErrorState(String error) {
-    return Center(
-      child: BauhausErrorState(message: error, onRetry: _refreshData),
-    ).animate().fadeIn(duration: 500.ms);
-  }
-
-  Widget _buildEmptyState(String message) {
-    return Center(
-      child: BauhausEmptyState(
-        title: 'No Data',
-        subtitle: message,
-        icon: Icons.people_outline,
       ),
     );
   }
@@ -1300,113 +1147,193 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => _buildEmployeeDetailsBottomSheet(employee),
-    );
-  }
+      builder: (sheetContext) {
+        final t = TerminalTheme.forContext(sheetContext);
+        final shifts = ref
+            .read(employeeTrackingViewModelProvider.notifier)
+            .getEmployeeShifts(employee.id);
+        final coords = _formatCoordinates(employee);
+        final lastSeen = _formatLastSeen(
+          employee.liveUpdatedAt ?? employee.lastSeen,
+        );
 
-  Widget _buildEmployeeDetailsBottomSheet(EmployeeStatus employee) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.7,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(BauhausDesign.radiusLg),
-          topRight: Radius.circular(BauhausDesign.radiusLg),
-        ),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.symmetric(vertical: BauhausDesign.space2),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+        return Container(
+          height: MediaQuery.of(sheetContext).size.height * 0.72,
+          decoration: BoxDecoration(
+            color: t.bg,
+            borderRadius: BorderRadius.zero,
+            border: Border.all(color: t.line, width: 2),
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(BauhausDesign.space4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  EmployeeStatusCard(employee: employee, showDetails: true),
-                  const SizedBox(height: BauhausDesign.space6),
-                  Text(
-                    'Recent Shifts',
-                    style: TerminalTheme.textTheme(context).headlineMedium,
-                  ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  // Add shifts for this employee
-                  ...ref
-                      .read(employeeTrackingViewModelProvider.notifier)
-                      .getEmployeeShifts(employee.id)
-                      .map((shift) => _buildShiftCard(shift)),
-                ],
+          child: Column(
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: t.panel,
+                  border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
+                ),
+                child: Row(
+                  children: [
+                    Container(width: 4, height: 16, color: t.lime),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _safeDisplayName(employee.name).toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 15,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close, color: t.text, size: 20),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      EmployeeStatusCard(employee: employee, showDetails: true),
+                      const SizedBox(height: 12),
+                      TerminalPanel(
+                        color: t.panel,
+                        borderColor: t.line,
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'LAST SEEN: ${lastSeen.toUpperCase()}',
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w700,
+                                color: t.muted,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                            if (coords != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                coords,
+                                style: t
+                                    .mono(
+                                      size: 10.5,
+                                      weight: FontWeight.w700,
+                                      color: t.lime,
+                                      letterSpacing: 0.5,
+                                    )
+                                    .copyWith(
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TerminalSectionBar(
+                        title: 'Recent Shifts',
+                        trailing:
+                            '${shifts.length.toString().padLeft(2, '0')} ITEMS',
+                      ),
+                      const SizedBox(height: 10),
+                      if (shifts.isEmpty)
+                        _buildCompactEmptyPanel(
+                          title: 'NO SHIFTS LOGGED',
+                          subtitle: 'No shifts are linked to this worker yet.',
+                          t: t,
+                        )
+                      else
+                        ...shifts.map((shift) => _buildShiftCard(shift, t)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ).animate().slideY(begin: 1, end: 0, duration: 300.ms);
+        );
+      },
+    );
   }
 
   void _showFilterBottomSheet() {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(BauhausDesign.radiusLg),
-            topRight: Radius.circular(BauhausDesign.radiusLg),
+      builder: (sheetContext) {
+        final t = TerminalTheme.forContext(sheetContext);
+        return Container(
+          padding: EdgeInsets.fromLTRB(
+            14,
+            14,
+            14,
+            18 + MediaQuery.of(sheetContext).padding.bottom,
           ),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
+          decoration: BoxDecoration(
+            color: t.panel,
+            borderRadius: BorderRadius.zero,
+            border: Border.all(color: t.line, width: 2),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Filter Options',
-              style: TerminalTheme.textTheme(context).headlineMedium,
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            EmployeeFilterChips(
-              selectedFilter: ref
-                  .read(employeeTrackingViewModelProvider)
-                  .value
-                  ?.selectedFilter,
-              onFilterChanged: (filter) {
-                ref
-                    .read(employeeTrackingViewModelProvider.notifier)
-                    .setEmployeeFilter(filter);
-                Navigator.pop(context);
-              },
-              statusCounts: ref.read(employeeStatusCountsProvider),
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-          ],
-        ),
-      ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const TerminalSectionBar(title: 'Filter Options'),
+              const SizedBox(height: 12),
+              EmployeeFilterChips(
+                selectedFilter: ref
+                    .read(employeeTrackingViewModelProvider)
+                    .value
+                    ?.selectedFilter,
+                onFilterChanged: (filter) {
+                  ref
+                      .read(employeeTrackingViewModelProvider.notifier)
+                      .setEmployeeFilter(filter);
+                  Navigator.pop(sheetContext);
+                },
+                statusCounts: ref.read(employeeStatusCountsProvider),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
   void _exportReport() {
-    // Implement export functionality
+    final t = TerminalTheme.forContext(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context)!.exportComingSoon),
-        backgroundColor: TerminalTheme.info,
+        content: Text(
+          AppLocalizations.of(context)!.exportComingSoon.toUpperCase(),
+          style: t.mono(
+            size: 11,
+            weight: FontWeight.w800,
+            color: t.text,
+            letterSpacing: 0.6,
+          ),
+        ),
+        backgroundColor: t.panel,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.cobalt, width: 1.5),
+        ),
       ),
     );
   }
@@ -1437,8 +1364,179 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
     );
   }
 
+  String _safeDisplayName(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed.contains('@')) return 'Employee';
+    return trimmed;
+  }
+
+  String _initialsOf(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    if (parts.isEmpty) return '??';
+    return parts.first
+        .substring(0, parts.first.length >= 2 ? 2 : 1)
+        .toUpperCase();
+  }
+
+  String _workerSiteLabel(EmployeeStatus employee) {
+    if (employee.liveClientName != null &&
+        employee.liveClientName!.trim().isNotEmpty) {
+      return employee.liveClientName!.trim();
+    }
+    if (employee.currentLocation != null &&
+        employee.currentLocation!.trim().isNotEmpty) {
+      return employee.currentLocation!.trim();
+    }
+    return 'LOCATION PENDING';
+  }
+
+  String _formatHoursTelemetry(double hours) {
+    final safeHours = hours < 0 ? 0.0 : hours;
+    final totalMinutes = (safeHours * 60).round();
+    final hh = (totalMinutes ~/ 60).toString().padLeft(2, '0');
+    final mm = (totalMinutes % 60).toString().padLeft(2, '0');
+    return '$hh:$mm HRS';
+  }
+
+  String _formatLastSeen(DateTime? lastSeen) {
+    if (lastSeen == null) return 'No check-in';
+    final now = DateTime.now();
+    final diff = now.difference(lastSeen);
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return '${diff.inHours}h ago';
+    return '${diff.inDays}d ago';
+  }
+
+  String? _formatCoordinates(EmployeeStatus employee) {
+    final lat = employee.liveLatitude;
+    final lng = employee.liveLongitude;
+    if (lat == null || lng == null) return null;
+    return 'LAT ${lat.toStringAsFixed(4)} • LNG ${lng.toStringAsFixed(4)}';
+  }
+
   String _formatTime(DateTime dateTime) {
     return '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _TrackingKpiTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color accent;
+  final Color valueColor;
+  final TerminalThemeContext t;
+
+  const _TrackingKpiTile({
+    required this.label,
+    required this.value,
+    required this.accent,
+    required this.valueColor,
+    required this.t,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(height: 3, width: double.infinity, color: accent),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  value,
+                  style: t
+                      .mono(
+                        size: 24,
+                        weight: FontWeight.w800,
+                        color: valueColor,
+                      )
+                      .copyWith(
+                        height: 1.0,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TacticalGridPainter extends CustomPainter {
+  final Color gridColor;
+  final Color axisColor;
+
+  _TacticalGridPainter({required this.gridColor, required this.axisColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1;
+    final axisPaint = Paint()
+      ..color = axisColor
+      ..strokeWidth = 1;
+
+    const step = 24.0;
+    for (double x = step; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+    for (double y = step; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    canvas.drawLine(
+      Offset(0, size.height * 0.5),
+      Offset(size.width, size.height * 0.5),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.33, 0),
+      Offset(size.width * 0.33, size.height),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.75, 0),
+      Offset(size.width * 0.75, size.height),
+      axisPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _TacticalGridPainter oldDelegate) {
+    return oldDelegate.gridColor != gridColor ||
+        oldDelegate.axisColor != axisColor;
   }
 }
 
@@ -1475,22 +1573,13 @@ class _LiveZoneMapState extends State<_LiveZoneMap> {
     }
 
     final center = _computeCenter();
+    final t = TerminalTheme.forContext(context);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-          boxShadow: const [],
-        ),
-        child: defaultTargetPlatform == TargetPlatform.iOS
-            ? _buildAppleMap(center)
-            : _buildGoogleMap(center),
-      ),
+    return DecoratedBox(
+      decoration: BoxDecoration(color: t.bg),
+      child: defaultTargetPlatform == TargetPlatform.iOS
+          ? _buildAppleMap(center)
+          : _buildGoogleMap(center),
     );
   }
 
@@ -1499,7 +1588,9 @@ class _LiveZoneMapState extends State<_LiveZoneMap> {
         .where((e) => e.liveLatitude != null && e.liveLongitude != null)
         .map(
           (employee) => google_maps.Marker(
-            markerId: google_maps.MarkerId(employee.email),
+            markerId: google_maps.MarkerId(
+              employee.id.isNotEmpty ? employee.id : employee.name,
+            ),
             position: google_maps.LatLng(
               employee.liveLatitude!,
               employee.liveLongitude!,
@@ -1535,7 +1626,9 @@ class _LiveZoneMapState extends State<_LiveZoneMap> {
         .where((e) => e.liveLatitude != null && e.liveLongitude != null)
         .map(
           (employee) => apple_maps.Annotation(
-            annotationId: apple_maps.AnnotationId(employee.email),
+            annotationId: apple_maps.AnnotationId(
+              employee.id.isNotEmpty ? employee.id : employee.name,
+            ),
             position: apple_maps.LatLng(
               employee.liveLatitude!,
               employee.liveLongitude!,

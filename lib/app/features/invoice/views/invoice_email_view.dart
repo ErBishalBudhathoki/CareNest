@@ -1,16 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:carenest/backend/api_method.dart';
-
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/admin/providers/invoicing_email_setup_provider.dart';
-import 'add_update_invoice_email_view.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
+import 'add_update_invoice_email_view.dart';
 
 class InvoicingEmailView extends ConsumerStatefulWidget {
   final String email;
@@ -30,7 +28,6 @@ class InvoicingEmailView extends ConsumerStatefulWidget {
 class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
   var initialData = {};
   late final ApiMethod apiMethod;
-  final passwordVisibleNotifier = ValueNotifier<bool>(true);
   late Future<Object> _detailsFuture;
 
   @override
@@ -63,7 +60,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
       } else {
         initialData = response;
       }
-      debugPrint("initialData $initialData");
+      debugPrint('initialData $initialData');
       return initialData;
     } catch (e) {
       debugPrint('getInvoicingEmailDetails Error: $e');
@@ -71,476 +68,571 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
     }
   }
 
+  Future<void> _openUpdateForm(String organisationName) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddUpdateInvoicingEmailView(
+          widget.email,
+          widget.genKey,
+          organisationName,
+        ),
+      ),
+    );
+    _refreshDetails();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     debugPrint('InvoicingEmailView key: ${widget.genKey}');
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'INVOICING EMAIL',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'INVOICING EMAIL',
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Center(
+              heightFactor: 1,
+              child: Text(
+                'SMTP',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w800,
+                  color: t.onPrimary,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        ],
       ),
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(24.0),
-        child: FutureBuilder(
-          future: _detailsFuture,
-          builder: (BuildContext context, AsyncSnapshot<Object> snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return _buildLoadingState();
-            }
-            if (snapshot.hasError) {
-              return _buildErrorState(
-                'Error fetching data: ${snapshot.error}',
-                widget.organisationName ?? 'Organization',
-              );
-            }
-            if (snapshot.hasData) {
-              Map<String, dynamic> data = snapshot.data as Map<String, dynamic>;
-              if (data['message'] == 'Encryption key not found') {
-                debugPrint('One ${{widget.genKey}}');
-                if (widget.genKey == "update" || widget.genKey == "error") {
-                  debugPrint('Two');
-                  return _buildErrorState(
-                    'Error fetching encryption key',
-                    widget.organisationName ?? 'Organization',
-                  );
-                } else {
-                  debugPrint('Three');
-                  return _buildEmailDetailsFound(data);
-                }
-              } else if (data['message'] ==
-                  'No invoicing email details found') {
-                debugPrint('4');
-                return _buildNoDataState(
-                  data['message'],
-                  data['organisationName'] ?? 'Organization',
-                );
-              } else if (data['message'] == 'Invoicing email details found') {
-                debugPrint('5');
-                return _buildEmailDetailsFound(data);
-              } else {
-                debugPrint('6');
-                return _buildNoDataState(
-                  "No data found",
-                  data['organisationName'] ?? 'Organization',
-                );
-              }
-            }
-            debugPrint('7');
-            return _buildNoDataState(
-              "No data found",
+      body: FutureBuilder(
+        future: _detailsFuture,
+        builder: (BuildContext context, AsyncSnapshot<Object> snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return _buildLoadingState(t);
+          }
+          if (snapshot.hasError) {
+            return _buildErrorState(
+              t,
+              'Error fetching data: ${snapshot.error}',
               widget.organisationName ?? 'Organization',
             );
-          },
-        ),
+          }
+          if (snapshot.hasData) {
+            final data = snapshot.data as Map<String, dynamic>;
+            if (data['message'] == 'Encryption key not found') {
+              if (widget.genKey == 'update' || widget.genKey == 'error') {
+                return _buildErrorState(
+                  t,
+                  'Error fetching encryption key',
+                  widget.organisationName ?? 'Organization',
+                );
+              } else {
+                return _buildEmailDetailsFound(t, data);
+              }
+            } else if (data['message'] == 'No invoicing email details found') {
+              return _buildNoDataState(
+                t,
+                data['message'].toString(),
+                (data['organisationName'] ??
+                        widget.organisationName ??
+                        'Organization')
+                    .toString(),
+              );
+            } else if (data['message'] == 'Invoicing email details found') {
+              return _buildEmailDetailsFound(t, data);
+            } else {
+              return _buildNoDataState(
+                t,
+                'No data found',
+                (data['organisationName'] ??
+                        widget.organisationName ??
+                        'Organization')
+                    .toString(),
+              );
+            }
+          }
+          return _buildNoDataState(
+            t,
+            'No data found',
+            widget.organisationName ?? 'Organization',
+          );
+        },
       ),
     );
   }
 
-  Widget _buildLoadingState() {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space8),
-        decoration: _panelDecoration(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
-              strokeWidth: 4,
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            Text(
-              'LOADING DETAILS...',
-              style: TerminalTheme.textTheme(context).labelLarge,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildErrorState(String errorMessage, String organisationName) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        decoration: _panelDecoration(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space4),
-              decoration: BoxDecoration(
-                color: TerminalTheme.error,
-                borderRadius: BorderRadius.zero,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 2,
+  Widget _buildLoadingState(TerminalThemeContext t) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: TerminalPanel(
+          color: t.card,
+          borderColor: t.line,
+          borderWidth: 1.5,
+          stripeColor: t.lime,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(t.lime),
+                  strokeWidth: 3,
                 ),
               ),
-              child: Image.asset(
-                'assets/icons/3D Icons/3dicons-flash-dynamic-color.png',
-                width: 48,
-                height: 48,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            Text(
-              'ERROR',
-              style: TerminalTheme.textTheme(
-                context,
-              ).headlineLarge!.copyWith(color: TerminalTheme.error),
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            Text(
-              errorMessage.toUpperCase(),
-              style: TerminalTheme.textTheme(context).bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: BauhausDesign.space6),
-            _buildModernAddButton(organisationName),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNoDataState(String message, String organisationName) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        decoration: _panelDecoration(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(BauhausDesign.space4),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.zero,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 2,
+              const SizedBox(height: 14),
+              Text(
+                'LOADING DETAILS...',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 1.0,
                 ),
               ),
-              child: Image.asset(
-                'assets/icons/3D Icons/3dicons-mail-dynamic-color.png',
-                width: 48,
-                height: 48,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            Text(
-              'NO CONFIGURATION',
-              style: TerminalTheme.textTheme(context).headlineLarge,
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            Text(
-              message,
-              style: TerminalTheme.textTheme(context).bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: BauhausDesign.space6),
-            _buildModernAddButton(organisationName),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModernAddButton(String organisationName, {String label = 'ADD EMAIL DETAILS'}) {
-    return SizedBox(
-      width: double.infinity,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () async {
-            await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => AddUpdateInvoicingEmailView(
-                  widget.email,
-                  widget.genKey,
-                  organisationName,
-                ),
-              ),
-            );
-            _refreshDetails();
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space6,
-              vertical: BauhausDesign.space3,
-            ),
-            decoration: BoxDecoration(
-              color: TerminalTheme.primary,
-              borderRadius: BorderRadius.zero,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 2,
-              ),
-              boxShadow: const [],
-            ),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.surface,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.4,
-              ),
-            ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildEmailDetailsFound(Map<String, dynamic> data) {
+  Widget _buildErrorState(
+    TerminalThemeContext t,
+    String errorMessage,
+    String organisationName,
+  ) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: TerminalPanel(
+        color: t.panel,
+        borderColor: t.error,
+        borderWidth: 1.5,
+        stripeColor: t.error,
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.error.withValues(alpha: t.isLight ? 0.12 : 0.18),
+                    border: Border.all(color: t.error, width: 1.5),
+                  ),
+                  child: Icon(Icons.error_outline, color: t.error, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TerminalStatusChip(
+                        label: 'SMTP ERROR',
+                        color: t.error,
+                        filled: true,
+                        fontSize: 9.5,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'CONFIGURATION FAULT',
+                        style: t.display(
+                          size: 16,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 14),
+            Text(
+              errorMessage,
+              style: t.mono(
+                size: 11.5,
+                weight: FontWeight.w600,
+                color: t.muted,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 18),
+            TerminalActionButton(
+              label: 'ADD EMAIL DETAILS',
+              icon: Icons.add_box_outlined,
+              background: t.lime,
+              foreground: terminalInkOn(t.lime),
+              onPressed: () => _openUpdateForm(organisationName),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoDataState(
+    TerminalThemeContext t,
+    String message,
+    String organisationName,
+  ) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: TerminalPanel(
+        color: t.panel,
+        borderColor: t.line,
+        borderWidth: 1.5,
+        stripeColor: t.orange,
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.orange, width: 1.5),
+                  ),
+                  child: Icon(Icons.mail_outline, color: t.orange, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TerminalStatusChip(
+                        label: 'UNCONFIGURED',
+                        color: t.orange,
+                        showLed: true,
+                        fontSize: 9.5,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'NO CONFIGURATION',
+                        style: t.display(
+                          size: 16,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 14),
+            Text(
+              message,
+              style: t.mono(
+                size: 11.5,
+                weight: FontWeight.w600,
+                color: t.muted,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 18),
+            TerminalActionButton(
+              label: 'ADD EMAIL DETAILS',
+              icon: Icons.add_box_outlined,
+              background: t.lime,
+              foreground: terminalInkOn(t.lime),
+              onPressed: () => _openUpdateForm(organisationName),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmailDetailsFound(
+    TerminalThemeContext t,
+    Map<String, dynamic> data,
+  ) {
     final details = (data['data'] is Map<String, dynamic>)
         ? data['data'] as Map<String, dynamic>
         : <String, dynamic>{};
     final businessName = (details['invoicingBusinessName'] ?? '')
         .toString()
         .trim();
-    final email = (details['email'] ?? data['email'] ?? '').toString().trim();
+    final mailboxEmail = (details['email'] ?? data['email'] ?? '')
+        .toString()
+        .trim();
     final password = (details['password'] ?? initialData['password'] ?? '')
         .toString();
+    final hasEncrypted = (details['encryptedPassword'] ?? '')
+        .toString()
+        .trim()
+        .isNotEmpty;
+    final orgArg = businessName.isNotEmpty
+        ? businessName
+        : (widget.organisationName ?? 'Organization');
 
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header Section
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space6),
-            decoration: _panelDecoration(),
-            child: Row(
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Top SMTP status banner matching Stitch2 aesthetic.
+                // Intentionally does NOT duplicate mailboxEmail so callers &
+                // tests see the configured mailbox once in the details ledger.
                 Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
                   decoration: BoxDecoration(
-                    color: TerminalTheme.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.zero,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1.5,
-                    ),
+                    color: t.primaryContainer,
+                    border: Border.all(color: t.lime, width: 1.5),
                   ),
-                  child: Image.asset(
-                    'assets/icons/3D Icons/3dicons-mail-dynamic-color.png',
-                    width: 36,
-                    height: 36,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Text(
-                        'CONFIGURATION',
-                        style: TerminalTheme.textTheme(context).labelLarge!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
+                      Container(
+                        width: 8,
+                        height: 8,
+                        color: t.onPrimaryContainer,
                       ),
-                      const SizedBox(height: BauhausDesign.space1),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          'SMTP VERIFIED',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w800,
+                            color: t.onPrimaryContainer,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ),
                       Text(
-                        'Email settings ready',
-                        style: TerminalTheme.textTheme(context).bodyMedium!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
+                        'ACTIVE',
+                        style: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w800,
+                          color: t.onPrimaryContainer,
+                          letterSpacing: 0.9,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space3,
-                    vertical: BauhausDesign.space1,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        TerminalTheme.success, // Use success green for Active
-                    borderRadius: BorderRadius.zero,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1.5,
-                    ),
-                    boxShadow: const [],
-                  ),
-                  child: Text(
-                    'ACTIVE',
-                    style: TerminalTheme.textTheme(context).labelLarge!
-                        .copyWith(
-                          color: Theme.of(context).colorScheme.onPrimary,
-                          fontSize: 12,
+                const SizedBox(height: 12),
+
+                // Sender identity & mailbox panel
+                TerminalPanel(
+                  color: t.panel,
+                  borderColor: t.line,
+                  borderWidth: 1,
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '01 // MAILBOX CONFIGURATION',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                  letterSpacing: 0.9,
+                                ),
+                              ),
+                            ),
+                            TerminalStatusChip(
+                              label: hasEncrypted ? 'ENCRYPTED' : 'READY',
+                              color: t.lime,
+                              fontSize: 9,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                            ),
+                          ],
                         ),
+                      ),
+                      Divider(color: t.line, height: 1, thickness: 1),
+                      _buildFieldRow(
+                        t,
+                        icon: Icons.business_outlined,
+                        label: 'BUSINESS NAME',
+                        value: businessName.isNotEmpty
+                            ? businessName
+                            : 'No name found',
+                      ),
+                      Divider(color: t.line, height: 1, thickness: 1),
+                      _buildFieldRow(
+                        t,
+                        icon: Icons.alternate_email,
+                        label: 'EMAIL ADDRESS',
+                        value: mailboxEmail.isNotEmpty
+                            ? mailboxEmail
+                            : 'No email found',
+                        monoValue: true,
+                      ),
+                      Divider(color: t.line, height: 1, thickness: 1),
+                      _buildFieldRow(
+                        t,
+                        icon: Icons.lock_outline,
+                        label: 'PASSWORD',
+                        value: _maskPassword(password, hasEncrypted),
+                        monoValue: true,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Operational readiness note
+                TerminalPanel(
+                  color: t.card,
+                  borderColor: t.line,
+                  borderWidth: 1,
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: t.panel,
+                          border: Border.all(color: t.line, width: 1),
+                        ),
+                        child: Icon(
+                          Icons.verified_user_outlined,
+                          color: t.lime,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'DISPATCH STATUS',
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w800,
+                                color: t.muted,
+                                letterSpacing: 0.9,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Email settings ready for outbound NDIS invoice PDFs and payment reminders.',
+                              style: t.mono(
+                                size: 11,
+                                weight: FontWeight.w500,
+                                color: t.text,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: BauhausDesign.space6),
-
-          // Email Details Section
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space6),
-            decoration: _panelDecoration(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'DETAILS',
-                  style: TerminalTheme.textTheme(context).headlineLarge!
-                      .copyWith(color: Theme.of(context).colorScheme.onSurface),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-
-                // Business Name
-                _buildDetailRow(
-                  iconWidget: Image.asset(
-                    'assets/icons/3D Icons/3dicons-setting-dynamic-color.png',
-                    width: 24,
-                    height: 24,
-                  ),
-                  label: 'BUSINESS NAME',
-                  value: businessName.isNotEmpty
-                      ? businessName
-                      : 'No name found',
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-
-                // Email Address
-                _buildDetailRow(
-                  iconWidget: Image.asset(
-                    'assets/icons/3D Icons/3dicons-mail-dynamic-color.png',
-                    width: 24,
-                    height: 24,
-                  ),
-                  label: 'EMAIL ADDRESS',
-                  value: email.isNotEmpty ? email : 'No email found',
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-
-                // Password (masked)
-                _buildDetailRow(
-                  iconWidget: Image.asset(
-                    'assets/icons/3D Icons/3dicons-lock-dynamic-color.png',
-                    width: 24,
-                    height: 24,
-                  ),
-                  label: 'PASSWORD',
-                  value: _maskPassword(password),
-                  isPassword: true,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space6),
-
-          // Action Button
-          _buildModernAddButton(
-            businessName.isNotEmpty ? businessName : 'Organization',
+        ),
+        TerminalBottomActionBar(
+          child: TerminalActionButton(
             label: 'UPDATE EMAIL DETAILS',
+            icon: Icons.edit_outlined,
+            background: t.lime,
+            foreground: terminalInkOn(t.lime),
+            onPressed: () => _openUpdateForm(orgArg),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildDetailRow({
-    IconData? icon,
-    Widget? iconWidget,
+  Widget _buildFieldRow(
+    TerminalThemeContext t, {
+    required IconData icon,
     required String label,
     required String value,
-    bool isPassword = false,
+    bool monoValue = false,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.zero,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 1.5, // Thicker border
-        ),
-        boxShadow: const [], // Subtle depth
-      ),
+    return Padding(
+      padding: const EdgeInsets.all(14),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(BauhausDesign.space2),
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.zero,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 1.5,
-              ),
+              color: t.card,
+              border: Border.all(color: t.line, width: 1),
             ),
-            child:
-                iconWidget ??
-                Icon(
-                  icon ?? Icons.help,
-                  color: TerminalTheme.secondary,
-                  size: 20,
-                ),
+            child: Icon(icon, color: t.lime, size: 18),
           ),
-          const SizedBox(width: BauhausDesign.space4),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label.toUpperCase(),
-                  style: TerminalTheme.textTheme(context).labelLarge!
-                      .copyWith(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface, // Darker text
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                      ),
+                  label,
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.9,
+                  ),
                 ),
-                const SizedBox(height: BauhausDesign.space1),
+                const SizedBox(height: 3),
                 Text(
                   value,
-                  style: TerminalTheme.textTheme(context).bodyLarge!
-                      .copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  style: monoValue
+                      ? t.mono(
+                          size: 13,
+                          weight: FontWeight.w700,
+                          color: t.text,
+                        )
+                      : t.display(
+                          size: 15,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
                 ),
               ],
             ),
@@ -550,22 +642,10 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
     );
   }
 
-  String _maskPassword(String password) {
-    if (password.trim().isEmpty) {
+  String _maskPassword(String password, bool hasEncrypted) {
+    if (password.trim().isEmpty && !hasEncrypted) {
       return 'Not available';
     }
     return '•' * 8;
-  }
-
-  BoxDecoration _panelDecoration() {
-    return BoxDecoration(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.zero,
-      border: Border.all(
-        color: Theme.of(context).colorScheme.onSurface,
-        width: 2,
-      ),
-      boxShadow: const [],
-    );
   }
 }

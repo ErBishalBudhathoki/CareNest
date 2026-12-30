@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/invoice/models/invoice_list_model.dart';
-import 'package:carenest/app/features/invoice/viewmodels/invoice_detail_viewmodel.dart';
-import 'package:carenest/app/features/invoice/services/invoice_share_service.dart';
-import 'package:carenest/app/features/documents/helpers/invoice_send_helper.dart';
+import 'package:intl/intl.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/shared/utils/pdf/pdf_viewer.dart';
-import 'package:carenest/app/features/invoice/models/invoice_model.dart';
-import 'package:carenest/app/features/invoice/views/widgets/payment_actions_widget.dart';
-import 'package:intl/intl.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:carenest/app/features/documents/helpers/invoice_send_helper.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/models/invoice_list_model.dart';
+import 'package:carenest/app/features/invoice/models/invoice_model.dart';
+import 'package:carenest/app/features/invoice/services/invoice_share_service.dart';
+import 'package:carenest/app/features/invoice/viewmodels/invoice_detail_viewmodel.dart';
+import 'package:carenest/app/features/invoice/views/widgets/payment_actions_widget.dart';
+import 'package:carenest/app/shared/utils/pdf/pdf_viewer.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 class InvoiceDetailView extends ConsumerStatefulWidget {
   final String invoiceId;
@@ -33,18 +32,28 @@ class InvoiceDetailView extends ConsumerStatefulWidget {
 }
 
 class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
-    with TickerProviderStateMixin {
-  late AnimationController _fadeController;
-  late AnimationController _slideController;
+    with SingleTickerProviderStateMixin {
+  late AnimationController _enterController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
-    _setupAnimations();
+    _enterController = AnimationController(
+      duration: TerminalTheme.hudEnter,
+      vsync: this,
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _enterController,
+      curve: TerminalTheme.hudCurve,
+    );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.04),
+      end: Offset.zero,
+    ).animate(_fadeAnimation);
+    _enterController.forward();
 
-    // Load invoice details when the view initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final notifier = ref.read(invoiceDetailViewModelProvider.notifier);
       if (widget.initialInvoiceData != null) {
@@ -61,87 +70,41 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
     });
   }
 
-  void _setupAnimations() {
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-
-    _slideController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    );
-
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
-
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-          CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
-        );
-
-    _startAnimations();
-  }
-
-  void _startAnimations() {
-    _fadeController.forward();
-    Future.delayed(const Duration(milliseconds: 200), () {
-      _slideController.forward();
-    });
-  }
-
   @override
   void dispose() {
-    _fadeController.dispose();
-    _slideController.dispose();
+    _enterController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(invoiceDetailViewModelProvider);
+    final invoice = state.invoice;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          l10n.invoiceDetailsTitle,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        surfaceTintColor: Colors.transparent, // Disable surface tint
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.invoiceDetailsTitle,
+        centerTitle: false,
         actions: [
-          if (state.invoice != null) ...[
-            BauhausIconButton(
-              icon: Icons.share_outlined,
-              onPressed: () => _shareInvoice(state.invoice!),
-              variant: BauhausActionVariant.ghost,
+          if (invoice != null) ...[
+            IconButton(
+              icon: Icon(Icons.share_outlined, color: t.onPrimary, size: 22),
+              tooltip: l10n.share,
+              onPressed: () => _shareInvoice(invoice),
             ),
-            const SizedBox(width: 8),
-            BauhausIconButton(
-              icon: Icons.delete_outline,
-              onPressed: () => _deleteInvoice(state.invoice!),
-              variant: BauhausActionVariant.danger,
-              isSmall: true,
+            IconButton(
+              icon: Icon(
+                Icons.picture_as_pdf_outlined,
+                color: t.onPrimary,
+                size: 22,
+              ),
+              tooltip: l10n.viewInvoiceButton,
+              onPressed: () => _viewInvoice(invoice),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 4),
           ],
         ],
       ),
@@ -149,14 +112,58 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         opacity: _fadeAnimation,
         child: SlideTransition(
           position: _slideAnimation,
-          child: _buildBody(state),
+          child: _buildBody(state, t, l10n),
         ),
       ),
+      bottomNavigationBar: invoice == null
+          ? null
+          : TerminalBottomActionBar(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'SEND EMAIL',
+                      icon: Icons.mail_outline,
+                      outlined: true,
+                      borderColor: t.line,
+                      foreground: t.text,
+                      onPressed: () => sendInvoiceDocument(
+                        context,
+                        ref,
+                        invoice: invoice,
+                        organizationId: widget.organizationId,
+                        onSent: _reload,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TerminalActionButton(
+                      label: 'VIEW PDF',
+                      icon: Icons.picture_as_pdf_outlined,
+                      background: t.lime,
+                      foreground: terminalInkOn(t.lime),
+                      onPressed: () => _viewInvoice(invoice),
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 
-  Widget _buildBody(InvoiceDetailState state) {
-    final l10n = AppLocalizations.of(context)!;
+  void _reload() {
+    if (!mounted) return;
+    ref
+        .read(invoiceDetailViewModelProvider.notifier)
+        .loadInvoiceDetails(widget.invoiceId, widget.organizationId);
+  }
+
+  Widget _buildBody(
+    InvoiceDetailState state,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
     if (state.isLoading && state.invoice == null) {
       return Center(
         child: BauhausLoadingState(message: l10n.loadingInvoiceDetails),
@@ -167,15 +174,12 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       return BauhausErrorState(
         title: l10n.errorLoadingInvoice,
         description: state.error!,
-        onRetry: () {
-          ref
-              .read(invoiceDetailViewModelProvider.notifier)
-              .loadInvoiceDetails(widget.invoiceId, widget.organizationId);
-        },
+        onRetry: _reload,
       );
     }
 
-    if (state.invoice == null) {
+    final invoice = state.invoice;
+    if (invoice == null) {
       return BauhausEmptyState(
         title: l10n.invoiceNotFound,
         message: l10n.requestedInvoiceNotFound,
@@ -187,434 +191,642 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       onRefresh: () => ref
           .read(invoiceDetailViewModelProvider.notifier)
           .loadInvoiceDetails(widget.invoiceId, widget.organizationId),
-      color: TerminalTheme.primary,
+      color: t.lime,
+      backgroundColor: t.panel,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(BauhausDesign.space4),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (state.warning != null && state.warning!.trim().isNotEmpty) ...[
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
-                padding: const EdgeInsets.all(BauhausDesign.space3),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.warning.withValues(alpha: 0.1),
-                  border: Border.all(color: TerminalTheme.warning, width: 1.5),
+              TerminalPanel(
+                color: t.orange.withValues(alpha: t.isLight ? 0.1 : 0.14),
+                borderColor: t.orange,
+                borderWidth: 1.5,
+                stripeColor: t.orange,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
                 ),
-                child: Text(
-                  state.warning!,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TerminalStatusChip(
+                      label: 'WARN',
+                      color: t.orange,
+                      filled: true,
+                      fontSize: 9,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
                       ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        state.warning!,
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: t.text,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: 12),
             ],
-            _buildInvoiceHeader(state.invoice!),
-            const SizedBox(height: BauhausDesign.space4),
-            _buildClientInformation(state.invoice!),
-            const SizedBox(height: BauhausDesign.space4),
-            _buildInvoiceDetails(state.invoice!),
-            const SizedBox(height: BauhausDesign.space4),
-            _buildFinancialSummary(state.invoice!),
-            const SizedBox(height: BauhausDesign.space4),
-            _buildStatusInformation(state.invoice!),
-            const SizedBox(height: BauhausDesign.space4),
-            _buildPaymentActions(state.invoice!),
-            const SizedBox(height: BauhausDesign.space4),
-            _buildActionButtons(state.invoice!),
-            // Add extra padding at bottom
-            const SizedBox(height: BauhausDesign.space12),
+            _buildHeroAmountBanner(invoice, t, l10n),
+            const SizedBox(height: 12),
+            _buildParticipantAndDetailsPanel(invoice, t, l10n),
+            const SizedBox(height: 12),
+            _buildLedgerAndStatusPanel(invoice, t, l10n),
+            const SizedBox(height: 12),
+            _buildPaymentActionsSection(invoice),
+            const SizedBox(height: 12),
+            _buildSecondaryActions(invoice, t, l10n),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInvoiceHeader(InvoiceListModel invoice) {
-    final l10n = AppLocalizations.of(context)!;
-    return BauhausCard(
-      padding: EdgeInsets.zero,
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          color: BauhausDesign
-              .primary, // Use solid color instead of gradient for Bauhaus style
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    invoice.invoiceNumber,
-                    style: TerminalTheme.textTheme(context).headlineMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                    overflow: TextOverflow.ellipsis,
+  Widget _buildHeroAmountBanner(
+    InvoiceListModel invoice,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    final statusStyle = _resolveStatusStyle(invoice.status, t, l10n);
+    final dueFormatted = DateFormat(
+      'dd MMM yyyy',
+      l10n.localeName,
+    ).format(invoice.dueDate).toUpperCase();
+    final daysUntilDue = invoice.dueDate
+        .difference(invoice.issueDate)
+        .inDays
+        .abs();
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      stripeColor: statusStyle.color,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  invoice.invoiceNumber.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.9,
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space2),
-                _buildStatusChip(invoice.status),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space3),
-            Text(
-              l10n.totalAmountLabel,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.surface.withValues(alpha: 0.9),
-                fontWeight: FontWeight.w600,
               ),
-            ),
-            Text(
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: statusStyle.label,
+                color: statusStyle.color,
+                filled: true,
+                fontSize: 10,
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
               l10n.priceDisplay(
                 l10n.currencySymbol,
                 invoice.totalAmount.toStringAsFixed(2),
               ),
-              style: TerminalTheme.textTheme(context).displayMedium
-                  ?.copyWith(
-                    color: Theme.of(context).colorScheme.surface,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1,
+              style: t
+                  .mono(
+                    size: 32,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: -0.5,
+                  )
+                  .copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    height: 1.05,
                   ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusChip(String status) {
-    final scheme = Theme.of(context).colorScheme;
-    String label;
-    Color fg;
-    Color bg;
-
-    switch (status.toLowerCase()) {
-      case 'paid':
-        label = AppLocalizations.of(context)!.paid.toUpperCase();
-        fg = scheme.onPrimary;
-        bg = scheme.primary;
-        break;
-      case 'sent':
-        label = AppLocalizations.of(context)!.sent.toUpperCase();
-        fg = scheme.onSecondary;
-        bg = scheme.secondary;
-        break;
-      case 'overdue':
-        label = AppLocalizations.of(context)!.overdue.toUpperCase();
-        fg = scheme.onError;
-        bg = scheme.error;
-        break;
-      case 'pending':
-        label = AppLocalizations.of(context)!.pending.toUpperCase();
-        fg = scheme.onTertiary;
-        bg = scheme.tertiary;
-        break;
-      default:
-        label = status.toUpperCase();
-        fg = scheme.onSurfaceVariant;
-        bg = scheme.surfaceContainerHighest;
-        break;
-    }
-
-    return Container(
-      color: bg,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      child: Text(
-        label,
-        style: TerminalTheme.mono(size: 10, weight: FontWeight.w700, color: fg),
-      ),
-    );
-  }
-
-  Widget _buildClientInformation(InvoiceListModel invoice) {
-    final l10n = AppLocalizations.of(context)!;
-    return BauhausCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(
-            title: l10n.clientInformationTitle,
-            padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
           ),
-          _buildInfoRow(l10n.nameLabel, invoice.clientName),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(l10n.emailLabel, invoice.clientEmail),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInvoiceDetails(InvoiceListModel invoice) {
-    final l10n = AppLocalizations.of(context)!;
-    return BauhausCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(
-            title: l10n.invoiceDetailsTitle,
-            padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-          ),
-          _buildInfoRow(l10n.invoiceNumberLabel, invoice.invoiceNumber),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(l10n.invoiceTypeLabel, invoice.invoiceType),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(
-            l10n.issueDateLabel,
-            DateFormat.yMMMd(l10n.localeName).format(invoice.issueDate),
-          ),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(
-            l10n.dueDateLabel,
-            DateFormat.yMMMd(l10n.localeName).format(invoice.dueDate),
-          ),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(
-            l10n.createdLabel,
-            DateFormat.yMMMd(
-              l10n.localeName,
-            ).add_jm().format(invoice.createdAt),
-          ),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(
-            l10n.lastUpdatedLabel,
-            DateFormat.yMMMd(
-              l10n.localeName,
-            ).add_jm().format(invoice.updatedAt),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFinancialSummary(InvoiceListModel invoice) {
-    final l10n = AppLocalizations.of(context)!;
-    return BauhausCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(
-            title: l10n.financialSummaryTitle,
-            padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-          ),
-          _buildFinancialRow(l10n.subtotalLabel, invoice.subtotalAmount),
-          _buildFinancialRow(l10n.taxAmountLabel, invoice.taxAmount),
-          Divider(height: 24, thickness: 1),
-          _buildFinancialRow(
-            l10n.totalAmountLabel,
-            invoice.totalAmount,
-            isTotal: true,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusInformation(InvoiceListModel invoice) {
-    final l10n = AppLocalizations.of(context)!;
-    return BauhausCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(
-            title: l10n.statusInformationTitle,
-            padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-          ),
-          _buildInfoRow(l10n.invoiceStatusLabel, invoice.status),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(l10n.paymentStatusLabel, invoice.paymentStatus),
-          Divider(color: Theme.of(context).colorScheme.onSurface, thickness: 1),
-          _buildInfoRow(l10n.deliveryStatusLabel, invoice.deliveryStatus),
-          if (invoice.shareableLink != null) ...[
-            Divider(
-              color: Theme.of(context).colorScheme.onSurface,
-              thickness: 1,
+          const SizedBox(height: 12),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 8),
+          Text(
+            'DUE $dueFormatted // NET $daysUntilDue DAYS',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.8,
             ),
-            _buildInfoRow(l10n.shareableLinkLabel, l10n.availableLabel),
-          ],
-          if (invoice.pdfPath != null) ...[
-            Divider(
-              color: Theme.of(context).colorScheme.onSurface,
-              thickness: 1,
-            ),
-            _buildInfoRow(l10n.pdfDocumentLabel, l10n.availableLabel),
-          ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildPaymentActions(InvoiceListModel invoice) {
-    // Map InvoiceListModel to InvoiceModel for the widget (or update widget to accept ListModel)
-    // For now, we construct a temporary model or adapt the widget.
-    // Adapting is cleaner, but let's wrap it here.
+  Widget _buildParticipantAndDetailsPanel(
+    InvoiceListModel invoice,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    final isEmployee = invoice.invoiceType.toLowerCase() == 'employee';
+    final displayName = _safePersonName(
+      invoice.clientName,
+      isEmployee ? 'Employee' : 'Participant',
+    );
+    final issueFormatted = DateFormat(
+      'dd MMM yyyy',
+      l10n.localeName,
+    ).format(invoice.issueDate).toUpperCase();
+    final dueFormatted = DateFormat(
+      'dd MMM yyyy',
+      l10n.localeName,
+    ).format(invoice.dueDate).toUpperCase();
+    final createdFormatted = DateFormat.yMMMd(
+      l10n.localeName,
+    ).add_jm().format(invoice.createdAt);
+    final updatedFormatted = DateFormat.yMMMd(
+      l10n.localeName,
+    ).add_jm().format(invoice.updatedAt);
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '01 // ${isEmployee ? 'EMPLOYEE' : 'PARTICIPANT'} & DETAILS',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  invoice.invoiceType.toUpperCase(),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TerminalMonogramTile(
+                  name: displayName,
+                  accent: t.lime,
+                  size: 40,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        (isEmployee ? 'EMPLOYEE' : 'PARTICIPANT'),
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        displayName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.display(
+                          size: 17,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'ISSUED $issueFormatted  •  DUE $dueFormatted',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w600,
+                          color: t.muted,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (invoice.clientEmail.trim().isNotEmpty) ...[
+            Divider(color: t.line, height: 1, thickness: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: _kvRow('BILLING EMAIL', invoice.clientEmail.trim(), t),
+            ),
+          ],
+          Divider(color: t.line, height: 1, thickness: 1),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                _kvRow(
+                  l10n.invoiceNumberLabel.toUpperCase(),
+                  invoice.invoiceNumber,
+                  t,
+                ),
+                const SizedBox(height: 8),
+                _kvRow(
+                  l10n.invoiceTypeLabel.toUpperCase(),
+                  invoice.invoiceType.toUpperCase(),
+                  t,
+                ),
+                const SizedBox(height: 8),
+                _kvRow(
+                  l10n.createdLabel.toUpperCase(),
+                  createdFormatted,
+                  t,
+                ),
+                const SizedBox(height: 8),
+                _kvRow(
+                  l10n.lastUpdatedLabel.toUpperCase(),
+                  updatedFormatted,
+                  t,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLedgerAndStatusPanel(
+    InvoiceListModel invoice,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    final wfStyle = _resolveStatusStyle(invoice.status, t, l10n);
+    final payStyle = _resolveStatusStyle(invoice.paymentStatus, t, l10n);
+    final delivStyle = _resolveStatusStyle(invoice.deliveryStatus, t, l10n);
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '02 // ${l10n.financialSummaryTitle.toUpperCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Text(
+                    invoice.taxAmount > 0 ? 'GST APPLIED' : 'NDIS EXEMPT',
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w700,
+                      color: t.text,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            child: Column(
+              children: [
+                _ledgerRow(
+                  l10n.subtotalLabel.toUpperCase(),
+                  invoice.subtotalAmount,
+                  t,
+                  l10n,
+                ),
+                const SizedBox(height: 6),
+                _ledgerRow(
+                  l10n.taxAmountLabel.toUpperCase(),
+                  invoice.taxAmount,
+                  t,
+                  l10n,
+                ),
+                const SizedBox(height: 10),
+                Divider(color: t.line, height: 1, thickness: 1.5),
+                const SizedBox(height: 10),
+                _ledgerRow(
+                  l10n.totalAmountLabel.toUpperCase(),
+                  invoice.totalAmount,
+                  t,
+                  l10n,
+                  isTotal: true,
+                ),
+              ],
+            ),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.statusInformationTitle.toUpperCase(),
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _statusRow(l10n.invoiceStatusLabel, wfStyle, t),
+                const SizedBox(height: 8),
+                _statusRow(l10n.paymentStatusLabel, payStyle, t),
+                const SizedBox(height: 8),
+                _statusRow(l10n.deliveryStatusLabel, delivStyle, t),
+                if (invoice.shareableLink != null) ...[
+                  const SizedBox(height: 8),
+                  _kvRow(
+                    l10n.shareableLinkLabel.toUpperCase(),
+                    l10n.availableLabel.toUpperCase(),
+                    t,
+                    valueColor: t.lime,
+                  ),
+                ],
+                if (invoice.pdfPath != null) ...[
+                  const SizedBox(height: 8),
+                  _kvRow(
+                    l10n.pdfDocumentLabel.toUpperCase(),
+                    l10n.availableLabel.toUpperCase(),
+                    t,
+                    valueColor: t.lime,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentActionsSection(InvoiceListModel invoice) {
     final invoiceModel = InvoiceModel.empty().copyWith(
+      clientName: invoice.clientName,
       invoiceNumber: invoice.invoiceNumber,
       totalAmount: invoice.totalAmount,
       payment: invoice.payment,
+      recurrence: invoice.recurrence,
     );
 
-    return BauhausCard(
-      padding: EdgeInsets.zero, // Widget has its own padding/decoration
-      child: PaymentActionsWidget(
-        invoice: invoiceModel,
-        invoiceId: invoice.id,
-        invoiceType: invoice.invoiceType,
-      ),
+    return PaymentActionsWidget(
+      invoice: invoiceModel,
+      invoiceId: invoice.id,
+      invoiceType: invoice.invoiceType,
     );
   }
 
-  Widget _buildActionButtons(InvoiceListModel invoice) {
-    final l10n = AppLocalizations.of(context)!;
-    return BauhausCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BauhausSectionHeader(
-            title: l10n.actionsTitle,
-            padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
+  Widget _buildSecondaryActions(
+    InvoiceListModel invoice,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    return Row(
+      children: [
+        Expanded(
+          child: TerminalActionButton(
+            label: l10n.share,
+            icon: Icons.share_outlined,
+            outlined: true,
+            borderColor: t.line,
+            foreground: t.text,
+            onPressed: () => _shareInvoice(invoice),
           ),
-          SizedBox(
-            width: double.infinity,
-            child: BauhausActionButton(
-              onPressed: () => _viewInvoice(invoice),
-              icon: Icons.visibility_outlined,
-              text: l10n.viewInvoiceButton,
-              isFullWidth: true,
-            ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TerminalActionButton(
+            label: l10n.delete,
+            icon: Icons.delete_outline,
+            outlined: true,
+            borderColor: t.error,
+            foreground: t.error,
+            onPressed: () => _deleteInvoice(invoice),
           ),
-          const SizedBox(height: BauhausDesign.space3),
-          SizedBox(
-            width: double.infinity,
-            child: BauhausActionButton(
-              onPressed: () => sendInvoiceDocument(
-                context,
-                ref,
-                invoice: invoice,
-                organizationId: widget.organizationId,
-                onSent: () {
-                  if (mounted) {
-                    ref
-                        .read(invoiceDetailViewModelProvider.notifier)
-                        .loadInvoiceDetails(
-                          widget.invoiceId,
-                          widget.organizationId,
-                        );
-                  }
-                },
-              ),
-              icon: Icons.send_rounded,
-              text: 'SEND INVOICE',
-              variant: BauhausActionVariant.secondary,
-              isFullWidth: true,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          Row(
-            children: [
-              Expanded(
-                child: BauhausActionButton(
-                  onPressed: () => _shareInvoice(invoice),
-                  icon: Icons.share_outlined,
-                  text: l10n.share,
-                  variant: BauhausActionVariant.secondary,
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                child: BauhausActionButton(
-                  onPressed: () => _deleteInvoice(invoice),
-                  icon: Icons.delete_outline,
-                  text: l10n.delete,
-                  variant: BauhausActionVariant.danger,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label.toUpperCase(),
-              style: TerminalTheme.mono(
-                size: 11,
-                weight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: TerminalTheme.mono(
-                size: 12,
-                weight: FontWeight.w500,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFinancialRow(
+  Widget _kvRow(
     String label,
-    double amount, {
+    String value,
+    TerminalThemeContext t, {
+    Color? valueColor,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 124,
+          child: Text(
+            label,
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: t
+                .mono(
+                  size: 11,
+                  weight: FontWeight.w700,
+                  color: valueColor ?? t.text,
+                )
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _ledgerRow(
+    String label,
+    double amount,
+    TerminalThemeContext t,
+    AppLocalizations l10n, {
     bool isTotal = false,
   }) {
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
             label,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-              fontSize: isTotal ? 16 : 14,
-              color: isTotal
-                  ? TerminalTheme.primary
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            style: t.mono(
+              size: isTotal ? 12 : 11,
+              weight: isTotal ? FontWeight.w800 : FontWeight.w600,
+              color: isTotal ? t.text : t.muted,
+              letterSpacing: 0.7,
             ),
           ),
-          Text(
-            l10n.priceDisplay(l10n.currencySymbol, amount.toStringAsFixed(2)),
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              fontWeight: isTotal ? FontWeight.bold : FontWeight.w400,
-              fontSize: isTotal ? 16 : 14,
-              color: isTotal
-                  ? TerminalTheme.primary
-                  : Theme.of(context).colorScheme.onSurface,
+        ),
+        Text(
+          l10n.priceDisplay(l10n.currencySymbol, amount.toStringAsFixed(2)),
+          style: t
+              .mono(
+                size: isTotal ? 16 : 12,
+                weight: isTotal ? FontWeight.w800 : FontWeight.w700,
+                color: isTotal ? t.lime : t.text,
+              )
+              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+      ],
+    );
+  }
+
+  Widget _statusRow(
+    String label,
+    ({String label, Color color}) style,
+    TerminalThemeContext t,
+  ) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label.toUpperCase(),
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.6,
             ),
           ),
-        ],
+        ),
+        TerminalStatusChip(
+          label: style.label,
+          color: style.color,
+          showLed: true,
+          fontSize: 9.5,
+        ),
+      ],
+    );
+  }
+
+  ({String label, Color color}) _resolveStatusStyle(
+    String status,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    switch (status.toLowerCase()) {
+      case 'paid':
+        return (label: l10n.paid.toUpperCase(), color: t.lime);
+      case 'sent':
+        return (label: l10n.sent.toUpperCase(), color: t.cobalt);
+      case 'overdue':
+        return (label: l10n.overdue.toUpperCase(), color: t.error);
+      case 'partial':
+      case 'pending':
+        return (label: l10n.pending.toUpperCase(), color: t.orange);
+      default:
+        return (label: status.toUpperCase(), color: t.muted);
+    }
+  }
+
+  String _safePersonName(String? raw, String fallback) {
+    final trimmed = (raw ?? '').trim();
+    if (trimmed.isEmpty || trimmed.contains('@')) return fallback;
+    return trimmed;
+  }
+
+  void _showSnack(String message, Color bg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: TerminalTheme.mono(
+            size: 11.5,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
+        ),
+        backgroundColor: bg,
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -632,18 +844,13 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         ref,
         invoice: invoice,
         organizationId: widget.organizationId,
-        onSent: () {
-          if (mounted) {
-            ref
-                .read(invoiceDetailViewModelProvider.notifier)
-                .loadInvoiceDetails(widget.invoiceId, widget.organizationId);
-          }
-        },
+        onSent: _reload,
       );
       return;
     }
 
     if (shareMethod != null) {
+      final t = TerminalTheme.forContext(context);
       final invoiceService = ref.read(invoiceManagementServiceProvider);
       final shareService = InvoiceShareService(
         invoiceService,
@@ -651,14 +858,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       );
 
       final l10n = AppLocalizations.of(context)!;
-      // Show loading indicator
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.sharingInvoiceMessage(invoice.invoiceNumber)),
-          backgroundColor: TerminalTheme.primary,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      _showSnack(l10n.sharingInvoiceMessage(invoice.invoiceNumber), t.lime);
 
       final result = await shareService.shareInvoice(
         invoice: invoice,
@@ -667,54 +867,50 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
       );
 
       if (!mounted) return;
-
-      // Show loading and show result
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] ?? l10n.invoiceSharedSuccess),
-          backgroundColor: result['success'] == true
-              ? TerminalTheme.success
-              : TerminalTheme.error,
-          duration: const Duration(seconds: 3),
-        ),
+      _showSnack(
+        result['message'] ?? l10n.invoiceSharedSuccess,
+        result['success'] == true ? t.lime : t.error,
       );
     }
   }
 
   void _deleteInvoice(InvoiceListModel invoice) async {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          title: Text(
-            l10n.deleteInvoiceConfirmTitle,
-            style: TerminalTheme.textTheme(context).titleLarge,
-          ),
+      builder: (BuildContext dialogContext) {
+        return BauhausDialog(
+          tone: BauhausDialogTone.danger,
+          icon: Icons.delete_outline,
+          title: Text(l10n.deleteInvoiceConfirmTitle),
           content: Text(
             l10n.deleteInvoiceConfirmMessage(invoice.invoiceNumber),
-            style: TerminalTheme.textTheme(context).bodyMedium,
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w500,
+              color: t.text,
+              height: 1.45,
+            ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(
-                l10n.cancel,
-                style: TerminalTheme.textTheme(context).labelLarge,
-              ),
+            TerminalActionButton(
+              label: l10n.cancel,
+              outlined: true,
+              expand: false,
+              height: 40,
+              borderColor: t.line,
+              foreground: t.text,
+              onPressed: () => Navigator.of(dialogContext).pop(false),
             ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: TextButton.styleFrom(foregroundColor: TerminalTheme.error),
-              child: Text(
-                l10n.delete,
-                style: TerminalTheme.textTheme(
-                  context,
-                ).labelLarge?.copyWith(color: TerminalTheme.error),
-              ),
+            TerminalActionButton(
+              label: l10n.delete,
+              expand: false,
+              height: 40,
+              background: t.error,
+              foreground: terminalInkOn(t.error),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
             ),
           ],
         );
@@ -724,14 +920,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
     if (!mounted) return;
 
     if (confirmed == true) {
-      // Show loading indicator
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.deletingInvoiceMessage),
-          backgroundColor: TerminalTheme.error,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      _showSnack(l10n.deletingInvoiceMessage, t.error);
 
       try {
         await ref
@@ -739,75 +928,43 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
             .deleteInvoice(invoice.id, widget.organizationId);
 
         if (!mounted) return;
-
-        // Hide loading and show success
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.invoiceDeletedSuccess),
-            backgroundColor: TerminalTheme.success,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-
-        // Navigate back after successful deletion
+        _showSnack(l10n.invoiceDeletedSuccess, t.lime);
         Navigator.of(context).pop();
       } catch (e) {
-        // Hide loading and show error
+        if (!mounted) return;
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.invoiceDeleteError(e.toString())),
-            backgroundColor: TerminalTheme.error,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        _showSnack(l10n.invoiceDeleteError(e.toString()), t.error);
       }
     }
   }
 
   void _viewInvoice(InvoiceListModel invoice) async {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     try {
-      // Show loading indicator
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.loadingInvoiceMessage(invoice.invoiceNumber)),
-          backgroundColor: TerminalTheme.primary,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+      _showSnack(l10n.loadingInvoiceMessage(invoice.invoiceNumber), t.lime);
 
-      // Use the invoice share service to check for existing PDF or regenerate
       final invoiceService = ref.read(invoiceManagementServiceProvider);
       final shareService = InvoiceShareService(
         invoiceService,
         apiMethod: ref.read(app_providers.apiMethodProvider),
       );
 
-      // Generate PDF for viewing (this now checks for existing files first)
       final result = await shareService.generatePdfForViewing(
         invoice,
         widget.organizationId,
       );
 
       if (!mounted) return;
-
-      // Hide loading
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
       if (result['success'] == true && result['pdfPath'] != null) {
-        // Show appropriate message based on whether PDF was found locally or regenerated
         final wasRegenerated = result['regenerated'] == true;
         if (wasRegenerated) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.pdfRegeneratedMessage(invoice.invoiceNumber)),
-              backgroundColor: TerminalTheme.warning,
-              duration: const Duration(seconds: 2),
-            ),
+          _showSnack(
+            l10n.pdfRegeneratedMessage(invoice.invoiceNumber),
+            t.orange,
           );
         }
 
@@ -817,7 +974,6 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
         );
         debugPrint('🚀 InvoiceDetailView: URLs: ${invoice.receiptUrls}');
 
-        // Navigate to PDF viewer
         await Navigator.push(
           context,
           MaterialPageRoute(
@@ -828,27 +984,12 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
           ),
         );
       } else {
-        // Show error message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? l10n.pdfLoadError),
-            backgroundColor: TerminalTheme.error,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        _showSnack(result['message'] ?? l10n.pdfLoadError, t.error);
       }
     } catch (e) {
       if (!mounted) return;
-      // Hide loading and show error
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.pdfViewError(e.toString())),
-          backgroundColor: TerminalTheme.error,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      _showSnack(l10n.pdfViewError(e.toString()), t.error);
     }
   }
 }

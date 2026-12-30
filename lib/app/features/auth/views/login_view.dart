@@ -1,16 +1,15 @@
 import 'package:carenest/app/core/providers/app_providers.dart';
-
 import 'package:carenest/app/features/auth/widgets/auth_loading_indicator.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_liquid_animation.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
+/// Dark Kinetic Terminal entry portal for CareNest authentication.
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
@@ -19,440 +18,527 @@ class LoginView extends ConsumerStatefulWidget {
 }
 
 class _LoginViewState extends ConsumerState<LoginView>
-    with TickerProviderStateMixin {
-  ColorScheme get _colorScheme => Theme.of(context).colorScheme;
-
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  late AnimationController _fadeController;
-  late AnimationController _slideController;
+  late AnimationController _enterController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
     super.initState();
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
+    _enterController = AnimationController(
+      duration: TerminalTheme.hudEnter,
       vsync: this,
     );
-    _slideController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _enterController, curve: TerminalTheme.hudCurve),
     );
     _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-          CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
+        Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _enterController,
+            curve: TerminalTheme.hudCurve,
+          ),
         );
-
-    _fadeController.forward();
-    _slideController.forward();
+    _enterController.forward();
   }
 
   @override
   void dispose() {
-    _fadeController.dispose();
-    _slideController.dispose();
+    _enterController.dispose();
     super.dispose();
+  }
+
+  ThemeData _recessedInputTheme(BuildContext context, TerminalThemeContext t) {
+    final base = Theme.of(context);
+    OutlineInputBorder border(Color color, [double width = 1.5]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return base.copyWith(
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: t.bg,
+        border: border(t.line, 1),
+        enabledBorder: border(t.line, 1),
+        focusedBorder: border(t.lime, 2),
+        errorBorder: border(t.error, 1.5),
+        focusedErrorBorder: border(t.error, 2),
+        hintStyle: t.mono(
+          size: 12,
+          weight: FontWeight.w500,
+          color: t.muted.withValues(alpha: 0.7),
+        ),
+        errorStyle: t.mono(size: 10.5, weight: FontWeight.w600, color: t.error),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(loginViewModelProvider);
-    final loginViewModel = ref.read(loginViewModelProvider.notifier);
-    final size = MediaQuery.of(context).size;
-    final bool isSmallScreen = size.height < 700;
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          final l10n = AppLocalizations.of(context)!;
+          ref.watch(loginViewModelProvider);
+          final loginViewModel = ref.read(loginViewModelProvider.notifier);
 
-    // Enhanced status bar styling for professional SaaS look
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: _colorScheme.surface,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
-    );
+          final overlayStyle = SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: t.isLight
+                ? Brightness.dark
+                : Brightness.light,
+            statusBarBrightness: t.isLight ? Brightness.light : Brightness.dark,
+            systemNavigationBarColor: t.panel,
+            systemNavigationBarIconBrightness: t.isLight
+                ? Brightness.dark
+                : Brightness.light,
+          );
 
-    return Scaffold(
-      backgroundColor: _colorScheme.surface,
-      body: AuthLoadingOverlay(
-        isLoading: loginViewModel.isLoading,
-        loadingMessage: AppLocalizations.of(context)!.signingIn,
-        child: Stack(
-          children: [
-            // Bauhaus background
-            Container(color: _colorScheme.surface),
-
-            // Bauhaus liquid animation at the top (Header Background)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: BauhausLiquidAnimation(
-                height: isSmallScreen ? size.height * 0.28 : size.height * 0.32,
-                yOffset: isSmallScreen
-                    ? size.height * 0.28
-                    : size.height * 0.32, // Wave line between header and form
-              ),
-            ),
-
-            // Bauhaus header
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _buildEnhancedHeader(context, isSmallScreen, size),
-            ),
-
-            // Main content with form positioned over the header
-            Positioned(
-              top: isSmallScreen ? size.height * 0.30 : size.height * 0.35,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    left: size.width > 600 ? 80 : 24,
-                    right: size.width > 600 ? 80 : 24,
-                    top: 0,
-                    bottom: MediaQuery.of(context).padding.bottom + 24,
-                  ),
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SlideTransition(
-                      position: _slideAnimation,
-                      child: _buildEnhancedForm(
-                        context,
-                        loginViewModel,
-                        isSmallScreen,
-                        size,
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlayStyle,
+            child: Scaffold(
+              backgroundColor: t.bg,
+              body: AuthLoadingOverlay(
+                isLoading: loginViewModel.isLoading,
+                loadingMessage: l10n.signingIn,
+                child: Column(
+                  children: [
+                    _buildStatusHeader(context, t),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isWide = constraints.maxWidth > 600;
+                          final hPad = isWide ? 48.0 : 14.0;
+                          return SingleChildScrollView(
+                            physics: const ClampingScrollPhysics(),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: hPad,
+                              vertical: 20,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: (constraints.maxHeight - 40).clamp(
+                                  0.0,
+                                  double.infinity,
+                                ),
+                              ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 420,
+                                  ),
+                                  child: FadeTransition(
+                                    opacity: _fadeAnimation,
+                                    child: SlideTransition(
+                                      position: _slideAnimation,
+                                      child: _buildMainContent(
+                                        context,
+                                        t,
+                                        l10n,
+                                        loginViewModel,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  ),
+                    _buildSecurityFooter(context, t, l10n),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-  // Enhanced header with animated flow design
-  Widget _buildEnhancedHeader(
-    BuildContext context,
-    bool isSmallScreen,
-    Size size,
-  ) {
-    return Container(
-      width: size.width,
-      height: isSmallScreen ? size.height * 0.28 : size.height * 0.32,
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 20),
-      child: Center(
-        child: Container(
-          width: size.width * 0.85,
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-          decoration: BoxDecoration(
-            color: _colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(color: _colorScheme.outline, width: 2),
-            boxShadow: const [],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.loginWelcome,
-                style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-                  color: _colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context)!.loginTitle,
-                style: TerminalTheme.textTheme(context).displayMedium
-                    ?.copyWith(
-                      color: _colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2.0,
-                    ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Enhanced form with modern glassmorphism design
-  Widget _buildEnhancedForm(
-    BuildContext context,
-    dynamic loginViewModel,
-    bool isSmallScreen,
-    Size size,
-  ) {
+  Widget _buildStatusHeader(BuildContext context, TerminalThemeContext t) {
+    final topPad = MediaQuery.of(context).padding.top;
     return Container(
       width: double.infinity,
-      constraints: BoxConstraints(
-        maxWidth: size.width > 600 ? 420 : double.infinity,
-      ),
-      padding: EdgeInsets.all(isSmallScreen ? 20 : 24),
+      padding: EdgeInsets.fromLTRB(14, topPad + 12, 14, 12),
       decoration: BoxDecoration(
-        color: _colorScheme.surface,
-        border: Border.all(color: _colorScheme.outline, width: 2),
-        boxShadow: const [],
+        color: t.panel,
+        border: Border(bottom: BorderSide(color: t.line, width: 1.5)),
       ),
-      child: Form(
-        key: _formKey,
-        child: AutofillGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Enhanced email field
-              BauhausTextField(
-                controller: loginViewModel.model.emailController,
-                label: AppLocalizations.of(context)!.emailLabel,
-                hintText: AppLocalizations.of(context)!.emailHint,
-                prefixIcon: Icon(
-                  Iconsax.sms,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  size: 20,
-                ),
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                textInputAction: TextInputAction.next,
-                validator: (value) {
-                  if (value?.isEmpty ?? true) {
-                    return AppLocalizations.of(context)!.emailRequired;
-                  }
-                  if (!RegExp(
-                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                  ).hasMatch(value!)) {
-                    return AppLocalizations.of(context)!.emailInvalid;
-                  }
-                  return null;
-                },
-                onChanged: (value) {
-                  loginViewModel.model.validateEmail(value);
-                },
-              ),
-
-              SizedBox(height: isSmallScreen ? 12 : 16),
-
-              // Enhanced password field
-              Consumer(
-                builder: (context, ref, child) {
-                  ref.watch(loginViewModelProvider);
-                  final viewModel = ref.read(loginViewModelProvider.notifier);
-                  return BauhausTextField(
-                    controller: viewModel.model.passwordController,
-                    label: AppLocalizations.of(context)!.passwordLabel,
-                    hintText: AppLocalizations.of(context)!.passwordHint,
-                    prefixIcon: Icon(
-                      Iconsax.lock,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-                    obscureText: !viewModel.model.isVisible,
-                    autofillHints: const [AutofillHints.password],
-                    textInputAction: TextInputAction.done,
-                    suffixIcon: IconButton(
-                      tooltip: viewModel.model.isVisible
-                          ? AppLocalizations.of(context)!.hidePassword
-                          : AppLocalizations.of(context)!.showPassword,
-                      icon: Icon(
-                        viewModel.model.isVisible
-                            ? Iconsax.eye
-                            : Iconsax.eye_slash,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        size: 20,
-                      ),
-                      onPressed: () {
-                        viewModel.togglePasswordVisibility();
-                      },
-                    ),
-                    validator: (value) {
-                      if (value?.isEmpty ?? true) {
-                        return AppLocalizations.of(context)!.passwordRequired;
-                      }
-                      return null;
-                    },
-                  );
-                },
-              ),
-
-              SizedBox(height: isSmallScreen ? 8 : 12),
-
-              // Enhanced forgot password link
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/forgotPassword');
-                  },
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context)!.forgotPassword,
-                    style: TerminalTheme.textTheme(context).bodySmall
-                        ?.copyWith(
-                          color: TerminalTheme.primary,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.underline,
-                          decorationColor: TerminalTheme.primary.withValues(
-                            alpha: 0.6,
-                          ),
-                        ),
-                  ),
-                ),
-              ),
-
-              SizedBox(height: isSmallScreen ? 12 : 16),
-
-              // Enhanced login button
-              BauhausActionButton(
-                text: AppLocalizations.of(context)!.signInButton,
-                variant: BauhausActionVariant.primary,
-                isLoading: loginViewModel.isLoading,
-                onPressed: () async {
-                  if (_formKey.currentState!.validate()) {
-                    await loginViewModel.login(context);
-                  }
-                },
-                icon: Iconsax.login,
-                backgroundColor: TerminalTheme.accent,
-                textColor: _colorScheme.onPrimary,
-              ),
-
-              SizedBox(height: isSmallScreen ? 12 : 16),
-
-              // Bauhaus divider with bold design
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(height: 2, color: _colorScheme.outline),
-                  ),
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _colorScheme.surface,
-                      border: Border.all(color: _colorScheme.outline, width: 2),
-                    ),
-                    child: Text(
-                      AppLocalizations.of(context)!.or,
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: _colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
-                          ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Container(height: 2, color: _colorScheme.outline),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: isSmallScreen ? 12 : 16),
-
-              // Enhanced create account button
-              BauhausActionButton(
-                text: AppLocalizations.of(context)!.createAccount,
-                variant: BauhausActionVariant.secondary,
-                onPressed: () {
-                  Navigator.pushNamed(context, '/signup');
-                },
-                icon: Iconsax.user_add,
-                backgroundColor: _colorScheme.surface,
-                textColor: _colorScheme.onSurface,
-                isOutlined: false, // Custom style
-              ),
-
-              SizedBox(height: isSmallScreen ? 12 : 16),
-
-              // Trust footer
-              _buildTrustFooter(context, isSmallScreen),
-            ],
+      child: Row(
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: t.lime,
+              border: Border.all(color: t.line, width: 1),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.shield_outlined,
+              size: 14,
+              color: terminalInkOn(t.lime),
+            ),
           ),
-        ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'CARENEST // ACCESS TERMINAL',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                color: t.text,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: t.bg,
+              border: Border.all(color: t.line, width: 1),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(width: 6, height: 6, color: t.lime),
+                const SizedBox(width: 6),
+                Text(
+                  'SYS_READY',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  // Bauhaus trust footer with geometric design
-  Widget _buildTrustFooter(BuildContext context, bool isSmallScreen) {
+  Widget _buildMainContent(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    dynamic loginViewModel,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Wordmark & Portal Subtitle
+        Text(
+          l10n.loginWelcome.toUpperCase(),
+          style: t.mono(
+            size: 10.5,
+            weight: FontWeight.w700,
+            color: t.lime,
+            letterSpacing: 1.0,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.loginTitle.toUpperCase(),
+          style: t.display(
+            size: 32,
+            weight: FontWeight.w800,
+            color: t.text,
+            letterSpacing: -0.4,
+            height: 1.08,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'NDIS CARE MANAGEMENT PORTAL',
+          style: t.mono(
+            size: 11,
+            weight: FontWeight.w600,
+            color: t.muted,
+            letterSpacing: 0.8,
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // Numbered Credential Terminal Panel
+        TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1.5,
+          stripeColor: t.lime,
+          padding: const EdgeInsets.all(18),
+          child: Form(
+            key: _formKey,
+            child: AutofillGroup(
+              child: Theme(
+                data: _recessedInputTheme(context, t),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          '01 //',
+                          style: t.mono(
+                            size: 10.5,
+                            weight: FontWeight.w800,
+                            color: t.lime,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'CREDENTIALS',
+                            style: t.mono(
+                              size: 10.5,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'AUTH',
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Divider(color: t.line, height: 1, thickness: 1),
+                    const SizedBox(height: 16),
+
+                    // Email Field
+                    BauhausTextField(
+                      controller: loginViewModel.model.emailController,
+                      label: l10n.emailLabel.toUpperCase(),
+                      hintText: l10n.emailHint,
+                      prefixIcon: Icon(Iconsax.sms, color: t.muted, size: 18),
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.next,
+                      validator: (value) {
+                        if (value?.isEmpty ?? true) {
+                          return l10n.emailRequired;
+                        }
+                        if (!RegExp(
+                          r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                        ).hasMatch(value!)) {
+                          return l10n.emailInvalid;
+                        }
+                        return null;
+                      },
+                      onChanged: (value) {
+                        loginViewModel.model.validateEmail(value);
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Password Field
+                    Consumer(
+                      builder: (context, ref, child) {
+                        ref.watch(loginViewModelProvider);
+                        final viewModel = ref.read(
+                          loginViewModelProvider.notifier,
+                        );
+                        return BauhausTextField(
+                          controller: viewModel.model.passwordController,
+                          label: l10n.passwordLabel.toUpperCase(),
+                          hintText: l10n.passwordHint,
+                          prefixIcon: Icon(
+                            Iconsax.lock,
+                            color: t.muted,
+                            size: 18,
+                          ),
+                          obscureText: !viewModel.model.isVisible,
+                          autofillHints: const [AutofillHints.password],
+                          textInputAction: TextInputAction.done,
+                          suffixIcon: IconButton(
+                            tooltip: viewModel.model.isVisible
+                                ? l10n.hidePassword
+                                : l10n.showPassword,
+                            icon: Icon(
+                              viewModel.model.isVisible
+                                  ? Iconsax.eye
+                                  : Iconsax.eye_slash,
+                              color: viewModel.model.isVisible
+                                  ? t.lime
+                                  : t.muted,
+                              size: 18,
+                            ),
+                            onPressed: () {
+                              viewModel.togglePasswordVisibility();
+                            },
+                          ),
+                          validator: (value) {
+                            if (value?.isEmpty ?? true) {
+                              return l10n.passwordRequired;
+                            }
+                            return null;
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Forgot Password Link
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/forgotPassword');
+                        },
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          l10n.forgotPassword.toUpperCase(),
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w700,
+                            color: t.cobalt,
+                            letterSpacing: 0.6,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Primary Authenticate CTA
+                    TerminalActionButton(
+                      label: l10n.signInButton,
+                      icon: Icons.arrow_forward,
+                      isLoading: loginViewModel.isLoading,
+                      height: 48,
+                      onPressed: () async {
+                        if (_formKey.currentState!.validate()) {
+                          await loginViewModel.login(context);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Crisp OR Divider
+        Row(
+          children: [
+            Expanded(child: Container(height: 1, color: t.line)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Text(
+                l10n.or.toUpperCase(),
+                style: t.mono(
+                  size: 10.5,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+            Expanded(child: Container(height: 1, color: t.line)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Secondary Create Account Panel CTA
+        TerminalActionButton(
+          label: l10n.createAccount,
+          outlined: true,
+          borderColor: t.line,
+          foreground: t.text,
+          height: 48,
+          onPressed: () {
+            Navigator.pushNamed(context, '/signup');
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSecurityFooter(
+    BuildContext context,
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    final bottomPad = MediaQuery.of(context).padding.bottom;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(14, 12, 14, 12 + bottomPad),
       decoration: BoxDecoration(
-        color: _colorScheme.surface,
-        border: Border.all(color: _colorScheme.outline, width: 2),
+        color: t.panel,
+        border: Border(top: BorderSide(color: t.line, width: 1.5)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Bauhaus geometric icon container
               Container(
-                padding: const EdgeInsets.all(8),
+                width: 18,
+                height: 18,
                 decoration: BoxDecoration(
-                  color: _colorScheme.secondary,
-                  border: Border.all(color: _colorScheme.outline, width: 2),
-                  boxShadow: const [],
+                  color: t.bg,
+                  border: Border.all(color: t.lime, width: 1),
                 ),
-                child: Icon(
-                  Iconsax.shield_tick,
-                  size: 16,
-                  color: _colorScheme.onSecondary,
-                ),
+                alignment: Alignment.center,
+                child: Icon(Iconsax.shield_tick, size: 11, color: t.lime),
               ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  AppLocalizations.of(context)!.securedWith256Bit,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: _colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                        fontSize: BauhausDesign.fontXxs,
-                      ),
+                  l10n.securedWith256Bit.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          // Bauhaus copyright container
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: _colorScheme.surface,
-              border: Border.all(color: _colorScheme.outline, width: 2),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.copyright,
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: _colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-                fontSize: BauhausDesign.fontXxs,
-              ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.copyright.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 9,
+              weight: FontWeight.w500,
+              color: t.muted.withValues(alpha: 0.8),
+              letterSpacing: 0.4,
             ),
           ),
         ],

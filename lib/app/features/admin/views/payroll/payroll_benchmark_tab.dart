@@ -1,17 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import '../../models/payroll_adjustment_state.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Tab 3 — NDIA cost-model benchmarking: is the workforce paid above the
 /// NDIA modelled cost of delivering support, and how much headroom is left
 /// under the reference price cap?
-///
-/// Data source: backend config/ndisCostModel.js (NDIA Disability Support
-/// Worker Cost Model 2026-27, CC NC — figures used as data with attribution).
 class PayrollBenchmarkTab extends ConsumerStatefulWidget {
   const PayrollBenchmarkTab({super.key});
 
@@ -24,8 +25,6 @@ class _PayrollBenchmarkTabState extends ConsumerState<PayrollBenchmarkTab> {
   @override
   void initState() {
     super.initState();
-    // Load on first open. The provider may already hold data from a previous
-    // tab visit; loadBenchmark is idempotent and refreshes.
     Future.microtask(() {
       if (mounted) {
         ref.read(payrollAdjustmentViewModelProvider.notifier).loadBenchmark();
@@ -35,13 +34,12 @@ class _PayrollBenchmarkTabState extends ConsumerState<PayrollBenchmarkTab> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(payrollAdjustmentViewModelProvider);
     final summary = state.benchmark;
 
     if (summary == null) {
-      // First frames before the microtask load lands: stay on the loading
-      // state; only surface the error state once a fetch actually failed.
       if (state.error != null && !state.benchmarkLoading) {
         return BauhausErrorState(
           onRetry: () => ref
@@ -53,194 +51,682 @@ class _PayrollBenchmarkTabState extends ConsumerState<PayrollBenchmarkTab> {
       return const BauhausLoadingState();
     }
 
+    final levelStats = _computeLevelStats(summary);
+
     return RefreshIndicator(
+      color: t.lime,
+      backgroundColor: t.panel,
       onRefresh: () =>
           ref.read(payrollAdjustmentViewModelProvider.notifier).loadBenchmark(),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 36),
         children: [
-          _SummaryHeader(summary: summary, l10n: l10n),
-          const SizedBox(height: 16),
-          if (summary.byLevel.isNotEmpty) ...[
-            BauhausSectionHeader(title: l10n.payrollBenchmarkByLevel),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: summary.byLevel
-                  .map((level) => _LevelChip(level: level))
-                  .toList(),
-            ),
-            const SizedBox(height: 16),
+          _ModelSyncStrip(summary: summary, l10n: l10n),
+          const SizedBox(height: 10),
+          _KpiStrip(summary: summary, l10n: l10n),
+          const SizedBox(height: 10),
+          _ReferenceCapBar(summary: summary, l10n: l10n),
+          if (levelStats.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            _RateComparisonChart(stats: levelStats),
           ],
           if (summary.belowCostCount > 0) ...[
-            _BelowCostAlert(count: summary.belowCostCount, l10n: l10n),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            TerminalNoticeBanner(
+              label: 'ALERT',
+              message: l10n.payrollBelowCostAlert(summary.belowCostCount),
+              isError: true,
+            ),
           ],
-          BauhausSectionHeader(
-            title:
-                '${l10n.payrollBenchmarkEmployees} '
-                '(${summary.employees.length})',
+          if (levelStats.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            TerminalSectionBar(
+              title: '02 // ${l10n.payrollBenchmarkByLevel}',
+              trailing: '${levelStats.length} LEVELS',
+              accent: t.secondary,
+            ),
+            const SizedBox(height: 8),
+            for (final stat in levelStats) ...[
+              _RoleBreakdownRow(stat: stat),
+              const SizedBox(height: 8),
+            ],
+          ],
+          const SizedBox(height: 14),
+          TerminalSectionBar(
+            title: '03 // ${l10n.payrollBenchmarkEmployees}',
+            trailing: '${summary.employees.length} STAFF',
+            accent: t.lime,
           ),
           const SizedBox(height: 8),
-          ...summary.employees.map((row) => _EmployeeRow(row: row, l10n: l10n)),
-          const SizedBox(height: 40),
+          for (final row in summary.employees) ...[
+            _EmployeeRow(row: row, l10n: l10n),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<_LevelStat> _computeLevelStats(PayrollBenchmarkSummary summary) {
+    final ratesByLevel = <String, List<double>>{};
+    final labelsByLevel = <String, String>{};
+    for (final emp in summary.employees) {
+      final levelKey = emp.dswLevel?.trim();
+      if (levelKey == null || levelKey.isEmpty) continue;
+      if (emp.currentBaseRate != null) {
+        ratesByLevel.putIfAbsent(levelKey, () => []).add(emp.currentBaseRate!);
+      }
+      if (emp.dswLabel != null && emp.dswLabel!.trim().isNotEmpty) {
+        labelsByLevel[levelKey] = emp.dswLabel!.trim();
+      }
+    }
+
+    return summary.byLevel.map((level) {
+      final samples = ratesByLevel[level.level] ?? const <double>[];
+      final orgAvg = samples.isEmpty
+          ? null
+          : samples.reduce((a, b) => a + b) / samples.length;
+      final modelCost = level.modelCostPerBillableHour;
+      final variance = (orgAvg != null && modelCost != null)
+          ? orgAvg - modelCost
+          : null;
+      return _LevelStat(
+        level: level.level,
+        label: labelsByLevel[level.level] ?? level.level,
+        count: level.count,
+        orgAvgRate: orgAvg,
+        modelCost: modelCost,
+        variance: variance,
+      );
+    }).toList();
+  }
+}
+
+class _LevelStat {
+  final String level;
+  final String label;
+  final int count;
+  final double? orgAvgRate;
+  final double? modelCost;
+  final double? variance;
+
+  const _LevelStat({
+    required this.level,
+    required this.label,
+    required this.count,
+    this.orgAvgRate,
+    this.modelCost,
+    this.variance,
+  });
+}
+
+String _fmtMoney(double? v) => v == null ? '—' : '\$${v.toStringAsFixed(2)}';
+
+class _ModelSyncStrip extends StatelessWidget {
+  final PayrollBenchmarkSummary summary;
+  final AppLocalizations l10n;
+  const _ModelSyncStrip({required this.summary, required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(width: 7, height: 7, color: t.lime),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${l10n.payrollBenchmarkModel.toUpperCase()} // '
+              '${(summary.modelVersion ?? 'NDIA').toUpperCase()}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 10,
+                weight: FontWeight.w700,
+                color: t.text,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'LIVE SYNC',
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w800,
+              color: t.lime,
+              letterSpacing: 0.7,
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _SummaryHeader extends StatelessWidget {
+class _KpiStrip extends StatelessWidget {
   final PayrollBenchmarkSummary summary;
   final AppLocalizations l10n;
-  const _SummaryHeader({required this.summary, required this.l10n});
+  const _KpiStrip({required this.summary, required this.l10n});
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    String fmt(double? v) => v == null ? '—' : '\$${v.toStringAsFixed(2)}';
-    return BauhausCard(
+    final t = TerminalTheme.forContext(context);
+    final headroom = summary.averageHeadroom;
+    final headroomLabel = headroom == null
+        ? '—'
+        : '${headroom >= 0 ? '+' : ''}${_fmtMoney(headroom)}';
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.payrollBenchmarkWorkforce.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${summary.workforceSize}',
+                    style: t
+                        .mono(size: 18, weight: FontWeight.w800, color: t.text)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${summary.benchmarked} ${l10n.payrollBenchmarkedLabel.toUpperCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 8.5,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: t.primaryContainer,
+                border: Border.all(color: t.lime, width: 1.5),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.payrollHeadroom.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w800,
+                      color: t.onPrimaryContainer,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    headroomLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t
+                        .mono(
+                          size: 17,
+                          weight: FontWeight.w800,
+                          color: t.onPrimaryContainer,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'AVG / HR',
+                    style: t.mono(
+                      size: 8.5,
+                      weight: FontWeight.w700,
+                      color: t.onPrimaryContainer.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border.all(
+                  color: summary.belowCostCount > 0 ? t.error : t.line,
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.payrollBelowCostLabel.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${summary.belowCostCount}',
+                    style: t
+                        .mono(
+                          size: 18,
+                          weight: FontWeight.w800,
+                          color: summary.belowCostCount > 0 ? t.error : t.lime,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${summary.unmapped} ${l10n.payrollBenchmarkUnmappedLabel.toUpperCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 8.5,
+                      weight: FontWeight.w600,
+                      color: summary.unmapped > 0 ? t.orange : t.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReferenceCapBar extends StatelessWidget {
+  final PayrollBenchmarkSummary summary;
+  final AppLocalizations l10n;
+  const _ReferenceCapBar({required this.summary, required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final refText = summary.referenceItemName != null
+        ? '${summary.referenceItemName}'
+              '${summary.referenceCap != null ? '  •  ${_fmtMoney(summary.referenceCap)}' : ''}'
+        : l10n.payrollBenchmarkReferenceFallback;
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      child: Row(
+        children: [
+          Text(
+            l10n.payrollBenchmarkReference.toUpperCase(),
+            style: t.mono(
+              size: 9,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.7,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              refText,
+              textAlign: TextAlign.right,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: t
+                  .mono(size: 10, weight: FontWeight.w700, color: t.text)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RateComparisonChart extends StatelessWidget {
+  final List<_LevelStat> stats;
+  const _RateComparisonChart({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final chartStats = stats
+        .where((s) => s.orgAvgRate != null || s.modelCost != null)
+        .toList();
+    if (chartStats.isEmpty) return const SizedBox.shrink();
+
+    double maxVal = 0;
+    for (final s in chartStats) {
+      maxVal = math.max(maxVal, s.orgAvgRate ?? 0);
+      maxVal = math.max(maxVal, s.modelCost ?? 0);
+    }
+    final maxY = maxVal <= 0 ? 60.0 : (maxVal * 1.2).ceilToDouble();
+    final yInterval = math.max(10.0, (maxY / 4).roundToDouble());
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.payrollBenchmarkTitle,
-            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-              color: cs.onSurface,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${l10n.payrollBenchmarkModel}: ${summary.modelVersion ?? '—'}',
-            style: TerminalTheme.neoMonoStyle(
-              context,
-              color: cs.onSurfaceVariant,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 12),
-          // 2x2 metric micro-grid (DESIGN.md "Metric Micro-Card").
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: BauhausStatCard(
-                  title: l10n.payrollBenchmarkWorkforce,
-                  value: '${summary.workforceSize}',
-                  icon: Icons.groups_rounded,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '01 // RATE COMPARISON',
+                      style: t.display(
+                        size: 13.5,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'HOURLY BASE (\$ AUD)',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w600,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: BauhausStatCard(
-                  title: l10n.payrollBenchmarkedLabel,
-                  value: '${summary.benchmarked}',
-                  icon: Icons.check_rounded,
-                  iconColor: cs.primary,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _legendItem(t, t.lime, 'ORG RATE'),
+                  const SizedBox(height: 3),
+                  _legendItem(t, t.cobalt, 'MODEL COST'),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: BauhausStatCard(
-                  title: l10n.payrollBenchmarkUnmappedLabel,
-                  value: '${summary.unmapped}',
-                  icon: Icons.help_outline_rounded,
-                  iconColor: summary.unmapped > 0
-                      ? TerminalTheme.warning
-                      : null,
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 190,
+            child: BarChart(
+              BarChartData(
+                maxY: maxY,
+                alignment: BarChartAlignment.spaceAround,
+                barTouchData: BarTouchData(
+                  enabled: true,
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) => t.bg,
+                    tooltipBorder: BorderSide(color: t.lime, width: 1),
+                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                      final tag = rodIndex == 0 ? 'ORG' : 'MOD';
+                      return BarTooltipItem(
+                        '$tag \$${rod.toY.toStringAsFixed(2)}',
+                        t.mono(
+                          size: 10,
+                          weight: FontWeight.w800,
+                          color: rodIndex == 0 ? t.lime : t.cobalt,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: BauhausStatCard(
-                  title: l10n.payrollBelowCostLabel,
-                  value: '${summary.belowCostCount}',
-                  icon: Icons.trending_down_rounded,
-                  iconColor: summary.belowCostCount > 0
-                      ? TerminalTheme.error
-                      : cs.primary,
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  horizontalInterval: yInterval,
+                  getDrawingHorizontalLine: (_) =>
+                      FlLine(color: t.line, strokeWidth: 1),
                 ),
+                borderData: FlBorderData(
+                  show: true,
+                  border: Border(
+                    left: BorderSide(color: t.line, width: 1),
+                    bottom: BorderSide(color: t.line, width: 1),
+                  ),
+                ),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 38,
+                      interval: yInterval,
+                      getTitlesWidget: (value, meta) => Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: Text(
+                          '\$${value.toInt()}',
+                          textAlign: TextAlign.right,
+                          style: t
+                              .mono(
+                                size: 9,
+                                weight: FontWeight.w600,
+                                color: t.muted,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 26,
+                      getTitlesWidget: (value, _) {
+                        final i = value.toInt();
+                        if (i < 0 || i >= chartStats.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            chartStats[i].level.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.mono(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                barGroups: [
+                  for (var i = 0; i < chartStats.length; i++)
+                    BarChartGroupData(
+                      x: i,
+                      barsSpace: 3,
+                      barRods: [
+                        BarChartRodData(
+                          toY: chartStats[i].orgAvgRate ?? 0,
+                          color: t.lime,
+                          width: chartStats.length <= 4 ? 14 : 10,
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        BarChartRodData(
+                          toY: chartStats[i].modelCost ?? 0,
+                          color: t.cobalt,
+                          width: chartStats.length <= 4 ? 14 : 10,
+                          borderRadius: BorderRadius.zero,
+                        ),
+                      ],
+                    ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            summary.referenceItemName != null
-                ? '${l10n.payrollBenchmarkReference}: '
-                      '${summary.referenceItemName} '
-                      '${summary.referenceCap != null ? '(${fmt(summary.referenceCap)})' : ''}'
-                : l10n.payrollBenchmarkReferenceFallback,
-            style: TerminalTheme.neoMonoStyle(
-              context,
-              color: cs.onSurfaceVariant,
-              fontSize: 12,
             ),
           ),
-          if (summary.averageHeadroom != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              '${l10n.payrollAverageHeadroom}: ${fmt(summary.averageHeadroom)}',
-              style: TerminalTheme.neoMonoStyle(
-                context,
-                color: cs.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
-}
 
-class _LevelChip extends StatelessWidget {
-  final PayrollBenchmarkLevel level;
-  const _LevelChip({required this.level});
-
-  @override
-  Widget build(BuildContext context) {
-    final cost = level.modelCostPerBillableHour;
-    return BauhausChip(
-      label:
-          '${level.level.toUpperCase()}  •  ${level.count}'
-          '${cost != null ? '  •  \$${cost.toStringAsFixed(2)}/hr' : ''}',
-      variant: BauhausChipVariant.outlined,
-      size: BauhausChipSize.small,
+  Widget _legendItem(TerminalThemeContext t, Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 8, color: color),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: t.mono(
+            size: 9,
+            weight: FontWeight.w700,
+            color: t.muted,
+            letterSpacing: 0.6,
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _BelowCostAlert extends StatelessWidget {
-  final int count;
-  final AppLocalizations l10n;
-  const _BelowCostAlert({required this.count, required this.l10n});
+class _RoleBreakdownRow extends StatelessWidget {
+  final _LevelStat stat;
+  const _RoleBreakdownRow({required this.stat});
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return BauhausCard(
-      backgroundColor: cs.errorContainer,
-      borderColor: cs.onErrorContainer,
+    final t = TerminalTheme.forContext(context);
+    final v = stat.variance;
+    final isNeg = v != null && v < 0;
+    final badgeColor = v == null ? t.muted : (isNeg ? t.error : t.lime);
+    final badgeText = v == null
+        ? '${stat.count} STAFF'
+        : '${v >= 0 ? '+' : '-'}\$${v.abs().toStringAsFixed(2)}';
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: badgeColor,
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [
-          Icon(Icons.trending_down_rounded, color: cs.onErrorContainer),
-          const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              l10n.payrollBelowCostAlert(count),
-              style: TextStyle(
-                color: cs.onErrorContainer,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  stat.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${stat.level.toUpperCase()}  •  ${stat.count} STAFF',
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      'ORG ${_fmtMoney(stat.orgAvgRate)}',
+                      style: t
+                          .mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            color: t.lime,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                    Text(
+                      'MOD ${_fmtMoney(stat.modelCost)}',
+                      style: t
+                          .mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            color: t.cobalt,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                  ],
+                ),
+              ],
             ),
+          ),
+          const SizedBox(width: 10),
+          TerminalStatusChip(
+            label: badgeText,
+            color: badgeColor,
+            fontSize: 10.5,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           ),
         ],
       ),
@@ -255,63 +741,66 @@ class _EmployeeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    String fmt(double? v) => v == null ? '—' : '\$${v.toStringAsFixed(2)}';
+    final t = TerminalTheme.forContext(context);
     final below = row.belowCost;
     final unmapped = row.dswLevel == null;
-    final (chipLabel, chipVariant) = below
-        ? (l10n.payrollBelowCostShort, BauhausChipVariant.error)
-        : unmapped
-        ? (l10n.payrollUnmappedChip, BauhausChipVariant.neutral)
-        : (l10n.payrollAboveCostShort, BauhausChipVariant.success);
-    return BauhausCard(
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.only(bottom: 8),
-      backgroundColor: below ? cs.errorContainer : null,
-      borderColor: below ? cs.onErrorContainer : null,
+    final accent = below ? t.error : (unmapped ? t.orange : t.lime);
+    final chipLabel = below
+        ? l10n.payrollBelowCostShort
+        : (unmapped ? l10n.payrollUnmappedChip : l10n.payrollAboveCostShort);
+    final displayName = (row.employeeName?.trim().isNotEmpty ?? false)
+        ? row.employeeName!.trim()
+        : l10n.payrollEmployeeFallback;
+
+    return TerminalPanel(
+      color: below ? t.error.withValues(alpha: t.isLight ? 0.08 : 0.1) : t.card,
+      borderColor: below ? t.error : t.line,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(11),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          TerminalMonogramTile(name: displayName, accent: accent, size: 38),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  // Name (first + last) only — never the raw id.
-                  row.employeeName ?? l10n.payrollEmployeeFallback,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: below ? cs.onErrorContainer : cs.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  displayName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 13.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   [
-                    if (row.payPoint != null) row.payPoint!,
+                    if (row.payPoint != null && row.payPoint!.isNotEmpty)
+                      row.payPoint!.toUpperCase(),
                     if (row.currentBaseRate != null)
-                      '${l10n.payrollCurrentRate}: ${fmt(row.currentBaseRate)}',
+                      '${l10n.payrollCurrentRate.toUpperCase()}: ${_fmtMoney(row.currentBaseRate)}',
                   ].join('  •  '),
-                  style: TerminalTheme.neoMonoStyle(
-                    context,
-                    color: (below ? cs.onErrorContainer : cs.onSurfaceVariant)
-                        .withValues(alpha: 0.85),
-                    fontSize: 11,
-                  ),
+                  style: t
+                      .mono(size: 10, weight: FontWeight.w600, color: t.muted)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                 ),
                 if (row.note != null && row.note!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
                     row.note!,
-                    style: TerminalTheme.neoMonoStyle(
-                      context,
-                      color: (below ? cs.onErrorContainer : cs.onSurfaceVariant)
-                          .withValues(alpha: 0.7),
-                      fontSize: 11,
-                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w500,
+                      color: t.muted.withValues(alpha: 0.85),
+                    ),
                   ),
                 ],
               ],
@@ -321,32 +810,36 @@ class _EmployeeRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              BauhausChip(
+              TerminalStatusChip(
                 label: chipLabel,
-                variant: chipVariant,
-                size: BauhausChipSize.small,
+                color: accent,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               ),
               if (row.headroom != null) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Text(
-                  '${l10n.payrollHeadroom}: ${fmt(row.headroom)}',
-                  style: TerminalTheme.neoMonoStyle(
-                    context,
-                    color: below ? cs.onErrorContainer : cs.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
+                  '${l10n.payrollHeadroom.toUpperCase()}: ${_fmtMoney(row.headroom)}',
+                  style: t
+                      .mono(
+                        size: 9.5,
+                        weight: FontWeight.w700,
+                        color: below ? t.error : t.text,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                 ),
               ],
               if (row.modelCostPerBillableHour != null)
                 Text(
-                  '${l10n.payrollModelCost}: '
-                  '${fmt(row.modelCostPerBillableHour)}',
-                  style: TerminalTheme.neoMonoStyle(
-                    context,
-                    color: (below ? cs.onErrorContainer : cs.onSurfaceVariant)
-                        .withValues(alpha: 0.7),
-                    fontSize: 11,
-                  ),
+                  '${l10n.payrollModelCost.toUpperCase()}: '
+                  '${_fmtMoney(row.modelCostPerBillableHour)}',
+                  style: t
+                      .mono(size: 9, weight: FontWeight.w600, color: t.muted)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                 ),
             ],
           ),

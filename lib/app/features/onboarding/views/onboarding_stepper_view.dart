@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 
 import '../providers/onboarding_providers.dart';
 import 'document_upload_view.dart';
@@ -10,8 +12,6 @@ import 'widgets/onboarding_success_view.dart';
 import 'widgets/personal_details_form.dart';
 import 'widgets/superannuation_form.dart';
 import 'widgets/tax_details_form.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingStepperView extends ConsumerStatefulWidget {
   const OnboardingStepperView({super.key});
@@ -22,10 +22,16 @@ class OnboardingStepperView extends ConsumerStatefulWidget {
 }
 
 class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   bool _isReviewing = false;
   bool _restartFromBeginning = false;
   bool _didReadRouteArgs = false;
   int? _currentStep;
+
+  final Map<int, ValueNotifier<int>> _submitTriggers = {
+    for (var i = 0; i < 4; i++) i: ValueNotifier<int>(0),
+  };
 
   @override
   void initState() {
@@ -48,46 +54,31 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
   }
 
   @override
+  void dispose() {
+    for (final trigger in _submitTriggers.values) {
+      trigger.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final state = ref.watch(onboardingViewModelProvider);
     final record = state.record;
+    final l10n = AppLocalizations.of(context)!;
 
-    Widget content;
-
-    if (state.isLoading && record == null) {
-      content = const Center(
-        key: ValueKey('loading'),
-        child: CircularProgressIndicator(),
-      );
-    } else if (record == null) {
-      content = Center(
-        key: ValueKey('error'),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.failedToLoadOnboardingStatus,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            TextButton.icon(
-              onPressed: () =>
-                  ref.read(onboardingViewModelProvider.notifier).loadStatus(),
-              icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context)!.retryButton),
-            ),
-          ],
-        ),
-      );
-    } else if (!_isReviewing &&
+    final isSuccessState =
+        record != null &&
+        !_isReviewing &&
         const {
           'submitted',
           'review_pending',
           'completed',
           'rejected',
-        }.contains(record.status)) {
-      content = OnboardingSuccessView(
+        }.contains(record.status);
+
+    if (isSuccessState) {
+      return OnboardingSuccessView(
         key: const ValueKey('success'),
         status: record.status,
         onReviewPressed: () {
@@ -96,67 +87,137 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           });
         },
       );
-    } else {
+    }
+
+    int? activeStep;
+    List<_OnboardingStageConfig> stepConfigs = const [];
+
+    if (record != null) {
       if (_currentStep == null) {
         _currentStep = _restartFromBeginning ? 0 : _resolveInitialStep(record);
         if (_currentStep! < 0) _currentStep = 0;
         if (_currentStep! > 5) _currentStep = 5;
       }
-      int currentStep = _currentStep!;
+      activeStep = _currentStep!;
 
-      final stepConfigs = [
-        const _OnboardingStageConfig(
+      stepConfigs = [
+        _OnboardingStageConfig(
           label: 'Personal details',
           title: 'Tell us about you',
           subtitle:
-              'Add your address and emergency contact so CareNest can keep your profile complete and ready for rostering.',
+              'Address and emergency contact details for rostering and compliance.',
           iconAsset: 'assets/icons/command_desk_3d/id-card.png',
-          color: TerminalTheme.info,
+          color: t.lime,
         ),
-        const _OnboardingStageConfig(
+        _OnboardingStageConfig(
           label: 'Bank details',
           title: 'Set up payroll details',
           subtitle:
-              'Add the bank account your wages should be paid into. This only needs to be done once.',
+              'Bank account where your fortnightly wages will be deposited.',
           iconAsset: 'assets/icons/command_desk_3d/bank.png',
-          color: TerminalTheme.muted,
+          color: t.cobalt,
         ),
-        const _OnboardingStageConfig(
+        _OnboardingStageConfig(
           label: 'Tax details',
           title: 'Add your tax information',
           subtitle:
-              'Enter your TFN and choose the tax scale that applies to you for payroll setup.',
+              'Tax File Number and withholding tax scale for payroll setup.',
           iconAsset: 'assets/icons/command_desk_3d/receipt.png',
-          color: TerminalTheme.accent,
+          color: t.orange,
         ),
-        const _OnboardingStageConfig(
+        _OnboardingStageConfig(
           label: 'Superannuation',
           title: 'Add your super fund details',
           subtitle:
-              'Enter the super fund information CareNest needs to process your super contributions correctly.',
+              'Super fund details required for statutory employer contributions.',
           iconAsset: 'assets/icons/command_desk_3d/money-bag.png',
-          color: TerminalTheme.secondary,
+          color: t.lime,
         ),
-        const _OnboardingStageConfig(
+        _OnboardingStageConfig(
           label: 'Identity documents',
-          title: 'Upload identity and verification documents',
+          title: 'Identity & verification',
           subtitle:
-              'Start with your core identity and background-check documents so your profile can be reviewed.',
+              'Upload proof of identity and background-check documents for review.',
           iconAsset: 'assets/icons/command_desk_3d/scroll.png',
-          color: TerminalTheme.secondaryDeep,
+          color: t.cobalt,
         ),
-        const _OnboardingStageConfig(
-          label: 'Documents',
-          title: 'Upload training and compliance documents',
+        _OnboardingStageConfig(
+          label: 'Compliance docs',
+          title: 'Training & compliance',
           subtitle:
-              'Finish by uploading the certificates and compliance documents needed before onboarding can be submitted.',
+              'Upload required certificates before submitting your onboarding.',
           iconAsset: 'assets/icons/command_desk_3d/graduation-cap.png',
-          color: TerminalTheme.primary,
+          color: t.orange,
         ),
       ];
-      final config = stepConfigs[currentStep];
+    }
 
-      content = _OnboardingStageFrame(
+    Widget bodyContent;
+    if (state.isLoading && record == null) {
+      bodyContent = Center(
+        key: const ValueKey('loading'),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: TerminalPanel(
+            color: t.panel,
+            borderColor: t.line,
+            borderWidth: 1.5,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: t.lime,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'LOADING ONBOARDING STATUS...',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } else if (record == null) {
+      bodyContent = Center(
+        key: const ValueKey('error'),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TerminalNoticeBanner(
+                isError: true,
+                label: 'ERROR',
+                message: l10n.failedToLoadOnboardingStatus,
+              ),
+              const SizedBox(height: 12),
+              TerminalActionButton(
+                label: l10n.retryButton,
+                icon: Icons.refresh,
+                onPressed: () =>
+                    ref.read(onboardingViewModelProvider.notifier).loadStatus(),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      final currentStep = activeStep!;
+      final config = stepConfigs[currentStep];
+      bodyContent = _OnboardingStageFrame(
         key: ValueKey(currentStep),
         stepIndex: currentStep,
         totalSteps: stepConfigs.length,
@@ -165,30 +226,124 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
       );
     }
 
+    final showFormSubmit = activeStep != null && activeStep < 4;
+
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 360),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              final offsetAnimation = Tween<Offset>(
-                begin: const Offset(0.08, 0),
-                end: Offset.zero,
-              ).animate(animation);
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(position: offsetAnimation, child: child),
-              );
-            },
-            child: content,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'Onboarding Stepper',
+        centerTitle: false,
+        onBack: () => Navigator.maybePop(context),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  border: Border.all(color: t.onPrimary, width: 1.5),
+                ),
+                child: Text(
+                  'CN-NDIS',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.onPrimary,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (activeStep != null)
+            _SegmentedStepHeader(
+              stepIndex: activeStep,
+              totalSteps: stepConfigs.length,
+              label: stepConfigs[activeStep].label,
+            ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 280),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final offsetAnimation = Tween<Offset>(
+                  begin: const Offset(0.06, 0),
+                  end: Offset.zero,
+                ).animate(animation);
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: offsetAnimation,
+                    child: child,
+                  ),
+                );
+              },
+              child: bodyContent,
+            ),
+          ),
+          if (activeStep != null)
+            TerminalBottomActionBar(
+              child: showFormSubmit
+                  ? Row(
+                      children: [
+                        Expanded(
+                          flex: 4,
+                          child: TerminalActionButton(
+                            label: '← Back',
+                            outlined: true,
+                            borderColor: t.line,
+                            background: t.card,
+                            height: 48,
+                            onPressed: state.isLoading ? null : _goBack,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 7,
+                          child: TerminalActionButton(
+                            label: activeStep == 3
+                                ? 'Save & Next →'
+                                : 'Save & Continue →',
+                            isLoading: state.isLoading,
+                            height: 48,
+                            onPressed: state.isLoading
+                                ? null
+                                : () {
+                                    final trigger = _submitTriggers[activeStep];
+                                    if (trigger != null) {
+                                      trigger.value++;
+                                    }
+                                  },
+                          ),
+                        ),
+                      ],
+                    )
+                  : TerminalActionButton(
+                      label: '← Back to Previous Step',
+                      outlined: true,
+                      borderColor: t.line,
+                      height: 46,
+                      onPressed: state.isLoading ? null : _goBack,
+                    ),
+            ),
+        ],
       ),
     );
+  }
+
+  void _goBack() {
+    if (_currentStep != null && _currentStep! > 0) {
+      setState(() {
+        _currentStep = _currentStep! - 1;
+      });
+    } else {
+      Navigator.maybePop(context);
+    }
   }
 
   void _updateStep() {
@@ -215,6 +370,8 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
         return PersonalDetailsForm(
           initialStatus: record.steps.personalDetails.status,
           onComplete: _updateStep,
+          showInlineActions: false,
+          submitTrigger: _submitTriggers[0],
         );
       case 1:
         return BankDetailsForm(
@@ -224,6 +381,8 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           bsb: record.steps.bankDetails.bsb,
           accountNumber: record.steps.bankDetails.accountNumber,
           onComplete: _updateStep,
+          showInlineActions: false,
+          submitTrigger: _submitTriggers[1],
         );
       case 2:
         return TaxDetailsForm(
@@ -231,6 +390,8 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           tfn: record.steps.taxDetails.tfn,
           taxScale: record.steps.taxDetails.taxScale,
           onComplete: _updateStep,
+          showInlineActions: false,
+          submitTrigger: _submitTriggers[2],
         );
       case 3:
         return SuperannuationForm(
@@ -239,6 +400,8 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
           memberNumber: record.steps.superannuation.memberNumber,
           usi: record.steps.superannuation.usi,
           onComplete: _updateStep,
+          showInlineActions: false,
+          submitTrigger: _submitTriggers[3],
         );
       case 4:
         return DocumentUploadView(
@@ -279,15 +442,29 @@ class _OnboardingStepperViewState extends ConsumerState<OnboardingStepperView> {
       if (state.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${state.error}'),
-            backgroundColor: TerminalTheme.error,
+            content: Text(
+              'Error: ${state.error}',
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                color: terminalInkOn(t.error),
+              ),
+            ),
+            backgroundColor: t.error,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.onboardingSubmitted),
-            backgroundColor: TerminalTheme.success,
+            content: Text(
+              AppLocalizations.of(context)!.onboardingSubmitted,
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w700,
+                color: terminalInkOn(t.lime),
+              ),
+            ),
+            backgroundColor: t.lime,
           ),
         );
       }
@@ -330,9 +507,152 @@ class _OnboardingStageConfig {
   final String title;
   final String subtitle;
   final String iconAsset;
-
-  /// Bauhaus role colour for this stage's header card.
   final Color color;
+}
+
+class _SegmentedStepHeader extends StatelessWidget {
+  const _SegmentedStepHeader({
+    required this.stepIndex,
+    required this.totalSteps,
+    required this.label,
+  });
+
+  final int stepIndex;
+  final int totalSteps;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final pct = (((stepIndex + 1) / totalSteps) * 100).round();
+    final stepNum = (stepIndex + 1).toString().padLeft(2, '0');
+    final totalStr = totalSteps.toString().padLeft(2, '0');
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border(bottom: BorderSide(color: t.line, width: 1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'STEP $stepNum / $totalStr • ${label.toUpperCase()}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$pct%',
+                style: t
+                    .mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                      letterSpacing: 0.6,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (var i = 0; i < totalSteps; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: _StepSegmentTile(
+                    number: i + 1,
+                    isActive: i == stepIndex,
+                    isCompleted: i < stepIndex,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepSegmentTile extends StatelessWidget {
+  const _StepSegmentTile({
+    required this.number,
+    required this.isActive,
+    required this.isCompleted,
+  });
+
+  final int number;
+  final bool isActive;
+  final bool isCompleted;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final numLabel = number.toString().padLeft(2, '0');
+
+    final Color bg;
+    final Color fg;
+    final Color borderColor;
+    final Color stripeColor;
+
+    if (isActive) {
+      bg = t.lime;
+      fg = t.onPrimary;
+      borderColor = t.lime;
+      stripeColor = t.onPrimary;
+    } else if (isCompleted) {
+      bg = t.lime.withValues(alpha: t.isLight ? 0.14 : 0.16);
+      fg = t.lime;
+      borderColor = t.lime;
+      stripeColor = t.lime;
+    } else {
+      bg = t.card;
+      fg = t.muted;
+      borderColor = t.line;
+      stripeColor = t.line;
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: borderColor, width: isActive ? 1.5 : 1),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Text(
+              numLabel,
+              style: t
+                  .mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: fg,
+                    letterSpacing: 0.4,
+                  )
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+          Container(height: 3, width: double.infinity, color: stripeColor),
+        ],
+      ),
+    );
+  }
 }
 
 class _OnboardingStageFrame extends StatelessWidget {
@@ -351,149 +671,97 @@ class _OnboardingStageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final foreground = BauhausDesign.readableOnColor(config.color);
+    final t = TerminalTheme.forContext(context);
+    final isDocumentStep = stepIndex >= 4;
 
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final headerCard = TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: config.color,
+      padding: const EdgeInsets.all(10),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: config.color,
-                  border: Border.all(color: TerminalTheme.line, width: 1.5),
-                ),
-                child: Text(
-                  config.label.toUpperCase(),
-                  style: TerminalTheme.display(
-                    size: 10,
-                    weight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                    color: foreground,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${stepIndex + 1} / $totalSteps',
-                style: TerminalTheme.display(
-                  size: 12,
-                  weight: FontWeight.w800,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _buildProgressBar(),
-          const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: config.color,
-              border: Border.all(color: TerminalTheme.textDark, width: 2),
-              boxShadow: const [],
+              color: t.panel,
+              border: Border.all(color: t.line, width: 1),
             ),
-            child: Row(
+            child: Image.asset(
+              config.iconAsset,
+              width: 24,
+              height: 24,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const SizedBox(width: 24, height: 24),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(
-                  config.iconAsset,
-                  width: 44,
-                  height: 44,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) =>
-                      const SizedBox(width: 44, height: 44),
+                Text(
+                  config.title.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.4,
+                  ),
                 ),
-                const SizedBox(width: BauhausDesign.space3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        config.title,
-                        style: TerminalTheme.display(
-                          size: 19,
-                          weight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                          height: 1.15,
-                          color: foreground,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        config.subtitle,
-                        style: TerminalTheme.display(
-                          size: 12,
-                          weight: FontWeight.w600,
-                          height: 1.4,
-                          color: foreground.withValues(alpha: 0.82),
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 2),
+                Text(
+                  config.subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.3,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: _StageBodyViewport(
-              scrollable: stepIndex != totalSteps - 1,
-              child: child,
-            ),
-          ),
         ],
       ),
     );
-  }
 
-  /// Rigid segmented progress bar (DESIGN.md progress matrix): teal filled
-  /// segments up to the current step, paper for the rest, ink-bounded.
-  Widget _buildProgressBar() {
-    return Row(
-      children: [
-        for (var i = 0; i < totalSteps; i++)
-          Expanded(
-            child: Container(
-              height: 10,
-              margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
-              decoration: BoxDecoration(
-                color: i <= stepIndex
-                    ? TerminalTheme.secondary
-                    : TerminalTheme.surfaceWhite,
-                border: Border.all(color: TerminalTheme.textDark, width: 1.5),
+    if (isDocumentStep) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            headerCard,
+            const SizedBox(height: 12),
+            Expanded(
+              child: TerminalPanel(
+                color: t.panel,
+                borderColor: t.line,
+                borderWidth: 1.5,
+                padding: const EdgeInsets.all(14),
+                child: child,
               ),
             ),
-          ),
-      ],
-    );
-  }
-}
-
-class _StageBodyViewport extends StatelessWidget {
-  const _StageBodyViewport({required this.scrollable, required this.child});
-
-  final bool scrollable;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!scrollable) {
-      return child;
+          ],
+        ),
+      );
     }
 
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: 12),
-      child: child,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [headerCard, const SizedBox(height: 12), child],
+      ),
     );
   }
 }

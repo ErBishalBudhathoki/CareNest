@@ -1,19 +1,17 @@
-import 'package:carenest/app/features/Appointment/views/schedule_assignment.dart';
-import 'package:carenest/app/features/auth/models/user_role.dart';
-import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/confirmation_alert_dialog_widget.dart';
-import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:carenest/app/features/client/models/client_model.dart';
-import 'package:carenest/app/features/client/views/add_client_details_view.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/Appointment/views/schedule_assignment.dart';
+import 'package:carenest/app/features/auth/models/user_role.dart';
+import 'package:carenest/app/features/client/models/client_model.dart';
+import 'package:carenest/app/features/client/views/add_client_details_view.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SelectClientForAssignment extends ConsumerStatefulWidget {
   final String userName;
@@ -44,22 +42,19 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
   List<Patient> _allClients = [];
   bool _isSearching = false;
   bool _sortAscending = true;
+  String _segmentFilter = 'all';
 
   @override
   void initState() {
     super.initState();
     final apiMethod = ref.read(app_providers.apiMethodProvider);
     futureClientsData = apiMethod.fetchClientData();
-    debugPrint('futureClientsData: $futureClientsData');
-    futureClientsData.then((clients) {
-      debugPrint('clients: $clients');
-    });
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 500),
       vsync: this,
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
     _animationController.forward();
   }
@@ -71,26 +66,66 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
     super.dispose();
   }
 
-  /// Function to filter clients based on search query
+  String _safeClientName(Patient client) {
+    final first = client.clientFirstName?.trim() ?? '';
+    final last = client.clientLastName?.trim() ?? '';
+    final combined = '$first $last'.trim();
+    if (combined.isNotEmpty) return combined;
+    final name = client.clientName?.trim() ?? '';
+    if (name.isNotEmpty && !name.contains('@')) return name;
+    return 'Participant';
+  }
+
+  String _safeWorkerName(String raw) {
+    final cleaned = raw.trim();
+    if (cleaned.isEmpty || cleaned.contains('@')) return 'Employee';
+    return cleaned;
+  }
+
+  bool _isSilClient(Patient client) {
+    final sil = client.sil;
+    if (sil == null) return false;
+    return (sil.propertyId?.trim().isNotEmpty ?? false) ||
+        (sil.rosterOfCareId?.trim().isNotEmpty ?? false) ||
+        (sil.roomId?.trim().isNotEmpty ?? false);
+  }
+
+  String _formatFundingType(String? raw) {
+    switch ((raw ?? '').trim().toLowerCase()) {
+      case 'ndia_managed':
+        return 'NDIA MANAGED';
+      case 'self_managed':
+        return 'SELF MANAGED';
+      case 'combination':
+        return 'COMBINATION';
+      case 'plan_managed':
+      default:
+        return 'PLAN MANAGED';
+    }
+  }
+
   void _filterClients(String query) {
+    final needle = query.trim().toLowerCase();
     setState(() {
-      if (query.isEmpty) {
+      if (needle.isEmpty) {
         _filteredClients = _allClients;
         _isSearching = false;
       } else {
         _isSearching = true;
-        _filteredClients = _allClients
-            .where(
-              (client) => client.displayName.toLowerCase().contains(
-                query.toLowerCase(),
-              ),
-            )
-            .toList();
+        _filteredClients = _allClients.where((client) {
+          final name = _safeClientName(client).toLowerCase();
+          final city = (client.clientCity ?? '').toLowerCase();
+          final funding = _formatFundingType(client.fundingType).toLowerCase();
+          final business = (client.businessName ?? '').toLowerCase();
+          return name.contains(needle) ||
+              city.contains(needle) ||
+              funding.contains(needle) ||
+              business.contains(needle) ||
+              client.clientEmail.toLowerCase().contains(needle);
+        }).toList();
       }
     });
   }
-
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   Future<void> _returnToAdminDashboard() async {
     final sharedPrefs = SharedPreferencesUtils();
@@ -117,210 +152,6 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        await _returnToAdminDashboard();
-      },
-      child: Scaffold(
-        key: _scaffoldKey,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: _buildAppBar(context),
-        body: FadeTransition(
-          opacity: _fadeAnimation,
-          child: Column(
-            children: [
-              _buildSearchBar(),
-              Expanded(
-                child: FutureBuilder<List<Patient>>(
-                  future: futureClientsData,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return _buildLoadingState();
-                    } else if (snapshot.hasError) {
-                      return _buildErrorState(snapshot.error.toString());
-                    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                      return _buildEmptyState();
-                    } else {
-                      _allClients = snapshot.data!;
-                      if (_filteredClients.isEmpty && !_isSearching) {
-                        _filteredClients = _allClients;
-                      }
-
-                      List<Patient> clientsToShow = _isSearching
-                          ? _filteredClients
-                          : _allClients;
-
-                      clientsToShow = [...clientsToShow]
-                        ..sort(
-                          (a, b) => _sortAscending
-                              ? a.displayName.toLowerCase().compareTo(
-                                  b.displayName.toLowerCase(),
-                                )
-                              : b.displayName.toLowerCase().compareTo(
-                                  a.displayName.toLowerCase(),
-                                ),
-                        );
-
-                      if (clientsToShow.isEmpty && _isSearching) {
-                        return _buildNoSearchResultsState();
-                      }
-
-                      return _buildClientsList(clientsToShow);
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Build modern app bar
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    return AppBar(
-      elevation: 0,
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      title: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Select Client',
-            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Text(
-            'for ${widget.userName}',
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onPrimary.withValues(alpha: 0.85),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back,
-          // Must match the title: this app bar plane is the fixed yellow
-          // `primary`, so its glyphs stay ink in both themes.
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-        tooltip: AppLocalizations.of(context)!.backButton,
-        onPressed: _returnToAdminDashboard,
-      ),
-    );
-  }
-
-  /// Build search bar
-  Widget _buildSearchBar() {
-    final l10n = AppLocalizations.of(context)!;
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            margin: const EdgeInsets.only(
-              left: BauhausDesign.space4,
-              top: BauhausDesign.space4,
-              bottom: BauhausDesign.space4,
-            ),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 1.5,
-              ),
-              boxShadow: const [],
-            ),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _filterClients,
-              decoration: InputDecoration(
-                hintText: AppLocalizations.of(context)!.searchClientsHint,
-                hintStyle: TerminalTheme.textTheme(context).bodyLarge
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                filled: false,
-                fillColor: Colors.transparent,
-                prefixIcon: Icon(
-                  Icons.search,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                suffixIcon: _isSearching
-                    ? IconButton(
-                        icon: Icon(
-                          Icons.clear,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                        tooltip: AppLocalizations.of(context)!.clearSearch,
-                        onPressed: () {
-                          _searchController.clear();
-                          _filterClients('');
-                        },
-                      )
-                    : null,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space4,
-                  vertical: BauhausDesign.space4,
-                ),
-              ),
-            ),
-          ),
-        ),
-        Container(
-          margin: const EdgeInsets.only(
-            left: BauhausDesign.space2,
-            right: BauhausDesign.space4,
-            top: BauhausDesign.space4,
-            bottom: BauhausDesign.space4,
-          ),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1.5,
-            ),
-            boxShadow: const [],
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.sort_by_alpha),
-            color: Theme.of(context).colorScheme.onSurface,
-            tooltip: _sortAscending ? l10n.sortAZ : l10n.sortZA,
-            onPressed: () => setState(() => _sortAscending = !_sortAscending),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Re-run the client fetch without touching the current search.
   Future<void> _retryLoad() async {
     try {
       final apiMethod = ref.read(app_providers.apiMethodProvider);
@@ -332,7 +163,6 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
     } catch (_) {}
   }
 
-  /// Reload client data from the backend (pull-to-refresh).
   Future<void> _refreshClients() async {
     try {
       final apiMethod = ref.read(app_providers.apiMethodProvider);
@@ -340,6 +170,7 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
       setState(() {
         futureClientsData = future;
         _searchController.clear();
+        _allClients = [];
         _filteredClients = [];
         _isSearching = false;
       });
@@ -347,179 +178,404 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
     } catch (_) {}
   }
 
-  /// Build clients list
-  Widget _buildClientsList(List<Patient> clients) {
-    return RefreshIndicator(
-      onRefresh: _refreshClients,
-      color: TerminalTheme.primary,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: BauhausDesign.space4),
-        itemCount: clients.length,
-        itemBuilder: (context, index) {
-          Patient client = clients[index];
-          return _buildClientCard(client, index);
-        },
-      ),
+  List<Patient> _applyFiltersAndSort(List<Patient> source) {
+    final filtered = source.where((client) {
+      if (_segmentFilter == 'active') return client.isActive;
+      if (_segmentFilter == 'sil') return _isSilClient(client);
+      return true;
+    }).toList();
+
+    filtered.sort((a, b) {
+      final nameA = _safeClientName(a).toLowerCase();
+      final nameB = _safeClientName(b).toLowerCase();
+      return _sortAscending ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+    });
+    return filtered;
+  }
+
+  void _showConfirmationDialog(BuildContext context, Patient client) {
+    final clientName = _safeClientName(client);
+    final workerName = _safeWorkerName(widget.userName);
+    final ambient = TerminalTheme.ambient(context);
+
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return Theme(
+          data: ambient,
+          child: Builder(
+            builder: (innerContext) {
+              final t = TerminalTheme.forContext(innerContext);
+              return BauhausDialog(
+                tone: BauhausDialogTone.primary,
+                icon: Icons.assignment_ind_outlined,
+                title: Text('CONFIRM ASSIGNMENT'),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Assign $clientName to $workerName?',
+                      style: t.display(
+                        size: 16,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TerminalPanel(
+                      color: t.card,
+                      borderColor: t.line,
+                      stripeColor: t.cobalt,
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          TerminalMonogramTile(
+                            name: clientName,
+                            accent: t.cobalt,
+                            size: 36,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  clientName.toUpperCase(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.display(
+                                    size: 13,
+                                    weight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _formatFundingType(client.fundingType),
+                                  style: t.mono(
+                                    size: 10,
+                                    weight: FontWeight.w700,
+                                    color: t.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                actions: [
+                  TerminalActionButton(
+                    label: 'CANCEL',
+                    outlined: true,
+                    expand: false,
+                    height: 40,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                  ),
+                  TerminalActionButton(
+                    label: 'CONFIRM',
+                    expand: false,
+                    height: 40,
+                    background: t.lime,
+                    foreground: terminalInkOn(t.lime),
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      Future.delayed(const Duration(milliseconds: 100), () {
+                        if (!mounted) return;
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ScheduleAssignment(
+                              userEmail: widget.userEmail,
+                              userFullName: workerName,
+                              clientEmail: client.clientEmail,
+                              clientFullName: clientName,
+                              clientId:
+                                  (client.id != null &&
+                                      client.id!.trim().isNotEmpty)
+                                  ? client.id
+                                  : client.clientEmail,
+                              silContext: widget.silContext,
+                            ),
+                          ),
+                        );
+                      });
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
-  /// Build individual client card
-  Widget _buildClientCard(Patient client, int index) {
-    return TweenAnimationBuilder<double>(
-      duration: Duration(milliseconds: 300 + (index * 100)),
-      tween: Tween(begin: 0.0, end: 1.0),
-      builder: (context, value, child) {
-        return Transform.translate(
-          offset: Offset(0, 50 * (1 - value)),
-          child: Opacity(
-            opacity: value,
-            child: Container(
-              margin: const EdgeInsets.only(bottom: BauhausDesign.space3),
-              decoration: BoxDecoration(
-                // The card is a themed surface, so it must use `surface` rather
-                // than `onPrimary` (near-black in light mode, which rendered a
-                // black card with black text).
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                boxShadow: const [],
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 1,
+  Widget _buildSearchAndFilters(
+    BuildContext context,
+    AppLocalizations l10n,
+    int displayedCount,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final segments = <(String, String)>[
+      ('all', l10n.statusAll),
+      ('active', 'ACTIVE'),
+      ('sil', 'SIL'),
+    ];
+
+    return Container(
+      color: t.bg,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: BauhausTextField(
+                  controller: _searchController,
+                  onChanged: _filterClients,
+                  hintText: l10n.searchClientsHint.toUpperCase(),
+                  prefixIcon: Icon(Icons.search, color: t.muted, size: 18),
+                  suffixIcon: _isSearching
+                      ? IconButton(
+                          icon: Icon(Icons.clear, color: t.muted, size: 18),
+                          tooltip: l10n.clearSearch,
+                          onPressed: () {
+                            _searchController.clear();
+                            _filterClients('');
+                          },
+                        )
+                      : null,
                 ),
               ),
-              child: Material(
-                color: Colors.transparent,
+              const SizedBox(width: 8),
+              Material(
+                color: t.card,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                  onTap: () => _showConfirmationDialog(client),
-                  child: Padding(
-                    padding: const EdgeInsets.all(BauhausDesign.space4),
-                    child: Row(
-                      children: [
-                        // Avatar
-                        Container(
-                          width: 50,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: TerminalTheme.primary.withValues(alpha: 0.1),
-                            border: Border.all(
-                              color: TerminalTheme.primary,
-                              width: 1,
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              client.displayName.substring(0, 1).toUpperCase(),
-                              style: TerminalTheme.textTheme(context)
-                                  .headlineSmall
-                                  ?.copyWith(
-                                    color: TerminalTheme.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: BauhausDesign.space4),
-                        // Client info
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                client.displayName,
-                                style: TerminalTheme.textTheme(context)
-                                    .bodyLarge
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
-                                    ),
-                              ),
-                              const SizedBox(height: BauhausDesign.space1),
-                              Text(
-                                client.clientEmail,
-                                style: TerminalTheme.textTheme(context)
-                                    .bodyMedium
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Arrow icon
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          size: 16,
-                        ),
-                      ],
+                  onTap: () => setState(() => _sortAscending = !_sortAscending),
+                  child: Tooltip(
+                    message: _sortAscending ? l10n.sortAZ : l10n.sortZA,
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: t.line, width: 1.5),
+                      ),
+                      child: Icon(Icons.sort_by_alpha, color: t.text, size: 20),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        );
-      },
-    );
-  }
-
-  /// Show confirmation dialog
-  void _showConfirmationDialog(Patient client) {
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return ConfirmationAlertDialog(
-          title: 'Confirm Assignment',
-          content:
-              'Are you sure you want to assign ${client.displayName} to ${widget.userName}?',
-          confirmAction: () {
-            Navigator.of(dialogContext).pop();
-            // Add a small delay to ensure dialog is fully closed before navigation
-            Future.delayed(const Duration(milliseconds: 100), () {
-              if (!mounted) return;
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ScheduleAssignment(
-                    userEmail: widget.userEmail,
-                    userFullName: widget.userName,
-                    clientEmail: client.clientEmail,
-                    clientFullName: client.displayName,
-                    clientId:
-                        (client.id != null && client.id!.trim().isNotEmpty)
-                        ? client.id
-                        : client.clientEmail,
-                    silContext: widget.silContext,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (var i = 0; i < segments.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                InkWell(
+                  onTap: () => setState(() => _segmentFilter = segments[i].$1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _segmentFilter == segments[i].$1
+                          ? t.lime
+                          : t.panel,
+                      border: Border.all(
+                        color: _segmentFilter == segments[i].$1
+                            ? t.lime
+                            : t.line,
+                        width: 1,
+                      ),
+                    ),
+                    child: Text(
+                      segments[i].$2.toUpperCase(),
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w800,
+                        color: _segmentFilter == segments[i].$1
+                            ? terminalInkOn(t.lime)
+                            : t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
                   ),
                 ),
-              );
-            });
-          },
+              ],
+              const Spacer(),
+              Text(
+                '$displayedCount ${displayedCount == 1 ? 'RECORD' : 'RECORDS'}',
+                style: t
+                    .mono(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.7,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClientCard(BuildContext context, Patient client, int index) {
+    final t = TerminalTheme.forContext(context);
+    final displayName = _safeClientName(client);
+    final isSil = _isSilClient(client);
+    final accent = index.isEven ? t.cobalt : t.lime;
+
+    final metaParts = <String>[
+      _formatFundingType(client.fundingType),
+      if (isSil) 'SIL',
+      if ((client.clientCity ?? '').trim().isNotEmpty)
+        client.clientCity!.trim().toUpperCase(),
+    ];
+
+    final planStatus = client.plan?.status.trim().toLowerCase() ?? '';
+    final statusBadgeLabel = !client.isActive
+        ? 'INACTIVE'
+        : isSil
+        ? 'SIL PARTICIPANT'
+        : planStatus == 'active'
+        ? 'PLAN ACTIVE'
+        : client.activationPending
+        ? 'PENDING SETUP'
+        : 'ACTIVE CLIENT';
+    final statusBadgeColor = !client.isActive
+        ? t.error
+        : isSil
+        ? t.cobalt
+        : client.activationPending
+        ? t.orange
+        : t.lime;
+
+    return TweenAnimationBuilder<double>(
+      duration: Duration(milliseconds: 220 + (index.clamp(0, 6) * 40)),
+      tween: Tween(begin: 0.0, end: 1.0),
+      builder: (context, value, child) {
+        return Transform.translate(
+          offset: Offset(0, 14 * (1 - value)),
+          child: Opacity(opacity: value, child: child),
         );
       },
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _showConfirmationDialog(context, client),
+            child: TerminalPanel(
+              color: t.panel,
+              borderColor: t.line,
+              borderWidth: 1,
+              stripeColor: accent,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              child: Row(
+                children: [
+                  TerminalMonogramTile(
+                    name: displayName,
+                    accent: t.text,
+                    size: 46,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.display(
+                            size: 16,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          metaParts.join(' • '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.mono(
+                            size: 10,
+                            weight: FontWeight.w600,
+                            color: t.muted,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            TerminalStatusChip(
+                              label: statusBadgeLabel,
+                              color: statusBadgeColor,
+                              fontSize: 9.5,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
+                            ),
+                            if (client.businessName != null &&
+                                client.businessName!.trim().isNotEmpty)
+                              TerminalStatusChip(
+                                label: client.businessName!.trim(),
+                                color: t.cobalt,
+                                fontSize: 9.5,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 3,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, color: t.muted, size: 22),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
-  /// Build loading state
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(BuildContext context, AppLocalizations l10n) {
+    final t = TerminalTheme.forContext(context);
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(TerminalTheme.primary),
+          SizedBox(
+            width: 32,
+            height: 32,
+            child: CircularProgressIndicator(strokeWidth: 3, color: t.lime),
           ),
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 14),
           Text(
-            AppLocalizations.of(context)!.loadingClients,
-            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            l10n.loadingClients.toUpperCase(),
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.8,
             ),
           ),
         ],
@@ -527,117 +583,284 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
     );
   }
 
-  /// Build error state
-  Widget _buildErrorState(String error) {
+  Widget _buildErrorState(
+    BuildContext context,
+    AppLocalizations l10n,
+    String error,
+  ) {
+    final t = TerminalTheme.forContext(context);
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
-          const SizedBox(height: BauhausDesign.space4),
-          Text(
-            AppLocalizations.of(context)!.errorLoadingClients(error),
-            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.error,
+          borderWidth: 1.5,
+          stripeColor: t.error,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TerminalStatusChip(label: 'LOAD ERROR', color: t.error),
+              const SizedBox(height: 12),
+              Text(
+                l10n.errorLoadingClients(error).toUpperCase(),
+                textAlign: TextAlign.center,
+                style: t.display(size: 15, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 18),
+              TerminalActionButton(
+                label: l10n.retryButton,
+                icon: Icons.refresh,
+                background: t.error,
+                foreground: terminalInkOn(t.error),
+                onPressed: _retryLoad,
+              ),
+            ],
           ),
-          const SizedBox(height: BauhausDesign.space2),
-          Text(
-            error,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: BauhausDesign.space6),
-          BauhausButton(
-            text: AppLocalizations.of(context)!.retryButton,
-            icon: Icons.refresh,
-            onPressed: _retryLoad,
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  /// Build empty state
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context, AppLocalizations l10n) {
+    final t = TerminalTheme.forContext(context);
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.people_outline,
-            size: 64,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: BauhausDesign.space4),
-          Text(
-            AppLocalizations.of(context)!.noClientsFound,
-            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          Text(
-            AppLocalizations.of(context)!.noClientsAvailable,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space6),
-          BauhausButton(
-            text: AppLocalizations.of(context)!.addClient,
-            icon: Icons.person_add_outlined,
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const AddClientDetails(),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1.5,
+          stripeColor: t.cobalt,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.people_outline, size: 34, color: t.muted),
+              const SizedBox(height: 12),
+              Text(
+                l10n.noClientsFound.toUpperCase(),
+                textAlign: TextAlign.center,
+                style: t.display(size: 16, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.noClientsAvailable,
+                textAlign: TextAlign.center,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
                 ),
-              );
-            },
+              ),
+              const SizedBox(height: 18),
+              TerminalActionButton(
+                label: l10n.addClient,
+                icon: Icons.person_add_outlined,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AddClientDetails(),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  /// Build no search results state
-  Widget _buildNoSearchResultsState() {
+  Widget _buildNoSearchResultsState(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final t = TerminalTheme.forContext(context);
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.search_off,
-            size: 64,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1.5,
+          stripeColor: t.orange,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.search_off, size: 34, color: t.muted),
+              const SizedBox(height: 12),
+              Text(
+                l10n.noResultsFound.toUpperCase(),
+                textAlign: TextAlign.center,
+                style: t.display(size: 16, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.adjustSearchTerms,
+                textAlign: TextAlign.center,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                ),
+              ),
+              const SizedBox(height: 18),
+              TerminalActionButton(
+                label: l10n.clearSearch,
+                icon: Icons.clear,
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() {
+                    _segmentFilter = 'all';
+                    _filteredClients = _allClients;
+                    _isSearching = false;
+                  });
+                },
+              ),
+            ],
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          Text(
-            AppLocalizations.of(context)!.noResultsFound,
-            style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          Text(
-            AppLocalizations.of(context)!.adjustSearchTerms,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: BauhausDesign.space6),
-          BauhausButton(
-            text: AppLocalizations.of(context)!.clearSearch,
-            icon: Icons.clear,
-            onPressed: () {
-              _searchController.clear();
-              _filterClients('');
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final workerName = _safeWorkerName(widget.userName);
+
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) async {
+              if (didPop) return;
+              await _returnToAdminDashboard();
             },
-          ),
-        ],
+            child: Scaffold(
+              backgroundColor: t.bg,
+              appBar: TerminalAppBar(
+                title: 'SELECT CLIENT',
+                subtitle: 'FOR $workerName',
+                centerTitle: false,
+                onBack: _returnToAdminDashboard,
+                actions: [
+                  Center(
+                    heightFactor: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: t.onPrimary, width: 1.2),
+                        ),
+                        child: Text(
+                          widget.silContext != null
+                              ? 'SIL // ASSIGN'
+                              : 'NDIS // ASSIGN',
+                          style: t.mono(
+                            size: 9.5,
+                            weight: FontWeight.w800,
+                            color: t.onPrimary,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              body: FadeTransition(
+                opacity: _fadeAnimation,
+                child: FutureBuilder<List<Patient>>(
+                  future: futureClientsData,
+                  builder: (context, snapshot) {
+                    final isLoaded =
+                        snapshot.connectionState != ConnectionState.waiting &&
+                        !snapshot.hasError &&
+                        snapshot.hasData &&
+                        snapshot.data!.isNotEmpty;
+
+                    if (isLoaded && _allClients.isEmpty) {
+                      _allClients = snapshot.data!;
+                      if (!_isSearching) {
+                        _filteredClients = _allClients;
+                      }
+                    }
+
+                    final base = _isSearching ? _filteredClients : _allClients;
+                    final clientsToShow = isLoaded
+                        ? _applyFiltersAndSort(base)
+                        : <Patient>[];
+
+                    return Column(
+                      children: [
+                        _buildSearchAndFilters(
+                          context,
+                          l10n,
+                          clientsToShow.length,
+                        ),
+                        Divider(color: t.line, height: 1, thickness: 1),
+                        Expanded(
+                          child: () {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return _buildLoadingState(context, l10n);
+                            }
+                            if (snapshot.hasError) {
+                              return _buildErrorState(
+                                context,
+                                l10n,
+                                snapshot.error.toString(),
+                              );
+                            }
+                            if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                              return _buildEmptyState(context, l10n);
+                            }
+                            if (clientsToShow.isEmpty) {
+                              return _buildNoSearchResultsState(context, l10n);
+                            }
+                            return RefreshIndicator(
+                              onRefresh: _refreshClients,
+                              color: t.lime,
+                              backgroundColor: t.panel,
+                              child: ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  12,
+                                  14,
+                                  24,
+                                ),
+                                itemCount: clientsToShow.length,
+                                itemBuilder: (context, index) =>
+                                    _buildClientCard(
+                                      context,
+                                      clientsToShow[index],
+                                      index,
+                                    ),
+                              ),
+                            );
+                          }(),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

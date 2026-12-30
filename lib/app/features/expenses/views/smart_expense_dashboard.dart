@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -8,13 +7,13 @@ import 'package:carenest/app/core/providers/app_providers.dart'
 import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
 import 'package:carenest/app/features/expenses/views/quick_expense_capture_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/mileage/views/mileage_tracker_view.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
 /// Smart expense tools: real receipt capture, AI categorisation, policy check
 /// and mileage — with live stats from the expense analytics endpoint.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class _SmartExpenseDashboardBody extends ConsumerStatefulWidget {
   final String? organizationId;
 
@@ -25,7 +24,8 @@ class _SmartExpenseDashboardBody extends ConsumerStatefulWidget {
       _SmartExpenseDashboardState();
 }
 
-class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBody> {
+class _SmartExpenseDashboardState
+    extends ConsumerState<_SmartExpenseDashboardBody> {
   bool _isLoading = true;
   String? _error;
   ExpenseAnalytics? _analytics;
@@ -47,8 +47,9 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
       _error = null;
     });
     try {
-      final analytics =
-          await ref.read(expenseRepositoryProvider).getExpenseAnalytics(orgId);
+      final analytics = await ref
+          .read(expenseRepositoryProvider)
+          .getExpenseAnalytics(orgId);
       if (!mounted) return;
       setState(() {
         _analytics = analytics;
@@ -65,113 +66,192 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
 
   void _snack(String message, {bool isError = false}) {
     if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
+        ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? TerminalTheme.error : TerminalTheme.success,
+        backgroundColor: bg,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final s = _analytics?.summary ?? const ExpenseSummary();
     final categories = _analytics?.categories ?? const <CategorySpend>[];
     final otherCount = categories
         .where((c) => c.category.toLowerCase() == 'other')
         .fold<int>(0, (sum, c) => sum + c.count);
     final categorised = (s.totalCount - otherCount).clamp(0, s.totalCount);
+    final receiptsTotal = s.withReceiptsCount + s.missingReceiptsCount;
+    final receiptCoverage = receiptsTotal > 0
+        ? s.withReceiptsCount / receiptsTotal
+        : 0.0;
     final currency = NumberFormat.currency(symbol: '\$');
+    final pctLabel = '${(receiptCoverage * 100).round()}%';
 
     return Scaffold(
-      backgroundColor: scheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'SMART EXPENSE MANAGEMENT',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: scheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: scheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(bottom: BorderSide(color: scheme.outline, width: 2)),
-        iconTheme: IconThemeData(color: scheme.onPrimary),
+      backgroundColor: t.bg,
+      appBar: const TerminalAppBar(
+        title: 'Smart Expense Management',
+        subtitle: 'NDIS LEDGER · OCR & POLICY ENGINE',
       ),
       body: _isLoading
-          ? const Center(child: BauhausLoadingState())
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: t.lime,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'LOADING EXPENSE TELEMETRY...',
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
+            )
           : RefreshIndicator(
+              color: t.lime,
+              backgroundColor: t.panel,
               onRefresh: _load,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  24 + MediaQuery.of(context).padding.bottom,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (_error != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.error.withValues(alpha: 0.12),
-                          border: Border.all(color: TerminalTheme.error, width: 2),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.error_outline, color: TerminalTheme.error, size: 18),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Could not load expense stats: $_error',
-                                style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                                  color: scheme.onSurface,
-                                ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
+                      TerminalNoticeBanner(
+                        message: 'Could not load expense stats: $_error',
+                        isError: true,
+                        label: 'SYNC ERROR',
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                     ],
-                    const BauhausSectionHeader(title: 'EXPENSE OVERVIEW'),
-                    const SizedBox(height: 16),
+                    TerminalContextBanner(
+                      label: 'NDIS LEDGER · LIVE TELEMETRY',
+                      title: currency.format(s.totalAmount),
+                      subtitle:
+                          '${s.totalCount} total expense${s.totalCount == 1 ? '' : 's'} · ${s.withReceiptsCount} with receipts',
+                      accent: t.lime,
+                      trailing: TerminalStatusChip(
+                        label: s.missingReceiptsCount > 0
+                            ? '${s.missingReceiptsCount} MISSING'
+                            : 'SYNC: LIVE',
+                        color: s.missingReceiptsCount > 0 ? t.orange : t.lime,
+                        showLed: true,
+                      ),
+                      footer: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'RECEIPT COVERAGE',
+                                style: t.mono(
+                                  size: 9.5,
+                                  weight: FontWeight.w700,
+                                  color: t.muted,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '$pctLabel  (${s.withReceiptsCount}/$receiptsTotal)',
+                                style: t.mono(
+                                  size: 10,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          TerminalProgressBar(
+                            value: receiptCoverage,
+                            color: s.missingReceiptsCount > 0
+                                ? t.orange
+                                : t.lime,
+                            height: 6,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    TerminalSectionBar(
+                      title: 'Expense Overview',
+                      trailing: 'LIVE FEED',
+                      accent: t.lime,
+                    ),
+                    const SizedBox(height: 12),
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        const gap = 16.0;
-                        final columns = constraints.maxWidth >= 560 ? 2 : 1;
-                        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                        const gap = 10.0;
+                        final columns = constraints.maxWidth >= 300 ? 2 : 1;
+                        final width =
+                            (constraints.maxWidth - gap * (columns - 1)) /
+                            columns;
                         final stats = [
                           _ExpenseStatItem(
                             label: 'With receipts',
                             value: '${s.withReceiptsCount}',
+                            detail: '$pctLabel matched',
                             icon: Icons.receipt_long_outlined,
-                            color: TerminalTheme.primary,
+                            color: t.lime,
+                            valueColor: t.lime,
                           ),
                           _ExpenseStatItem(
                             label: 'Categorised',
                             value: '$categorised',
+                            detail: 'of ${s.totalCount} items',
                             icon: Icons.auto_awesome_outlined,
-                            color: TerminalTheme.secondary,
+                            color: t.cobalt,
                           ),
                           _ExpenseStatItem(
                             label: 'Missing receipts',
                             value: '${s.missingReceiptsCount}',
+                            detail: s.missingReceiptsCount > 0
+                                ? 'action needed'
+                                : 'all clear',
                             icon: Icons.warning_amber_outlined,
-                            color: TerminalTheme.warning,
+                            color: t.orange,
+                            valueColor: s.missingReceiptsCount > 0
+                                ? t.orange
+                                : t.text,
                           ),
                           _ExpenseStatItem(
                             label: 'Total expenses',
                             value: currency.format(s.totalAmount),
+                            detail: 'period ledger',
                             icon: Icons.attach_money_outlined,
-                            color: TerminalTheme.success,
+                            color: t.lime,
                           ),
                         ];
                         return Wrap(
@@ -181,11 +261,13 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
                               .map(
                                 (stat) => SizedBox(
                                   width: width,
-                                  child: _buildStatCard(
+                                  child: TerminalKpiTile(
                                     label: stat.label,
                                     value: stat.value,
+                                    detail: stat.detail,
                                     icon: stat.icon,
-                                    color: stat.color,
+                                    accent: stat.color,
+                                    valueColor: stat.valueColor,
                                   ),
                                 ),
                               )
@@ -193,38 +275,49 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
                         );
                       },
                     ),
-                    const SizedBox(height: 32),
-                    const BauhausSectionHeader(title: 'EXPENSE TOOLS'),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 22),
+                    TerminalSectionBar(
+                      title: 'Expense Tools',
+                      trailing: '4 MODULES',
+                      accent: t.cobalt,
+                    ),
+                    const SizedBox(height: 12),
                     _buildFeatureCard(
                       title: 'Scan Receipt',
-                      description: 'Capture a receipt — OCR reads merchant, date and total',
+                      description:
+                          'Capture a receipt — OCR reads merchant, date and total',
+                      tag: 'OCR',
                       icon: Icons.camera_alt_outlined,
-                      color: TerminalTheme.primary,
+                      color: t.lime,
                       onTap: _scanReceipt,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                     _buildFeatureCard(
                       title: 'Categorize Expense',
-                      description: 'AI suggests the expense category from merchant and items',
+                      description:
+                          'AI suggests the expense category from merchant and items',
+                      tag: 'AI MATCH',
                       icon: Icons.category_outlined,
-                      color: TerminalTheme.secondary,
+                      color: t.cobalt,
                       onTap: _categorizeExpense,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                     _buildFeatureCard(
                       title: 'Policy Check',
-                      description: 'Validate amount, receipt and age against policy',
+                      description:
+                          'Validate amount, receipt and age against policy',
+                      tag: 'COMPLIANCE',
                       icon: Icons.policy_outlined,
-                      color: TerminalTheme.warning,
+                      color: t.orange,
                       onTap: _checkPolicy,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                     _buildFeatureCard(
                       title: 'Calculate Mileage',
                       description: 'Log trips and reimbursable kilometres',
+                      tag: 'TRAVEL',
                       icon: Icons.route_outlined,
-                      color: TerminalTheme.success,
+                      color: t.lime,
                       onTap: _calculateMileage,
                     ),
                   ],
@@ -234,105 +327,87 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
     );
   }
 
-  Widget _buildStatCard({
-    required String label,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    return BauhausCard(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    label.toUpperCase(),
-                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Icon(icon, color: color, size: 20),
-              ],
-            ),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: TerminalTheme.textTheme(context).headlineMedium?.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildFeatureCard({
     required String title,
     required String description,
+    required String tag,
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
   }) {
-    final scheme = Theme.of(context).colorScheme;
-    return BauhausCard(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.14),
-                border: Border.all(color: color, width: 2),
+    final t = TerminalTheme.forContext(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: TerminalPanel(
+          color: t.card,
+          borderColor: t.line,
+          stripeColor: color,
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: t.isLight ? 0.12 : 0.14),
+                  border: Border.all(color: color, width: 1.5),
+                ),
+                child: Icon(icon, color: color, size: 22),
               ),
-              child: Icon(icon, color: color, size: 24),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title.toUpperCase(),
-                    style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: scheme.onSurface,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title.toUpperCase(),
+                            style: t.display(
+                              size: 14,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                              letterSpacing: 0.4,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        TerminalStatusChip(
+                          label: tag,
+                          color: color,
+                          fontSize: 8.5,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                        ),
+                      ],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                    const SizedBox(height: 5),
+                    Text(
+                      description,
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                        height: 1.35,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.arrow_forward, color: scheme.onSurface),
-          ],
+              const SizedBox(width: 10),
+              Icon(Icons.arrow_forward, color: t.muted, size: 18),
+            ],
+          ),
         ),
       ),
     );
@@ -351,10 +426,8 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
     final saved = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => QuickExpenseCaptureView(
-          adminEmail: email,
-          organizationId: orgId,
-        ),
+        builder: (_) =>
+            QuickExpenseCaptureView(adminEmail: email, organizationId: orgId),
       ),
     );
     if (saved == true) _load();
@@ -367,15 +440,21 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
-        final scheme = Theme.of(dialogContext).colorScheme;
+        final t = TerminalTheme.forContext(dialogContext);
         return AlertDialog(
-          backgroundColor: scheme.surface,
-          shape: const RoundedRectangleBorder(),
+          backgroundColor: t.panel,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+            side: BorderSide(color: t.lime, width: 1.5),
+          ),
           title: Text(
-            'Categorize expense',
-            style: TerminalTheme.textTheme(dialogContext).titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: scheme.onSurface,
+            'CATEGORIZE EXPENSE',
+            style: t.display(
+              size: 17,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.6,
             ),
           ),
           content: Column(
@@ -384,33 +463,65 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
               TextField(
                 key: const Key('categorize-merchant'),
                 controller: merchantController,
-                decoration: const InputDecoration(labelText: 'Merchant / description'),
+                style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+                decoration: InputDecoration(
+                  labelText: 'Merchant / description',
+                  filled: true,
+                  fillColor: t.card,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.zero,
+                    borderSide: BorderSide(color: t.line, width: 1.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.zero,
+                    borderSide: BorderSide(color: t.lime, width: 2),
+                  ),
+                ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               TextField(
                 key: const Key('categorize-amount'),
                 controller: amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Amount'),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+                decoration: InputDecoration(
+                  labelText: 'Amount',
+                  filled: true,
+                  fillColor: t.card,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.zero,
+                    borderSide: BorderSide(color: t.line, width: 1.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.zero,
+                    borderSide: BorderSide(color: t.lime, width: 2),
+                  ),
+                ),
               ),
             ],
           ),
           actions: [
-            TextButton(
+            TerminalActionButton(
+              label: 'Cancel',
+              outlined: true,
+              expand: false,
+              height: 40,
+              uppercase: false,
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
             ),
-            FilledButton(
+            TerminalActionButton(
               key: const Key('categorize-run'),
-              style: FilledButton.styleFrom(
-                backgroundColor: TerminalTheme.primary,
-                foregroundColor: scheme.onPrimary,
-                shape: const RoundedRectangleBorder(),
-              ),
+              label: 'Suggest',
+              expand: false,
+              height: 40,
+              uppercase: false,
               onPressed: () async {
                 final merchant = merchantController.text.trim();
                 if (merchant.isEmpty) return;
-                final amount = double.tryParse(amountController.text.trim()) ?? 0;
+                final amount =
+                    double.tryParse(amountController.text.trim()) ?? 0;
                 final response = await api.categorizeExpense(
                   expenseData: {
                     'merchant': merchant,
@@ -421,7 +532,8 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
                 );
                 final data = response['data'];
                 final category = (data is Map ? data['category'] : null) ?? '';
-                final confidence = (data is Map ? data['confidence'] : null) ?? 0;
+                final confidence =
+                    (data is Map ? data['confidence'] : null) ?? 0;
                 if (dialogContext.mounted) {
                   Navigator.pop(
                     dialogContext,
@@ -431,33 +543,47 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
                   );
                 }
               },
-              child: Text('Suggest', style: TextStyle(color: scheme.onPrimary)),
             ),
           ],
         );
       },
     );
-    if (result != null && mounted) _snack(result, isError: result.startsWith('Could not'));
+    if (result != null && mounted) {
+      _snack(result, isError: result.startsWith('Could not'));
+    }
   }
 
   Future<void> _checkPolicy() async {
     final amountController = TextEditingController();
     String category = 'Travel';
-    const categories = ['Travel', 'Supplies', 'Professional Services', 'Client Support', 'Administration', 'Other'];
+    const categories = [
+      'Travel',
+      'Supplies',
+      'Professional Services',
+      'Client Support',
+      'Administration',
+      'Other',
+    ];
     final api = ref.read(app_providers.apiMethodProvider);
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
-        final scheme = Theme.of(dialogContext).colorScheme;
+        final t = TerminalTheme.forContext(dialogContext);
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            backgroundColor: scheme.surface,
-            shape: const RoundedRectangleBorder(),
+            backgroundColor: t.panel,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
+              side: BorderSide(color: t.lime, width: 1.5),
+            ),
             title: Text(
-              'Policy check',
-              style: TerminalTheme.textTheme(dialogContext).titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: scheme.onSurface,
+              'POLICY CHECK',
+              style: t.display(
+                size: 17,
+                weight: FontWeight.w800,
+                color: t.text,
+                letterSpacing: 0.6,
               ),
             ),
             content: Column(
@@ -466,36 +592,77 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
                 DropdownButtonFormField<String>(
                   initialValue: category,
                   isExpanded: true,
-                  dropdownColor: scheme.surface,
-                  decoration: const InputDecoration(labelText: 'Category'),
+                  dropdownColor: t.panel,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Category',
+                    filled: true,
+                    fillColor: t.card,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.lime, width: 2),
+                    ),
+                  ),
                   items: categories
                       .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                       .toList(),
-                  onChanged: (v) => setDialogState(() => category = v ?? category),
+                  onChanged: (v) =>
+                      setDialogState(() => category = v ?? category),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 TextField(
                   key: const Key('policy-amount'),
                   controller: amountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Amount (AUD)'),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Amount (AUD)',
+                    filled: true,
+                    fillColor: t.card,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.lime, width: 2),
+                    ),
+                  ),
                 ),
               ],
             ),
             actions: [
-              TextButton(
+              TerminalActionButton(
+                label: 'Cancel',
+                outlined: true,
+                expand: false,
+                height: 40,
+                uppercase: false,
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
               ),
-              FilledButton(
+              TerminalActionButton(
                 key: const Key('policy-run'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: TerminalTheme.primary,
-                  foregroundColor: scheme.onPrimary,
-                  shape: const RoundedRectangleBorder(),
-                ),
+                label: 'Check',
+                expand: false,
+                height: 40,
+                uppercase: false,
                 onPressed: () async {
-                  final amount = double.tryParse(amountController.text.trim()) ?? 0;
+                  final amount =
+                      double.tryParse(amountController.text.trim()) ?? 0;
                   final response = await api.validateExpensePolicy(
                     expenseData: {
                       'category': category,
@@ -504,9 +671,11 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
                     },
                   );
                   final data = response['data'];
-                  String message = 'Could not validate: ${response['message'] ?? 'unknown error'}';
+                  String message =
+                      'Could not validate: ${response['message'] ?? 'unknown error'}';
                   if (data is Map) {
-                    final violations = (data['violations'] as List?) ?? const [];
+                    final violations =
+                        (data['violations'] as List?) ?? const [];
                     final warnings = (data['warnings'] as List?) ?? const [];
                     if (violations.isEmpty && warnings.isEmpty) {
                       message = 'Compliant — no policy issues found';
@@ -520,16 +689,19 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
                       message = parts.isEmpty ? 'Checked' : parts.join('\n');
                     }
                   }
-                  if (dialogContext.mounted) Navigator.pop(dialogContext, message);
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext, message);
+                  }
                 },
-                child: Text('Check', style: TextStyle(color: scheme.onPrimary)),
               ),
             ],
           ),
         );
       },
     );
-    if (result != null && mounted) _snack(result, isError: result.startsWith('Could not'));
+    if (result != null && mounted) {
+      _snack(result, isError: result.startsWith('Could not'));
+    }
   }
 
   void _calculateMileage() {
@@ -543,21 +715,24 @@ class _SmartExpenseDashboardState extends ConsumerState<_SmartExpenseDashboardBo
 class _ExpenseStatItem {
   final String label;
   final String value;
+  final String detail;
   final IconData icon;
   final Color color;
+  final Color? valueColor;
 
   _ExpenseStatItem({
     required this.label,
     required this.value,
+    required this.detail,
     required this.icon,
     required this.color,
+    this.valueColor,
   });
 }
 
-
-/// Dark Kinetic Terminal wrapper: applies the employee app theme above
-/// [SmartExpenseDashboard] so the screen and anything it opens (dialogs, sheets) render in
-/// the terminal palette.
+/// Dark Kinetic Terminal wrapper: applies the terminal theme above
+/// [SmartExpenseDashboard] so the screen and anything it opens (dialogs, sheets)
+/// render in the terminal palette.
 class SmartExpenseDashboard extends StatelessWidget {
   final String? organizationId;
 

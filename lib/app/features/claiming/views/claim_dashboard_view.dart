@@ -1,9 +1,4 @@
 import 'dart:convert';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
@@ -12,12 +7,19 @@ import 'package:carenest/app/features/claiming/models/claim_models.dart';
 import 'package:carenest/app/features/claiming/viewmodels/claim_viewmodel.dart';
 import 'package:carenest/app/features/documents/services/document_send_service.dart';
 import 'package:carenest/app/features/documents/widgets/send_document_sheet.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-/// NDIS claiming dashboard (Phase 6): generate a Bulk Payment Request CSV for
-/// NDIA-managed claims and import the returned results file.
+/// Dark Kinetic Terminal NDIS claiming dashboard: generate Bulk Payment Request
+/// CSVs, import returned results files, track remittances, and resubmit errors.
 class ClaimDashboardView extends ConsumerStatefulWidget {
   const ClaimDashboardView({super.key});
 
@@ -25,8 +27,11 @@ class ClaimDashboardView extends ConsumerStatefulWidget {
   ConsumerState<ClaimDashboardView> createState() => _ClaimDashboardViewState();
 }
 
+enum _ClaimFilter { all, ready, submitted, paid, error }
+
 class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
   DateTimeRange? _range;
+  _ClaimFilter _filter = _ClaimFilter.all;
 
   @override
   void initState() {
@@ -38,156 +43,457 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
 
   String _iso(DateTime d) => d.toIso8601String().split('T').first;
 
+  String _formatPeriod(ClaimPeriod? period) {
+    final fromRaw = period?.from;
+    final toRaw = period?.to;
+    if (fromRaw == null || fromRaw.isEmpty) return '';
+    final fmt = DateFormat('dd MMM');
+    final fmtYear = DateFormat('dd MMM yyyy');
+    final fromDate = DateTime.tryParse(fromRaw);
+    final toDate = toRaw != null ? DateTime.tryParse(toRaw) : null;
+    if (fromDate == null) {
+      return toRaw != null && toRaw.isNotEmpty
+          ? '${fromRaw.substring(0, fromRaw.length.clamp(0, 10))} - ${toRaw.substring(0, toRaw.length.clamp(0, 10))}'
+          : fromRaw.substring(0, fromRaw.length.clamp(0, 10));
+    }
+    if (toDate == null) return fmtYear.format(fromDate).toUpperCase();
+    return '${fmt.format(fromDate)} - ${fmtYear.format(toDate)}'.toUpperCase();
+  }
+
+  List<ClaimBatch> _applyFilter(List<ClaimBatch> batches) {
+    switch (_filter) {
+      case _ClaimFilter.all:
+        return batches;
+      case _ClaimFilter.ready:
+        return batches.where((b) => b.status == 'generated').toList();
+      case _ClaimFilter.submitted:
+        return batches
+            .where((b) => b.status == 'submitted' || b.status == 'reconciled')
+            .toList();
+      case _ClaimFilter.paid:
+        return batches.where((b) => b.status == 'paid').toList();
+      case _ClaimFilter.error:
+        return batches
+            .where((b) => b.status == 'partial' || b.status == 'failed')
+            .toList();
+    }
+  }
+
+  Color _statusAccent(TerminalThemeContext t, String status) {
+    switch (status) {
+      case 'generated':
+      case 'reconciled':
+      case 'paid':
+        return t.lime;
+      case 'submitted':
+        return t.cobalt;
+      case 'partial':
+        return t.orange;
+      case 'failed':
+        return t.error;
+      default:
+        return t.muted;
+    }
+  }
+
+  String _statusLabel(String status) {
+    switch (status) {
+      case 'generated':
+        return 'READY';
+      case 'failed':
+        return 'ERROR';
+      default:
+        return status.toUpperCase();
+    }
+  }
+
+  ThemeData _fieldTheme(BuildContext context, TerminalThemeContext t) {
+    final base = Theme.of(context);
+    OutlineInputBorder outline(Color color, [double width = 1.0]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return base.copyWith(
+      textTheme: base.textTheme.copyWith(
+        bodyMedium: t.mono(size: 12.5, weight: FontWeight.w600, color: t.text),
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: t.bg,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 11,
+        ),
+        hintStyle: t.mono(size: 11.5, weight: FontWeight.w500, color: t.muted),
+        errorStyle: t.mono(size: 10.5, weight: FontWeight.w600, color: t.error),
+        border: outline(t.line),
+        enabledBorder: outline(t.line),
+        focusedBorder: outline(t.lime, 1.5),
+        errorBorder: outline(t.error, 1.5),
+        focusedErrorBorder: outline(t.error, 1.5),
+      ),
+    );
+  }
+
+  void _showSnack(String message, {bool isError = false}) {
+    if (!mounted) return;
+    final t = TerminalTheme.forContext(context);
+    final bg = isError ? t.error : t.lime;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(bg),
+          ),
+        ),
+        backgroundColor: bg,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      ),
+    );
+  }
+
+  Widget _buildFilterStrip(TerminalThemeContext t) {
+    const items = [
+      (_ClaimFilter.all, 'ALL'),
+      (_ClaimFilter.ready, 'READY'),
+      (_ClaimFilter.submitted, 'SUBMITTED'),
+      (_ClaimFilter.paid, 'PAID'),
+      (_ClaimFilter.error, 'ERROR'),
+    ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            InkWell(
+              onTap: () => setState(() => _filter = items[i].$1),
+              child: Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _filter == items[i].$1 ? t.lime : t.panel,
+                  border: Border.all(
+                    color: _filter == items[i].$1 ? t.lime : t.line,
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  items[i].$2,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: _filter == items[i].$1 ? t.onPrimary : t.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(claimViewModelProvider);
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final compactMoney = NumberFormat.currency(
+      locale: 'en_AU',
+      symbol: r'$',
+      decimalDigits: 0,
+    );
+
+    final readyTotal = state.batches
+        .where((b) => b.status == 'generated')
+        .fold<double>(0, (sum, b) => sum + b.totals.amount);
+    final submittedCount = state.batches
+        .where((b) => b.status == 'submitted')
+        .length;
+    final issueCount = state.batches
+        .where((b) => b.status == 'partial' || b.status == 'failed')
+        .length;
+
+    final filtered = _applyFilter(state.batches);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.ndisClaiming,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.ndisClaiming,
+        centerTitle: false,
         actions: [
-          IconButton(
-            tooltip: 'Pick period & generate',
-            icon: Icon(
-              Icons.playlist_add_check,
-              color: Theme.of(context).colorScheme.onPrimary,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              heightFactor: 1,
+              child: Text(
+                'BULK // CSV',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w800,
+                  color: t.onPrimary,
+                  letterSpacing: 0.8,
+                ),
+              ),
             ),
-            onPressed: state.isLoading ? null : _pickRangeAndGenerate,
           ),
         ],
       ),
       body: state.isLoading && state.batches.isEmpty
-          ? const Center(child: CircularProgressIndicator())
+          ? BauhausLoadingState(message: 'LOADING CLAIM BATCHES...')
           : RefreshIndicator(
+              color: t.lime,
+              backgroundColor: t.panel,
               onRefresh: () => ref.read(claimViewModelProvider.notifier).load(),
               child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
                     sliver: SliverList.list(
                       children: [
-                        if (state.error != null)
-                          _buildError(context, state.error!),
-                        if (state.lastImport != null)
-                          _buildImportResult(context, state.lastImport!),
-                        if (state.validation != null &&
-                            state.validation!.errors.isNotEmpty)
-                          _buildValidation(context, state.validation!),
-                        if (state.lastCsv != null && state.lastCsv!.isNotEmpty)
-                          _buildCsvActions(context, state.lastCsv!),
-                        Text(
-                          'Batches',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TerminalKpiTile(
+                                label: 'READY',
+                                value: compactMoney.format(readyTotal),
+                                accent: t.lime,
+                                valueColor: t.lime,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TerminalKpiTile(
+                                label: 'SUBMITTED',
+                                value: '$submittedCount',
+                                accent: t.cobalt,
+                                valueColor: t.cobalt,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TerminalKpiTile(
+                                label: 'ISSUES',
+                                value: '$issueCount',
+                                accent: t.orange,
+                                valueColor: t.orange,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        if (state.batches.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 24),
-                            child: Text(
-                              'No claim batches yet.\nTap the checkmark to generate one.',
-                              textAlign: TextAlign.center,
+                        const SizedBox(height: 12),
+                        _buildFilterStrip(t),
+                        const SizedBox(height: 12),
+                        if (state.error != null) ...[
+                          TerminalNoticeBanner(
+                            message: state.error!,
+                            isError: true,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (state.lastImport != null) ...[
+                          _buildImportResult(t, state.lastImport!),
+                          const SizedBox(height: 12),
+                        ],
+                        if (state.validation != null &&
+                            state.validation!.errors.isNotEmpty) ...[
+                          _buildValidation(t, state.validation!),
+                          const SizedBox(height: 12),
+                        ],
+                        if (state.lastCsv != null &&
+                            state.lastCsv!.isNotEmpty) ...[
+                          _buildCsvActions(context, t, state.lastCsv!),
+                          const SizedBox(height: 12),
+                        ],
+                        if (filtered.isEmpty)
+                          TerminalPanel(
+                            color: t.panel,
+                            borderColor: t.line,
+                            padding: const EdgeInsets.all(22),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.receipt_long_outlined,
+                                  size: 28,
+                                  color: t.muted,
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  state.batches.isEmpty
+                                      ? 'NO CLAIM BATCHES YET'
+                                      : 'NO BATCHES IN THIS FILTER',
+                                  textAlign: TextAlign.center,
+                                  style: t.mono(
+                                    size: 12,
+                                    weight: FontWeight.w800,
+                                    color: t.text,
+                                    letterSpacing: 0.7,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  state.batches.isEmpty
+                                      ? 'Tap Generate Batch below to build a Bulk Payment Request CSV.'
+                                      : 'Switch filter tabs to inspect other claim statuses.',
+                                  textAlign: TextAlign.center,
+                                  style: t.mono(
+                                    size: 11,
+                                    weight: FontWeight.w500,
+                                    color: t.muted,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                       ],
                     ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
                     sliver: SliverList.builder(
-                      itemCount: state.batches.length,
-                      itemBuilder: (context, index) =>
-                          _buildBatchCard(state.batches[index]),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _buildBatchCard(t, filtered[index]),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-    );
-  }
-
-  /// Reconciliation outcome of the last results import. A `partial` or
-  /// `failed` import is a real business outcome, not an error: it has to stay
-  /// on screen with the accepted/rejected/unmatched counts, because a claim
-  /// officer has to re-submit or chase the rejected lines.
-  Widget _buildImportResult(BuildContext context, ClaimImportResult result) {
-    final theme = Theme.of(context);
-    final clean = result.isClean;
-    return Card(
-      color: clean
-          ? theme.colorScheme.primaryContainer
-          : theme.colorScheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              clean
-                  ? 'Results imported'
-                  : 'Results imported — attention needed',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(result.summaryLine),
-            if (result.batchStatus.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text('Batch status: ${result.batchStatus}'),
-            ],
-          ],
+      bottomNavigationBar: TerminalBottomActionBar(
+        child: TerminalActionButton(
+          label: 'GENERATE BATCH →',
+          height: 48,
+          isLoading: state.isLoading && state.batches.isNotEmpty,
+          onPressed: state.isLoading ? null : _pickRangeAndGenerate,
         ),
       ),
     );
   }
 
-  Widget _buildError(BuildContext context, String message) {
-    return Card(
-      color: Theme.of(context).colorScheme.errorContainer,
-      child: Padding(padding: const EdgeInsets.all(12), child: Text(message)),
+  /// Reconciliation outcome of the last results import. Kept visible on screen
+  /// so claim officers can act on rejected or unmatched lines.
+  Widget _buildImportResult(TerminalThemeContext t, ClaimImportResult result) {
+    final clean = result.isClean;
+    final accent = clean ? t.lime : t.orange;
+    return TerminalPanel(
+      color: accent.withValues(alpha: t.isLight ? 0.12 : 0.14),
+      borderColor: accent,
+      borderWidth: 1.5,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              TerminalStatusChip(
+                label: clean ? 'RECONCILED' : 'ATTENTION',
+                color: accent,
+                filled: true,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  clean
+                      ? 'Results imported'
+                      : 'Results imported — attention needed',
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            result.summaryLine,
+            style: t.mono(size: 11, weight: FontWeight.w600, color: t.text),
+          ),
+          if (result.batchStatus.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              'BATCH STATUS: ${result.batchStatus.toUpperCase()}',
+              style: t.mono(size: 10, weight: FontWeight.w700, color: t.muted),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
-  Widget _buildValidation(BuildContext context, ClaimValidation validation) {
-    final theme = Theme.of(context);
-    return Card(
-      color: theme.colorScheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Pre-export validation failed',
-              style: TextStyle(fontWeight: FontWeight.bold),
+  Widget _buildValidation(TerminalThemeContext t, ClaimValidation validation) {
+    return TerminalPanel(
+      color: t.error.withValues(alpha: t.isLight ? 0.08 : 0.12),
+      borderColor: t.error,
+      borderWidth: 1.5,
+      stripeColor: t.error,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'PRE-EXPORT VALIDATION FAILED',
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w800,
+              color: t.error,
+              letterSpacing: 0.7,
             ),
-            const SizedBox(height: 4),
-            ...validation.errors
-                .take(20)
-                .map((e) => Text('• ${e.field}: ${e.message}')),
-            if (validation.warnings.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              ...validation.warnings.take(5).map((w) => Text('⚠ ${w.message}')),
-            ],
+          ),
+          const SizedBox(height: 6),
+          ...validation.errors
+              .take(20)
+              .map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(
+                    '• ${e.field}: ${e.message}',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w500,
+                      color: t.text,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ),
+          if (validation.warnings.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            ...validation.warnings
+                .take(5)
+                .map(
+                  (w) => Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      '▲ ${w.message}',
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w600,
+                        color: t.orange,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -205,42 +511,24 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
 
   Future<void> _saveCsv(String csv) async {
     if (csv.trim().isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('There is no CSV content to save.')),
-        );
-      }
+      _showSnack('There is no CSV content to save.', isError: true);
       return;
     }
     try {
       final path = await FilePicker.saveFile(
         dialogTitle: 'Save claim batch CSV',
-        fileName:
-            'claim_batch_${DateTime.now().millisecondsSinceEpoch}.csv',
+        fileName: 'claim_batch_${DateTime.now().millisecondsSinceEpoch}.csv',
         type: FileType.custom,
         allowedExtensions: const ['csv'],
         bytes: Uint8List.fromList(utf8.encode(csv)),
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            path == null
-                ? 'Save cancelled'
-                : 'Claim batch CSV saved',
-          ),
-        ),
-      );
+      _showSnack(path == null ? 'Save cancelled' : 'Claim batch CSV saved');
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isPickerCancel(e)
-                ? 'Save cancelled'
-                : 'Could not save CSV: $e',
-          ),
-        ),
+      _showSnack(
+        _isPickerCancel(e) ? 'Save cancelled' : 'Could not save CSV: $e',
+        isError: !_isPickerCancel(e),
       );
     }
   }
@@ -249,13 +537,10 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
     final state = ref.read(claimViewModelProvider);
     final batch = state.activeBatch;
     if (batch == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Generate a claim batch before sending the CSV.'),
-          ),
-        );
-      }
+      _showSnack(
+        'Generate a claim batch before sending the CSV.',
+        isError: true,
+      );
       return;
     }
     final batchLabel = batch.id.length > 8
@@ -299,212 +584,349 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
         csvContent: csv,
         fileName: fileName,
       ),
-      onSent: () {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Claim CSV sent')),
-          );
-        }
-      },
+      onSent: () => _showSnack('Claim CSV sent'),
     );
   }
 
-  Widget _buildCsvActions(BuildContext context, String csv) {
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.table_view_outlined),
-        title: Text(AppLocalizations.of(context)!.generatedCsvReady),
-        subtitle: Text('${csv.split('\n').length - 1} rows'),
-        trailing: Wrap(
-          spacing: 4,
-          children: [
-            IconButton(
-              tooltip: 'Copy CSV',
-              icon: const Icon(Icons.copy),
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: csv));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppLocalizations.of(context)!.csvCopiedToClipboard,
+  Widget _buildCsvActions(
+    BuildContext context,
+    TerminalThemeContext t,
+    String csv,
+  ) {
+    final rowCount = (csv.split('\n').length - 1).clamp(0, 999999);
+    return TerminalPanel(
+      color: t.primaryContainer.withValues(alpha: t.isLight ? 0.25 : 0.45),
+      borderColor: t.lime,
+      borderWidth: 1,
+      stripeColor: t.lime,
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Icon(Icons.table_view_outlined, size: 20, color: t.lime),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.generatedCsvReady.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
+                ),
+                Text(
+                  '$rowCount ROWS',
+                  style: t
+                      .mono(size: 10, weight: FontWeight.w700, color: t.muted)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                    ),
-                  );
-                }
-              },
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: 'Save CSV',
-              icon: const Icon(Icons.download_rounded),
-              onPressed: () => _saveCsv(csv),
-            ),
-            IconButton(
-              tooltip: 'Send CSV',
-              icon: const Icon(Icons.send_rounded),
-              onPressed: () => _sendCsv(csv),
-            ),
-            IconButton(
-              tooltip: 'View CSV',
-              icon: const Icon(Icons.visibility_outlined),
-              onPressed: () => _showCsv(csv),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBatchCard(ClaimBatch batch) {
-    final theme = Theme.of(context);
-    final period = batch.period;
-    return Card(
-      child: ListTile(
-        leading: Icon(
-          _statusIcon(batch.status),
-          color: _statusColor(theme, batch.status),
-        ),
-        title: Text(
-          'Batch ${batch.id.substring(0, batch.id.length.clamp(0, 8))}',
-        ),
-        subtitle: Text(
-          '${batch.status} · ${batch.totals.lines} lines · '
-          '\$${batch.totals.amount.toStringAsFixed(2)}'
-          '${batch.remittance != null && batch.remittance!.paidAmount > 0 ? '\nPaid \$${batch.remittance!.paidAmount.toStringAsFixed(2)} · '
-                    'Outstanding \$${(batch.totals.amount - batch.remittance!.paidAmount).clamp(0, double.infinity).toStringAsFixed(2)}' : ''}'
-          '${period?.from != null ? '\n${period!.from!.substring(0, 10)} → ${period.to!.substring(0, 10)}' : ''}',
-        ),
-        isThreeLine:
-            period?.from != null ||
-            (batch.remittance != null && batch.remittance!.paidAmount > 0),
-        onTap: () => _showBatchDetail(batch.id),
-        trailing: PopupMenuButton<String>(
-          tooltip: 'Claim actions',
-          onSelected: (action) {
-            switch (action) {
-              case 'submit':
-                _submitBatch(batch.id);
-                break;
-              case 'results':
-                _importResults(batch.id);
-                break;
-              case 'remittance':
-                _recordRemittance(batch);
-                break;
-              case 'resubmit':
-                _resubmitRejected(batch.id);
-                break;
-            }
-          },
-          itemBuilder: (context) => [
-            if (['generated', 'partial', 'failed'].contains(batch.status))
-              PopupMenuItem(
-                value: 'submit',
-                child: Text(AppLocalizations.of(context)!.markSubmitted),
-              ),
-            if (batch.status != 'paid')
-              PopupMenuItem(
-                value: 'results',
-                child: Text(AppLocalizations.of(context)!.importResultsFile),
-              ),
-            if ([
-              'submitted',
-              'reconciled',
-              'partial',
-              'failed',
-              'paid',
-            ].contains(batch.status))
-              PopupMenuItem(
-                value: 'remittance',
-                child: Text(AppLocalizations.of(context)!.recordPayment),
-              ),
-            if (['partial', 'failed'].contains(batch.status) &&
-                batch.resubmittedBatchId == null)
-              PopupMenuItem(
-                value: 'resubmit',
-                child: Text(AppLocalizations.of(context)!.resubmitRejected),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  IconData _statusIcon(String status) {
-    switch (status) {
-      case 'submitted':
-        return Icons.outbox_outlined;
-      case 'reconciled':
-        return Icons.verified_outlined;
-      case 'paid':
-        return Icons.payments_outlined;
-      case 'partial':
-        return Icons.rule_folder_outlined;
-      case 'failed':
-        return Icons.error_outline;
-      default:
-        return Icons.receipt_long_outlined;
-    }
-  }
-
-  Color _statusColor(ThemeData theme, String status) {
-    switch (status) {
-      case 'submitted':
-        return theme.colorScheme.secondary;
-      case 'reconciled':
-        return theme.colorScheme.primary;
-      case 'paid':
-        return theme.colorScheme.primary;
-      case 'partial':
-        return theme.colorScheme.tertiary;
-      case 'failed':
-        return theme.colorScheme.error;
-      default:
-        return theme.colorScheme.onSurfaceVariant;
-    }
-  }
-
-  Future<void> _submitBatch(String batchId) async {
-    final controller = TextEditingController();
-    final portalReference = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.markClaimBatchSubmitted),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Portal reference (optional)',
-            hintText: 'PACE / myplace receipt reference',
-            border: OutlineInputBorder(),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.cancel),
+          IconButton(
+            tooltip: 'Copy CSV',
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.copy, size: 18, color: t.text),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: csv));
+              if (context.mounted) {
+                _showSnack(AppLocalizations.of(context)!.csvCopiedToClipboard);
+              }
+            },
           ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: Text(AppLocalizations.of(context)!.markSubmitted),
+          IconButton(
+            tooltip: 'Save CSV',
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.download_rounded, size: 18, color: t.text),
+            onPressed: () => _saveCsv(csv),
+          ),
+          IconButton(
+            tooltip: 'Send CSV',
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.send_rounded, size: 18, color: t.text),
+            onPressed: () => _sendCsv(csv),
+          ),
+          IconButton(
+            tooltip: 'View CSV',
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.visibility_outlined, size: 18, color: t.text),
+            onPressed: () => _showCsv(csv),
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildBatchCard(TerminalThemeContext t, ClaimBatch batch) {
+    final accent = _statusAccent(t, batch.status);
+    final shortId = batch.id.substring(0, batch.id.length.clamp(0, 8));
+    final periodText = _formatPeriod(batch.period);
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+    final hasPaid = batch.remittance != null && batch.remittance!.paidAmount > 0;
+    final outstanding = (batch.totals.amount - (batch.remittance?.paidAmount ?? 0))
+        .clamp(0.0, double.infinity);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _showBatchDetail(batch.id),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          borderWidth: 1,
+          stripeColor: accent,
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'CLM-${shortId.toUpperCase()}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t
+                          .mono(
+                            size: 13.5,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.4,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  TerminalStatusChip(
+                    label: _statusLabel(batch.status),
+                    color: accent,
+                    showLed: true,
+                    fontSize: 9.5,
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Claim actions',
+                    color: t.panel,
+                    icon: Icon(Icons.more_vert, size: 18, color: t.muted),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onSelected: (action) {
+                      switch (action) {
+                        case 'submit':
+                          _submitBatch(batch.id);
+                          break;
+                        case 'results':
+                          _importResults(batch.id);
+                          break;
+                        case 'remittance':
+                          _recordRemittance(batch);
+                          break;
+                        case 'resubmit':
+                          _resubmitRejected(batch.id);
+                          break;
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      if ([
+                        'generated',
+                        'partial',
+                        'failed',
+                      ].contains(batch.status))
+                        PopupMenuItem(
+                          value: 'submit',
+                          child: Text(
+                            AppLocalizations.of(context)!.markSubmitted,
+                          ),
+                        ),
+                      if (batch.status != 'paid')
+                        PopupMenuItem(
+                          value: 'results',
+                          child: Text(
+                            AppLocalizations.of(context)!.importResultsFile,
+                          ),
+                        ),
+                      if ([
+                        'submitted',
+                        'reconciled',
+                        'partial',
+                        'failed',
+                        'paid',
+                      ].contains(batch.status))
+                        PopupMenuItem(
+                          value: 'remittance',
+                          child: Text(
+                            AppLocalizations.of(context)!.recordPayment,
+                          ),
+                        ),
+                      if (['partial', 'failed'].contains(batch.status) &&
+                          batch.resubmittedBatchId == null)
+                        PopupMenuItem(
+                          value: 'resubmit',
+                          child: Text(
+                            AppLocalizations.of(context)!.resubmitRejected,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              if (periodText.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Text(
+                    periodText,
+                    style: t
+                        .mono(
+                          size: 11,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                          letterSpacing: 0.4,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Divider(color: t.line, height: 1, thickness: 1),
+              ),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${batch.totals.lines} CLAIM ${batch.totals.lines == 1 ? 'LINE' : 'LINES'}',
+                            style: t
+                                .mono(
+                                  size: 11,
+                                  weight: FontWeight.w800,
+                                  color: t.text,
+                                  letterSpacing: 0.4,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                          if (hasPaid) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              'Paid ${currency.format(batch.remittance!.paidAmount)} · Due ${currency.format(outstanding)}',
+                              style: t
+                                  .mono(
+                                    size: 10,
+                                    weight: FontWeight.w500,
+                                    color: t.muted,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                          ] else if (batch.portalReference.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              'REF ${batch.portalReference}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 10,
+                                weight: FontWeight.w500,
+                                color: t.muted,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      currency.format(batch.totals.amount),
+                      style: t
+                          .mono(
+                            size: 18,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submitBatch(String batchId) async {
+    final controller = TextEditingController();
+    final t = TerminalTheme.forContext(context);
+    final portalReference = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.info,
+        icon: Icons.outbox_outlined,
+        title: Text(
+          AppLocalizations.of(context)!.markClaimBatchSubmitted.toUpperCase(),
+        ),
+        content: Theme(
+          data: _fieldTheme(context, t),
+          child: BauhausTextField(
+            controller: controller,
+            label: 'PORTAL REFERENCE (OPTIONAL)',
+            hintText: 'PACE / myplace receipt reference',
+          ),
+        ),
+        actions: [
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.cancel.toUpperCase(),
+            variant: BauhausActionVariant.ghost,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.markSubmitted.toUpperCase(),
+            variant: BauhausActionVariant.primary,
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
     if (portalReference == null || !mounted) return;
 
     final ok = await ref
         .read(claimViewModelProvider.notifier)
         .submitBatch(batchId, portalReference: portalReference);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? 'Batch marked submitted.'
-              : ref.read(claimViewModelProvider).error ?? 'Submit failed.',
-        ),
-      ),
+    _showSnack(
+      ok
+          ? 'Batch marked submitted.'
+          : ref.read(claimViewModelProvider).error ?? 'Submit failed.',
+      isError: !ok,
     );
   }
 
@@ -513,67 +935,73 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
       text: batch.totals.amount.toStringAsFixed(2),
     );
     final referenceController = TextEditingController();
+    final t = TerminalTheme.forContext(context);
     final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.recordNdiaPayment),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.payments_outlined,
+        title: Text(
+          AppLocalizations.of(context)!.recordNdiaPayment.toUpperCase(),
+        ),
+        content: Theme(
+          data: _fieldTheme(context, t),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BauhausTextField(
+                controller: amountController,
+                label: 'PAID AMOUNT (\$)',
+                hintText: '0.00',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
               ),
-              decoration: const InputDecoration(
-                labelText: 'Paid amount',
-                prefixText: '\$ ',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 12),
+              BauhausTextField(
+                controller: referenceController,
+                label: 'REMITTANCE REFERENCE (OPTIONAL)',
+                hintText: 'Bank / NDIA payment ref',
               ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: referenceController,
-              decoration: const InputDecoration(
-                labelText: 'Remittance reference (optional)',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
-          TextButton(
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.cancel.toUpperCase(),
+            variant: BauhausActionVariant.ghost,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(AppLocalizations.of(context)!.cancel),
           ),
-          FilledButton(
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.savePayment.toUpperCase(),
+            variant: BauhausActionVariant.primary,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(AppLocalizations.of(context)!.savePayment),
           ),
         ],
       ),
     );
-    if (result != true || !mounted) return;
-
     final paidAmount = double.tryParse(amountController.text.trim());
-    if (paidAmount == null || paidAmount < 0) return;
+    final reference = referenceController.text.trim();
+    amountController.dispose();
+    referenceController.dispose();
+    if (result != true || !mounted || paidAmount == null || paidAmount < 0) {
+      return;
+    }
+
     final ok = await ref
         .read(claimViewModelProvider.notifier)
         .recordRemittance(
           batch.id,
           paidAmount: paidAmount,
-          reference: referenceController.text.trim(),
+          reference: reference,
         );
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? 'Payment recorded.'
-              : ref.read(claimViewModelProvider).error ??
-                    'Payment recording failed.',
-        ),
-      ),
+    _showSnack(
+      ok
+          ? 'Payment recorded.'
+          : ref.read(claimViewModelProvider).error ??
+                'Payment recording failed.',
+      isError: !ok,
     );
   }
 
@@ -582,15 +1010,11 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
         .read(claimViewModelProvider.notifier)
         .resubmitRejected(batchId);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? 'Rejected lines resubmitted in a new batch.'
-              : ref.read(claimViewModelProvider).error ??
-                    'Resubmission failed.',
-        ),
-      ),
+    _showSnack(
+      ok
+          ? 'Rejected lines resubmitted in a new batch.'
+          : ref.read(claimViewModelProvider).error ?? 'Resubmission failed.',
+      isError: !ok,
     );
   }
 
@@ -610,58 +1034,57 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
         .read(claimViewModelProvider.notifier)
         .generate(from: _iso(picked.start), to: _iso(picked.end));
     if (csv != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.claimBatchGenerated),
-        ),
-      );
+      _showSnack(AppLocalizations.of(context)!.claimBatchGenerated);
     }
   }
 
   Future<void> _importResults(String batchId) async {
     final controller = TextEditingController();
+    final t = TerminalTheme.forContext(context);
     final content = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.importResultsFile),
-        content: TextField(
-          controller: controller,
-          maxLines: 8,
-          decoration: const InputDecoration(
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.info,
+        icon: Icons.upload_file_outlined,
+        title: Text(
+          AppLocalizations.of(context)!.importResultsFile.toUpperCase(),
+        ),
+        content: Theme(
+          data: _fieldTheme(context, t),
+          child: BauhausTextField(
+            controller: controller,
+            maxLines: 8,
+            label: 'RESULTS CSV CONTENTS',
             hintText: 'Paste the Bulk Payment Results File (CSV) contents',
-            border: OutlineInputBorder(),
           ),
         ),
         actions: [
-          TextButton(
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.cancel.toUpperCase(),
+            variant: BauhausActionVariant.ghost,
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.cancel),
           ),
-          FilledButton(
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.importAction.toUpperCase(),
+            variant: BauhausActionVariant.primary,
             onPressed: () =>
                 Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: Text(AppLocalizations.of(context)!.importAction),
           ),
         ],
       ),
     );
+    controller.dispose();
 
     if (content == null || content.isEmpty || !mounted) return;
     final result = await ref
         .read(claimViewModelProvider.notifier)
         .importResults(batchId, content);
     if (result != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result.isClean
-                ? 'Results imported. ${result.summaryLine}'
-                : 'Results imported with issues — ${result.summaryLine}',
-          ),
-          backgroundColor: result.isClean
-              ? null
-              : Theme.of(context).colorScheme.error,
-        ),
+      _showSnack(
+        result.isClean
+            ? 'Results imported. ${result.summaryLine}'
+            : 'Results imported with issues — ${result.summaryLine}',
+        isError: !result.isClean,
       );
     }
   }
@@ -670,82 +1093,195 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
     await ref.read(claimViewModelProvider.notifier).openBatch(batchId);
     if (!mounted) return;
     final state = ref.read(claimViewModelProvider);
+    final t = TerminalTheme.forContext(context);
+    final currency = NumberFormat.currency(locale: 'en_AU', symbol: r'$');
+
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        builder: (context, scrollController) => ListView(
-          controller: scrollController,
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              'Claim lines (${state.activeLines.length})',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (state.activeBatch?.remittance != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                '${state.activeBatch!.remittance!.status.replaceAll('_', ' ')} · '
-                'Paid \$${state.activeBatch!.remittance!.paidAmount.toStringAsFixed(2)} '
-                'of \$${state.activeBatch!.totals.amount.toStringAsFixed(2)}'
-                '${state.activeBatch!.remittance!.reference.isNotEmpty ? ' · ${state.activeBatch!.remittance!.reference}' : ''}',
-                style: Theme.of(context).textTheme.bodySmall,
+      backgroundColor: t.panel,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      builder: (sheetContext) => Container(
+        decoration: BoxDecoration(
+          color: t.panel,
+          border: Border(top: BorderSide(color: t.lime, width: 2)),
+        ),
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.72,
+          builder: (context, scrollController) => ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.all(14),
+            children: [
+              Row(
+                children: [
+                  Container(width: 4, height: 18, color: t.lime),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'CLAIM LINES (${state.activeLines.length})',
+                      style: t.display(
+                        size: 14,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.close, size: 18, color: t.muted),
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                  ),
+                ],
               ),
+              if (state.activeBatch?.remittance != null) ...[
+                const SizedBox(height: 8),
+                TerminalPanel(
+                  color: t.card,
+                  borderColor: t.line,
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    '${state.activeBatch!.remittance!.status.replaceAll('_', ' ').toUpperCase()} · '
+                    'Paid ${currency.format(state.activeBatch!.remittance!.paidAmount)} '
+                    'of ${currency.format(state.activeBatch!.totals.amount)}'
+                    '${state.activeBatch!.remittance!.reference.isNotEmpty ? ' · ${state.activeBatch!.remittance!.reference}' : ''}',
+                    style: t
+                        .mono(size: 11, weight: FontWeight.w600, color: t.text)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              for (final line in state.activeLines) ...[
+                TerminalPanel(
+                  color: t.bg,
+                  borderColor: t.line,
+                  stripeColor: line.status == 'rejected'
+                      ? t.error
+                      : (line.paidAmount > 0 ? t.lime : t.cobalt),
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              line.supportNumber,
+                              style: t
+                                  .mono(
+                                    size: 12,
+                                    weight: FontWeight.w800,
+                                    color: t.text,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                          ),
+                          Text(
+                            currency.format(line.requestedAmount),
+                            style: t
+                                .mono(
+                                  size: 12.5,
+                                  weight: FontWeight.w800,
+                                  color: t.text,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${line.claimReference} · ${line.quantity} × ${currency.format(line.unitPrice)}',
+                        style: t
+                            .mono(
+                              size: 10.5,
+                              weight: FontWeight.w500,
+                              color: t.muted,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                      if (line.paidAmount > 0) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Paid ${currency.format(line.paidAmount)}'
+                          '${line.remittanceReference.isNotEmpty ? ' · ${line.remittanceReference}' : ''}',
+                          style: t.mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            color: t.lime,
+                          ),
+                        ),
+                      ],
+                      if (line.rejectionReason.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Rejected: ${line.rejectionReason}',
+                          style: t.mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            color: t.error,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
             ],
-            const SizedBox(height: 8),
-            ...state.activeLines.map((line) {
-              final paid = line.paidAmount > 0
-                  ? '\nPaid \$${line.paidAmount.toStringAsFixed(2)}'
-                        '${line.remittanceReference.isNotEmpty ? ' · ${line.remittanceReference}' : ''}'
-                  : '';
-              final rejected = line.rejectionReason.isNotEmpty
-                  ? '\nRejected: ${line.rejectionReason}'
-                  : '';
-              return ListTile(
-                dense: true,
-                leading: Icon(
-                  line.status == 'rejected'
-                      ? Icons.close
-                      : line.paidAmount > 0
-                      ? Icons.payments_outlined
-                      : Icons.check,
-                  color: line.status == 'rejected'
-                      ? Theme.of(context).colorScheme.error
-                      : Theme.of(context).colorScheme.primary,
-                ),
-                title: Text(line.supportNumber),
-                subtitle: Text(
-                  '${line.claimReference}\n'
-                  '${line.quantity} × \$${line.unitPrice.toStringAsFixed(2)} '
-                  '= \$${line.requestedAmount.toStringAsFixed(2)}'
-                  '$paid$rejected',
-                ),
-                isThreeLine: true,
-              );
-            }),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Future<void> _showCsv(String csv) async {
+    final t = TerminalTheme.forContext(context);
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.bulkPaymentRequestCsv),
-        content: SizedBox(
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.neutral,
+        icon: Icons.table_view_outlined,
+        maxWidth: 680,
+        title: Text(
+          AppLocalizations.of(context)!.bulkPaymentRequestCsv.toUpperCase(),
+        ),
+        content: Container(
           width: double.maxFinite,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: t.bg,
+            border: Border.all(color: t.line, width: 1),
+          ),
           child: SingleChildScrollView(
-            child: SelectableText(csv, style: const TextStyle(fontSize: 11)),
+            scrollDirection: Axis.horizontal,
+            child: SelectableText(
+              csv,
+              style: t.mono(size: 10.5, weight: FontWeight.w500, color: t.text),
+            ),
           ),
         ),
         actions: [
-          TextButton(
+          BauhausActionButton(
+            text: AppLocalizations.of(context)!.close.toUpperCase(),
+            variant: BauhausActionVariant.primary,
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.close),
           ),
         ],
       ),

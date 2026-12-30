@@ -1,11 +1,13 @@
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
 import '../../viewmodels/payroll_adjustment_view_model.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 /// Tab 2 — the bulk-raise wizard: scope + percentage + effective date +
 /// documented reason -> no-write preview -> create draft -> apply.
@@ -38,11 +40,13 @@ class _PayrollNewAdjustmentTabState
     super.dispose();
   }
 
-  void _snack(String message, {bool error = false}) {
+  void _notify(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    if (error) {
+      showErrorSnack(context, message);
+    } else {
+      showSuccessSnack(context, message);
+    }
   }
 
   String? _validate(AppLocalizations l10n) {
@@ -89,7 +93,7 @@ class _PayrollNewAdjustmentTabState
     final l10n = AppLocalizations.of(context)!;
     final problem = _validate(l10n);
     if (problem != null) {
-      _snack(problem, error: true);
+      _notify(problem, error: true);
       return;
     }
     final pct = double.parse(_percentController.text.trim());
@@ -106,7 +110,7 @@ class _PayrollNewAdjustmentTabState
     final l10n = AppLocalizations.of(context)!;
     final problem = _validate(l10n);
     if (problem != null) {
-      _snack(problem, error: true);
+      _notify(problem, error: true);
       return;
     }
     final id = await ref
@@ -122,17 +126,18 @@ class _PayrollNewAdjustmentTabState
     if (!mounted) return;
     if (id == null) {
       final error = ref.read(payrollAdjustmentViewModelProvider).error;
-      _snack(error ?? l10n.payrollCreateFailed, error: true);
+      _notify(error ?? l10n.payrollCreateFailed, error: true);
     } else {
-      _snack(l10n.payrollDraftCreated);
+      _notify(l10n.payrollDraftCreated);
     }
   }
 
   Future<void> _createAndApply() async {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     final problem = _validate(l10n);
     if (problem != null) {
-      _snack(problem, error: true);
+      _notify(problem, error: true);
       return;
     }
     final count = ref
@@ -141,23 +146,34 @@ class _PayrollNewAdjustmentTabState
         .length;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.payrollConfirmApplyTitle),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.check_circle_outline_sharp,
+        title: Text(l10n.payrollConfirmApplyTitle.toUpperCase()),
         content: Text(
           count > 0
               ? '${l10n.payrollConfirmApplyBody}\n\n'
                     '$count ${l10n.payrollAffectedEmployees}'
               : l10n.payrollConfirmApplyBody,
+          style: t.mono(
+            size: 11.5,
+            weight: FontWeight.w500,
+            color: t.text,
+            height: 1.4,
+          ),
         ),
         actions: [
-          TextButton(
+          TerminalActionButton(
+            label: l10n.cancel,
+            outlined: true,
+            expand: false,
+            height: 40,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
           ),
-          BauhausActionButton(
-            text: l10n.payrollApplyButton,
-            variant: BauhausActionVariant.primary,
-            isSmall: true,
+          TerminalActionButton(
+            label: l10n.payrollApplyButton,
+            expand: false,
+            height: 40,
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
         ],
@@ -178,184 +194,448 @@ class _PayrollNewAdjustmentTabState
     if (!mounted) return;
     if (id == null) {
       final error = ref.read(payrollAdjustmentViewModelProvider).error;
-      _snack(error ?? l10n.payrollCreateFailed, error: true);
+      _notify(error ?? l10n.payrollCreateFailed, error: true);
       return;
     }
     final applyError = await ref
         .read(payrollAdjustmentViewModelProvider.notifier)
         .applyAdjustment(id);
     if (!mounted) return;
-    _snack(applyError ?? l10n.payrollApplied, error: applyError != null);
+    _notify(applyError ?? l10n.payrollApplied, error: applyError != null);
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final state = ref.watch(payrollAdjustmentViewModelProvider);
+    final isReady =
+        _effectiveDate != null &&
+        _nameController.text.trim().length >= 3 &&
+        (double.tryParse(_percentController.text.trim()) ?? 0) > 0;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.payrollNewIntro,
-            style: TerminalTheme.textTheme(
-              context,
-            ).bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: t.card,
+            border: Border(bottom: BorderSide(color: t.line, width: 1)),
           ),
-          const SizedBox(height: 20),
-          BauhausTextField(
-            controller: _nameController,
-            label: l10n.payrollAdjustmentName,
-            hintText: l10n.payrollAdjustmentNameHint,
-          ),
-          const SizedBox(height: 16),
-          BauhausTextField(
-            controller: _percentController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            label: l10n.payrollPercentRaise,
-            hintText: l10n.payrollPercentHint,
-          ),
-          const SizedBox(height: 16),
-          _label(l10n.payrollScope),
-          Wrap(
-            spacing: 8,
+          child: Row(
             children: [
-              BauhausChip(
-                label: l10n.payrollScopeAll,
-                isSelected: _scopeMode == 'all',
-                onTap: () => setState(() => _scopeMode = 'all'),
+              Expanded(
+                child: Text(
+                  'PAYROLL CYCLE // ${_effectiveDate != null ? DateFormat('dd MMM yyyy').format(_effectiveDate!).toUpperCase() : 'SELECT DATE'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: t.lime,
+                        letterSpacing: 0.7,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
               ),
-              BauhausChip(
-                label: l10n.payrollScopeLevels,
-                isSelected: _scopeMode == 'levels',
-                onTap: () => setState(() => _scopeMode = 'levels'),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    color: isReady ? t.lime : t.orange,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    isReady ? 'READY' : 'DRAFT',
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w800,
+                      color: isReady ? t.lime : t.orange,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          if (_scopeMode == 'levels') ...[
-            const SizedBox(height: 10),
-            BauhausTextField(
-              controller: _levelsController,
-              hintText: l10n.payrollLevelsHint,
-            ),
-          ],
-          const SizedBox(height: 16),
-          _label(l10n.payrollEffectiveDate),
-          BauhausActionButton(
-            text: _effectiveDate != null
-                ? DateFormat.yMMMd().format(_effectiveDate!)
-                : l10n.payrollPickDate,
-            icon: Icons.event_rounded,
-            isOutlined: true,
-            isFullWidth: true,
-            onPressed: _pickDate,
-          ),
-          const SizedBox(height: 16),
-          BauhausTextField(
-            controller: _reasonController,
-            maxLines: 3,
-            label: l10n.payrollReason,
-            hintText: l10n.payrollReasonHint,
-          ),
-          const SizedBox(height: 20),
-          BauhausActionButton(
-            text: l10n.payrollPreviewButton,
-            icon: Icons.visibility_rounded,
-            isOutlined: true,
-            isFullWidth: true,
-            isLoading: state.previewLoading,
-            onPressed: _preview,
-          ),
-          if (state.previewRows.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            BauhausSectionHeader(
-              title:
-                  '${l10n.payrollAffectedPreview} (${state.previewRows.length})',
-            ),
-            const SizedBox(height: 8),
-            BauhausCard(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Column(
-                children: state.previewRows
-                    .map(
-                      (row) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                // Name (first + last) only — never id/email.
-                                '${row.employeeName ?? l10n.payrollEmployeeFallback}'
-                                '${row.payPoint != null ? '  •  ${row.payPoint}' : ''}',
-                                style: TerminalTheme.textTheme(context)
-                                    .bodySmall
-                                    ?.copyWith(color: cs.onSurfaceVariant),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            if (row.currentBaseRate != null &&
-                                row.projectedBaseRate != null)
-                              Text(
-                                '\$${row.currentBaseRate!.toStringAsFixed(2)} → '
-                                '\$${row.projectedBaseRate!.toStringAsFixed(2)}',
-                                style: TerminalTheme.neoMonoStyle(
-                                  context,
-                                  color: cs.primary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                          ],
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.payrollNewIntro,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _formPanel(
+                  t: t,
+                  header: '01 // Adjustment & Scope',
+                  tag: _scopeMode == 'all' ? 'ALL STAFF' : 'BY LEVELS',
+                  tagColor: t.secondary,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BauhausTextField(
+                        controller: _nameController,
+                        label: l10n.payrollAdjustmentName.toUpperCase(),
+                        hintText: l10n.payrollAdjustmentNameHint,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.payrollScope.toUpperCase(),
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.8,
                         ),
                       ),
-                    )
-                    .toList(),
-              ),
+                      const SizedBox(height: 6),
+                      TerminalFilterBar(
+                        labels: [l10n.payrollScopeAll, l10n.payrollScopeLevels],
+                        selectedIndex: _scopeMode == 'all' ? 0 : 1,
+                        onSelected: (index) => setState(
+                          () => _scopeMode = index == 0 ? 'all' : 'levels',
+                        ),
+                      ),
+                      if (_scopeMode == 'levels') ...[
+                        const SizedBox(height: 10),
+                        BauhausTextField(
+                          controller: _levelsController,
+                          hintText: l10n.payrollLevelsHint,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _formPanel(
+                  t: t,
+                  header: '02 // Rate Delta & Effective Date',
+                  tag: 'AUD %',
+                  tagColor: t.muted,
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: BauhausTextField(
+                            controller: _percentController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            label: l10n.payrollPercentRaise.toUpperCase(),
+                            hintText: l10n.payrollPercentHint,
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.payrollEffectiveDate.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.mono(
+                                  size: 11,
+                                  weight: FontWeight.w700,
+                                  color: t.text,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Expanded(
+                                child: InkWell(
+                                  onTap: _pickDate,
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 48,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: t.panel,
+                                      border: Border.all(
+                                        color: _effectiveDate != null
+                                            ? t.lime
+                                            : t.line,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            _effectiveDate != null
+                                                ? DateFormat('dd MMM yyyy')
+                                                      .format(_effectiveDate!)
+                                                      .toUpperCase()
+                                                : l10n.payrollPickDate
+                                                      .toUpperCase(),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: t
+                                                .mono(
+                                                  size: 11,
+                                                  weight: FontWeight.w700,
+                                                  color: _effectiveDate != null
+                                                      ? t.text
+                                                      : t.muted,
+                                                )
+                                                .copyWith(
+                                                  fontFeatures: const [
+                                                    FontFeature.tabularFigures(),
+                                                  ],
+                                                ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Icon(
+                                          Icons.calendar_today_sharp,
+                                          size: 16,
+                                          color: _effectiveDate != null
+                                              ? t.lime
+                                              : t.muted,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _formPanel(
+                  t: t,
+                  header: '03 // ${l10n.payrollReason}',
+                  tag: 'REQUIRED',
+                  tagColor: t.orange,
+                  child: BauhausTextField(
+                    controller: _reasonController,
+                    hintText: l10n.payrollReasonHint,
+                    maxLines: 3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _formPanel(
+                  t: t,
+                  header: '04 // ${l10n.payrollAffectedPreview}',
+                  tag: '${state.previewRows.length} STAFF',
+                  tagColor: state.previewRows.isNotEmpty ? t.lime : t.muted,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TerminalActionButton(
+                        label: l10n.payrollPreviewButton,
+                        icon: Icons.visibility_outlined,
+                        outlined: true,
+                        borderColor: t.lime,
+                        foreground: t.lime,
+                        isLoading: state.previewLoading,
+                        onPressed: state.previewLoading ? null : _preview,
+                      ),
+                      if (state.previewRows.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: t.card,
+                            border: Border.all(color: t.line, width: 1),
+                          ),
+                          child: Column(
+                            children: [
+                              for (
+                                var i = 0;
+                                i < state.previewRows.length;
+                                i++
+                              ) ...[
+                                if (i > 0)
+                                  Divider(
+                                    color: t.line,
+                                    height: 1,
+                                    thickness: 1,
+                                  ),
+                                _previewRow(
+                                  t,
+                                  l10n,
+                                  state.previewRows[i].employeeName,
+                                  state.previewRows[i].payPoint,
+                                  state.previewRows[i].currentBaseRate,
+                                  state.previewRows[i].projectedBaseRate,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-          const SizedBox(height: 24),
-          Row(
+          ),
+        ),
+        TerminalBottomActionBar(
+          child: Row(
             children: [
               Expanded(
-                child: BauhausActionButton(
-                  text: l10n.payrollCreateDraft,
-                  isOutlined: true,
+                child: TerminalActionButton(
+                  label: l10n.payrollCreateDraft,
+                  outlined: true,
+                  height: 46,
                   onPressed: state.isMutating ? null : _createDraftOnly,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                child: BauhausActionButton(
-                  text: l10n.payrollCreateAndApply,
-                  variant: BauhausActionVariant.primary,
+                flex: 2,
+                child: TerminalActionButton(
+                  label: '${l10n.payrollCreateAndApply} →',
+                  height: 46,
                   isLoading: state.isMutating,
                   onPressed: state.isMutating ? null : _createAndApply,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 40),
+        ),
+      ],
+    );
+  }
+
+  Widget _formPanel({
+    required TerminalThemeContext t,
+    required String header,
+    required String tag,
+    required Color tagColor,
+    required Widget child,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: t.card,
+              border: Border(bottom: BorderSide(color: t.line, width: 1)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    header.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  tag.toUpperCase(),
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: tagColor,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(padding: const EdgeInsets.all(12), child: child),
         ],
       ),
     );
   }
 
-  Widget _label(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(
-      text.toUpperCase(),
-      style: TerminalTheme.neoMonoStyle(
-        context,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontSize: 11,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.9,
+  Widget _previewRow(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String? employeeName,
+    String? payPoint,
+    double? currentBaseRate,
+    double? projectedBaseRate,
+  ) {
+    final name = (employeeName?.trim().isNotEmpty ?? false)
+        ? employeeName!.trim()
+        : l10n.payrollEmployeeFallback;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 12.5,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
+                ),
+                if (payPoint != null && payPoint.trim().isNotEmpty)
+                  Text(
+                    payPoint.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (currentBaseRate != null && projectedBaseRate != null)
+            Text(
+              '\$${currentBaseRate.toStringAsFixed(2)} → '
+              '\$${projectedBaseRate.toStringAsFixed(2)}',
+              style: t
+                  .mono(size: 11, weight: FontWeight.w800, color: t.lime)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }

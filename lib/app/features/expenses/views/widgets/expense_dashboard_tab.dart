@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import 'package:carenest/app/features/expenses/models/expense_model.dart';
 import 'package:carenest/app/features/expenses/models/expense_analytics_model.dart';
+import 'package:carenest/app/features/expenses/models/expense_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
 /// Reporting window for the dashboard.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 enum ExpensePeriod { thisMonth, last30Days, thisQuarter, thisYear }
 
 extension ExpensePeriodX on ExpensePeriod {
@@ -28,7 +28,10 @@ extension ExpensePeriodX on ExpensePeriod {
       case ExpensePeriod.thisMonth:
         return (DateTime(n.year, n.month, 1), end);
       case ExpensePeriod.last30Days:
-        return (DateTime(n.year, n.month, n.day).subtract(const Duration(days: 29)), end);
+        return (
+          DateTime(n.year, n.month, n.day).subtract(const Duration(days: 29)),
+          end,
+        );
       case ExpensePeriod.thisQuarter:
         final qStartMonth = ((n.month - 1) ~/ 3) * 3 + 1;
         return (DateTime(n.year, qStartMonth, 1), end);
@@ -72,15 +75,14 @@ class ExpenseDashboardTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(expenseProvider);
     final analytics = state.analytics;
     final currency = NumberFormat.currency(symbol: '\$');
     final loading = state.analyticsLoading && analytics == null;
 
     if (loading) {
-      return const Center(
-        child: CircularProgressIndicator(color: TerminalTheme.primary),
-      );
+      return Center(child: CircularProgressIndicator(color: t.lime));
     }
 
     final empty =
@@ -88,21 +90,29 @@ class ExpenseDashboardTab extends ConsumerWidget {
         (analytics.summary.totalCount == 0 && state.expenses.isEmpty);
 
     return RefreshIndicator(
+      color: t.lime,
+      backgroundColor: t.panel,
       onRefresh: () async => onRefresh(),
       child: ListView(
         padding: EdgeInsets.only(
-          left: BauhausDesign.space4,
-          right: BauhausDesign.space4,
-          top: BauhausDesign.space4,
+          left: 16,
+          right: 16,
+          top: 16,
           bottom: MediaQuery.of(context).padding.bottom + 96,
         ),
         children: [
           ExpensePeriodSelector(period: period, onChanged: onPeriodChanged),
+          const SizedBox(height: 14),
+          _ExpenseTelemetryHero(
+            analytics: analytics,
+            currency: currency,
+            periodLabel: period.name.toUpperCase().replaceAll('_', ' '),
+          ),
           if (state.analyticsError != null) ...[
-            const SizedBox(height: BauhausDesign.space3),
+            const SizedBox(height: 12),
             _NoticeBanner(message: state.analyticsError!, onRetry: onRefresh),
           ],
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 14),
           if (empty)
             _EmptyDashboard(isAdmin: isAdmin, onOpenAdd: onOpenAdd)
           else ...[
@@ -112,7 +122,7 @@ class ExpenseDashboardTab extends ConsumerWidget {
               currency: currency,
             ),
             if (isAdmin && analytics.approvals.pendingCount > 0) ...[
-              const SizedBox(height: BauhausDesign.space4),
+              const SizedBox(height: 14),
               _ApprovalsSnapshotCard(
                 snapshot: analytics.approvals,
                 currency: currency,
@@ -121,22 +131,22 @@ class ExpenseDashboardTab extends ConsumerWidget {
                 onReject: (e) => onReject(e),
               ),
             ],
-            const SizedBox(height: BauhausDesign.space4),
+            const SizedBox(height: 14),
             ExpenseSpendTrendCard(trend: analytics.trend, currency: currency),
-            const SizedBox(height: BauhausDesign.space4),
+            const SizedBox(height: 14),
             ExpenseCategoryBreakdownCard(
               categories: analytics.categories,
               total: analytics.summary.totalAmount,
               currency: currency,
             ),
-            const SizedBox(height: BauhausDesign.space4),
+            const SizedBox(height: 14),
             _InsightsCard(
               analytics: analytics,
               isAdmin: isAdmin,
               currency: currency,
               onOpenReports: onOpenReports,
             ),
-            const SizedBox(height: BauhausDesign.space4),
+            const SizedBox(height: 14),
             _QuickActionsCard(
               isAdmin: isAdmin,
               onOpenAdd: onOpenAdd,
@@ -144,7 +154,7 @@ class ExpenseDashboardTab extends ConsumerWidget {
               onOpenReports: onOpenReports,
             ),
           ],
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 18),
           _RecentExpensesSection(
             expenses: state.expenses,
             currency: currency,
@@ -161,102 +171,46 @@ class ExpenseDashboardTab extends ConsumerWidget {
 // Building blocks
 // ---------------------------------------------------------------------------
 
-class _BauhausPanel extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  const _BauhausPanel({
-    required this.child,
-    this.padding = const EdgeInsets.all(BauhausDesign.space4),
+class ExpensePeriodSelector extends StatelessWidget {
+  final ExpensePeriod period;
+  final ValueChanged<ExpensePeriod> onChanged;
+  const ExpensePeriodSelector({
+    super.key,
+    required this.period,
+    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border.all(color: scheme.outline, width: 2),
-        boxShadow: const [],
-      ),
-      child: child,
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final Widget? action;
-  const _SectionTitle({required this.title, this.subtitle, this.action});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title.toUpperCase(),
-                style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.6,
-                  color: scheme.onSurface,
-                ),
-              ),
-              if (subtitle != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  subtitle!,
-                  style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (action != null) action!,
-      ],
-    );
-  }
-}
-
-class ExpensePeriodSelector extends StatelessWidget {
-  final ExpensePeriod period;
-  final ValueChanged<ExpensePeriod> onChanged;
-  const ExpensePeriodSelector({super.key, required this.period, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: ExpensePeriod.values.map((p) {
           final selected = p == period;
           return Padding(
-            padding: const EdgeInsets.only(right: BauhausDesign.space2),
+            padding: const EdgeInsets.only(right: 8),
             child: InkWell(
               onTap: () => onChanged(p),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: selected ? TerminalTheme.primary : scheme.surface,
-                  border: Border.all(color: scheme.outline, width: 2),
+                  color: selected ? t.lime : t.card,
+                  border: Border.all(
+                    color: selected ? t.lime : t.line,
+                    width: 1.5,
+                  ),
                 ),
                 child: Text(
                   p.label,
-                  style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: selected
-                        ? scheme.onPrimary
-                        : scheme.onSurfaceVariant,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: selected ? terminalInkOn(t.lime) : t.muted,
+                    letterSpacing: 0.4,
                   ),
                 ),
               ),
@@ -275,33 +229,27 @@ class _NoticeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: TerminalTheme.error.withValues(alpha: 0.12),
-        border: Border.all(color: TerminalTheme.error, width: 2),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline, color: TerminalTheme.error, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                color: scheme.onSurface,
-              ),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          TextButton(
+    final t = TerminalTheme.forContext(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalNoticeBanner(message: message, isError: true, label: 'ERROR'),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TerminalActionButton(
+            label: 'Retry',
+            icon: Icons.refresh,
+            outlined: true,
+            expand: false,
+            height: 36,
+            borderColor: t.error,
+            foreground: t.error,
+            uppercase: false,
             onPressed: onRetry,
-            child: Text('Retry', style: TextStyle(color: scheme.onSurface)),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -313,59 +261,48 @@ class _EmptyDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return _BauhausPanel(
-      padding: const EdgeInsets.all(BauhausDesign.space6),
+    final t = TerminalTheme.forContext(context);
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: t.lime,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 48,
+            height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: TerminalTheme.primary,
-              border: Border.all(color: scheme.outline, width: 2),
+              color: t.lime.withValues(alpha: t.isLight ? 0.14 : 0.16),
+              border: Border.all(color: t.lime, width: 1.5),
             ),
-            child: Icon(Icons.receipt_long_outlined, color: scheme.onPrimary, size: 28),
+            child: Icon(Icons.receipt_long_outlined, color: t.lime, size: 24),
           ),
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 14),
           Text(
             'No expenses in this period',
-            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: scheme.onSurface,
-            ),
+            style: t.display(size: 18, weight: FontWeight.w800, color: t.text),
           ),
-          const SizedBox(height: BauhausDesign.space2),
+          const SizedBox(height: 6),
           Text(
             isAdmin
                 ? 'Add an expense or pick a wider period to see organisation spend, approvals and trends.'
                 : 'Log an expense with its receipt — cab fares, supplies, parking — and track its approval and reimbursement here.',
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: TerminalTheme.primary,
-                foregroundColor: scheme.onPrimary,
-                shape: const RoundedRectangleBorder(),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              onPressed: onOpenAdd,
-              icon: const Icon(Icons.add),
-              label: Text(
-                'Add expense',
-                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                  color: scheme.onPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
+          const SizedBox(height: 16),
+          TerminalActionButton(
+            label: 'Add expense',
+            icon: Icons.add,
+            uppercase: false,
+            onPressed: onOpenAdd,
           ),
         ],
       ),
@@ -377,10 +314,15 @@ class _KpiGrid extends StatelessWidget {
   final ExpenseAnalytics analytics;
   final bool isAdmin;
   final NumberFormat currency;
-  const _KpiGrid({required this.analytics, required this.isAdmin, required this.currency});
+  const _KpiGrid({
+    required this.analytics,
+    required this.isAdmin,
+    required this.currency,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final s = analytics.summary;
     final tiles = <_KpiData>[
       _KpiData(
@@ -388,55 +330,62 @@ class _KpiGrid extends StatelessWidget {
         value: currency.format(s.totalAmount),
         caption: '${s.totalCount} expense${s.totalCount == 1 ? '' : 's'}',
         icon: Icons.account_balance_wallet_outlined,
-        accent: TerminalTheme.info,
+        accent: t.cobalt,
       ),
       _KpiData(
         label: 'Pending approval',
         value: currency.format(s.pendingAmount),
         caption: '${s.pendingCount} waiting',
         icon: Icons.hourglass_bottom_rounded,
-        accent: TerminalTheme.warning,
+        accent: t.orange,
+        valueColor: s.pendingCount > 0 ? t.orange : t.text,
       ),
       _KpiData(
         label: 'Approved',
         value: currency.format(s.approvedAmount),
         caption: '${s.approvedCount} approved',
         icon: Icons.check_circle_outline,
-        accent: TerminalTheme.success,
+        accent: t.lime,
       ),
       _KpiData(
         label: 'Rejected',
         value: currency.format(s.rejectedAmount),
         caption: '${s.rejectedCount} rejected',
         icon: Icons.cancel_outlined,
-        accent: TerminalTheme.error,
+        accent: t.error,
+        valueColor: s.rejectedCount > 0 ? t.error : t.text,
       ),
       _KpiData(
         label: 'Reimbursable',
         value: currency.format(s.reimbursableAmount),
         caption: 'to be paid back',
         icon: Icons.payments_outlined,
-        accent: TerminalTheme.secondary,
+        accent: t.cobalt,
       ),
       _KpiData(
         label: 'Average expense',
         value: currency.format(s.averageAmount),
         caption: 'per expense',
         icon: Icons.analytics_outlined,
-        accent: TerminalTheme.primary,
+        accent: t.lime,
       ),
     ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = BauhausDesign.space3;
+        const gap = 10.0;
         final columns = constraints.maxWidth >= 720 ? 3 : 2;
         final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
           runSpacing: gap,
           children: tiles
-              .map((t) => SizedBox(width: width, child: _KpiTile(data: t)))
+              .map(
+                (data) => SizedBox(
+                  width: width,
+                  child: _KpiTile(data: data),
+                ),
+              )
               .toList(),
         );
       },
@@ -450,12 +399,14 @@ class _KpiData {
   final String caption;
   final IconData icon;
   final Color accent;
+  final Color? valueColor;
   const _KpiData({
     required this.label,
     required this.value,
     required this.caption,
     required this.icon,
     required this.accent,
+    this.valueColor,
   });
 }
 
@@ -465,61 +416,72 @@ class _KpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isYellow = data.accent == TerminalTheme.primary;
-    final onAccent = isYellow ? TerminalTheme.textDark : scheme.onPrimary;
-    return _BauhausPanel(
-      padding: const EdgeInsets.all(12),
+    final t = TerminalTheme.forContext(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: data.accent,
-                  border: Border.all(color: scheme.outline, width: 2),
+          Container(height: 3, width: double.infinity, color: data.accent),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(data.icon, size: 13, color: data.accent),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        data.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Icon(data.icon, size: 18, color: onAccent),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  data.label,
-                  style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurfaceVariant,
-                    letterSpacing: 0.4,
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    data.value,
+                    style: t
+                        .mono(
+                          size: 18,
+                          weight: FontWeight.w800,
+                          color: data.valueColor ?? t.text,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          height: 1.05,
+                        ),
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              data.value,
-              style: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: scheme.onSurface,
-              ),
+                const SizedBox(height: 3),
+                Text(
+                  data.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            data.caption,
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -544,41 +506,88 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final oldest = snapshot.oldestPending;
     final dateFormat = DateFormat('dd MMM');
-    return _BauhausPanel(
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.orange,
+      borderWidth: 1.5,
+      stripeColor: t.orange,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionTitle(
-            title: 'Approvals waiting',
-            subtitle:
-                '${snapshot.pendingCount} expense${snapshot.pendingCount == 1 ? '' : 's'} · ${currency.format(snapshot.pendingAmount)}',
-            action: TextButton(
-              onPressed: onOpenApprovals,
-              child: Text('Open queue', style: TextStyle(color: scheme.onSurface)),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TerminalSectionBar(
+                  title: 'Approvals waiting',
+                  subtitle:
+                      '${snapshot.pendingCount} expense${snapshot.pendingCount == 1 ? '' : 's'} · ${currency.format(snapshot.pendingAmount)}',
+                  accent: t.orange,
+                ),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: onOpenApprovals,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Text(
+                    'Open queue',
+                    style: t.mono(
+                      size: 10,
+                      weight: FontWeight.w700,
+                      color: t.text,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           if (oldest != null) ...[
-            const SizedBox(height: BauhausDesign.space3),
+            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: TerminalTheme.warning.withValues(alpha: 0.16),
-                border: Border.all(color: scheme.outline, width: 1.5),
+                color: t.orange.withValues(alpha: t.isLight ? 0.08 : 0.12),
+                border: Border.all(color: t.orange, width: 1),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Oldest waiting',
-                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurfaceVariant,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'Oldest waiting',
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.orange,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                      const Spacer(),
+                      TerminalStatusChip(
+                        label: 'FLAGGED',
+                        color: t.orange,
+                        filled: true,
+                        fontSize: 8.5,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -588,19 +597,22 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                           children: [
                             Text(
                               oldest.description,
-                              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurface,
+                              style: t.display(
+                                size: 14,
+                                weight: FontWeight.w800,
+                                color: t.text,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 3),
                             Text(
                               '${oldest.submittedBy}'
                               '${oldest.expenseDate != null ? ' · ${dateFormat.format(oldest.expenseDate!)}' : ''}',
-                              style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
+                              style: t.mono(
+                                size: 10,
+                                weight: FontWeight.w500,
+                                color: t.muted,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -611,22 +623,31 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         currency.format(oldest.amount),
-                        style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: scheme.onSurface,
-                        ),
+                        style: t
+                            .mono(
+                              size: 15,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
-                        child: _MiniActionButton(
+                        child: TerminalActionButton(
                           label: 'Approve',
                           icon: Icons.check,
-                          color: TerminalTheme.success,
-                          onTap: () => onApprove(
+                          background: t.lime,
+                          height: 38,
+                          uppercase: false,
+                          onPressed: () => onApprove(
                             ExpenseModel(
                               id: oldest.id,
                               title: oldest.description,
@@ -644,11 +665,13 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _MiniActionButton(
+                        child: TerminalActionButton(
                           label: 'Reject',
                           icon: Icons.close,
-                          color: TerminalTheme.error,
-                          onTap: () => onReject(
+                          background: t.error,
+                          height: 38,
+                          uppercase: false,
+                          onPressed: () => onReject(
                             ExpenseModel(
                               id: oldest.id,
                               title: oldest.description,
@@ -676,81 +699,49 @@ class _ApprovalsSnapshotCard extends StatelessWidget {
   }
 }
 
-class _MiniActionButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  const _MiniActionButton({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.onTap,
+class ExpenseSpendTrendCard extends StatelessWidget {
+  final List<MonthlySpend> trend;
+  final NumberFormat currency;
+  const ExpenseSpendTrendCard({
+    super.key,
+    required this.trend,
+    required this.currency,
   });
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-        decoration: BoxDecoration(
-          color: color,
-          border: Border.all(color: scheme.outline, width: 2),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 16, color: scheme.onPrimary),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final t = TerminalTheme.forContext(context);
+    final hasData = trend.any((item) => item.amount > 0);
+    final maxAmount = trend.fold<double>(
+      0,
+      (m, item) => item.amount > m ? item.amount : m,
     );
-  }
-}
-
-class ExpenseSpendTrendCard extends StatelessWidget {
-  final List<MonthlySpend> trend;
-  final NumberFormat currency;
-  const ExpenseSpendTrendCard({super.key, required this.trend, required this.currency});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final hasData = trend.any((t) => t.amount > 0);
-    final maxAmount = trend.fold<double>(0, (m, t) => t.amount > m ? t.amount : m);
     final maxY = maxAmount <= 0 ? 10.0 : maxAmount * 1.25;
     final monthFmt = DateFormat('MMM');
 
-    return _BauhausPanel(
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionTitle(
+          TerminalSectionBar(
             title: 'Spend trend',
             subtitle: 'Monthly total, last 6 months',
+            accent: t.cobalt,
           ),
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 14),
           if (!hasData)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
                   'No spend recorded in the last 6 months',
-                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
                   ),
                 ),
               ),
@@ -765,21 +756,23 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                   gridData: FlGridData(
                     show: true,
                     drawVerticalLine: false,
-                    getDrawingHorizontalLine: (v) => FlLine(
-                      color: scheme.outlineVariant.withValues(alpha: 0.4),
-                      strokeWidth: 1,
-                    ),
+                    getDrawingHorizontalLine: (v) =>
+                        FlLine(color: t.line, strokeWidth: 1),
                   ),
                   borderData: FlBorderData(
                     show: true,
                     border: Border(
-                      left: BorderSide(color: scheme.outline, width: 2),
-                      bottom: BorderSide(color: scheme.outline, width: 2),
+                      left: BorderSide(color: t.line, width: 1.5),
+                      bottom: BorderSide(color: t.line, width: 1.5),
                     ),
                   ),
                   titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
@@ -788,9 +781,10 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                           if (value == 0) return const SizedBox.shrink();
                           return Text(
                             _compactCurrency(value),
-                            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontSize: 9,
+                            style: t.mono(
+                              size: 9,
+                              weight: FontWeight.w600,
+                              color: t.muted,
                             ),
                           );
                         },
@@ -799,17 +793,20 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 26,
+                        reservedSize: 24,
                         getTitlesWidget: (value, meta) {
                           final i = value.toInt();
-                          if (i < 0 || i >= trend.length) return const SizedBox.shrink();
+                          if (i < 0 || i >= trend.length) {
+                            return const SizedBox.shrink();
+                          }
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
-                              monthFmt.format(trend[i].date),
-                              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurfaceVariant,
+                              monthFmt.format(trend[i].date).toUpperCase(),
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w700,
+                                color: i == trend.length - 1 ? t.lime : t.muted,
                               ),
                             ),
                           );
@@ -819,12 +816,18 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                   ),
                   barTouchData: BarTouchData(
                     touchTooltipData: BarTouchTooltipData(
-                      getTooltipColor: (_) => scheme.inverseSurface,
+                      tooltipBorderRadius: BorderRadius.zero,
+                      getTooltipColor: (_) => t.panel,
+                      tooltipBorder: BorderSide(color: t.lime, width: 1),
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         final item = trend[group.x];
                         return BarTooltipItem(
                           '${monthFmt.format(item.date)}: ${currency.format(item.amount)}',
-                          TextStyle(color: scheme.onInverseSurface, fontWeight: FontWeight.w700, fontSize: 11),
+                          t.mono(
+                            size: 11,
+                            weight: FontWeight.w700,
+                            color: t.text,
+                          ),
                         );
                       },
                     ),
@@ -837,10 +840,8 @@ class ExpenseSpendTrendCard extends StatelessWidget {
                           BarChartRodData(
                             toY: trend[i].amount,
                             width: 18,
-                            color: i == trend.length - 1
-                                ? TerminalTheme.primary
-                                : scheme.primary.withValues(alpha: 0.55),
-                            borderSide: BorderSide(color: scheme.outline, width: 1.5),
+                            color: i == trend.length - 1 ? t.lime : t.cobalt,
+                            borderSide: BorderSide(color: t.line, width: 1),
                             borderRadius: BorderRadius.zero,
                           ),
                         ],
@@ -855,7 +856,9 @@ class ExpenseSpendTrendCard extends StatelessWidget {
   }
 
   static String _compactCurrency(double v) {
-    if (v >= 1000) return '\$${(v / 1000).toStringAsFixed(v >= 10000 ? 0 : 1)}k';
+    if (v >= 1000) {
+      return '\$${(v / 1000).toStringAsFixed(v >= 10000 ? 0 : 1)}k';
+    }
     return '\$${v.toStringAsFixed(0)}';
   }
 }
@@ -871,56 +874,128 @@ class ExpenseCategoryBreakdownCard extends StatelessWidget {
     required this.currency,
   });
 
-  static const List<Color> _palette = [
-    Color(0xFF1D4ED8),
-    Color(0xFF028090),
-    Color(0xFFE63946),
-    Color(0xFF7C3AED),
-    Color(0xFF0F766E),
-    Color(0xFFB45309),
+  List<Color> _palette(TerminalThemeContext t) => [
+    t.lime,
+    t.cobalt,
+    t.orange,
+    t.error,
+    t.muted,
   ];
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
+    final colors = _palette(t);
     final pct = NumberFormat.percentPattern();
-    final maxAmount = categories.fold<double>(0, (m, c) => c.amount > m ? c.amount : m);
+    final maxAmount = categories.fold<double>(
+      0,
+      (m, c) => c.amount > m ? c.amount : m,
+    );
 
-    return _BauhausPanel(
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionTitle(
+          TerminalSectionBar(
             title: 'By category',
             subtitle: 'Where the money goes in this period',
+            trailing: currency.format(total),
+            accent: t.lime,
           ),
-          const SizedBox(height: BauhausDesign.space3),
+          const SizedBox(height: 14),
           if (categories.isEmpty)
             Text(
               'No categorised expenses yet',
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
             )
-          else
+          else ...[
+            if (total > 0) ...[
+              Container(
+                height: 18,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: t.panel,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < categories.length; i++)
+                      if (categories[i].amount > 0)
+                        Expanded(
+                          flex: ((categories[i].amount / total) * 1000)
+                              .round()
+                              .clamp(1, 1000),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: colors[i % colors.length],
+                              border: i > 0
+                                  ? Border(
+                                      left: BorderSide(color: t.bg, width: 1),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '0%',
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                    ),
+                  ),
+                  Text(
+                    '50%',
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                    ),
+                  ),
+                  Text(
+                    '100%',
+                    style: t.mono(
+                      size: 9,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+            ],
             ...categories.asMap().entries.map((entry) {
               final i = entry.key;
               final c = entry.value;
+              final color = colors[i % colors.length];
               final share = total > 0 ? c.amount / total : 0.0;
               final bar = maxAmount > 0 ? c.amount / maxAmount : 0.0;
               return Padding(
-                padding: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
+                        Container(width: 8, height: 8, color: color),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             c.category,
-                            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: scheme.onSurface,
+                            style: t.display(
+                              size: 13,
+                              weight: FontWeight.w700,
+                              color: t.text,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -929,39 +1004,36 @@ class ExpenseCategoryBreakdownCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           '${currency.format(c.amount)} · ${pct.format(share)}',
-                          style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: t
+                              .mono(
+                                size: 10.5,
+                                weight: FontWeight.w700,
+                                color: color,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Container(
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest,
-                        border: Border.all(color: scheme.outline, width: 1.5),
-                      ),
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: bar.clamp(0.0, 1.0),
-                        child: Container(
-                          color: _palette[i % _palette.length],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 3),
+                    TerminalProgressBar(value: bar, color: color, height: 7),
+                    const SizedBox(height: 4),
                     Text(
                       '${c.count} expense${c.count == 1 ? '' : 's'}',
-                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w500,
+                        color: t.muted,
                       ),
                     ),
                   ],
                 ),
               );
             }),
+          ],
         ],
       ),
     );
@@ -982,79 +1054,89 @@ class _InsightsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final s = analytics.summary;
     final receiptsTotal = s.withReceiptsCount + s.missingReceiptsCount;
-    final coverage = receiptsTotal > 0 ? s.withReceiptsCount / receiptsTotal : 0.0;
+    final coverage = receiptsTotal > 0
+        ? s.withReceiptsCount / receiptsTotal
+        : 0.0;
     final pct = NumberFormat.percentPattern();
 
-    return _BauhausPanel(
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionTitle(
+          TerminalSectionBar(
             title: 'Insights',
             subtitle: 'Receipts, people and recurring commitments',
+            accent: t.lime,
           ),
-          const SizedBox(height: BauhausDesign.space3),
-          // Receipt coverage
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: Text(
                   'Receipt coverage',
-                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
+                  style: t.display(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: t.text,
                   ),
                 ),
               ),
               Text(
                 '${s.withReceiptsCount}/$receiptsTotal · ${pct.format(coverage)}',
-                style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: t
+                    .mono(size: 10.5, weight: FontWeight.w700, color: t.lime)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Container(
-            height: 12,
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              border: Border.all(color: scheme.outline, width: 1.5),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: coverage.clamp(0.0, 1.0),
-              child: Container(color: TerminalTheme.success),
-            ),
+          TerminalProgressBar(
+            value: coverage,
+            color: s.missingReceiptsCount > 0 ? t.orange : t.lime,
+            height: 8,
           ),
           if (s.missingReceiptsCount > 0) ...[
-            const SizedBox(height: 6),
-            Text(
-              '${s.missingReceiptsCount} expense${s.missingReceiptsCount == 1 ? '' : 's'} missing a receipt',
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: TerminalTheme.error,
-                fontWeight: FontWeight.w700,
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: t.error.withValues(alpha: t.isLight ? 0.08 : 0.14),
+                border: Border.all(color: t.error, width: 1),
+              ),
+              child: Text(
+                '${s.missingReceiptsCount} expense${s.missingReceiptsCount == 1 ? '' : 's'} missing a receipt',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.error,
+                ),
               ),
             ),
           ],
-          const SizedBox(height: BauhausDesign.space4),
-          // Recurring
+          const SizedBox(height: 14),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Icon(Icons.autorenew, size: 18, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 6),
+              Icon(Icons.autorenew, size: 16, color: t.cobalt),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   analytics.recurring.active > 0
                       ? '${analytics.recurring.active} active recurring · ${currency.format(analytics.recurring.monthlyAmount)}/mo'
                       : 'No active recurring expenses',
-                  style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                    color: scheme.onSurface,
-                    fontWeight: FontWeight.w600,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w600,
+                    color: t.text,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1063,25 +1145,32 @@ class _InsightsCard extends StatelessWidget {
             ],
           ),
           if (isAdmin && analytics.topSubmitters.isNotEmpty) ...[
-            const SizedBox(height: BauhausDesign.space4),
+            const SizedBox(height: 14),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 12),
             Text(
               'Top submitters',
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurface,
+              style: t.display(
+                size: 13,
+                weight: FontWeight.w700,
+                color: t.text,
               ),
             ),
             const SizedBox(height: 8),
             ...analytics.topSubmitters.map(
-              (t) => Padding(
+              (sub) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
+                    Container(width: 3, height: 18, color: t.cobalt),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        t.email,
-                        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                          color: scheme.onSurface,
+                        sub.email,
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: t.text,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1089,11 +1178,16 @@ class _InsightsCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${currency.format(t.amount)} · ${t.count}',
-                      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      '${currency.format(sub.amount)} · ${sub.count}',
+                      style: t
+                          .mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                     ),
                   ],
                 ),
@@ -1101,12 +1195,13 @@ class _InsightsCard extends StatelessWidget {
             ),
           ],
           if (isAdmin && analytics.clients.isNotEmpty) ...[
-            const SizedBox(height: BauhausDesign.space2),
+            const SizedBox(height: 8),
             Text(
               'By client',
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurface,
+              style: t.display(
+                size: 13,
+                weight: FontWeight.w700,
+                color: t.text,
               ),
             ),
             const SizedBox(height: 8),
@@ -1115,11 +1210,15 @@ class _InsightsCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
+                    Container(width: 3, height: 18, color: t.lime),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         c.clientName,
-                        style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                          color: scheme.onSurface,
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color: t.text,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1128,30 +1227,29 @@ class _InsightsCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       '${currency.format(c.amount)} · ${c.count}',
-                      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: t
+                          .mono(
+                            size: 10.5,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                     ),
                   ],
                 ),
               ),
             ),
           ],
-          const SizedBox(height: BauhausDesign.space2),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: onOpenReports,
-              icon: Icon(Icons.bar_chart_outlined, color: scheme.onSurface, size: 18),
-              label: Text(
-                'Open reports',
-                style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+          const SizedBox(height: 10),
+          TerminalActionButton(
+            label: 'Open reports',
+            icon: Icons.bar_chart_outlined,
+            outlined: true,
+            height: 38,
+            uppercase: false,
+            onPressed: onOpenReports,
           ),
         ],
       ),
@@ -1173,35 +1271,39 @@ class _QuickActionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _BauhausPanel(
+    final t = TerminalTheme.forContext(context);
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionTitle(title: 'Quick actions'),
-          const SizedBox(height: BauhausDesign.space3),
+          TerminalSectionBar(title: 'Quick actions', accent: t.lime),
+          const SizedBox(height: 12),
           _QuickActionRow(
             title: 'Add expense',
             subtitle: 'Log a receipt, cab fare or supplies',
             icon: Icons.add_circle_outline,
-            color: TerminalTheme.success,
+            color: t.lime,
             onTap: onOpenAdd,
           ),
           if (isAdmin) ...[
-            const SizedBox(height: BauhausDesign.space2),
+            const SizedBox(height: 8),
             _QuickActionRow(
               title: 'Approvals',
               subtitle: 'Review pending expense claims',
               icon: Icons.approval_outlined,
-              color: TerminalTheme.warning,
+              color: t.orange,
               onTap: onOpenApprovals,
             ),
           ],
-          const SizedBox(height: BauhausDesign.space2),
+          const SizedBox(height: 8),
           _QuickActionRow(
             title: 'Reports',
             subtitle: 'Category split, trend and CSV export',
             icon: Icons.bar_chart_outlined,
-            color: TerminalTheme.info,
+            color: t.cobalt,
             onTap: onOpenReports,
           ),
         ],
@@ -1226,55 +1328,60 @@ class _QuickActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isYellow = color == TerminalTheme.warning || color == TerminalTheme.primary;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          border: Border.all(color: scheme.outline, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: color,
-                border: Border.all(color: scheme.outline, width: 1.5),
+    final t = TerminalTheme.forContext(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: t.isLight ? 0.08 : 0.1),
+            border: Border.all(color: t.line, width: 1),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Icon(icon, color: terminalInkOn(color), size: 18),
               ),
-              child: Icon(icon, color: isYellow ? TerminalTheme.textDark : scheme.onPrimary, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurface,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: t.display(
+                        size: 13,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    subtitle,
-                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                    Text(
+                      subtitle,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.arrow_forward_ios, size: 14, color: scheme.onSurfaceVariant),
-          ],
+              Icon(Icons.arrow_forward, size: 16, color: t.muted),
+            ],
+          ),
         ),
       ),
     );
@@ -1295,7 +1402,7 @@ class _RecentExpensesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final sorted = List<ExpenseModel>.from(expenses)
       ..sort((a, b) => b.date.compareTo(a.date));
     final latest = sorted.take(5).toList();
@@ -1305,47 +1412,55 @@ class _RecentExpensesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Flexible(
-              child: Text(
-                'Recent Expenses',
-                style: TerminalTheme.textTheme(context).headlineSmall,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+            Expanded(
+              child: TerminalSectionBar(
+                title: 'Recent transactions',
+                accent: t.lime,
               ),
             ),
-            const SizedBox(width: BauhausDesign.space2),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: TextButton.icon(
-                onPressed: onOpenList,
-                icon: Icon(Icons.list, size: 18, color: scheme.onSurface),
-                label: Text(
-                  'View all',
-                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                    color: scheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: onOpenList,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.list, size: 14, color: t.text),
+                    const SizedBox(width: 4),
+                    Text(
+                      'View all',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         if (latest.isEmpty)
-          _BauhausPanel(
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
             child: Text(
               'No expenses yet',
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              style: t.mono(size: 11, weight: FontWeight.w500, color: t.muted),
             ),
           )
         else
           ...latest.map(
             (expense) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 8),
               child: _RecentExpenseRow(
                 expense: expense,
                 currency: currency,
@@ -1373,74 +1488,157 @@ class _RecentExpenseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final statusColor = switch (expense.status.toLowerCase()) {
-      'approved' => TerminalTheme.success,
-      'rejected' => TerminalTheme.error,
-      _ => TerminalTheme.warning,
+      'approved' => t.lime,
+      'rejected' => t.error,
+      _ => t.orange,
     };
-    return InkWell(
-      onTap: onTap,
-      child: _BauhausPanel(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: TerminalPanel(
+          color: t.card,
+          borderColor: t.line,
+          stripeColor: statusColor,
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      expense.title,
+                      style: t.display(
+                        size: 13.5,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${expense.category} • ${dateFormat.format(expense.date)}',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    expense.title,
-                    style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurface,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    currency.format(expense.amount),
+                    style: t
+                        .mono(size: 13, weight: FontWeight.w800, color: t.text)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${expense.category} • ${dateFormat.format(expense.date)}',
-                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                  const SizedBox(height: 6),
+                  TerminalStatusChip(
+                    label: expense.status,
+                    color: statusColor,
+                    showLed: true,
+                    fontSize: 8.5,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  currency.format(expense.amount),
-                  style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: statusColor,
-                    border: Border.all(color: scheme.outline, width: 1),
-                  ),
-                  child: Text(
-                    expense.status.toUpperCase(),
-                    style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      color: scheme.onPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// Stitch2 expense hero: sharp telemetry panel with the period total.
+class _ExpenseTelemetryHero extends StatelessWidget {
+  const _ExpenseTelemetryHero({
+    required this.analytics,
+    required this.currency,
+    required this.periodLabel,
+  });
+
+  final ExpenseAnalytics? analytics;
+  final NumberFormat currency;
+  final String periodLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final total = analytics?.summary.totalAmount ?? 0;
+    final count = analytics?.summary.totalCount ?? 0;
+    return TerminalPanel(
+      color: t.isLight ? t.card : TerminalTheme.darkPrimaryContainer,
+      borderColor: t.lime,
+      borderWidth: 1.5,
+      stripeColor: t.lime,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'TOTAL EXPENSE TELEMETRY',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.isLight ? t.muted : t.lime.withValues(alpha: 0.85),
+                    letterSpacing: 1.1,
+                  ),
+                ),
+              ),
+              TerminalStatusChip(
+                label: '$count ITEMS',
+                color: t.lime,
+                filled: true,
+                fontSize: 9,
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              currency.format(total),
+              style: t
+                  .mono(size: 32, weight: FontWeight.w800, color: t.lime)
+                  .copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    height: 1.0,
+                  ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'PERIOD: $periodLabel • $count EXPENSES',
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ],
       ),
     );
   }

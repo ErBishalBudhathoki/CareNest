@@ -1,24 +1,37 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/notes/viewmodels/note_templates_viewmodel.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Admin UI to manage organisation progress-note templates (Phase 2).
 ///
 /// Lets an admin define the typed sections that support workers complete in
 /// the shift-notes screen, so structured notes are usable end-to-end.
-class NoteTemplatesView extends ConsumerStatefulWidget {
+class NoteTemplatesView extends StatelessWidget {
   const NoteTemplatesView({super.key});
 
   @override
-  ConsumerState<NoteTemplatesView> createState() => _NoteTemplatesViewState();
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: const _NoteTemplatesViewBody(),
+    );
+  }
 }
 
-class _NoteTemplatesViewState extends ConsumerState<NoteTemplatesView> {
+class _NoteTemplatesViewBody extends ConsumerStatefulWidget {
+  const _NoteTemplatesViewBody();
+
+  @override
+  ConsumerState<_NoteTemplatesViewBody> createState() =>
+      _NoteTemplatesViewBodyState();
+}
+
+class _NoteTemplatesViewBodyState
+    extends ConsumerState<_NoteTemplatesViewBody> {
   static const _sectionTypes = [
     'text',
     'longText',
@@ -27,6 +40,9 @@ class _NoteTemplatesViewState extends ConsumerState<NoteTemplatesView> {
     'number',
     'voice',
   ];
+
+  final TextEditingController _searchController = TextEditingController();
+  int _filterIndex = 0;
 
   @override
   void initState() {
@@ -37,87 +53,292 @@ class _NoteTemplatesViewState extends ConsumerState<NoteTemplatesView> {
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> _filteredTemplates(
+    List<Map<String, dynamic>> all,
+  ) {
+    final query = _searchController.text.trim().toLowerCase();
+    return all.where((template) {
+      final active = template['active'] != false;
+      if (_filterIndex == 1 && !active) return false;
+      if (_filterIndex == 2 && active) return false;
+      if (query.isEmpty) return true;
+      final name = (template['name'] ?? '').toString().toLowerCase();
+      final desc = (template['description'] ?? '').toString().toLowerCase();
+      return name.contains(query) || desc.contains(query);
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(noteTemplatesViewModelProvider);
+    final filtered = _filteredTemplates(state.templates);
 
     return Scaffold(
-      appBar: AppBar(
-        // Standardized: Bauhaus primary AppBar matching "All Invoices" reference design
-        title: Text(
-          AppLocalizations.of(context)!.noteTemplates,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.noteTemplates,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Tooltip(
+                message: l10n.templateLabel,
+                child: InkWell(
+                  onTap: () => _openEditor(null),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: t.onPrimary, width: 1.5),
+                    ),
+                    child: Text(
+                      '+ NEW',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: t.onPrimary,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+        ],
       ),
       body: state.isLoading && state.templates.isEmpty
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: CircularProgressIndicator(color: t.lime))
           : state.templates.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'No note templates yet.\nTap + to create one.',
-                  textAlign: TextAlign.center,
+                padding: const EdgeInsets.all(20),
+                child: TerminalPanel(
+                  stripeColor: t.lime,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.description_outlined, color: t.lime, size: 36),
+                      const SizedBox(height: 12),
+                      Text(
+                        'No note templates yet.\nTap + to create one.',
+                        textAlign: TextAlign.center,
+                        style: t.mono(
+                          size: 12,
+                          weight: FontWeight.w600,
+                          color: t.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TerminalActionButton(
+                        label: l10n.templateLabel,
+                        icon: Icons.add,
+                        expand: false,
+                        height: 40,
+                        onPressed: () => _openEditor(null),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             )
           : RefreshIndicator(
+              color: t.lime,
+              backgroundColor: t.panel,
               onRefresh: () =>
                   ref.read(noteTemplatesViewModelProvider.notifier).load(),
-              child: ListView.separated(
-                padding: const EdgeInsets.all(12),
-                itemCount: state.templates.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final template = state.templates[index];
-                  final sections = (template['sections'] as List?)?.length ?? 0;
-                  final active = template['active'] != false;
-                  return Card(
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.description_outlined,
-                        color: active ? null : Theme.of(context).disabledColor,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                children: [
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (_) => setState(() {}),
+                    style: t.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: t.text,
+                    ),
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.search, color: t.muted, size: 18),
+                      suffixIcon: _searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: Icon(Icons.close, color: t.muted, size: 16),
+                              onPressed: () =>
+                                  setState(() => _searchController.clear()),
+                            ),
+                      hintText: 'SEARCH TEMPLATES...',
+                      filled: true,
+                      fillColor: t.panel,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.line, width: 1.5),
                       ),
-                      title: Text(template['name']?.toString() ?? 'Template'),
-                      subtitle: Text(
-                        '${template['description'] ?? ''}\n$sections section(s)'
-                        '${active ? '' : ' · inactive'}',
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.line, width: 1.5),
                       ),
-                      isThreeLine: true,
-                      onTap: () => _openEditor(template),
-                      trailing: IconButton(
-                        tooltip: 'Deactivate',
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: active
-                            ? () => _confirmDeactivate(
-                                template['id']?.toString() ?? '',
-                              )
-                            : null,
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: t.lime, width: 2),
                       ),
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(height: 12),
+                  TerminalFilterBar(
+                    labels: const ['ALL', 'ACTIVE', 'INACTIVE'],
+                    selectedIndex: _filterIndex,
+                    onSelected: (index) => setState(() => _filterIndex = index),
+                  ),
+                  const SizedBox(height: 16),
+                  TerminalSectionBar(
+                    title: 'AVAILABLE TEMPLATES',
+                    trailing:
+                        '${filtered.length.toString().padLeft(2, '0')} READY',
+                    accent: t.lime,
+                  ),
+                  const SizedBox(height: 12),
+                  if (filtered.isEmpty)
+                    TerminalPanel(
+                      padding: const EdgeInsets.all(20),
+                      child: Center(
+                        child: Text(
+                          'No matching templates.',
+                          style: t.mono(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: t.muted,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    for (var index = 0; index < filtered.length; index++) ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      _buildTemplateCard(t, filtered[index], index),
+                    ],
+                ],
               ),
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.add),
-        label: Text(AppLocalizations.of(context)!.templateLabel),
-        onPressed: () => _openEditor(null),
+    );
+  }
+
+  Widget _buildTemplateCard(
+    TerminalThemeContext t,
+    Map<String, dynamic> template,
+    int index,
+  ) {
+    final sections = (template['sections'] as List?)?.length ?? 0;
+    final active = template['active'] != false;
+    final name = template['name']?.toString() ?? 'Template';
+    final description = template['description']?.toString().trim() ?? '';
+    final accent = active ? (index.isEven ? t.lime : t.cobalt) : t.muted;
+
+    return InkWell(
+      onTap: () => _openEditor(template),
+      child: TerminalPanel(
+        stripeColor: accent,
+        borderColor: t.line,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    name.toUpperCase(),
+                    style: t.display(
+                      size: 15,
+                      weight: FontWeight.w800,
+                      color: active ? t.text : t.muted,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TerminalStatusChip(
+                  label: active ? 'ACTIVE' : 'INACTIVE',
+                  color: accent,
+                ),
+              ],
+            ),
+            if (description.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.35,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Divider(color: t.line, height: 1, thickness: 1),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${sections.toString().padLeft(2, '0')} ${sections == 1 ? 'FIELD' : 'FIELDS'}',
+                    style: t.mono(
+                      size: 10.5,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ),
+                if (active) ...[
+                  Tooltip(
+                    message: 'Deactivate',
+                    child: InkWell(
+                      onTap: () =>
+                          _confirmDeactivate(template['id']?.toString() ?? ''),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: t.line, width: 1.5),
+                        ),
+                        child: Icon(
+                          Icons.delete_outline,
+                          size: 17,
+                          color: t.muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                TerminalActionButton(
+                  label: 'EDIT',
+                  icon: Icons.arrow_forward,
+                  expand: false,
+                  height: 34,
+                  background: t.lime,
+                  onPressed: () => _openEditor(template),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -125,9 +346,12 @@ class _NoteTemplatesViewState extends ConsumerState<NoteTemplatesView> {
   Future<void> _openEditor(Map<String, dynamic>? template) async {
     final body = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (_) => _TemplateEditorDialog(
-        template: template,
-        sectionTypes: _sectionTypes,
+      builder: (_) => Theme(
+        data: TerminalTheme.ambient(context),
+        child: _TemplateEditorDialog(
+          template: template,
+          sectionTypes: _sectionTypes,
+        ),
       ),
     );
     if (body == null || !mounted) return;
@@ -139,9 +363,18 @@ class _NoteTemplatesViewState extends ConsumerState<NoteTemplatesView> {
         : await notifier.update(id, body);
 
     if (mounted) {
+      final t = TerminalTheme.forContext(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(ok ? 'Template saved.' : 'Failed to save template.'),
+          backgroundColor: ok ? t.lime : t.error,
+          content: Text(
+            ok ? 'Template saved.' : 'Failed to save template.',
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(ok ? t.lime : t.error),
+            ),
+          ),
         ),
       );
     }
@@ -149,24 +382,49 @@ class _NoteTemplatesViewState extends ConsumerState<NoteTemplatesView> {
 
   Future<void> _confirmDeactivate(String id) async {
     if (id.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.deactivateTemplateQuestion),
-        content: const Text(
-          'It will no longer appear in the shift-notes picker. Existing notes are kept.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(AppLocalizations.of(context)!.cancel),
+      builder: (dialogContext) {
+        final t = TerminalTheme.forContext(dialogContext);
+        return AlertDialog(
+          backgroundColor: t.panel,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+            side: BorderSide(color: t.error, width: 1.5),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(AppLocalizations.of(context)!.deactivate),
+          title: Text(
+            l10n.deactivateTemplateQuestion.toUpperCase(),
+            style: t.display(size: 16, weight: FontWeight.w800, color: t.text),
           ),
-        ],
-      ),
+          content: Text(
+            'It will no longer appear in the shift-notes picker. Existing notes are kept.',
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            TerminalActionButton(
+              label: l10n.cancel,
+              outlined: true,
+              expand: false,
+              height: 38,
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+            ),
+            TerminalActionButton(
+              label: l10n.deactivate,
+              background: t.error,
+              borderColor: t.error,
+              expand: false,
+              height: 38,
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed != true || !mounted) return;
     await ref.read(noteTemplatesViewModelProvider.notifier).deactivate(id);
@@ -194,12 +452,14 @@ class _TemplateEditorDialogState extends State<_TemplateEditorDialog> {
   @override
   void initState() {
     super.initState();
-    final t = widget.template;
-    _nameController = TextEditingController(text: t?['name']?.toString() ?? '');
-    _descriptionController = TextEditingController(
-      text: t?['description']?.toString() ?? '',
+    final template = widget.template;
+    _nameController = TextEditingController(
+      text: template?['name']?.toString() ?? '',
     );
-    _sections = ((t?['sections'] as List?) ?? const [])
+    _descriptionController = TextEditingController(
+      text: template?['description']?.toString() ?? '',
+    );
+    _sections = ((template?['sections'] as List?) ?? const [])
         .whereType<Map>()
         .map(
           (e) => <String, dynamic>{
@@ -238,9 +498,18 @@ class _TemplateEditorDialogState extends State<_TemplateEditorDialog> {
 
   void _submit() {
     if (_nameController.text.trim().isEmpty) {
+      final t = TerminalTheme.forContext(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)!.templateNameRequired),
+          backgroundColor: t.error,
+          content: Text(
+            AppLocalizations.of(context)!.templateNameRequired,
+            style: t.mono(
+              size: 12,
+              weight: FontWeight.w700,
+              color: terminalInkOn(t.error),
+            ),
+          ),
         ),
       );
       return;
@@ -274,8 +543,20 @@ class _TemplateEditorDialogState extends State<_TemplateEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
     return AlertDialog(
-      title: Text(widget.template == null ? 'New template' : 'Edit template'),
+      backgroundColor: t.panel,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: BorderSide(color: t.lime, width: 1.5),
+      ),
+      title: Text(
+        (widget.template == null ? 'New template' : 'Edit template')
+            .toUpperCase(),
+        style: t.display(size: 17, weight: FontWeight.w800, color: t.text),
+      ),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
@@ -285,129 +566,185 @@ class _TemplateEditorDialogState extends State<_TemplateEditorDialog> {
             children: [
               TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Name'),
+                style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+                decoration: InputDecoration(
+                  labelText: 'Name',
+                  filled: true,
+                  fillColor: t.bg,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
+                style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+                decoration: InputDecoration(
+                  labelText: 'Description',
+                  filled: true,
+                  fillColor: t.bg,
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Sections',
-                    style: Theme.of(context).textTheme.titleSmall,
+                  Expanded(
+                    child: TerminalSectionBar(
+                      title: 'Sections',
+                      accent: t.lime,
+                    ),
                   ),
-                  TextButton.icon(
-                    icon: const Icon(Icons.add),
-                    label: Text(AppLocalizations.of(context)!.addSection),
+                  const SizedBox(width: 8),
+                  TerminalActionButton(
+                    label: l10n.addSection,
+                    icon: Icons.add,
+                    outlined: true,
+                    expand: false,
+                    height: 34,
                     onPressed: _addSection,
                   ),
                 ],
               ),
-              for (var i = 0; i < _sections.length; i++) _buildSection(i),
+              const SizedBox(height: 12),
+              for (var i = 0; i < _sections.length; i++) _buildSection(t, i),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(
+        TerminalActionButton(
+          label: l10n.cancel,
+          outlined: true,
+          expand: false,
+          height: 38,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context)!.cancel),
         ),
-        FilledButton(
+        TerminalActionButton(
+          label: l10n.save,
+          expand: false,
+          height: 38,
           onPressed: _submit,
-          child: Text(AppLocalizations.of(context)!.save),
         ),
       ],
     );
   }
 
-  Widget _buildSection(int index) {
+  Widget _buildSection(TerminalThemeContext t, int index) {
     final section = _sections[index];
     final type = section['type'] as String;
-    return Card(
+    return TerminalPanel(
+      key: ObjectKey(section),
+      color: t.card,
+      borderColor: t.line,
       margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      labelText: 'Label',
-                      isDense: true,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  initialValue: section['label'] as String,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Label',
+                    isDense: true,
+                    filled: true,
+                    fillColor: t.bg,
+                  ),
+                  onChanged: (v) => section['label'] = v,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: 'Remove',
+                child: InkWell(
+                  onTap: () => setState(() => _sections.removeAt(index)),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: t.line, width: 1),
                     ),
-                    controller: TextEditingController(text: section['label'])
-                      ..selection = TextSelection.collapsed(
-                        offset: (section['label'] as String).length,
-                      ),
-                    onChanged: (v) => section['label'] = v,
+                    child: Icon(
+                      Icons.remove_circle_outline,
+                      size: 18,
+                      color: t.error,
+                    ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Remove',
-                  icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: () => setState(() => _sections.removeAt(index)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              decoration: const InputDecoration(
-                labelText: 'Key (unique id, e.g. summary)',
-                isDense: true,
-              ),
-              controller: TextEditingController(text: section['key'])
-                ..selection = TextSelection.collapsed(
-                  offset: (section['key'] as String).length,
-                ),
-              onChanged: (v) => section['key'] = v,
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: widget.sectionTypes.contains(type) ? type : 'text',
-              decoration: const InputDecoration(
-                labelText: 'Type',
-                isDense: true,
-              ),
-              items: widget.sectionTypes
-                  .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                  .toList(),
-              onChanged: (v) => setState(() => section['type'] = v ?? 'text'),
-            ),
-            if (type == 'select') ...[
-              const SizedBox(height: 8),
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Options (comma-separated)',
-                  isDense: true,
-                ),
-                controller: TextEditingController(text: section['options'])
-                  ..selection = TextSelection.collapsed(
-                    offset: (section['options'] as String).length,
-                  ),
-                onChanged: (v) => section['options'] = v,
               ),
             ],
-            Row(
-              children: [
-                Expanded(
-                  child: Text(AppLocalizations.of(context)!.requiredLabel),
-                ),
-                BauhausSwitch(
-                  value: section['required'] == true,
-                  onChanged: (v) => setState(() => section['required'] = v),
-                ),
-              ],
+          ),
+          const SizedBox(height: 8),
+          TextFormField(
+            initialValue: section['key'] as String,
+            style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+            decoration: InputDecoration(
+              labelText: 'Key (unique id, e.g. summary)',
+              isDense: true,
+              filled: true,
+              fillColor: t.bg,
+            ),
+            onChanged: (v) => section['key'] = v,
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: widget.sectionTypes.contains(type) ? type : 'text',
+            dropdownColor: t.panel,
+            style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+            decoration: InputDecoration(
+              labelText: 'Type',
+              isDense: true,
+              filled: true,
+              fillColor: t.bg,
+            ),
+            items: widget.sectionTypes
+                .map(
+                  (typeName) =>
+                      DropdownMenuItem(value: typeName, child: Text(typeName)),
+                )
+                .toList(),
+            onChanged: (v) => setState(() => section['type'] = v ?? 'text'),
+          ),
+          if (type == 'select') ...[
+            const SizedBox(height: 8),
+            TextFormField(
+              initialValue: section['options'] as String,
+              style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
+              decoration: InputDecoration(
+                labelText: 'Options (comma-separated)',
+                isDense: true,
+                filled: true,
+                fillColor: t.bg,
+              ),
+              onChanged: (v) => section['options'] = v,
             ),
           ],
-        ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.requiredLabel,
+                  style: t.mono(
+                    size: 11.5,
+                    weight: FontWeight.w700,
+                    color: t.text,
+                  ),
+                ),
+              ),
+              BauhausSwitch(
+                value: section['required'] == true,
+                onChanged: (v) => setState(() => section['required'] = v),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

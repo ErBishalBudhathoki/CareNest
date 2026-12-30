@@ -1,14 +1,12 @@
 import 'package:carenest/app/core/providers/app_providers.dart';
 import 'package:carenest/app/features/client_portal/models/client_portal_models.dart';
-import 'package:carenest/app/features/realtime_portal/views/admin_service_confirmations_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/realtime_portal/utils/client_identity.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/realtime_portal/widgets/portal_widgets.dart';
+import 'package:carenest/app/features/realtime_portal/widgets/verification_insights_sheet.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class TimelineAppointment {
   final String id;
@@ -30,13 +28,14 @@ class TimelineAppointment {
   });
 }
 
-/// Dynamic provider that loads and merges active appointments and completed history for the timeline
+/// Dynamic provider that loads and merges active appointments and completed
+/// history for the chronological timeline.
 final timelineAppointmentsProvider = FutureProvider.family
     .autoDispose<List<TimelineAppointment>, String>((ref, clientId) async {
       final api = ref.read(apiMethodProvider);
       final List<TimelineAppointment> list = [];
 
-      // 1. Get today's active appointments from client portal dashboard data
+      // 1. Today's active appointments from client portal dashboard data
       try {
         final dashboardResponse = await api.getClientDashboard(
           clientId: clientId,
@@ -70,7 +69,7 @@ final timelineAppointmentsProvider = FutureProvider.family
         debugPrint('Error loading active appointments: $e');
       }
 
-      // 2. Get past completed appointments from service history data
+      // 2. Past completed appointments from service history data
       try {
         final historyResponse = await api.getServiceHistory(clientId: clientId);
         if (historyResponse['success'] == true &&
@@ -91,7 +90,7 @@ final timelineAppointmentsProvider = FutureProvider.family
                 isActive: false,
                 details:
                     service.feedback != null && service.feedback!.isNotEmpty
-                    ? 'Feedback quote: "${service.feedback}"'
+                    ? '"${service.feedback}"'
                     : 'Service completed successfully',
               ),
             );
@@ -104,7 +103,7 @@ final timelineAppointmentsProvider = FutureProvider.family
       return list;
     });
 
-class AppointmentTimelineView extends ConsumerWidget {
+class AppointmentTimelineView extends ConsumerStatefulWidget {
   final String? clientId;
   final String? clientName;
   final String? clientEmail;
@@ -117,80 +116,62 @@ class AppointmentTimelineView extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppointmentTimelineView> createState() =>
+      _AppointmentTimelineViewState();
+}
+
+class _AppointmentTimelineViewState
+    extends ConsumerState<AppointmentTimelineView> {
+  // 0 = ALL, 1 = ACTIVE, 2 = COMPLETED
+  int _filterIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     final resolvedClientId =
-        clientId ?? args?['clientId'] as String? ?? 'client_123';
+        widget.clientId ?? args?['clientId'] as String? ?? 'client_123';
     final resolvedClientName =
-        clientName ?? args?['clientName'] as String? ?? 'Client';
+        widget.clientName ?? args?['clientName'] as String? ?? 'Client';
     final resolvedClientEmail =
-        clientEmail ?? args?['clientEmail'] as String?;
+        widget.clientEmail ?? args?['clientEmail'] as String?;
 
     final timelineState = ref.watch(
       timelineAppointmentsProvider(resolvedClientId),
     );
-    final colorScheme = Theme.of(context).colorScheme;
+    final clientIdentifier = resolveClientIdentifier(
+      ref,
+      clientId: resolvedClientId,
+      clientEmail: resolvedClientEmail,
+      fallbackName: resolvedClientName,
+    );
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: TerminalTheme.primary, // Standardized: Bauhaus primary
-        elevation: 0,
-        centerTitle: true,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        title: Text(
-          'CLIENT APPOINTMENT TIMELINE',
-          style: TerminalTheme.display(
-            size: 18,
-            weight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onPrimary,
-            letterSpacing: 1.1,
-          ),
-        ),
-        foregroundColor: Theme.of(
-          context,
-        ).colorScheme.onPrimary, // Standardized
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 24,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+      backgroundColor: t.bg,
+      appBar: PortalAppBar(
+        title: 'Appointment Timeline',
         actions: [
           IconButton(
             onPressed: () =>
                 ref.invalidate(timelineAppointmentsProvider(resolvedClientId)),
-            icon: Icon(
-              Icons.refresh,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
+            icon: Icon(Icons.refresh_rounded, color: t.onPrimary),
             tooltip: 'Refresh Timeline',
           ),
         ],
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Client context strip
-          _buildClientContextStrip(
-            context,
-            ref,
-            resolvedClientName,
-            resolvedClientId,
-            resolvedClientEmail,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+            child: PortalContextStrip(
+              label: 'Active Client',
+              title: resolvedClientName,
+              subtitle: clientIdentifier,
+              trailingTag: 'NDIS PLAN',
+            ),
           ),
-
           Expanded(
             child: timelineState.when(
               loading: () => const Center(child: BauhausLoadingState()),
@@ -215,28 +196,100 @@ class AppointmentTimelineView extends ConsumerWidget {
                   );
                 }
 
-                return ListView.separated(
-                  padding: const EdgeInsets.all(BauhausDesign.space5),
-                  itemCount: appointments.length + 1,
-                  separatorBuilder: (_, _) =>
-                      SizedBox(height: BauhausDesign.space4),
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return const BauhausSectionHeader(
-                        title: 'CHRONOLOGICAL TIMELINE LEDGER',
-                        subtitle:
-                            'Visual history of scheduled, ongoing, and completed service interactions.',
-                      );
-                    }
+                final activeCount = appointments
+                    .where((a) => a.isActive && a.status != 'COMPLETED')
+                    .length;
+                final completedCount = appointments
+                    .where((a) => a.status == 'COMPLETED')
+                    .length;
 
-                    final appointment = appointments[index - 1];
-                    return _buildTimelineNode(
-                      context,
-                      ref,
-                      appointment,
-                      index == appointments.length,
+                final filtered = appointments.where((apt) {
+                  if (_filterIndex == 1) {
+                    return apt.isActive && apt.status != 'COMPLETED';
+                  }
+                  if (_filterIndex == 2) return apt.status == 'COMPLETED';
+                  return true;
+                }).toList();
+
+                return RefreshIndicator(
+                  color: t.lime,
+                  backgroundColor: t.panel,
+                  onRefresh: () async {
+                    ref.invalidate(
+                      timelineAppointmentsProvider(resolvedClientId),
+                    );
+                    await ref.read(
+                      timelineAppointmentsProvider(resolvedClientId).future,
                     );
                   },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: PortalKpiTile(
+                              label: 'Active',
+                              value: activeCount.toString(),
+                              accent: t.cobalt,
+                              valueColor: t.cobalt,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: PortalKpiTile(
+                              label: 'Completed',
+                              value: completedCount.toString(),
+                              accent: t.lime,
+                              valueColor: t.lime,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: PortalKpiTile(
+                              label: 'Total',
+                              value: appointments.length.toString(),
+                              accent: t.line,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      PortalFilterChipBar(
+                        labels: const ['ALL', 'ACTIVE', 'COMPLETED'],
+                        selectedIndex: _filterIndex,
+                        onSelected: (idx) => setState(() => _filterIndex = idx),
+                      ),
+                      const SizedBox(height: 16),
+                      PortalSectionBar(
+                        title: 'Chronological Ledger',
+                        trailing: '${filtered.length} SHIFTS',
+                        accent: t.cobalt,
+                      ),
+                      const SizedBox(height: 12),
+                      if (filtered.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: t.card,
+                            border: Border.all(color: t.line, width: 1),
+                          ),
+                          child: Text(
+                            'No shifts match this filter.',
+                            textAlign: TextAlign.center,
+                            style: t.mono(size: 11, color: t.muted),
+                          ),
+                        )
+                      else
+                        for (var i = 0; i < filtered.length; i++)
+                          _buildTimelineNode(
+                            t,
+                            filtered[i],
+                            isLast: i == filtered.length - 1,
+                          ),
+                    ],
+                  ),
                 );
               },
             ),
@@ -246,207 +299,140 @@ class AppointmentTimelineView extends ConsumerWidget {
     );
   }
 
-  Widget _buildClientContextStrip(
-    BuildContext context,
-    WidgetRef ref,
-    String resolvedClientName,
-    String resolvedClientId,
-    String? resolvedClientEmail,
-  ) {
-    final clientIdentifier = resolveClientIdentifier(
-      ref,
-      clientId: resolvedClientId,
-      clientEmail: resolvedClientEmail,
-      fallbackName: resolvedClientName,
-    );
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: BauhausDesign.borderThick,
-          ),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'ACTIVE CLIENT',
-            style: TerminalTheme.neoMonoStyle(
-              context,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          SizedBox(height: 4),
-          Text(
-            resolvedClientName,
-            style: TerminalTheme.display(
-              size: 24,
-              weight: FontWeight.w800,
-              color: TerminalTheme.primary,
-              letterSpacing: 0.5,
-            ),
-          ),
-          SizedBox(height: 4),
-          Text(
-            'Client: $clientIdentifier',
-            style: TerminalTheme.display(
-              size: 11,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              weight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
+  Color _statusAccent(TerminalThemeContext t, TimelineAppointment apt) {
+    final status = apt.status.toUpperCase();
+    if (status == 'COMPLETED') return t.lime;
+    if (status == 'SCHEDULED' || status == 'PENDING') return t.orange;
+    return apt.isActive ? t.cobalt : t.muted;
   }
 
   Widget _buildTimelineNode(
-    BuildContext context,
-    WidgetRef ref,
-    TimelineAppointment apt,
-    bool isLast,
-  ) {
-    final color = apt.isActive
-        ? (apt.status == 'COMPLETED'
-              ? TerminalTheme.success
-              : BauhausDesign.primaryBlue)
-        : Theme.of(context).colorScheme.outline;
+    TerminalThemeContext t,
+    TimelineAppointment apt, {
+    required bool isLast,
+  }) {
+    final accent = _statusAccent(t, apt);
+    final isCompleted = apt.status == 'COMPLETED';
 
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Vertical timeline line and dot
-          Column(
-            children: [
-              Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: color,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 2,
+          // Vertical spine + square status node
+          SizedBox(
+            width: 18,
+            child: Column(
+              children: [
+                const SizedBox(height: 14),
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    border: Border.all(color: t.bg, width: 1),
                   ),
                 ),
-              ),
-              if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 2.5,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-            ],
+                if (!isLast)
+                  Expanded(child: Container(width: 2, color: t.line)),
+              ],
+            ),
           ),
-          SizedBox(width: BauhausDesign.space4),
-
-          // Timeline node content card
+          const SizedBox(width: 10),
           Expanded(
             child: Container(
-              margin: const EdgeInsets.only(bottom: BauhausDesign.space4),
+              margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 2,
-                ),
-                boxShadow: const [],
+                color: t.card,
+                border: Border.all(color: t.line, width: 1),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          apt.time,
-                          style: TerminalTheme.display(
-                            size: 11,
-                            weight: FontWeight.w800,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.12),
-                            border: Border.all(color: color, width: 1.5),
-                          ),
-                          child: Text(
-                            apt.status,
-                            style: TerminalTheme.neoMonoStyle(
-                              context,
-                              color: color,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
+                    Container(width: 4, color: accent),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    apt.time,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t
+                                        .mono(
+                                          size: 10,
+                                          weight: FontWeight.w700,
+                                          color: t.text,
+                                        )
+                                        .copyWith(
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                PortalStatusChip(
+                                  label: apt.status,
+                                  color: accent,
+                                  filled: true,
+                                  fontSize: 9,
+                                ),
+                              ],
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: BauhausDesign.space2),
-                    Text(
-                      apt.title.toUpperCase(),
-                      style: TerminalTheme.display(
-                        size: 18,
-                        weight: FontWeight.w800,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      apt.subtitle,
-                      style: TerminalTheme.display(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    SizedBox(height: BauhausDesign.space2),
-                    Text(
-                      apt.details,
-                      style: TerminalTheme.display(
-                        size: 13,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        weight: FontWeight.w500,
-                      ),
-                    ),
-                    if (apt.status == 'COMPLETED') ...[
-                      SizedBox(height: BauhausDesign.space4),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: BauhausActionButton(
-                              onPressed: () => _inspectServiceConfirmation(
-                                context,
-                                ref,
-                                apt,
+                            const SizedBox(height: 8),
+                            Text(
+                              apt.title.toUpperCase(),
+                              style: t.display(
+                                size: 15,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                                letterSpacing: 0.3,
                               ),
-                              text: 'VIEW AUDIT DETAILS',
-                              icon: Icons.assignment_turned_in_outlined,
-                              variant: BauhausActionVariant.primary,
-                              isSmall: true,
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 3),
+                            Text(
+                              apt.subtitle,
+                              style: t.mono(
+                                size: 11,
+                                weight: FontWeight.w600,
+                                color: t.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Divider(color: t.line, height: 1),
+                            const SizedBox(height: 8),
+                            Text(
+                              apt.details,
+                              style: t.display(
+                                size: 12,
+                                weight: FontWeight.w500,
+                                color: t.text,
+                                fontStyle:
+                                    isCompleted && apt.details.startsWith('"')
+                                    ? FontStyle.italic
+                                    : FontStyle.normal,
+                              ),
+                            ),
+                            if (isCompleted) ...[
+                              const SizedBox(height: 12),
+                              PortalButton(
+                                label: 'VIEW AUDIT DETAILS →',
+                                height: 40,
+                                background: t.lime,
+                                onPressed: () =>
+                                    _inspectServiceConfirmation(context, apt),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -459,521 +445,20 @@ class AppointmentTimelineView extends ConsumerWidget {
 
   void _inspectServiceConfirmation(
     BuildContext context,
-    WidgetRef ref,
     TimelineAppointment apt,
   ) {
-    // Instantiate a fallback ServiceHistory wrapper for _AdminServiceHistoryCard compatibility
-    final serviceHist = ServiceHistory(
-      serviceId: apt.id,
-      workerName: apt.subtitle.replaceAll('Worker: ', ''),
+    final parts = apt.time.split(' • ');
+    final dateLabel = parts.first.trim();
+    final timeRange = parts.length > 1 ? parts.last.trim() : apt.time;
+    final workerName = apt.subtitle.replaceFirst('Worker: ', '').trim();
+
+    showVerificationInsightsSheet(
+      context,
+      appointmentId: apt.id,
+      workerName: workerName.isNotEmpty ? workerName : 'Worker',
       serviceName: apt.title,
-      date: apt.time.split(' • ').first,
-      startTime: apt.time.split(' • ').last.split(' - ').first,
-      endTime: apt.time.split(' • ').last.split(' - ').last,
-      rating: 5,
-    );
-
-    // Reuse the exact verification bottom sheet defined in AdminServiceConfirmationsView!
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(BauhausDesign.radiusLg),
-        ),
-      ),
-      builder: (context) => Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.85,
-        ),
-        child: Consumer(
-          builder: (context, ref, _) {
-            final detailState = ref.watch(
-              serviceConfirmationDetailsProvider(apt.id),
-            );
-
-            return detailState.when(
-              loading: () => SizedBox(
-                height: 300,
-                child: Center(child: BauhausLoadingState()),
-              ),
-              error: (error, _) => SizedBox(
-                height: 300,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(BauhausDesign.space6),
-                    child: Text(
-                      'No submission record found: $error',
-                      textAlign: TextAlign.center,
-                      style: TerminalTheme.display(
-                        size: BauhausDesign.fontMd,
-                        weight: FontWeight.w800,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              data: (confirmation) {
-                if (confirmation == null) {
-                  return SizedBox(
-                    height: 300,
-                    child: Center(
-                      child: Text(
-                        'Detailed confirmation data is pending client submission.',
-                        style: TerminalTheme.display(
-                          size: BauhausDesign.fontMd,
-                          weight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                return SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Drag handle
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          margin: const EdgeInsets.symmetric(
-                            vertical: BauhausDesign.space3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          BauhausDesign.space5,
-                          0,
-                          BauhausDesign.space5,
-                          BauhausDesign.space4,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'VERIFICATION INSIGHTS',
-                              style: TerminalTheme.display(
-                                size: 22,
-                                weight: FontWeight.w800,
-                                color: TerminalTheme.primary,
-                                letterSpacing: 1.1,
-                              ),
-                            ),
-                            IconButton(
-                              icon: Icon(
-                                Icons.close_rounded,
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                              onPressed: () => Navigator.pop(context),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Divider(
-                        color: Theme.of(context).colorScheme.outline,
-                        height: 1.5,
-                        thickness: 1.5,
-                      ),
-
-                      Padding(
-                        padding: const EdgeInsets.all(BauhausDesign.space5),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: RichText(
-                                text: TextSpan(
-                                  style: TerminalTheme.display(
-                                    size: 14,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: 'Worker: ',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: serviceHist.workerName,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: RichText(
-                                text: TextSpan(
-                                  style: TerminalTheme.display(
-                                    size: 14,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: 'Service: ',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: serviceHist.serviceName,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: RichText(
-                                text: TextSpan(
-                                  style: TerminalTheme.display(
-                                    size: 14,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: 'Date/Time: ',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text:
-                                          '${serviceHist.date} • ${serviceHist.startTime} - ${serviceHist.endTime}',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: BauhausDesign.space4),
-
-                            // Rating Section
-                            Text(
-                              'CLIENT RATING',
-                              style: TerminalTheme.neoMonoStyle(
-                                context,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11,
-                              ),
-                            ),
-                            SizedBox(height: BauhausDesign.space2),
-                            Container(
-                              padding: const EdgeInsets.all(
-                                BauhausDesign.space4,
-                              ),
-                              decoration: BauhausDesign.cardDecorationFor(
-                                context,
-                              ),
-                              width: double.infinity,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: List.generate(
-                                      5,
-                                      (index) => Icon(
-                                        index < (confirmation.rating ?? 0)
-                                            ? Icons.star
-                                            : Icons.star_border,
-                                        size: 28,
-                                        color: TerminalTheme.accent,
-                                      ),
-                                    ),
-                                  ),
-                                  if (confirmation.feedback != null &&
-                                      confirmation.feedback!.isNotEmpty) ...[
-                                    SizedBox(height: BauhausDesign.space3),
-                                    Text(
-                                      '"${confirmation.feedback}"',
-                                      style: TerminalTheme.display(
-                                        size: BauhausDesign.fontMd,
-                                        fontStyle: FontStyle.italic,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: BauhausDesign.space5),
-
-                            // Checklist Section
-                            Text(
-                              'COMPLETED TASK CHECKLIST',
-                              style: TerminalTheme.neoMonoStyle(
-                                context,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11,
-                              ),
-                            ),
-                            SizedBox(height: BauhausDesign.space2),
-                            if (confirmation.checklist == null ||
-                                confirmation.checklist!.isEmpty)
-                              Text(
-                                'No tasks configured for this shift.',
-                                style: TerminalTheme.display(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                              )
-                            else
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  border: Border.all(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.outline,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: ListView.separated(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: confirmation.checklist!.length,
-                                  separatorBuilder: (_, _) => Divider(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.outline,
-                                    height: 1,
-                                  ),
-                                  itemBuilder: (context, idx) {
-                                    final item = confirmation.checklist![idx];
-                                    final completed = item.completed ?? false;
-                                    return ListTile(
-                                      leading: Icon(
-                                        completed
-                                            ? Icons.check_box_outlined
-                                            : Icons.check_box_outline_blank,
-                                        color: completed
-                                            ? TerminalTheme.success
-                                            : Theme.of(
-                                                context,
-                                              ).colorScheme.onSurfaceVariant,
-                                      ),
-                                      title: Text(
-                                        item.item,
-                                        style: TerminalTheme.display(
-                                          weight: FontWeight.w800,
-                                          size: 14,
-                                          decoration: completed
-                                              ? TextDecoration.lineThrough
-                                              : null,
-                                          color: completed
-                                              ? Theme.of(
-                                                  context,
-                                                ).colorScheme.onSurfaceVariant
-                                              : Theme.of(
-                                                  context,
-                                                ).colorScheme.onSurface,
-                                        ),
-                                      ),
-                                      trailing: item.required
-                                          ? Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 6,
-                                                    vertical: 2,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: BauhausDesign.primaryBlue
-                                                    .withValues(alpha: 0.1),
-                                                border: Border.all(
-                                                  color:
-                                                      BauhausDesign.primaryBlue,
-                                                  width: 1,
-                                                ),
-                                              ),
-                                              child: Text(
-                                                'REQ',
-                                                style:
-                                                    TerminalTheme.display(
-                                                      size: 9,
-                                                      weight:
-                                                          FontWeight.bold,
-                                                      color: BauhausDesign
-                                                          .primaryBlue,
-                                                    ),
-                                              ),
-                                            )
-                                          : null,
-                                    );
-                                  },
-                                ),
-                              ),
-                            SizedBox(height: BauhausDesign.space5),
-
-                            // Signature Section
-                            Text(
-                              'DIGITAL SIGNATURE VERIFICATION',
-                              style: TerminalTheme.neoMonoStyle(
-                                context,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11,
-                              ),
-                            ),
-                            SizedBox(height: BauhausDesign.space2),
-                            Container(
-                              padding: const EdgeInsets.all(
-                                BauhausDesign.space4,
-                              ),
-                              decoration: BauhausDesign.cardDecorationFor(
-                                context,
-                              ),
-                              width: double.infinity,
-                              height: 120,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.draw_rounded,
-                                    size: 36,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
-                                  ),
-                                  SizedBox(height: 8),
-                                  Text(
-                                    'ELECTRONIC SIGNATURE SECURED',
-                                    style: TerminalTheme.display(
-                                      size: 13,
-                                      weight: FontWeight.w800,
-                                      color: TerminalTheme.success,
-                                    ),
-                                  ),
-                                  SizedBox(height: 2),
-                                  Text(
-                                    'Signature ID: ${confirmation.signatureId} • Secured: ${DateFormat('dd/MM/yyyy HH:mm').format(confirmation.timestamp)}',
-                                    style: TerminalTheme.display(
-                                      size: 9,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: BauhausDesign.space5),
-
-                            // Incidents Section (if any)
-                            if (confirmation.incidents != null &&
-                                confirmation.incidents!.isNotEmpty) ...[
-                              Text(
-                                'SHIFTS ALERTS / INCIDENTS',
-                                style: TerminalTheme.neoMonoStyle(
-                                  context,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 11,
-                                  color: TerminalTheme.warning,
-                                ),
-                              ),
-                              SizedBox(height: BauhausDesign.space2),
-                              ...confirmation.incidents!.map(
-                                (incident) => Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.all(
-                                    BauhausDesign.space4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: TerminalTheme.warning.withValues(
-                                      alpha: 0.1,
-                                    ),
-                                    border: Border.all(
-                                      color: TerminalTheme.warning,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.warning_amber_rounded,
-                                            color: TerminalTheme.warning,
-                                          ),
-                                          SizedBox(width: 8),
-                                          Text(
-                                            '${incident.category.toUpperCase()} (${incident.severity.toUpperCase()})',
-                                            style: TerminalTheme.display(
-                                              weight: FontWeight.w800,
-                                              color: TerminalTheme.warning,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      SizedBox(height: 4),
-                                      Text(
-                                        incident.description,
-                                        style: TerminalTheme.display(
-                                          size: 13,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      SizedBox(
-                        height:
-                            MediaQuery.of(context).padding.bottom +
-                            BauhausDesign.space5,
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      ),
+      dateLabel: dateLabel,
+      timeRange: timeRange,
     );
   }
 }

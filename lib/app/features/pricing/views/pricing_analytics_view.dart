@@ -1,9 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:carenest/app/features/auth/models/user_model.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/pricing/models/pricing_analytics_models.dart';
+import 'package:carenest/app/features/pricing/providers/pricing_live_data_providers.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter_animate/flutter_animate.dart';
-
-class PricingAnalyticsView extends StatefulWidget {
+class PricingAnalyticsView extends ConsumerStatefulWidget {
   final String adminEmail;
   final String organizationId;
   final String organizationName;
@@ -16,911 +20,1001 @@ class PricingAnalyticsView extends StatefulWidget {
   });
 
   @override
-  _PricingAnalyticsViewState createState() => _PricingAnalyticsViewState();
+  ConsumerState<PricingAnalyticsView> createState() =>
+      _PricingAnalyticsViewState();
 }
 
-class _PricingAnalyticsViewState extends State<PricingAnalyticsView>
-    with TickerProviderStateMixin {
-  late TabController _tabController;
-  String _selectedMetric = 'Revenue';
+class _PricingAnalyticsViewState extends ConsumerState<PricingAnalyticsView> {
+  static const List<String> _periods = ['7D', '30D', 'QTD', 'YTD'];
+  String _selectedPeriod = '30D';
 
-  final List<Map<String, dynamic>> _topServices = [
-    {
-      'name': 'Support Worker Level 2',
-      'code': 'SW_L2',
-      'revenue': 45000.0,
-      'hours': 520,
-      'rate': 86.54,
-      'change': 8.2,
-    },
-    {
-      'name': 'Community Participation',
-      'code': 'CP_001',
-      'revenue': 32000.0,
-      'hours': 380,
-      'rate': 84.21,
-      'change': -2.1,
-    },
-    {
-      'name': 'Personal Care',
-      'code': 'PC_001',
-      'revenue': 28000.0,
-      'hours': 340,
-      'rate': 82.35,
-      'change': 5.5,
-    },
-    {
-      'name': 'Transport Services',
-      'code': 'TS_001',
-      'revenue': 20000.0,
-      'hours': 250,
-      'rate': 80.00,
-      'change': 12.3,
-    },
-  ];
-
-  final List<Map<String, dynamic>> _pricingTrends = [
-    {
-      'category': 'NDIS Core Supports',
-      'averageRate': 85.20,
-      'change': 3.2,
-      'volume': 1250,
-      'trend': 'Increasing',
-    },
-    {
-      'category': 'Capacity Building',
-      'averageRate': 92.50,
-      'change': -1.5,
-      'volume': 890,
-      'trend': 'Stable',
-    },
-    {
-      'category': 'Capital Supports',
-      'averageRate': 78.90,
-      'change': 8.7,
-      'volume': 450,
-      'trend': 'Increasing',
-    },
-    {
-      'category': 'Transport',
-      'averageRate': 65.30,
-      'change': 2.1,
-      'volume': 320,
-      'trend': 'Stable',
-    },
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+  Future<void> _refresh() async {
+    final orgId = widget.organizationId.trim();
+    if (orgId.isEmpty) return;
+    ref.invalidate(pricingOrgAnalyticsProvider(orgId));
+    ref.invalidate(pricingLiveRecordsProvider(orgId));
+    ref.invalidate(pricingOrgEmployeesProvider(orgId));
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  DateTime _periodStart(DateTime now) {
+    switch (_selectedPeriod) {
+      case '7D':
+        return now.subtract(const Duration(days: 7));
+      case 'QTD':
+        final quarterMonth = ((now.month - 1) ~/ 3) * 3 + 1;
+        return DateTime(now.year, quarterMonth, 1);
+      case 'YTD':
+        return DateTime(now.year, 1, 1);
+      case '30D':
+      default:
+        return now.subtract(const Duration(days: 30));
+    }
+  }
+
+  String _formatCompactCurrency(double amount) {
+    if (amount >= 1000000) return '\$${(amount / 1000000).toStringAsFixed(1)}M';
+    if (amount >= 1000) return '\$${(amount / 1000).toStringAsFixed(1)}K';
+    return '\$${amount.toStringAsFixed(0)}';
+  }
+
+  String _resolveCategoryKey(PricingLiveRecord record) {
+    final text =
+        '${record.supportCategoryName} ${record.registrationGroupName} ${record.supportItemName}'
+            .toLowerCase();
+    if (text.contains('sil') || text.contains('supported independent')) {
+      return 'SIL';
+    }
+    if (text.contains('capacity')) return 'CAPACITY';
+    if (text.contains('capital')) return 'CAPITAL';
+    if (text.contains('core') || text.contains('self-care')) return 'CORE';
+    return 'OTHER';
+  }
+
+  List<_CategoryBarData> _buildCategoryBars(List<PricingLiveRecord> records) {
+    final grouped = <String, List<PricingLiveRecord>>{};
+    for (final record in records) {
+      final cap = record.priceCap ?? record.standardPrice;
+      if (cap <= 0) continue;
+      final key = _resolveCategoryKey(record);
+      grouped.putIfAbsent(key, () => []).add(record);
+    }
+
+    const orderedKeys = ['CORE', 'CAPACITY', 'CAPITAL', 'SIL', 'OTHER'];
+    final bars = <_CategoryBarData>[];
+    for (final key in orderedKeys) {
+      final items = grouped[key];
+      if (items == null || items.isEmpty) continue;
+      final avgCap =
+          items.fold<double>(
+            0.0,
+            (sum, r) => sum + (r.priceCap ?? r.standardPrice),
+          ) /
+          items.length;
+      final avgApplied =
+          items.fold<double>(
+            0.0,
+            (sum, r) => sum + (r.customPrice ?? r.standardPrice),
+          ) /
+          items.length;
+      bars.add(
+        _CategoryBarData(label: key, capRate: avgCap, appliedRate: avgApplied),
+      );
+      if (bars.length >= 4) break;
+    }
+    return bars;
+  }
+
+  List<_VarianceItem> _buildVarianceItems(List<PricingLiveRecord> records) {
+    final items = <_VarianceItem>[];
+    for (final r in records) {
+      final cap = r.priceCap ?? r.standardPrice;
+      final applied = r.customPrice ?? r.standardPrice;
+      if (cap <= 0 || applied <= 0) continue;
+      final variancePct = ((applied - cap) / cap) * 100;
+      if (!r.isCustom && variancePct.abs() < 0.01) continue;
+      items.add(
+        _VarianceItem(
+          code: r.supportItemNumber,
+          name: r.supportItemName,
+          cap: cap,
+          applied: applied,
+          variancePct: variancePct,
+          exceedsCap: r.exceedsNdisCap == true || variancePct > 0.01,
+          isEvening: r.supportItemName.toLowerCase().contains('evening'),
+        ),
+      );
+    }
+    items.sort(
+      (a, b) => b.variancePct.abs().compareTo(a.variancePct.abs()),
+    );
+    return items.take(6).toList(growable: false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final orgId = widget.organizationId.trim();
+    final hasOrgContext = orgId.isNotEmpty;
+
+    final analyticsAsync = hasOrgContext
+        ? ref.watch(pricingOrgAnalyticsProvider(orgId))
+        : const AsyncData<PricingAnalytics?>(null);
+    final recordsAsync = hasOrgContext
+        ? ref.watch(pricingLiveRecordsProvider(orgId))
+        : const AsyncData<List<PricingLiveRecord>>(<PricingLiveRecord>[]);
+    final employeesAsync = hasOrgContext
+        ? ref.watch(pricingOrgEmployeesProvider(orgId))
+        : const AsyncData<List<User>>(<User>[]);
+
+    final isLoading =
+        analyticsAsync.isLoading ||
+        recordsAsync.isLoading ||
+        employeesAsync.isLoading;
+    final analytics = analyticsAsync.value;
+    final allRecords = recordsAsync.value ?? const <PricingLiveRecord>[];
+    final employees = employeesAsync.value ?? const [];
+
+    final cutoff = _periodStart(DateTime.now());
+    final periodRecords = allRecords.where((r) {
+      final stamp = r.effectiveTimestamp;
+      return stamp != null && !stamp.isBefore(cutoff);
+    }).toList();
+    final activeRecords = periodRecords.isNotEmpty ? periodRecords : allRecords;
+    final usingAllFallback = periodRecords.isEmpty && allRecords.isNotEmpty;
+
+    final pricedRecords = activeRecords
+        .where((r) => (r.customPrice ?? r.standardPrice) > 0)
+        .toList();
+    final avgAppliedRate = pricedRecords.isEmpty
+        ? 0.0
+        : pricedRecords.fold<double>(
+                0.0,
+                (sum, r) => sum + (r.customPrice ?? r.standardPrice),
+              ) /
+              pricedRecords.length;
+
+    final payRates = employees
+        .map((e) => e.payRate)
+        .where((rate) => rate > 0)
+        .toList();
+    final avgPayRate = payRates.isEmpty
+        ? 0.0
+        : payRates.reduce((a, b) => a + b) / payRates.length;
+
+    final marginPct = (avgAppliedRate > 0 && avgPayRate > 0)
+        ? ((avgAppliedRate - avgPayRate) / avgAppliedRate) * 100
+        : (analytics?.metrics.complianceRate);
+
+    final customWithCap = activeRecords.where((r) {
+      final cap = r.priceCap ?? r.standardPrice;
+      return r.isCustom && r.customPrice != null && cap > 0;
+    }).toList();
+    final avgVariancePct = customWithCap.isEmpty
+        ? 0.0
+        : customWithCap.fold<double>(0.0, (sum, r) {
+                final cap = r.priceCap ?? r.standardPrice;
+                return sum + (((r.customPrice! - cap) / cap) * 100);
+              }) /
+              customWithCap.length;
+
+    final categoryBars = _buildCategoryBars(activeRecords);
+    final varianceItems = _buildVarianceItems(activeRecords);
+
     return Scaffold(
-      body: Column(
-        children: [
-          _buildModernHeader(),
-          _buildHorizontalStats(),
-          Expanded(child: _buildTabContent()),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModernHeader() {
-    return Container(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Row(
-            children: [
-              Container(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.pricingAnalyticsTitle,
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                ),
-                child: IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.arrow_back, size: 20),
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.pricingAnalyticsTitle,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      AppLocalizations.of(context)!.monitorPricingPerformance,
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.secondary.withValues(alpha: 0.1),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.secondary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      AppLocalizations.of(context)!.liveData,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.secondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHorizontalStats() {
-    return Container(
-      height: 145,
-      margin: const EdgeInsets.symmetric(vertical: 16),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 160,
-              child: _buildStatCard(
-                title: AppLocalizations.of(context)!.totalRevenue,
-                value: '0.125K',
-                subtitle: AppLocalizations.of(context)!.thisMonthStat('+12.5%'),
-                icon: Icons.attach_money,
-                color: Theme.of(context).colorScheme.tertiary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 160,
-              child: _buildStatCard(
-                title: AppLocalizations.of(context)!.avgRate,
-                value: '\$85.50',
-                subtitle: AppLocalizations.of(context)!.vsLastMonthStat('-2.3'),
-                icon: Icons.trending_down,
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 160,
-              child: _buildStatCard(
-                title: AppLocalizations.of(context)!.utilization,
-                value: '78.5%',
-                subtitle: AppLocalizations.of(context)!.improvementStat('+5.2'),
-                icon: Icons.trending_up,
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 160,
-              child: _buildStatCard(
-                title: AppLocalizations.of(context)!.profitMargin,
-                value: '23.8%',
-                subtitle: AppLocalizations.of(context)!.growthStat('+1.8'),
-                icon: Icons.pie_chart,
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.1)),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const Spacer(),
-              Icon(
-                Icons.more_vert,
-                color: Theme.of(context).colorScheme.outline,
-                size: 16,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 14,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabContent() {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: const [],
-      ),
-      child: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildOverviewTab(),
-          _buildRevenueAnalysisTab(),
-          _buildServicePerformanceTab(),
-          _buildTrendsAndForecastsTab(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOverviewTab() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.analyticsOverview,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            _buildChartPlaceholder(
-              AppLocalizations.of(context)!.revenueTrendTitle,
-              AppLocalizations.of(context)!.revenueTrendChartDesc,
-              Icons.show_chart,
-              Theme.of(context).colorScheme.secondary,
-            ),
-            const SizedBox(height: 16),
-            _buildChartPlaceholder(
-              AppLocalizations.of(context)!.serviceDistributionTitle,
-              AppLocalizations.of(context)!.serviceDistributionChartDesc,
-              Icons.pie_chart,
-              Theme.of(context).colorScheme.secondary,
-            ),
-            const SizedBox(height: 16),
-            _buildQuickInsights(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRevenueAnalysisTab() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.revenueAnalysis,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const Spacer(),
-                DropdownButton<String>(
-                  value: _selectedMetric,
-                  items:
-                      [
-                            AppLocalizations.of(context)!.metricRevenue,
-                            AppLocalizations.of(context)!.metricHours,
-                            AppLocalizations.of(context)!.metricRate,
-                            AppLocalizations.of(context)!.metricMargin,
-                          ]
-                          .map(
-                            (metric) => DropdownMenuItem(
-                              value: metric,
-                              child: Text(metric),
-                            ),
-                          )
-                          .toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedMetric = value!;
-                    });
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildChartPlaceholder(
-              AppLocalizations.of(context)!.revenueByPeriodTitle,
-              AppLocalizations.of(context)!.revenueByPeriodChartDesc,
-              Icons.bar_chart,
-              Theme.of(context).colorScheme.secondary,
-            ),
-            const SizedBox(height: 16),
-            _buildChartPlaceholder(
-              AppLocalizations.of(context)!.revenueByCategoryTitle,
-              AppLocalizations.of(context)!.revenueCategoryChartDesc,
-              Icons.horizontal_split,
-              Theme.of(context).colorScheme.secondary,
-            ),
-            const SizedBox(height: 16),
-            _buildRevenueBreakdown(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildServicePerformanceTab() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.topPerformingServices,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: _topServices.length,
-              itemBuilder: (context, index) {
-                final service = _topServices[index];
-                return _buildServicePerformanceCard(service, index);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTrendsAndForecastsTab() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.pricingTrendsByCategory,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: _pricingTrends.length,
-              itemBuilder: (context, index) {
-                final trend = _pricingTrends[index];
-                return _buildTrendCard(trend, index);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildServicePerformanceCard(Map<String, dynamic> service, int index) {
-    final isPositive = service['change'] > 0;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      service['name'],
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.codeLabelValue(service['code']),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color:
-                      (isPositive
-                              ? Theme.of(context).colorScheme.secondary
-                              : Theme.of(context).colorScheme.error)
-                          .withValues(alpha: 0.1),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isPositive ? Icons.arrow_upward : Icons.arrow_downward,
-                      size: 12,
-                      color: isPositive
-                          ? Theme.of(context).colorScheme.secondary
-                          : Theme.of(context).colorScheme.error,
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      '${service['change'].abs()}%',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: isPositive
-                            ? Theme.of(context).colorScheme.secondary
-                            : Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildServiceMetric(
-                  AppLocalizations.of(context)!.metricRevenue,
-                  '\$${service['revenue'].toStringAsFixed(0)}',
-                  Icons.attach_money,
-                  Theme.of(context).colorScheme.secondary,
-                ),
-              ),
-              Expanded(
-                child: _buildServiceMetric(
-                  AppLocalizations.of(context)!.metricHours,
-                  '${service['hours']}',
-                  Icons.schedule,
-                  Theme.of(context).colorScheme.secondary,
-                ),
-              ),
-              Expanded(
-                child: _buildServiceMetric(
-                  AppLocalizations.of(context)!.metricRate,
-                  '\$${service['rate'].toStringAsFixed(2)}',
-                  Icons.trending_up,
-                  Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ).animate(delay: (index * 100).ms).fadeIn().slideX(begin: 0.3, end: 0);
-  }
-
-  Widget _buildServiceMetric(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Column(
-      children: [
-        Icon(icon, color: color, size: 20),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-            color: color,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTrendCard(Map<String, dynamic> trend, int index) {
-    final trendColor =
-        trend['trend'] == AppLocalizations.of(context)!.trendIncreasing
-        ? Theme.of(context).colorScheme.secondary
-        : trend['trend'] == AppLocalizations.of(context)!.trendDecreasing
-        ? Theme.of(context).colorScheme.error
-        : Theme.of(context).colorScheme.primary;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  trend['category'],
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: trendColor.withValues(alpha: 0.1),
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1.5),
                 ),
                 child: Text(
-                  trend['trend'],
-                  style: TextStyle(
-                    color: trendColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  'NDIS // 25-26',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.6,
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.averageRate,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      '\$${trend['averageRate'].toStringAsFixed(2)}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.changeLabel,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      '${trend['change'] > 0 ? '+' : ''}${trend['change']}%',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: trend['change'] > 0
-                            ? Theme.of(context).colorScheme.secondary
-                            : Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.volume,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      '${trend['volume']}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
-    ).animate(delay: (index * 100).ms).fadeIn().slideY(begin: 0.3, end: 0);
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        color: t.lime,
+        backgroundColor: t.panel,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+          children: [
+            if (!hasOrgContext) ...[
+              TerminalNoticeBanner(
+                message: l10n.orgContextMissingError,
+                label: 'CTX',
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (recordsAsync.hasError || analyticsAsync.hasError) ...[
+              TerminalNoticeBanner(message: l10n.errorOccurred),
+              const SizedBox(height: 12),
+            ],
+            _buildPeriodChips(t),
+            const SizedBox(height: 12),
+            _buildKpiStrip(
+              t: t,
+              isLoading: isLoading,
+              avgRate: avgAppliedRate,
+              hasAvgRate: pricedRecords.isNotEmpty,
+              marginPct: marginPct,
+              marginIsCompliance: avgPayRate <= 0 && analytics != null,
+              variancePct: avgVariancePct,
+              hasVariance: customWithCap.isNotEmpty,
+            ),
+            const SizedBox(height: 14),
+            _buildCapVsAppliedPanel(
+              t: t,
+              isLoading: isLoading,
+              bars: categoryBars,
+              usingAllFallback: usingAllFallback,
+            ),
+            const SizedBox(height: 16),
+            _buildVarianceSection(
+              t: t,
+              l10n: l10n,
+              isLoading: isLoading,
+              items: varianceItems,
+            ),
+            const SizedBox(height: 16),
+            _buildRevenueAndCompliancePanel(
+              t: t,
+              l10n: l10n,
+              isLoading: isLoading,
+              analytics: analytics,
+              totalCatalogCount: allRecords.length,
+              customCount: allRecords.where((r) => r.isCustom).length,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  Widget _buildChartPlaceholder(
-    String title,
-    String description,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      height: 200,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 48, color: color),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            description,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 14,
+  Widget _buildPeriodChips(TerminalThemeContext t) {
+    return Row(
+      children: [
+        for (var i = 0; i < _periods.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: InkWell(
+              onTap: () => setState(() => _selectedPeriod = _periods[i]),
+              child: Container(
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _periods[i] == _selectedPeriod ? t.lime : t.panel,
+                  border: Border.all(
+                    color: _periods[i] == _selectedPeriod ? t.lime : t.line,
+                    width: 1.5,
+                  ),
+                ),
+                child: Text(
+                  _periods[i],
+                  maxLines: 1,
+                  softWrap: false,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: _periods[i] == _selectedPeriod
+                        ? t.onPrimary
+                        : t.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
             ),
-            textAlign: TextAlign.center,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildKpiStrip({
+    required TerminalThemeContext t,
+    required bool isLoading,
+    required double avgRate,
+    required bool hasAvgRate,
+    required double? marginPct,
+    required bool marginIsCompliance,
+    required double variancePct,
+    required bool hasVariance,
+  }) {
+    final avgRateText = isLoading || !hasAvgRate
+        ? '--'
+        : '\$${avgRate.toStringAsFixed(2)}';
+    final marginText = isLoading || marginPct == null
+        ? '--'
+        : '${marginPct.toStringAsFixed(1)}%';
+    final varianceSign = variancePct > 0 ? '+' : '';
+    final varianceText = isLoading || !hasVariance
+        ? '--'
+        : '$varianceSign${variancePct.toStringAsFixed(1)}%';
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _kpiTile(
+              t: t,
+              label: 'AVG RATE',
+              value: avgRateText,
+              bg: t.panel,
+              borderColor: t.line,
+              labelColor: t.muted,
+              valueColor: t.text,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _kpiTile(
+              t: t,
+              label: marginIsCompliance ? 'COMPLIANCE' : 'MARGIN %',
+              value: marginText,
+              bg: t.primaryContainer,
+              borderColor: t.lime,
+              labelColor: t.onPrimaryContainer,
+              valueColor: t.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _kpiTile(
+              t: t,
+              label: 'VARIANCE',
+              value: varianceText,
+              bg: t.panel,
+              borderColor: t.line,
+              labelColor: t.muted,
+              valueColor: !hasVariance
+                  ? t.muted
+                  : (variancePct < 0 || variancePct > 0 ? t.orange : t.lime),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildQuickInsights() {
+  Widget _kpiTile({
+    required TerminalThemeContext t,
+    required String label,
+    required String value,
+    required Color bg,
+    required Color borderColor,
+    required Color labelColor,
+    required Color valueColor,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        border: Border.all(color: Theme.of(context).colorScheme.secondary),
+        color: bg,
+        border: Border.all(color: borderColor, width: 1.5),
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w700,
+              color: labelColor,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 24,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                maxLines: 1,
+                softWrap: false,
+                style: t
+                    .mono(size: 20, weight: FontWeight.w800, color: valueColor)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCapVsAppliedPanel({
+    required TerminalThemeContext t,
+    required bool isLoading,
+    required List<_CategoryBarData> bars,
+    required bool usingAllFallback,
+  }) {
+    final maxRate = bars.fold<double>(1.0, (prev, b) {
+      final candidate = b.capRate > b.appliedRate ? b.capRate : b.appliedRate;
+      return candidate > prev ? candidate : prev;
+    });
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.lightbulb,
-                color: Theme.of(context).colorScheme.onSecondaryContainer,
+              Expanded(
+                child: Text(
+                  '01 // CAP VS APPLIED RATE',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
+              _legendChip(t, t.cobalt, 'STD CAP'),
+              const SizedBox(width: 8),
+              _legendChip(t, t.lime, 'APPLIED'),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 12),
+          if (isLoading)
+            LinearProgressIndicator(
+              minHeight: 3,
+              color: t.lime,
+              backgroundColor: t.line,
+            )
+          else if (bars.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'NO CATEGORY RATE DATA AVAILABLE FOR THIS ORGANISATION.',
+                style: t.mono(size: 10.5, weight: FontWeight.w600, color: t.muted),
+              ),
+            )
+          else ...[
+            for (var i = 0; i < bars.length; i++) ...[
+              if (i > 0) const SizedBox(height: 12),
+              _buildCategoryBarRow(t, bars[i], maxRate),
+            ],
+            if (usingAllFallback) ...[
+              const SizedBox(height: 10),
               Text(
-                AppLocalizations.of(context)!.quickInsights,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                'DISPLAYING FULL CATALOGUE SNAPSHOT FOR $_selectedPeriod',
+                style: t.mono(
+                  size: 9.5,
+                  weight: FontWeight.w600,
+                  color: t.muted,
+                  letterSpacing: 0.4,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          _buildInsightItem(
-            AppLocalizations.of(context)!.revenueInsightLabel('12.5'),
-          ),
-          _buildInsightItem(
-            AppLocalizations.of(
-              context,
-            )!.topServiceInsightLabel('Support Worker Level 2'),
-          ),
-          _buildInsightItem(
-            AppLocalizations.of(context)!.avgRateInsightLabel('2.3'),
-          ),
-          _buildInsightItem(
-            AppLocalizations.of(context)!.utilizationInsightLabel('5.2'),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildInsightItem(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSecondaryContainer,
-          fontSize: 14,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRevenueBreakdown() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        border: Border.all(color: Theme.of(context).colorScheme.secondary),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            AppLocalizations.of(context)!.revenueBreakdown,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: Theme.of(context).colorScheme.onSecondaryContainer,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildBreakdownItem(
-                  AppLocalizations.of(context)!.ndisCore,
-                  '\$75,000',
-                  '60%',
-                ),
-              ),
-              Expanded(
-                child: _buildBreakdownItem(
-                  AppLocalizations.of(context)!.capacityBuilding,
-                  '\$30,000',
-                  '24%',
-                ),
-              ),
-              Expanded(
-                child: _buildBreakdownItem(
-                  AppLocalizations.of(context)!.other,
-                  '\$20,000',
-                  '16%',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBreakdownItem(String label, String amount, String percentage) {
-    return Column(
+  Widget _legendChip(TerminalThemeContext t, Color swatch, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          amount,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
-          ),
-        ),
-        const SizedBox(height: 4),
+        Container(width: 9, height: 9, color: swatch),
+        const SizedBox(width: 4),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
-          ),
-        ),
-        Text(
-          percentage,
-          style: TextStyle(
-            fontSize: 11,
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
+          style: t.mono(
+            size: 9.5,
+            weight: FontWeight.w700,
+            color: t.muted,
+            letterSpacing: 0.5,
           ),
         ),
       ],
     );
   }
+
+  Widget _buildCategoryBarRow(
+    TerminalThemeContext t,
+    _CategoryBarData bar,
+    double maxRate,
+  ) {
+    final capFactor = (bar.capRate / maxRate).clamp(0.02, 1.0);
+    final appliedFactor = (bar.appliedRate / maxRate).clamp(0.02, 1.0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                bar.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+            Text(
+              '\$${bar.capRate.toStringAsFixed(2)} / \$${bar.appliedRate.toStringAsFixed(2)}',
+              style: t
+                  .mono(size: 10.5, weight: FontWeight.w700, color: t.muted)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: t.bg,
+            border: Border.all(color: t.line, width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: capFactor,
+                child: Container(height: 10, color: t.cobalt),
+              ),
+              const SizedBox(height: 4),
+              FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: appliedFactor,
+                child: Container(height: 10, color: t.lime),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVarianceSection({
+    required TerminalThemeContext t,
+    required AppLocalizations l10n,
+    required bool isLoading,
+    required List<_VarianceItem> items,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '02 // TOP VARIANCE ITEMS',
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+            Text(
+              '${items.length} ITEMS',
+              style: t
+                  .mono(size: 10.5, weight: FontWeight.w700, color: t.muted)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (isLoading)
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
+            padding: const EdgeInsets.all(14),
+            child: LinearProgressIndicator(
+              minHeight: 3,
+              color: t.lime,
+              backgroundColor: t.line,
+            ),
+          )
+        else if (items.isEmpty)
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.line,
+            stripeColor: t.lime,
+            padding: const EdgeInsets.all(14),
+            child: Text(
+              l10n.moduleNoTrackedChanges.toUpperCase(),
+              style: t.mono(size: 11, weight: FontWeight.w700, color: t.muted),
+            ),
+          )
+        else
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            _buildVarianceCard(t, items[i]),
+          ],
+      ],
+    );
+  }
+
+  Widget _buildVarianceCard(TerminalThemeContext t, _VarianceItem item) {
+    final stripeColor = item.exceedsCap
+        ? t.orange
+        : (item.isEvening ? t.cobalt : t.lime);
+    final badgeBg = item.exceedsCap
+        ? t.orange
+        : (item.isEvening ? t.cobalt : t.primaryContainer);
+    final badgeFg = item.exceedsCap || item.isEvening
+        ? terminalInkOn(badgeBg)
+        : t.onPrimaryContainer;
+    final sign = item.variancePct > 0 ? '+' : '';
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: stripeColor,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.code,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(size: 11, weight: FontWeight.w700, color: t.muted)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  border: Border.all(color: stripeColor, width: 1),
+                ),
+                child: Text(
+                  '$sign${item.variancePct.toStringAsFixed(1)}%',
+                  style: t
+                      .mono(size: 10.5, weight: FontWeight.w800, color: badgeFg)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            item.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.display(size: 14, weight: FontWeight.w700, color: t.text),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Text(
+                'CAP \$${item.cap.toStringAsFixed(2)}',
+                style: t
+                    .mono(size: 10.5, weight: FontWeight.w700, color: t.muted)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '->',
+                style: t.mono(
+                  size: 10.5,
+                  weight: FontWeight.w800,
+                  color: stripeColor,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'APPLIED \$${item.applied.toStringAsFixed(2)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(size: 10.5, weight: FontWeight.w800, color: t.text)
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRevenueAndCompliancePanel({
+    required TerminalThemeContext t,
+    required AppLocalizations l10n,
+    required bool isLoading,
+    required PricingAnalytics? analytics,
+    required int totalCatalogCount,
+    required int customCount,
+  }) {
+    final m = analytics?.metrics;
+    final totalRevenue = m?.totalRevenue ?? 0.0;
+    final customRevenue = m?.customRevenue ?? 0.0;
+    final standardRevenue = m?.standardRevenue ?? 0.0;
+    final ndisRevenue = m?.ndisRevenue ?? 0.0;
+    final complianceRate = m?.complianceRate ??
+        (totalCatalogCount == 0
+            ? 0.0
+            : (customCount / totalCatalogCount) * 100);
+    final compliantItems = m?.compliantItems ?? 0;
+    final nonCompliantItems = m?.nonCompliantItems ?? 0;
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: t.cobalt,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '03 // ${l10n.revenueBreakdown.toUpperCase()}',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              Text(
+                isLoading || totalRevenue <= 0
+                    ? l10n.naLabel.toUpperCase()
+                    : _formatCompactCurrency(totalRevenue),
+                style: t
+                    .mono(size: 11, weight: FontWeight.w800, color: t.lime)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              color: t.card,
+              border: Border.all(color: t.line, width: 1),
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _breakdownCell(
+                      t,
+                      'CUSTOM',
+                      totalRevenue > 0
+                          ? _formatCompactCurrency(customRevenue)
+                          : '$customCount',
+                      totalRevenue > 0
+                          ? '${((customRevenue / totalRevenue) * 100).toStringAsFixed(0)}%'
+                          : 'ITEMS',
+                    ),
+                  ),
+                  Container(width: 1, color: t.line),
+                  Expanded(
+                    child: _breakdownCell(
+                      t,
+                      'STANDARD',
+                      totalRevenue > 0
+                          ? _formatCompactCurrency(standardRevenue)
+                          : '${(totalCatalogCount - customCount).clamp(0, totalCatalogCount)}',
+                      totalRevenue > 0
+                          ? '${((standardRevenue / totalRevenue) * 100).toStringAsFixed(0)}%'
+                          : 'ITEMS',
+                    ),
+                  ),
+                  Container(width: 1, color: t.line),
+                  Expanded(
+                    child: _breakdownCell(
+                      t,
+                      'NDIS',
+                      totalRevenue > 0
+                          ? _formatCompactCurrency(ndisRevenue)
+                          : '$totalCatalogCount',
+                      totalRevenue > 0
+                          ? '${((ndisRevenue / totalRevenue) * 100).toStringAsFixed(0)}%'
+                          : 'TOTAL',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.moduleMetricCompliance.toUpperCase(),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+              Text(
+                isLoading ? '--' : '${complianceRate.toStringAsFixed(1)}%',
+                style: t
+                    .mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: nonCompliantItems > 0 ? t.orange : t.lime,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          TerminalProgressBar(
+            value: isLoading ? 0 : complianceRate / 100,
+            color: nonCompliantItems > 0 ? t.orange : t.lime,
+            height: 6,
+          ),
+          if (m != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'COMPLIANT: $compliantItems',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                  ),
+                ),
+                Text(
+                  'FLAGS: $nonCompliantItems',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: nonCompliantItems > 0 ? t.orange : t.lime,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _breakdownCell(
+    TerminalThemeContext t,
+    String label,
+    String value,
+    String meta,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 9,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t
+                .mono(size: 14, weight: FontWeight.w800, color: t.text)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+          Text(
+            meta,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(size: 9, weight: FontWeight.w600, color: t.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryBarData {
+  final String label;
+  final double capRate;
+  final double appliedRate;
+
+  const _CategoryBarData({
+    required this.label,
+    required this.capRate,
+    required this.appliedRate,
+  });
+}
+
+class _VarianceItem {
+  final String code;
+  final String name;
+  final double cap;
+  final double applied;
+  final double variancePct;
+  final bool exceedsCap;
+  final bool isEvening;
+
+  const _VarianceItem({
+    required this.code,
+    required this.name,
+    required this.cap,
+    required this.applied,
+    required this.variancePct,
+    required this.exceedsCap,
+    required this.isEvening,
+  });
 }

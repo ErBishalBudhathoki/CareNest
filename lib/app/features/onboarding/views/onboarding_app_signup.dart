@@ -1,8 +1,8 @@
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:flutter/material.dart';
 
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import '../constants/onboarding_app_constants.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 
 class OnboardingAppSignup extends StatefulWidget {
   final VoidCallback onNext;
@@ -21,12 +21,19 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
   final _passwordFocus = FocusNode();
   String? _emailError;
   String? _passwordError;
+  bool _obscurePassword = true;
 
   late final AnimationController _entryCtrl;
   late final Animation<double> _headlineOp;
   late final Animation<Offset> _headlineSlide;
   late final Animation<double> _formOp;
   late final Animation<double> _ctaOp;
+
+  static const List<String> _capabilities = [
+    'Automated NDIS rostering & live shift dispatch',
+    'Instant compliance tracking & incident logging',
+    'Real-time participant budget & claim sync',
+  ];
 
   @override
   void initState() {
@@ -42,7 +49,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
       ),
     );
     _headlineSlide =
-        Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero).animate(
+        Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero).animate(
           CurvedAnimation(
             parent: _entryCtrl,
             curve: const Interval(0.0, 0.5, curve: Curves.easeOutCubic),
@@ -98,281 +105,410 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
 
   @override
   Widget build(BuildContext context) {
-    final theme = TerminalTheme.textTheme(context);
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
+    final badgeBg = t.isLight
+        ? t.lime.withValues(alpha: 0.14)
+        : t.primaryContainer;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: t.bg,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            BauhausDesign.space6,
-            BauhausDesign.space6,
-            BauhausDesign.space6,
-            BauhausDesign.space6,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SlideTransition(
-                position: _headlineSlide,
-                child: FadeTransition(
-                  opacity: _headlineOp,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        OnboardingContent.signupHeadline,
-                        style: theme.displayMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: BauhausDesign.space3),
-                      Text(
-                        OnboardingContent.signupSubtext,
-                        style: theme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: BauhausDesign.space10),
-              FadeTransition(
-                opacity: _formOp,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Field(
-                      controller: _emailCtrl,
-                      focusNode: _emailFocus,
-                      label: 'Email',
-                      hint: 'you@example.com',
-                      keyboardType: TextInputType.emailAddress,
-                      error: _emailError,
-                      onChanged: (_) {
-                        if (_emailError != null) {
-                          setState(() => _emailError = null);
-                        }
-                      },
-                      onSubmitted: (_) => _passwordFocus.requestFocus(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'LAUNCH ACCESS // 03 OF 03',
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                        Text(
+                          'READY',
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w700,
+                            color: t.lime,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: BauhausDesign.space4),
-                    _Field(
-                      controller: _passwordCtrl,
-                      focusNode: _passwordFocus,
-                      label: 'Password',
-                      hint: 'Min. 8 characters',
-                      obscureText: true,
-                      error: _passwordError,
-                      onChanged: (_) {
-                        if (_passwordError != null) {
-                          setState(() => _passwordError = null);
-                        }
-                      },
-                      onSubmitted: (_) => _submit(),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(child: Container(height: 6, color: t.lime)),
+                        const SizedBox(width: 4),
+                        Expanded(child: Container(height: 6, color: t.lime)),
+                        const SizedBox(width: 4),
+                        Expanded(child: Container(height: 6, color: t.lime)),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    SlideTransition(
+                      position: _headlineSlide,
+                      child: FadeTransition(
+                        opacity: _headlineOp,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: t.panel,
+                            border: Border.all(color: t.line, width: 1),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(height: 2, color: t.lime),
+                              Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Container(
+                                          width: 52,
+                                          height: 52,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: badgeBg,
+                                            border: Border.all(
+                                              color: t.lime,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.admin_panel_settings,
+                                            size: 28,
+                                            color: t.lime,
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: t.card,
+                                            border: Border.all(
+                                              color: t.line,
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'SYS.V4.9',
+                                            style: t.mono(
+                                              size: 10,
+                                              weight: FontWeight.w700,
+                                              color: t.muted,
+                                              letterSpacing: 0.7,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      OnboardingContent.signupHeadline
+                                          .replaceAll('\n', ' ')
+                                          .toUpperCase(),
+                                      style: t.display(
+                                        size: 24,
+                                        weight: FontWeight.w800,
+                                        color: t.text,
+                                        height: 1.15,
+                                        letterSpacing: -0.3,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      OnboardingContent.signupSubtext,
+                                      style: t.display(
+                                        size: 13,
+                                        weight: FontWeight.w500,
+                                        color: t.muted,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    Container(height: 1, color: t.line),
+                                    const SizedBox(height: 12),
+                                    for (
+                                      var i = 0;
+                                      i < _capabilities.length;
+                                      i++
+                                    ) ...[
+                                      if (i > 0) const SizedBox(height: 10),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            width: 8,
+                                            height: 8,
+                                            margin: const EdgeInsets.only(
+                                              top: 5,
+                                            ),
+                                            color: t.lime,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              _capabilities[i],
+                                              style: t.display(
+                                                size: 13,
+                                                weight: FontWeight.w600,
+                                                color: t.text,
+                                                height: 1.35,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    FadeTransition(
+                      opacity: _formOp,
+                      child: TerminalPanel(
+                        color: t.panel,
+                        borderColor: t.line,
+                        borderWidth: 1,
+                        stripeColor: t.cobalt,
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TerminalSectionBar(
+                              title: 'Operator Credentials',
+                              trailing: 'ENCRYPTED',
+                              accent: t.cobalt,
+                            ),
+                            const SizedBox(height: 14),
+                            _TerminalField(
+                              controller: _emailCtrl,
+                              focusNode: _emailFocus,
+                              label: '01 // Email',
+                              hint: 'you@example.com',
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              error: _emailError,
+                              onChanged: (_) {
+                                if (_emailError != null) {
+                                  setState(() => _emailError = null);
+                                }
+                              },
+                              onSubmitted: (_) => _passwordFocus.requestFocus(),
+                            ),
+                            const SizedBox(height: 14),
+                            _TerminalField(
+                              controller: _passwordCtrl,
+                              focusNode: _passwordFocus,
+                              label: '02 // Password',
+                              hint: 'Min. 8 characters',
+                              obscureText: _obscurePassword,
+                              textInputAction: TextInputAction.done,
+                              error: _passwordError,
+                              suffix: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  size: 18,
+                                  color: t.muted,
+                                ),
+                                tooltip: _obscurePassword
+                                    ? 'Show password'
+                                    : 'Hide password',
+                                onPressed: () {
+                                  setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  );
+                                },
+                              ),
+                              onChanged: (_) {
+                                if (_passwordError != null) {
+                                  setState(() => _passwordError = null);
+                                }
+                              },
+                              onSubmitted: (_) => _submit(),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: BauhausDesign.space8),
-              FadeTransition(
-                opacity: _ctaOp,
-                child: _BrutalistButton(
-                  label: 'Create Account',
-                  onTap: _submit,
+            ),
+            FadeTransition(
+              opacity: _ctaOp,
+              child: TerminalBottomActionBar(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TerminalActionButton(
+                      label: 'Create Account →',
+                      onPressed: _submit,
+                      height: 50,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'NDIS COMPLIANT • AUSTRALIAN HOSTED',
+                      textAlign: TextAlign.center,
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _Field extends StatelessWidget {
+class _TerminalField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final String label;
   final String hint;
   final bool obscureText;
   final TextInputType keyboardType;
+  final TextInputAction textInputAction;
   final String? error;
+  final Widget? suffix;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
 
-  const _Field({
+  const _TerminalField({
     required this.controller,
     required this.focusNode,
     required this.label,
     required this.hint,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
+    this.textInputAction = TextInputAction.next,
     this.error,
+    this.suffix,
     required this.onChanged,
     required this.onSubmitted,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final borderColor = error != null
-        ? TerminalTheme.error
-        : TerminalTheme.line;
+    final t = TerminalTheme.forContext(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TerminalTheme.neoMonoStyle(
-            context,
-            color: borderColor,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-          ),
-        ),
-        const SizedBox(height: BauhausDesign.space2),
-        Container(
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            border: Border.all(color: borderColor, width: 2),
-            boxShadow: const [],
-          ),
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            style: TerminalTheme.textTheme(
-              context,
-            ).bodyLarge?.copyWith(color: colorScheme.onSurface),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TerminalTheme.textTheme(
-                context,
-              ).bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space4,
-                vertical: BauhausDesign.space4,
+    return AnimatedBuilder(
+      animation: focusNode,
+      builder: (context, _) {
+        final hasError = error != null;
+        final isFocused = focusNode.hasFocus;
+        final borderColor = hasError ? t.error : (isFocused ? t.lime : t.line);
+        final labelColor = hasError ? t.error : (isFocused ? t.lime : t.muted);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label.toUpperCase(),
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w700,
+                color: labelColor,
+                letterSpacing: 0.8,
               ),
-              border: InputBorder.none,
-              isDense: true,
             ),
-          ),
-        ),
-        if (error != null) ...[
-          const SizedBox(height: BauhausDesign.space1),
-          Text(
-            error!,
-            style: TerminalTheme.neoMonoStyle(
-              context,
-              color: TerminalTheme.error,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            const SizedBox(height: 6),
+            Container(
+              decoration: BoxDecoration(
+                color: t.card,
+                border: Border.all(
+                  color: borderColor,
+                  width: isFocused || hasError ? 1.5 : 1,
+                ),
+              ),
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                obscureText: obscureText,
+                keyboardType: keyboardType,
+                textInputAction: textInputAction,
+                onChanged: onChanged,
+                onSubmitted: onSubmitted,
+                style: t.mono(size: 13, weight: FontWeight.w600, color: t.text),
+                decoration: InputDecoration(
+                  filled: false,
+                  hintText: hint,
+                  hintStyle: t.mono(
+                    size: 12.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 13,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  suffixIcon: suffix,
+                  isDense: true,
+                ),
+              ),
             ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _BrutalistButton extends StatefulWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _BrutalistButton({required this.label, required this.onTap});
-
-  @override
-  State<_BrutalistButton> createState() => _BrutalistButtonState();
-}
-
-class _BrutalistButtonState extends State<_BrutalistButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _scale;
-  bool _pressed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: OnboardingDurations.buttonPress,
-    );
-    _scale = Tween<double>(begin: 1.0, end: OnboardingButtonPress.scaleTarget)
-        .animate(
-          CurvedAnimation(
-            parent: _ctrl,
-            curve: OnboardingCurves.buttonPressEase,
-          ),
+            if (hasError) ...[
+              const SizedBox(height: 5),
+              Row(
+                children: [
+                  Container(width: 5, height: 5, color: t.error),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      error!.toUpperCase(),
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: t.error,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
         );
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(TapDownDetails _) {
-    setState(() => _pressed = true);
-    _ctrl.forward();
-  }
-
-  void _onTapUp(TapUpDetails _) {
-    setState(() => _pressed = false);
-    _ctrl.reverse();
-    widget.onTap();
-  }
-
-  void _onTapCancel() {
-    setState(() => _pressed = false);
-    _ctrl.reverse();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final shadowOffset = _pressed
-        ? OnboardingButtonPress.shadowOffsetPressed
-        : 4.0;
-
-    return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      child: ScaleTransition(
-        scale: _scale,
-        child: AnimatedContainer(
-          duration: OnboardingDurations.buttonPress,
-          curve: OnboardingCurves.buttonPressEase,
-          padding: const EdgeInsets.symmetric(vertical: BauhausDesign.space4),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colorScheme.inverseSurface,
-            border: Border.all(color: colorScheme.outline, width: 2.5),
-            boxShadow: const [],
-          ),
-          child: Text(
-            widget.label,
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: colorScheme.surface,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ),
-      ),
+      },
     );
   }
 }

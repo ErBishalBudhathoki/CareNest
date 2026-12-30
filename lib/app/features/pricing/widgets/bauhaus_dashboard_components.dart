@@ -192,8 +192,9 @@ class BauhausChartWidget extends StatelessWidget {
                   Text(
                     AppLocalizations.of(context)!.chartVisualizationPlaceholder,
                     textAlign: TextAlign.center,
-                    style: TerminalTheme.textTheme(context).bodySmall
-                        ?.copyWith(color: primaryColor.withValues(alpha: 0.5)),
+                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
+                      color: primaryColor.withValues(alpha: 0.5),
+                    ),
                   ),
                 ],
               ),

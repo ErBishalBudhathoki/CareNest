@@ -1,26 +1,26 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dart:io';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/invoice/viewmodels/automatic_invoice_viewmodel.dart';
-import 'package:carenest/app/features/invoice/viewmodels/employee_selection_viewmodel.dart';
-import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
-import 'package:carenest/app/shared/utils/pdf/pdf_viewer.dart';
-import 'package:carenest/app/features/invoice/services/send_invoice_service.dart';
-import 'package:carenest/config/environment.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:carenest/app/core/providers/invoice_providers.dart';
-import 'package:carenest/app/features/invoice/utils/registration_policy_ui.dart';
+
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/core/providers/invoice_providers.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/invoice/services/send_invoice_service.dart';
+import 'package:carenest/app/features/invoice/utils/registration_policy_ui.dart';
+import 'package:carenest/app/features/invoice/viewmodels/automatic_invoice_viewmodel.dart';
+import 'package:carenest/app/features/invoice/viewmodels/employee_selection_viewmodel.dart';
+import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
+import 'package:carenest/app/shared/utils/pdf/pdf_viewer.dart';
+import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/config/environment.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Automatic Invoice Generation View
-/// Modern UI for one-click invoice generation for all employees and clients
+/// Rebuilt on the Dark Kinetic Terminal design language (dual-mode).
 class AutomaticInvoiceGenerationView extends ConsumerStatefulWidget {
   final String? organizationId;
   final String? organizationName;
@@ -42,8 +42,28 @@ class AutomaticInvoiceGenerationView extends ConsumerStatefulWidget {
       _AutomaticInvoiceGenerationViewState();
 }
 
+enum _PeriodPreset { currentFortnight, lastFortnight, custom }
+
 class _AutomaticInvoiceGenerationViewState
     extends ConsumerState<AutomaticInvoiceGenerationView> {
+  static const List<String> _shortMonths = [
+    'JAN',
+    'FEB',
+    'MAR',
+    'APR',
+    'MAY',
+    'JUN',
+    'JUL',
+    'AUG',
+    'SEP',
+    'OCT',
+    'NOV',
+    'DEC',
+  ];
+
+  // Monday epoch anchored to AU FY24-25 start for 14-day NDIS cycles.
+  static final DateTime _ndisCycleEpoch = DateTime(2024, 7, 1);
+
   String? _organizationId;
   bool _hasAttemptedGeneration = false;
   bool _includeExpenses = true;
@@ -63,9 +83,11 @@ class _AutomaticInvoiceGenerationViewState
   bool _useSelectedClients =
       false; // false => All clients, true => Selected clients only
   final Set<String> _selectedClientEmails = {};
-  // Local state for date range selection
+
+  // Local state for NDIS invoice period selection
   DateTime? _selectedStartDate;
   DateTime? _selectedEndDate;
+  _PeriodPreset? _periodPreset;
 
   @override
   void initState() {
@@ -93,699 +115,513 @@ class _AutomaticInvoiceGenerationViewState
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildAppBar(),
-      body: _buildBody(),
-    );
+  String _safePersonName(String? raw, {required String fallback}) {
+    final value = raw?.trim() ?? '';
+    if (value.isEmpty) return fallback;
+    if (value.contains('@')) return fallback;
+    if (RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(value)) return fallback;
+    return value;
   }
 
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      scrolledUnderElevation: 0,
-      elevation: 0,
-      centerTitle: true,
-      titleSpacing: BauhausDesign.space4,
-      title: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            AppLocalizations.of(context)!.automaticInvoiceGenerationTitle,
-            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-          ),
-          Text(
-            widget.organizationName ??
-                AppLocalizations.of(context)!.organizationLabel,
-            style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onPrimary.withValues(alpha: 0.7),
-              fontWeight: FontWeight.w700,
+  DateTime _currentFortnightStart() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final diffDays = today.difference(_ndisCycleEpoch).inDays;
+    final cycleIndex = (diffDays / 14).floor();
+    return _ndisCycleEpoch.add(Duration(days: cycleIndex * 14));
+  }
+
+  int _cycleNumberFor(DateTime start) {
+    final diffDays = start.difference(_ndisCycleEpoch).inDays;
+    final raw = (diffDays / 14).floor();
+    return (raw % 26) + 1;
+  }
+
+  void _selectFortnightPreset(_PeriodPreset preset) {
+    final currentStart = _currentFortnightStart();
+    if (preset == _PeriodPreset.currentFortnight) {
+      setState(() {
+        _periodPreset = preset;
+        _selectedStartDate = currentStart;
+        _selectedEndDate = currentStart.add(const Duration(days: 13));
+      });
+    } else if (preset == _PeriodPreset.lastFortnight) {
+      final prevStart = currentStart.subtract(const Duration(days: 14));
+      setState(() {
+        _periodPreset = preset;
+        _selectedStartDate = prevStart;
+        _selectedEndDate = prevStart.add(const Duration(days: 13));
+      });
+    }
+  }
+
+  Future<void> _pickCustomPeriod() async {
+    final picked = await showBauhausDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      initialStart: (_selectedStartDate != null && _selectedEndDate != null)
+          ? _selectedStartDate
+          : null,
+      initialEnd: (_selectedStartDate != null && _selectedEndDate != null)
+          ? _selectedEndDate
+          : null,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _periodPreset = _PeriodPreset.custom;
+        _selectedStartDate = picked.start;
+        _selectedEndDate = picked.end;
+      });
+    }
+  }
+
+  String _formatCycleDate(DateTime dt) {
+    final day = dt.day.toString().padLeft(2, '0');
+    final mon = _shortMonths[dt.month - 1];
+    return '$day $mon ${dt.year}';
+  }
+
+  String _formatShortDayMonth(DateTime dt) {
+    final day = dt.day.toString().padLeft(2, '0');
+    final mon = _shortMonths[dt.month - 1];
+    return '$day $mon';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final state = ref.watch(automaticInvoiceViewModelProvider);
+
+    return Scaffold(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.automaticInvoiceGenerationTitle,
+        subtitle: widget.organizationName ?? l10n.organizationLabel,
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                'BATCH // RUN',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w800,
+                  color: t.onPrimary,
+                  letterSpacing: 0.8,
+                ),
+              ),
             ),
           ),
         ],
       ),
-      backgroundColor: TerminalTheme.primary,
-      surfaceTintColor: Colors.transparent,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
+      body: _buildBody(t, state, l10n),
+      bottomNavigationBar: _organizationId == null
+          ? null
+          : _buildBottomBar(t, state, l10n),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(
+    TerminalThemeContext t,
+    AutomaticInvoiceState state,
+    AppLocalizations l10n,
+  ) {
     if (_organizationId == null) {
       return const Center(child: BauhausLoadingState(showMessage: false));
     }
 
-    return Consumer(
-      builder: (context, ref, child) {
-        final state = ref.watch(automaticInvoiceViewModelProvider);
-
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1120),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                BauhausDesign.space5,
-                BauhausDesign.space5,
-                BauhausDesign.space5,
-                BauhausDesign.space8,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildHeaderCard(),
-                  const SizedBox(height: BauhausDesign.space5),
-                  _buildConfigurationCard(),
-                  const SizedBox(height: BauhausDesign.space5),
-                  if (_hasAttemptedGeneration && state.isLoading)
-                    ..._buildProgressSection(state),
-                  if (!state.isLoading &&
-                      !state.isCompleted &&
-                      (!_hasAttemptedGeneration || state.errorMessage.isEmpty))
-                    _buildGenerateButton(),
-                  if (_hasAttemptedGeneration && state.isCompleted)
-                    _buildResultsSection(state),
-                  if (_hasAttemptedGeneration && state.errorMessage.isNotEmpty)
-                    _buildErrorSection(state),
-                ],
-              ),
-            ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1120),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildPeriodSelectorStrip(t, l10n),
+              const SizedBox(height: 12),
+              _buildKpiTelemetryStrip(t, state),
+              const SizedBox(height: 12),
+              _buildToggleMatrixPanel(t, l10n),
+              const SizedBox(height: 16),
+              _buildScopeSection(t, l10n),
+              if (_hasAttemptedGeneration && state.isLoading) ...[
+                const SizedBox(height: 16),
+                _buildProgressSection(t, state, l10n),
+              ],
+              if (_hasAttemptedGeneration && state.errorMessage.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _buildErrorSection(t, state, l10n),
+              ],
+              if (_hasAttemptedGeneration && state.isCompleted) ...[
+                const SizedBox(height: 16),
+                _buildResultsSection(t, state, l10n),
+              ],
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
-  Widget _buildHeaderCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
+  /// Section 2 (Stitch2): 3-segment NDIS fortnight/custom selector + readout.
+  Widget _buildPeriodSelectorStrip(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    final hasRange = _selectedStartDate != null && _selectedEndDate != null;
+    final String readoutText;
+    if (hasRange) {
+      final start = _selectedStartDate!;
+      final end = _selectedEndDate!;
+      final days = end.difference(start).inDays + 1;
+      final suffix = _periodPreset == _PeriodPreset.custom
+          ? '$days-DAY RANGE'
+          : 'NDIS CYCLE ${_cycleNumberFor(start)}';
+      readoutText =
+          '${_formatShortDayMonth(start)} – ${_formatCycleDate(end)} // $suffix';
+    } else {
+      readoutText = l10n.noPeriodSelectedText.toUpperCase();
+    }
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
-                child: Container(
-                  color: TerminalTheme.primary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space5,
-                    vertical: BauhausDesign.space4,
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context)!.oneClickGenerationTitle,
-                    style: TerminalTheme.textTheme(context).titleMedium
-                        ?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: Theme.of(context).colorScheme.surface,
-                          letterSpacing: 1.1,
-                        ),
-                  ),
+                child: _buildPeriodChip(
+                  t: t,
+                  label: 'CURRENT\nFORTNIGHT',
+                  selected: _periodPreset == _PeriodPreset.currentFortnight,
+                  onTap: () =>
+                      _selectFortnightPreset(_PeriodPreset.currentFortnight),
                 ),
               ),
-              Container(
-                width: 74,
-                height: 74,
-                color: TerminalTheme.accent,
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.auto_awesome,
-                  color: Theme.of(context).colorScheme.onSurface,
-                  size: 30,
+              const SizedBox(width: 6),
+              Expanded(
+                child: _buildPeriodChip(
+                  t: t,
+                  label: 'LAST\nFORTNIGHT',
+                  selected: _periodPreset == _PeriodPreset.lastFortnight,
+                  onTap: () =>
+                      _selectFortnightPreset(_PeriodPreset.lastFortnight),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _buildPeriodChip(
+                  t: t,
+                  label: 'CUSTOM',
+                  selected: _periodPreset == _PeriodPreset.custom,
+                  onTap: _pickCustomPeriod,
                 ),
               ),
             ],
           ),
-          Container(height: 2, color: Theme.of(context).colorScheme.onSurface),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.surfaceOffWhite,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.info_outline,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space3),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(
-                      context,
-                    )!.automaticInvoiceGenerationDesc,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
-                          height: 1.45,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildConfigurationCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.inverseSurface,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space5,
-              vertical: BauhausDesign.space4,
-            ),
-            child: Text(
-              AppLocalizations.of(
-                context,
-              )!.invoiceConfigurationTitle.toUpperCase(),
-              style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.1,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space5),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildConfigOption(
-                  AppLocalizations.of(context)!.includeExpensesOption,
-                  AppLocalizations.of(context)!.includeExpensesOptionDesc,
-                  _includeExpenses,
-                  (value) => setState(() => _includeExpenses = value),
-                  Icons.receipt_long,
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                _buildConfigOption(
-                  AppLocalizations.of(context)!.applyTaxOption,
-                  AppLocalizations.of(context)!.applyTaxOptionDesc,
-                  _applyTax,
-                  (value) => setState(() => _applyTax = value),
-                  Icons.calculate,
-                ),
-                if (_applyTax) ...[
-                  const SizedBox(height: BauhausDesign.space4),
-                  _buildTaxRateSlider(),
-                ],
-                const SizedBox(height: BauhausDesign.space4),
-                _buildConfigOption(
-                  'Enforce Unregistered-Provider Policy',
-                  'Block supports unregistered providers cannot invoice and '
-                      'clamp modifier categories to the unregistered maximum',
-                  _enforceRegistrationPolicy,
-                  (value) => setState(() => _enforceRegistrationPolicy = value),
-                  Icons.shield_outlined,
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                _buildConfigOption(
-                  AppLocalizations.of(context)!.validatePricesOption,
-                  AppLocalizations.of(context)!.validatePricesOptionDesc,
-                  _validatePrices,
-                  (value) => setState(() => _validatePrices = value),
-                  Icons.verified,
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                _buildConfigOption(
-                  AppLocalizations.of(context)!.allowPriceCapOverrideOption,
-                  AppLocalizations.of(context)!.allowPriceCapOverrideOptionDesc,
-                  _allowPriceCapOverride,
-                  (value) => setState(() => _allowPriceCapOverride = value),
-                  Icons.warning,
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                _buildConfigOption(
-                  AppLocalizations.of(context)!.detailedPricingInfoOption,
-                  AppLocalizations.of(context)!.detailedPricingInfoOptionDesc,
-                  _includeDetailedPricingInfo,
-                  (value) =>
-                      setState(() => _includeDetailedPricingInfo = value),
-                  Icons.info,
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                if (widget.invoiceType != 'client') ...[
-                  _buildEmployeesSelection(),
-                  const SizedBox(height: BauhausDesign.space4),
-                ],
-                if (widget.invoiceType != 'employee') ...[
-                  _buildClientsSelection(),
-                  const SizedBox(height: BauhausDesign.space4),
-                ],
-
-                _buildInvoicePeriodSelection(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Builds the invoice period selection UI, allowing the user to choose a
-  /// start and end date for filtering line items and expenses.
-  Widget _buildInvoicePeriodSelection() {
-    return _buildModuleFrame(
-      icon: Icons.calendar_today_rounded,
-      title: AppLocalizations.of(context)!.invoicePeriodTitle,
-      subtitle: 'Filter invoices and expenses by a custom date range.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space3,
-                    vertical: BauhausDesign.space3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Text(
-                    (_selectedStartDate != null && _selectedEndDate != null)
-                        ? '${_formatDate(_selectedStartDate!)}  →  ${_formatDate(_selectedEndDate!)}'
-                        : AppLocalizations.of(context)!.noPeriodSelectedText,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
+                child: Text(
+                  readoutText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(
+                        size: 10.5,
+                        weight: FontWeight.w700,
+                        color: hasRange ? t.text : t.muted,
+                        letterSpacing: 0.5,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space3),
-              BauhausIconButton(
-                onPressed: () async {
-                  final picked = await showBauhausDateRangePicker(
-                    context: context,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                    initialStart:
-                        (_selectedStartDate != null && _selectedEndDate != null)
-                        ? _selectedStartDate
-                        : null,
-                    initialEnd:
-                        (_selectedStartDate != null && _selectedEndDate != null)
-                        ? _selectedEndDate
-                        : null,
-                  );
-                  if (picked != null) {
-                    setState(() {
-                      _selectedStartDate = picked.start;
-                      _selectedEndDate = picked.end;
-                    });
-                  }
-                },
-                icon: Icons.date_range_rounded,
-                tooltip: AppLocalizations.of(context)!.selectPeriodButton,
-                variant: BauhausActionVariant.secondary,
-              ),
-            ],
-          ),
-          if (_selectedStartDate != null && _selectedEndDate != null) ...[
-            const SizedBox(height: BauhausDesign.space3),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () {
-                  setState(() {
+              if (hasRange) ...[
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () => setState(() {
+                    _periodPreset = null;
                     _selectedStartDate = null;
                     _selectedEndDate = null;
-                  });
-                },
-                icon: Icon(Icons.close_rounded),
-                label: Text(AppLocalizations.of(context)!.clearButton),
-                style: TextButton.styleFrom(
-                  foregroundColor: TerminalTheme.error,
-                  textStyle: TerminalTheme.textTheme(
-                    context,
-                  ).labelMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// Employees inclusion/selection UI for intuitive control
-  Widget _buildEmployeesSelection() {
-    return _buildModuleFrame(
-      icon: Icons.people_alt,
-      title: AppLocalizations.of(context)!.employeesTitle,
-      subtitle: 'Run for all employees or target only selected people.',
-      child: Column(
-        children: [
-          _buildChoiceTile(
-            title: AppLocalizations.of(context)!.allEmployeesOption,
-            subtitle: 'Use everyone in this organization',
-            selected: !_useSelectedEmployees,
-            onTap: () => setState(() => _useSelectedEmployees = false),
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          _buildChoiceTile(
-            title: AppLocalizations.of(context)!.selectEmployeesOption,
-            subtitle: 'Choose specific employees',
-            selected: _useSelectedEmployees,
-            onTap: () async {
-              setState(() => _useSelectedEmployees = true);
-              await _openEmployeeSelectionSheet();
-            },
-          ),
-          if (_useSelectedEmployees) ...[
-            const SizedBox(height: BauhausDesign.space3),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              decoration: BoxDecoration(
-                color: TerminalTheme.surfaceOffWhite,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1.5,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _selectedEmployeeEmails.isEmpty
-                          ? AppLocalizations.of(
-                              context,
-                            )!.noEmployeesSelectedText
-                          : AppLocalizations.of(
-                              context,
-                            )!.employeesSelectedCount(
-                              _selectedEmployeeEmails.length.toString(),
-                            ),
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
+                  }),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
                     ),
-                  ),
-                  BauhausActionButton(
-                    text: AppLocalizations.of(context)!.chooseEmployeesButton,
-                    onPressed: _openEmployeeSelectionSheet,
-                    icon: Icons.edit,
-                    isSmall: true,
-                    variant: BauhausActionVariant.secondary,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModuleFrame({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Widget child,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: TerminalTheme.surfaceOffWhite,
-              border: Border(
-                bottom: BorderSide(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1.5,
-                ),
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space3,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  color: TerminalTheme.accent,
-                  alignment: Alignment.center,
-                  child: Icon(
-                    icon,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w900,
-                            ),
+                    child: Text(
+                      l10n.clearButton.toUpperCase(),
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w800,
+                        color: t.error,
+                        letterSpacing: 0.6,
                       ),
-                      Text(
-                        subtitle,
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: child,
+              const SizedBox(width: 6),
+              Container(width: 8, height: 8, color: hasRange ? t.lime : t.muted),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildChoiceTile({
-    required String title,
-    required String subtitle,
+  Widget _buildPeriodChip({
+    required TerminalThemeContext t,
+    required String label,
     required bool selected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        decoration: BoxDecoration(
-          color: selected
-              ? TerminalTheme.primary.withValues(alpha: 0.08)
-              : Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: selected
-                ? TerminalTheme.primary
-                : Theme.of(context).colorScheme.onSurface,
-            width: selected ? 2 : 1.5,
+    final fill = selected ? t.lime : t.card;
+    final fg = selected ? terminalInkOn(fill) : t.text;
+    final border = selected ? t.lime : t.line;
+
+    return Material(
+      color: fill,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 44,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(border: Border.all(color: border, width: 1)),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w800,
+              color: fg,
+              letterSpacing: 0.4,
+              height: 1.15,
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Section 3 (Stitch2): 3-tile KPI telemetry strip from live state.
+  Widget _buildKpiTelemetryStrip(
+    TerminalThemeContext t,
+    AutomaticInvoiceState state,
+  ) {
+    final String col1Label;
+    final String col1Val;
+    if (widget.invoiceType == 'client') {
+      col1Label = 'MODE';
+      col1Val = 'CLT';
+    } else {
+      col1Label = 'EMPLOYEES';
+      col1Val = state.totalEmployees > 0
+          ? '${state.totalEmployees}'
+          : (_useSelectedEmployees ? '${_selectedEmployeeEmails.length}' : 'ALL');
+    }
+
+    final String col2Label;
+    final String col2Val;
+    if (widget.invoiceType == 'employee') {
+      col2Label = 'MODE';
+      col2Val = 'EMP';
+    } else {
+      col2Label = 'CLIENTS';
+      col2Val = state.totalClients > 0
+          ? '${state.totalClients}'
+          : (_useSelectedClients ? '${_selectedClientEmails.length}' : 'ALL');
+    }
+
+    final String col3Label;
+    final String col3Val;
+    final Color col3Color;
+    if (state.isLoading) {
+      col3Label = 'PROGRESS';
+      col3Val = '${(state.progress * 100).round()}%';
+      col3Color = t.lime;
+    } else if (state.isCompleted) {
+      col3Label = 'PDFS READY';
+      col3Val = '${state.generatedPdfPaths.length}';
+      col3Color = t.lime;
+    } else {
+      col3Label = _applyTax ? 'TAX RATE' : 'TAX';
+      col3Val = _applyTax ? '${(_taxRate * 100).toStringAsFixed(0)}%' : 'OFF';
+      col3Color = _applyTax ? t.lime : t.muted;
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          child: TerminalKpiTile(
+            label: col1Label,
+            value: col1Val,
+            accent: t.line,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: col2Label,
+            value: col2Val,
+            accent: t.line,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: col3Label,
+            value: col3Val,
+            accent: t.lime,
+            valueColor: col3Color,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Section 4 (Stitch2): Sharp divided toggle rows with BauhausSwitch.
+  Widget _buildToggleMatrixPanel(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Column(
+        children: [
+          _buildToggleRow(
+            t: t,
+            title: l10n.includeExpensesOption,
+            subtitle: l10n.includeExpensesOptionDesc,
+            value: _includeExpenses,
+            onChanged: (v) => setState(() => _includeExpenses = v),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildToggleRow(
+            t: t,
+            title: l10n.applyTaxOption,
+            subtitle: l10n.applyTaxOptionDesc,
+            value: _applyTax,
+            onChanged: (v) => setState(() => _applyTax = v),
+          ),
+          if (_applyTax) ...[
+            Divider(color: t.line, height: 1, thickness: 1),
+            _buildTaxRateStrip(t, l10n),
+          ],
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildToggleRow(
+            t: t,
+            title: 'Enforce Unregistered-Provider Policy',
+            subtitle:
+                'Block supports unregistered providers cannot invoice and clamp modifier categories to the unregistered maximum',
+            value: _enforceRegistrationPolicy,
+            onChanged: (v) => setState(() => _enforceRegistrationPolicy = v),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildToggleRow(
+            t: t,
+            title: l10n.validatePricesOption,
+            subtitle: l10n.validatePricesOptionDesc,
+            value: _validatePrices,
+            onChanged: (v) => setState(() => _validatePrices = v),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildToggleRow(
+            t: t,
+            title: l10n.allowPriceCapOverrideOption,
+            subtitle: l10n.allowPriceCapOverrideOptionDesc,
+            value: _allowPriceCapOverride,
+            accentWarning: _allowPriceCapOverride,
+            onChanged: (v) => setState(() => _allowPriceCapOverride = v),
+          ),
+          Divider(color: t.line, height: 1, thickness: 1),
+          _buildToggleRow(
+            t: t,
+            title: l10n.detailedPricingInfoOption,
+            subtitle: l10n.detailedPricingInfoOptionDesc,
+            value: _includeDetailedPricingInfo,
+            onChanged: (v) => setState(() => _includeDetailedPricingInfo = v),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToggleRow({
+    required TerminalThemeContext t,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+    bool accentWarning = false,
+  }) {
+    final rowBg = accentWarning
+        ? t.orange.withValues(alpha: t.isLight ? 0.08 : 0.1)
+        : Colors.transparent;
+
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Container(
+        color: rowBg,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           children: [
-            Container(
-              width: 18,
-              height: 18,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected
-                    ? TerminalTheme.primary
-                    : Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1.5,
-                ),
-              ),
-            ),
-            const SizedBox(width: BauhausDesign.space3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                        ),
+                    title.toUpperCase(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.display(
+                      size: 13,
+                      weight: FontWeight.w800,
+                      color: accentWarning ? t.orange : t.text,
+                      letterSpacing: 0.4,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TerminalTheme.textTheme(context).bodySmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w500,
+                      color: t.muted,
+                      height: 1.3,
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildConfigOption(
-    String title,
-    String subtitle,
-    bool value,
-    ValueChanged<bool> onChanged,
-    IconData icon,
-  ) {
-    return InkWell(
-      onTap: () => onChanged(!value),
-      child: Container(
-        padding: const EdgeInsets.all(BauhausDesign.space3),
-        decoration: BoxDecoration(
-          // Theme-aware panel fill: the dark card constant read as
-          // dark-on-dark against light-mode ink.
-          color: value
-              ? Theme.of(context).colorScheme.surfaceContainerHighest
-              : Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: value
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.outline,
-            width: value ? 2 : 1.5,
-          ),
-          boxShadow: const [],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: value
-                    ? TerminalTheme.primary
-                    : Theme.of(context).colorScheme.surface,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1.5,
-                ),
-              ),
-              child: Icon(
-                icon,
-                color: value
-                    ? Theme.of(context).colorScheme.surface
-                    : Theme.of(context).colorScheme.onSurface,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: BauhausDesign.space3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space1),
-                  Text(
-                    subtitle,
-                    style: TerminalTheme.textTheme(context).bodySmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                ],
-              ),
-            ),
+            const SizedBox(width: 10),
             BauhausSwitch(
               value: value,
               onChanged: onChanged,
               variant: BauhausSwitchVariant.primary,
+              semanticLabel: title,
             ),
           ],
         ),
@@ -793,60 +629,58 @@ class _AutomaticInvoiceGenerationViewState
     );
   }
 
-  Widget _buildTaxRateSlider() {
+  Widget _buildTaxRateStrip(TerminalThemeContext t, AppLocalizations l10n) {
+    final badgeFill = t.primaryContainer;
+    final badgeInk = t.onPrimaryContainer;
+
     return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 1.5,
-        ),
-        boxShadow: const [],
-      ),
+      color: t.card,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                AppLocalizations.of(context)!.taxRateLabel,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: Theme.of(context).colorScheme.onSurface,
+              Expanded(
+                child: Text(
+                  l10n.taxRateLabel.toUpperCase(),
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                    letterSpacing: 0.7,
+                  ),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space2,
-                  vertical: BauhausDesign.space1,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: TerminalTheme.accent,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 1.5,
-                  ),
+                  color: badgeFill,
+                  border: Border.all(color: t.lime, width: 1),
                 ),
                 child: Text(
                   '${(_taxRate * 100).toStringAsFixed(1)}%',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                  style: t
+                      .mono(
+                        size: 11.5,
+                        weight: FontWeight.w800,
+                        color: badgeInk,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space2),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: TerminalTheme.primary,
-              inactiveTrackColor: TerminalTheme.primary.withValues(alpha: 0.1),
-              thumbColor: TerminalTheme.primary,
-              overlayColor: TerminalTheme.primary.withValues(alpha: 0.1),
+              activeTrackColor: t.lime,
+              inactiveTrackColor: t.line,
+              thumbColor: t.lime,
+              overlayColor: t.lime.withValues(alpha: 0.14),
+              trackHeight: 4,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
             ),
             child: Slider(
               value: _taxRate,
@@ -861,275 +695,625 @@ class _AutomaticInvoiceGenerationViewState
     );
   }
 
-  List<Widget> _buildProgressSection(AutomaticInvoiceState state) {
-    return [
-      BauhausCard(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      TerminalTheme.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: BauhausDesign.space4),
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context)!.generatingInvoicesTitle,
-                    style: TerminalTheme.textTheme(context).titleMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            LinearProgressIndicator(
-              value: state.progress,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                TerminalTheme.primary,
-              ),
-              backgroundColor: TerminalTheme.primary.withValues(alpha: 0.1),
-            ),
-            const SizedBox(height: BauhausDesign.space4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    state.currentStep,
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Text(
-                  '${(state.progress * 100).toStringAsFixed(0)}%',
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: TerminalTheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: BauhausDesign.space4),
-    ];
-  }
+  /// Section 01: Employees & Clients batch scope selector.
+  Widget _buildScopeSection(TerminalThemeContext t, AppLocalizations l10n) {
+    final showEmployees = widget.invoiceType != 'client';
+    final showClients = widget.invoiceType != 'employee';
 
-  Widget _buildGenerateButton() {
-    return Container(
-      decoration: BoxDecoration(boxShadow: const []),
-      child: BauhausActionButton(
-        text: AppLocalizations.of(
-          context,
-        )!.generateAllInvoicesButton.toUpperCase(),
-        onPressed: _generateInvoices,
-        icon: Icons.auto_awesome,
-        isFullWidth: true,
-      ),
+    if (!showEmployees && !showClients) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '01 // RUN SCOPE',
+          trailing: showEmployees && showClients ? 'EMP + CLT' : (showEmployees ? 'EMPLOYEES' : 'CLIENTS'),
+          accent: t.lime,
+        ),
+        const SizedBox(height: 10),
+        if (showEmployees) ...[
+          _buildScopePanel(
+            t: t,
+            title: l10n.employeesTitle,
+            allLabel: l10n.allEmployeesOption,
+            selectLabel: l10n.selectEmployeesOption,
+            useSelected: _useSelectedEmployees,
+            onSelectAll: () => setState(() => _useSelectedEmployees = false),
+            onSelectSpecific: () async {
+              setState(() => _useSelectedEmployees = true);
+              await _openEmployeeSelectionSheet();
+            },
+            summaryText: _selectedEmployeeEmails.isEmpty
+                ? l10n.noEmployeesSelectedText
+                : l10n.employeesSelectedCount(
+                    _selectedEmployeeEmails.length.toString(),
+                  ),
+            chooseLabel: l10n.chooseEmployeesButton,
+            onChoose: _openEmployeeSelectionSheet,
+          ),
+          if (showClients) const SizedBox(height: 10),
+        ],
+        if (showClients)
+          _buildScopePanel(
+            t: t,
+            title: 'Clients',
+            allLabel: 'All Clients',
+            selectLabel: 'Select Clients',
+            useSelected: _useSelectedClients,
+            onSelectAll: () => setState(() => _useSelectedClients = false),
+            onSelectSpecific: () async {
+              setState(() => _useSelectedClients = true);
+              await _openClientSelectionSheet();
+            },
+            summaryText: _selectedClientEmails.isEmpty
+                ? 'No clients selected'
+                : '${_selectedClientEmails.length} client(s) selected',
+            chooseLabel: 'Choose Clients',
+            onChoose: _openClientSelectionSheet,
+          ),
+      ],
     );
   }
 
-  Widget _buildResultsSection(AutomaticInvoiceState state) {
-    return BauhausCard(
+  Widget _buildScopePanel({
+    required TerminalThemeContext t,
+    required String title,
+    required String allLabel,
+    required String selectLabel,
+    required bool useSelected,
+    required VoidCallback onSelectAll,
+    required VoidCallback onSelectSpecific,
+    required String summaryText,
+    required String chooseLabel,
+    required VoidCallback onChoose,
+  }) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      stripeColor: useSelected ? t.lime : t.line,
+      padding: const EdgeInsets.all(12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space2),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.success.withValues(alpha: 0.1),
-                  border: Border.all(color: TerminalTheme.success, width: 2),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                ),
-                child: Icon(
-                  Icons.check_circle,
-                  color: TerminalTheme.success,
-                  size: 28,
+              Expanded(
+                child: Text(
+                  title.toUpperCase(),
+                  style: t.display(
+                    size: 13,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.generationCompleteTitle.toUpperCase(),
-                      style: TerminalTheme.textTheme(context).titleLarge
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: TerminalTheme.success,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space2),
-                    Text(
-                      AppLocalizations.of(context)!.generationCompleteDesc,
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
+              TerminalStatusChip(
+                label: useSelected ? 'FILTERED' : 'ALL',
+                color: useSelected ? t.lime : t.muted,
+                showLed: useSelected,
+                fontSize: 9,
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          _buildStatCard(
-            AppLocalizations.of(context)!.totalEmployeesStat,
-            state.totalEmployees.toString(),
-            Icons.people,
+          const SizedBox(height: 10),
+          TerminalFilterBar(
+            labels: [allLabel, selectLabel],
+            selectedIndex: useSelected ? 1 : 0,
+            onSelected: (index) {
+              if (index == 0) {
+                onSelectAll();
+              } else {
+                onSelectSpecific();
+              }
+            },
           ),
-          const SizedBox(height: BauhausDesign.space2),
-          _buildStatCard(
-            AppLocalizations.of(context)!.totalClientsStat,
-            state.totalClients.toString(),
-            Icons.business,
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          _buildStatCard(
-            AppLocalizations.of(context)!.validPairsStat,
-            state.validPairs.toString(),
-            Icons.link,
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          _buildStatCard(
-            AppLocalizations.of(context)!.generatedInvoicesStat,
-            state.generatedPdfPaths.length.toString(),
-            Icons.description,
-          ),
-          const SizedBox(height: BauhausDesign.space4),
-          if (state.skippedEmployees.isNotEmpty) ...[
-            _buildSkippedEmployeesNotice(state.skippedEmployees),
-            const SizedBox(height: BauhausDesign.space4),
-          ],
-          if (state.generatedPdfPaths.isNotEmpty) ...[
-            _buildGeneratedPdfsSection(state.generatedPdfPaths),
-            const SizedBox(height: BauhausDesign.space4),
-          ],
-          BauhausActionButton(
-            text: AppLocalizations.of(
-              context,
-            )!.generateAgainButton.toUpperCase(),
-            onPressed: _resetGeneration,
-            isFullWidth: true,
-            icon: Icons.refresh_rounded,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatCard(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: TerminalTheme.primary, size: 24),
-          const SizedBox(width: BauhausDesign.space4),
-          Expanded(
-            child: Text(
-              label,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface,
+          if (useSelected) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: t.card,
+                border: Border.all(color: t.line, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      summaryText.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TerminalActionButton(
+                    label: chooseLabel,
+                    onPressed: onChoose,
+                    icon: Icons.edit,
+                    outlined: true,
+                    expand: false,
+                    height: 34,
+                  ),
+                ],
               ),
             ),
-          ),
-          Text(
-            value,
-            style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-              color: TerminalTheme.primary,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildErrorSection(AutomaticInvoiceState state) {
-    final isWarning = _isInvoiceWarningState(state.errorMessage);
-    final accent = isWarning ? TerminalTheme.warning : TerminalTheme.error;
-    final icon = isWarning ? Icons.info_outline : Icons.error_outline;
-    final title = isWarning
-        ? 'Invoice Setup Required'
-        : AppLocalizations.of(context)!.generationFailedTitle.toUpperCase();
-
-    return BauhausCard(
+  Widget _buildProgressSection(
+    TerminalThemeContext t,
+    AutomaticInvoiceState state,
+    AppLocalizations l10n,
+  ) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.lime,
+      borderWidth: 1.5,
+      stripeColor: t.lime,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space2),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.1),
-                  border: Border.all(color: accent, width: 2),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                ),
-                child: Icon(icon, color: accent, size: 28),
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: t.lime),
               ),
-              const SizedBox(width: BauhausDesign.space4),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.generatingInvoicesTitle.toUpperCase(),
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              Text(
+                '${(state.progress * 100).toStringAsFixed(0)}%',
+                style: t
+                    .mono(size: 14, weight: FontWeight.w800, color: t.lime)
+                    .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TerminalProgressBar(value: state.progress, color: t.lime, height: 8),
+          const SizedBox(height: 8),
+          Text(
+            state.currentStep.toUpperCase(),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorSection(
+    TerminalThemeContext t,
+    AutomaticInvoiceState state,
+    AppLocalizations l10n,
+  ) {
+    final isWarning = _isInvoiceWarningState(state.errorMessage);
+    final accent = isWarning ? t.orange : t.error;
+    final title = isWarning
+        ? 'SETUP REQUIRED'
+        : l10n.generationFailedTitle.toUpperCase();
+
+    return TerminalPanel(
+      color: accent.withValues(alpha: t.isLight ? 0.08 : 0.12),
+      borderColor: accent,
+      borderWidth: 1.5,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              TerminalStatusChip(
+                label: isWarning ? 'WARN' : 'ERROR',
+                color: accent,
+                filled: true,
+                showLed: true,
+                fontSize: 9,
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   title,
-                  style: TerminalTheme.textTheme(context).titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800, color: accent),
+                  style: t.display(
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: accent,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space4),
+          const SizedBox(height: 10),
           Text(
             state.errorMessage,
-            style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w600,
+              color: t.text,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: BauhausDesign.space4),
-          BauhausActionButton(
-            text: AppLocalizations.of(context)!.tryAgainButton.toUpperCase(),
+          const SizedBox(height: 12),
+          TerminalActionButton(
+            label: l10n.tryAgainButton,
             onPressed: _resetGeneration,
-            isFullWidth: true,
             icon: Icons.refresh,
+            outlined: true,
+            borderColor: accent,
+            foreground: accent,
+            height: 40,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildResultsSection(
+    TerminalThemeContext t,
+    AutomaticInvoiceState state,
+    AppLocalizations l10n,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: '02 // ${l10n.generationCompleteTitle}',
+          trailing: '${state.generatedPdfPaths.length} PDFS',
+          subtitle: l10n.generationCompleteDesc,
+          accent: t.lime,
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.totalEmployeesStat,
+                value: '${state.totalEmployees}',
+                accent: t.lime,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.totalClientsStat,
+                value: '${state.totalClients}',
+                accent: t.lime,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.validPairsStat,
+                value: '${state.validPairs}',
+                accent: t.cobalt,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: TerminalKpiTile(
+                label: l10n.generatedInvoicesStat,
+                value: '${state.generatedPdfPaths.length}',
+                accent: t.lime,
+                valueColor: t.lime,
+              ),
+            ),
+          ],
+        ),
+        if (state.skippedEmployees.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _buildSkippedEmployeesNotice(t, state.skippedEmployees),
+        ],
+        if (state.generatedPdfPaths.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _buildGeneratedPdfsSection(t, state, l10n),
+        ],
+        const SizedBox(height: 12),
+        TerminalActionButton(
+          label: l10n.generateAgainButton,
+          onPressed: _resetGeneration,
+          icon: Icons.refresh_rounded,
+          outlined: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSkippedEmployeesNotice(
+    TerminalThemeContext t,
+    List<Map<String, String>> skipped,
+  ) {
+    return TerminalPanel(
+      color: t.orange.withValues(alpha: t.isLight ? 0.08 : 0.12),
+      borderColor: t.orange,
+      borderWidth: 1,
+      stripeColor: t.orange,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              TerminalStatusChip(
+                label: 'SKIPPED',
+                color: t.orange,
+                filled: true,
+                fontSize: 9,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${skipped.length} EMPLOYEE${skipped.length == 1 ? '' : 'S'} SKIPPED',
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...skipped.take(10).map((item) {
+            final name = _safePersonName(item['name'], fallback: 'Employee');
+            final reason = item['reason'] ?? 'skipped';
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(
+                '• $name: $reason',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.35,
+                ),
+              ),
+            );
+          }),
+          if (skipped.length > 10)
+            Text(
+              '…and ${skipped.length - 10} more',
+              style: t.mono(size: 10, weight: FontWeight.w600, color: t.muted),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Section 5 (Stitch2): Client run preview / generated PDF cards.
+  Widget _buildGeneratedPdfsSection(
+    TerminalThemeContext t,
+    AutomaticInvoiceState state,
+    AppLocalizations l10n,
+  ) {
+    final paths = state.generatedPdfPaths;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TerminalSectionBar(
+          title: l10n.generatedInvoicesTitle,
+          trailing: l10n.invoicesReadyCount(paths.length),
+          accent: t.lime,
+        ),
+        const SizedBox(height: 8),
+        ...paths.asMap().entries.map((entry) {
+          final index = entry.key;
+          final pdfPath = entry.value;
+          final fileName = pdfPath.split('/').last;
+          final invoiceData = index < state.invoices.length
+              ? state.invoices[index]
+              : const <String, dynamic>{};
+          final rawPartyName =
+              invoiceData['clientName']?.toString() ??
+              invoiceData['employeeName']?.toString();
+          final displayTitle = _safePersonName(rawPartyName, fallback: fileName);
+          final totalNum = (invoiceData['totalAmount'] as num?) ??
+              (invoiceData['total'] as num?);
+          final isSending = _sendingPdfPaths.contains(pdfPath);
+
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index < paths.length - 1 ? 8 : 0,
+            ),
+            child: Material(
+              color: t.card,
+              child: InkWell(
+                onTap: () => _viewPdf(pdfPath),
+                child: TerminalPanel(
+                  color: t.card,
+                  borderColor: t.line,
+                  stripeColor: t.lime,
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              displayTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 14,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              fileName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 9.5,
+                                weight: FontWeight.w500,
+                                color: t.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                TerminalStatusChip(
+                                  label: 'CAP OK',
+                                  color: t.lime,
+                                  showLed: true,
+                                  fontSize: 8.5,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                ),
+                                if (totalNum != null) ...[
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '\$${totalNum.toStringAsFixed(2)}',
+                                    style: t
+                                        .mono(
+                                          size: 11.5,
+                                          weight: FontWeight.w800,
+                                          color: t.text,
+                                        )
+                                        .copyWith(
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _buildSquareIconAction(
+                        t: t,
+                        icon: Icons.visibility_rounded,
+                        tooltip: l10n.viewPdfTooltip,
+                        onPressed: () => _viewPdf(pdfPath),
+                      ),
+                      const SizedBox(width: 6),
+                      _buildSquareIconAction(
+                        t: t,
+                        icon: Icons.send_rounded,
+                        tooltip: l10n.sendInvoiceTooltip,
+                        accent: t.lime,
+                        isLoading: isSending,
+                        onPressed: isSending ? null : () => _sendInvoices(pdfPath),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildSquareIconAction({
+    required TerminalThemeContext t,
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback? onPressed,
+    Color? accent,
+    bool isLoading = false,
+  }) {
+    final border = accent ?? t.line;
+    final fg = accent ?? t.text;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: t.panel,
+        child: InkWell(
+          onTap: onPressed,
+          child: Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border.all(color: border, width: 1),
+            ),
+            child: isLoading
+                ? SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+                  )
+                : Icon(icon, size: 18, color: fg),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Section 6 (Stitch2): Sticky Bottom CTA bar (no unconstrained Center).
+  Widget _buildBottomBar(
+    TerminalThemeContext t,
+    AutomaticInvoiceState state,
+    AppLocalizations l10n,
+  ) {
+    final isLoading = state.isLoading;
+    final isCompleted = _hasAttemptedGeneration && state.isCompleted;
+    final hasError = _hasAttemptedGeneration && state.errorMessage.isNotEmpty;
+
+    final String label;
+    final VoidCallback? onPressed;
+    if (isLoading) {
+      label = l10n.generatingInvoicesTitle;
+      onPressed = null;
+    } else if (isCompleted) {
+      label = '${l10n.generateAgainButton} →';
+      onPressed = _resetGeneration;
+    } else if (hasError) {
+      label = '${l10n.tryAgainButton} →';
+      onPressed = _resetGeneration;
+    } else {
+      label = '${l10n.generateAllInvoicesButton} →';
+      onPressed = _generateInvoices;
+    }
+
+    return TerminalBottomActionBar(
+      child: TerminalActionButton(
+        label: label,
+        onPressed: onPressed,
+        isLoading: isLoading,
+        background: t.lime,
+        foreground: terminalInkOn(t.lime),
+        height: 48,
       ),
     );
   }
@@ -1171,10 +1355,8 @@ class _AutomaticInvoiceGenerationViewState
         _useSelectedClients &&
         _selectedClientEmails.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Please select at least one client to include.',
-          ), // AppLocalizations doesn't exist for this right now
+        const SnackBar(
+          content: Text('Please select at least one client to include.'),
         ),
       );
       return;
@@ -1241,6 +1423,7 @@ class _AutomaticInvoiceGenerationViewState
 
     // Registration policy: report clamped quotes and blocked-category
     // exclusions; offer the documented include-anyway override.
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     final notes = ref.read(enhancedInvoiceServiceProvider).registrationNotes;
     final clamped = notes.where((n) => n['clamped'] == true).toList();
@@ -1249,7 +1432,7 @@ class _AutomaticInvoiceGenerationViewState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.invoiceRegClampedNote(clamped.length)),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
     }
@@ -1264,7 +1447,7 @@ class _AutomaticInvoiceGenerationViewState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.invoiceRegBlockedExcluded(blocked.length)),
-            backgroundColor: TerminalTheme.warning,
+            backgroundColor: TerminalTheme.warningFor(context),
           ),
         );
       }
@@ -1274,17 +1457,16 @@ class _AutomaticInvoiceGenerationViewState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.noInvoicesGenerated),
-          backgroundColor: TerminalTheme.warning,
+          backgroundColor: TerminalTheme.warningFor(context),
         ),
       );
     }
   }
 
-  /// Opens a bottom sheet to quickly pick employees to include
+  /// Opens a sharp terminal bottom sheet to quickly pick employees to include.
   Future<void> _openEmployeeSelectionSheet() async {
     if (_organizationId == null) return;
 
-    // Pre-fetch employees for smooth UX
     final provider = employeeSelectionViewModelProvider(_organizationId!);
     final vm = ref.read(provider.notifier);
     final state = ref.read(provider);
@@ -1297,119 +1479,169 @@ class _AutomaticInvoiceGenerationViewState
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(BauhausDesign.radiusXl),
-        ),
-      ),
+      backgroundColor: TerminalTheme.forContext(context).panel,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       builder: (ctx) {
         return Consumer(
           builder: (context, ref, _) {
+            final t = TerminalTheme.forContext(context);
+            final l10n = AppLocalizations.of(context)!;
             final s = ref.watch(provider);
-            return Padding(
+
+            return Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+              ),
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border(
+                  top: BorderSide(color: t.lime, width: 2),
+                ),
+              ),
               padding: EdgeInsets.only(
-                left: BauhausDesign.space4,
-                right: BauhausDesign.space4,
-                top: BauhausDesign.space4,
-                bottom:
-                    BauhausDesign.space4 +
-                    MediaQuery.of(context).padding.bottom,
+                left: 14,
+                right: 14,
+                top: 14,
+                bottom: 14 + MediaQuery.of(context).padding.bottom,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(BauhausDesign.space2),
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusSm,
+                      Container(width: 4, height: 18, color: t.lime),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.selectEmployeesModalTitle.toUpperCase(),
+                          style: t.display(
+                            size: 15,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.7,
                           ),
-                          border: Border.all(color: TerminalTheme.primary),
-                        ),
-                        child: Icon(
-                          Icons.people_alt,
-                          color: TerminalTheme.primary,
-                          size: 20,
                         ),
                       ),
-                      const SizedBox(width: BauhausDesign.space3),
-                      Text(
-                        AppLocalizations.of(context)!.selectEmployeesModalTitle,
-                        style: TerminalTheme.textTheme(
-                          context,
-                        ).titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      const Spacer(),
                       IconButton(
-                        icon: Icon(Icons.close),
+                        icon: Icon(Icons.close, color: t.text, size: 20),
                         onPressed: () => Navigator.of(context).pop(),
-                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ],
                   ),
-                  const SizedBox(height: BauhausDesign.space4),
+                  const SizedBox(height: 10),
+                  Divider(color: t.line, height: 1, thickness: 1),
+                  const SizedBox(height: 10),
                   if (s.isLoading && s.employees.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(16.0),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: TerminalTheme.primary,
-                        ),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: CircularProgressIndicator(color: t.lime),
                     )
                   else if (s.employees.isEmpty)
-                    Text(
-                      AppLocalizations.of(context)!.noEmployeesFound,
-                      style: TerminalTheme.textTheme(context).bodyMedium,
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        l10n.noEmployeesFound,
+                        style: t.mono(size: 12, color: t.muted),
+                      ),
                     )
                   else
-                    const SizedBox(height: BauhausDesign.space2),
-                  Flexible(
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: s.employees.length,
-                      itemBuilder: (context, index) {
-                        final emp = s.employees[index];
-                        final isChecked =
-                            emp.isSelected ||
-                            _selectedEmployeeEmails.contains(emp.email);
-                        return CheckboxListTile(
-                          title: Text(
+                    Flexible(
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: s.employees.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 6),
+                        itemBuilder: (context, index) {
+                          final emp = s.employees[index];
+                          final isChecked =
+                              emp.isSelected ||
+                              _selectedEmployeeEmails.contains(emp.email);
+                          final displayName = _safePersonName(
                             emp.name,
-                            style: TerminalTheme.textTheme(
-                              context,
-                            ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(
-                            emp.email,
-                            style: TerminalTheme.textTheme(context).bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                            fallback: 'Employee',
+                          );
+                          return InkWell(
+                            onTap: () {
+                              ref
+                                  .read(provider.notifier)
+                                  .toggleEmployeeSelection(emp.id);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isChecked ? t.primaryContainer : t.card,
+                                border: Border.all(
+                                  color: isChecked ? t.lime : t.line,
+                                  width: isChecked ? 1.5 : 1,
                                 ),
-                          ),
-                          value: isChecked,
-                          activeColor: TerminalTheme.primary,
-                          checkColor: Theme.of(context).colorScheme.surface,
-                          onChanged: (val) {
-                            ref
-                                .read(provider.notifier)
-                                .toggleEmployeeSelection(emp.id);
-                          },
-                        );
-                      },
+                              ),
+                              child: Row(
+                                children: [
+                                  BauhausCheckbox(
+                                    value: isChecked,
+                                    activeColor: t.lime,
+                                    checkColor: terminalInkOn(t.lime),
+                                    onChanged: (_) {
+                                      ref
+                                          .read(provider.notifier)
+                                          .toggleEmployeeSelection(emp.id);
+                                    },
+                                  ),
+                                  const SizedBox(width: 6),
+                                  TerminalMonogramTile(
+                                    name: displayName,
+                                    accent: isChecked
+                                        ? t.onPrimaryContainer
+                                        : t.muted,
+                                    size: 34,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: t.display(
+                                            size: 13.5,
+                                            weight: FontWeight.w700,
+                                            color: isChecked
+                                                ? t.onPrimaryContainer
+                                                : t.text,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          isChecked ? 'INCLUDED' : 'STAFF',
+                                          style: t.mono(
+                                            size: 9.5,
+                                            weight: FontWeight.w600,
+                                            color: isChecked
+                                                ? t.onPrimaryContainer
+                                                      .withValues(alpha: 0.8)
+                                                : t.muted,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  BauhausActionButton(
-                    text: AppLocalizations.of(
-                      context,
-                    )!.confirmSelectionButton.toUpperCase(),
+                  const SizedBox(height: 12),
+                  TerminalActionButton(
+                    label: l10n.confirmSelectionButton,
+                    icon: Icons.check,
                     onPressed: () {
                       final picked = ref
                           .read(provider)
@@ -1425,8 +1657,6 @@ class _AutomaticInvoiceGenerationViewState
                       });
                       Navigator.of(context).pop();
                     },
-                    icon: Icons.check_circle,
-                    isFullWidth: true,
                   ),
                 ],
               ),
@@ -1437,74 +1667,7 @@ class _AutomaticInvoiceGenerationViewState
     );
   }
 
-  /// Clients inclusion/selection UI for intuitive control
-  Widget _buildClientsSelection() {
-    return _buildModuleFrame(
-      icon: Icons.business_rounded,
-      title:
-          'Clients', // Assuming localization might not cover it directly, fallback
-      subtitle: 'Run for all clients or target only selected clients.',
-      child: Column(
-        children: [
-          _buildChoiceTile(
-            title: 'All Clients',
-            subtitle: 'Use all clients in this organization',
-            selected: !_useSelectedClients,
-            onTap: () => setState(() => _useSelectedClients = false),
-          ),
-          const SizedBox(height: BauhausDesign.space2),
-          _buildChoiceTile(
-            title: 'Select Clients',
-            subtitle: 'Choose specific clients',
-            selected: _useSelectedClients,
-            onTap: () async {
-              setState(() => _useSelectedClients = true);
-              await _openClientSelectionSheet();
-            },
-          ),
-          if (_useSelectedClients) ...[
-            const SizedBox(height: BauhausDesign.space3),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(BauhausDesign.space3),
-              decoration: BoxDecoration(
-                color: TerminalTheme.surfaceOffWhite,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1.5,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _selectedClientEmails.isEmpty
-                          ? 'No clients selected'
-                          : '${_selectedClientEmails.length} client(s) selected',
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ),
-                  BauhausActionButton(
-                    text: 'Choose Clients',
-                    onPressed: _openClientSelectionSheet,
-                    icon: Icons.edit,
-                    isSmall: true,
-                    variant: BauhausActionVariant.secondary,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// Opens a bottom sheet to quickly pick clients to include
+  /// Opens a sharp terminal bottom sheet to quickly pick clients to include.
   Future<void> _openClientSelectionSheet() async {
     if (_organizationId == null) return;
 
@@ -1512,20 +1675,17 @@ class _AutomaticInvoiceGenerationViewState
     bool isLoading = true;
     String error = '';
 
-    // Create a local StateSetter to manage sheet state
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(BauhausDesign.radiusXl),
-        ),
-      ),
+      backgroundColor: TerminalTheme.forContext(context).panel,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setModalState) {
-            // Fetch once
+            final t = TerminalTheme.forContext(context);
+            final l10n = AppLocalizations.of(context)!;
+
             if (isLoading && clientsData.isEmpty && error.isEmpty) {
               final api = ref.read(app_providers.apiMethodProvider);
               api
@@ -1548,141 +1708,181 @@ class _AutomaticInvoiceGenerationViewState
                   });
             }
 
-            return Padding(
+            return Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+              ),
+              decoration: BoxDecoration(
+                color: t.panel,
+                border: Border(top: BorderSide(color: t.lime, width: 2)),
+              ),
               padding: EdgeInsets.only(
-                left: BauhausDesign.space4,
-                right: BauhausDesign.space4,
-                top: BauhausDesign.space4,
-                bottom:
-                    BauhausDesign.space4 +
-                    MediaQuery.of(context).padding.bottom,
+                left: 14,
+                right: 14,
+                top: 14,
+                bottom: 14 + MediaQuery.of(context).padding.bottom,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(BauhausDesign.space2),
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(
-                            BauhausDesign.radiusSm,
+                      Container(width: 4, height: 18, color: t.lime),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'SELECT CLIENTS',
+                          style: t.display(
+                            size: 15,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.7,
                           ),
-                          border: Border.all(color: TerminalTheme.primary),
-                        ),
-                        child: Icon(
-                          Icons.business_rounded,
-                          color: TerminalTheme.primary,
-                          size: 20,
                         ),
                       ),
-                      const SizedBox(width: BauhausDesign.space3),
-                      Text(
-                        'Select Clients',
-                        style: TerminalTheme.textTheme(
-                          context,
-                        ).titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      const Spacer(),
                       IconButton(
-                        icon: Icon(Icons.close),
+                        icon: Icon(Icons.close, color: t.text, size: 20),
                         onPressed: () => Navigator.of(context).pop(),
-                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ],
                   ),
-                  const SizedBox(height: BauhausDesign.space4),
+                  const SizedBox(height: 10),
+                  Divider(color: t.line, height: 1, thickness: 1),
+                  const SizedBox(height: 10),
                   if (isLoading)
-                    const Padding(
-                      padding: EdgeInsets.all(16.0),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: TerminalTheme.primary,
-                        ),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: CircularProgressIndicator(color: t.lime),
                     )
                   else if (error.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text(
-                        error,
-                        style: TerminalTheme.textTheme(
-                          context,
-                        ).bodyMedium?.copyWith(color: TerminalTheme.error),
-                      ),
+                      padding: const EdgeInsets.all(12),
+                      child: TerminalNoticeBanner(message: error, isError: true),
                     )
                   else if (clientsData.isEmpty)
-                    Text(
-                      'No clients found in this organization.',
-                      style: TerminalTheme.textTheme(context).bodyMedium,
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        'No clients found in this organization.',
+                        style: t.mono(size: 12, color: t.muted),
+                      ),
                     )
                   else
-                    const SizedBox(height: BauhausDesign.space2),
-                  if (!isLoading && clientsData.isNotEmpty)
                     Flexible(
-                      child: ListView.builder(
+                      child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: clientsData.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 6),
                         itemBuilder: (context, index) {
                           final client = clientsData[index];
-                          final clientEmail = client['clientEmail'] ?? '';
-                          final clientName =
-                              client['clientName'] ??
-                              client['clientEmail'] ??
-                              'Unknown';
+                          final clientEmail =
+                              client['clientEmail']?.toString() ?? '';
+                          if (clientEmail.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          final rawFirstLast =
+                              '${client['clientFirstName'] ?? ''} ${client['clientLastName'] ?? ''}'
+                                  .trim();
+                          final rawName =
+                              client['clientName']?.toString() ??
+                              (rawFirstLast.isNotEmpty ? rawFirstLast : null);
+                          final displayName = _safePersonName(
+                            rawName,
+                            fallback: 'Participant',
+                          );
                           final isChecked = _selectedClientEmails.contains(
                             clientEmail,
                           );
 
-                          // Important: skip empty emails
-                          if (clientEmail.toString().isEmpty) {
-                            return const SizedBox.shrink();
+                          void toggle() {
+                            setModalState(() {
+                              if (isChecked) {
+                                _selectedClientEmails.remove(clientEmail);
+                              } else {
+                                _selectedClientEmails.add(clientEmail);
+                              }
+                            });
+                            setState(() {});
                           }
 
-                          return CheckboxListTile(
-                            title: Text(
-                              clientName,
-                              style: TerminalTheme.textTheme(context)
-                                  .bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            subtitle: Text(
-                              clientEmail,
-                              style: TerminalTheme.textTheme(context)
-                                  .bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
+                          return InkWell(
+                            onTap: toggle,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isChecked ? t.primaryContainer : t.card,
+                                border: Border.all(
+                                  color: isChecked ? t.lime : t.line,
+                                  width: isChecked ? 1.5 : 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  BauhausCheckbox(
+                                    value: isChecked,
+                                    activeColor: t.lime,
+                                    checkColor: terminalInkOn(t.lime),
+                                    onChanged: (_) => toggle(),
                                   ),
+                                  const SizedBox(width: 6),
+                                  TerminalMonogramTile(
+                                    name: displayName,
+                                    accent: isChecked
+                                        ? t.onPrimaryContainer
+                                        : t.muted,
+                                    size: 34,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: t.display(
+                                            size: 13.5,
+                                            weight: FontWeight.w700,
+                                            color: isChecked
+                                                ? t.onPrimaryContainer
+                                                : t.text,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          isChecked
+                                              ? 'INCLUDED'
+                                              : 'NDIS PARTICIPANT',
+                                          style: t.mono(
+                                            size: 9.5,
+                                            weight: FontWeight.w600,
+                                            color: isChecked
+                                                ? t.onPrimaryContainer
+                                                      .withValues(alpha: 0.8)
+                                                : t.muted,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            value: isChecked,
-                            activeColor: TerminalTheme.primary,
-                            checkColor: Theme.of(context).colorScheme.surface,
-                            onChanged: (val) {
-                              setModalState(() {
-                                if (val == true) {
-                                  _selectedClientEmails.add(clientEmail);
-                                } else {
-                                  _selectedClientEmails.remove(clientEmail);
-                                }
-                              });
-                              // Also call main setState so UI updates under the modal
-                              setState(() {});
-                            },
                           );
                         },
                       ),
                     ),
-                  const SizedBox(height: BauhausDesign.space4),
-                  BauhausActionButton(
-                    text: AppLocalizations.of(
-                      context,
-                    )!.confirmSelectionButton.toUpperCase(),
+                  const SizedBox(height: 12),
+                  TerminalActionButton(
+                    label: l10n.confirmSelectionButton,
+                    icon: Icons.check,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icons.check_circle,
-                    isFullWidth: true,
                   ),
                 ],
               ),
@@ -1703,241 +1903,16 @@ class _AutomaticInvoiceGenerationViewState
     }
   }
 
-  Widget _buildSkippedEmployeesNotice(List<Map<String, String>> skipped) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: TerminalTheme.warning.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: TerminalTheme.warning, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.warning_amber_rounded,
-                size: 18,
-                color: TerminalTheme.warning,
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Expanded(
-                child: Text(
-                  '${skipped.length} employee${skipped.length == 1 ? '' : 's'} skipped',
-                  style: TerminalTheme.textTheme(context).labelLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ...skipped.take(10).map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Text(
-                '• ${(item['name'] ?? '').isNotEmpty ? item['name'] : item['email']}: ${item['reason'] ?? 'skipped'}',
-                style: TerminalTheme.textTheme(context).labelSmall
-                    ?.copyWith(color: colorScheme.onSurfaceVariant),
-              ),
-            ),
-          ),
-          if (skipped.length > 10)
-            Text(
-              '…and ${skipped.length - 10} more',
-              style: TerminalTheme.textTheme(context).labelSmall
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGeneratedPdfsSection(List<String> generatedPdfs) {
-    return BauhausCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space2),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(color: TerminalTheme.primary),
-                ),
-                child: Icon(
-                  Icons.file_present_rounded,
-                  color: TerminalTheme.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.generatedInvoicesTitle,
-                      style: TerminalTheme.textTheme(context).titleMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: TerminalTheme.primary,
-                          ),
-                    ),
-                    Text(
-                      AppLocalizations.of(
-                        context,
-                      )!.invoicesReadyCount(generatedPdfs.length),
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: BauhausDesign.space4),
-          ...generatedPdfs.asMap().entries.map((entry) {
-            final index = entry.key;
-            final pdfPath = entry.value;
-            final fileName = pdfPath.split('/').last;
-
-            return Container(
-              margin: index < generatedPdfs.length - 1
-                  ? const EdgeInsets.only(bottom: BauhausDesign.space2)
-                  : EdgeInsets.zero,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1.5,
-                ),
-                boxShadow: const [],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                  onTap: () => _viewPdf(pdfPath),
-                  child: Padding(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: TerminalTheme.success.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(
-                              BauhausDesign.radiusSm,
-                            ),
-                            border: Border.all(color: TerminalTheme.success),
-                          ),
-                          child: Icon(
-                            Icons.picture_as_pdf_rounded,
-                            color: TerminalTheme.success,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: BauhausDesign.space3),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                fileName,
-                                style: TerminalTheme.textTheme(context)
-                                    .bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4.0),
-                              Text(
-                                AppLocalizations.of(context)!.tapToViewPdf,
-                                style: TerminalTheme.textTheme(context)
-                                    .labelSmall
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final hasSpaceForBothButtons =
-                                constraints.maxWidth > 120;
-
-                            if (hasSpaceForBothButtons) {
-                              return Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _buildActionButton(
-                                    icon: Icons.visibility_rounded,
-                                    onPressed: () => _viewPdf(pdfPath),
-                                    tooltip: AppLocalizations.of(
-                                      context,
-                                    )!.viewPdfTooltip,
-                                  ),
-                                  const SizedBox(width: 8.0),
-                                  _buildActionButton(
-                                    icon: Icons.send_rounded,
-                                    onPressed: _sendingPdfPaths.contains(pdfPath)
-                                        ? null
-                                        : () => _sendInvoices(pdfPath),
-                                    tooltip: AppLocalizations.of(
-                                      context,
-                                    )!.sendInvoiceTooltip,
-                                  ),
-                                ],
-                              );
-                            } else {
-                              return _buildActionButton(
-                                icon: Icons.visibility_rounded,
-                                onPressed: () => _viewPdf(pdfPath),
-                                tooltip: AppLocalizations.of(
-                                  context,
-                                )!.viewPdfTooltip,
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
   Future<void> _viewPdf(String pdfPath) async {
     if (File(pdfPath).existsSync()) {
       try {
-        // Find the corresponding invoice data to extract receipt URLs
         final state = ref.read(automaticInvoiceViewModelProvider);
         List<String> receiptUrls = [];
 
-        // Try to find the invoice that matches this PDF path
         final index = state.generatedPdfPaths.indexOf(pdfPath);
         if (index != -1 && index < state.invoices.length) {
           final invoiceData = state.invoices[index];
 
-          // Extract receipts logic
           try {
             final expenses = invoiceData['expenses'] as List<dynamic>?;
             if (expenses != null) {
@@ -1996,7 +1971,6 @@ class _AutomaticInvoiceGenerationViewState
           }
         }
 
-        // Remove duplicates
         receiptUrls = receiptUrls.toSet().toList();
 
         await Navigator.push(
@@ -2008,7 +1982,6 @@ class _AutomaticInvoiceGenerationViewState
         );
       } catch (e) {
         debugPrint('Error viewing PDF: $e');
-        // Fallback to simple view
         if (mounted) {
           Navigator.push(
             context,
@@ -2068,34 +2041,14 @@ class _AutomaticInvoiceGenerationViewState
           content: Text(
             outcome.success
                 ? l10n.invoicesSentSuccess
-                : l10n.errorSendingInvoices(outcome.error ?? l10n.invoicesSentError),
+                : l10n.errorSendingInvoices(
+                    outcome.error ?? l10n.invoicesSentError,
+                  ),
           ),
         ),
       );
     } finally {
       if (mounted) setState(() => _sendingPdfPaths.remove(pdfPath));
     }
-  }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required VoidCallback? onPressed,
-    required String tooltip,
-  }) {
-    return BauhausIconButton(
-      onPressed: onPressed,
-      icon: icon,
-      tooltip: tooltip,
-      isSmall: true,
-      variant: BauhausActionVariant.neutral,
-    );
-  }
-
-  /// Formats a `DateTime` to a simple `YYYY-MM-DD` string for display.
-  String _formatDate(DateTime dt) {
-    final y = dt.year.toString().padLeft(4, '0');
-    final m = dt.month.toString().padLeft(2, '0');
-    final d = dt.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
   }
 }

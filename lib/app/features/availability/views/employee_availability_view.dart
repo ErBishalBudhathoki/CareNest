@@ -1,14 +1,14 @@
-import 'package:carenest/app/core/providers/app_providers.dart' as app_providers;
+import 'package:carenest/app/core/providers/app_providers.dart'
+    as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/widgets/bauhaus_date_range_picker.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_time_picker.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 const _dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const _uiDayOrder = [1, 2, 3, 4, 5, 6, 0];
 
@@ -67,11 +67,15 @@ class _EmployeeAvailabilityViewState
   bool _loading = true;
   bool _saving = false;
   String? _error;
-  final TextEditingController _maxHoursController = TextEditingController(text: '38');
+  final TextEditingController _maxHoursController = TextEditingController(
+    text: '38',
+  );
   final List<_AvailabilityWindow> _windows = [];
   final List<_AvailabilityException> _exceptions = [];
 
   bool get _isSelf => widget.userId == null || widget.userId!.isEmpty;
+
+  int get _activeDaysCount => _windows.map((w) => w.day).toSet().length;
 
   @override
   void initState() {
@@ -98,7 +102,8 @@ class _EmployeeAvailabilityViewState
     if (response['success'] != true) {
       setState(() {
         _loading = false;
-        _error = response['message']?.toString() ?? 'Could not load availability';
+        _error =
+            response['message']?.toString() ?? 'Could not load availability';
       });
       return;
     }
@@ -169,6 +174,8 @@ class _EmployeeAvailabilityViewState
         : await api.updateEmployeeAvailability(widget.userId!, payload);
     if (!mounted) return;
     final ok = response['success'] == true;
+    final t = TerminalTheme.forContext(context);
+    final snackBg = ok ? t.lime : t.error;
     setState(() {
       _saving = false;
       _error = ok
@@ -178,11 +185,16 @@ class _EmployeeAvailabilityViewState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          ok
-              ? 'Availability saved'
-              : (_error ?? 'Could not save availability'),
+          ok ? 'Availability saved' : (_error ?? 'Could not save availability'),
+          style: t.mono(
+            size: 12,
+            weight: FontWeight.w700,
+            color: terminalInkOn(snackBg),
+          ),
         ),
-        backgroundColor: ok ? TerminalTheme.success : TerminalTheme.error,
+        backgroundColor: snackBg,
+        behavior: SnackBarBehavior.floating,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
     );
   }
@@ -247,248 +259,444 @@ class _EmployeeAvailabilityViewState
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final title = _isSelf
-        ? 'MY AVAILABILITY'
-        : 'AVAILABILITY${widget.employeeName != null ? ' · ${widget.employeeName!.toUpperCase()}' : ''}';
+    final t = TerminalTheme.forContext(context);
+    final activeDays = _activeDaysCount;
+    final bannerTitle = _isSelf
+        ? 'My Availability'
+        : (widget.employeeName?.trim().isNotEmpty == true
+              ? widget.employeeName!.trim()
+              : 'Employee Availability');
+    final title = _isSelf ? 'MY AVAILABILITY' : 'AVAILABILITY';
+    final subtitle = _isSelf
+        ? 'SUPPORT WORKER // WEEKLY ROSTER'
+        : 'ADMIN OVERRIDE // WEEKLY ROSTER';
+
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          title,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: title,
+        subtitle: subtitle,
+        centerTitle: false,
+        onBack: () => Navigator.pop(context),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(BauhausDesign.space5),
-              children: [
-                Text(
-                  'Tell Smart Scheduling when you can work.',
-                  style: TerminalTheme.textTheme(context).headlineMedium,
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  'Add weekly windows for the days you can work. With no windows '
-                  'set you can be scheduled any time (leave, existing shifts and '
-                  'weekly hours still apply). Use date exceptions for one-off '
-                  'changes.',
-                  style: TerminalTheme.textTheme(context).bodyMedium,
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                if (_error != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    decoration: BoxDecoration(
-                      color: TerminalTheme.error.withValues(alpha: 0.15),
-                      border: Border.all(color: colorScheme.outline, width: 1.5),
-                    ),
-                    child: Text(
-                      _error!,
-                      style: TerminalTheme.display(
-                        size: 12,
-                        weight: FontWeight.w700,
-                        color: colorScheme.onSurface,
-                      ),
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: t.lime, strokeWidth: 2.5),
+                  const SizedBox(height: 12),
+                  Text(
+                    'LOADING ROSTER...',
+                    style: t.mono(
+                      size: 11,
+                      weight: FontWeight.w700,
+                      color: t.muted,
+                      letterSpacing: 0.9,
                     ),
                   ),
-                  const SizedBox(height: BauhausDesign.space3),
                 ],
-                BauhausCard(
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+              children: [
+                TerminalContextBanner(
+                  label: subtitle,
+                  title: bannerTitle,
+                  subtitle:
+                      'Tell Smart Scheduling when you can work. Add weekly windows for your available days, or use date exceptions for one-off changes.',
+                  accent: t.lime,
+                  trailing: TerminalStatusChip(
+                    label: '$activeDays DAYS ACTIVE',
+                    color: activeDays > 0 ? t.lime : t.muted,
+                    showLed: activeDays > 0,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (_error != null) ...[
+                  TerminalNoticeBanner(
+                    label: 'ERROR',
+                    message: _error!,
+                    isError: true,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                TerminalPanel(
+                  stripeColor: t.cobalt,
+                  padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'MAX WEEKLY HOURS',
-                        style: TerminalTheme.display(
-                          size: 11,
-                          weight: FontWeight.w800,
-                          letterSpacing: 0.6,
-                          color: colorScheme.onSurface,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'MAX WEEKLY HOURS',
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w800,
+                                color: t.muted,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ),
+                          TerminalStatusChip(
+                            label: 'ROSTER CAP',
+                            color: t.cobalt,
+                            fontSize: 9,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: BauhausDesign.space2),
-                      BauhausTextField(
+                      const SizedBox(height: 10),
+                      TextField(
                         controller: _maxHoursController,
-                        hintText: 'e.g. 38',
                         keyboardType: TextInputType.number,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                           LengthLimitingTextInputFormatter(3),
                         ],
+                        style: t
+                            .mono(
+                              size: 20,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                        decoration: InputDecoration(
+                          hintText: 'e.g. 38',
+                          filled: true,
+                          fillColor: t.bg,
+                          suffixText: 'HRS / WK',
+                          suffixStyle: t.mono(
+                            size: 11,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                            letterSpacing: 0.7,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: BauhausDesign.space5),
-                BauhausSectionHeader(title: 'Weekly windows'),
-                const SizedBox(height: BauhausDesign.space3),
+                const SizedBox(height: 18),
+                TerminalSectionBar(
+                  title: 'Weekly windows',
+                  trailing: '${_windows.length} SLOTS',
+                  subtitle:
+                      'With no windows set you can be scheduled any time (leave, existing shifts and weekly hours still apply).',
+                  accent: t.lime,
+                ),
+                const SizedBox(height: 10),
                 for (final day in _uiDayOrder) ...[
                   _buildDaySection(context, day),
-                  const SizedBox(height: BauhausDesign.space3),
+                  const SizedBox(height: 10),
                 ],
-                const SizedBox(height: BauhausDesign.space3),
-                BauhausSectionHeader(title: 'Date exceptions'),
-                const SizedBox(height: BauhausDesign.space2),
+                const SizedBox(height: 10),
+                TerminalSectionBar(
+                  title: 'Date exceptions',
+                  trailing: '${_exceptions.length} DATES',
+                  accent: t.orange,
+                ),
+                const SizedBox(height: 10),
                 if (_exceptions.isEmpty)
-                  Text(
-                    'No exceptions. Add a date to block it or set special hours.',
-                    style: TerminalTheme.textTheme(context).bodyMedium,
+                  TerminalPanel(
+                    color: t.card,
+                    borderColor: t.line,
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Icon(Icons.event_available, size: 18, color: t.muted),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'No exceptions. Add a date to block it or set special hours.',
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: t.muted,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 for (final ex in _exceptions)
                   Padding(
-                    padding: const EdgeInsets.only(top: BauhausDesign.space2),
+                    padding: const EdgeInsets.only(bottom: 10),
                     child: _buildExceptionRow(context, ex),
                   ),
-                const SizedBox(height: BauhausDesign.space3),
-                BauhausActionButton(
-                  text: 'ADD EXCEPTION DATE',
+                const SizedBox(height: 10),
+                TerminalActionButton(
+                  label: 'ADD EXCEPTION DATE',
                   icon: Icons.event_busy_rounded,
-                  variant: BauhausActionVariant.ghost,
-                  isOutlined: true,
+                  outlined: true,
+                  borderColor: t.orange,
+                  foreground: t.orange,
                   onPressed: _addException,
                 ),
-                const SizedBox(height: BauhausDesign.space6),
-                BauhausActionButton(
-                  text: 'SAVE AVAILABILITY',
-                  icon: Icons.save_rounded,
-                  isLoading: _saving,
-                  onPressed: _saving ? null : _save,
-                ),
-                const SizedBox(height: BauhausDesign.space8),
               ],
+            ),
+      bottomNavigationBar: _loading
+          ? null
+          : TerminalBottomActionBar(
+              child: TerminalActionButton(
+                label: 'SAVE AVAILABILITY',
+                icon: Icons.save_rounded,
+                isLoading: _saving,
+                onPressed: _saving ? null : _save,
+              ),
             ),
     );
   }
 
   Widget _buildDaySection(BuildContext context, int day) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final dayWindows = _windows.where((w) => w.day == day).toList();
-    return BauhausCard(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
+    final hasWindows = dayWindows.isNotEmpty;
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: hasWindows ? t.line : t.line.withValues(alpha: 0.7),
+      stripeColor: hasWindows ? t.lime : null,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  _dayLabels[day],
-                  style: TerminalTheme.display(
-                    size: 13,
-                    weight: FontWeight.w800,
-                    color: colorScheme.onSurface,
+              Text(
+                _dayLabels[day].toUpperCase(),
+                style: t.display(
+                  size: 15,
+                  weight: FontWeight.w800,
+                  color: hasWindows ? t.text : t.muted,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 7,
+                height: 7,
+                color: hasWindows ? t.lime : t.muted.withValues(alpha: 0.45),
+              ),
+              const Spacer(),
+              if (hasWindows)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: TerminalStatusChip(
+                    label: '${dayWindows.length} SET',
+                    color: t.lime,
+                    fontSize: 9,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                  ),
+                ),
+              Tooltip(
+                message: 'Add window',
+                child: Material(
+                  color: t.bg,
+                  child: InkWell(
+                    onTap: () => _addWindow(day),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: hasWindows ? t.lime : t.line,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.add,
+                        size: 18,
+                        color: hasWindows ? t.lime : t.text,
+                      ),
+                    ),
                   ),
                 ),
               ),
-              IconButton(
-                tooltip: 'Add window',
-                icon: Icon(Icons.add_circle_outline, color: colorScheme.onSurface),
-                onPressed: () => _addWindow(day),
-              ),
             ],
           ),
-          if (dayWindows.isEmpty)
+          if (!hasWindows) ...[
+            const SizedBox(height: 8),
             Text(
               'No windows — any time (unless you add windows for other days)',
-              style: TerminalTheme.display(
-                size: 11,
-                weight: FontWeight.w600,
-                color: colorScheme.onSurfaceVariant,
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w500,
+                color: t.muted,
+                height: 1.35,
               ),
-            )
-          else
-            for (final w in dayWindows)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _editWindow(w),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surface,
-                            border: Border.all(
-                              color: colorScheme.outline,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Text(
-                            '${w.startTime} – ${w.endTime}',
-                            style: TerminalTheme.display(
-                              size: 12,
-                              weight: FontWeight.w800,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Remove window',
-                      icon: Icon(Icons.close, size: 18, color: colorScheme.onSurface),
-                      onPressed: () => setState(() => _windows.remove(w)),
-                    ),
-                  ],
-                ),
-              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 10),
+            for (var i = 0; i < dayWindows.length; i++) ...[
+              if (i > 0) const SizedBox(height: 8),
+              _buildWindowRow(context, dayWindows[i]),
+            ],
+          ],
         ],
       ),
     );
   }
 
+  Widget _buildWindowRow(BuildContext context, _AvailabilityWindow w) {
+    final t = TerminalTheme.forContext(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Material(
+            color: t.bg,
+            child: InkWell(
+              onTap: () => _editWindow(w),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  border: Border.all(color: t.line, width: 1.2),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      'START',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      w.startTime,
+                      style: t
+                          .mono(
+                            size: 12.5,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '->',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w700,
+                        color: t.lime,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      'END',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      w.endTime,
+                      style: t
+                          .mono(
+                            size: 12.5,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Tooltip(
+          message: 'Remove window',
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => setState(() => _windows.remove(w)),
+              child: Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: t.bg,
+                  border: Border.all(color: t.line, width: 1.2),
+                ),
+                child: Icon(Icons.close, size: 16, color: t.error),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildExceptionRow(BuildContext context, _AvailabilityException ex) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-      ),
+    final t = TerminalTheme.forContext(context);
+    final accent = ex.available ? t.lime : t.error;
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
-                  ex.date,
-                  style: TerminalTheme.display(
-                    size: 12,
-                    weight: FontWeight.w800,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              Text(
-                ex.available ? 'AVAILABLE' : 'UNAVAILABLE',
-                style: TerminalTheme.display(
-                  size: 9,
-                  weight: FontWeight.w800,
-                  color: ex.available ? TerminalTheme.success : TerminalTheme.error,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ex.date,
+                      style: t
+                          .mono(
+                            size: 13,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    TerminalStatusChip(
+                      label: ex.available ? 'AVAILABLE' : 'UNAVAILABLE',
+                      color: accent,
+                      showLed: true,
+                      fontSize: 9,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               BauhausSwitch(
@@ -496,53 +704,73 @@ class _EmployeeAvailabilityViewState
                 onChanged: (v) => setState(() => ex.available = v),
                 semanticLabel: 'Available on ${ex.date}',
               ),
-              IconButton(
-                tooltip: 'Remove exception',
-                icon: Icon(Icons.close, size: 18, color: colorScheme.onSurface),
-                onPressed: () => setState(() => _exceptions.remove(ex)),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: 'Remove exception',
+                child: Material(
+                  color: t.bg,
+                  child: InkWell(
+                    onTap: () => setState(() => _exceptions.remove(ex)),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: t.line, width: 1.2),
+                      ),
+                      child: Icon(Icons.close, size: 16, color: t.error),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
-          if (ex.available)
+          if (ex.available) ...[
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: BauhausActionButton(
-                    text: ex.startTime.isEmpty ? 'START' : ex.startTime,
+                  child: TerminalActionButton(
+                    label: ex.startTime.isEmpty ? 'START' : ex.startTime,
                     icon: Icons.schedule_outlined,
-                    isSmall: true,
-                    isOutlined: true,
+                    outlined: true,
+                    height: 38,
                     onPressed: () async {
-                      final t = await showBauhausTimePicker(
+                      final picked = await showBauhausTimePicker(
                         context: context,
                         initialTime: _parseTime(
                           ex.startTime.isEmpty ? '09:00' : ex.startTime,
                         ),
                       );
-                      if (t != null) setState(() => ex.startTime = _fmtTime(t));
+                      if (picked != null) {
+                        setState(() => ex.startTime = _fmtTime(picked));
+                      }
                     },
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space2),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: BauhausActionButton(
-                    text: ex.endTime.isEmpty ? 'END' : ex.endTime,
+                  child: TerminalActionButton(
+                    label: ex.endTime.isEmpty ? 'END' : ex.endTime,
                     icon: Icons.schedule_outlined,
-                    isSmall: true,
-                    isOutlined: true,
+                    outlined: true,
+                    height: 38,
                     onPressed: () async {
-                      final t = await showBauhausTimePicker(
+                      final picked = await showBauhausTimePicker(
                         context: context,
                         initialTime: _parseTime(
                           ex.endTime.isEmpty ? '17:00' : ex.endTime,
                         ),
                       );
-                      if (t != null) setState(() => ex.endTime = _fmtTime(t));
+                      if (picked != null) {
+                        setState(() => ex.endTime = _fmtTime(picked));
+                      }
                     },
                   ),
                 ),
               ],
             ),
+          ],
         ],
       ),
     );
@@ -607,12 +835,18 @@ class _AdminAvailabilityListViewState
 
   String _name(Map<String, dynamic> e) {
     final name = '${e['firstName'] ?? ''} ${e['lastName'] ?? ''}'.trim();
-    return name.isNotEmpty ? name : (e['email']?.toString() ?? 'Employee');
+    return name.isNotEmpty ? name : 'Employee';
+  }
+
+  String _subtitle(Map<String, dynamic> e) {
+    final role = (e['role'] ?? e['position'] ?? '').toString().trim();
+    if (role.isNotEmpty) return role.toUpperCase();
+    return 'TEAM MEMBER';
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final filtered = _query.trim().isEmpty
         ? _employees
         : _employees.where((e) {
@@ -621,116 +855,151 @@ class _AdminAvailabilityListViewState
           }).toList();
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'EMPLOYEE AVAILABILITY',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(bottom: BorderSide(color: colorScheme.onSurface, width: 2)),
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.arrow_back, color: colorScheme.onPrimary),
-        ),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'EMPLOYEE AVAILABILITY',
+        subtitle: 'ADMIN // ROSTER OVERRIDE',
+        centerTitle: false,
+        onBack: () => Navigator.pop(context),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: CircularProgressIndicator(color: t.lime))
           : _error != null
           ? ListView(
-              padding: const EdgeInsets.all(BauhausDesign.space6),
+              padding: const EdgeInsets.all(16),
               children: [
-                Text(_error!, textAlign: TextAlign.center),
-                const SizedBox(height: BauhausDesign.space4),
-                BauhausActionButton(
-                  text: 'RETRY',
+                TerminalNoticeBanner(
+                  label: 'ERROR',
+                  message: _error!,
+                  isError: true,
+                ),
+                const SizedBox(height: 14),
+                TerminalActionButton(
+                  label: 'RETRY',
                   icon: Icons.refresh_rounded,
                   onPressed: _load,
                 ),
               ],
             )
           : ListView(
-              padding: const EdgeInsets.all(BauhausDesign.space5),
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
               children: [
-                Text(
-                  'View or override an employee\'s availability',
-                  style: TerminalTheme.textTheme(context).headlineMedium,
+                TerminalContextBanner(
+                  label: 'TEAM ROSTER // AVAILABILITY',
+                  title: 'Employee Availability',
+                  subtitle: 'View or override an employee\'s availability.',
+                  accent: t.lime,
+                  trailing: TerminalStatusChip(
+                    label: '${_employees.length} STAFF',
+                    color: t.lime,
+                  ),
                 ),
-                const SizedBox(height: BauhausDesign.space3),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _searchController,
                   onChanged: (v) => setState(() => _query = v),
-                  decoration: const InputDecoration(
+                  style: t.mono(
+                    size: 12.5,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                  ),
+                  decoration: InputDecoration(
                     hintText: 'Search by name or email',
-                    prefixIcon: Icon(Icons.search_rounded),
-                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.search_rounded, color: t.muted),
+                    filled: true,
+                    fillColor: t.card,
                     isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                   ),
                 ),
-                const SizedBox(height: BauhausDesign.space4),
+                const SizedBox(height: 14),
+                TerminalSectionBar(
+                  title: 'Team Directory',
+                  trailing: '${filtered.length} SHOWN',
+                  accent: t.cobalt,
+                ),
+                const SizedBox(height: 10),
                 if (filtered.isEmpty)
-                  Text(
-                    'No employees match this search.',
-                    style: TerminalTheme.textTheme(context).bodyMedium,
+                  TerminalPanel(
+                    color: t.card,
+                    borderColor: t.line,
+                    child: Text(
+                      'No employees match this search.',
+                      style: t.mono(
+                        size: 11.5,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                    ),
                   )
                 else
                   for (final e in filtered)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-                      child: InkWell(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => EmployeeAvailabilityView(
-                              userId: (e['_id'] ?? e['id'] ?? '').toString(),
-                              employeeName: _name(e),
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EmployeeAvailabilityView(
+                                userId: (e['_id'] ?? e['id'] ?? '').toString(),
+                                employeeName: _name(e),
+                              ),
                             ),
                           ),
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.all(BauhausDesign.space3),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surface,
-                            border: Border.all(color: colorScheme.outline, width: 2),
-                            boxShadow: const [],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _name(e),
-                                      style: TerminalTheme.display(
-                                        size: 13,
-                                        weight: FontWeight.w800,
-                                        color: colorScheme.onSurface,
-                                      ),
-                                    ),
-                                    Text(
-                                      e['email']?.toString() ?? '',
-                                      style: TerminalTheme.display(
-                                        size: 11,
-                                        weight: FontWeight.w600,
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
+                          child: TerminalPanel(
+                            color: t.card,
+                            borderColor: t.line,
+                            stripeColor: t.lime,
+                            padding: const EdgeInsets.all(12),
+                            child: Row(
+                              children: [
+                                TerminalMonogramTile(
+                                  name: _name(e),
+                                  accent: t.cobalt,
+                                  size: 40,
                                 ),
-                              ),
-                              Icon(Icons.chevron_right_rounded, color: colorScheme.onSurface),
-                            ],
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        _name(e),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.display(
+                                          size: 14,
+                                          weight: FontWeight.w800,
+                                          color: t.text,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _subtitle(e),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.mono(
+                                          size: 10,
+                                          weight: FontWeight.w700,
+                                          color: t.muted,
+                                          letterSpacing: 0.7,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: t.lime,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -740,7 +1009,6 @@ class _AdminAvailabilityListViewState
     );
   }
 }
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [EmployeeAvailabilityView] so the screen and anything it opens (dialogs, sheets) render in
@@ -755,12 +1023,13 @@ class EmployeeAvailabilityView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: TerminalTheme.ambient(context),
-      child: _EmployeeAvailabilityViewBody(userId: userId, employeeName: employeeName),
+      child: _EmployeeAvailabilityViewBody(
+        userId: userId,
+        employeeName: employeeName,
+      ),
     );
   }
 }
-
-
 
 /// Dark Kinetic Terminal wrapper: applies the employee app theme above
 /// [AdminAvailabilityListView] so the screen and anything it opens (dialogs, sheets) render in

@@ -1,17 +1,17 @@
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'dart:async';
+
+import 'package:carenest/app/core/providers/app_providers.dart';
+import 'package:carenest/app/features/auth/views/change_password_view.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/shared/utils/user_messages.dart';
 import 'package:carenest/app/shared/widgets/app_snack_bars.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/core/providers/app_providers.dart';
-import 'package:iconsax/iconsax.dart';
-import 'package:pinput/pinput.dart';
-import 'package:carenest/app/features/auth/views/change_password_view.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pinput/pinput.dart';
 
+/// Dark Kinetic Terminal 6-digit OTP verification screen.
 class VerifyOTPView extends ConsumerStatefulWidget {
   final String email;
 
@@ -22,191 +22,443 @@ class VerifyOTPView extends ConsumerStatefulWidget {
 }
 
 class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
+  static const int _initialCountdownSeconds = 300;
+
   final _pinController = TextEditingController();
+  Timer? _countdownTimer;
+  int _remainingSeconds = _initialCountdownSeconds;
   bool _isResending = false;
   bool _isVerifying = false;
 
   @override
+  void initState() {
+    super.initState();
+    _startCountdown();
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    _remainingSeconds = _initialCountdownSeconds;
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_remainingSeconds <= 1) {
+        setState(() => _remainingSeconds = 0);
+        timer.cancel();
+      } else {
+        setState(() => _remainingSeconds -= 1);
+      }
+    });
+  }
+
+  String _formatCountdown(int totalSeconds) {
+    final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
   void dispose() {
+    _countdownTimer?.cancel();
     _pinController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final t = TerminalTheme.forContext(context);
+          final l10n = AppLocalizations.of(context)!;
 
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: colorScheme.surface,
-        systemNavigationBarIconBrightness: Brightness.dark,
+          return Scaffold(
+            backgroundColor: t.bg,
+            appBar: TerminalAppBar(
+              title: l10n.verifyOtpTitle,
+              centerTitle: false,
+              onBack: () => Navigator.of(context).pop(),
+              actions: [
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 14),
+                    child: Text(
+                      'CARENEST',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w800,
+                        color: t.onPrimary,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            bottomNavigationBar: _buildFooter(context, t),
+            body: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildTelemetryCountdownPanel(t),
+                            const SizedBox(height: 14),
+                            _buildOtpInputPanel(t, l10n),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                TerminalBottomActionBar(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TerminalActionButton(
+                            label: l10n.verifyCode,
+                            icon: Icons.arrow_forward,
+                            isLoading: _isVerifying,
+                            height: 48,
+                            onPressed: _isVerifying
+                                ? null
+                                : _continueToResetPassword,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l10n.didntReceiveCode.toUpperCase(),
+                            textAlign: TextAlign.center,
+                            style: t.mono(
+                              size: 9.5,
+                              weight: FontWeight.w600,
+                              color: t.muted,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          TerminalActionButton(
+                            label: l10n.resend,
+                            outlined: true,
+                            borderColor: t.line,
+                            foreground: t.text,
+                            isLoading: _isResending,
+                            height: 46,
+                            onPressed: _isResending ? null : _resendOtp,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
+  }
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: BauhausIconButton(
-            icon: Icons.arrow_back,
-            onPressed: () => Navigator.of(context).pop(),
-            variant: BauhausActionVariant.neutral,
-            isSmall: true,
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+  Widget _buildTelemetryCountdownPanel(TerminalThemeContext t) {
+    final isUrgent = _remainingSeconds < 60;
+    final timerColor = isUrgent ? t.orange : t.lime;
+    final timerBg = isUrgent
+        ? t.orange.withValues(alpha: t.isLight ? 0.12 : 0.16)
+        : (t.isLight
+              ? t.lime.withValues(alpha: 0.14)
+              : TerminalTheme.darkPrimaryContainer);
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              const SizedBox(height: 20),
-              _buildHeader(context),
-              const SizedBox(height: 60),
-              _buildOTPSection(context),
-              const SizedBox(height: 40),
-              _buildVerifyButton(context),
-              const SizedBox(height: 24),
-              _buildResendSection(context),
+              Expanded(
+                child: Text(
+                  'OTP // 6-DIGIT VERIFICATION',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(width: 7, height: 7, color: timerColor),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Column(
-      children: [
-        Container(
-          width: 120,
-          height: 120,
-          decoration: BoxDecoration(
-            color: TerminalTheme.accent.withValues(alpha: 0.1),
-            border: Border.all(
-              color: TerminalTheme.accent.withValues(alpha: 0.3),
-              width: 2,
-            ),
-            boxShadow: const [],
-          ),
-          child: Icon(
-            Iconsax.shield_tick,
-            size: 60,
-            color: TerminalTheme.accent,
-          ),
-        ),
-        const SizedBox(height: 32),
-        Text(
-          AppLocalizations.of(context)!.verifyOtpTitle,
-          style: TerminalTheme.textTheme(context).displaySmall?.copyWith(
-            color: colorScheme.onSurface,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          AppLocalizations.of(context)!.verifyOtpSubtitle(widget.email),
-          style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildOTPSection(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final defaultPinTheme = PinTheme(
-      width: 50,
-      height: 60,
-      textStyle: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-        fontWeight: FontWeight.bold,
-        color: colorScheme.onSurface,
-      ),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: colorScheme.outline, width: 1),
-      ),
-    );
-
-    final focusedPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration!.copyWith(
-        color: colorScheme.surface,
-        border: Border.all(color: TerminalTheme.primary, width: 2),
-        boxShadow: const [],
-      ),
-    );
-
-    final submittedPinTheme = defaultPinTheme.copyWith(
-      textStyle: TerminalTheme.textTheme(context).headlineSmall?.copyWith(
-        fontWeight: FontWeight.bold,
-        color: colorScheme.onPrimary,
-      ),
-      decoration: defaultPinTheme.decoration!.copyWith(
-        color: TerminalTheme.primary,
-        border: Border.all(color: TerminalTheme.primary, width: 2),
-      ),
-    );
-
-    return BauhausCard(
-      child: Column(
-        children: [
-          Pinput(
-            length: 6,
-            controller: _pinController,
-            defaultPinTheme: defaultPinTheme,
-            focusedPinTheme: focusedPinTheme,
-            submittedPinTheme: submittedPinTheme,
+          const SizedBox(height: 10),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'DESTINATION',
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.email.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 12,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: timerBg,
+                  border: Border.all(color: timerColor, width: 1.5),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      _remainingSeconds == 0 ? 'EXPIRED' : 'EXPIRES',
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w800,
+                        color: timerColor,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      _formatCountdown(_remainingSeconds),
+                      style: t
+                          .mono(
+                            size: 20,
+                            weight: FontWeight.w800,
+                            color: timerColor,
+                            letterSpacing: 0.8,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            height: 1.05,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildVerifyButton(BuildContext context) {
-    return BauhausActionButton(
-      text: AppLocalizations.of(context)!.verifyCode,
-      icon: Iconsax.tick_circle,
-      isLoading: _isVerifying,
-      isFullWidth: true,
-      onPressed: _isVerifying ? null : _continueToResetPassword,
+  Widget _buildOtpInputPanel(TerminalThemeContext t, AppLocalizations l10n) {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'ENTER SECURITY CODE',
+            style: t.display(
+              size: 21,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: -0.2,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.verifyOtpSubtitle(widget.email),
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 18),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = 8.0;
+              final boxSize = ((constraints.maxWidth - (gap * 5)) / 6).clamp(
+                38.0,
+                56.0,
+              );
+              final defaultPinTheme = PinTheme(
+                width: boxSize,
+                height: boxSize + 6,
+                textStyle: t
+                    .mono(size: 22, weight: FontWeight.w800, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                decoration: BoxDecoration(
+                  color: t.card,
+                  borderRadius: BorderRadius.zero,
+                  border: Border.all(color: t.line, width: 1),
+                ),
+              );
+
+              final focusedPinTheme = defaultPinTheme.copyWith(
+                textStyle: t
+                    .mono(size: 22, weight: FontWeight.w800, color: t.lime)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                decoration: defaultPinTheme.decoration!.copyWith(
+                  color: t.panel,
+                  borderRadius: BorderRadius.zero,
+                  border: Border.all(color: t.lime, width: 2),
+                ),
+              );
+
+              final submittedPinTheme = defaultPinTheme.copyWith(
+                textStyle: t
+                    .mono(
+                      size: 22,
+                      weight: FontWeight.w800,
+                      color: terminalInkOn(t.lime),
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                decoration: defaultPinTheme.decoration!.copyWith(
+                  color: t.lime,
+                  borderRadius: BorderRadius.zero,
+                  border: Border.all(color: t.lime, width: 2),
+                ),
+              );
+
+              return Pinput(
+                length: 6,
+                controller: _pinController,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                defaultPinTheme: defaultPinTheme,
+                focusedPinTheme: focusedPinTheme,
+                submittedPinTheme: submittedPinTheme,
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          Divider(color: t.line, height: 1, thickness: 1),
+          const SizedBox(height: 10),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _pinController,
+            builder: (context, value, _) {
+              final filled = value.text.trim().length.clamp(0, 6);
+              final ready = filled == 6;
+              return Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      ready
+                          ? 'STATUS: READY TO VERIFY'
+                          : 'STATUS: AWAITING INPUT',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: ready ? t.lime : t.muted,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$filled/6 FILLED',
+                    style: t
+                        .mono(
+                          size: 10,
+                          weight: FontWeight.w800,
+                          color: t.lime,
+                          letterSpacing: 0.6,
+                        )
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildResendSection(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          AppLocalizations.of(context)!.didntReceiveCode,
-          style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: _isResending ? null : _resendOtp,
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          ),
-          child: Text(
-            AppLocalizations.of(context)!.resend,
-            style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: TerminalTheme.primary,
+  Widget _buildFooter(BuildContext context, TerminalThemeContext t) {
+    final bottomPad = MediaQuery.of(context).padding.bottom;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(14, 10, 14, 10 + bottomPad),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border(top: BorderSide(color: t.line, width: 1)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'NDIS-AUTH // TLS 1.3',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.mono(
+                size: 9.5,
+                weight: FontWeight.w700,
+                color: t.muted,
+                letterSpacing: 0.6,
+              ),
             ),
           ),
-        ),
-      ],
+          Text(
+            'NODE: SYD-04',
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w700,
+              color: t.muted,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -214,10 +466,11 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
     final enteredOtp = _pinController.text.trim();
     if (enteredOtp.length != 6) {
       if (!mounted) return;
+      final t = TerminalTheme.forContext(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.pleaseEnterSixDigitCode),
-          backgroundColor: TerminalTheme.error,
+          backgroundColor: t.error,
         ),
       );
       return;
@@ -252,6 +505,9 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
       final l10n = AppLocalizations.of(context)!;
       final success =
           response['success'] == true || response['statusCode'] == 200;
+      if (success) {
+        _startCountdown();
+      }
       showAppSnackBar(
         context,
         success

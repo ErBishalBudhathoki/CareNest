@@ -1,21 +1,34 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 
-class ComplianceAutomationDashboard extends StatefulWidget {
+class ComplianceAutomationDashboard extends StatelessWidget {
   final String? organizationId;
 
   const ComplianceAutomationDashboard({super.key, this.organizationId});
 
   @override
-  State<ComplianceAutomationDashboard> createState() =>
-      _ComplianceAutomationDashboardState();
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: _ComplianceAutomationDashboardBody(organizationId: organizationId),
+    );
+  }
 }
 
-class _ComplianceAutomationDashboardState
-    extends State<ComplianceAutomationDashboard> {
+class _ComplianceAutomationDashboardBody extends StatefulWidget {
+  final String? organizationId;
+
+  const _ComplianceAutomationDashboardBody({this.organizationId});
+
+  @override
+  State<_ComplianceAutomationDashboardBody> createState() =>
+      _ComplianceAutomationDashboardBodyState();
+}
+
+class _ComplianceAutomationDashboardBodyState
+    extends State<_ComplianceAutomationDashboardBody> {
   final bool _isLoading = false;
 
   // Mock data
@@ -26,80 +39,154 @@ class _ComplianceAutomationDashboardState
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final scoreColor = _getScoreColor(t, _complianceScore);
+    final riskColor = _getRiskColor(t, _riskLevel);
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'COMPLIANCE AUTOMATION',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'Compliance auto',
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: _viewExpiringDocuments,
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      Icons.notifications_outlined,
+                      size: 22,
+                      color: t.onPrimary,
+                    ),
+                    if (_expiringDocs > 0)
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: Container(
+                          width: 14,
+                          height: 14,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: t.orange,
+                            border: Border.all(color: t.line, width: 1),
+                          ),
+                          child: Text(
+                            '$_expiringDocs',
+                            style: t.mono(
+                              size: 8.5,
+                              weight: FontWeight.w800,
+                              color: terminalInkOn(t.orange),
+                              height: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
+        ],
       ),
       body: _isLoading
-          ? const Center(child: BauhausLoadingState())
+          ? Center(child: CircularProgressIndicator(color: t.lime))
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(16),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Stats Cards
-                  _buildStatsSection(),
-                  const SizedBox(height: 32),
-
-                  // Feature Cards
-                  BauhausSectionHeader(title: 'COMPLIANCE TOOLS'),
-                  const SizedBox(height: 16),
-
-                  _buildFeatureCard(
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TerminalKpiTile(
+                          label: 'Compliant',
+                          value: '$_complianceScore%',
+                          accent: scoreColor,
+                          valueColor: scoreColor,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TerminalKpiTile(
+                          label: 'Expiring',
+                          value: '$_expiringDocs',
+                          accent: t.orange,
+                          valueColor: t.orange,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TerminalKpiTile(
+                          label: 'Critical',
+                          value: '$_criticalIssues',
+                          accent: _criticalIssues > 0 ? t.error : t.line,
+                          valueColor: _criticalIssues > 0 ? t.error : t.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  TerminalContextBanner(
+                    label: 'Automated audit engine',
+                    title: 'Risk level: ${_riskLevel.toUpperCase()}',
+                    subtitle:
+                        'NDIS worker screening, renewals, and compliance monitoring',
+                    accent: riskColor,
+                    trailing: TerminalStatusChip(
+                      label: _riskLevel,
+                      color: riskColor,
+                      showLed: true,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const TerminalSectionBar(
+                    title: 'Compliance tools',
+                    trailing: '4 MODULES',
+                  ),
+                  const SizedBox(height: 12),
+                  _buildRuleCard(
                     title: 'Run Compliance Scan',
+                    tag: 'ON DEMAND',
                     description: 'Scan all workers for compliance issues',
+                    footer: 'TARGET: ALL ACTIVE WORKERS',
                     icon: Icons.scanner_outlined,
-                    color: TerminalTheme.primary,
+                    color: t.lime,
                     onTap: _runComplianceScan,
                   ),
-                  const SizedBox(height: 16),
-
-                  _buildFeatureCard(
+                  const SizedBox(height: 10),
+                  _buildRuleCard(
                     title: 'Expiring Documents',
+                    tag: '$_expiringDocs EXPIRING',
                     description: 'View documents expiring soon',
+                    footer: 'WINDOW: 30D PRIOR TO EXPIRY',
                     icon: Icons.warning_amber_outlined,
-                    color: TerminalTheme.warning,
+                    color: t.orange,
                     onTap: _viewExpiringDocuments,
                   ),
-                  const SizedBox(height: 16),
-
-                  _buildFeatureCard(
+                  const SizedBox(height: 10),
+                  _buildRuleCard(
                     title: 'Generate Report',
+                    tag: 'AUDIT PDF',
                     description: 'Create compliance audit report',
+                    footer: 'FORMAT: NDIS AUDIT PACK',
                     icon: Icons.description_outlined,
-                    color: TerminalTheme.secondary,
+                    color: t.cobalt,
                     onTap: _generateReport,
                   ),
-                  const SizedBox(height: 16),
-
-                  _buildFeatureCard(
+                  const SizedBox(height: 10),
+                  _buildRuleCard(
                     title: 'View Trends',
+                    tag: 'ANALYTICS',
                     description: 'Analyze compliance trends over time',
+                    footer: 'METRIC: HISTORICAL SCORE',
                     icon: Icons.trending_up_outlined,
-                    color: TerminalTheme.success,
+                    color: t.lime,
                     onTap: _viewTrends,
                   ),
                 ],
@@ -108,223 +195,129 @@ class _ComplianceAutomationDashboardState
     );
   }
 
-  Widget _buildStatsSection() {
-    final stats = [
-      _ComplianceStatItem(
-        label: 'Score',
-        value: '$_complianceScore%',
-        icon: Icons.verified_user_outlined,
-        color: _getScoreColor(_complianceScore),
-      ),
-      _ComplianceStatItem(
-        label: 'Risk Level',
-        value: _riskLevel.toUpperCase(),
-        icon: Icons.shield_outlined,
-        color: _getRiskColor(_riskLevel),
-      ),
-      _ComplianceStatItem(
-        label: 'Expiring',
-        value: '$_expiringDocs',
-        icon: Icons.schedule_outlined,
-        color: TerminalTheme.warning,
-      ),
-      _ComplianceStatItem(
-        label: 'Critical',
-        value: '$_criticalIssues',
-        icon: Icons.error_outline,
-        color: TerminalTheme.error,
-      ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BauhausSectionHeader(title: 'COMPLIANCE OVERVIEW'),
-        const SizedBox(height: 16),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 860 ? 2 : 1;
-            final cardWidth = columns == 1
-                ? constraints.maxWidth
-                : (constraints.maxWidth - 16) / 2;
-
-            return Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: stats
-                  .map(
-                    (stat) => SizedBox(
-                      width: cardWidth,
-                      child: _buildStatCard(
-                        label: stat.label,
-                        value: stat.value,
-                        icon: stat.icon,
-                        color: stat.color,
-                      ),
-                    ),
-                  )
-                  .toList(),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatCard({
-    required String label,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
-    return BauhausCard(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  label.toUpperCase(),
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                ),
-                Icon(icon, color: color, size: 20),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TerminalTheme.textTheme(context).headlineMedium
-                  ?.copyWith(color: color, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFeatureCard({
+  Widget _buildRuleCard({
     required String title,
+    required String tag,
     required String description,
+    required String footer,
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
   }) {
-    return BauhausCard(
+    final t = TerminalTheme.forContext(context);
+
+    return Material(
+      color: t.card,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxWidth < 500;
-              final leadingIcon = Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  border: Border.all(color: color, width: 2),
-                ),
-                child: Icon(icon, color: color, size: 24),
-              );
-
-              if (isCompact) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        leadingIcon,
-                        const Spacer(),
-                        Icon(
-                          Icons.arrow_forward,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      title.toUpperCase(),
-                      style: TerminalTheme.textTheme(
-                        context,
-                      ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      description,
-                      style: TerminalTheme.textTheme(context).bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                    ),
-                  ],
-                );
-              }
-
-              return Row(
+        child: TerminalPanel(
+          color: Colors.transparent,
+          borderColor: t.line,
+          stripeColor: color,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  leadingIcon,
-                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title.toUpperCase(),
-                          style: TerminalTheme.textTheme(
-                            context,
-                          ).titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                          title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          style: t.display(
+                            size: 15,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                          ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          description,
-                          style: TerminalTheme.textTheme(context).bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        const SizedBox(height: 6),
+                        TerminalStatusChip(
+                          label: tag,
+                          color: color,
+                          filled: true,
+                          fontSize: 9.5,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.arrow_forward,
-                    color: Theme.of(context).colorScheme.onSurface,
+                  const SizedBox(width: 10),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: t.isLight ? 0.14 : 0.16),
+                      border: Border.all(color: color, width: 1.5),
+                    ),
+                    child: Icon(icon, color: color, size: 20),
                   ),
                 ],
-              );
-            },
+              ),
+              const SizedBox(height: 10),
+              Text(
+                description,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Divider(color: t.line, height: 1, thickness: 1),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      footer,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.mono(
+                        size: 9.5,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward, size: 16, color: t.text),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Color _getScoreColor(int score) {
-    if (score >= 85) return TerminalTheme.success;
-    if (score >= 70) return TerminalTheme.warning;
-    return TerminalTheme.error;
+  Color _getScoreColor(TerminalThemeContext t, int score) {
+    if (score >= 85) return t.lime;
+    if (score >= 70) return t.orange;
+    return t.error;
   }
 
-  Color _getRiskColor(String risk) {
+  Color _getRiskColor(TerminalThemeContext t, String risk) {
     switch (risk.toLowerCase()) {
       case 'low':
-        return TerminalTheme.success;
+        return t.lime;
       case 'medium':
-        return TerminalTheme.warning;
+        return t.orange;
       case 'high':
       case 'critical':
-        return TerminalTheme.error;
+        return t.error;
       default:
-        return Theme.of(context).colorScheme.onSurfaceVariant;
+        return t.muted;
     }
   }
 
@@ -359,18 +352,4 @@ class _ComplianceAutomationDashboardState
       ),
     );
   }
-}
-
-class _ComplianceStatItem {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  _ComplianceStatItem({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
 }

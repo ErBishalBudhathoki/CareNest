@@ -6,9 +6,10 @@ import 'package:intl/intl.dart';
 
 import 'package:carenest/app/features/expenses/models/expense_model.dart';
 import 'package:carenest/app/features/expenses/providers/expense_provider.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 
 /// Filterable, paginated expense list backed by the server-side filters.
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 class ExpenseListTab extends ConsumerStatefulWidget {
   final String organizationId;
   final bool isAdmin;
@@ -58,7 +59,7 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(expenseProvider);
     final notifier = ref.read(expenseProvider.notifier);
     final expenses = state.expenses;
@@ -68,13 +69,14 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
     for (final e in expenses) {
       if (e.category.trim().isNotEmpty) categories.add(e.category);
     }
-    final selectedCategory =
-        categories.contains(state.categoryFilter) ? state.categoryFilter : 'all';
+    final selectedCategory = categories.contains(state.categoryFilter)
+        ? state.categoryFilter
+        : 'all';
 
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -82,25 +84,30 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 textInputAction: TextInputAction.search,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: scheme.onSurface,
-                ),
+                style: t.mono(size: 12, weight: FontWeight.w600, color: t.text),
                 decoration: InputDecoration(
-                  hintText: 'Search description, support item or notes…',
-                  hintStyle: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                  hintText: 'SEARCH MERCHANT, ITEM OR NOTES…',
+                  hintStyle: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    letterSpacing: 0.5,
                   ),
-                  prefixIcon: Icon(Icons.search, color: scheme.onSurfaceVariant),
+                  prefixIcon: Icon(Icons.search, color: t.muted, size: 18),
                   filled: true,
-                  fillColor: scheme.surface,
+                  fillColor: t.card,
                   isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: scheme.outline, width: 2),
+                    borderSide: BorderSide(color: t.line, width: 1.5),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: scheme.primary, width: 2),
+                    borderSide: BorderSide(color: t.lime, width: 2),
                   ),
                 ),
               ),
@@ -118,16 +125,24 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                           status: s,
                         ),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
-                            color: selected ? TerminalTheme.primary : scheme.surface,
-                            border: Border.all(color: scheme.outline, width: 2),
+                            color: selected ? t.lime : t.card,
+                            border: Border.all(
+                              color: selected ? t.lime : t.line,
+                              width: 1.5,
+                            ),
                           ),
                           child: Text(
-                            s == 'all' ? 'All' : s[0].toUpperCase() + s.substring(1),
-                            style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                            s.toUpperCase(),
+                            style: t.mono(
+                              size: 10.5,
+                              weight: FontWeight.w800,
+                              color: selected ? terminalInkOn(t.lime) : t.muted,
+                              letterSpacing: 0.8,
                             ),
                           ),
                         ),
@@ -143,30 +158,40 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                     child: DropdownButtonFormField<String>(
                       initialValue: selectedCategory,
                       isExpanded: true,
-                      dropdownColor: scheme.surface,
-                      style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                        color: scheme.onSurface,
+                      dropdownColor: t.panel,
+                      style: t.mono(
+                        size: 11.5,
+                        weight: FontWeight.w600,
+                        color: t.text,
                       ),
                       decoration: InputDecoration(
                         labelText: 'Category',
-                        labelStyle: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                        labelStyle: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
                         ),
                         filled: true,
-                        fillColor: scheme.surface,
+                        fillColor: t.card,
                         isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 9,
+                        ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.zero,
-                          borderSide: BorderSide(color: scheme.outline, width: 2),
+                          borderSide: BorderSide(color: t.line, width: 1.5),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.zero,
-                          borderSide: BorderSide(color: scheme.primary, width: 2),
+                          borderSide: BorderSide(color: t.lime, width: 2),
                         ),
                       ),
                       items: [
-                        const DropdownMenuItem(value: 'all', child: Text('All categories')),
+                        const DropdownMenuItem(
+                          value: 'all',
+                          child: Text('All categories'),
+                        ),
                         ...categories.map(
                           (c) => DropdownMenuItem(value: c, child: Text(c)),
                         ),
@@ -179,16 +204,21 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
                   ),
                   const SizedBox(width: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
-                      border: Border.all(color: scheme.outline, width: 2),
+                      color: t.card,
+                      border: Border.all(color: t.line, width: 1.5),
                     ),
                     child: Text(
-                      '${state.totalRecords} total',
-                      style: TerminalTheme.textTheme(context).labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurfaceVariant,
+                      '${state.totalRecords} TOTAL',
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w800,
+                        color: t.muted,
+                        letterSpacing: 0.6,
                       ),
                     ),
                   ),
@@ -199,97 +229,107 @@ class _ExpenseListTabState extends ConsumerState<ExpenseListTab> {
         ),
         Expanded(
           child: state.isLoading && expenses.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: TerminalTheme.primary))
+              ? Center(child: CircularProgressIndicator(color: t.lime))
               : expenses.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.receipt_long_outlined, size: 48, color: scheme.onSurfaceVariant),
-                            const SizedBox(height: 12),
-                            Text(
-                              state.statusFilter == 'all' && state.searchQuery.isEmpty
-                                  ? 'No expenses yet'
-                                  : 'No expenses match these filters',
-                              style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: scheme.onSurface,
-                              ),
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: TerminalPanel(
+                      color: t.card,
+                      borderColor: t.line,
+                      stripeColor: t.lime,
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 40,
+                            color: t.muted,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            state.statusFilter == 'all' &&
+                                    state.searchQuery.isEmpty
+                                ? 'No expenses yet'
+                                : 'No expenses match these filters',
+                            textAlign: TextAlign.center,
+                            style: t.display(
+                              size: 16,
+                              weight: FontWeight.w800,
+                              color: t.text,
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              state.statusFilter == 'all' && state.searchQuery.isEmpty
-                                  ? 'Add your first expense to get started.'
-                                  : 'Try a different status, category or search.',
-                              textAlign: TextAlign.center,
-                              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            state.statusFilter == 'all' &&
+                                    state.searchQuery.isEmpty
+                                ? 'Add your first expense to get started.'
+                                : 'Try a different status, category or search.',
+                            textAlign: TextAlign.center,
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: t.muted,
                             ),
-                            const SizedBox(height: 16),
-                            FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: TerminalTheme.primary,
-                                foregroundColor: scheme.onPrimary,
-                                shape: const RoundedRectangleBorder(),
-                              ),
-                              onPressed: widget.onAdd,
-                              icon: const Icon(Icons.add),
-                              label: Text(
-                                'Add Expense',
-                                style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w800),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: () => notifier.fetchExpenses(widget.organizationId),
-                      child: ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                        itemCount: expenses.length + (state.hasNextPage ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (index >= expenses.length) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: scheme.onSurface,
-                                  side: BorderSide(color: scheme.outline, width: 2),
-                                  shape: const RoundedRectangleBorder(),
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                ),
-                                onPressed: state.loadingMore
-                                    ? null
-                                    : () => notifier.loadMore(widget.organizationId),
-                                child: state.loadingMore
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
-                                      )
-                                    : Text(
-                                        'Load more (${state.totalRecords - expenses.length} remaining)',
-                                        style: TextStyle(fontWeight: FontWeight.w700),
-                                      ),
-                              ),
-                            );
-                          }
-                          final expense = expenses[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _ExpenseListCard(
-                              expense: expense,
-                              currency: currency,
-                              onTap: () => widget.onOpenDetail(expense),
-                            ),
-                          );
-                        },
+                          ),
+                          const SizedBox(height: 16),
+                          TerminalActionButton(
+                            label: 'Add Expense',
+                            icon: Icons.add,
+                            expand: false,
+                            height: 40,
+                            uppercase: false,
+                            onPressed: widget.onAdd,
+                          ),
+                        ],
                       ),
                     ),
+                  ),
+                )
+              : RefreshIndicator(
+                  color: t.lime,
+                  backgroundColor: t.panel,
+                  onRefresh: () =>
+                      notifier.fetchExpenses(widget.organizationId),
+                  child: ListView.builder(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      4,
+                      16,
+                      96 + MediaQuery.of(context).padding.bottom,
+                    ),
+                    itemCount: expenses.length + (state.hasNextPage ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index >= expenses.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: TerminalActionButton(
+                            label:
+                                'Load more (${state.totalRecords - expenses.length} remaining)',
+                            outlined: true,
+                            isLoading: state.loadingMore,
+                            height: 42,
+                            uppercase: false,
+                            onPressed: state.loadingMore
+                                ? null
+                                : () =>
+                                      notifier.loadMore(widget.organizationId),
+                          ),
+                        );
+                      }
+                      final expense = expenses[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _ExpenseListCard(
+                          expense: expense,
+                          currency: currency,
+                          onTap: () => widget.onOpenDetail(expense),
+                        ),
+                      );
+                    },
+                  ),
+                ),
         ),
       ],
     );
@@ -306,136 +346,157 @@ class _ExpenseListCard extends StatelessWidget {
     required this.onTap,
   });
 
+  IconData _categoryIcon(String category) {
+    final c = category.toLowerCase();
+    if (c.contains('travel') || c.contains('transport') || c.contains('park')) {
+      return Icons.local_parking_outlined;
+    }
+    if (c.contains('fuel') || c.contains('mileage') || c.contains('vehicle')) {
+      return Icons.local_gas_station_outlined;
+    }
+    if (c.contains('meal') || c.contains('food') || c.contains('cafe')) {
+      return Icons.restaurant_outlined;
+    }
+    if (c.contains('client') ||
+        c.contains('medical') ||
+        c.contains('support')) {
+      return Icons.medical_services_outlined;
+    }
+    if (c.contains('suppl') || c.contains('office') || c.contains('admin')) {
+      return Icons.shopping_bag_outlined;
+    }
+    return Icons.receipt_long_outlined;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final dateFormat = DateFormat('dd/MM/yyyy');
-    final hasReceipt = (expense.receiptUrl ?? '').isNotEmpty ||
+    final t = TerminalTheme.forContext(context);
+    final dateFormat = DateFormat('dd MMM yyyy');
+    final hasReceipt =
+        (expense.receiptUrl ?? '').isNotEmpty ||
         (expense.receiptFiles?.isNotEmpty ?? false) ||
         (expense.receiptPhotos?.isNotEmpty ?? false);
     final statusColor = switch (expense.status.toLowerCase()) {
-      'approved' => TerminalTheme.success,
-      'rejected' => TerminalTheme.error,
-      _ => TerminalTheme.warning,
+      'approved' => t.lime,
+      'rejected' => t.error,
+      _ => t.orange,
     };
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            border: Border.all(color: scheme.outline, width: 2),
-            boxShadow: const [],
-          ),
-          child: Column(
+        child: TerminalPanel(
+          color: t.card,
+          borderColor: t.line,
+          stripeColor: statusColor,
+          padding: const EdgeInsets.all(12),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      expense.title,
-                      style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurface,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    currency.format(expense.amount),
-                    style: TerminalTheme.textTheme(context).titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ],
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: t.panel,
+                  border: Border.all(color: t.line, width: 1.5),
+                ),
+                child: Icon(
+                  _categoryIcon(expense.category),
+                  size: 20,
+                  color: t.text,
+                ),
               ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Icon(Icons.category_outlined, size: 14, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      expense.category,
-                      style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Icon(Icons.calendar_today_outlined, size: 14, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Text(
-                    dateFormat.format(expense.date),
-                    style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: statusColor,
-                      border: Border.all(color: scheme.outline, width: 1),
-                    ),
-                    child: Text(
-                      expense.status.toUpperCase(),
-                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: scheme.onPrimary,
-                      ),
-                    ),
-                  ),
-                  if (hasReceipt) ...[
-                    const SizedBox(width: 8),
-                    Icon(Icons.attach_file, size: 14, color: scheme.onSurfaceVariant),
-                    Text(
-                      'Receipt',
-                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                  if (expense.isRecurring) ...[
-                    const SizedBox(width: 8),
-                    Icon(Icons.repeat, size: 14, color: scheme.onSurfaceVariant),
-                    Text(
-                      'Recurring',
-                      style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
-                  if (expense.submittedBy.isNotEmpty)
-                    Flexible(
-                      child: Text(
-                        expense.submittedBy,
-                        style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            expense.title,
+                            style: t.display(
+                              size: 14,
+                              weight: FontWeight.w800,
+                              color: t.text,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                        const SizedBox(width: 8),
+                        Text(
+                          currency.format(expense.amount),
+                          style: t
+                              .mono(
+                                size: 13.5,
+                                weight: FontWeight.w800,
+                                color: t.text,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ],
                     ),
-                ],
+                    const SizedBox(height: 3),
+                    Text(
+                      expense.submittedBy.isNotEmpty
+                          ? '${expense.submittedBy} · ${expense.category}'
+                          : expense.category,
+                      style: t.mono(
+                        size: 10.5,
+                        weight: FontWeight.w500,
+                        color: t.muted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            dateFormat.format(expense.date).toUpperCase(),
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w600,
+                              color: t.muted,
+                              letterSpacing: 0.6,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (hasReceipt) ...[
+                          const SizedBox(width: 8),
+                          Icon(Icons.attach_file, size: 13, color: t.lime),
+                        ],
+                        if (expense.isRecurring) ...[
+                          const SizedBox(width: 4),
+                          Icon(Icons.repeat, size: 13, color: t.cobalt),
+                        ],
+                        const Spacer(),
+                        TerminalStatusChip(
+                          label: expense.status,
+                          color: statusColor,
+                          showLed: true,
+                          fontSize: 9,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

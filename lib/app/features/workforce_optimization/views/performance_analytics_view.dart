@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/features/workforce_optimization/viewmodels/performance_analytics_viewmodel.dart';
 import 'package:carenest/app/core/providers/organization_provider.dart';
-import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/workforce_optimization/models/workforce_models.dart';
+import 'package:carenest/app/features/workforce_optimization/utils/workforce_export_helper.dart';
+import 'package:carenest/app/features/workforce_optimization/viewmodels/performance_analytics_viewmodel.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PerformanceAnalyticsView extends ConsumerStatefulWidget {
   const PerformanceAnalyticsView({super.key});
@@ -49,470 +49,502 @@ class _PerformanceAnalyticsViewState
 
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(performanceAnalyticsViewModelProvider);
 
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          'Performance Analytics',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.refresh,
-              color: Theme.of(context).colorScheme.onPrimary,
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Scaffold(
+        backgroundColor: t.bg,
+        appBar: TerminalAppBar(
+          title: 'Performance',
+          subtitle: 'Analytics Telemetry',
+          centerTitle: false,
+          actions: [
+            _buildHeaderTag(t, 'NDIS // PERF'),
+            IconButton(
+              icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
+              tooltip: 'Refresh',
+              onPressed: _loadData,
             ),
-            onPressed: _loadData,
-          ),
-        ],
-      ),
-      body: state.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : state.error != null
-          ? _buildError(state.error!)
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ],
+        ),
+        body: state.isLoading
+            ? _buildLoading(t)
+            : state.error != null
+            ? _buildError(t, l10n, state.error!)
+            : Column(
                 children: [
-                  _buildHeader(),
-                  const SizedBox(height: 24),
-                  _buildPerformanceMetrics(state),
-                  const SizedBox(height: 24),
-                  _buildTrendAnalysis(state),
-                  const SizedBox(height: 24),
-                  _buildActionButtons(),
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: t.lime,
+                      backgroundColor: t.panel,
+                      onRefresh: () async => _loadData(),
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+                        children: [
+                          _buildKpiRow(t, state),
+                          const SizedBox(height: 14),
+                          _buildTrendChartPanel(t, state),
+                          const SizedBox(height: 18),
+                          TerminalSectionBar(
+                            title: 'Top Support Workers',
+                            trailing:
+                                '${state.analytics.length.toString().padLeft(2, '0')} RANKED',
+                          ),
+                          const SizedBox(height: 10),
+                          _buildLeaderboard(t, state),
+                        ],
+                      ),
+                    ),
+                  ),
+                  TerminalBottomActionBar(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: l10n.viewReport,
+                            icon: Icons.assessment_outlined,
+                            uppercase: false,
+                            onPressed: _viewReport,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TerminalActionButton(
+                            label: l10n.export,
+                            icon: Icons.download_outlined,
+                            outlined: true,
+                            uppercase: false,
+                            borderColor: t.line,
+                            foreground: t.text,
+                            onPressed: _exportCsv,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            ),
+      ),
     );
   }
 
-  Widget _buildError(String error) {
+  Widget _buildHeaderTag(TerminalThemeContext t, String label) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 64, color: TerminalTheme.error),
-          const SizedBox(height: 16),
-          Text(
-            'Error loading data',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+      child: Container(
+        margin: const EdgeInsets.only(right: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(
+          border: Border.all(color: t.onPrimary, width: 1.2),
+        ),
+        child: Text(
+          label,
+          style: t.mono(
+            size: 9,
+            weight: FontWeight.w800,
+            color: t.onPrimary,
+            letterSpacing: 0.7,
           ),
-          const SizedBox(height: 8),
-          Text(
-            error,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            TerminalTheme.success,
-            TerminalTheme.success.withValues(alpha: 0.8),
+  Widget _buildLoading(TerminalThemeContext t) {
+    return Center(
+      child: TerminalPanel(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(color: t.lime, strokeWidth: 2),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'LOADING PERFORMANCE DATA...',
+              style: t.mono(size: 10.5, color: t.muted, letterSpacing: 0.8),
+            ),
           ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
         ),
-        boxShadow: const [],
       ),
-      child: Row(
+    );
+  }
+
+  Widget _buildError(
+    TerminalThemeContext t,
+    AppLocalizations l10n,
+    String error,
+  ) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TerminalNoticeBanner(message: error, isError: true),
+            const SizedBox(height: 16),
+            TerminalActionButton(
+              label: l10n.retryButton,
+              icon: Icons.refresh,
+              uppercase: false,
+              onPressed: _loadData,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  double _toRatio(double value) =>
+      value > 1.0 ? (value / 100.0).clamp(0.0, 1.0) : value.clamp(0.0, 1.0);
+
+  Widget _buildKpiRow(TerminalThemeContext t, PerformanceAnalyticsState state) {
+    final items = state.analytics;
+    if (items.isEmpty) {
+      return Row(
         children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: Theme.of(
-                context,
-              ).colorScheme.surface.withValues(alpha: 0.2),
-            ),
-            child: Icon(
-              Icons.trending_up,
-              color: Theme.of(context).colorScheme.surface,
-              size: 32,
-            ),
-          ),
-          const SizedBox(width: 16),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Performance Insights',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.surface,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Track and predict performance',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context).colorScheme.surface,
-                  ),
-                ),
-              ],
+            child: TerminalKpiTile(
+              label: 'Punctuality',
+              value: '—',
+              detail: 'NO DATA',
+              accent: t.lime,
+              valueColor: t.lime,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TerminalKpiTile(
+              label: 'Completion',
+              value: '—',
+              detail: '0 SHIFTS',
+              accent: t.line,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TerminalKpiTile(
+              label: 'Rating',
+              value: '—',
+              detail: 'CLIENT AVG',
+              accent: t.cobalt,
+              valueColor: t.cobalt,
             ),
           ),
         ],
-      ),
-    );
-  }
+      );
+    }
 
-  Widget _buildPerformanceMetrics(PerformanceAnalyticsState state) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final avgPunctuality =
+        items
+            .map((e) => _toRatio(e.metrics.punctualityScore))
+            .fold<double>(0.0, (a, b) => a + b) /
+        items.length;
+    final avgCompletion =
+        items
+            .map((e) => _toRatio(e.metrics.completionRate))
+            .fold<double>(0.0, (a, b) => a + b) /
+        items.length;
+    final totalShifts = items.fold<int>(
+      0,
+      (sum, e) => sum + e.metrics.totalAppointments,
+    );
+    final avgRating =
+        items
+            .map((e) => e.metrics.avgRating)
+            .fold<double>(0.0, (a, b) => a + b) /
+        items.length;
+
+    return Row(
       children: [
-        Text(
-          'Key Metrics',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
+        Expanded(
+          child: TerminalKpiTile(
+            label: 'Punctuality',
+            value: '${(avgPunctuality * 100).toStringAsFixed(0)}%',
+            detail: '30D AVG',
+            accent: t.lime,
+            valueColor: t.lime,
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildMetricCard(
-                'Avg Score',
-                '4.6',
-                '+0.3',
-                true,
-                TerminalTheme.success,
-                Icons.star,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildMetricCard(
-                'Efficiency',
-                '87%',
-                '+5%',
-                true,
-                BauhausDesign.primaryBlue,
-                Icons.speed,
-              ),
-            ),
-          ],
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: 'Completion',
+            value: '${(avgCompletion * 100).toStringAsFixed(0)}%',
+            detail: '$totalShifts SHIFTS',
+            accent: t.line,
+          ),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildMetricCard(
-                'Quality',
-                '92%',
-                '+2%',
-                true,
-                TerminalTheme.secondaryDeep,
-                Icons.verified,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildMetricCard(
-                'On-Time',
-                '95%',
-                '+1%',
-                true,
-                TerminalTheme.warning,
-                Icons.schedule,
-              ),
-            ),
-          ],
+        const SizedBox(width: 8),
+        Expanded(
+          child: TerminalKpiTile(
+            label: 'Rating',
+            value: avgRating.toStringAsFixed(1),
+            detail: 'CLIENT AVG',
+            accent: t.cobalt,
+            valueColor: t.cobalt,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildMetricCard(
-    String label,
-    String value,
-    String change,
-    bool isPositive,
-    Color color,
-    IconData icon,
+  Widget _buildTrendChartPanel(
+    TerminalThemeContext t,
+    PerformanceAnalyticsState state,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: color.withValues(alpha: 0.2), width: 2),
-        boxShadow: const [],
-      ),
+    final chartItems = state.analytics.take(7).toList();
+
+    return TerminalPanel(
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  'PERFORMANCE TREND',
+                  style: t.display(
+                    size: 13.5,
+                    color: t.text,
+                    letterSpacing: 0.6,
                   ),
                 ),
               ),
+              TerminalStatusChip(label: '30D // LIVE', color: t.lime),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isPositive
-                      ? TerminalTheme.success.withValues(alpha: 0.1)
-                      : TerminalTheme.error.withValues(alpha: 0.1),
-                ),
-                child: Text(
-                  change,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isPositive
-                        ? TerminalTheme.success
-                        : TerminalTheme.error,
-                  ),
-                ),
-              ),
+              _buildLegendItem(t, 'PUNCTUALITY', t.lime),
+              const SizedBox(width: 12),
+              _buildLegendItem(t, 'COMPLETION', t.cobalt),
             ],
           ),
+          const SizedBox(height: 14),
+          if (chartItems.isEmpty)
+            SizedBox(
+              height: 110,
+              child: Center(
+                child: Text(
+                  'NO TREND DATA AVAILABLE',
+                  style: t.mono(size: 10.5, color: t.muted, letterSpacing: 0.7),
+                ),
+              ),
+            )
+          else
+            SizedBox(
+              height: 138,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < chartItems.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: _buildPairedBar(t, chartItems[i])),
+                  ],
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildTrendAnalysis(PerformanceAnalyticsState state) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildLegendItem(TerminalThemeContext t, String label, Color color) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
+        Container(width: 8, height: 8, color: color),
+        const SizedBox(width: 5),
         Text(
-          'Trend Analysis',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
+          label,
+          style: t.mono(
+            size: 9,
+            weight: FontWeight.w700,
+            color: t.muted,
+            letterSpacing: 0.5,
           ),
         ),
-        const SizedBox(height: 16),
-        if (state.analytics.isEmpty)
-          _buildEmptyState('No trend data available')
-        else
-          Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              boxShadow: const [],
-            ),
-            child: Column(
-              children: state.analytics.take(5).map((data) {
-                return _buildTrendItem(data);
-              }).toList(),
-            ),
-          ),
       ],
     );
   }
 
-  Widget _buildTrendItem(dynamic data) {
-    final score = data.overallScore ?? 0.0;
-    final isPositive = score >= 0.7;
-    final color = isPositive
-        ? TerminalTheme.success
-        : score >= 0.5
-        ? TerminalTheme.warning
-        : TerminalTheme.error;
+  Widget _buildPairedBar(TerminalThemeContext t, PerformanceAnalytics data) {
+    final punctuality = _toRatio(data.metrics.punctualityScore);
+    final completion = _toRatio(data.metrics.completionRate);
+    final initials = _initials(data.employeeName);
+    const barHeight = 110.0;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1,
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        SizedBox(
+          height: barHeight,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Container(
+                  height: (barHeight * punctuality).clamp(6.0, barHeight),
+                  color: t.lime,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: Container(
+                  height: (barHeight * completion).clamp(6.0, barHeight),
+                  color: t.cobalt,
+                ),
+              ),
+            ],
           ),
         ),
-      ),
+        const SizedBox(height: 6),
+        Text(
+          initials,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.mono(size: 9.5, weight: FontWeight.w700, color: t.muted),
+        ),
+      ],
+    );
+  }
+
+  String _initials(String raw) {
+    final cleaned = raw.trim();
+    if (cleaned.isEmpty) return 'SW';
+    final parts = cleaned
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return cleaned.substring(0, cleaned.length >= 2 ? 2 : 1).toUpperCase();
+  }
+
+  Widget _buildLeaderboard(
+    TerminalThemeContext t,
+    PerformanceAnalyticsState state,
+  ) {
+    if (state.analytics.isEmpty) {
+      return TerminalPanel(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox_outlined, size: 20, color: t.muted),
+            const SizedBox(width: 10),
+            Text(
+              'NO WORKER ANALYTICS AVAILABLE',
+              style: t.mono(size: 10.5, color: t.muted, letterSpacing: 0.6),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final ranked = List<PerformanceAnalytics>.from(state.analytics)
+      ..sort((a, b) => b.score.compareTo(a.score));
+    final top = ranked.take(10).toList();
+
+    return Column(
+      children: [
+        for (var i = 0; i < top.length; i++) ...[
+          _buildWorkerRow(t, top[i], i),
+          if (i != top.length - 1) const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildWorkerRow(
+    TerminalThemeContext t,
+    PerformanceAnalytics data,
+    int index,
+  ) {
+    final name = data.employeeName.trim().isNotEmpty
+        ? data.employeeName.trim()
+        : 'Support Worker';
+    final accent = index.isEven ? t.lime : t.cobalt;
+    final scoreValue = data.score <= 1.0 ? data.score * 100.0 : data.score;
+    final trendDir = data.trends.direction.toUpperCase();
+
+    return TerminalPanel(
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1)),
-            child: Icon(
-              isPositive ? Icons.trending_up : Icons.trending_down,
-              color: color,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 16),
+          TerminalMonogramTile(name: name, accent: accent, size: 42),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  data.employeeId ?? 'Unknown',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(size: 14, color: t.text),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
-                  'Score: ${(score * 100).toStringAsFixed(0)}%',
-                  style: TextStyle(fontSize: 12, color: color),
+                  '${data.comparison.ranking.toUpperCase()} • ${trendDir.isEmpty ? 'STABLE' : trendDir}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ],
             ),
           ),
-          Icon(
-            isPositive ? Icons.arrow_upward : Icons.arrow_downward,
-            color: color,
-            size: 20,
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${data.metrics.totalAppointments} SHIFTS',
+                style: t
+                    .mono(size: 10, weight: FontWeight.w700, color: t.text)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${scoreValue.toStringAsFixed(1)} SCORE',
+                style: t
+                    .mono(size: 10, weight: FontWeight.w800, color: accent)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState(String message) {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-      ),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.inbox_outlined,
-              size: 48,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              style: TextStyle(
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionButtons() {
-    return Row(
-      children: [
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: () => _viewReport(),
-            icon: const Icon(Icons.assessment),
-            label: Text(AppLocalizations.of(context)!.viewReport),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TerminalTheme.neutral,
-              foregroundColor: Theme.of(context).colorScheme.surface,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => _exportCsv(),
-            icon: const Icon(Icons.download),
-            label: Text(AppLocalizations.of(context)!.export),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: TerminalTheme.neutral,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              side: const BorderSide(color: TerminalTheme.neutral),
-              shape: RoundedRectangleBorder(),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Future<void> _viewReport() async {
+    final l10n = AppLocalizations.of(context)!;
     final orgState = ref.read(organizationProvider);
     final orgId = orgState.currentOrganization?.id;
     if (orgId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.organizationContextUnavailable,
-          ),
-        ),
+        SnackBar(content: Text(l10n.organizationContextUnavailable)),
       );
       return;
     }
@@ -524,21 +556,36 @@ class _PerformanceAnalyticsViewState
     final entries = trends?.entries
         .map((e) => '${e.key}: ${e.value}')
         .join('\n');
+    final t = TerminalTheme.forContext(context);
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.performanceTrends),
+        backgroundColor: t.panel,
+        shape: Border.all(color: t.lime, width: 1.5),
+        title: Text(
+          l10n.performanceTrends.toUpperCase(),
+          style: t.display(size: 16, color: t.text),
+        ),
         content: SingleChildScrollView(
           child: Text(
             (entries == null || entries.isEmpty)
                 ? 'No trend data returned.'
                 : entries,
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w500,
+              color: t.text,
+              height: 1.45,
+            ),
           ),
         ),
         actions: [
-          TextButton(
+          TerminalActionButton(
+            label: l10n.close,
+            expand: false,
+            height: 38,
+            uppercase: false,
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(AppLocalizations.of(context)!.close),
           ),
         ],
       ),
@@ -574,7 +621,11 @@ class _PerformanceAnalyticsViewState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result.cancelled ? 'Export cancelled' : result.saved ? 'Performance report exported' : 'Export failed',
+          result.cancelled
+              ? 'Export cancelled'
+              : result.saved
+              ? 'Performance report exported'
+              : 'Export failed',
         ),
       ),
     );

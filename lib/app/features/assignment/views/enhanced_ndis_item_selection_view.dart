@@ -2,22 +2,20 @@ import 'dart:async';
 
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/domain/models/ndis_item.dart';
 import 'package:carenest/app/features/invoice/models/ndis_matcher.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
+import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
+import 'package:carenest/app/features/pricing/widgets/regional_price_editor.dart';
 import 'package:carenest/app/shared/utils/logging.dart';
 import 'package:carenest/app/shared/utils/shared_preferences_utils.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/backend/api_method.dart';
-import 'package:carenest/app/features/pricing/viewmodels/scoped_pricing_editor.dart';
-import 'package:carenest/app/features/pricing/widgets/regional_price_editor.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class EnhancedNdisItemSelectionResult {
   final NDISItem ndisItem;
@@ -61,6 +59,13 @@ class _EnhancedNdisItemSelectionViewState
   static const Duration _searchDebounceDelay = Duration(milliseconds: 250);
   static const String _scopeOrganization = 'organization';
   static const String _scopeClient = 'client';
+  static const List<String> _categoryTabs = <String>[
+    'ALL',
+    'CORE',
+    'CAPACITY',
+    'CAPITAL',
+    'SIL',
+  ];
 
   late final NDISMatcher _ndisMatcher;
   late final ApiMethod _apiMethod;
@@ -73,12 +78,13 @@ class _EnhancedNdisItemSelectionViewState
   final Set<String> _loadedPricingItems = <String>{};
   final Set<String> _pricingItemsInFlight = <String>{};
   bool _isLoading = true;
-  bool _isLoadingCustomPrices = false; // Track loading of custom prices
+  bool _isLoadingCustomPrices = false;
   bool _queueAnotherPricingPass = false;
   String _searchQuery = '';
+  String _selectedCategory = 'ALL';
   bool _showLegacyItems = false;
   String? _resolvedOrganizationId;
-  double? _fallbackBaseRate; // Cached organization fallback base rate
+  double? _fallbackBaseRate;
   Timer? _searchDebounce;
 
   // Price override controls
@@ -86,7 +92,7 @@ class _EnhancedNdisItemSelectionViewState
   final Map<String, bool> _showPriceOverride = {};
   final Map<String, bool> _isCustomPriceEnabled = {};
   final Map<String, String> _selectedPricingScope = {};
-  final Map<String, bool> _isSavingCustomPrice = {}; // Track saving status
+  final Map<String, bool> _isSavingCustomPrice = {};
   final Map<String, Map<String, PricingDraft>> _pricingDrafts = {};
 
   PricingDraft _draftFor(String itemNumber, {String? scope}) {
@@ -128,6 +134,29 @@ class _EnhancedNdisItemSelectionViewState
   bool _hasUnsavedPricing(String itemNumber) =>
       _pricingDrafts[itemNumber]?.values.any((draft) => draft.isDirty) ?? false;
 
+  bool _isSilItem(NDISItem item) {
+    final hay =
+        '${item.itemName} ${item.supportCategoryName} ${item.registrationGroupName}'
+            .toLowerCase();
+    return hay.contains('sil') ||
+        hay.contains('supported independent living') ||
+        hay.contains('sleepover') ||
+        (item.irregularSILSupports?.trim().toLowerCase() == 'yes');
+  }
+
+  String _categoryTagFor(NDISItem item) {
+    if (_isSilItem(item)) return 'SIL';
+    final gen = item.generalCategory.toLowerCase();
+    if (gen.contains('capacity')) return 'CAPACITY';
+    if (gen.contains('capital')) return 'CAPITAL';
+    return 'CORE';
+  }
+
+  bool _matchesCategory(NDISItem item) {
+    if (_selectedCategory == 'ALL') return true;
+    return _categoryTagFor(item) == _selectedCategory;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -142,8 +171,6 @@ class _EnhancedNdisItemSelectionViewState
   void dispose() {
     _searchDebounce?.cancel();
     _listScrollController.dispose();
-
-    // Dispose all price controllers
     for (final controller in _priceControllers.values) {
       controller.dispose();
     }
@@ -172,19 +199,20 @@ class _EnhancedNdisItemSelectionViewState
                 item.itemName.toLowerCase().contains(lowerQuery);
           }).toList();
 
-    // Legacy catalogue items are hidden unless the user opts in.
-    final visibleItems = _showLegacyItems
+    final legacyFiltered = _showLegacyItems
         ? searchFiltered
         : searchFiltered.where((item) => !item.isLegacy).toList();
 
+    final categoryFiltered = legacyFiltered.where(_matchesCategory).toList();
+
     if (widget.highIntensity) {
-      _filteredNdisItems = visibleItems
+      _filteredNdisItems = categoryFiltered
           .where(isHighIntensityPricingItem)
           .toList();
       return;
     }
 
-    _filteredNdisItems = visibleItems;
+    _filteredNdisItems = categoryFiltered;
   }
 
   Future<String?> _resolveOrganizationId() async {
@@ -300,7 +328,6 @@ class _EnhancedNdisItemSelectionViewState
   }
 
   Map<String, dynamic> _buildStandardPriceCapsFromItem(NDISItem item) {
-    // NDIS publishes National / Remote / Very Remote caps only (2026-27).
     final national = item.regionalPrices[PriceRegion.national];
     final remote = item.regionalPrices[PriceRegion.remote];
     final veryRemote = item.regionalPrices[PriceRegion.veryRemote];
@@ -438,8 +465,6 @@ class _EnhancedNdisItemSelectionViewState
   }
 
   Future<void> _initializeUserState() async {
-    // NDIS caps are national-only (2026-27); no per-state resolution.
-    // Kept to ensure shared prefs are initialised early.
     await _sharedPrefs.init();
   }
 
@@ -472,12 +497,6 @@ class _EnhancedNdisItemSelectionViewState
     }
   }
 
-  /// Load pricing data for all currently filtered NDIS items.
-  ///
-  /// - Fetches custom pricing and support item details in batches.
-  /// - Caches organization fallback base rate and uses it in `_getCappedPrice`
-  ///   when no cap/state price exists.
-  /// - Applies high-intensity filtering after pricing data loads.
   Future<void> _loadPricingData() async {
     if (_isLoading || _isLoadingCustomPrices) {
       _queueAnotherPricingPass = true;
@@ -757,7 +776,6 @@ class _EnhancedNdisItemSelectionViewState
           text: _draftFor(itemNumber).priceText,
         );
       } else {
-        // Dispose controller
         _priceControllers[itemNumber]?.dispose();
         _priceControllers.remove(itemNumber);
         _pricingDrafts.remove(itemNumber);
@@ -808,142 +826,294 @@ class _EnhancedNdisItemSelectionViewState
     Navigator.of(context).pop(result);
   }
 
+  int _countActiveOverrides() {
+    var count = 0;
+    for (final entry in _pricingData.values) {
+      if (entry['clientCustomPricing'] != null ||
+          entry['orgCustomPricing'] != null) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final overrideCount = _countActiveOverrides();
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Select NDIS Item',
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'SELECT NDIS ITEM',
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  border: Border.all(color: t.onPrimary, width: 1.5),
+                ),
+                child: Text(
+                  'PRICE GUIDE 2026',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.onPrimary,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
+        ],
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
+          Container(
+            color: t.panel,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Search field (TextField — keeps single TextFormField inside override panel)
                 TextField(
                   onChanged: _filterNdisItems,
-                  decoration: BauhausDesign.inputDecorationFor(context)
-                      .copyWith(
-                        labelText: 'Search by Item Number or Description',
-                        prefixIcon: const Icon(Icons.search),
-                      ),
+                  style: t.mono(size: 12, weight: FontWeight.w600),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: t.bg,
+                    hintText: 'SEARCH ITEM CODE OR DESCRIPTION...',
+                    hintStyle: t.mono(
+                      size: 11,
+                      weight: FontWeight.w600,
+                      color: t.muted,
+                      letterSpacing: 0.6,
+                    ),
+                    prefixIcon: Icon(Icons.search, color: t.muted, size: 20),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.line, width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.zero,
+                      borderSide: BorderSide(color: t.lime, width: 2),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: BauhausDesign.space2),
+                const SizedBox(height: 10),
+                // Category filter chips + item count
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        'Show legacy catalogue items',
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
-                            ),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < _categoryTabs.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 6),
+                              _buildCategoryChip(_categoryTabs[i], t),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
-                    // Bauhaus switch: zero radius, 2px borders, hard shadow,
-                    // themed track/thumb — unlike Material's rounded `Switch`.
-                    BauhausSwitch(
-                      value: _showLegacyItems,
-                      onChanged: (value) {
-                        setState(() {
-                          _showLegacyItems = value;
-                          _applyFilters();
-                        });
-                      },
+                    const SizedBox(width: 8),
+                    Text(
+                      '${_filteredNdisItems.length} ITEMS',
+                      style: t
+                          .mono(
+                            size: 10,
+                            weight: FontWeight.w800,
+                            color: t.muted,
+                            letterSpacing: 0.6,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                     ),
                   ],
                 ),
-                const SizedBox(height: BauhausDesign.space2),
+                const SizedBox(height: 10),
+                // Price override active & caps notice banner
                 Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: TerminalTheme.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
+                    color: t.primaryContainer,
                     border: Border.all(
-                      color: TerminalTheme.primary.withValues(alpha: 0.2),
+                      color: overrideCount > 0 ? t.orange : t.lime,
+                      width: 1.5,
                     ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            color: t.orange,
+                            child: Text(
+                              '\$',
+                              style: t.mono(
+                                size: 13,
+                                weight: FontWeight.w800,
+                                color: terminalInkOn(t.orange),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              overrideCount > 0
+                                  ? 'PRICE OVERRIDE ACTIVE ($overrideCount)'
+                                  : 'PRICE OVERRIDE READY',
+                              style: t.display(
+                                size: 13,
+                                weight: FontWeight.w800,
+                                color: t.onPrimaryContainer,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                          if (_isLoadingCustomPrices) ...[
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  t.onPrimaryContainer,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'SYNC',
+                              style: t.mono(
+                                size: 9,
+                                weight: FontWeight.w800,
+                                color: t.onPrimaryContainer,
+                              ),
+                            ),
+                          ] else
+                            Text(
+                              _hasClientScope ? 'CLIENT + ORG' : 'ORG SCOPE',
+                              style: t.mono(
+                                size: 10,
+                                weight: FontWeight.w800,
+                                color: t.onPrimaryContainer,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.pricingCapsNotice,
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w600,
+                          color: t.onPrimaryContainer.withValues(alpha: 0.88),
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                // Legacy toggle row
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 1),
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: TerminalTheme.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: BauhausDesign.space3),
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context)!.pricingCapsNotice,
-                          style: TerminalTheme.textTheme(context).labelSmall
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ),
-                      if (_isLoadingCustomPrices) ...[
-                        const SizedBox(width: BauhausDesign.space3),
-                        SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              TerminalTheme.primary,
-                            ),
+                          'SHOW LEGACY CATALOGUE ITEMS',
+                          style: t.mono(
+                            size: 10,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                            letterSpacing: 0.6,
                           ),
                         ),
-                        const SizedBox(width: BauhausDesign.space2),
-                        Text(
-                          'Loading...',
-                          style: TerminalTheme.textTheme(
-                            context,
-                          ).labelSmall?.copyWith(color: TerminalTheme.primary),
-                        ),
-                      ],
+                      ),
+                      BauhausSwitch(
+                        value: _showLegacyItems,
+                        onChanged: (value) {
+                          setState(() {
+                            _showLegacyItems = value;
+                            _applyFilters();
+                          });
+                        },
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+          Divider(color: t.line, height: 2, thickness: 2),
           _isLoading
-              ? const Expanded(
-                  child: Center(child: CircularProgressIndicator()),
+              ? Expanded(
+                  child: Center(
+                    child: CircularProgressIndicator(color: t.lime),
+                  ),
                 )
               : Expanded(
-                  child: _filteredNdisItems.isEmpty && _searchQuery.isNotEmpty
+                  child: _filteredNdisItems.isEmpty
                       ? Center(
-                          child: Text(
-                            AppLocalizations.of(context)!.noMatchingNdisItems,
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: TerminalPanel(
+                              borderColor: t.line,
+                              stripeColor: t.orange,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.search_off,
+                                    color: t.orange,
+                                    size: 28,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    l10n.noMatchingNdisItems.toUpperCase(),
+                                    textAlign: TextAlign.center,
+                                    style: t.mono(
+                                      size: 12,
+                                      weight: FontWeight.w700,
+                                      color: t.text,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         )
                       : ListView.builder(
                           controller: _listScrollController,
                           cacheExtent: 1200,
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
                           itemCount: _filteredNdisItems.length,
                           itemBuilder: (context, index) {
                             final item = _filteredNdisItems[index];
@@ -956,8 +1126,40 @@ class _EnhancedNdisItemSelectionViewState
     );
   }
 
-  /// Legacy catalogue badge with the item's expiry date.
+  Widget _buildCategoryChip(String label, TerminalThemeContext t) {
+    final selected = _selectedCategory == label;
+    final bg = selected ? t.lime : t.card;
+    final fg = selected ? t.onPrimary : t.muted;
+    final border = selected ? t.lime : t.line;
+    return InkWell(
+      onTap: () {
+        if (_selectedCategory == label) return;
+        setState(() {
+          _selectedCategory = label;
+          _applyFilters();
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border.all(color: border, width: 1.5),
+        ),
+        child: Text(
+          label,
+          style: t.mono(
+            size: 10,
+            weight: FontWeight.w800,
+            color: fg,
+            letterSpacing: 0.7,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildLegacyBadge(NDISItem item) {
+    final t = TerminalTheme.forContext(context);
     final end = item.endDate;
     final expired =
         end != null &&
@@ -967,183 +1169,259 @@ class _EnhancedNdisItemSelectionViewState
         ? 'NO EXPIRY SET'
         : '${end.day.toString().padLeft(2, '0')}/'
               '${end.month.toString().padLeft(2, '0')}/${end.year}';
+    final badgeColor = expired ? t.error : t.orange;
     return Semantics(
       label: expired
           ? 'Legacy item, expired $dateText'
           : 'Legacy item, expires $dateText',
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space2,
-          vertical: BauhausDesign.space1,
-        ),
-        decoration: BoxDecoration(
-          color: expired ? TerminalTheme.error : TerminalTheme.warning,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.5,
-          ),
-        ),
-        child: Text(
-          expired ? 'LEGACY — EXPIRED $dateText' : 'LEGACY — EXPIRES $dateText',
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: expired
-                ? Theme.of(context).colorScheme.surface
-                : Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
-            fontSize: 10,
-          ),
-        ),
+      child: TerminalStatusChip(
+        label: expired
+            ? 'LEGACY — EXPIRED $dateText'
+            : 'LEGACY — EXPIRES $dateText',
+        color: badgeColor,
+        filled: true,
+        fontSize: 9,
       ),
     );
   }
 
   Widget _buildNdisItemCard(NDISItem item) {
+    final t = TerminalTheme.forContext(context);
     final currentPrice = _getCurrentPrice(item);
     final cappedPrice = _getCappedPrice(item);
     final exceedsCap = cappedPrice != null && currentPrice != cappedPrice;
     final pricingSource = _getPricingSource(item);
     final showOverride = _showPriceOverride[item.itemNumber] ?? false;
 
-    return BauhausCard(
-      margin: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space4,
-        vertical: BauhausDesign.space2,
+    final entry = _pricingData[item.itemNumber];
+    final hasClientOverride = entry?['clientCustomPricing'] != null;
+    final hasOrgOverride = entry?['orgCustomPricing'] != null;
+    final categoryTag = _categoryTagFor(item);
+
+    final String rightBadgeLabel;
+    final Color rightBadgeColor;
+    if (hasClientOverride) {
+      rightBadgeLabel = 'CLIENT OVERRIDE';
+      rightBadgeColor = t.orange;
+    } else if (hasOrgOverride) {
+      rightBadgeLabel = 'ORG OVERRIDE';
+      rightBadgeColor = t.orange;
+    } else if (categoryTag == 'SIL') {
+      rightBadgeLabel = 'SIL';
+      rightBadgeColor = t.muted;
+    } else {
+      rightBadgeLabel = categoryTag;
+      rightBadgeColor = t.cobalt;
+    }
+
+    final unitLabel = item.unit.trim().isEmpty ? 'HR' : item.unit.toUpperCase();
+    final capDisplay = cappedPrice == null
+        ? 'N/A'
+        : '\$${cappedPrice.toStringAsFixed(2)} / $unitLabel';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(
+          color: showOverride ? t.orange : t.line,
+          width: showOverride ? 1.5 : 1,
+        ),
       ),
-      padding: EdgeInsets.zero,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Material(
             color: Colors.transparent,
             child: InkWell(
               onTap: () => _selectItem(item),
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
               child: Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                child: Row(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.itemName,
-                            style: TerminalTheme.textTheme(
-                              context,
-                            ).bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: BauhausDesign.space1),
-                          Text(
-                            item.itemNumber,
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                          if (item.isLegacy) ...[
-                            const SizedBox(height: BauhausDesign.space1),
-                            _buildLegacyBadge(item),
-                          ],
-                          const SizedBox(height: BauhausDesign.space2),
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: BauhausDesign.space2,
-                                  vertical: BauhausDesign.space1,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: exceedsCap
-                                      ? TerminalTheme.warning.withValues(
-                                          alpha: 0.1,
-                                        )
-                                      : TerminalTheme.success.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                  borderRadius: BorderRadius.circular(
-                                    BauhausDesign.radiusPill,
-                                  ),
-                                ),
-                                child: Text(
-                                  '\$${currentPrice.toStringAsFixed(2)}/hr',
-                                  style: TerminalTheme.textTheme(context)
-                                      .labelSmall
-                                      ?.copyWith(
-                                        color: exceedsCap
-                                            ? TerminalTheme.warning
-                                            : TerminalTheme.success,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                ),
-                              ),
-                              const SizedBox(width: BauhausDesign.space2),
-                              Text(
-                                pricingSource,
-                                style: TerminalTheme.textTheme(context)
-                                    .labelSmall
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                      fontSize: 10,
-                                    ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: BauhausDesign.space1),
-                          Text(
-                            _formatRegionalCaps(item),
-                            style: TerminalTheme.textTheme(context)
-                                .labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                  fontSize: 10,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        IconButton(
-                          icon: Icon(
-                            showOverride
-                                ? Icons.expand_less
-                                : Icons.attach_money,
-                            color: showOverride
-                                ? TerminalTheme.primary
-                                : Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                          ),
-                          onPressed: () =>
-                              _togglePriceOverride(item.itemNumber),
-                          tooltip: 'Set custom price',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          style: IconButton.styleFrom(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        Expanded(
+                          child: Text(
+                            item.itemNumber,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.mono(
+                              size: 11,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                              letterSpacing: 0.4,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: BauhausDesign.space4),
-                        IconButton(
-                          icon: Icon(
-                            Icons.arrow_forward_ios,
-                            size: 16,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+                        const SizedBox(width: 8),
+                        TerminalStatusChip(
+                          label: rightBadgeLabel,
+                          color: rightBadgeColor,
+                          filled:
+                              hasClientOverride ||
+                              hasOrgOverride ||
+                              categoryTag == 'CORE' ||
+                              categoryTag == 'CAPACITY',
+                          fontSize: 9.5,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
                           ),
-                          onPressed: () => _selectItem(item),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          style: IconButton.styleFrom(
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      item.itemName,
+                      style: t.display(
+                        size: 14,
+                        weight: FontWeight.w700,
+                        color: t.text,
+                        height: 1.25,
+                      ),
+                    ),
+                    if (item.isLegacy) ...[
+                      const SizedBox(height: 6),
+                      _buildLegacyBadge(item),
+                    ],
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: (exceedsCap ? t.orange : t.lime).withValues(
+                              alpha: t.isLight ? 0.14 : 0.16,
+                            ),
+                            border: Border.all(
+                              color: exceedsCap ? t.orange : t.lime,
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            '\$${currentPrice.toStringAsFixed(2)}/hr',
+                            style: t
+                                .mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w800,
+                                  color: exceedsCap ? t.orange : t.lime,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            pricingSource,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.mono(
+                              size: 10,
+                              weight: FontWeight.w600,
+                              color: t.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _formatRegionalCaps(item),
+                      style: t
+                          .mono(
+                            size: 9.5,
+                            weight: FontWeight.w500,
+                            color: t.muted,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                    ),
+                    const SizedBox(height: 10),
+                    Divider(color: t.line, height: 1, thickness: 1),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'CAP: $capDisplay',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t
+                                .mono(
+                                  size: 11,
+                                  weight: FontWeight.w800,
+                                  color: t.lime,
+                                  letterSpacing: 0.4,
+                                )
+                                .copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 36,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: showOverride ? t.orange : t.bg,
+                            border: Border.all(
+                              color: showOverride ? t.orange : t.line,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: IconButton(
+                            icon: Icon(
+                              showOverride
+                                  ? Icons.expand_less
+                                  : Icons.attach_money,
+                              size: 18,
+                              color: showOverride
+                                  ? terminalInkOn(t.orange)
+                                  : t.text,
+                            ),
+                            onPressed: () =>
+                                _togglePriceOverride(item.itemNumber),
+                            tooltip: 'Set custom price',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        InkWell(
+                          onTap: () => _selectItem(item),
+                          child: Container(
+                            height: 32,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: hasClientOverride ? t.lime : t.bg,
+                              border: Border.all(
+                                color: hasClientOverride ? t.lime : t.line,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              'SELECT',
+                              style: t.mono(
+                                size: 10.5,
+                                weight: FontWeight.w800,
+                                color: hasClientOverride ? t.onPrimary : t.text,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -1160,6 +1438,8 @@ class _EnhancedNdisItemSelectionViewState
   }
 
   Widget _buildPriceOverrideSection(NDISItem item) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final draft = _draftFor(item.itemNumber);
     final cappedPrice = _getCappedPrice(item, region: draft.region);
     final currentPrice = _getCurrentPrice(item);
@@ -1169,25 +1449,9 @@ class _EnhancedNdisItemSelectionViewState
     final hasClientScope = _hasClientScope;
     final isClientScopeSelected = _isClientScopeSelected(item.itemNumber);
     final scopeLabel = isClientScopeSelected ? 'CLIENT-SPECIFIC' : 'ORG-WIDE';
-    final scopeColor = isClientScopeSelected
-        ? TerminalTheme.secondary
-        : TerminalTheme.warning;
-    final scopeTextColor = isClientScopeSelected
-        ? Theme.of(context).colorScheme.surface
-        : Theme.of(context).colorScheme.onSurface;
-    // Enabled state uses the primary yellow with a luminance-picked glyph so
-    // the active row reads clearly in both themes. `onSurface` inverted to a
-    // near-white block in dark mode, and `surface` text then vanished on the
-    // light-theme plane.
-    final toggleBackground = isCustomEnabled
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.surface;
-    final toggleTextColor = isCustomEnabled
-        ? BauhausDesign.readableOnColor(Theme.of(context).colorScheme.primary)
-        : Theme.of(context).colorScheme.onSurface;
-    final toggleIconColor = isCustomEnabled
-        ? BauhausDesign.readableOnColor(Theme.of(context).colorScheme.primary)
-        : Theme.of(context).colorScheme.onSurfaceVariant;
+    final scopeColor = isClientScopeSelected ? t.cobalt : t.orange;
+    final toggleBackground = isCustomEnabled ? t.lime : t.bg;
+    final toggleInk = isCustomEnabled ? t.onPrimary : t.text;
     final orgSavedPrice = _getSavedCustomPriceForScope(
       item.itemNumber,
       scope: _scopeOrganization,
@@ -1198,128 +1462,113 @@ class _EnhancedNdisItemSelectionViewState
     );
 
     return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.outline,
-            width: 2,
-          ),
-        ),
+        color: t.panel,
+        border: Border(top: BorderSide(color: t.orange, width: 2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space2,
-                  vertical: BauhausDesign.space1,
-                ),
-                decoration: BoxDecoration(
-                  color: scopeColor,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 2,
-                  ),
-                ),
-                child: Text(
-                  scopeLabel,
-                  style: TerminalTheme.neoMonoStyle(
-                    context,
-                    fontSize: 11,
-                    color: scopeTextColor,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                  ),
-                ),
+              TerminalStatusChip(
+                label: scopeLabel,
+                color: scopeColor,
+                filled: true,
+                fontSize: 10,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               ),
-              const SizedBox(width: BauhausDesign.space2),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'CUSTOM PRICE OVERRIDE',
-                  style: TerminalTheme.neoMonoStyle(
-                    context,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                    letterSpacing: 0.9,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space3),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space2),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    ),
+                    color: t.bg,
+                    border: Border.all(color: t.line, width: 1.5),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'CAP RATE',
-                        style: TerminalTheme.neoMonoStyle(
-                          context,
-                          fontSize: 10,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
                           letterSpacing: 0.8,
                         ),
                       ),
-                      const SizedBox(height: BauhausDesign.space1),
+                      const SizedBox(height: 4),
                       Text(
                         cappedPrice == null
-                            ? AppLocalizations.of(context)!.naLabel
+                            ? l10n.naLabel
                             : '\$${cappedPrice.toStringAsFixed(2)}/hr',
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              color: TerminalTheme.primary,
-                              fontWeight: FontWeight.w700,
+                        style: t
+                            .mono(
+                              size: 13,
+                              weight: FontWeight.w800,
+                              color: t.lime,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: BauhausDesign.space2),
+              const SizedBox(width: 8),
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space2),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 2,
-                    ),
+                    color: t.bg,
+                    border: Border.all(color: t.line, width: 1.5),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'CURRENT',
-                        style: TerminalTheme.neoMonoStyle(
-                          context,
-                          fontSize: 10,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
                           letterSpacing: 0.8,
                         ),
                       ),
-                      const SizedBox(height: BauhausDesign.space1),
+                      const SizedBox(height: 4),
                       Text(
                         '\$${currentPrice.toStringAsFixed(2)}/hr',
-                        style: TerminalTheme.textTheme(context).labelLarge
-                            ?.copyWith(
-                              color: TerminalTheme.secondary,
-                              fontWeight: FontWeight.w700,
+                        style: t
+                            .mono(
+                              size: 13,
+                              weight: FontWeight.w800,
+                              color: t.cobalt,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                       ),
                     ],
@@ -1329,7 +1578,7 @@ class _EnhancedNdisItemSelectionViewState
             ],
           ),
           if (hasClientScope) ...[
-            const SizedBox(height: BauhausDesign.space3),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -1344,7 +1593,7 @@ class _EnhancedNdisItemSelectionViewState
                     ),
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space2),
+                const SizedBox(width: 8),
                 Expanded(
                   child: _buildScopeButton(
                     label: 'CLIENT PRICE',
@@ -1359,28 +1608,28 @@ class _EnhancedNdisItemSelectionViewState
                 ),
               ],
             ),
-            const SizedBox(height: BauhausDesign.space2),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
                   child: _buildSavedPriceTile(
                     label: 'ORG SAVED',
                     price: orgSavedPrice,
-                    accent: TerminalTheme.warning,
+                    accent: t.orange,
                   ),
                 ),
-                const SizedBox(width: BauhausDesign.space2),
+                const SizedBox(width: 8),
                 Expanded(
                   child: _buildSavedPriceTile(
                     label: 'CLIENT SAVED',
                     price: clientSavedPrice,
-                    accent: TerminalTheme.secondary,
+                    accent: t.cobalt,
                   ),
                 ),
               ],
             ),
           ],
-          const SizedBox(height: BauhausDesign.space3),
+          const SizedBox(height: 10),
           Material(
             color: Colors.transparent,
             child: InkWell(
@@ -1398,12 +1647,12 @@ class _EnhancedNdisItemSelectionViewState
                     },
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(BauhausDesign.space3),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: toggleBackground,
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 2,
+                    color: isCustomEnabled ? t.lime : t.line,
+                    width: 1.5,
                   ),
                 ),
                 child: Row(
@@ -1412,17 +1661,18 @@ class _EnhancedNdisItemSelectionViewState
                       isCustomEnabled
                           ? Icons.check_box
                           : Icons.check_box_outline_blank,
-                      color: toggleIconColor,
+                      color: toggleInk,
+                      size: 20,
                     ),
-                    const SizedBox(width: BauhausDesign.space2),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Enable custom price for this support item',
-                        style: TerminalTheme.textTheme(context).bodyMedium
-                            ?.copyWith(
-                              color: toggleTextColor,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: toggleInk,
+                        ),
                       ),
                     ),
                   ],
@@ -1431,9 +1681,9 @@ class _EnhancedNdisItemSelectionViewState
             ),
           ),
           if (isCustomEnabled) ...[
-            const SizedBox(height: BauhausDesign.space3),
+            const SizedBox(height: 10),
             _buildRegionPicker(item),
-            const SizedBox(height: BauhausDesign.space3),
+            const SizedBox(height: 10),
             TextFormField(
               controller: controller,
               enabled: !isSaving,
@@ -1444,309 +1694,102 @@ class _EnhancedNdisItemSelectionViewState
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
               ],
-              decoration: BauhausDesign.inputDecorationFor(context).copyWith(
+              style: t
+                  .mono(size: 14, weight: FontWeight.w800, color: t.text)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              decoration: InputDecoration(
                 labelText: 'Custom Price (\$/hour)',
                 errorText: cappedPrice == null
-                    ? AppLocalizations.of(context)!.pricingCapUnavailable
+                    ? l10n.pricingCapUnavailable
                     : !draft.validFor(item, _priceCaps(item))
-                    ? AppLocalizations.of(context)!.priceExceedsCap
+                    ? l10n.priceExceedsCap
                     : null,
                 helperText: isClientScopeSelected
                     ? 'This will override pricing only for this client.'
                     : 'This will apply across the organization.',
-                prefixIcon: const Icon(Icons.attach_money),
+                prefixIcon: Icon(Icons.attach_money, color: t.orange),
                 filled: true,
-                fillColor: Theme.of(context).colorScheme.surface,
-                labelStyle: TerminalTheme.textTheme(context).bodyMedium
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                floatingLabelStyle: TerminalTheme.textTheme(context)
-                    .bodyMedium
-                    ?.copyWith(
-                      color: TerminalTheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                hintStyle: TerminalTheme.textTheme(context).bodyMedium
-                    ?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.96),
-                    ),
-                helperStyle: TerminalTheme.textTheme(context).labelMedium
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w500,
-                    ),
-                prefixIconColor: Theme.of(context).colorScheme.onSurface,
-              ),
-              style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space2),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(BauhausDesign.space2),
-              decoration: BoxDecoration(
-                color: TerminalTheme.warning.withValues(alpha: 0.12),
-                border: Border.all(color: TerminalTheme.warning, width: 2),
-              ),
-              child: Text(
-                isClientScopeSelected
-                    ? 'Saved as CLIENT-SPECIFIC pricing for this organization.'
-                    : 'Saved as ORGANIZATION-WIDE pricing.',
-                style: TerminalTheme.textTheme(context).labelMedium
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
+                fillColor: t.bg,
+                labelStyle: t.mono(
+                  size: 11,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                ),
+                floatingLabelStyle: t.mono(
+                  size: 11,
+                  weight: FontWeight.w800,
+                  color: t.lime,
+                ),
+                helperStyle: t.mono(
+                  size: 10,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                ),
+                errorStyle: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.error,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.line, width: 1.5),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.line, width: 1.5),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.lime, width: 2),
+                ),
               ),
             ),
-            const SizedBox(height: BauhausDesign.space3),
+            const SizedBox(height: 8),
+            TerminalNoticeBanner(
+              isError: false,
+              label: isClientScopeSelected ? 'CLIENT' : 'ORG',
+              message: isClientScopeSelected
+                  ? 'Saved as CLIENT-SPECIFIC pricing for this organization.'
+                  : 'Saved as ORGANIZATION-WIDE pricing.',
+            ),
+            const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: isSaving || !draft.validFor(item, _priceCaps(item))
                     ? null
-                    : () async {
-                        final price = _toPositiveDouble(controller?.text);
-                        if (price == null || price <= 0) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.pleaseEnterValidPrice,
-                              ),
-                            ),
-                          );
-                          return;
-                        }
-
-                        if (cappedPrice == null || price > cappedPrice) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Price cannot exceed the max capped price',
-                              ),
-                            ),
-                          );
-                          return;
-                        }
-                        final savingScope = _getSelectedScope(item.itemNumber);
-                        final selectedRegion = draft.region;
-
-                        setState(() {
-                          _isSavingCustomPrice[item.itemNumber] = true;
-                        });
-
-                        try {
-                          await _sharedPrefs.init();
-                          final userEmail = _sharedPrefs.getString('userEmail');
-                          final orgId = await _resolveOrganizationId();
-
-                          if (orgId == null ||
-                              orgId.trim().isEmpty ||
-                              userEmail == null ||
-                              userEmail.trim().isEmpty) {
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Missing organization ID or user email',
-                                  ),
-                                ),
-                              );
-                            }
-                            return;
-                          }
-
-                          final targetClient = isClientScopeSelected
-                              ? widget.clientId!.trim()
-                              : null;
-                          final lookup = await _apiMethod.getPricingLookup(
-                            orgId,
-                            item.itemNumber,
-                            clientId: targetClient,
-                          );
-                          if (lookup == null) {
-                            throw StateError('Pricing lookup unavailable');
-                          }
-                          final existing = scopedPricing(
-                            lookup,
-                            clientId: targetClient,
-                          );
-                          final pricingId = existing?['_id']?.toString();
-                          final region = draft.regionTouched || existing == null
-                              ? selectedRegion.name
-                              : existing['region']?.toString();
-                          final Map<String, dynamic> result;
-                          if (pricingId != null && pricingId.isNotEmpty) {
-                            result = await _apiMethod.updateCustomPricing(
-                              pricingId: pricingId,
-                              price: price,
-                              userEmail: userEmail.trim(),
-                              supportItemName: item.itemName,
-                              clientSpecific: isClientScopeSelected,
-                              clientId: targetClient,
-                              region: region,
-                            );
-                          } else if (isClientScopeSelected && hasClientScope) {
-                            result = await _apiMethod.saveClientCustomPricing(
-                              orgId,
-                              widget.clientId!.trim(),
-                              item.itemNumber,
-                              price,
-                              'fixed',
-                              userEmail.trim(),
-                              supportItemName: item.itemName,
-                              region: region,
-                            );
-                          } else {
-                            result = await _apiMethod.saveAsCustomPricing(
-                              orgId,
-                              item.itemNumber,
-                              price,
-                              'fixed',
-                              userEmail.trim(),
-                              supportItemName: item.itemName,
-                              region: region,
-                            );
-                          }
-
-                          if (result['success'] == true) {
-                            final confirmed = scopedPricing(
-                              await _apiMethod.getPricingLookup(
-                                orgId,
-                                item.itemNumber,
-                                clientId: targetClient,
-                              ),
-                              clientId: targetClient,
-                            );
-                            if (confirmed == null ||
-                                confirmed['_id'] == null ||
-                                confirmed['region'] != region ||
-                                (_toPositiveDouble(confirmed['price'])! - price)
-                                        .abs() >
-                                    0.001) {
-                              throw StateError(
-                                'Pricing persistence confirmation failed',
-                              );
-                            }
-                            if (mounted) {
-                              setState(() {
-                                final customPricingData = {
-                                  'price': price,
-                                  'customPrice': price,
-                                  'fixedPrice': price,
-                                  'clientSpecific': isClientScopeSelected,
-                                  'clientId': isClientScopeSelected
-                                      ? widget.clientId?.trim()
-                                      : null,
-                                  'source': isClientScopeSelected
-                                      ? 'Client Custom Price'
-                                      : 'Organization Custom Price',
-                                  'updatedAt': DateTime.now().toIso8601String(),
-                                  'region': ?region,
-                                };
-                                final existingEntry =
-                                    _pricingData[item.itemNumber] ??
-                                    <String, dynamic>{};
-                                final existingClientCustom =
-                                    existingEntry['clientCustomPricing']
-                                        as Map<String, dynamic>?;
-                                final existingOrgCustom =
-                                    existingEntry['orgCustomPricing']
-                                        as Map<String, dynamic>?;
-                                final updatedClientCustom =
-                                    isClientScopeSelected
-                                    ? customPricingData
-                                    : existingClientCustom;
-                                final updatedOrgCustom = isClientScopeSelected
-                                    ? existingOrgCustom
-                                    : customPricingData;
-                                final scopedCustom =
-                                    _resolveScopedCustomPricingForItem(
-                                      item.itemNumber,
-                                      clientCustomPricing: updatedClientCustom,
-                                      orgCustomPricing: updatedOrgCustom,
-                                      fallbackCustomPricing: customPricingData,
-                                    );
-
-                                _pricingData[item.itemNumber] = {
-                                  ...existingEntry,
-                                  'clientCustomPricing': updatedClientCustom,
-                                  'orgCustomPricing': updatedOrgCustom,
-                                  'customPricing': scopedCustom,
-                                };
-                                _showPriceOverride[item.itemNumber] = false;
-                                _isCustomPriceEnabled[item.itemNumber] = true;
-                                _pricingDrafts[item.itemNumber]?.clear();
-                              });
-                            }
-
-                            await _refreshPricingForItem(item.itemNumber);
-
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    isClientScopeSelected
-                                        ? 'Client-specific custom price saved'
-                                        : 'Organization custom price saved',
-                                  ),
-                                ),
-                              );
-                            }
-                          } else {
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Failed to save custom price: ${result['message']}',
-                                  ),
-                                ),
-                              );
-                            }
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Error saving custom price: $e'),
-                              ),
-                            );
-                          }
-                        } finally {
-                          if (mounted) {
-                            setState(() {
-                              _isSavingCustomPrice[item.itemNumber] = false;
-                            });
-                          }
-                        }
-                      },
+                    : () => _saveCustomPrice(
+                        item: item,
+                        draft: draft,
+                        controller: controller,
+                        cappedPrice: cappedPrice,
+                        isClientScopeSelected: isClientScopeSelected,
+                        hasClientScope: hasClientScope,
+                      ),
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
-                  backgroundColor: TerminalTheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  backgroundColor: t.lime,
+                  foregroundColor: t.onPrimary,
+                  disabledBackgroundColor: t.card,
+                  disabledForegroundColor: t.muted,
                   shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: BauhausDesign.space3,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
                   ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                   side: BorderSide(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 2,
+                    color: (isSaving || !draft.validFor(item, _priceCaps(item)))
+                        ? t.line
+                        : t.lime,
+                    width: 1.5,
                   ),
                 ),
                 child: isSaving
                     ? SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 18,
+                        height: 18,
                         child: CircularProgressIndicator(
-                          color: Theme.of(context).colorScheme.onPrimary,
+                          color: t.onPrimary,
                           strokeWidth: 2,
                         ),
                       )
@@ -1754,10 +1797,15 @@ class _EnhancedNdisItemSelectionViewState
                         isClientScopeSelected
                             ? 'SAVE CLIENT PRICE'
                             : 'SAVE ORG PRICE',
-                        style: TerminalTheme.neoMonoStyle(context).copyWith(
-                          color: Theme.of(context).colorScheme.onPrimary,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
+                        style: t.mono(
+                          size: 12,
+                          weight: FontWeight.w800,
+                          color:
+                              (isSaving ||
+                                  !draft.validFor(item, _priceCaps(item)))
+                              ? t.muted
+                              : t.onPrimary,
+                          letterSpacing: 0.9,
                         ),
                       ),
               ),
@@ -1768,44 +1816,240 @@ class _EnhancedNdisItemSelectionViewState
     );
   }
 
+  Future<void> _saveCustomPrice({
+    required NDISItem item,
+    required PricingDraft draft,
+    required TextEditingController? controller,
+    required double? cappedPrice,
+    required bool isClientScopeSelected,
+    required bool hasClientScope,
+  }) async {
+    final price = _toPositiveDouble(controller?.text);
+    if (price == null || price <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.pleaseEnterValidPrice),
+        ),
+      );
+      return;
+    }
+
+    if (cappedPrice == null || price > cappedPrice) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Price cannot exceed the max capped price'),
+        ),
+      );
+      return;
+    }
+
+    final selectedRegion = draft.region;
+    setState(() {
+      _isSavingCustomPrice[item.itemNumber] = true;
+    });
+
+    try {
+      await _sharedPrefs.init();
+      final userEmail = _sharedPrefs.getString('userEmail');
+      final orgId = await _resolveOrganizationId();
+
+      if (orgId == null ||
+          orgId.trim().isEmpty ||
+          userEmail == null ||
+          userEmail.trim().isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Missing organization ID or user email'),
+            ),
+          );
+        }
+        return;
+      }
+
+      final targetClient = isClientScopeSelected
+          ? widget.clientId!.trim()
+          : null;
+      final lookup = await _apiMethod.getPricingLookup(
+        orgId,
+        item.itemNumber,
+        clientId: targetClient,
+      );
+      if (lookup == null) {
+        throw StateError('Pricing lookup unavailable');
+      }
+      final existing = scopedPricing(lookup, clientId: targetClient);
+      final pricingId = existing?['_id']?.toString();
+      final region = draft.regionTouched || existing == null
+          ? selectedRegion.name
+          : existing['region']?.toString();
+      final Map<String, dynamic> result;
+      if (pricingId != null && pricingId.isNotEmpty) {
+        result = await _apiMethod.updateCustomPricing(
+          pricingId: pricingId,
+          price: price,
+          userEmail: userEmail.trim(),
+          supportItemName: item.itemName,
+          clientSpecific: isClientScopeSelected,
+          clientId: targetClient,
+          region: region,
+        );
+      } else if (isClientScopeSelected && hasClientScope) {
+        result = await _apiMethod.saveClientCustomPricing(
+          orgId,
+          widget.clientId!.trim(),
+          item.itemNumber,
+          price,
+          'fixed',
+          userEmail.trim(),
+          supportItemName: item.itemName,
+          region: region,
+        );
+      } else {
+        result = await _apiMethod.saveAsCustomPricing(
+          orgId,
+          item.itemNumber,
+          price,
+          'fixed',
+          userEmail.trim(),
+          supportItemName: item.itemName,
+          region: region,
+        );
+      }
+
+      if (result['success'] == true) {
+        final confirmed = scopedPricing(
+          await _apiMethod.getPricingLookup(
+            orgId,
+            item.itemNumber,
+            clientId: targetClient,
+          ),
+          clientId: targetClient,
+        );
+        if (confirmed == null ||
+            confirmed['_id'] == null ||
+            confirmed['region'] != region ||
+            (_toPositiveDouble(confirmed['price'])! - price).abs() > 0.001) {
+          throw StateError('Pricing persistence confirmation failed');
+        }
+        if (mounted) {
+          setState(() {
+            final customPricingData = {
+              'price': price,
+              'customPrice': price,
+              'fixedPrice': price,
+              'clientSpecific': isClientScopeSelected,
+              'clientId': isClientScopeSelected
+                  ? widget.clientId?.trim()
+                  : null,
+              'source': isClientScopeSelected
+                  ? 'Client Custom Price'
+                  : 'Organization Custom Price',
+              'updatedAt': DateTime.now().toIso8601String(),
+              'region': ?region,
+            };
+            final existingEntry =
+                _pricingData[item.itemNumber] ?? <String, dynamic>{};
+            final existingClientCustom =
+                existingEntry['clientCustomPricing'] as Map<String, dynamic>?;
+            final existingOrgCustom =
+                existingEntry['orgCustomPricing'] as Map<String, dynamic>?;
+            final updatedClientCustom = isClientScopeSelected
+                ? customPricingData
+                : existingClientCustom;
+            final updatedOrgCustom = isClientScopeSelected
+                ? existingOrgCustom
+                : customPricingData;
+            final scopedCustom = _resolveScopedCustomPricingForItem(
+              item.itemNumber,
+              clientCustomPricing: updatedClientCustom,
+              orgCustomPricing: updatedOrgCustom,
+              fallbackCustomPricing: customPricingData,
+            );
+
+            _pricingData[item.itemNumber] = {
+              ...existingEntry,
+              'clientCustomPricing': updatedClientCustom,
+              'orgCustomPricing': updatedOrgCustom,
+              'customPricing': scopedCustom,
+            };
+            _showPriceOverride[item.itemNumber] = false;
+            _isCustomPriceEnabled[item.itemNumber] = true;
+            _pricingDrafts[item.itemNumber]?.clear();
+          });
+        }
+
+        await _refreshPricingForItem(item.itemNumber);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                isClientScopeSelected
+                    ? 'Client-specific custom price saved'
+                    : 'Organization custom price saved',
+              ),
+            ),
+          );
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Failed to save custom price: ${result['message']}',
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving custom price: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSavingCustomPrice[item.itemNumber] = false;
+        });
+      }
+    }
+  }
+
   Widget _buildScopeButton({
     required String label,
     required String scope,
     required String selectedScope,
     required VoidCallback onTap,
   }) {
+    final t = TerminalTheme.forContext(context);
     final isSelected = scope == selectedScope;
-    final selectedColor = scope == _scopeClient
-        ? TerminalTheme.secondary
-        : TerminalTheme.warning;
-    final backgroundColor = isSelected
-        ? selectedColor
-        : Theme.of(context).colorScheme.surface;
-    final textColor = isSelected
-        ? (scope == _scopeClient
-              ? Theme.of(context).colorScheme.surface
-              : Theme.of(context).colorScheme.onSurface)
-        : Theme.of(context).colorScheme.onSurface;
+    final selectedColor = scope == _scopeClient ? t.cobalt : t.orange;
+    final backgroundColor = isSelected ? selectedColor : t.bg;
+    final textColor = isSelected ? terminalInkOn(selectedColor) : t.text;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          height: 46,
+          height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: backgroundColor,
             border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
+              color: isSelected ? selectedColor : t.line,
+              width: 1.5,
             ),
           ),
           child: Text(
             label,
-            style: TerminalTheme.neoMonoStyle(context).copyWith(
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w800,
               color: textColor,
-              fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
             ),
           ),
@@ -1819,35 +2063,31 @@ class _EnhancedNdisItemSelectionViewState
     required double? price,
     required Color accent,
   }) {
+    final t = TerminalTheme.forContext(context);
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space2,
-        vertical: BauhausDesign.space2,
-      ),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        border: Border.all(color: accent, width: 2),
+        color: accent.withValues(alpha: t.isLight ? 0.12 : 0.14),
+        border: Border.all(color: accent, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: TerminalTheme.neoMonoStyle(
-              context,
-              fontSize: 10,
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
+            style: t.mono(
+              size: 9.5,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.7,
             ),
           ),
-          const SizedBox(height: BauhausDesign.space1),
+          const SizedBox(height: 3),
           Text(
             price != null ? '\$${price.toStringAsFixed(2)}/hr' : 'Not set',
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
+            style: t
+                .mono(size: 12, weight: FontWeight.w800, color: t.text)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
         ],
       ),
@@ -1855,6 +2095,7 @@ class _EnhancedNdisItemSelectionViewState
   }
 
   Widget _buildRegionPicker(NDISItem item) {
+    final t = TerminalTheme.forContext(context);
     final draft = _draftFor(item.itemNumber);
     final l10n = AppLocalizations.of(context)!;
     return DropdownButtonFormField<PriceRegion>(
@@ -1863,25 +2104,39 @@ class _EnhancedNdisItemSelectionViewState
       ),
       initialValue: draft.region,
       isExpanded: true,
-      // The menu overlay and the selected/child text both need explicit themed
-      // colours, otherwise the popup renders on a light plane with light text.
-      dropdownColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-      style: TerminalTheme.textTheme(
-        context,
-      ).bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface),
-      iconEnabledColor: Theme.of(context).colorScheme.onSurface,
-      decoration: BauhausDesign.inputDecorationFor(
-        context,
-      ).copyWith(labelText: l10n.pricingRegionLabel),
+      dropdownColor: t.card,
+      style: t.mono(size: 12, weight: FontWeight.w700, color: t.text),
+      iconEnabledColor: t.text,
+      decoration: InputDecoration(
+        labelText: l10n.pricingRegionLabel,
+        filled: true,
+        fillColor: t.bg,
+        labelStyle: t.mono(size: 11, weight: FontWeight.w700, color: t.muted),
+        floatingLabelStyle: t.mono(
+          size: 11,
+          weight: FontWeight.w800,
+          color: t.lime,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: t.line, width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: t.line, width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: t.lime, width: 2),
+        ),
+      ),
       items: [
         for (final region in pricingRegions)
           DropdownMenuItem(
             value: region,
             child: Text(
               pricingRegionLabel(l10n, region),
-              style: TerminalTheme.textTheme(context).bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
+              style: t.mono(size: 12, weight: FontWeight.w700, color: t.text),
             ),
           ),
       ],

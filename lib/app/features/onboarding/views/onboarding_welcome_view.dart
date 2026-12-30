@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/button_widget.dart';
-import '../providers/onboarding_providers.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/routes/app_pages.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import '../models/onboarding_record.dart';
+import '../providers/onboarding_providers.dart';
 
 class OnboardingWelcomeView extends ConsumerStatefulWidget {
   const OnboardingWelcomeView({super.key});
@@ -17,6 +17,8 @@ class OnboardingWelcomeView extends ConsumerStatefulWidget {
 }
 
 class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
+  TerminalThemeContext get t => TerminalTheme.forContext(context);
+
   @override
   void initState() {
     super.initState();
@@ -28,61 +30,128 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final state = ref.watch(onboardingViewModelProvider);
+    final record = state.record;
+    final stepStates = _stepStates(record);
+    final completedCount = stepStates.where((done) => done).length;
+    final statusBadge = _statusMeta(record, completedCount);
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildHeaderCard(),
-                      const SizedBox(height: BauhausDesign.space3),
-                      _buildIllustrationCard(colorScheme),
-                      const SizedBox(height: BauhausDesign.space4),
-                      Text(
-                        'Add your payroll, tax, superannuation, and compliance details so your account can be approved and ready for work.',
-                        style: TerminalTheme.display(
-                          size: 14,
-                          weight: FontWeight.w600,
-                          height: 1.45,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: BauhausDesign.space4),
-                      const _WelcomePoint(
-                        asset: 'assets/icons/command_desk_3d/memo.png',
-                        title: 'One screen at a time',
-                        body:
-                            'Work through your profile in clear steps without jumping across tabs.',
-                      ),
-                      const SizedBox(height: BauhausDesign.space2),
-                      const _WelcomePoint(
-                        asset: 'assets/icons/command_desk_3d/scroll.png',
-                        title: 'Restart from the beginning',
-                        body:
-                            'If you leave mid-way, you will still see this welcome screen again before continuing.',
-                      ),
-                      const SizedBox(height: BauhausDesign.space2),
-                      const _WelcomePoint(
-                        asset: 'assets/icons/command_desk_3d/cloud.png',
-                        title: 'Submit everything in app',
-                        body:
-                            'Upload identity and training documents directly from your device.',
-                      ),
+    final steps = <_WelcomeStepSpec>[
+      _WelcomeStepSpec(
+        number: '01',
+        title: 'Personal Details',
+        subtitle: 'Home address & emergency contact',
+        asset: 'assets/icons/command_desk_3d/id-card.png',
+        accent: t.lime,
+        isCompleted: stepStates[0],
+      ),
+      _WelcomeStepSpec(
+        number: '02',
+        title: 'Bank Details',
+        subtitle: 'BSB, account number & salary disbursement',
+        asset: 'assets/icons/command_desk_3d/bank.png',
+        accent: t.cobalt,
+        isCompleted: stepStates[1],
+      ),
+      _WelcomeStepSpec(
+        number: '03',
+        title: 'Tax Details (TFN)',
+        subtitle: 'Tax File Number & tax scale declaration',
+        asset: 'assets/icons/command_desk_3d/receipt.png',
+        accent: t.orange,
+        isCompleted: stepStates[2],
+      ),
+      _WelcomeStepSpec(
+        number: '04',
+        title: 'Superannuation & Documents',
+        subtitle: 'Super fund USI/ABN, ID checks & certificates',
+        asset: 'assets/icons/command_desk_3d/shield.png',
+        accent: t.lime,
+        isCompleted: stepStates[3],
+      ),
+    ];
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: t.bg,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: TerminalTheme.primary,
+              child: SafeArea(
+                bottom: false,
+                child: _buildHeaderBar(context, colorScheme),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildIntroCard(),
+                    const SizedBox(height: 14),
+                    TerminalSectionBar(
+                      title: '01 // Activation Sequence',
+                      trailing: '4 MODULES',
+                      accent: t.lime,
+                    ),
+                    const SizedBox(height: 10),
+                    for (var i = 0; i < steps.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      _WelcomeStepCard(spec: steps[i]),
                     ],
-                  ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        TerminalStatusChip(
+                          label: '$completedCount / 4 COMPLETED',
+                          color: completedCount == 4 ? t.lime : t.text,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                        ),
+                        TerminalStatusChip(
+                          label: 'EST. 5 MIN',
+                          color: t.muted,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                        ),
+                        TerminalStatusChip(
+                          label: 'STATUS: ${statusBadge.label}',
+                          color: statusBadge.color,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TerminalNoticeBanner(
+                      isError: false,
+                      label: 'INFO',
+                      message:
+                          'Leaving mid-way returns you to this overview before continuing. Upload identity and training documents directly in-app.',
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: BauhausDesign.space3),
-              ButtonWidget(
-                buttonText: 'Start Onboarding',
+            ),
+            TerminalBottomActionBar(
+              child: TerminalActionButton(
+                label: 'Start Onboarding',
+                uppercase: false,
+                icon: Icons.arrow_forward,
+                height: 50,
                 onPressed: () {
                   Navigator.pushReplacementNamed(
                     context,
@@ -91,56 +160,60 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
                   );
                 },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  /// Hazard-yellow banner card: the onboarding identity in ink on the bold
-  /// Bauhaus plane, with a 3D ID-card icon.
-  Widget _buildHeaderCard() {
+  /// Sharp acid-lime top header bar carrying the onboarding identity.
+  /// Keeps `EMPLOYEE ONBOARDING` directly inside a `Container` filled with
+  /// [TerminalTheme.primary] and mode-appropriate ink for full contrast.
+  Widget _buildHeaderBar(BuildContext context, ColorScheme colorScheme) {
+    final headerInk = t.isLight
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onPrimary;
+
     return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
+      height: kToolbarHeight + 2,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: TerminalTheme.primary,
-        border: Border.all(color: TerminalTheme.textDark, width: 2),
-        boxShadow: const [],
+        border: Border(bottom: BorderSide(color: t.line, width: 2)),
       ),
       child: Row(
         children: [
-          Image.asset(
-            'assets/icons/command_desk_3d/id-card.png',
-            width: 44,
-            height: 44,
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const SizedBox(width: 44, height: 44),
+          IconButton(
+            icon: Icon(Icons.arrow_back, color: headerInk, size: 22),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.maybePop(context),
           ),
-          const SizedBox(width: BauhausDesign.space3),
+          const SizedBox(width: 4),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'EMPLOYEE ONBOARDING',
-                  style: TerminalTheme.display(
-                    size: 20,
-                    weight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: TerminalTheme.textDark,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Complete your profile before your first shift',
-                  style: TerminalTheme.display(
-                    size: 13,
-                    weight: FontWeight.w700,
-                    color: TerminalTheme.textDark.withValues(alpha: 0.78),
-                  ),
-                ),
-              ],
+            child: Text(
+              'EMPLOYEE ONBOARDING',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.display(
+                size: 16,
+                weight: FontWeight.w800,
+                letterSpacing: 0.7,
+                color: headerInk,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(
+              'NDIS // 04',
+              style: t.mono(
+                size: 10,
+                weight: FontWeight.w700,
+                letterSpacing: 0.7,
+                color: headerInk.withValues(alpha: 0.78),
+              ),
             ),
           ),
         ],
@@ -148,76 +221,189 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
     );
   }
 
-  Widget _buildIllustrationCard(ColorScheme colorScheme) {
-    return Container(
-      height: 220,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-        boxShadow: const [],
-      ),
-      child: SvgPicture.asset(
-        'assets/ui_assets_svg/onboarding_welcome.svg',
-        fit: BoxFit.contain,
+  Widget _buildIntroCard() {
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ONBOARDING // PAYROLL & ROSTER ACTIVATION',
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: t.lime,
+              letterSpacing: 0.7,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '04 STEPS TO ACTIVATE PAYROLL & SHIFTS',
+            style: t.display(
+              size: 22,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: -0.3,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Complete statutory, banking, superannuation & NDIS compliance to unlock shift rostering.',
+            style: t.mono(
+              size: 11,
+              weight: FontWeight.w500,
+              color: t.muted,
+              height: 1.4,
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  List<bool> _stepStates(OnboardingRecord? record) {
+    if (record == null) {
+      return const [false, false, false, false];
+    }
+    return [
+      record.steps.personalDetails.status == 'completed',
+      record.steps.bankDetails.status == 'completed',
+      record.steps.taxDetails.status == 'completed',
+      record.steps.superannuation.status == 'completed' &&
+          record.steps.documents.status == 'completed',
+    ];
+  }
+
+  ({String label, Color color}) _statusMeta(
+    OnboardingRecord? record,
+    int completedCount,
+  ) {
+    switch (record?.status) {
+      case 'completed':
+        return (label: 'APPROVED', color: t.lime);
+      case 'submitted':
+      case 'review_pending':
+        return (label: 'IN REVIEW', color: t.cobalt);
+      case 'rejected':
+        return (label: 'ACTION REQ', color: t.error);
+      default:
+        if (completedCount > 0) {
+          return (label: 'IN PROGRESS', color: t.lime);
+        }
+        return (label: 'PENDING', color: t.orange);
+    }
+  }
 }
 
-class _WelcomePoint extends StatelessWidget {
-  const _WelcomePoint({
-    required this.asset,
+class _WelcomeStepSpec {
+  const _WelcomeStepSpec({
+    required this.number,
     required this.title,
-    required this.body,
+    required this.subtitle,
+    required this.asset,
+    required this.accent,
+    required this.isCompleted,
   });
 
-  final String asset;
+  final String number;
   final String title;
-  final String body;
+  final String subtitle;
+  final String asset;
+  final Color accent;
+  final bool isCompleted;
+}
+
+class _WelcomeStepCard extends StatelessWidget {
+  const _WelcomeStepCard({required this.spec});
+
+  final _WelcomeStepSpec spec;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
+    final labelColor = spec.accent == t.cobalt && !t.isLight
+        ? const Color(0xFF7B9BFF)
+        : spec.accent;
 
-    return Container(
-      padding: const EdgeInsets.all(BauhausDesign.space2),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border.all(color: colorScheme.outline, width: 2),
-      ),
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1,
+      stripeColor: spec.accent,
+      padding: const EdgeInsets.all(12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(
-            asset,
-            width: 28,
-            height: 28,
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const SizedBox(width: 28, height: 28),
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border.all(color: t.line, width: 1),
+            ),
+            child: Image.asset(
+              spec.asset,
+              width: 26,
+              height: 26,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const SizedBox(width: 26, height: 26),
+            ),
           ),
-          const SizedBox(width: BauhausDesign.space2),
+          const SizedBox(width: 12),
           Expanded(
-            child: RichText(
-              text: TextSpan(
-                style: TerminalTheme.display(
-                  size: 12,
-                  weight: FontWeight.w600,
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-                children: [
-                  TextSpan(
-                    text: '$title. ',
-                    style: TerminalTheme.display(
-                      size: 12,
-                      weight: FontWeight.w800,
-                      color: colorScheme.onSurface,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'STEP ${spec.number}',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: labelColor,
+                        letterSpacing: 0.7,
+                      ),
                     ),
+                    const Spacer(),
+                    Text(
+                      spec.isCompleted ? 'DONE' : 'REQ',
+                      style: t.mono(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: spec.isCompleted ? t.lime : t.muted,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  spec.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.display(
+                    size: 15,
+                    weight: FontWeight.w700,
+                    color: t.text,
                   ),
-                  TextSpan(text: body),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  spec.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

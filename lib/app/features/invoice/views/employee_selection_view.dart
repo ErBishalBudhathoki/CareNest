@@ -1,15 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/models/employee_selection_model.dart';
 import 'package:carenest/app/features/invoice/viewmodels/employee_selection_viewmodel.dart';
 import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Bauhaus-styled Employee Selection View
-/// Implements bold geometric forms with high contrast design
+/// Dark Kinetic Terminal Employee & Client Selection View (dual-mode).
+/// Preserves Riverpod selection state, lazy client loading, and handoff to
+/// [Routes.enhancedInvoiceGeneration].
 class EmployeeSelectionView extends ConsumerStatefulWidget {
   final String email;
   final String? organizationId;
@@ -28,6 +29,9 @@ class EmployeeSelectionView extends ConsumerStatefulWidget {
 }
 
 class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
   @override
   void initState() {
     super.initState();
@@ -45,33 +49,99 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String _safePersonName(String? raw, {required String fallback}) {
+    final value = raw?.trim() ?? '';
+    if (value.isEmpty) return fallback;
+    if (value.contains('@')) return fallback;
+    if (RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(value)) return fallback;
+    return value;
+  }
+
+  void _toggleEmployee(EmployeeSelectionModel employee) {
+    final notifier = ref.read(
+      employeeSelectionViewModelProvider(widget.organizationId ?? '').notifier,
+    );
+    notifier.toggleEmployeeSelection(employee.id);
+
+    if (!employee.isSelected &&
+        !employee.hasLoadedClients &&
+        !employee.isLoadingClients) {
+      notifier.fetchClientsForEmployee(employee.email);
+    }
+  }
+
+  void _selectAllVisible(List<EmployeeSelectionModel> visible) {
+    final notifier = ref.read(
+      employeeSelectionViewModelProvider(widget.organizationId ?? '').notifier,
+    );
+    for (final emp in visible) {
+      if (!emp.isSelected) {
+        notifier.toggleEmployeeSelection(emp.id);
+        if (!emp.hasLoadedClients && !emp.isLoadingClients) {
+          notifier.fetchClientsForEmployee(emp.email);
+        }
+      }
+    }
+  }
+
+  void _clearAllSelections(List<EmployeeSelectionModel> all) {
+    final notifier = ref.read(
+      employeeSelectionViewModelProvider(widget.organizationId ?? '').notifier,
+    );
+    for (final emp in all) {
+      if (emp.isSelected) {
+        notifier.toggleEmployeeSelection(emp.id);
+      }
+    }
+  }
+
+  void _setAllClientsForEmployee(
+    EmployeeSelectionModel employee,
+    bool targetSelected,
+  ) {
+    final notifier = ref.read(
+      employeeSelectionViewModelProvider(widget.organizationId ?? '').notifier,
+    );
+    for (final client in employee.clients) {
+      if (client.isSelected != targetSelected) {
+        notifier.toggleClientSelection(employee.email, client.id);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(
       employeeSelectionViewModelProvider(widget.organizationId ?? ''),
     );
 
-    // Show error messages in snackbar
     if (state.errorMessage.isNotEmpty && state.employees.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               state.errorMessage,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.surface,
-                fontWeight: FontWeight.w500,
+              style: t.mono(
+                size: 11.5,
+                weight: FontWeight.w700,
+                color: terminalInkOn(t.error),
               ),
             ),
-            backgroundColor: TerminalTheme.error,
+            backgroundColor: t.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-              side: BorderSide(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 2,
-              ),
+              borderRadius: BorderRadius.zero,
+              side: BorderSide(color: t.line, width: 1.5),
             ),
-            margin: const EdgeInsets.all(BauhausDesign.space4),
+            margin: const EdgeInsets.all(14),
           ),
         );
         ref
@@ -84,199 +154,298 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
       });
     }
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildAppBar(),
-      body: _buildBody(state),
-      bottomNavigationBar: _buildBottomBar(state),
-    );
-  }
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredEmployees = query.isEmpty
+        ? state.employees
+        : state.employees.where((emp) {
+            final safeName = _safePersonName(emp.name, fallback: 'Employee');
+            return safeName.toLowerCase().contains(query);
+          }).toList();
 
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      scrolledUnderElevation: 0,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: true,
-      toolbarHeight: 62,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            AppLocalizations.of(context)!.selectEmployeesAndClients,
-            style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onPrimary,
-              fontWeight: FontWeight.w800,
+    return Scaffold(
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: 'SELECT EMPLOYEES',
+        subtitle: l10n.chooseEmpAndClientsDesc,
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(
+                'NDIS // INV',
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w800,
+                  color: t.onPrimary,
+                  letterSpacing: 0.8,
+                ),
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            AppLocalizations.of(context)!.chooseEmpAndClientsDesc,
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onPrimary.withValues(alpha: 0.75),
-              fontWeight: FontWeight.w500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
+      body: _buildBody(t, state, filteredEmployees, l10n),
+      bottomNavigationBar: _buildBottomBar(t, state, l10n),
     );
   }
 
-  Widget _buildBody(EmployeeSelectionState state) {
+  Widget _buildBody(
+    TerminalThemeContext t,
+    EmployeeSelectionState state,
+    List<EmployeeSelectionModel> filteredEmployees,
+    AppLocalizations l10n,
+  ) {
     if (state.isLoading && state.employees.isEmpty) {
-      return _buildLoadingState();
+      return _buildLoadingState(t, l10n);
     }
 
     if (state.errorMessage.isNotEmpty && state.employees.isEmpty) {
-      return _buildErrorState(state.errorMessage);
+      return _buildErrorState(t, state.errorMessage, l10n);
     }
 
     if (state.employees.isEmpty) {
-      return _buildEmptyState();
+      return _buildEmptyState(t, l10n);
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
-      itemCount: state.employees.length,
-      itemBuilder: (context, index) {
-        final employee = state.employees[index];
-        return _buildEmployeeCard(employee);
-      },
+    final selectedCount = state.employees.where((e) => e.isSelected).length;
+
+    return Column(
+      children: [
+        _buildSearchAndBulkBar(
+          t: t,
+          totalCount: state.employees.length,
+          selectedCount: selectedCount,
+          visibleEmployees: filteredEmployees,
+          allEmployees: state.employees,
+        ),
+        Expanded(
+          child: filteredEmployees.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: TerminalPanel(
+                      color: t.panel,
+                      borderColor: t.line,
+                      stripeColor: t.muted,
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'NO MATCHING EMPLOYEES',
+                        style: t.mono(
+                          size: 11.5,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+                  itemCount: filteredEmployees.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    return _buildEmployeeCard(t, filteredEmployees[index], l10n);
+                  },
+                ),
+        ),
+      ],
     );
   }
 
-  Widget _buildLoadingState() {
-    return Center(
+  /// Section 1 (Stitch2): Search input + SELECT ALL / CLEAR + counter.
+  Widget _buildSearchAndBulkBar({
+    required TerminalThemeContext t,
+    required int totalCount,
+    required int selectedCount,
+    required List<EmployeeSelectionModel> visibleEmployees,
+    required List<EmployeeSelectionModel> allEmployees,
+  }) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: t.bg,
+        border: Border(bottom: BorderSide(color: t.line, width: 1)),
+      ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Geometric loading container
-          Container(
-            padding: const EdgeInsets.all(BauhausDesign.space6),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface,
-                width: 2,
+          BauhausTextField(
+            controller: _searchController,
+            hintText: 'SEARCH EMPLOYEES...',
+            prefixIcon: Icon(Icons.search, color: t.muted, size: 18),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    icon: Icon(Icons.close, color: t.muted, size: 18),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                    },
+                  )
+                : null,
+            onChanged: (value) => setState(() => _searchQuery = value),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _buildBulkActionButton(
+                t: t,
+                label: 'SELECT ALL',
+                onTap: () => _selectAllVisible(visibleEmployees),
               ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(BauhausDesign.space4),
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.secondary,
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1.5,
+              const SizedBox(width: 8),
+              _buildBulkActionButton(
+                t: t,
+                label: 'CLEAR',
+                muted: true,
+                onTap: selectedCount > 0
+                    ? () => _clearAllSelections(allEmployees)
+                    : null,
+              ),
+              const Spacer(),
+              Text(
+                '$selectedCount / $totalCount SELECTED',
+                style: t
+                    .mono(
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: selectedCount > 0 ? t.lime : t.muted,
+                      letterSpacing: 0.6,
+                    )
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                  ),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      color: Theme.of(context).colorScheme.onSecondary,
-                      strokeWidth: 3,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: BauhausDesign.space4),
-                Text(
-                  AppLocalizations.of(context)!.loadingEmployeesAndClients,
-                  style: TerminalTheme.textTheme(context).bodyLarge
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildErrorState(String errorMessage) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
+  Widget _buildBulkActionButton({
+    required TerminalThemeContext t,
+    required String label,
+    required VoidCallback? onTap,
+    bool muted = false,
+  }) {
+    final enabled = onTap != null;
+    final fg = !enabled ? t.muted.withValues(alpha: 0.5) : (muted ? t.muted : t.text);
+    return Material(
+      color: t.card,
+      child: InkWell(
+        onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
+            border: Border.all(color: t.line, width: 1),
+          ),
+          child: Text(
+            label,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w800,
+              color: fg,
+              letterSpacing: 0.6,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingState(TerminalThemeContext t, AppLocalizations l10n) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          stripeColor: t.lime,
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.error,
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 1.5,
-                  ),
-                ),
-                child: Icon(
-                  Icons.error_outline_rounded,
-                  color: Theme.of(context).colorScheme.onError,
-                  size: 32,
-                ),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(color: t.lime, strokeWidth: 2.5),
               ),
-              const SizedBox(height: BauhausDesign.space4),
+              const SizedBox(height: 14),
               Text(
-                AppLocalizations.of(context)!.errorLoadingEmployees,
-                style: TerminalTheme.textTheme(context).headlineLarge
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
+                l10n.loadingEmployeesAndClients.toUpperCase(),
                 textAlign: TextAlign.center,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w700,
+                  color: t.text,
+                  letterSpacing: 0.6,
+                ),
               ),
-              const SizedBox(height: BauhausDesign.space2),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState(
+    TerminalThemeContext t,
+    String errorMessage,
+    AppLocalizations l10n,
+  ) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.error,
+          borderWidth: 1.5,
+          stripeColor: t.error,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  TerminalStatusChip(
+                    label: 'ERROR',
+                    color: t.error,
+                    filled: true,
+                    fontSize: 9,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.errorLoadingEmployees.toUpperCase(),
+                      style: t.display(
+                        size: 15,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Text(
                 errorMessage,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
                 ),
-                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: BauhausDesign.space6),
-              BauhausButton(
-                text: AppLocalizations.of(context)!.retryButton,
+              const SizedBox(height: 16),
+              TerminalActionButton(
+                label: l10n.retryButton,
                 icon: Icons.refresh_rounded,
-                backgroundColor: TerminalTheme.primary,
+                background: t.lime,
+                foreground: terminalInkOn(t.lime),
                 onPressed: () {
                   ref
                       .read(
@@ -294,56 +463,39 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(TerminalThemeContext t, AppLocalizations l10n) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space6),
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space6),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: 2,
-            ),
-          ),
+        padding: const EdgeInsets.all(24),
+        child: TerminalPanel(
+          color: t.panel,
+          borderColor: t.line,
+          stripeColor: t.cobalt,
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                decoration: BoxDecoration(
-                  color: TerminalTheme.secondary,
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 1.5,
-                  ),
-                ),
-                child: Icon(
-                  Icons.people_outline_rounded,
-                  color: Theme.of(context).colorScheme.onSecondary,
-                  size: 32,
+              Icon(Icons.people_outline_rounded, color: t.cobalt, size: 32),
+              const SizedBox(height: 12),
+              Text(
+                l10n.noEmployeesFound.toUpperCase(),
+                textAlign: TextAlign.center,
+                style: t.display(
+                  size: 16,
+                  weight: FontWeight.w800,
+                  color: t.text,
                 ),
               ),
-              const SizedBox(height: BauhausDesign.space4),
+              const SizedBox(height: 6),
               Text(
-                AppLocalizations.of(context)!.noEmployeesFound,
-                style: TerminalTheme.textTheme(context).headlineLarge
-                    ?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
+                l10n.noEmployeesAvailableDesc,
                 textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: BauhausDesign.space2),
-              Text(
-                AppLocalizations.of(context)!.noEmployeesAvailableDesc,
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
+                style: t.mono(
+                  size: 11,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.4,
                 ),
-                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -352,151 +504,215 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     );
   }
 
-  Widget _buildEmployeeCard(EmployeeSelectionModel employee) {
+  /// Section 2 (Stitch2): Stacked sharp employee card with left stripe,
+  /// square checkbox, square monogram tile, and expandable participant list.
+  Widget _buildEmployeeCard(
+    TerminalThemeContext t,
+    EmployeeSelectionModel employee,
+    AppLocalizations l10n,
+  ) {
     final isSelected = employee.isSelected;
+    final displayName = _safePersonName(employee.name, fallback: 'Employee');
+    final selectedClientCount = employee.clients
+        .where((c) => c.isSelected)
+        .length;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space4),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: isSelected
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.outline,
-          ),
+    final String subtitleMeta;
+    if (employee.isLoadingClients) {
+      subtitleMeta = 'LOADING CLIENTS...';
+    } else if (employee.hasLoadedClients) {
+      subtitleMeta =
+          '${employee.clients.length} CLIENT${employee.clients.length == 1 ? '' : 'S'} • $selectedClientCount SELECTED';
+    } else {
+      subtitleMeta = 'TAP TO LOAD CLIENTS';
+    }
+
+    final borderColor = isSelected ? t.lime : t.line;
+    final bgColor = isSelected ? t.card : t.panel;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border.all(
+          color: borderColor,
+          width: isSelected ? 1.5 : 1,
         ),
-        child: Column(
-          children: [
-            // Employee header with selection
-            InkWell(
-              onTap: () {
-                ref
-                    .read(
-                      employeeSelectionViewModelProvider(
-                        widget.organizationId ?? '',
-                      ).notifier,
-                    )
-                    .toggleEmployeeSelection(employee.id);
-
-                if (!employee.isSelected &&
-                    !employee.hasLoadedClients &&
-                    !employee.isLoadingClients) {
-                  ref
-                      .read(
-                        employeeSelectionViewModelProvider(
-                          widget.organizationId ?? '',
-                        ).notifier,
-                      )
-                      .fetchClientsForEmployee(employee.email);
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    // Terminal selection square (design: check on the left).
-                    Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.transparent,
-                        border: Border.all(
-                          color: isSelected
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                      child: isSelected
-                          ? Icon(
-                              Icons.check,
-                              size: 16,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            )
-                          : null,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () => _toggleEmployee(employee),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    width: 4,
+                    color: isSelected ? t.lime : Colors.transparent,
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 10, 12, 10),
+                      child: Row(
                         children: [
-                          Text(
-                            employee.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TerminalTheme.display(
-                              size: 14,
-                              weight: FontWeight.w700,
-                              color: Theme.of(context).colorScheme.onSurface,
+                          BauhausCheckbox(
+                            value: isSelected,
+                            activeColor: t.lime,
+                            checkColor: terminalInkOn(t.lime),
+                            onChanged: (_) => _toggleEmployee(employee),
+                          ),
+                          const SizedBox(width: 6),
+                          _buildMonogramSquare(
+                            t: t,
+                            name: displayName,
+                            selected: isSelected,
+                            size: 38,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.display(
+                                    size: 14,
+                                    weight: FontWeight.w800,
+                                    color: t.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  subtitleMeta,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t
+                                      .mono(
+                                        size: 9.5,
+                                        weight: FontWeight.w600,
+                                        color: isSelected ? t.lime : t.muted,
+                                        letterSpacing: 0.4,
+                                      )
+                                      .copyWith(
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            employee.email,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TerminalTheme.mono(
-                              size: 11,
-                              weight: FontWeight.w500,
-                              color:
-                                  Theme.of(context).colorScheme.onSurfaceVariant,
+                          const SizedBox(width: 8),
+                          if (employee.hasLoadedClients)
+                            Text(
+                              '$selectedClientCount/${employee.clients.length}',
+                              style: t
+                                  .mono(
+                                    size: 12,
+                                    weight: FontWeight.w800,
+                                    color: selectedClientCount > 0
+                                        ? t.lime
+                                        : t.muted,
+                                  )
+                                  .copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            )
+                          else
+                            Icon(
+                              isSelected
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                              color: isSelected ? t.lime : t.muted,
+                              size: 20,
                             ),
-                          ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-            // Client list if employee is selected
-            if (employee.isSelected) ...[
-              Container(
-                height: 1,
-                color: Theme.of(context).colorScheme.outline,
-              ),
-              _buildClientList(employee),
-            ],
+          ),
+          if (isSelected) ...[
+            Divider(color: t.line, height: 1, thickness: 1),
+            _buildClientList(t, employee, l10n),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMonogramSquare({
+    required TerminalThemeContext t,
+    required String name,
+    required bool selected,
+    required double size,
+  }) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    final initials = parts.length >= 2
+        ? '${parts[0][0]}${parts[1][0]}'.toUpperCase()
+        : (name.isNotEmpty
+              ? name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase()
+              : '?');
+
+    final bg = selected ? t.primaryContainer : t.bg;
+    final fg = selected ? t.onPrimaryContainer : t.muted;
+    final border = selected ? t.lime : t.line;
+
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: border, width: 1.5),
+      ),
+      child: Text(
+        initials,
+        style: t.mono(
+          size: size * 0.34,
+          weight: FontWeight.w800,
+          color: fg,
+          letterSpacing: 0.4,
         ),
       ),
     );
   }
 
-
-  Widget _buildClientList(EmployeeSelectionModel employee) {
+  Widget _buildClientList(
+    TerminalThemeContext t,
+    EmployeeSelectionModel employee,
+    AppLocalizations l10n,
+  ) {
     if (employee.isLoadingClients) {
       return Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
+        padding: const EdgeInsets.all(14),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: TerminalTheme.secondary,
-                borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1,
-                ),
-              ),
-              child: SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  color: Theme.of(context).colorScheme.onSecondary,
-                  strokeWidth: 2,
-                ),
-              ),
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(color: t.lime, strokeWidth: 2),
             ),
-            const SizedBox(width: BauhausDesign.space3),
+            const SizedBox(width: 10),
             Text(
-              AppLocalizations.of(context)!.loadingClientsText,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
+              l10n.loadingClientsText.toUpperCase(),
+              style: t.mono(
+                size: 10.5,
+                weight: FontWeight.w700,
+                color: t.muted,
+                letterSpacing: 0.5,
               ),
             ),
           ],
@@ -506,34 +722,21 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
 
     if (employee.hasLoadedClients && employee.clients.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
+        padding: const EdgeInsets.all(12),
         child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-            border: Border.all(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.3),
-              width: 1.5,
-            ),
+            color: t.panel,
+            border: Border.all(color: t.line, width: 1),
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.info_outline_rounded,
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 20,
-              ),
-              const SizedBox(width: BauhausDesign.space3),
+              Icon(Icons.info_outline_rounded, color: t.muted, size: 18),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context)!.noClientsAssignedText,
-                  style: TerminalTheme.textTheme(context).bodySmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+                  l10n.noClientsAssignedText,
+                  style: t.mono(size: 10.5, weight: FontWeight.w600, color: t.muted),
                 ),
               ),
             ],
@@ -542,164 +745,161 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(BauhausDesign.space4),
+    final allSelected =
+        employee.clients.isNotEmpty &&
+        employee.clients.every((c) => c.isSelected);
+
+    return Container(
+      color: t.panel,
+      padding: const EdgeInsets.all(12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Section label
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space1,
-            ),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.inverseSurface,
-              borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.selectClientsHeader,
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.selectClientsHeader.toUpperCase(),
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w800,
+                    color: t.muted,
+                    letterSpacing: 0.8,
+                  ),
+                ),
               ),
-            ),
+              InkWell(
+                onTap: () => _setAllClientsForEmployee(employee, !allSelected),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.card,
+                    border: Border.all(color: t.line, width: 1),
+                  ),
+                  child: Text(
+                    allSelected ? 'NONE' : 'ALL',
+                    style: t.mono(
+                      size: 9.5,
+                      weight: FontWeight.w800,
+                      color: t.lime,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: BauhausDesign.space3),
-          ...employee.clients.map(
-            (client) => _buildClientTile(employee, client),
-          ),
+          const SizedBox(height: 8),
+          ...employee.clients.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final client = entry.value;
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: idx < employee.clients.length - 1 ? 6 : 0,
+              ),
+              child: _buildClientTile(t, employee, client),
+            );
+          }),
         ],
       ),
     );
   }
 
-  Widget _buildClientTile(EmployeeSelectionModel employee, ClientModel client) {
+  Widget _buildClientTile(
+    TerminalThemeContext t,
+    EmployeeSelectionModel employee,
+    ClientModel client,
+  ) {
     final isSelected = client.isSelected;
+    final displayName = _safePersonName(client.name, fallback: 'Participant');
+    final bg = isSelected ? t.primaryContainer : t.bg;
+    final fg = isSelected ? t.onPrimaryContainer : t.text;
+    final subFg = isSelected ? t.onPrimaryContainer.withValues(alpha: 0.8) : t.muted;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
-      child: InkWell(
-        onTap: () {
-          ref
-              .read(
-                employeeSelectionViewModelProvider(
-                  widget.organizationId ?? '',
-                ).notifier,
-              )
-              .toggleClientSelection(employee.email, client.id);
-        },
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        child: Container(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? BauhausDesign
-                      .accent // Removed opacity to match design requirement
-                : Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-            border: Border.all(
-              color: isSelected
-                  ? TerminalTheme.accent
-                  : Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.3),
-              width: isSelected ? 2 : 1.5,
-            ),
+    void toggle() {
+      ref
+          .read(
+            employeeSelectionViewModelProvider(
+              widget.organizationId ?? '',
+            ).notifier,
+          )
+          .toggleClientSelection(employee.email, client.id);
+    }
+
+    return InkWell(
+      onTap: toggle,
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border.all(
+            color: isSelected ? t.lime : t.line,
+            width: isSelected ? 1.5 : 1,
           ),
+        ),
+        child: IntrinsicHeight(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Client avatar
               Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? TerminalTheme.accent
-                      : TerminalTheme.success,
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: 1,
-                  ),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.person_rounded,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 18,
-                  ),
-                ),
+                width: 3,
+                color: isSelected ? t.lime : Colors.transparent,
               ),
-              const SizedBox(width: BauhausDesign.space3),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      client.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: isSelected
-                                ? Theme.of(context).colorScheme.onError
-                                : Theme.of(context)
-                                      .colorScheme
-                                      .onSurface, // White when selected
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    // Only show the address when it differs from the heading.
-                    // When a client has no name on file both resolve to the same
-                    // value, and repeating it looks like a rendering bug.
-                    if (client.email.trim().isNotEmpty &&
-                        client.email.trim() != client.name.trim())
-                      Text(
-                        client.email,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: isSelected
-                                  ? Theme.of(
-                                      context,
-                                    ).colorScheme.onError.withValues(alpha: 0.9)
-                                  : Theme.of(context)
-                                        .colorScheme
-                                        .onSurface, // White when selected
-                              fontSize: 12,
-                            ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 6, 10, 6),
+                  child: Row(
+                    children: [
+                      BauhausCheckbox(
+                        value: isSelected,
+                        activeColor: t.lime,
+                        checkColor: terminalInkOn(t.lime),
+                        onChanged: (_) => toggle(),
                       ),
-                  ],
-                ),
-              ),
-              // Selection indicator
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? TerminalTheme.accent
-                      : Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusXs),
-                  border: Border.all(
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.onSurface
-                        : Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.5),
-                    width: 1.5,
+                      const SizedBox(width: 4),
+                      _buildMonogramSquare(
+                        t: t,
+                        name: displayName,
+                        selected: isSelected,
+                        size: 32,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.display(
+                                size: 13.5,
+                                weight: FontWeight.w700,
+                                color: fg,
+                              ),
+                            ),
+                            Text(
+                              isSelected
+                                  ? 'SELECTED FOR INVOICE'
+                                  : 'NDIS PARTICIPANT',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.mono(
+                                size: 9,
+                                weight: FontWeight.w700,
+                                color: subFg,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: isSelected
-                    ? Icon(
-                        Icons.check_rounded,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        size: 14,
-                      )
-                    : null,
               ),
             ],
           ),
@@ -708,7 +908,12 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     );
   }
 
-  Widget _buildBottomBar(EmployeeSelectionState state) {
+  /// Section 3 (Stitch2): Sticky Bottom CTA Bar (no unconstrained Center).
+  Widget _buildBottomBar(
+    TerminalThemeContext t,
+    EmployeeSelectionState state,
+    AppLocalizations l10n,
+  ) {
     final hasSelectedClients = state.employees.any(
       (employee) =>
           employee.isSelected &&
@@ -723,137 +928,61 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
         .expand((e) => e.clients.where((c) => c.isSelected))
         .length;
 
-    return Container(
-      padding: EdgeInsets.only(
-        left: BauhausDesign.space4,
-        right: BauhausDesign.space4,
-        top: BauhausDesign.space4,
-        bottom: BauhausDesign.space4 + MediaQuery.of(context).padding.bottom,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        boxShadow: const [],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: BauhausDesign.space2,
-                  runSpacing: BauhausDesign.space2,
-                  children: [
-                    // Stats badges
-                    _buildStatsBadge(
-                      '$selectedEmployeesCount',
-                      AppLocalizations.of(
-                        context,
-                      )!.employeeCount(selectedEmployeesCount),
-                      TerminalTheme.secondary,
-                    ),
-                    _buildStatsBadge(
-                      '$selectedClientsCount',
-                      AppLocalizations.of(
-                        context,
-                      )!.clientCount(selectedClientsCount),
-                      TerminalTheme.success,
-                    ),
-                  ],
-                ),
-                if (hasSelectedClients) ...[
-                  const SizedBox(height: BauhausDesign.space2),
-                  Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: TerminalTheme.success,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            width: 1,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: BauhausDesign.space2),
-                      // Expanded gives the label a width bound; without it the
-                      // Row overflowed by ~3.8px on narrow devices.
-                      Expanded(
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.readyToGenerateInvoiceText,
-                          style: TerminalTheme.textTheme(context).bodySmall
-                              ?.copyWith(
-                                color: TerminalTheme.success,
-                                fontWeight: FontWeight.w600,
-                              ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: BauhausDesign.space4),
-          BauhausButton(
-            text: AppLocalizations.of(context)!.continueButton,
-            icon: Icons.arrow_forward_rounded,
-            backgroundColor: hasSelectedClients
-                ? TerminalTheme.primary
-                : Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.3),
-            textColor: hasSelectedClients
-                ? Theme.of(context).colorScheme.surface
-                : Theme.of(context).colorScheme.onSurface,
-            onPressed: hasSelectedClients ? _navigateToInvoiceGeneration : null,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsBadge(String count, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space1,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-        border: Border.all(color: color, width: 1.5),
-      ),
-      child: Row(
+    return TerminalBottomActionBar(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            count,
-            style: TerminalTheme.textTheme(context).labelLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '$selectedEmployeesCount ${l10n.employeeCount(selectedEmployeesCount).toUpperCase()} • $selectedClientsCount ${l10n.clientCount(selectedClientsCount).toUpperCase()}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t
+                      .mono(
+                        size: 10.5,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.5,
+                      )
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 8,
+                height: 8,
+                color: hasSelectedClients ? t.lime : t.muted,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                hasSelectedClients
+                    ? l10n.readyToGenerateInvoiceText.toUpperCase()
+                    : 'SELECT CLIENT',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(
+                  size: 9.5,
+                  weight: FontWeight.w800,
+                  color: hasSelectedClients ? t.lime : t.muted,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TerminalTheme.textTheme(context).bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-            ),
+          const SizedBox(height: 10),
+          TerminalActionButton(
+            label: hasSelectedClients
+                ? '${l10n.continueButton.toUpperCase()} ($selectedClientsCount SELECTED) →'
+                : l10n.continueButton.toUpperCase(),
+            background: t.lime,
+            foreground: terminalInkOn(t.lime),
+            onPressed: hasSelectedClients ? _navigateToInvoiceGeneration : null,
+            height: 48,
           ),
         ],
       ),
@@ -869,8 +998,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     Navigator.of(context).pushNamed(
       Routes.enhancedInvoiceGeneration,
       arguments: {
-        'userEmail': widget
-            .email, // Use 'userEmail' to match main.dart if applicable? No, main.dart uses 'userEmail'
+        'userEmail': widget.email,
         'organizationId': widget.organizationId,
         'organizationName': widget.organizationName,
         'selectedEmployeesAndClients': selectedData,

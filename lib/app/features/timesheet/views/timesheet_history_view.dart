@@ -1,16 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
-import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
-import 'package:carenest/app/features/timesheet/viewmodels/timesheet_viewmodel.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/timesheet/models/timesheet_model.dart';
 import 'package:carenest/app/features/timesheet/repositories/timesheet_repository.dart';
+import 'package:carenest/app/features/timesheet/viewmodels/timesheet_viewmodel.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 // Simple provider for history, fetching last 365 days
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 final timesheetHistoryProvider = FutureProvider.autoDispose
     .family<List<TimesheetEntry>, String>((ref, email) async {
       final repository = ref.read(timesheetRepositoryProvider);
@@ -30,86 +28,241 @@ final timesheetHistoryProvider = FutureProvider.autoDispose
       return result;
     });
 
-class _TimesheetHistoryViewBody extends ConsumerWidget {
+/// Dark Kinetic Terminal wrapper: applies the employee app theme above
+/// [TimesheetHistoryView] so the screen and anything it opens render in the
+/// terminal palette.
+class TimesheetHistoryView extends StatelessWidget {
+  final String email;
+
+  const TimesheetHistoryView({super.key, required this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: _TimesheetHistoryViewBody(email: email),
+    );
+  }
+}
+
+class _TimesheetHistoryViewBody extends ConsumerStatefulWidget {
   final String email;
 
   const _TimesheetHistoryViewBody({required this.email});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final historyAsync = ref.watch(timesheetHistoryProvider(email));
+  ConsumerState<_TimesheetHistoryViewBody> createState() =>
+      _TimesheetHistoryViewBodyState();
+}
+
+class _TimesheetHistoryViewBodyState
+    extends ConsumerState<_TimesheetHistoryViewBody> {
+  String _selectedMonthKey = 'ALL';
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final historyAsync = ref.watch(timesheetHistoryProvider(widget.email));
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildBauhausAppBar(context),
+      backgroundColor: t.bg,
+      appBar: TerminalAppBar(
+        title: l10n.historyTitle,
+        centerTitle: false,
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            icon: Icon(Icons.refresh, color: t.onPrimary, size: 22),
+            onPressed: () =>
+                ref.invalidate(timesheetHistoryProvider(widget.email)),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           debugPrint('TIMESHEET_HISTORY: Refreshing...');
-          return ref.refresh(timesheetHistoryProvider(email).future);
+          return ref.refresh(timesheetHistoryProvider(widget.email).future);
         },
-        color: TerminalTheme.primary,
+        color: t.lime,
+        backgroundColor: t.panel,
         child: historyAsync.when(
           data: (entries) {
-            // Group entries by week
-            final weeks = _groupByWeek(entries);
-            if (weeks.isEmpty) {
-              return Stack(
+            final allWeeks = _groupByWeek(entries);
+            if (allWeeks.isEmpty) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
                 children: [
-                  ListView(), // Ensure RefreshIndicator works even when empty
-                  Center(
-                    child: BauhausEmptyState(
-                      title: AppLocalizations.of(context)!.noHistoryTitle,
-                      subtitle: AppLocalizations.of(context)!.noHistorySubtitle,
-                      icon: Icons.history_outlined,
+                  const SizedBox(height: 64),
+                  TerminalPanel(
+                    color: t.card,
+                    borderColor: t.line,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 32,
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(Icons.history_outlined, size: 32, color: t.muted),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.noHistoryTitle.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: t.display(
+                            size: 16,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.noHistorySubtitle,
+                          textAlign: TextAlign.center,
+                          style: t.mono(
+                            size: 11,
+                            weight: FontWeight.w500,
+                            color: t.muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               );
             }
 
+            final monthKeys = <String>[];
+            final monthLabels = <String, String>{};
+            for (final weekStart in allWeeks.keys) {
+              final key = DateFormat('yyyy-MM').format(weekStart);
+              if (!monthKeys.contains(key)) {
+                monthKeys.add(key);
+                monthLabels[key] = DateFormat(
+                  'MMM yyyy',
+                  l10n.localeName,
+                ).format(weekStart).toUpperCase();
+              }
+            }
+
+            final activeFilter =
+                (_selectedMonthKey == 'ALL' ||
+                    monthKeys.contains(_selectedMonthKey))
+                ? _selectedMonthKey
+                : 'ALL';
+
+            final filteredWeeks = Map.fromEntries(
+              allWeeks.entries.where((e) {
+                if (activeFilter == 'ALL') return true;
+                return DateFormat('yyyy-MM').format(e.key) == activeFilter;
+              }),
+            );
+
+            final totalSeconds = filteredWeeks.values
+                .expand((list) => list)
+                .fold<int>(0, (sum, e) => sum + _entrySeconds(e));
+            final totalHours = totalSeconds / 3600;
+            final totalShifts = filteredWeeks.values.fold<int>(
+              0,
+              (sum, list) => sum + list.length,
+            );
+
             final items = <Widget>[];
             String? lastMonthYear;
-
-            for (var i = 0; i < weeks.length; i++) {
-              final weekStart = weeks.keys.elementAt(i);
-              final weekEntries = weeks[weekStart]!;
+            for (final mapEntry in filteredWeeks.entries) {
+              final weekStart = mapEntry.key;
+              final weekEntries = mapEntry.value;
               final weekEnd = weekStart.add(const Duration(days: 6));
-
-              // Check if we should insert a month header
               final monthYear = DateFormat(
                 'MMMM yyyy',
-                AppLocalizations.of(context)!.localeName,
+                l10n.localeName,
               ).format(weekStart);
               if (monthYear != lastMonthYear) {
                 lastMonthYear = monthYear;
-                items.add(_buildMonthHeader(context, monthYear));
+                items.add(
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14, bottom: 8),
+                    child: TerminalSectionBar(
+                      title: monthYear,
+                      accent: t.cobalt,
+                    ),
+                  ),
+                );
               }
-
               items.add(
-                _buildWeekCard(context, ref, weekStart, weekEnd, weekEntries),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildWeekCard(
+                    context,
+                    weekStart,
+                    weekEnd,
+                    weekEntries,
+                  ),
+                ),
               );
             }
 
-            return ListView.builder(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BauhausDesign.space4,
-                vertical: BauhausDesign.space2,
-              ),
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                return items[index];
-              },
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: [
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildMonthChip(t, 'ALL', 'ALL'),
+                      for (final key in monthKeys.take(6)) ...[
+                        const SizedBox(width: 8),
+                        _buildMonthChip(t, key, monthLabels[key] ?? key),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalKpiTile(
+                        label: 'Hours',
+                        value: '${totalHours.toStringAsFixed(1)} HRS',
+                        accent: t.line,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TerminalKpiTile(
+                        label: 'Logged shifts',
+                        value: '$totalShifts',
+                        accent: t.lime,
+                        valueColor: t.lime,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                TerminalSectionBar(
+                  title: 'Weekly submissions',
+                  trailing:
+                      '${filteredWeeks.length.toString().padLeft(2, '0')} RECORDS',
+                ),
+                ...items,
+              ],
             );
           },
-          loading: () => const BauhausLoadingState(showMessage: false),
-          error: (e, s) => Stack(
+          loading: () =>
+              Center(child: CircularProgressIndicator(color: t.lime)),
+          error: (e, _) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
             children: [
-              ListView(),
-              Center(
-                child: BauhausErrorState(
-                  message: 'Error: $e',
-                  onRetry: () => ref.refresh(timesheetHistoryProvider(email)),
-                ),
+              TerminalNoticeBanner(message: 'Error: $e', isError: true),
+              const SizedBox(height: 12),
+              TerminalActionButton(
+                label: 'Retry',
+                icon: Icons.refresh,
+                outlined: true,
+                onPressed: () =>
+                    ref.invalidate(timesheetHistoryProvider(widget.email)),
               ),
             ],
           ),
@@ -118,100 +271,242 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
     );
   }
 
-  PreferredSizeWidget _buildBauhausAppBar(BuildContext context) {
-    return AppBar(
-      title: Text(
-        AppLocalizations.of(context)!.historyTitle,
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      leading: IconButton(
-        onPressed: () => Navigator.of(context).pop(),
-        icon: Icon(
-          Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onPrimary,
+  Widget _buildMonthChip(TerminalThemeContext t, String key, String label) {
+    final selected = _selectedMonthKey == key;
+    return Material(
+      color: selected ? t.lime : t.card,
+      child: InkWell(
+        onTap: () => setState(() => _selectedMonthKey = key),
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: selected ? t.lime : t.line, width: 1.5),
+          ),
+          child: Text(
+            label,
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w800,
+              color: selected ? t.onPrimary : t.muted,
+              letterSpacing: 0.7,
+            ),
+          ),
         ),
       ),
     );
   }
 
-  // Helper to group entries by Monday of their week
   Map<DateTime, List<TimesheetEntry>> _groupByWeek(
     List<TimesheetEntry> entries,
   ) {
     final Map<DateTime, List<TimesheetEntry>> groups = {};
-    for (var entry in entries) {
+    for (final entry in entries) {
       final date =
           entry.workDate ??
           (entry.shiftDate != null
               ? DateTime.tryParse(entry.shiftDate!)
               : null);
       if (date != null) {
-        // Find Monday
         final monday = date.subtract(Duration(days: date.weekday - 1));
         final key = DateTime(monday.year, monday.month, monday.day);
-        if (!groups.containsKey(key)) {
-          groups[key] = [];
-        }
-        groups[key]!.add(entry);
+        groups.putIfAbsent(key, () => []).add(entry);
       }
     }
-    // Sort keys descending
     final sortedKeys = groups.keys.toList()..sort((a, b) => b.compareTo(a));
     return Map.fromEntries(sortedKeys.map((k) => MapEntry(k, groups[k]!)));
   }
 
-  Widget _buildMonthHeader(BuildContext context, String monthYear) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: BauhausDesign.space4,
-        bottom: BauhausDesign.space2,
-      ),
-      child: Row(
+  int _entrySeconds(TimesheetEntry e) {
+    if (e.timeWorked != null) {
+      final parts = e.timeWorked!.split(':');
+      if (parts.length == 3) {
+        return (int.tryParse(parts[0]) ?? 0) * 3600 +
+            (int.tryParse(parts[1]) ?? 0) * 60 +
+            (int.tryParse(parts[2]) ?? 0);
+      }
+    }
+    return 0;
+  }
+
+  Widget _buildWeekCard(
+    BuildContext context,
+    DateTime start,
+    DateTime end,
+    List<TimesheetEntry> entries,
+  ) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+    final locale = l10n.localeName;
+    final dateFormat = DateFormat('dd MMM', locale);
+    final yearFormat = DateFormat('yyyy', locale);
+
+    final dayEntries = List.generate(7, (_) => <TimesheetEntry>[]);
+    int totalSeconds = 0;
+
+    for (final e in entries) {
+      final date =
+          e.workDate ??
+          (e.shiftDate != null ? DateTime.tryParse(e.shiftDate!) : null);
+      if (date != null) {
+        final dayIndex = date.weekday - 1;
+        if (dayIndex >= 0 && dayIndex < 7) {
+          dayEntries[dayIndex].add(e);
+        }
+      }
+      totalSeconds += _entrySeconds(e);
+    }
+
+    final h = totalSeconds ~/ 3600;
+    final m = (totalSeconds % 3600) ~/ 60;
+    final totalStr =
+        '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+    final overtimeSeconds = totalSeconds > 38 * 3600
+        ? totalSeconds - 38 * 3600
+        : 0;
+    final hasOvertime = overtimeSeconds > 0;
+    final stripeColor = hasOvertime ? t.orange : t.lime;
+
+    const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final datesOfWeek = List.generate(7, (i) => start.add(Duration(days: i)));
+
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      stripeColor: stripeColor,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${dateFormat.format(start).toUpperCase()} – ${dateFormat.format(end).toUpperCase()} ${yearFormat.format(end)}',
+                      style: t.display(
+                        size: 14,
+                        weight: FontWeight.w800,
+                        color: t.text,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        TerminalStatusChip(
+                          label: l10n.shiftsCount(entries.length),
+                          color: t.muted,
+                          fontSize: 9.5,
+                        ),
+                        if (hasOvertime)
+                          TerminalStatusChip(
+                            label:
+                                'OT +${(overtimeSeconds / 3600).toStringAsFixed(1)}H',
+                            color: t.orange,
+                            filled: true,
+                            fontSize: 9.5,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              TerminalStatusChip(
+                label: '$totalStr HRS',
+                color: stripeColor,
+                filled: true,
+                fontSize: 11,
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space1,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
             decoration: BoxDecoration(
-              color: TerminalTheme.accent, // Yellow accent
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 2,
-              ),
-              boxShadow: const [],
+              color: t.bg,
+              border: Border.all(color: t.line, width: 1),
             ),
-            child: Text(
-              monthYear.toUpperCase(),
-              style: TerminalTheme.display(
-                size: 14,
-                weight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
-                letterSpacing: 1.5,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: List.generate(7, (i) {
+                int daySeconds = 0;
+                for (final e in dayEntries[i]) {
+                  daySeconds += _entrySeconds(e);
+                }
+                final hasWork = daySeconds > 0;
+                final dayHours = daySeconds / 3600;
+                return Column(
+                  children: [
+                    Text(
+                      weekDays[i],
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w700,
+                        color: hasWork ? t.lime : t.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: hasWork ? t.lime : t.card,
+                        border: Border.all(
+                          color: hasWork ? t.lime : t.line,
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        datesOfWeek[i].day.toString(),
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w800,
+                          color: hasWork ? t.onPrimary : t.muted,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      hasWork ? '${dayHours.toStringAsFixed(1)}h' : '-',
+                      style: t.mono(
+                        size: 8.5,
+                        weight: FontWeight.w700,
+                        color: hasWork ? t.text : t.muted,
+                      ),
+                    ),
+                  ],
+                );
+              }),
             ),
           ),
-          const SizedBox(width: BauhausDesign.space2),
-          Expanded(
-            child: Container(
-              height: 2,
-              color: Theme.of(context).colorScheme.outline,
+          const SizedBox(height: 10),
+          for (final entry in entries) _buildShiftDetailRow(context, entry),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TerminalActionButton(
+              label: l10n.viewDetailsButton,
+              icon: Icons.launch_rounded,
+              outlined: true,
+              expand: false,
+              height: 38,
+              onPressed: () {
+                debugPrint(
+                  'TIMESHEET_DEBUG: View Details tapped for week starting $start',
+                );
+                ref.read(timesheetDateProvider.notifier).setDate(start);
+                Navigator.pop(context);
+              },
             ),
           ),
         ],
@@ -219,325 +514,15 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
     );
   }
 
-  Widget _buildWeekCard(
-    BuildContext context,
-    WidgetRef ref,
-    DateTime start,
-    DateTime end,
-    List<TimesheetEntry> entries,
-  ) {
-    final locale = AppLocalizations.of(context)!.localeName;
-    final dateFormat = DateFormat('dd/MM', locale);
-    final yearFormat = DateFormat('yyyy', locale);
-
-    // Group entries by weekday to show in the timeline
-    final List<List<TimesheetEntry>> dayEntries = List.generate(7, (i) => []);
-    int totalSeconds = 0;
-
-    for (var e in entries) {
-      final date =
-          e.workDate ??
-          (e.shiftDate != null ? DateTime.tryParse(e.shiftDate!) : null);
-      if (date != null) {
-        final dayIndex = date.weekday - 1; // Monday = 0
-        if (dayIndex >= 0 && dayIndex < 7) {
-          dayEntries[dayIndex].add(e);
-        }
-      }
-
-      if (e.timeWorked != null) {
-        final parts = e.timeWorked!.split(':');
-        if (parts.length == 3) {
-          final hPart = int.tryParse(parts[0]) ?? 0;
-          final mPart = int.tryParse(parts[1]) ?? 0;
-          final sPart = int.tryParse(parts[2]) ?? 0;
-          totalSeconds += (hPart * 3600) + (mPart * 60) + sPart;
-        }
-      }
-    }
-
-    final h = totalSeconds ~/ 3600;
-    final m = (totalSeconds % 3600) ~/ 60;
-    final totalStr =
-        '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-
-    final weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final List<DateTime> datesOfWeek = List.generate(
-      7,
-      (i) => start.add(Duration(days: i)),
-    );
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: BauhausDesign.space2),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2.5,
-        ),
-        boxShadow: const [],
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Left color-blocked indicator strip
-            Container(width: 6, color: TerminalTheme.secondary),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(BauhausDesign.space4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Header Row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${dateFormat.format(start).toUpperCase()} – ${dateFormat.format(end).toUpperCase()}, ${yearFormat.format(end)}',
-                                style: TerminalTheme.display(
-                                  size: 16,
-                                  weight: FontWeight.w700,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(height: BauhausDesign.space1),
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: BauhausDesign.space2,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.surfaceContainer,
-                                      border: Border.all(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.outline,
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      AppLocalizations.of(context)!
-                                          .shiftsCount(entries.length)
-                                          .toUpperCase(),
-                                      style: TerminalTheme.display(
-                                        size: 9,
-                                        weight: FontWeight.w800,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Total Hours Badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BauhausDesign.space3,
-                            vertical: 6.0,
-                          ),
-                          decoration: BoxDecoration(
-                            color: TerminalTheme.accent, // Yellow accent
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.outline,
-                              width: 2,
-                            ),
-                            boxShadow: const [],
-                          ),
-                          child: Text(
-                            totalStr,
-                            style: TerminalTheme.mono(
-                              weight: FontWeight.w900,
-                              size: 14,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: BauhausDesign.space4),
-
-                    // Daily mini timeline
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: BauhausDesign.space2_5,
-                        horizontal: BauhausDesign.space2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainer.withValues(alpha: 0.3),
-                        border: Border.all(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.outline.withValues(alpha: 0.15),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: List.generate(7, (i) {
-                          final dayAbbr = weekDays[i];
-                          final dayNum = datesOfWeek[i].day;
-
-                          int daySeconds = 0;
-                          for (var e in dayEntries[i]) {
-                            if (e.timeWorked != null) {
-                              final parts = e.timeWorked!.split(':');
-                              if (parts.length == 3) {
-                                daySeconds +=
-                                    (int.tryParse(parts[0]) ?? 0) * 3600 +
-                                    (int.tryParse(parts[1]) ?? 0) * 60 +
-                                    (int.tryParse(parts[2]) ?? 0);
-                              }
-                            }
-                          }
-                          final dayHours = daySeconds / 3600;
-                          final hasWork = daySeconds > 0;
-
-                          return _buildDayTimelineBox(
-                            context,
-                            dayAbbr,
-                            dayNum,
-                            dayHours,
-                            hasWork,
-                          );
-                        }),
-                      ),
-                    ),
-
-                    const SizedBox(height: BauhausDesign.space3),
-
-                    // Shifts list details
-                    ...entries.map(
-                      (entry) => _buildShiftDetailRow(context, entry),
-                    ),
-
-                    const SizedBox(height: BauhausDesign.space4),
-
-                    // Action button at bottom
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: BauhausActionButton(
-                        onPressed: () {
-                          debugPrint(
-                            'TIMESHEET_DEBUG: View Details tapped for week starting $start',
-                          );
-                          ref
-                              .read(timesheetDateProvider.notifier)
-                              .setDate(start);
-                          Navigator.pop(context);
-                        },
-                        text: AppLocalizations.of(
-                          context,
-                        )!.viewDetailsButton.toUpperCase(),
-                        icon: Icons.launch_rounded,
-                        variant: BauhausActionVariant.neutral,
-                        isSmall: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDayTimelineBox(
-    BuildContext context,
-    String dayAbbr,
-    int dayNum,
-    double hours,
-    bool hasWork,
-  ) {
-    return Column(
-      children: [
-        Text(
-          dayAbbr,
-          style: TerminalTheme.display(
-            size: 9,
-            weight: FontWeight.w800,
-            color: hasWork
-                ? TerminalTheme.secondary
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-            letterSpacing: 0.5,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          width: 32,
-          height: 32,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: hasWork
-                ? TerminalTheme.secondary
-                : Theme.of(context).colorScheme.surface,
-            border: Border.all(
-              color: hasWork
-                  ? Theme.of(context).colorScheme.outline
-                  : Theme.of(
-                      context,
-                    ).colorScheme.outline.withValues(alpha: 0.2),
-              width: hasWork ? 1.5 : 1,
-            ),
-            boxShadow: hasWork ? const [BauhausDesign.shadowHardXs] : null,
-          ),
-          child: Text(
-            dayNum.toString(),
-            style: TerminalTheme.mono(
-              size: 12,
-              weight: FontWeight.w700,
-              color: hasWork
-                  ? Theme.of(context).colorScheme.onSecondary
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          hasWork ? '${hours.toStringAsFixed(1)}h' : '-',
-          style: TerminalTheme.mono(
-            size: 9,
-            weight: FontWeight.w700,
-            color: hasWork
-                ? Theme.of(context).colorScheme.onSurface
-                : Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildShiftDetailRow(BuildContext context, TimesheetEntry entry) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
     final entryDate =
         entry.workDate ??
         (entry.shiftDate != null ? DateTime.tryParse(entry.shiftDate!) : null);
     final entryDateStr = entryDate != null
-        ? DateFormat(
-            'EEE, MMM dd',
-            AppLocalizations.of(context)!.localeName,
-          ).format(entryDate)
-        : AppLocalizations.of(context)!.unknownDate;
+        ? DateFormat('EEE, MMM dd', l10n.localeName).format(entryDate)
+        : l10n.unknownDate;
 
     final startTime = entry.shiftStartTime ?? '00:00';
     final endTime = entry.shiftEndTime ?? '00:00';
@@ -553,57 +538,43 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
     }
 
     return Container(
-      margin: const EdgeInsets.only(top: BauhausDesign.space2),
-      padding: const EdgeInsets.symmetric(
-        horizontal: BauhausDesign.space3,
-        vertical: BauhausDesign.space2,
-      ),
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.surfaceContainer.withValues(alpha: 0.5),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-          width: 1,
-        ),
+        color: t.bg,
+        border: Border.all(color: t.line, width: 1),
       ),
       child: Row(
         children: [
-          Container(width: 4, height: 24, color: TerminalTheme.accent),
-          const SizedBox(width: BauhausDesign.space2),
+          Container(width: 3, height: 26, color: t.cobalt),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   entryDateStr.toUpperCase(),
-                  style: TerminalTheme.display(
+                  style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: t.text,
                     letterSpacing: 0.5,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Icon(
-                      Icons.schedule_outlined,
-                      size: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                    Icon(Icons.schedule_outlined, size: 12, color: t.muted),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
                         '$startTime - $endTime',
-                        style: TerminalTheme.textTheme(context).bodySmall
-                            ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w500,
-                            ),
                         overflow: TextOverflow.ellipsis,
+                        style: t.mono(
+                          size: 10.5,
+                          weight: FontWeight.w500,
+                          color: t.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -611,45 +582,19 @@ class _TimesheetHistoryViewBody extends ConsumerWidget {
               ],
             ),
           ),
-          // Shift Hours Badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline,
-                width: 1,
-              ),
+              color: t.card,
+              border: Border.all(color: t.line, width: 1),
             ),
             child: Text(
               durationStr,
-              style: TerminalTheme.mono(
-                size: 11,
-                weight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
+              style: t.mono(size: 11, weight: FontWeight.w800, color: t.text),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-
-/// Dark Kinetic Terminal wrapper: applies the employee app theme above
-/// [TimesheetHistoryView] so the screen and anything it opens (dialogs, sheets) render in
-/// the terminal palette.
-class TimesheetHistoryView extends StatelessWidget {
-  final String email;
-
-  const TimesheetHistoryView({super.key, required this.email});
-
-  @override
-  Widget build(BuildContext context) {
-    return Theme(
-      data: TerminalTheme.ambient(context),
-      child: _TimesheetHistoryViewBody(email: email),
     );
   }
 }

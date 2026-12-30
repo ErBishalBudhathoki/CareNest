@@ -2,25 +2,26 @@ import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
 import 'package:carenest/app/features/auth/models/user_role.dart';
 import 'package:carenest/app/features/client/providers/client_provider.dart';
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/realtime_portal/models/realtime_portal_models.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/family_access_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/messaging_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/realtime_tracking_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/viewmodels/service_confirmation_viewmodel.dart';
 import 'package:carenest/app/features/realtime_portal/views/admin_family_management_view.dart';
-import 'package:carenest/app/features/realtime_portal/views/appointment_timeline_view.dart';
 import 'package:carenest/app/features/realtime_portal/views/admin_service_confirmations_view.dart';
+import 'package:carenest/app/features/realtime_portal/views/appointment_timeline_view.dart';
 import 'package:carenest/app/features/realtime_portal/views/live_tracking_view.dart';
 import 'package:carenest/app/features/realtime_portal/views/messaging_audit_view.dart';
+import 'package:carenest/app/features/realtime_portal/widgets/portal_widgets.dart';
 import 'package:carenest/app/routes/app_pages.dart';
-import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:intl/intl.dart';
 
-/// Real-Time Client Portal dashboard connected to live backend data.
+/// Real-Time Client Portal dashboard connected to live backend data,
+/// redesigned on the CareNest Dark Kinetic Terminal system.
 class RealtimePortalDashboard extends ConsumerStatefulWidget {
   const RealtimePortalDashboard({super.key});
 
@@ -39,43 +40,43 @@ class _RealtimePortalDashboardState
   String? _userName;
   UserRole? _userRole;
   bool _isFetching = false;
+  DateTime? _lastSyncedAt;
 
   static const List<_PortalModule> _modules = [
     _PortalModule(
       title: 'Live Insights',
-      description: 'Monitor worker location pings and arrival confidence.',
+      description: 'Real-time worker GPS & shift telemetry.',
       route: Routes.liveTracking,
-      icon: Icons.location_searching_rounded,
-      accent: TerminalTheme.primary,
+      icon: Icons.sensors_rounded,
+      accentKey: _AccentKey.lime,
     ),
     _PortalModule(
       title: 'Appointment Timeline',
-      description: 'Follow service progression from arrival to completion.',
+      description: 'Scheduled care blocks & transit progression.',
       route: Routes.appointmentTimeline,
-      icon: Icons.timeline_rounded,
-      accent: TerminalTheme.secondary,
+      icon: Icons.schedule_rounded,
+      accentKey: _AccentKey.cobalt,
     ),
     _PortalModule(
       title: 'Secure Messaging',
-      description: 'Monitor encrypted conversation flow and unread backlog.',
+      description: 'Encrypted care team & family threads.',
       route: Routes.secureMessaging,
-      icon: Icons.mark_chat_unread_rounded,
-      accent: TerminalTheme.accent,
+      icon: Icons.forum_rounded,
+      accentKey: _AccentKey.orange,
     ),
     _PortalModule(
       title: 'Service Confirmation',
-      description:
-          'Review checklists, ratings, signatures, and closeout proof.',
+      description: 'NDIS shift sign-off & task verification.',
       route: Routes.serviceConfirmation,
       icon: Icons.fact_check_rounded,
-      accent: TerminalTheme.success,
+      accentKey: _AccentKey.orange,
     ),
     _PortalModule(
       title: 'Family Access',
-      description: 'Manage member permissions and recent access history.',
+      description: 'Guardian permissions & portal invites.',
       route: Routes.familyManagement,
       icon: Icons.family_restroom_rounded,
-      accent: TerminalTheme.warning,
+      accentKey: _AccentKey.cobalt,
     ),
   ];
 
@@ -162,9 +163,6 @@ class _RealtimePortalDashboardState
             .getChecklistTemplate(serviceType: 'home_care'),
       ];
 
-      // Admins audit the selected client's conversations (the backend
-      // provisions them from that client's assignments); other roles load
-      // their own threads.
       final conversationUserId = isAdmin ? _activeClientId : _userIdentifier;
       if (conversationUserId != null && conversationUserId.isNotEmpty) {
         preloadTasks.add(
@@ -187,9 +185,6 @@ class _RealtimePortalDashboardState
 
       await Future.wait(preloadTasks);
 
-      // Resolve the appointment whose live location / confirmation is shown:
-      // the first linked conversation, else today's first appointment for the
-      // selected client.
       String? appointmentId;
       final conversations = ref.read(messagingViewModelProvider).conversations;
       if (conversations.isNotEmpty &&
@@ -225,6 +220,8 @@ class _RealtimePortalDashboardState
               .getConfirmation(appointmentId: appointmentId),
         ]);
       }
+
+      _lastSyncedAt = DateTime.now();
     } finally {
       _isFetching = false;
       if (mounted) {
@@ -233,8 +230,20 @@ class _RealtimePortalDashboardState
     }
   }
 
+  Color _resolveAccent(TerminalThemeContext t, _AccentKey key) {
+    switch (key) {
+      case _AccentKey.lime:
+        return t.lime;
+      case _AccentKey.cobalt:
+        return t.cobalt;
+      case _AccentKey.orange:
+        return t.orange;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
     final organizationId = ref.watch(app_providers.organizationIdProvider);
     final clientState = ref.watch(clientProvider);
     final trackingState = ref.watch(realtimeTrackingViewModelProvider);
@@ -254,6 +263,7 @@ class _RealtimePortalDashboardState
     }
 
     final metrics = _buildLiveMetrics(
+      t,
       trackingState: trackingState,
       messagingState: messagingState,
       serviceState: serviceState,
@@ -261,6 +271,7 @@ class _RealtimePortalDashboardState
     );
 
     final moduleTiles = _buildModuleTiles(
+      t,
       trackingState: trackingState,
       messagingState: messagingState,
       serviceState: serviceState,
@@ -268,6 +279,7 @@ class _RealtimePortalDashboardState
     );
 
     final activityEntries = _buildActivityEntries(
+      t,
       trackingState: trackingState,
       messagingState: messagingState,
       serviceState: serviceState,
@@ -304,66 +316,69 @@ class _RealtimePortalDashboardState
     ]);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _buildAppBar(context),
+      backgroundColor: t.bg,
+      appBar: PortalAppBar(
+        title: 'Realtime Portal',
+        actions: organizationId != null && organizationId.isNotEmpty
+            ? [
+                IconButton(
+                  icon: Icon(Icons.refresh_rounded, color: t.onPrimary),
+                  tooltip: 'Refresh',
+                  onPressed: () =>
+                      _initializeDashboard(organizationId, force: true),
+                ),
+              ]
+            : null,
+      ),
       body: organizationId == null || organizationId.isEmpty
-          ? _buildMissingOrganizationState(context)
+          ? _buildMissingOrganizationState()
           : isLoading
           ? const Center(child: BauhausLoadingState())
           : RefreshIndicator(
-              color: TerminalTheme.primary,
-              onRefresh: () async {
-                await _initializeDashboard(organizationId, force: true);
-              },
+              color: t.lime,
+              backgroundColor: t.panel,
+              onRefresh: () =>
+                  _initializeDashboard(organizationId, force: true),
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                        BauhausDesign.space4,
-                        BauhausDesign.space8,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (error != null) ...[
-                            _buildErrorBanner(context, error),
-                            SizedBox(height: BauhausDesign.space4),
+                            PortalNoticeBanner(message: error),
+                            const SizedBox(height: 12),
                           ],
-                          _buildContextStrip(context),
-                          SizedBox(height: BauhausDesign.space4),
+                          _buildContextStrip(t, clientState),
+                          const SizedBox(height: 12),
                           _buildCommandDeck(
-                            context,
+                            t,
                             metrics: metrics,
                             hasLiveSignal: trackingState.liveLocation != null,
                           ),
-                          SizedBox(height: BauhausDesign.space6),
-                          _buildSectionHeader(
-                            context,
+                          const SizedBox(height: 18),
+                          PortalSectionBar(
                             title: 'Module Control',
-                            subtitle:
-                                'Each module reflects real backend state and routes to its workflow.',
-                            accent: TerminalTheme.secondary,
+                            trailing: '${moduleTiles.length} WORKFLOWS',
+                            accent: t.lime,
                           ),
-                          SizedBox(height: BauhausDesign.space3),
-                          _buildModuleMatrix(context, moduleTiles),
-                          SizedBox(height: BauhausDesign.space6),
-                          _buildSectionHeader(
-                            context,
+                          const SizedBox(height: 10),
+                          _buildModuleMatrix(t, moduleTiles),
+                          const SizedBox(height: 18),
+                          PortalSectionBar(
                             title: 'Activity Ledger',
-                            subtitle:
-                                'Latest platform events across insights, messaging, confirmation, and family access.',
-                            accent: TerminalTheme.primary,
+                            trailing: 'LATEST PLATFORM EVENTS',
+                            accent: t.lime,
                           ),
-                          SizedBox(height: BauhausDesign.space3),
-                          _buildActivityLedger(context, activityEntries),
+                          const SizedBox(height: 10),
+                          _buildActivityLedger(t, activityEntries),
                           if (_activeClientId == null &&
                               !clientState.isLoading) ...[
-                            SizedBox(height: BauhausDesign.space4),
-                            _buildClientHint(context, organizationId),
+                            const SizedBox(height: 14),
+                            _buildClientHint(t, organizationId),
                           ],
                         ],
                       ),
@@ -375,41 +390,7 @@ class _RealtimePortalDashboardState
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    return AppBar(
-      title: Text(
-        'REALTIME PORTAL',
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-        ),
-      ),
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onPrimary,
-          size: 24,
-        ),
-        onPressed: () => Navigator.pop(context),
-      ),
-    );
-  }
-
-  Widget _buildMissingOrganizationState(BuildContext context) {
+  Widget _buildMissingOrganizationState() {
     return Center(
       child: BauhausEmptyState(
         title: 'Organization Context Missing',
@@ -427,111 +408,74 @@ class _RealtimePortalDashboardState
     );
   }
 
-  Widget _buildErrorBanner(BuildContext context, String error) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: TerminalTheme.error.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.2,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.error_outline_rounded,
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 18,
-          ),
-          SizedBox(width: BauhausDesign.space2),
-          Expanded(
-            child: Text(
-              error,
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContextStrip(BuildContext context) {
-    final textTheme = TerminalTheme.textTheme(context);
-    final clientState = ref.watch(clientProvider);
+  Widget _buildContextStrip(TerminalThemeContext t, dynamic clientState) {
     final isAdmin = _userRole == UserRole.admin;
+    final operatorLabel = (_userName != null && _userName!.trim().isNotEmpty)
+        ? _userName!.trim().toUpperCase()
+        : 'OPERATOR';
+    final roleLabel = _userRole != null
+        ? _humanize(_userRole!.name).toUpperCase()
+        : 'UNKNOWN';
+    final syncStamp = _lastSyncedAt != null
+        ? 'SYNC ${DateFormat('HH:mm:ss').format(_lastSyncedAt!.toLocal())}'
+        : 'AUTO-SYNC';
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.2,
-        ),
-        boxShadow: const [],
-      ),
-      child: Column(
+    return PortalContextStrip(
+      label: 'Insights Client',
+      title: _activeClientName ?? 'Not selected',
+      onSwitch: isAdmin ? () => _showClientSelector(context) : null,
+      footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: BauhausDesign.space4,
-            runSpacing: BauhausDesign.space2,
+          Row(
             children: [
-              _buildContextPill(
-                context,
-                label: 'Insights Client',
-                value: _activeClientName ?? 'Not selected',
-                accent: TerminalTheme.primary,
-                onTap: isAdmin ? () => _showClientSelector(context) : null,
+              Expanded(
+                child: Text(
+                  'OPERATOR: $operatorLabel',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                  ),
+                ),
               ),
-              _buildContextPill(
-                context,
-                label: 'Logged in as',
-                value: _userName ?? 'Unavailable',
-                accent: TerminalTheme.secondary,
-              ),
-              _buildContextPill(
-                context,
-                label: 'Role',
-                value: _userRole != null
-                    ? _humanize(_userRole!.name)
-                    : 'Unknown',
-                accent: TerminalTheme.success,
+              const SizedBox(width: 8),
+              Container(width: 6, height: 6, color: t.lime),
+              const SizedBox(width: 5),
+              Text(
+                'ROLE: $roleLabel',
+                style: t.mono(size: 10, weight: FontWeight.w800, color: t.text),
               ),
             ],
           ),
-          if (isAdmin && _loadedOrgId != null) ...[
-            SizedBox(height: BauhausDesign.space2),
-            Text(
-              'Organization context loaded • ${clientState.clients.length} clients fetched',
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.6),
-                fontSize: 10,
-                fontFamily: 'Courier',
-                fontWeight: FontWeight.w600,
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  isAdmin && _loadedOrgId != null
+                      ? 'ORG SYNCED • ${clientState.clients.length} CLIENTS'
+                      : 'BACKEND REALTIME CONNECTED',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.mono(
+                    size: 9,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                  ),
+                ),
               ),
-            ),
-          ],
-          SizedBox(height: BauhausDesign.space2),
-          Text(
-            'Auto-sync keeps this dashboard aligned with backend realtime APIs.',
-            style: textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-            ),
+              Text(
+                syncStamp,
+                style: t
+                    .mono(size: 9, weight: FontWeight.w700, color: t.lime)
+                    .copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+            ],
           ),
         ],
       ),
@@ -539,17 +483,14 @@ class _RealtimePortalDashboardState
   }
 
   void _showClientSelector(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(BauhausDesign.radiusLg),
-        ),
-      ),
-      builder: (context) => Consumer(
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      builder: (_) => Consumer(
         builder: (context, ref, _) {
+          final t = TerminalTheme.forContext(context);
           final clientState = ref.watch(clientProvider);
           final clients = clientState.clients
               .where((c) => c.id != null && c.id!.isNotEmpty)
@@ -557,42 +498,40 @@ class _RealtimePortalDashboardState
 
           return Container(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.7,
+              maxHeight: MediaQuery.of(context).size.height * 0.72,
+            ),
+            decoration: BoxDecoration(
+              color: t.panel,
+              border: Border(top: BorderSide(color: t.lime, width: 2)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.symmetric(
-                    vertical: BauhausDesign.space3,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    BauhausDesign.space4,
-                    0,
-                    BauhausDesign.space4,
-                    BauhausDesign.space4,
+                    color: t.card,
+                    border: Border(
+                      bottom: BorderSide(color: t.line, width: 1.5),
+                    ),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Select Client for Insights',
-                        style: TerminalTheme.textTheme(context)
-                            .headlineMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
+                      Container(width: 4, height: 20, color: t.lime),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'SELECT CLIENT',
+                          style: t.display(
+                            size: 16,
+                            weight: FontWeight.w800,
+                            color: t.text,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
                       ),
                       IconButton(
-                        icon: Icon(Icons.refresh_rounded),
+                        icon: Icon(Icons.refresh_rounded, color: t.text),
                         onPressed: () {
                           if (_loadedOrgId != null) {
                             ref
@@ -604,23 +543,17 @@ class _RealtimePortalDashboardState
                     ],
                   ),
                 ),
-                Divider(
-                  color: Theme.of(context).colorScheme.outline,
-                  height: 1,
-                ),
                 if (clientState.isLoading)
                   const Padding(
-                    padding: EdgeInsets.all(BauhausDesign.space8),
-                    child: CircularProgressIndicator(
-                      color: TerminalTheme.primary,
-                    ),
+                    padding: EdgeInsets.all(28),
+                    child: BauhausLoadingState(),
                   )
                 else if (clients.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.all(BauhausDesign.space8),
+                    padding: const EdgeInsets.all(28),
                     child: Text(
                       'No clients found for this organization.',
-                      style: TerminalTheme.textTheme(context).bodyMedium,
+                      style: t.mono(size: 12, color: t.muted),
                     ),
                   )
                 else
@@ -628,76 +561,99 @@ class _RealtimePortalDashboardState
                     child: ListView.separated(
                       shrinkWrap: true,
                       itemCount: clients.length,
-                      separatorBuilder: (_, _) => Divider(
-                        color: Theme.of(context).colorScheme.outline,
-                        height: 1,
-                      ),
+                      separatorBuilder: (_, _) =>
+                          Divider(color: t.line, height: 1),
                       itemBuilder: (context, index) {
                         final client = clients[index];
                         final isSelected = client.id == _activeClientId;
 
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: isSelected
-                                ? TerminalTheme.primary
-                                : Theme.of(
-                                    context,
-                                  ).colorScheme.outline.withValues(alpha: 0.3),
-                            child: Text(
-                              client.displayName.isNotEmpty
-                                  ? client.displayName[0].toUpperCase()
-                                  : '?',
-                              style: TextStyle(
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.onPrimary
-                                    : Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w800,
+                        return Material(
+                          color: isSelected ? t.primaryContainer : t.panel,
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _activeClientId = client.id;
+                                _activeClientName = client.displayName;
+                                _activeClientEmail = client.clientEmail;
+                              });
+                              Navigator.pop(context);
+                              if (_loadedOrgId != null) {
+                                _initializeDashboard(
+                                  _loadedOrgId!,
+                                  force: true,
+                                );
+                              }
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                children: [
+                                  PortalMonogramTile(
+                                    name: client.displayName,
+                                    accent: isSelected ? t.lime : t.cobalt,
+                                    filled: isSelected,
+                                    size: 38,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          client.displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: t.display(
+                                            size: 14,
+                                            weight: isSelected
+                                                ? FontWeight.w800
+                                                : FontWeight.w700,
+                                            color: isSelected
+                                                ? t.onPrimaryContainer
+                                                : t.text,
+                                          ),
+                                        ),
+                                        if (client.clientEmail
+                                            .trim()
+                                            .isNotEmpty) ...[
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            client.clientEmail,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: t.mono(
+                                              size: 10,
+                                              weight: FontWeight.w500,
+                                              color: isSelected
+                                                  ? t.onPrimaryContainer
+                                                        .withValues(alpha: 0.78)
+                                                  : t.muted,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    PortalStatusChip(
+                                      label: 'ACTIVE',
+                                      color: t.lime,
+                                      filled: true,
+                                      fontSize: 9,
+                                    ),
+                                ],
                               ),
                             ),
                           ),
-                          title: Text(
-                            client.displayName,
-                            style: TextStyle(
-                              fontWeight: isSelected
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? TerminalTheme.primary
-                                  : Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          subtitle: Text(
-                            client.clientEmail,
-                            style: TerminalTheme.textTheme(
-                              context,
-                            ).bodySmall?.copyWith(fontSize: 11),
-                          ),
-                          trailing: isSelected
-                              ? Icon(
-                                  Icons.check_circle,
-                                  color: TerminalTheme.primary,
-                                )
-                              : null,
-                          onTap: () {
-                            setState(() {
-                              _activeClientId = client.id;
-                              _activeClientName = client.displayName;
-                              _activeClientEmail = client.clientEmail;
-                            });
-                            Navigator.pop(context);
-                            if (_loadedOrgId != null) {
-                              _initializeDashboard(_loadedOrgId!, force: true);
-                            }
-                          },
                         );
                       },
                     ),
                   ),
-                SizedBox(
-                  height:
-                      MediaQuery.of(context).padding.bottom +
-                      BauhausDesign.space4,
-                ),
+                SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
               ],
             ),
           );
@@ -706,248 +662,151 @@ class _RealtimePortalDashboardState
     );
   }
 
-  Widget _buildContextPill(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required Color accent,
-    VoidCallback? onTap,
-  }) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space3,
-          vertical: BauhausDesign.space2,
-        ),
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusFull),
-          border: Border.all(
-            color: onTap != null
-                ? accent
-                : Theme.of(context).colorScheme.outline,
-            width: onTap != null ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '$label: $value',
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: onTap != null ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),
-            if (onTap != null) ...[
-              SizedBox(width: 4),
-              Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: accent),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildCommandDeck(
-    BuildContext context, {
+    TerminalThemeContext t, {
     required List<_PortalMetric> metrics,
     required bool hasLiveSignal,
   }) {
-    final textTheme = TerminalTheme.textTheme(context);
+    final gridMetrics = metrics.take(4).toList();
+    final incidentMetric = metrics.length > 4 ? metrics[4] : null;
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 2,
-        ),
-        boxShadow: const [],
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1.5),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Row(
               children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: TerminalTheme.accent.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.radar_rounded,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 28,
-                  ),
-                ),
-                SizedBox(width: BauhausDesign.space3),
+                Icon(Icons.radar_rounded, color: t.lime, size: 18),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Operational Command Deck',
-                        style: textTheme.headlineMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: BauhausDesign.space1),
-                      Text(
-                        'Metrics below are generated from live realtime-portal endpoints.',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'COMMAND DECK',
+                    style: t.display(
+                      size: 14,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                      letterSpacing: 0.9,
+                    ),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BauhausDesign.space3,
-                    vertical: BauhausDesign.space2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: hasLiveSignal
-                        ? TerminalTheme.success.withValues(alpha: 0.18)
-                        : TerminalTheme.warning.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(
-                      BauhausDesign.radiusFull,
-                    ),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: 1,
-                    ),
-                  ),
-                  child: Text(
-                    hasLiveSignal ? 'LIVE FEED' : 'SYNCED',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
+                PortalStatusChip(
+                  label: hasLiveSignal ? 'LIVE FEED' : 'SYNCED',
+                  color: hasLiveSignal ? t.lime : t.cobalt,
+                  showLed: true,
+                  fontSize: 9,
                 ),
               ],
             ),
-            SizedBox(height: BauhausDesign.space4),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 1160
-                    ? 5
-                    : constraints.maxWidth >= 860
-                    ? 3
-                    : constraints.maxWidth >= 560
-                    ? 2
-                    : 1;
-                final spacing = BauhausDesign.space3;
-                final cardWidth =
-                    (constraints.maxWidth - (columns - 1) * spacing) / columns;
-
-                return Wrap(
-                  spacing: spacing,
-                  runSpacing: spacing,
-                  children: [
-                    for (final metric in metrics)
-                      SizedBox(
-                        width: cardWidth,
-                        child: _buildMetricCard(context, metric),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMetricCard(BuildContext context, _PortalMetric metric) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.2,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 6,
-            decoration: BoxDecoration(
-              color: metric.accent,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(BauhausDesign.radiusMd),
-              ),
-            ),
           ),
+          Divider(color: t.line, height: 1, thickness: 1),
           Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
+            padding: const EdgeInsets.all(10),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      metric.icon,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      size: 18,
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 680 ? 4 : 2;
+                    const spacing = 8.0;
+                    final tileWidth =
+                        (constraints.maxWidth - (columns - 1) * spacing) /
+                        columns;
+
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: [
+                        for (final metric in gridMetrics)
+                          SizedBox(
+                            width: tileWidth,
+                            child: PortalKpiTile(
+                              label: metric.label,
+                              value: metric.value,
+                              detail: metric.detail,
+                              accent: metric.accent,
+                              valueColor: metric.highlightValue
+                                  ? metric.accent
+                                  : t.text,
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                if (incidentMetric != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                    SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: Text(
-                        metric.label,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    decoration: BoxDecoration(
+                      color: t.card,
+                      border: Border.all(
+                        color: incidentMetric.value == '0' ? t.line : t.orange,
+                        width: 1,
                       ),
                     ),
-                  ],
-                ),
-                SizedBox(height: BauhausDesign.space2),
-                Text(
-                  metric.value,
-                  style: textTheme.headlineMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w800,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          color: incidentMetric.value == '0'
+                              ? t.muted
+                              : t.orange,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                incidentMetric.label.toUpperCase(),
+                                style: t.mono(
+                                  size: 9,
+                                  weight: FontWeight.w700,
+                                  color: t.muted,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                incidentMetric.detail,
+                                style: t.mono(
+                                  size: 10,
+                                  weight: FontWeight.w500,
+                                  color: t.text,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          incidentMetric.value,
+                          style: t
+                              .mono(
+                                size: 22,
+                                weight: FontWeight.w800,
+                                color: incidentMetric.value == '0'
+                                    ? t.text
+                                    : t.orange,
+                              )
+                              .copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ],
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: BauhausDesign.space1),
-                Text(
-                  metric.detail,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                ],
               ],
             ),
           ),
@@ -956,64 +815,14 @@ class _RealtimePortalDashboardState
     );
   }
 
-  Widget _buildSectionHeader(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required Color accent,
-  }) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 8,
-          height: 56,
-          decoration: BoxDecoration(
-            color: accent,
-            borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-          ),
-        ),
-        SizedBox(width: BauhausDesign.space3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: textTheme.headlineLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              SizedBox(height: BauhausDesign.space1),
-              Text(
-                subtitle,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildModuleMatrix(
-    BuildContext context,
+    TerminalThemeContext t,
     List<_PortalModuleTileData> modules,
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 1180
-            ? 3
-            : constraints.maxWidth >= 760
-            ? 2
-            : 1;
-        final spacing = BauhausDesign.space3;
+        final columns = constraints.maxWidth >= 900 ? 2 : 1;
+        const spacing = 10.0;
         final cardWidth =
             (constraints.maxWidth - (columns - 1) * spacing) / columns;
 
@@ -1022,125 +831,129 @@ class _RealtimePortalDashboardState
           runSpacing: spacing,
           children: [
             for (final module in modules)
-              SizedBox(
-                width: cardWidth,
-                child: _buildModuleCard(context, module),
-              ),
+              SizedBox(width: cardWidth, child: _buildModuleCard(t, module)),
           ],
         );
       },
     );
   }
 
-  Widget _buildModuleCard(BuildContext context, _PortalModuleTileData module) {
-    final textTheme = TerminalTheme.textTheme(context);
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-      onTap: () => _openModule(context, module.module.route),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.6,
+  Widget _buildModuleCard(
+    TerminalThemeContext t,
+    _PortalModuleTileData module,
+  ) {
+    final accent = _resolveAccent(t, module.module.accentKey);
+    return Material(
+      color: t.card,
+      child: InkWell(
+        onTap: () => _openModule(context, module.module.route),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: t.line, width: 1),
           ),
-          boxShadow: const [],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: module.module.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(
-                        BauhausDesign.radiusSm,
-                      ),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 1,
-                      ),
-                    ),
-                    child: Icon(
-                      module.module.icon,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      size: 22,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: accent),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: accent.withValues(
+                                  alpha: t.isLight ? 0.14 : 0.16,
+                                ),
+                                border: Border.all(color: accent, width: 1),
+                              ),
+                              child: Icon(
+                                module.module.icon,
+                                color: accent,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    module.module.title.toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.display(
+                                      size: 14,
+                                      weight: FontWeight.w800,
+                                      color: t.text,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    module.module.description,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.display(
+                                      size: 12,
+                                      weight: FontWeight.w500,
+                                      color: t.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            PortalStatusChip(
+                              label: module.badgeLabel,
+                              color: module.badgeColor,
+                              fontSize: 9,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Divider(color: t.line, height: 1),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                module.detail.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.mono(
+                                  size: 10,
+                                  weight: FontWeight.w600,
+                                  color: t.muted,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'OPEN →',
+                              style: t.mono(
+                                size: 10,
+                                weight: FontWeight.w800,
+                                color: t.lime,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(width: BauhausDesign.space2),
-                  Expanded(
-                    child: Text(
-                      module.module.title,
-                      style: textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: BauhausDesign.space2),
-              Text(
-                module.module.description,
-                style: textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              SizedBox(height: BauhausDesign.space3),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(BauhausDesign.space2),
-                decoration: BoxDecoration(
-                  color: module.badgeColor.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                    width: 1,
-                  ),
-                ),
-                child: Text(
-                  module.status,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              SizedBox(height: BauhausDesign.space2),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      module.detail,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  SizedBox(width: BauhausDesign.space2),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 18,
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1148,155 +961,124 @@ class _RealtimePortalDashboardState
   }
 
   Widget _buildActivityLedger(
-    BuildContext context,
+    TerminalThemeContext t,
     List<_ActivityEntry> entries,
   ) {
-    final textTheme = TerminalTheme.textTheme(context);
-
     return Container(
-      width: double.infinity,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusLg),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.8,
-        ),
-        boxShadow: const [],
+        color: t.panel,
+        border: Border.all(color: t.line, width: 1.5),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(BauhausDesign.space4),
-        child: Column(
-          children: [
-            for (var i = 0; i < entries.length; i++) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) Divider(color: t.line, height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Column(
-                    children: [
-                      Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: entries[i].accent.withValues(alpha: 0.16),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outline,
-                            width: 1,
+                  Container(width: 6, height: 6, color: entries[i].accent),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 40,
+                    child: Text(
+                      entries[i].clockLabel,
+                      style: t
+                          .mono(
+                            size: 10,
+                            weight: FontWeight.w700,
+                            color: t.muted,
+                          )
+                          .copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
-                        ),
-                        child: Icon(
-                          entries[i].icon,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          size: 16,
-                        ),
-                      ),
-                      if (i < entries.length - 1)
-                        Container(
-                          width: 2,
-                          height: 34,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.outline.withValues(alpha: 0.35),
-                        ),
-                    ],
-                  ),
-                  SizedBox(width: BauhausDesign.space3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entries[i].title,
-                          style: textTheme.labelLarge?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(height: BauhausDesign.space1),
-                        Text(
-                          entries[i].detail,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        SizedBox(height: BauhausDesign.space1),
-                        Text(
-                          entries[i].timeLabel,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
                     ),
+                  ),
+                  const SizedBox(width: 6),
+                  PortalStatusChip(
+                    label: entries[i].tag,
+                    color: entries[i].accent,
+                    fontSize: 8.5,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      entries[i].detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.display(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: t.text,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    entries[i].relativeLabel,
+                    style: t
+                        .mono(size: 9, weight: FontWeight.w600, color: t.muted)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
                 ],
               ),
-              if (i < entries.length - 1)
-                SizedBox(height: BauhausDesign.space2),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildClientHint(BuildContext context, String organizationId) {
-    final textTheme = TerminalTheme.textTheme(context);
-
+  Widget _buildClientHint(TerminalThemeContext t, String organizationId) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(BauhausDesign.space3),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: TerminalTheme.warning.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(BauhausDesign.radiusMd),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline,
-          width: 1.2,
-        ),
+        color: t.orange.withValues(alpha: t.isLight ? 0.1 : 0.12),
+        border: Border.all(color: t.orange, width: 1.5),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: Theme.of(context).colorScheme.onSurface,
-            size: 18,
-          ),
-          SizedBox(width: BauhausDesign.space2),
+          Icon(Icons.info_outline_rounded, color: t.orange, size: 18),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'No client profiles resolved for this organization.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
+                  'NO CLIENT PROFILES RESOLVED',
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.orange,
+                    letterSpacing: 0.7,
                   ),
                 ),
-                SizedBox(height: BauhausDesign.space1),
+                const SizedBox(height: 2),
                 Text(
-                  'Family access metrics will populate once clients are synced.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
+                  'Family access metrics populate once clients are synced.',
+                  style: t.display(
+                    size: 12,
+                    weight: FontWeight.w500,
+                    color: t.text,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: BauhausDesign.space2),
-          TextButton(
+          const SizedBox(width: 8),
+          PortalButton(
+            label: 'SYNC',
+            height: 36,
+            background: t.orange,
             onPressed: () => _initializeDashboard(organizationId, force: true),
-            child: Text(
-              'SYNC',
-              style: textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
           ),
         ],
       ),
@@ -1327,17 +1109,7 @@ class _RealtimePortalDashboardState
 
       if (isAdmin) {
         if (route == Routes.secureMessaging) {
-          if (_activeClientId == null || _activeClientId!.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Please select a client in the context bar first.',
-                ),
-                backgroundColor: Theme.of(context).colorScheme.onSurface,
-              ),
-            );
-            return;
-          }
+          if (_requireActiveClient(context)) return;
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -1351,17 +1123,7 @@ class _RealtimePortalDashboardState
           return;
         }
         if (route == Routes.appointmentTimeline) {
-          if (_activeClientId == null || _activeClientId!.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Please select a client in the context bar first.',
-                ),
-                backgroundColor: Theme.of(context).colorScheme.onSurface,
-              ),
-            );
-            return;
-          }
+          if (_requireActiveClient(context)) return;
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -1385,17 +1147,7 @@ class _RealtimePortalDashboardState
           return;
         }
         if (route == Routes.serviceConfirmation) {
-          if (_activeClientId == null || _activeClientId!.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Please select a client in the context bar first.',
-                ),
-                backgroundColor: Theme.of(context).colorScheme.onSurface,
-              ),
-            );
-            return;
-          }
+          if (_requireActiveClient(context)) return;
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -1410,7 +1162,6 @@ class _RealtimePortalDashboardState
         }
       }
 
-      // Handle Family Management with clientId argument for non-admins (or if push failed)
       if (route == Routes.familyManagement) {
         Navigator.pushNamed(
           context,
@@ -1424,7 +1175,6 @@ class _RealtimePortalDashboardState
         return;
       }
 
-      // Check for Timeline route specifically as it might not be in the map if not registered correctly
       if (route == Routes.appointmentTimeline) {
         Navigator.push(
           context,
@@ -1445,15 +1195,27 @@ class _RealtimePortalDashboardState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Navigation to ${_humanize(route.replaceAll("/", ""))} failed: $e',
+            'Navigation to ${_humanize(route.replaceAll('/', ''))} failed: $e',
           ),
-          backgroundColor: Theme.of(context).colorScheme.onSurface,
         ),
       );
     }
   }
 
-  List<_PortalMetric> _buildLiveMetrics({
+  bool _requireActiveClient(BuildContext context) {
+    if (_activeClientId != null && _activeClientId!.isNotEmpty) {
+      return false;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please select a client in the context bar first.'),
+      ),
+    );
+    return true;
+  }
+
+  List<_PortalMetric> _buildLiveMetrics(
+    TerminalThemeContext t, {
     required RealtimeTrackingState trackingState,
     required MessagingState messagingState,
     required ServiceConfirmationState serviceState,
@@ -1480,54 +1242,50 @@ class _RealtimePortalDashboardState
         label: 'Insights State',
         value: trackingState.liveLocation != null
             ? (status != null && status.isNotEmpty
-                  ? _humanize(status)
-                  : 'Active')
-            : 'Idle',
+                  ? _humanize(status).toUpperCase()
+                  : 'ACTIVE')
+            : 'IDLE',
         detail: trackingState.liveLocation != null
             ? 'Last ping ${_formatRelative(trackingState.liveLocation?.timestamp)}'
-            : 'No active insights session.',
-        icon: Icons.location_on_rounded,
-        accent: TerminalTheme.primary,
+            : 'No active session',
+        accent: t.lime,
+        highlightValue: true,
       ),
       _PortalMetric(
         label: 'Conversations',
         value: messagingState.conversations.length.toString(),
         detail:
-            '${messagingState.unreadCount} unread message${messagingState.unreadCount == 1 ? '' : 's'}',
-        icon: Icons.forum_rounded,
-        accent: TerminalTheme.secondary,
+            '${messagingState.unreadCount} unread msg${messagingState.unreadCount == 1 ? '' : 's'}',
+        accent: t.cobalt,
       ),
       _PortalMetric(
         label: 'Family Members',
         value: activeMembers.toString(),
-        detail: '$pendingMembers pending invitation(s)',
-        icon: Icons.family_restroom_rounded,
-        accent: TerminalTheme.warning,
+        detail:
+            '$pendingMembers pending invite${pendingMembers == 1 ? '' : 's'}',
+        accent: t.orange,
       ),
       _PortalMetric(
         label: 'Checklist',
-        value: checklistTotal == 0
-            ? 'Not Loaded'
-            : '$checklistDone/$checklistTotal',
+        value: checklistTotal == 0 ? '—' : '$checklistDone/$checklistTotal',
         detail: serviceState.confirmation != null
-            ? 'Latest confirmation ${_formatRelative(serviceState.confirmation?.timestamp)}'
-            : 'Service confirmation awaiting signature.',
-        icon: Icons.checklist_rounded,
-        accent: TerminalTheme.success,
+            ? 'Confirmed ${_formatRelative(serviceState.confirmation?.timestamp)}'
+            : 'Awaiting signature',
+        accent: t.lime,
       ),
       _PortalMetric(
         label: 'Incidents Logged',
         value: serviceState.incidents.length.toString(),
         detail: serviceState.incidents.isEmpty
-            ? 'No incidents reported.'
-            : 'Review incident records before closure.',
-        icon: Icons.report_problem_rounded,
-        accent: TerminalTheme.accent,
+            ? 'No incidents reported'
+            : 'Review incident records before closure',
+        accent: serviceState.incidents.isEmpty ? t.muted : t.orange,
       ),
     ];
   }
 
-  List<_PortalModuleTileData> _buildModuleTiles({
+  List<_PortalModuleTileData> _buildModuleTiles(
+    TerminalThemeContext t, {
     required RealtimeTrackingState trackingState,
     required MessagingState messagingState,
     required ServiceConfirmationState serviceState,
@@ -1556,65 +1314,55 @@ class _RealtimePortalDashboardState
     return [
       _PortalModuleTileData(
         module: _modules[0],
-        status: trackingState.liveLocation != null
-            ? 'Session active'
-            : 'No active session',
+        badgeLabel: trackingState.liveLocation != null ? 'ACTIVE' : 'IDLE',
         detail: trackingState.liveLocation != null
-            ? 'Updated ${_formatRelative(trackingState.liveLocation?.timestamp)}'
-            : 'Awaiting worker location updates.',
-        badgeColor: trackingState.liveLocation != null
-            ? TerminalTheme.success
-            : TerminalTheme.warning,
+            ? 'Ping ${_formatRelative(trackingState.liveLocation?.timestamp)}'
+            : 'Awaiting worker location pings',
+        badgeColor: trackingState.liveLocation != null ? t.lime : t.muted,
       ),
       _PortalModuleTileData(
         module: _modules[1],
-        status: trackingState.appointmentStatus != null
+        badgeLabel: trackingState.appointmentStatus != null
             ? '${_humanize(trackingState.appointmentStatus!.status)} • ${trackingState.appointmentStatus!.progress}%'
-            : 'Timeline standby',
+            : 'STANDBY',
         detail: messagingState.conversations.isNotEmpty
-            ? '${messagingState.conversations.length} conversation thread(s) linked.'
-            : 'No linked appointment conversation yet.',
+            ? '${messagingState.conversations.length} thread(s) linked'
+            : 'No linked appointment conversation yet',
         badgeColor: trackingState.appointmentStatus != null
-            ? TerminalTheme.secondary
-            : TerminalTheme.warning,
+            ? t.cobalt
+            : t.muted,
       ),
       _PortalModuleTileData(
         module: _modules[2],
-        status:
-            '${messagingState.unreadCount} unread across ${messagingState.conversations.length} thread(s)',
+        badgeLabel: messagingState.unreadCount > 0
+            ? '${messagingState.unreadCount} UNREAD'
+            : 'CLEAR',
         detail: messagingState.conversations.isNotEmpty
-            ? 'Most recent ${_formatRelative(_latestConversation(messagingState.conversations)?.lastMessageAt)}'
-            : 'Conversation channel not initialized.',
-        badgeColor: messagingState.unreadCount > 0
-            ? TerminalTheme.accent
-            : TerminalTheme.success,
+            ? '${messagingState.conversations.length} active thread(s) • ${_formatRelative(_latestConversation(messagingState.conversations)?.lastMessageAt)}'
+            : 'Conversation channel not initialized',
+        badgeColor: messagingState.unreadCount > 0 ? t.orange : t.lime,
       ),
       _PortalModuleTileData(
         module: _modules[3],
-        status: serviceState.confirmation != null
-            ? 'Visit confirmed'
-            : 'Confirmation pending',
+        badgeLabel: serviceState.confirmation != null ? 'VERIFIED' : 'PENDING',
         detail: checklistTotal > 0
-            ? 'Checklist progress: $checklistDone/$checklistTotal'
-            : 'Checklist template not loaded yet.',
-        badgeColor: serviceState.confirmation != null
-            ? TerminalTheme.success
-            : TerminalTheme.warning,
+            ? '$checklistDone/$checklistTotal tasks complete'
+            : 'Checklist template awaiting sync',
+        badgeColor: serviceState.confirmation != null ? t.lime : t.orange,
       ),
       _PortalModuleTileData(
         module: _modules[4],
-        status: '$activeMembers active • $pendingMembers pending',
+        badgeLabel: '$activeMembers ACTIVE • $pendingMembers PENDING',
         detail: latestLog != null
-            ? 'Last audit: ${_humanize(latestLog.action)} ${_formatRelative(latestLog.timestamp)}'
-            : 'No family access audit entries yet.',
-        badgeColor: activeMembers > 0
-            ? TerminalTheme.secondary
-            : TerminalTheme.warning,
+            ? 'Audit: ${_humanize(latestLog.action)} ${_formatRelative(latestLog.timestamp)}'
+            : 'No family access audit entries yet',
+        badgeColor: activeMembers > 0 ? t.cobalt : t.orange,
       ),
     ];
   }
 
-  List<_ActivityEntry> _buildActivityEntries({
+  List<_ActivityEntry> _buildActivityEntries(
+    TerminalThemeContext t, {
     required RealtimeTrackingState trackingState,
     required MessagingState messagingState,
     required ServiceConfirmationState serviceState,
@@ -1623,14 +1371,15 @@ class _RealtimePortalDashboardState
     final entries = <_ActivityEntry>[];
 
     if (trackingState.liveLocation != null) {
+      final ts = trackingState.liveLocation!.timestamp;
       entries.add(
         _ActivityEntry(
-          title: 'Live location received',
+          tag: 'GPS',
           detail:
-              'Worker status: ${_humanize(trackingState.liveLocation?.status ?? 'active')}.',
-          timeLabel: _formatRelative(trackingState.liveLocation?.timestamp),
-          icon: Icons.location_on_rounded,
-          accent: TerminalTheme.primary,
+              'Worker status: ${_humanize(trackingState.liveLocation?.status ?? 'active')}',
+          clockLabel: _formatClock(ts),
+          relativeLabel: _formatRelative(ts, compact: true),
+          accent: t.lime,
         ),
       );
     }
@@ -1639,42 +1388,47 @@ class _RealtimePortalDashboardState
       messagingState.conversations,
     );
     if (latestConversation != null) {
+      final ts =
+          latestConversation.lastMessageAt ?? latestConversation.createdAt;
       entries.add(
         _ActivityEntry(
-          title: 'Conversation activity',
+          tag: 'MSG',
           detail: latestConversation.lastMessage?.isNotEmpty == true
               ? latestConversation.lastMessage!
-              : 'Conversation exists with no preview message.',
-          timeLabel: _formatRelative(
-            latestConversation.lastMessageAt ?? latestConversation.createdAt,
-          ),
-          icon: Icons.chat_rounded,
-          accent: TerminalTheme.secondary,
+              : 'Conversation thread active',
+          clockLabel: _formatClock(ts),
+          relativeLabel: _formatRelative(ts, compact: true),
+          accent: t.cobalt,
         ),
       );
     }
 
     if (serviceState.confirmation != null) {
+      final ts = serviceState.confirmation!.timestamp;
       entries.add(
         _ActivityEntry(
-          title: 'Service confirmation submitted',
+          tag: 'SIGN',
           detail:
-              'Confirmation status: ${_humanize(serviceState.confirmation!.status)}.',
-          timeLabel: _formatRelative(serviceState.confirmation?.timestamp),
-          icon: Icons.verified_rounded,
-          accent: TerminalTheme.success,
+              'Service confirmation ${_humanize(serviceState.confirmation!.status).toLowerCase()}',
+          clockLabel: _formatClock(ts),
+          relativeLabel: _formatRelative(ts, compact: true),
+          accent: t.lime,
         ),
       );
     }
 
     if (familyState.pendingInvitation != null) {
+      final ts = familyState.pendingInvitation!.invitedAt;
+      final inviteeName = familyState.pendingInvitation!.name.trim().isNotEmpty
+          ? familyState.pendingInvitation!.name.trim()
+          : 'family member';
       entries.add(
         _ActivityEntry(
-          title: 'Family invitation pending',
-          detail: 'Invitation sent to ${familyState.pendingInvitation!.email}.',
-          timeLabel: _formatRelative(familyState.pendingInvitation?.invitedAt),
-          icon: Icons.mail_outline_rounded,
-          accent: TerminalTheme.warning,
+          tag: 'FAM',
+          detail: 'Invite pending for $inviteeName',
+          clockLabel: _formatClock(ts),
+          relativeLabel: _formatRelative(ts, compact: true),
+          accent: t.orange,
         ),
       );
     }
@@ -1686,24 +1440,23 @@ class _RealtimePortalDashboardState
               .first;
       entries.add(
         _ActivityEntry(
-          title: 'Family access audit update',
+          tag: 'AUDIT',
           detail: _humanize(latestLog.action),
-          timeLabel: _formatRelative(latestLog.timestamp),
-          icon: Icons.manage_accounts_rounded,
-          accent: TerminalTheme.accent,
+          clockLabel: _formatClock(latestLog.timestamp),
+          relativeLabel: _formatRelative(latestLog.timestamp, compact: true),
+          accent: t.orange,
         ),
       );
     }
 
     if (entries.isEmpty) {
       entries.add(
-        const _ActivityEntry(
-          title: 'No realtime events yet',
-          detail:
-              'Once insights, messaging, or confirmation events arrive, they will appear here.',
-          timeLabel: 'Waiting for backend updates',
-          icon: Icons.hourglass_bottom_rounded,
-          accent: TerminalTheme.secondary,
+        _ActivityEntry(
+          tag: 'SYS',
+          detail: 'Waiting for realtime telemetry events',
+          clockLabel: '--:--',
+          relativeLabel: 'IDLE',
+          accent: t.muted,
         ),
       );
     }
@@ -1713,33 +1466,24 @@ class _RealtimePortalDashboardState
 
   MessageThread? _latestConversation(List<MessageThread> conversations) {
     MessageThread? latest;
-
     for (final conversation in conversations) {
       if (latest == null) {
         latest = conversation;
         continue;
       }
-
       final currentTime = conversation.lastMessageAt ?? conversation.createdAt;
       final latestTime = latest.lastMessageAt ?? latest.createdAt;
-
       if (currentTime.isAfter(latestTime)) {
         latest = conversation;
       }
     }
-
     return latest;
   }
 
   String? _firstMeaningfulError(List<String?> candidates) {
     for (final candidate in candidates) {
-      if (candidate == null || candidate.trim().isEmpty) {
-        continue;
-      }
-      final normalized = candidate.toLowerCase();
-      if (normalized.contains('not found')) {
-        continue;
-      }
+      if (candidate == null || candidate.trim().isEmpty) continue;
+      if (candidate.toLowerCase().contains('not found')) continue;
       return candidate;
     }
     return null;
@@ -1747,46 +1491,49 @@ class _RealtimePortalDashboardState
 
   String _humanize(String raw) {
     if (raw.isEmpty) return 'Unknown';
-
     final cleaned = raw.replaceAll('_', ' ').trim();
     if (cleaned.isEmpty) return 'Unknown';
-
     return cleaned[0].toUpperCase() + cleaned.substring(1);
   }
 
-  String _formatRelative(DateTime? timestamp) {
-    if (timestamp == null) {
-      return 'No timestamp';
-    }
+  String _formatClock(DateTime? timestamp) {
+    if (timestamp == null) return '--:--';
+    return DateFormat('HH:mm').format(timestamp.toLocal());
+  }
 
+  String _formatRelative(DateTime? timestamp, {bool compact = false}) {
+    if (timestamp == null) return compact ? '—' : 'No timestamp';
     final diff = DateTime.now().difference(timestamp.toLocal());
-
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-
-    final y = timestamp.year.toString();
-    final m = timestamp.month.toString().padLeft(2, '0');
-    final d = timestamp.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
+    if (diff.inMinutes < 1) return compact ? 'NOW' : 'Just now';
+    if (diff.inHours < 1) {
+      return compact ? '${diff.inMinutes}m' : '${diff.inMinutes}m ago';
+    }
+    if (diff.inDays < 1) {
+      return compact ? '${diff.inHours}h' : '${diff.inHours}h ago';
+    }
+    if (diff.inDays < 7) {
+      return compact ? '${diff.inDays}d' : '${diff.inDays}d ago';
+    }
+    return DateFormat('dd/MM').format(timestamp.toLocal());
   }
 }
+
+enum _AccentKey { lime, cobalt, orange }
 
 class _PortalMetric {
   const _PortalMetric({
     required this.label,
     required this.value,
     required this.detail,
-    required this.icon,
     required this.accent,
+    this.highlightValue = false,
   });
 
   final String label;
   final String value;
   final String detail;
-  final IconData icon;
   final Color accent;
+  final bool highlightValue;
 }
 
 class _PortalModule {
@@ -1795,42 +1542,42 @@ class _PortalModule {
     required this.description,
     required this.route,
     required this.icon,
-    required this.accent,
+    required this.accentKey,
   });
 
   final String title;
   final String description;
   final String route;
   final IconData icon;
-  final Color accent;
+  final _AccentKey accentKey;
 }
 
 class _PortalModuleTileData {
   const _PortalModuleTileData({
     required this.module,
-    required this.status,
+    required this.badgeLabel,
     required this.detail,
     required this.badgeColor,
   });
 
   final _PortalModule module;
-  final String status;
+  final String badgeLabel;
   final String detail;
   final Color badgeColor;
 }
 
 class _ActivityEntry {
   const _ActivityEntry({
-    required this.title,
+    required this.tag,
     required this.detail,
-    required this.timeLabel,
-    required this.icon,
+    required this.clockLabel,
+    required this.relativeLabel,
     required this.accent,
   });
 
-  final String title;
+  final String tag;
   final String detail;
-  final String timeLabel;
-  final IconData icon;
+  final String clockLabel;
+  final String relativeLabel;
   final Color accent;
 }

@@ -1,13 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/sil/models/sil_models.dart';
 import 'package:carenest/app/features/sil/viewmodels/sil_viewmodels.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
 
 const _auStates = ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
+
+String _clauseDisplayCode(SILClauseLibraryItem clause, int index) {
+  final raw = clause.key.trim();
+  if (raw.isNotEmpty) {
+    return raw.toUpperCase();
+  }
+  return 'SIL-${(index + 1).toString().padLeft(2, '0')}';
+}
+
+Color _clauseTagColor(TerminalThemeContext t, SILClauseLibraryItem clause) {
+  if (!clause.isActive) return t.error;
+  return clause.state.isEmpty ? t.orange : t.cobalt;
+}
 
 /// Organisation clause library manager (owner/admin): create, edit, deactivate
 /// and import the built-in starter set. Clauses are templates; inserting one
@@ -48,6 +63,7 @@ class _SilClauseLibraryDialogState
     extends ConsumerState<_SilClauseLibraryDialog> {
   String? _status;
   bool _statusIsError = false;
+  String _selectedStateFilter = 'ALL';
 
   @override
   void initState() {
@@ -118,8 +134,18 @@ class _SilClauseLibraryDialogState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(silClauseLibraryViewModelProvider);
+
+    final availableStates = <String>{
+      'ALL',
+      for (final c in state.items)
+        if (c.state.isNotEmpty) c.state,
+    }.toList();
+
+    final visibleItems = _selectedStateFilter == 'ALL'
+        ? state.items
+        : state.items.where((c) => c.state == _selectedStateFilter).toList();
 
     return BauhausDialog(
       tone: BauhausDialogTone.primary,
@@ -127,20 +153,13 @@ class _SilClauseLibraryDialogState
       title: Text(l10n.silClauseLibraryTitle),
       scrollable: false,
       content: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.62,
+        height: MediaQuery.sizeOf(context).height * 0.68,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.silClauseLibraryDesc,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: BauhausDesign.space2),
             Wrap(
-              spacing: BauhausDesign.space2,
-              runSpacing: BauhausDesign.space2,
+              spacing: 6,
+              runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 BauhausActionButton(
@@ -169,23 +188,39 @@ class _SilClauseLibraryDialogState
                 ),
               ],
             ),
-            if (_status != null) ...[
-              const SizedBox(height: BauhausDesign.space2),
-              Text(
-                _status!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: _statusIsError
-                      ? colorScheme.error
-                      : colorScheme.primary,
-                  fontWeight: FontWeight.w600,
+            if (availableStates.length > 2) ...[
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < availableStates.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      _StateFilterChip(
+                        label: availableStates[i],
+                        selected: _selectedStateFilter == availableStates[i],
+                        onTap: () => setState(
+                          () => _selectedStateFilter = availableStates[i],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
-            const SizedBox(height: BauhausDesign.space2),
+            if (_status != null) ...[
+              const SizedBox(height: 10),
+              TerminalNoticeBanner(
+                message: _status!,
+                isError: _statusIsError,
+                label: _statusIsError ? 'ERROR' : 'OK',
+              ),
+            ],
+            const SizedBox(height: 10),
             Expanded(
               child: state.isLoading && state.items.isEmpty
                   ? const BauhausLoadingState()
-                  : state.items.isEmpty
+                  : visibleItems.isEmpty
                   ? BauhausEmptyState(
                       title: l10n.silClauseLibraryEmpty,
                       message: l10n.silClauseLibraryImportHint,
@@ -193,70 +228,108 @@ class _SilClauseLibraryDialogState
                     )
                   : ListView.builder(
                       padding: EdgeInsets.zero,
-                      itemCount: state.items.length,
+                      itemCount: visibleItems.length,
                       itemBuilder: (context, index) {
-                        final clause = state.items[index];
-                        return BauhausCard(
-                          margin: const EdgeInsets.only(
-                            bottom: BauhausDesign.space2,
-                          ),
-                          padding: const EdgeInsets.all(BauhausDesign.space3),
+                        final clause = visibleItems[index];
+                        final tagColor = _clauseTagColor(t, clause);
+                        return TerminalPanel(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          color: t.card,
+                          borderColor: clause.isActive ? t.line : t.error,
+                          borderWidth: 1.5,
+                          stripeColor: clause.isActive ? t.lime : t.error,
+                          padding: const EdgeInsets.all(10),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Expanded(
                                     child: Text(
                                       clause.title,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w800,
-                                          ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: t.display(
+                                        size: 14,
+                                        weight: FontWeight.w800,
+                                        color: t.text,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(width: BauhausDesign.space2),
-                                  BauhausChip(
-                                    label: clause.state.isEmpty
-                                        ? l10n.silClauseLibraryAllStates
-                                        : clause.state,
-                                    isSmall: true,
-                                  ),
-                                  if (!clause.isActive) ...[
-                                    const SizedBox(width: BauhausDesign.space2),
-                                    BauhausChip(
-                                      label: l10n.silStatusInactive,
-                                      isSmall: true,
-                                    ),
-                                  ],
-                                  const SizedBox(width: BauhausDesign.space2),
-                                  BauhausIconButton(
+                                  const SizedBox(width: 6),
+                                  _SquareActionIcon(
                                     icon: Icons.edit_outlined,
                                     tooltip: l10n.silClauseLibraryEdit,
-                                    onPressed: () =>
-                                        _openEditor(clause: clause),
+                                    color: t.text,
+                                    onTap: () => _openEditor(clause: clause),
                                   ),
                                   if (clause.isActive) ...[
-                                    const SizedBox(width: BauhausDesign.space2),
-                                    BauhausIconButton(
+                                    const SizedBox(width: 6),
+                                    _SquareActionIcon(
                                       icon: Icons.block_outlined,
                                       tooltip: l10n.silClauseLibraryDelete,
-                                      onPressed: () => _deactivate(clause),
+                                      color: t.error,
+                                      onTap: () => _deactivate(clause),
                                     ),
                                   ],
                                 ],
                               ),
-                              const SizedBox(height: BauhausDesign.space1),
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  TerminalStatusChip(
+                                    label: clause.state.isEmpty
+                                        ? l10n.silClauseLibraryAllStates
+                                        : clause.state,
+                                    color: tagColor,
+                                    filled: true,
+                                    fontSize: 9,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'ID: ${_clauseDisplayCode(clause, index)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: t.mono(
+                                        size: 9.5,
+                                        weight: FontWeight.w700,
+                                        color: t.muted,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                  ),
+                                  if (!clause.isActive) ...[
+                                    const SizedBox(width: 6),
+                                    TerminalStatusChip(
+                                      label: l10n.silStatusInactive,
+                                      color: t.error,
+                                      filled: false,
+                                      fontSize: 9,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 4),
                               Text(
                                 clause.body,
-                                maxLines: 3,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
+                                style: t.mono(
+                                  size: 10.5,
+                                  weight: FontWeight.w500,
+                                  color: t.muted,
+                                  height: 1.35,
+                                ),
                               ),
                             ],
                           ),
@@ -274,6 +347,77 @@ class _SilClauseLibraryDialogState
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],
+    );
+  }
+}
+
+class _StateFilterChip extends StatelessWidget {
+  const _StateFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? t.lime : t.card,
+          border: Border.all(color: selected ? t.lime : t.line, width: 1.5),
+        ),
+        child: Text(
+          label.toUpperCase(),
+          style: t.mono(
+            size: 10,
+            weight: FontWeight.w800,
+            color: selected ? terminalInkOn(t.lime) : t.muted,
+            letterSpacing: 0.7,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SquareActionIcon extends StatelessWidget {
+  const _SquareActionIcon({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          width: 30,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border.all(color: t.line, width: 1),
+          ),
+          child: Icon(icon, size: 15, color: color),
+        ),
+      ),
     );
   }
 }
@@ -334,7 +478,6 @@ class _ClauseEditorDialogState extends ConsumerState<_ClauseEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
     return BauhausDialog(
       tone: BauhausDialogTone.info,
       icon: widget.clause == null ? Icons.add : Icons.edit_outlined,
@@ -345,7 +488,7 @@ class _ClauseEditorDialogState extends ConsumerState<_ClauseEditorDialog> {
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BauhausTextField(
             controller: _titleCtrl,
@@ -377,16 +520,10 @@ class _ClauseEditorDialogState extends ConsumerState<_ClauseEditorDialog> {
             onChanged: (v) => setState(() => _active = v),
             label: l10n.silStatusActive,
           ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: BauhausDesign.space2),
-              child: Text(
-                _error!,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
-              ),
-            ),
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            TerminalNoticeBanner(message: _error!, isError: true),
+          ],
         ],
       ),
       actions: [
@@ -418,18 +555,28 @@ class _StarterImportDialogState extends State<_StarterImportDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     return BauhausDialog(
       tone: BauhausDialogTone.info,
       icon: Icons.download_outlined,
       title: Text(l10n.silClauseLibraryImportStarter),
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.silClauseLibraryImportHint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+          TerminalPanel(
+            color: t.card,
+            borderColor: t.cobalt,
+            stripeColor: t.cobalt,
+            padding: const EdgeInsets.all(10),
+            child: Text(
+              l10n.silClauseLibraryImportHint,
+              style: t.mono(
+                size: 11,
+                weight: FontWeight.w500,
+                color: t.text,
+                height: 1.35,
+              ),
             ),
           ),
           const SizedBox(height: BauhausDesign.space3),
@@ -478,6 +625,9 @@ class _SilClauseInsertDialog extends ConsumerStatefulWidget {
 
 class _SilClauseInsertDialogState
     extends ConsumerState<_SilClauseInsertDialog> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _stateFilter = 'ALL';
+
   @override
   void initState() {
     super.initState();
@@ -488,11 +638,30 @@ class _SilClauseInsertDialogState
   }
 
   @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final t = TerminalTheme.forContext(context);
     final state = ref.watch(silClauseLibraryViewModelProvider);
-    final items = state.items.where((c) => c.isActive).toList();
+    final activeItems = state.items.where((c) => c.isActive).toList();
+    final stateOptions = <String>{
+      'ALL',
+      for (final c in activeItems)
+        if (c.state.isNotEmpty) c.state,
+    }.toList();
+    final query = _searchCtrl.text.trim().toLowerCase();
+    final filtered = activeItems.where((c) {
+      if (_stateFilter != 'ALL' && c.state != _stateFilter) return false;
+      if (query.isEmpty) return true;
+      return c.title.toLowerCase().contains(query) ||
+          c.body.toLowerCase().contains(query) ||
+          c.key.toLowerCase().contains(query);
+    }).toList();
 
     return BauhausDialog(
       tone: BauhausDialogTone.primary,
@@ -500,65 +669,224 @@ class _SilClauseInsertDialogState
       title: Text(l10n.silClauseLibraryInsertTitle),
       scrollable: false,
       content: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.52,
-        child: items.isEmpty
-            ? BauhausEmptyState(
-                title: l10n.silClauseLibraryNoActive,
-                message: l10n.silClauseLibraryDesc,
-                icon: Icons.library_books_outlined,
-              )
-            : ListView.builder(
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final clause = items[index];
-                  final inserted =
-                      widget.alreadyInsertedIds.contains(clause.id) ||
-                      widget.alreadyInsertedTitles.contains(
-                        clause.title.trim(),
-                      );
-                  return BauhausCard(
-                    margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-                    padding: const EdgeInsets.all(BauhausDesign.space3),
-                    onTap: inserted
-                        ? null
-                        : () => Navigator.of(context).pop(clause),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                clause.title,
-                                style: Theme.of(context).textTheme.titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w800),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                clause.body,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (inserted) ...[
-                          const SizedBox(width: BauhausDesign.space2),
-                          BauhausChip(
-                            label: l10n.silClauseLibraryInserted,
-                            isSmall: true,
-                          ),
-                        ] else
-                          const Icon(Icons.add_circle_outline),
-                      ],
-                    ),
-                  );
-                },
+        height: MediaQuery.sizeOf(context).height * 0.58,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'SIL // ${activeItems.length.toString().padLeft(2, '0')} ACTIVE TEMPLATES',
+              style: t
+                  .mono(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: t.lime,
+                    letterSpacing: 0.8,
+                  )
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _searchCtrl,
+              onChanged: (_) => setState(() {}),
+              style: t.mono(size: 11.5, weight: FontWeight.w600, color: t.text),
+              decoration: InputDecoration(
+                prefixIcon: Icon(Icons.search, size: 17, color: t.muted),
+                hintText: 'SEARCH CLAUSE TITLE OR KEYWORD...',
+                hintStyle: t.mono(
+                  size: 10.5,
+                  weight: FontWeight.w600,
+                  color: t.muted,
+                ),
+                isDense: true,
+                filled: true,
+                fillColor: t.card,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.line, width: 1.5),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: t.lime, width: 1.5),
+                ),
               ),
+            ),
+            if (stateOptions.length > 1) ...[
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < stateOptions.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      _StateFilterChip(
+                        label: stateOptions[i],
+                        selected: _stateFilter == stateOptions[i],
+                        onTap: () =>
+                            setState(() => _stateFilter = stateOptions[i]),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Expanded(
+              child: filtered.isEmpty
+                  ? BauhausEmptyState(
+                      title: l10n.silClauseLibraryNoActive,
+                      message: l10n.silClauseLibraryDesc,
+                      icon: Icons.library_books_outlined,
+                    )
+                  : ListView.builder(
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        final clause = filtered[index];
+                        final inserted =
+                            widget.alreadyInsertedIds.contains(clause.id) ||
+                            widget.alreadyInsertedTitles.contains(
+                              clause.title.trim(),
+                            );
+                        final tagColor = _clauseTagColor(t, clause);
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: InkWell(
+                            onTap: inserted
+                                ? null
+                                : () => Navigator.of(context).pop(clause),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: inserted
+                                    ? t.primaryContainer.withValues(
+                                        alpha: t.isLight ? 0.35 : 0.65,
+                                      )
+                                    : t.card,
+                                border: Border.all(
+                                  color: inserted ? t.lime : t.line,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            TerminalStatusChip(
+                                              label: clause.state.isEmpty
+                                                  ? l10n.silClauseLibraryAllStates
+                                                  : clause.state,
+                                              color: tagColor,
+                                              filled: true,
+                                              fontSize: 8.5,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 5,
+                                                    vertical: 2,
+                                                  ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                'ID: ${_clauseDisplayCode(clause, index)}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: t.mono(
+                                                  size: 9,
+                                                  weight: FontWeight.w700,
+                                                  color: t.muted,
+                                                  letterSpacing: 0.6,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          clause.title,
+                                          style: t.display(
+                                            size: 13.5,
+                                            weight: FontWeight.w800,
+                                            color: t.text,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          clause.body,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: t.mono(
+                                            size: 10.5,
+                                            weight: FontWeight.w500,
+                                            color: t.muted,
+                                            height: 1.35,
+                                          ),
+                                        ),
+                                        if (inserted) ...[
+                                          const SizedBox(height: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: t.primaryContainer,
+                                              border: Border.all(
+                                                color: t.lime,
+                                                width: 1,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              l10n.silClauseLibraryInserted,
+                                              style: t.mono(
+                                                size: 9.5,
+                                                weight: FontWeight.w800,
+                                                color: t.onPrimaryContainer,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Container(
+                                    width: 24,
+                                    height: 24,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: inserted ? t.lime : t.panel,
+                                      border: Border.all(
+                                        color: inserted ? t.lime : t.line,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      inserted ? Icons.check : Icons.add,
+                                      size: 15,
+                                      color: inserted
+                                          ? terminalInkOn(t.lime)
+                                          : t.muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
       actions: [
         BauhausActionButton(

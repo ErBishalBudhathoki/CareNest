@@ -1,16 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:carenest/app/features/analytics/theme/bauhaus_theme.dart';
-import 'package:carenest/app/features/worker/viewmodels/worker_dashboard_viewmodel.dart';
-import 'package:carenest/app/features/worker/views/widgets/worker_shift_card.dart';
-import 'package:carenest/app/features/worker/views/widgets/worker_action_grid.dart';
-import 'package:carenest/app/features/worker/views/widgets/worker_status_card.dart';
-import 'package:carenest/app/features/worker/views/worker_shift_history_view.dart';
 import 'package:carenest/app/features/auth/providers/user_provider.dart';
 import 'package:carenest/app/features/expenses/views/quick_expense_capture_view.dart';
-import 'package:carenest/generated/l10n/app_localizations.dart';
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:carenest/app/features/worker/viewmodels/worker_dashboard_viewmodel.dart';
+import 'package:carenest/app/features/worker/views/widgets/worker_action_grid.dart';
+import 'package:carenest/app/features/worker/views/widgets/worker_shift_card.dart';
+import 'package:carenest/app/features/worker/views/widgets/worker_status_card.dart';
+import 'package:carenest/app/features/worker/views/worker_shift_history_view.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/generated/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DeprecatedWorkerDashboardView extends ConsumerWidget {
   const DeprecatedWorkerDashboardView({super.key});
@@ -20,23 +19,22 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
     final dashboardState = ref.watch(workerDashboardViewModelProvider);
     final currentUserAsync = ref.watch(currentUserProvider);
     final currentUser = currentUserAsync.value;
-    final colorScheme = Theme.of(context).colorScheme;
 
-    void openScanInvoice() {
+    void openScanInvoice(BuildContext ctx) {
       final orgId = currentUser?.organizationId ?? '';
       final email = currentUser?.email ?? '';
       if (orgId.isEmpty || email.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(ctx).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context)!.organizationDetailsUnavailable,
+              AppLocalizations.of(ctx)!.organizationDetailsUnavailable,
             ),
           ),
         );
         return;
       }
       Navigator.push(
-        context,
+        ctx,
         MaterialPageRoute(
           builder: (_) =>
               QuickExpenseCaptureView(adminEmail: email, organizationId: orgId),
@@ -44,318 +42,376 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          AppLocalizations.of(context)!.workerDashboardTitle,
-          style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-            color: colorScheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: TerminalTheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        elevation: 0,
-        shape: Border(
-          bottom: BorderSide(color: colorScheme.onSurface, width: 2),
-        ),
-        iconTheme: IconThemeData(color: colorScheme.onPrimary),
-        actions: [
-          IconButton(
-            tooltip: 'Scan Invoice',
-            icon: Icon(
-              Icons.document_scanner_outlined,
-              color: colorScheme.onPrimary,
-            ),
-            onPressed: openScanInvoice,
-          ),
-          IconButton(
-            icon: Icon(Icons.refresh, color: colorScheme.onPrimary),
-            onPressed: () =>
-                ref.read(workerDashboardViewModelProvider.notifier).refresh(),
-          ),
-        ],
-      ),
-      body: dashboardState.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: BauhausTheme.blue),
-        ),
-        error: (err, stack) => Center(
-          child: Text(
-            'Error: $err',
-            style: BauhausTheme.bodyStyle.copyWith(color: BauhausTheme.red),
-          ),
-        ),
-        data: (data) => SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Emergency Banners
-              if (data.activeBroadcasts.isNotEmpty)
-                _buildEmergencyBanners(context, data.activeBroadcasts),
+    return Theme(
+      data: TerminalTheme.ambient(context),
+      child: Builder(
+        builder: (context) {
+          final l10n = AppLocalizations.of(context)!;
+          final t = TerminalTheme.forContext(context);
 
-              // Status Card (Clock In/Out)
-              WorkerStatusCard(activeTimer: data.activeTimer),
-              const SizedBox(height: 24),
-
-              // Next Shift Section
-              Text(
-                AppLocalizations.of(context)!.nextShiftCaps,
-                style: BauhausTheme.subHeaderStyle,
-              ),
-              const SizedBox(height: 12),
-              if (data.nextShift != null)
-                WorkerShiftCard(shift: data.nextShift!)
-              else
-                _buildEmptyShiftCard(context),
-
-              const SizedBox(height: 24),
-
-              // Past Assigned Shifts Section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'PAST ASSIGNED SHIFTS',
-                    style: BauhausTheme.subHeaderStyle,
+          return Scaffold(
+            backgroundColor: t.bg,
+            appBar: TerminalAppBar(
+              title: l10n.workerDashboardTitle,
+              subtitle: 'LEGACY // V1',
+              actions: [
+                IconButton(
+                  tooltip: 'Scan Invoice',
+                  icon: Icon(
+                    Icons.document_scanner_outlined,
+                    color: t.onPrimary,
+                    size: 22,
                   ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const WorkerShiftHistoryView(),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      'VIEW ALL',
-                      style: BauhausTheme.labelStyle.copyWith(
-                        color: BauhausTheme.black,
-                        decoration: TextDecoration.underline,
+                  onPressed: () => openScanInvoice(context),
+                ),
+                IconButton(
+                  icon: Icon(Icons.refresh, color: t.onPrimary, size: 22),
+                  onPressed: () => ref
+                      .read(workerDashboardViewModelProvider.notifier)
+                      .refresh(),
+                ),
+              ],
+            ),
+            body: dashboardState.when(
+              loading: () => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(color: t.lime, strokeWidth: 2.5),
+                    const SizedBox(height: 12),
+                    Text(
+                      'LOADING DASHBOARD...',
+                      style: t.mono(
+                        size: 11,
+                        weight: FontWeight.w700,
+                        color: t.muted,
+                        letterSpacing: 0.9,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              if (data.pastAssignedShifts.isEmpty)
-                _buildEmptyHistoryCard(context)
-              else
-                for (final shift in data.pastAssignedShifts.take(3))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: WorkerShiftCard(shift: shift),
-                  ),
-
-              const SizedBox(height: 24),
-
-              // Quick Actions
-              Text(
-                AppLocalizations.of(context)!.actionsCaps,
-                style: BauhausTheme.subHeaderStyle,
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: openScanInvoice,
-                  icon: const Icon(
-                    Icons.document_scanner_outlined,
-                    color: BauhausTheme.white,
-                  ),
-                  label: const Text(
-                    'Scan Invoice',
-                    style: TextStyle(color: BauhausTheme.white),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        TerminalTheme.primary, // Standardized: Bauhaus primary
-                    foregroundColor: Theme.of(
-                      context,
-                    ).colorScheme.onPrimary, // Standardized
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                    ),
+              error: (err, stack) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TerminalNoticeBanner(
+                        message: 'Error: $err',
+                        isError: true,
+                      ),
+                      const SizedBox(height: 14),
+                      TerminalActionButton(
+                        label: l10n.retryButton,
+                        icon: Icons.refresh,
+                        onPressed: () => ref
+                            .read(workerDashboardViewModelProvider.notifier)
+                            .refresh(),
+                        expand: false,
+                        uppercase: false,
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              const WorkerActionGrid(),
+              data: (data) => SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  24 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TerminalContextBanner(
+                      label: 'WORKER PORTAL // LEGACY V1',
+                      title: l10n.workerDashboardTitle,
+                      subtitle:
+                          'Shift telemetry, assigned history, and quick expense capture.',
+                      trailing: TerminalStatusChip(
+                        label: 'LEGACY',
+                        color: t.orange,
+                        fontSize: 9.5,
+                      ),
+                      accent: t.lime,
+                    ),
+                    const SizedBox(height: 16),
 
-              const SizedBox(height: 24),
+                    // Emergency Banners
+                    if (data.activeBroadcasts.isNotEmpty)
+                      _buildEmergencyBanners(context, t, data.activeBroadcasts),
 
-              // Recent Expenses
-              Text(
-                AppLocalizations.of(context)!.recentExpensesCaps,
-                style: BauhausTheme.subHeaderStyle,
-              ),
-              const SizedBox(height: 12),
-              if (data.recentExpenses.isEmpty)
-                Text(
-                  AppLocalizations.of(context)!.noRecentExpenses,
-                  style: BauhausTheme.bodyStyle.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                )
-              else
-                for (var e in data.recentExpenses)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 8.0),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BauhausTheme.blockDecorationFor(context)
-                        .copyWith(
-                          border: Border.all(
-                            color: BauhausTheme.black,
-                            width: 1,
+                    // Status Card (Clock In/Out)
+                    WorkerStatusCard(activeTimer: data.activeTimer),
+                    const SizedBox(height: 20),
+
+                    // Next Shift Section
+                    TerminalSectionBar(
+                      title: l10n.nextShiftCaps,
+                      trailing: data.nextShift != null ? 'SCHEDULED' : 'NONE',
+                      accent: t.lime,
+                    ),
+                    const SizedBox(height: 10),
+                    if (data.nextShift != null)
+                      WorkerShiftCard(shift: data.nextShift!)
+                    else
+                      _buildEmptyCard(context, t, l10n.noUpcomingShifts),
+
+                    const SizedBox(height: 20),
+
+                    // Past Assigned Shifts Section
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TerminalSectionBar(
+                            title: 'PAST ASSIGNED SHIFTS',
+                            trailing: data.pastAssignedShifts.isNotEmpty
+                                ? '${data.pastAssignedShifts.length.toString().padLeft(2, '0')} LOGGED'
+                                : null,
+                            accent: t.cobalt,
                           ),
                         ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.category, style: BauhausTheme.labelStyle),
-                            Text(
-                              e.date.toIso8601String().split('T')[0],
-                              style: BauhausTheme.bodyStyle.copyWith(
-                                fontSize: 12,
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const WorkerShiftHistoryView(),
                               ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
                             ),
-                          ],
-                        ),
-                        Text(
-                          '\$${e.amount.toStringAsFixed(2)}',
-                          style: BauhausTheme.subHeaderStyle,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'VIEW ALL',
+                            style: t.mono(
+                              size: 10.5,
+                              weight: FontWeight.w800,
+                              color: t.lime,
+                              letterSpacing: 0.7,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-            ],
-          ),
-        ),
+                    const SizedBox(height: 10),
+                    if (data.pastAssignedShifts.isEmpty)
+                      _buildEmptyCard(context, t, l10n.noHistorySubtitle)
+                    else
+                      for (final shift in data.pastAssignedShifts.take(3))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: WorkerShiftCard(shift: shift),
+                        ),
+
+                    const SizedBox(height: 20),
+
+                    // Quick Actions
+                    TerminalSectionBar(
+                      title: l10n.actionsCaps,
+                      trailing: '04 MODULES',
+                      accent: t.orange,
+                    ),
+                    const SizedBox(height: 10),
+                    TerminalActionButton(
+                      label: 'Scan Invoice',
+                      icon: Icons.document_scanner_outlined,
+                      onPressed: () => openScanInvoice(context),
+                      uppercase: false,
+                    ),
+                    const SizedBox(height: 12),
+                    const WorkerActionGrid(),
+
+                    const SizedBox(height: 20),
+
+                    // Recent Expenses
+                    TerminalSectionBar(
+                      title: l10n.recentExpensesCaps,
+                      trailing: data.recentExpenses.isNotEmpty
+                          ? '${data.recentExpenses.length.toString().padLeft(2, '0')} RECENT'
+                          : null,
+                      accent: t.lime,
+                    ),
+                    const SizedBox(height: 10),
+                    if (data.recentExpenses.isEmpty)
+                      _buildEmptyCard(context, t, l10n.noRecentExpenses)
+                    else
+                      for (final e in data.recentExpenses)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: TerminalPanel(
+                            color: t.card,
+                            borderColor: t.line,
+                            borderWidth: 1.5,
+                            stripeColor: t.cobalt,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 11,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        e.category.toUpperCase(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: t.display(
+                                          size: 13.5,
+                                          weight: FontWeight.w800,
+                                          color: t.text,
+                                          letterSpacing: 0.3,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        e.date.toIso8601String().split('T')[0],
+                                        style: t
+                                            .mono(
+                                              size: 10.5,
+                                              weight: FontWeight.w500,
+                                              color: t.muted,
+                                            )
+                                            .copyWith(
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  '\$${e.amount.toStringAsFixed(2)}',
+                                  style: t
+                                      .mono(
+                                        size: 15,
+                                        weight: FontWeight.w800,
+                                        color: t.lime,
+                                      )
+                                      .copyWith(
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
   Widget _buildEmergencyBanners(
     BuildContext context,
+    TerminalThemeContext t,
     List<dynamic> broadcasts,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Column(
       children: broadcasts.map((b) {
-        return Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colorScheme.error,
-            border: Border.all(color: colorScheme.outline, width: 2),
-            boxShadow: const [
-              BoxShadow(color: TerminalTheme.neoInk, offset: Offset(4, 4)),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: colorScheme.onError,
-                    size: 28,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'EMERGENCY ALERT',
-                      style: TerminalTheme.display(
-                        color: colorScheme.onError,
-                        size: 18,
-                        weight: FontWeight.w900,
-                        letterSpacing: 1.5,
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: TerminalPanel(
+            color: t.error.withValues(alpha: t.isLight ? 0.12 : 0.16),
+            borderColor: t.error,
+            borderWidth: 1.5,
+            stripeColor: t.error,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: t.error, size: 22),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'EMERGENCY ALERT',
+                        style: t.display(
+                          size: 15,
+                          weight: FontWeight.w800,
+                          color: t.error,
+                          letterSpacing: 1.0,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                b.message,
-                style: TerminalTheme.display(
-                  color: colorScheme.onError,
-                  size: 15,
-                  weight: FontWeight.w600,
-                  height: 1.4,
+                    const SizedBox(width: 8),
+                    TerminalStatusChip(
+                      label: 'URGENT',
+                      color: t.error,
+                      filled: true,
+                      showLed: true,
+                      fontSize: 9,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
+                const SizedBox(height: 10),
+                Text(
+                  b.message,
+                  style: t.mono(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TerminalActionButton(
+                  label: 'ACKNOWLEDGE',
+                  background: t.error,
+                  foreground: terminalInkOn(t.error),
                   onPressed: () {
                     // Logic to acknowledge could be added here
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        TerminalTheme.primary, // Standardized: Bauhaus primary
-                    foregroundColor: Theme.of(
-                      context,
-                    ).colorScheme.onPrimary, // Standardized
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'ACKNOWLEDGE',
-                    style: TerminalTheme.display(
-                      weight: FontWeight.w800,
-                      letterSpacing: 1,
-                    ),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       }).toList(),
     );
   }
 
-  Widget _buildEmptyShiftCard(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BauhausTheme.blockDecorationFor(context),
+  Widget _buildEmptyCard(
+    BuildContext context,
+    TerminalThemeContext t,
+    String message,
+  ) {
+    return TerminalPanel(
+      color: t.card,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      stripeColor: t.muted,
+      padding: const EdgeInsets.all(18),
       child: Center(
         child: Text(
-          AppLocalizations.of(context)!.noUpcomingShifts,
-          style: BauhausTheme.bodyStyle,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyHistoryCard(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BauhausTheme.blockDecorationFor(context),
-      child: Center(
-        child: Text(
-          AppLocalizations.of(context)!.noHistorySubtitle,
-          style: BauhausTheme.bodyStyle,
+          message,
+          style: t.mono(
+            size: 11.5,
+            weight: FontWeight.w600,
+            color: t.muted,
+            height: 1.35,
+          ),
           textAlign: TextAlign.center,
         ),
       ),

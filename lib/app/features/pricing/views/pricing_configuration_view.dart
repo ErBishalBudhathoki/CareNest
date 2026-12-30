@@ -1,16 +1,16 @@
-import 'package:carenest/backend/api_method.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carenest/app/core/providers/app_providers.dart'
     as app_providers;
+import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
 import 'package:carenest/app/features/invoice/providers/pricing_settings_providers.dart';
 import 'package:carenest/app/shared/constants/bauhaus_design.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_switch.dart';
 import 'package:carenest/app/shared/widgets/bauhaus_widgets.dart';
+import 'package:carenest/app/shared/widgets/terminal_kit.dart';
+import 'package:carenest/backend/api_method.dart';
 import 'package:carenest/generated/l10n/app_localizations.dart';
-import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PricingConfigurationView extends ConsumerStatefulWidget {
   final String adminEmail;
@@ -32,8 +32,6 @@ class PricingConfigurationView extends ConsumerStatefulWidget {
 class _PricingConfigurationViewState
     extends ConsumerState<PricingConfigurationView>
     with TickerProviderStateMixin {
-  static const Color _accentRed = TerminalTheme.primary;
-  static const Color _accentBlue = TerminalTheme.secondary;
   static const String _currencyAud = 'AUD';
 
   late TabController _tabController;
@@ -52,18 +50,29 @@ class _PricingConfigurationViewState
   String _pricingModel = '';
   String _roundingMethod = '';
   String _taxCalculation = '';
+  String _defaultBillingUnit = 'PER HOUR';
 
   double _defaultMarkup = 15.0;
   double _maxPriceVariation = 20.0;
   int _priceHistoryRetention = 365;
   int _bulkOperationLimit = 1000;
 
+  final Map<String, bool> _ruleEnabledState = {};
+  final Map<String, bool> _integrationEnabledState = {};
+
   // Fallback base rate state
   late final ApiMethod _api;
   final TextEditingController _fallbackRateController = TextEditingController();
+  final TextEditingController _retentionController = TextEditingController();
+  final TextEditingController _bulkLimitController = TextEditingController();
   double? _fallbackBaseRate;
   bool _isSavingFallbackRate = false;
   String? _fallbackError;
+
+  // Organisation NDIS registration state (drives unregistered pricing policy)
+  bool _isNdisRegistered = true;
+  bool _ndisStatusLoaded = false;
+  String _ndisRegistrationNumber = '';
 
   List<Map<String, dynamic>> _getPricingRules(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -72,7 +81,7 @@ class _PricingConfigurationViewState
         'id': 'RULE001',
         'name': l10n.ruleNdisPriceCapValidationName,
         'description': l10n.ruleNdisPriceCapValidationDescription,
-        'enabled': true,
+        'enabled': _ruleEnabledState['RULE001'] ?? true,
         'priority': l10n.rulePriorityHigh,
         'lastModified': '2024-01-15',
       },
@@ -80,7 +89,7 @@ class _PricingConfigurationViewState
         'id': 'RULE002',
         'name': l10n.ruleMinimumRateValidationName,
         'description': l10n.ruleMinimumRateValidationDescription,
-        'enabled': true,
+        'enabled': _ruleEnabledState['RULE002'] ?? true,
         'priority': l10n.rulePriorityMedium,
         'lastModified': '2024-01-12',
       },
@@ -88,7 +97,7 @@ class _PricingConfigurationViewState
         'id': 'RULE003',
         'name': l10n.ruleGeographicLoadingName,
         'description': l10n.ruleGeographicLoadingDescription,
-        'enabled': false,
+        'enabled': _ruleEnabledState['RULE003'] ?? false,
         'priority': l10n.rulePriorityLow,
         'lastModified': '2024-01-10',
       },
@@ -99,25 +108,28 @@ class _PricingConfigurationViewState
     final l10n = AppLocalizations.of(context)!;
     return [
       {
+        'id': 'NDIS_GUIDE',
         'name': l10n.integrationNdisPriceGuideApiName,
         'description': l10n.integrationNdisPriceGuideApiDescription,
         'status': l10n.ruleStatusConnected,
         'lastSync': '2024-01-15 09:30:00',
-        'enabled': true,
+        'enabled': _integrationEnabledState['NDIS_GUIDE'] ?? true,
       },
       {
+        'id': 'ACCOUNTING',
         'name': l10n.integrationAccountingSystemName,
         'description': l10n.integrationAccountingSystemDescription,
         'status': l10n.ruleStatusDisconnected,
         'lastSync': l10n.ruleNeverSync,
-        'enabled': false,
+        'enabled': _integrationEnabledState['ACCOUNTING'] ?? false,
       },
       {
+        'id': 'CRM',
         'name': l10n.integrationCrmSystemName,
         'description': l10n.integrationCrmSystemDescription,
         'status': l10n.ruleStatusConnected,
         'lastSync': '2024-01-15 08:15:00',
-        'enabled': true,
+        'enabled': _integrationEnabledState['CRM'] ?? true,
       },
     ];
   }
@@ -127,12 +139,16 @@ class _PricingConfigurationViewState
     super.initState();
     _api = ref.read(app_providers.apiMethodProvider);
     _tabController = TabController(length: 4, vsync: this);
+    _retentionController.text = _priceHistoryRetention.toString();
+    _bulkLimitController.text = _bulkOperationLimit.toString();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     _fallbackRateController.dispose();
+    _retentionController.dispose();
+    _bulkLimitController.dispose();
     super.dispose();
   }
 
@@ -143,6 +159,7 @@ class _PricingConfigurationViewState
     _applyLocalizedDefaults(AppLocalizations.of(context)!);
     _didInitializeLocalizedDefaults = true;
     _loadFallbackBaseRate();
+    _loadOrganizationRegistration();
   }
 
   void _applyLocalizedDefaults(AppLocalizations l10n) {
@@ -152,211 +169,194 @@ class _PricingConfigurationViewState
     _taxCalculation = l10n.optionGstInclusive;
   }
 
+  Future<void> _loadOrganizationRegistration() async {
+    final orgId = widget.organizationId.trim();
+    if (orgId.isEmpty) return;
+    try {
+      final resp = await _api.getOrganizationDetails(orgId);
+      final org =
+          (resp['organization'] ?? resp['data']) as Map<String, dynamic>?;
+      if (!mounted || org == null) return;
+      final ndis = org['ndisRegistration'] as Map<String, dynamic>? ?? {};
+      final status = (ndis['status'] ?? '').toString().toLowerCase();
+      final isReg = status == 'registered' || ndis['isRegistered'] == true;
+      final regNumber = (ndis['registrationNumber'] ?? '').toString().trim();
+      setState(() {
+        _isNdisRegistered = isReg;
+        _ndisRegistrationNumber = regNumber;
+        _ndisStatusLoaded = true;
+      });
+    } catch (_) {
+      // Non-fatal in offline/test contexts.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final t = TerminalTheme.forContext(context);
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: t.bg,
       body: CustomScrollView(
         slivers: [
-          _buildSliverAppBar(),
-          SliverFillRemaining(child: _buildTabContent()),
+          _buildSliverAppBar(t, l10n),
+          SliverFillRemaining(child: _buildTabContent(t)),
         ],
+      ),
+      bottomNavigationBar: TerminalBottomActionBar(
+        child: Consumer(
+          builder: (context, ref, _) {
+            final vm = ref.watch(pricingSettingsViewModelProvider);
+            return TerminalActionButton(
+              label: (_isLoading || vm.isLoading)
+                  ? 'SAVING CONFIG...'
+                  : 'SAVE CONFIG',
+              icon: Icons.save_outlined,
+              isLoading: _isLoading || vm.isLoading,
+              onPressed: (_isLoading || vm.isLoading)
+                  ? null
+                  : _saveConfiguration,
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildSliverAppBar() {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildSliverAppBar(TerminalThemeContext t, AppLocalizations l10n) {
+    final bg = t.lime;
+    final fg = t.onPrimary;
+    final overlay = ThemeData.estimateBrightnessForColor(bg) == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+
     return SliverAppBar(
       toolbarHeight: BauhausDesign.appBarCompactHeight,
       floating: false,
       pinned: true,
-      centerTitle: true,
-      backgroundColor: TerminalTheme.primary,
-      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+      centerTitle: false,
+      backgroundColor: bg,
+      foregroundColor: fg,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
+      systemOverlayStyle: overlay,
       elevation: 0,
-      shape: Border(
-        bottom: BorderSide(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: 2,
-        ),
-      ),
-      leadingWidth: 44,
+      leadingWidth: 48,
       leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
+        icon: Icon(Icons.arrow_back, color: fg, size: 22),
         onPressed: () => Navigator.of(context).pop(),
       ),
       title: Text(
-        l10n.pricingConfigurationTitle.toUpperCase(),
-        style: TerminalTheme.textTheme(context).titleLarge?.copyWith(
-          color: Theme.of(context).colorScheme.onPrimary,
-          fontWeight: FontWeight.w800,
+        'PRICING CONFIG',
+        style: t.display(
+          size: 16,
+          weight: FontWeight.w800,
+          color: fg,
+          letterSpacing: 0.7,
         ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       actions: [
-        Consumer(
-          builder: (context, ref, _) {
-            final vm = ref.watch(pricingSettingsViewModelProvider);
-            return _buildHeaderActionIcon(
-              icon: Icons.save,
-              tooltip: l10n.save,
-              onTap: (_isLoading || vm.isLoading) ? null : _saveConfiguration,
-              color: _accentRed,
-            );
-          },
+        Center(
+          child: Text(
+            'NDIS // V4.2',
+            style: t.mono(
+              size: 10,
+              weight: FontWeight.w700,
+              color: fg.withValues(alpha: 0.85),
+              letterSpacing: 0.6,
+            ),
+          ),
         ),
+        const SizedBox(width: 8),
         _buildHeaderActionIcon(
+          t: t,
           icon: Icons.refresh,
           tooltip: l10n.resetToDefaultsTooltip,
           onTap: _resetConfiguration,
-          color: _accentBlue,
+          color: t.panel,
+          iconColor: t.text,
         ),
-        const SizedBox(width: BauhausDesign.space2),
+        const SizedBox(width: 8),
       ],
       bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(82),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                BauhausDesign.space3,
-                0,
-                BauhausDesign.space3,
-                BauhausDesign.space2,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.pricingConfigurationTitle.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.textTheme(context).labelLarge
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(width: BauhausDesign.space2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: BauhausDesign.space3,
-                      vertical: BauhausDesign.space1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _accentRed,
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        width: BauhausDesign.borderThick,
-                      ),
-                    ),
-                    child: Text(
-                      l10n.systemActive.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.surface,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
+        preferredSize: const Size.fromHeight(48),
+        child: Container(
+          decoration: BoxDecoration(
+            color: t.panel,
+            border: Border(
+              top: BorderSide(color: t.line, width: 2),
+              bottom: BorderSide(color: t.line, width: 2),
             ),
-            Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThin,
-                  ),
-                  bottom: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThin,
-                  ),
-                ),
-              ),
-              child: TabBar(
-                controller: _tabController,
-                indicatorColor: _accentRed,
-                indicatorWeight: 3,
-                labelColor: Theme.of(context).colorScheme.onSurface,
-                // Themed: `textMuted` is a fixed dark ink, so unselected tab
-                // labels disappeared on the dark tab bar.
-                unselectedLabelColor: Theme.of(
-                  context,
-                ).colorScheme.onSurfaceVariant,
-                labelStyle: TerminalTheme.textTheme(context).labelLarge
-                    ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),
-                isScrollable: true,
-                tabs: [
-                  Tab(text: l10n.tabGeneralSettings.toUpperCase()),
-                  Tab(text: l10n.tabPricingRules.toUpperCase()),
-                  Tab(text: l10n.tabIntegrations.toUpperCase()),
-                  Tab(text: l10n.tabAdvanced.toUpperCase()),
-                ],
-              ),
+          ),
+          child: TabBar(
+            controller: _tabController,
+            indicatorColor: t.lime,
+            indicatorWeight: 3,
+            indicator: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.lime, width: 3)),
             ),
-          ],
+            dividerColor: Colors.transparent,
+            labelColor: t.text,
+            unselectedLabelColor: t.muted,
+            labelStyle: t.mono(
+              size: 11,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.5,
+            ),
+            unselectedLabelStyle: t.mono(
+              size: 11,
+              weight: FontWeight.w600,
+              color: t.muted,
+              letterSpacing: 0.5,
+            ),
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [
+              Tab(text: l10n.tabGeneralSettings.toUpperCase()),
+              Tab(text: l10n.tabPricingRules.toUpperCase()),
+              Tab(text: l10n.tabIntegrations.toUpperCase()),
+              Tab(text: l10n.tabAdvanced.toUpperCase()),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTabContent() {
+  Widget _buildTabContent(TerminalThemeContext t) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        BauhausDesign.space3,
-        BauhausDesign.space3,
-        BauhausDesign.space3,
-        BauhausDesign.space3,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: BauhausDesign.borderThick,
-        ),
-      ),
-      padding: EdgeInsets.zero,
+      color: t.bg,
       child: TabBarView(
         controller: _tabController,
         children: [
-          _buildGeneralSettingsTab(),
-          _buildPricingRulesTab(),
-          _buildIntegrationsTab(),
-          _buildAdvancedTab(),
+          _buildGeneralSettingsTab(t),
+          _buildPricingRulesTab(t),
+          _buildIntegrationsTab(t),
+          _buildAdvancedTab(t),
         ],
       ),
     );
   }
 
   Widget _buildHeaderActionIcon({
+    required TerminalThemeContext t,
     required IconData icon,
     required String tooltip,
     required VoidCallback? onTap,
     required Color color,
-    // The app bar wants breathing room around the action. Inside the pricing
-    // rules title row the same padding makes the row 52px tall against a 16px
-    // heading, and the dead band that creates cannot be absorbed by the gap
-    // below without making it negative.
+    Color? iconColor,
     bool padEdges = true,
   }) {
+    final fill = onTap == null ? t.card : color;
+    final fg = iconColor ?? terminalInkOn(fill);
+
     return Padding(
       padding: EdgeInsets.only(
-        right: BauhausDesign.space2,
+        right: padEdges ? 4 : 0,
         top: padEdges ? BauhausDesign.space2 : 0,
         bottom: padEdges ? BauhausDesign.space2 : 0,
       ),
@@ -368,17 +368,13 @@ class _PricingConfigurationViewState
             width: BauhausDesign.space8 + BauhausDesign.space1,
             height: BauhausDesign.space8 + BauhausDesign.space1,
             decoration: BoxDecoration(
-              color: onTap == null ? TerminalTheme.surfaceOffWhite : color,
+              color: fill,
               border: Border.all(
-                color: Theme.of(context).colorScheme.onSurface,
+                color: t.line,
                 width: BauhausDesign.borderThick,
               ),
             ),
-            child: Icon(
-              icon,
-              size: BauhausDesign.fontXl,
-              color: Theme.of(context).colorScheme.surface,
-            ),
+            child: Icon(icon, size: BauhausDesign.fontXl, color: fg),
           ),
         ),
       ),
@@ -398,121 +394,101 @@ class _PricingConfigurationViewState
     );
   }
 
-  Widget _buildInlineActionButton({
-    required String label,
-    required VoidCallback? onTap,
-    bool isPrimary = false,
-  }) {
-    final bg = onTap == null
-        ? Theme.of(context).colorScheme.surfaceContainerHighest
-        : (isPrimary ? _accentRed : Theme.of(context).colorScheme.surface);
-    final textColor = onTap == null
-        ? Theme.of(context).colorScheme.onSurfaceVariant
-        : (isPrimary
-              ? BauhausDesign.readableOnColor(_accentRed)
-              : Theme.of(context).colorScheme.onSurface);
+  Widget _buildGeneralSettingsTab(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BauhausDesign.space2,
-          vertical: BauhausDesign.space2,
-        ),
-        decoration: BoxDecoration(
-          color: bg,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: BauhausDesign.borderThick,
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          // Never break a button label across lines.
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.ellipsis,
-          style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-            color: textColor,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGeneralSettingsTab() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(BauhausDesign.space3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildPanelTitle(
-            AppLocalizations.of(context)!.generalPricingSettings,
-          ),
+          _buildPanelTitle(l10n.generalPricingSettings),
           const SizedBox(height: BauhausDesign.space3),
           _buildSettingsSection(
-            AppLocalizations.of(context)!.basicConfiguration,
-            [
-              _buildDropdownSetting(
-                AppLocalizations.of(context)!.defaultCurrency,
-                _defaultCurrency,
-                ['AUD', 'USD', 'EUR', 'GBP'],
-                (value) => setState(() => _defaultCurrency = value!),
-                bottomSpacing: BauhausDesign.space2,
-              ),
-              _buildDropdownSetting(
-                AppLocalizations.of(context)!.pricingModel,
-                _pricingModel,
-                [
-                  AppLocalizations.of(context)!.optionNdisStandard,
-                  AppLocalizations.of(context)!.optionCustom,
-                  AppLocalizations.of(context)!.optionHybrid,
+            t,
+            '01 // DEFAULT MARKUP & GST',
+            trailingTag: 'BASE RULES',
+            trailingTagAccent: t.lime,
+            children: [
+              _buildMarkupStepper(t, l10n),
+              const SizedBox(height: 12),
+              _buildGstSelector(t, l10n),
+              const SizedBox(height: 12),
+              _buildBillingUnitSelector(t),
+              const SizedBox(height: 12),
+              Divider(color: t.line, height: 1, thickness: 1),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: BauhausDropdownField<String>(
+                      label: l10n.defaultCurrency.toUpperCase(),
+                      initialValue: _defaultCurrency,
+                      items: const ['AUD', 'USD', 'EUR', 'GBP']
+                          .map(
+                            (code) => DropdownMenuItem(
+                              value: code,
+                              child: Text(code),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _defaultCurrency = value);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: BauhausDropdownField<String>(
+                      label: l10n.pricingModel.toUpperCase(),
+                      initialValue: _pricingModel,
+                      items: [
+                        l10n.optionNdisStandard,
+                        l10n.optionCustom,
+                        l10n.optionHybrid,
+                      ]
+                          .map(
+                            (opt) => DropdownMenuItem(
+                              value: opt,
+                              child: Text(opt, overflow: TextOverflow.ellipsis),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _pricingModel = value);
+                        }
+                      },
+                    ),
+                  ),
                 ],
-                (value) => setState(() => _pricingModel = value!),
-                bottomSpacing: BauhausDesign.space2,
               ),
-              _buildDropdownSetting(
-                AppLocalizations.of(context)!.roundingMethod,
-                _roundingMethod,
-                [
-                  AppLocalizations.of(context)!.optionNearestCent,
-                  AppLocalizations.of(context)!.optionRoundUp,
-                  AppLocalizations.of(context)!.optionRoundDown,
-                  AppLocalizations.of(context)!.optionNoRounding,
-                ],
-                (value) => setState(() => _roundingMethod = value!),
-                bottomSpacing: BauhausDesign.space2,
-                labelFieldGap: BauhausDesign.space3,
+              const SizedBox(height: 10),
+              BauhausDropdownField<String>(
+                label: l10n.roundingMethod.toUpperCase(),
+                initialValue: _roundingMethod,
+                items: [
+                  l10n.optionNearestCent,
+                  l10n.optionRoundUp,
+                  l10n.optionRoundDown,
+                  l10n.optionNoRounding,
+                ]
+                    .map(
+                      (opt) => DropdownMenuItem(value: opt, child: Text(opt)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _roundingMethod = value);
+                  }
+                },
               ),
-              _buildDropdownSetting(
-                AppLocalizations.of(context)!.taxCalculation,
-                _taxCalculation,
-                [
-                  AppLocalizations.of(context)!.optionGstInclusive,
-                  AppLocalizations.of(context)!.optionGstExclusive,
-                ],
-                (value) => setState(() => _taxCalculation = value!),
-                bottomSpacing: BauhausDesign.space2,
-              ),
-            ],
-            innerPadding: BauhausDesign.space3,
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildSettingsSection(
-            AppLocalizations.of(context)!.pricingParameters,
-            [
+              const SizedBox(height: 10),
               _buildSliderSetting(
-                '${AppLocalizations.of(context)!.defaultMarkup} (%)',
-                _defaultMarkup,
-                0.0,
-                50.0,
-                (value) => setState(() => _defaultMarkup = value),
-              ),
-              _buildSliderSetting(
-                '${AppLocalizations.of(context)!.maxPriceVariation} (%)',
+                t,
+                '${l10n.maxPriceVariation} (%)',
                 _maxPriceVariation,
                 0.0,
                 100.0,
@@ -522,587 +498,187 @@ class _PricingConfigurationViewState
           ),
           const SizedBox(height: BauhausDesign.space3),
           _buildSettingsSection(
-            AppLocalizations.of(context)!.fallbackBaseRateSection,
-            [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.organizationFallbackBaseRate,
-                    style: TerminalTheme.textTheme(
-                      context,
-                    ).labelLarge?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: BauhausDesign.space1),
-                  Text(
-                    AppLocalizations.of(context)!.organizationFallbackDesc,
-                    style: TerminalTheme.textTheme(context).bodySmall
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space3),
-                  TextFormField(
-                    controller: _fallbackRateController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    style: TerminalTheme.textTheme(context).bodyMedium
-                        ?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                    decoration: InputDecoration(
-                      hintText: _fallbackBaseRate != null
-                          ? _fallbackBaseRate!.toStringAsFixed(2)
-                          : AppLocalizations.of(context)!.fallbackRateHint,
-                      filled: true,
-                      fillColor: Theme.of(context).colorScheme.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: BauhausDesign.borderThick,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: BauhausDesign.borderThick,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.zero,
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: BauhausDesign.borderThick,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space3,
-                        vertical: BauhausDesign.space2,
-                      ),
-                      suffixText: AppLocalizations.of(
-                        context,
-                      )!.fallbackCurrencyHint,
-                      suffixStyle: TerminalTheme.textTheme(context)
-                          .bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(height: BauhausDesign.space3),
-                  SizedBox(
-                    width: double.infinity,
-                    child: _buildInlineActionButton(
-                      label: _isSavingFallbackRate
-                          ? '${AppLocalizations.of(context)!.save.toUpperCase()}...'
-                          : AppLocalizations.of(context)!.save.toUpperCase(),
-                      onTap: _isSavingFallbackRate
-                          ? null
-                          : _saveFallbackBaseRate,
-                      isPrimary: true,
-                    ),
-                  ),
-                ],
-              ),
-              if (_fallbackError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: BauhausDesign.space2),
-                  child: Text(
-                    _fallbackError!,
-                    style: TerminalTheme.textTheme(
-                      context,
-                    ).bodySmall?.copyWith(color: TerminalTheme.error),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildSettingsSection(AppLocalizations.of(context)!.systemBehavior, [
-            _buildSwitchSetting(
-              AppLocalizations.of(context)!.autoUpdatePricing,
-              AppLocalizations.of(context)!.autoUpdatePricingDesc,
-              _autoUpdatePricing,
-              (value) => setState(() => _autoUpdatePricing = value),
-            ),
-            _buildSwitchSetting(
-              AppLocalizations.of(context)!.enablePriceValidation,
-              AppLocalizations.of(context)!.enablePriceValidationDesc,
-              _enablePriceValidation,
-              (value) => setState(() => _enablePriceValidation = value),
-            ),
-            _buildSwitchSetting(
-              AppLocalizations.of(context)!.requireApproval,
-              AppLocalizations.of(context)!.requireApprovalDesc,
-              _requireApprovalForChanges,
-              (value) => setState(() => _requireApprovalForChanges = value),
-            ),
-            _buildSwitchSetting(
-              AppLocalizations.of(context)!.enableBulkOperations,
-              AppLocalizations.of(context)!.enableBulkOperationsDesc,
-              _enableBulkOperations,
-              (value) => setState(() => _enableBulkOperations = value),
-            ),
-          ]),
-        ],
-      ),
-    );
-  }
-
-  /// Mirrors [_buildGeneralSettingsTab]: a panel title row, then the sections.
-  /// The trailing action icon makes that row 36px tall against a 16px heading,
-  /// so the `space1` gap below has to absorb the extra band the icon creates.
-  Widget _buildPricingRulesTab() {
-    final rules = _getPricingRules(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+            t,
+            '02 // ROUNDING & CAPS',
+            trailingTag: '4 CONTROLS',
             children: [
-              Expanded(
-                child: _buildPanelTitle(
-                  AppLocalizations.of(context)!.pricingRulesTitle,
-                ),
+              _buildTerminalSwitchTile(
+                t,
+                l10n.autoUpdatePricing,
+                l10n.autoUpdatePricingDesc,
+                _autoUpdatePricing,
+                (value) => setState(() => _autoUpdatePricing = value),
               ),
-              _buildHeaderActionIcon(
-                icon: Icons.add,
-                tooltip: AppLocalizations.of(context)!.addRuleAction,
-                onTap: _addNewRule,
-                color: _accentRed,
-                padEdges: false,
+              const SizedBox(height: 8),
+              _buildTerminalSwitchTile(
+                t,
+                l10n.enablePriceValidation,
+                l10n.enablePriceValidationDesc,
+                _enablePriceValidation,
+                (value) => setState(() => _enablePriceValidation = value),
+              ),
+              const SizedBox(height: 8),
+              _buildTerminalSwitchTile(
+                t,
+                l10n.requireApproval,
+                l10n.requireApprovalDesc,
+                _requireApprovalForChanges,
+                (value) => setState(() => _requireApprovalForChanges = value),
+              ),
+              const SizedBox(height: 8),
+              _buildTerminalSwitchTile(
+                t,
+                l10n.enableBulkOperations,
+                l10n.enableBulkOperationsDesc,
+                _enableBulkOperations,
+                (value) => setState(() => _enableBulkOperations = value),
               ),
             ],
           ),
-          // space1, not space3: the action icon is 36px against a 16px
-          // heading, so the heading floats centred and contributes ~10px of its
-          // own dead band below. The tighter gap cancels that out, leaving the
-          // first card at the same distance from the heading as in General
-          // Settings. A 36px control beside a 16px heading always adds
-          // vertical bulk, so the gap has to absorb it.
-          const SizedBox(height: BauhausDesign.space1),
-          ...rules.asMap().entries.map(
-            (entry) => _buildPricingRuleCard(entry.value, entry.key),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPricingRuleCard(Map<String, dynamic> rule, int index) {
-    final l10n = AppLocalizations.of(context)!;
-    final priorityColor = rule['priority'] == l10n.rulePriorityHigh
-        ? TerminalTheme.error
-        : rule['priority'] == l10n.rulePriorityMedium
-        ? TerminalTheme.warning
-        : TerminalTheme.success;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: BauhausDesign.borderThick,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.inverseSurface,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space2,
-            ),
-            child: Text(
-              rule['id'],
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.6,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        rule['name'],
-                        style: TerminalTheme.textTheme(context).bodyLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space2,
-                        vertical: BauhausDesign.space1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: priorityColor,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: BauhausDesign.borderThick,
-                        ),
-                      ),
-                      child: Text(
-                        rule['priority'].toString().toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.surface,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.4,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    BauhausSwitch(
-                      value: rule['enabled'],
-                      onChanged: (value) {
-                        setState(() {});
-                      },
-                      variant: BauhausSwitchVariant.primary,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  rule['description'],
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.lastModified(rule['lastModified']),
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildInlineActionButton(
-                        label: AppLocalizations.of(context)!.edit.toUpperCase(),
-                        onTap: () => _editRule(rule),
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: _buildInlineActionButton(
-                        label: AppLocalizations.of(
-                          context,
-                        )!.delete.toUpperCase(),
-                        onTap: () => _deleteRule(rule['id']),
-                        isPrimary: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIntegrationsTab() {
-    final integrations = _getIntegrationSettings(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildPanelTitle(AppLocalizations.of(context)!.systemIntegrations),
           const SizedBox(height: BauhausDesign.space3),
-          ...integrations.asMap().entries.map(
-            (entry) => _buildIntegrationCard(entry.value, entry.key),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIntegrationCard(Map<String, dynamic> integration, int index) {
-    final l10n = AppLocalizations.of(context)!;
-    final isConnected = integration['status'] == l10n.ruleStatusConnected;
-    final statusColor = isConnected
-        ? TerminalTheme.success
-        : TerminalTheme.error;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
-          width: BauhausDesign.borderThick,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            color: Theme.of(context).colorScheme.inverseSurface,
-            padding: const EdgeInsets.symmetric(
-              horizontal: BauhausDesign.space3,
-              vertical: BauhausDesign.space2,
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.systemIntegrations.toUpperCase(),
-              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onInverseSurface,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.6,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(BauhausDesign.space3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        integration['name'],
-                        style: TerminalTheme.textTheme(context).bodyLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BauhausDesign.space2,
-                        vertical: BauhausDesign.space1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor,
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: BauhausDesign.borderThick,
-                        ),
-                      ),
-                      child: Text(
-                        integration['status'].toString().toUpperCase(),
-                        style: TerminalTheme.textTheme(context).labelSmall
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.surface,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.4,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(width: BauhausDesign.space2),
-                    BauhausSwitch(
-                      value: integration['enabled'],
-                      onChanged: (value) {
-                        setState(() {});
-                      },
-                      variant: BauhausSwitchVariant.primary,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  integration['description'],
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.lastSynced(integration['lastSync']),
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: BauhausDesign.space2),
-                Row(
-                  children: [
-                    if (isConnected)
-                      Expanded(
-                        child: _buildInlineActionButton(
-                          label: AppLocalizations.of(
-                            context,
-                          )!.sync.toUpperCase(),
-                          onTap: () => _syncIntegration(integration['name']),
-                        ),
-                      ),
-                    if (isConnected)
-                      const SizedBox(width: BauhausDesign.space2),
-                    Expanded(
-                      child: _buildInlineActionButton(
-                        label: AppLocalizations.of(
-                          context,
-                        )!.configure.toUpperCase(),
-                        onTap: () => _configureIntegration(integration['name']),
-                        isPrimary: true,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAdvancedTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(BauhausDesign.space3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildPanelTitle(AppLocalizations.of(context)!.advancedConfiguration),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildSettingsSection(AppLocalizations.of(context)!.dataManagement, [
-            _buildNumberSetting(
-              AppLocalizations.of(context)!.priceHistoryRetention,
-              _priceHistoryRetention,
-              30,
-              1095,
-              (value) => setState(() => _priceHistoryRetention = value),
-            ),
-            _buildNumberSetting(
-              AppLocalizations.of(context)!.bulkOperationLimit,
-              _bulkOperationLimit,
-              100,
-              10000,
-              (value) => setState(() => _bulkOperationLimit = value),
-            ),
-          ]),
+          _buildProviderRegistrationPanel(t),
           const SizedBox(height: BauhausDesign.space3),
           _buildSettingsSection(
-            AppLocalizations.of(context)!.notificationsAndAlerts,
-            [
-              _buildSwitchSetting(
-                AppLocalizations.of(context)!.enableNotifications,
-                AppLocalizations.of(context)!.enableNotificationsDesc,
-                _enableNotifications,
-                (value) => setState(() => _enableNotifications = value),
+            t,
+            '04 // ${l10n.fallbackBaseRateSection.toUpperCase()}',
+            children: [
+              Text(
+                l10n.organizationFallbackBaseRate,
+                style: t.display(size: 13, weight: FontWeight.w800, color: t.text),
               ),
-              _buildSwitchSetting(
-                AppLocalizations.of(context)!.enablePriceHistory,
-                AppLocalizations.of(context)!.enablePriceHistoryDesc,
-                _enablePriceHistory,
-                (value) => setState(() => _enablePriceHistory = value),
+              const SizedBox(height: 4),
+              Text(
+                l10n.organizationFallbackDesc,
+                style: t.mono(
+                  size: 10.5,
+                  weight: FontWeight.w500,
+                  color: t.muted,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              BauhausTextField(
+                controller: _fallbackRateController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                hintText: _fallbackBaseRate != null
+                    ? _fallbackBaseRate!.toStringAsFixed(2)
+                    : l10n.fallbackRateHint,
+                suffixIcon: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        l10n.fallbackCurrencyHint,
+                        style: t.mono(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_fallbackError != null) ...[
+                const SizedBox(height: 8),
+                TerminalNoticeBanner(message: _fallbackError!, isError: true),
+              ],
+              const SizedBox(height: 10),
+              TerminalActionButton(
+                label: _isSavingFallbackRate
+                    ? '${l10n.save.toUpperCase()}...'
+                    : l10n.save.toUpperCase(),
+                isLoading: _isSavingFallbackRate,
+                onPressed: _isSavingFallbackRate ? null : _saveFallbackBaseRate,
+                height: 40,
               ),
             ],
           ),
-          const SizedBox(height: BauhausDesign.space3),
-          _buildSettingsSection(
-            AppLocalizations.of(context)!.systemMaintenance,
-            [
-              _buildActionButton(
-                AppLocalizations.of(context)!.exportConfiguration,
-                AppLocalizations.of(context)!.exportConfigurationDesc,
-                Icons.download,
-                TerminalTheme.primary,
-                _exportConfiguration,
-              ),
-              _buildActionButton(
-                AppLocalizations.of(context)!.importConfiguration,
-                AppLocalizations.of(context)!.importConfigurationDesc,
-                Icons.upload,
-                TerminalTheme.success,
-                _importConfiguration,
-              ),
-              _buildActionButton(
-                AppLocalizations.of(context)!.resetToDefaults,
-                AppLocalizations.of(context)!.resetToDefaultsDesc,
-                Icons.restore,
-                TerminalTheme.warning,
-                _resetToDefaults,
-              ),
-              _buildActionButton(
-                AppLocalizations.of(context)!.clearPriceHistory,
-                AppLocalizations.of(context)!.clearPriceHistoryDesc,
-                Icons.delete_forever,
-                TerminalTheme.error,
-                _clearPriceHistory,
-              ),
-            ],
-          ),
+          const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  Widget _buildSettingsSection(
-    String title,
-    List<Widget> children, {
-    double innerPadding = BauhausDesign.space3,
-  }) {
+  Widget _buildMarkupStepper(TerminalThemeContext t, AppLocalizations l10n) {
+    final sign = _defaultMarkup >= 0 ? '+' : '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: Theme.of(context).colorScheme.onSurface,
-              width: BauhausDesign.borderThick,
-            ),
-            color: Theme.of(context).colorScheme.surface,
+        Text(
+          'DEFAULT MARKUP PERCENTAGE',
+          style: t.mono(
+            size: 10,
+            weight: FontWeight.w700,
+            color: t.muted,
+            letterSpacing: 0.6,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        const SizedBox(height: 6),
+        Container(
+          height: 52,
+          decoration: BoxDecoration(
+            color: t.card,
+            border: Border.all(color: t.line, width: 1.5),
+          ),
+          child: Row(
             children: [
-              Container(
-                width: double.infinity,
-                color: Theme.of(context).colorScheme.inverseSurface,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                  vertical: BauhausDesign.space2,
+              InkWell(
+                onTap: () => setState(
+                  () => _defaultMarkup = (_defaultMarkup - 0.5).clamp(0.0, 50.0),
                 ),
-                child: Text(
-                  title.toUpperCase(),
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onInverseSurface,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
-                      ),
+                child: Container(
+                  width: 48,
+                  height: double.infinity,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border(right: BorderSide(color: t.line, width: 1)),
+                  ),
+                  child: Text(
+                    '-',
+                    style: t.mono(
+                      size: 18,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                    ),
+                  ),
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.all(innerPadding),
-                child: Column(children: children),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    '$sign${_defaultMarkup.toStringAsFixed(1)}%',
+                    style: t
+                        .mono(size: 22, weight: FontWeight.w800, color: t.lime)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ),
+              ),
+              InkWell(
+                onTap: () => setState(
+                  () => _defaultMarkup = (_defaultMarkup + 0.5).clamp(0.0, 50.0),
+                ),
+                child: Container(
+                  width: 48,
+                  height: double.infinity,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border(left: BorderSide(color: t.line, width: 1)),
+                  ),
+                  child: Text(
+                    '+',
+                    style: t.mono(
+                      size: 18,
+                      weight: FontWeight.w800,
+                      color: t.text,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -1111,154 +687,126 @@ class _PricingConfigurationViewState
     );
   }
 
-  Widget _buildDropdownSetting(
-    String label,
-    String value,
-    List<String> options,
-    ValueChanged<String?> onChanged, {
-    double bottomSpacing = BauhausDesign.space3,
-    double labelFieldGap = BauhausDesign.space3,
-  }) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomSpacing),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          SizedBox(width: labelFieldGap),
-          Expanded(
-            flex: 3,
-            child: DropdownButtonFormField<String>(
-              initialValue: value,
-              isDense: true,
-              isExpanded: true,
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.zero,
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThick,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.zero,
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThick,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.zero,
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThick,
-                  ),
-                ),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: BauhausDesign.space3,
-                  vertical: BauhausDesign.space2,
-                ),
-              ),
-              items: options
-                  .map(
-                    (option) => DropdownMenuItem(
-                      value: option,
-                      child: Text(
-                        option,
-                        style: TerminalTheme.textTheme(context).bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-              onChanged: onChanged,
-              icon: Icon(
-                Icons.keyboard_arrow_down,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              dropdownColor: Theme.of(context).colorScheme.surface,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildGstSelector(TerminalThemeContext t, AppLocalizations l10n) {
+    final options = [
+      (label: 'NDIS EXEMPT 0%', value: l10n.optionGstInclusive),
+      (label: 'GST 10%', value: l10n.optionGstExclusive),
+    ];
 
-  Widget _buildSliderSetting(
-    String label,
-    double value,
-    double min,
-    double max,
-    ValueChanged<double> onChanged,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'GST TREATMENT SELECTOR',
+          style: t.mono(
+            size: 10,
+            weight: FontWeight.w700,
+            color: t.muted,
+            letterSpacing: 0.6,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            for (var i = 0; i < options.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space2),
-              Text(
-                value.toStringAsFixed(1),
-                style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: _accentRed,
+                child: _buildSegmentedOption(
+                  t: t,
+                  label: options[i].label,
+                  selected: _taxCalculation == options[i].value,
+                  onTap: () =>
+                      setState(() => _taxCalculation = options[i].value),
                 ),
               ),
             ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBillingUnitSelector(TerminalThemeContext t) {
+    const units = ['PER HOUR', 'PER KM', 'EACH'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'DEFAULT BILLING UNIT',
+          style: t.mono(
+            size: 10,
+            weight: FontWeight.w700,
+            color: t.muted,
+            letterSpacing: 0.6,
           ),
-          Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: ((max - min) / 1).round(),
-            onChanged: onChanged,
-            activeColor: _accentRed,
-            // Themed: the fixed `textMuted` track was near-invisible on the
-            // dark surface. Shapes come from BauhausDesign.sliderTheme.
-            inactiveColor: Theme.of(
-              context,
-            ).colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            for (var i = 0; i < units.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: _buildSegmentedOption(
+                  t: t,
+                  label: units[i],
+                  selected: _defaultBillingUnit == units[i],
+                  onTap: () => setState(() => _defaultBillingUnit = units[i]),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSegmentedOption({
+    required TerminalThemeContext t,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 40,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: selected ? t.primaryContainer : t.card,
+          border: Border.all(
+            color: selected ? t.lime : t.line,
+            width: selected ? 2 : 1,
           ),
-        ],
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.mono(
+            size: 10.5,
+            weight: FontWeight.w800,
+            color: selected ? t.onPrimaryContainer : t.muted,
+            letterSpacing: 0.4,
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildSwitchSetting(
+  Widget _buildTerminalSwitchTile(
+    TerminalThemeContext t,
     String title,
     String description,
     bool value,
     ValueChanged<bool> onChanged,
   ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -1266,24 +814,26 @@ class _PricingConfigurationViewState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: TerminalTheme.textTheme(context).bodyMedium
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  title.toUpperCase(),
+                  style: t.display(
+                    size: 13,
+                    weight: FontWeight.w800,
+                    color: t.text,
+                  ),
                 ),
-                const SizedBox(height: BauhausDesign.space1),
+                const SizedBox(height: 2),
                 Text(
-                  description,
-                  style: TerminalTheme.textTheme(context).labelSmall
-                      ?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                  description.toUpperCase(),
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                  ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 10),
           BauhausSwitch(
             value: value,
             onChanged: onChanged,
@@ -1294,43 +844,105 @@ class _PricingConfigurationViewState
     );
   }
 
-  Widget _buildNumberSetting(
-    String label,
-    int value,
-    int min,
-    int max,
-    ValueChanged<int> onChanged,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space3),
-      child: Row(
+  Widget _buildProviderRegistrationPanel(TerminalThemeContext t) {
+    final accent = _isNdisRegistered ? t.cobalt : t.orange;
+    final badgeText = _isNdisRegistered
+        ? 'REGISTERED NDIS PROVIDER'
+        : 'UNREGISTERED PROVIDER';
+    final description = _isNdisRegistered
+        ? 'Registered status mandates strict NDIS Pricing Arrangements & Price Limits (PAPL) compliance. Unregistered pricing rules and custom above-cap rates are automatically restricted for agency-managed plans.'
+        : 'Unregistered provider status applies unregistered pricing rules. Services are restricted to self-managed and plan-managed participants under your organisation rate policy.';
+
+    return TerminalPanel(
+      color: t.panel,
+      borderColor: t.line,
+      borderWidth: 1.5,
+      stripeColor: accent,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              style: TerminalTheme.textTheme(context).bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
+          Text(
+            '03 // PROVIDER REGISTRATION STATUS',
+            style: t.display(
+              size: 13.5,
+              weight: FontWeight.w800,
+              color: t.text,
+              letterSpacing: 0.4,
             ),
           ),
-          const SizedBox(width: BauhausDesign.space3),
-          Expanded(
-            flex: 3,
-            child: BauhausTextField(
-              controller: TextEditingController(text: value.toString())
-                ..selection = TextSelection.collapsed(
-                  offset: value.toString().length,
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: t.card,
+              border: Border.all(color: t.line, width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.bg,
+                        border: Border.all(color: accent, width: 1.5),
+                      ),
+                      child: Text(
+                        badgeText,
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w800,
+                          color: accent,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    if (_ndisRegistrationNumber.isNotEmpty)
+                      Text(
+                        'ID // $_ndisRegistrationNumber',
+                        style: t
+                            .mono(
+                              size: 10,
+                              weight: FontWeight.w700,
+                              color: t.muted,
+                            )
+                            .copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      )
+                    else if (!_ndisStatusLoaded)
+                      Text(
+                        'ORG // ${widget.organizationName.toUpperCase()}',
+                        style: t.mono(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: t.muted,
+                        ),
+                      ),
+                  ],
                 ),
-              keyboardType: TextInputType.number,
-              hintText: '$min - $max',
-              onChanged: (text) {
-                final newValue = int.tryParse(text);
-                if (newValue != null && newValue >= min && newValue <= max) {
-                  onChanged(newValue);
-                }
-              },
+                const SizedBox(height: 10),
+                Text(
+                  description,
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.4,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1338,101 +950,659 @@ class _PricingConfigurationViewState
     );
   }
 
-  Widget _buildActionButton(
+  /// Mirrors [_buildGeneralSettingsTab]: a panel title row, then the sections.
+  /// The trailing action icon makes that row 36px tall against a 16px heading,
+  /// so the `space1` gap below absorbs the extra band the icon creates.
+  Widget _buildPricingRulesTab(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
+    final rules = _getPricingRules(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(BauhausDesign.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _buildPanelTitle(l10n.pricingRulesTitle)),
+              _buildHeaderActionIcon(
+                t: t,
+                icon: Icons.add,
+                tooltip: l10n.addRuleAction,
+                onTap: _addNewRule,
+                color: t.lime,
+                iconColor: t.onPrimary,
+                padEdges: false,
+              ),
+            ],
+          ),
+          // Keeps the first rule card aligned flush with General Settings.
+          const SizedBox(height: BauhausDesign.space1),
+          ...rules.map((rule) => _buildPricingRuleCard(t, rule)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPricingRuleCard(
+    TerminalThemeContext t,
+    Map<String, dynamic> rule,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final ruleId = rule['id'].toString();
+    final priorityColor = rule['priority'] == l10n.rulePriorityHigh
+        ? t.error
+        : rule['priority'] == l10n.rulePriorityMedium
+        ? t.orange
+        : t.lime;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: BauhausDesign.borderThick),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.inverseSurface,
+            padding: const EdgeInsets.symmetric(
+              horizontal: BauhausDesign.space3,
+              vertical: BauhausDesign.space2,
+            ),
+            child: Text(
+              ruleId,
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onInverseSurface,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(width: 4, height: 34, color: priorityColor),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        rule['name'].toString(),
+                        style: t.display(
+                          size: 14,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: priorityColor,
+                        border: Border.all(color: t.line, width: 1.5),
+                      ),
+                      child: Text(
+                        rule['priority'].toString().toUpperCase(),
+                        style: t.mono(
+                          size: 9.5,
+                          weight: FontWeight.w800,
+                          color: terminalInkOn(priorityColor),
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    BauhausSwitch(
+                      value: rule['enabled'] == true,
+                      onChanged: (value) {
+                        setState(() => _ruleEnabledState[ruleId] = value);
+                      },
+                      variant: BauhausSwitchVariant.primary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  rule['description'].toString(),
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.lastModified(rule['lastModified'].toString()),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.edit.toUpperCase(),
+                        outlined: true,
+                        height: 36,
+                        onPressed: () => _editRule(rule),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.delete.toUpperCase(),
+                        background: t.error,
+                        height: 36,
+                        onPressed: () => _deleteRule(ruleId),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIntegrationsTab(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
+    final integrations = _getIntegrationSettings(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(BauhausDesign.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildPanelTitle(l10n.systemIntegrations),
+          const SizedBox(height: BauhausDesign.space3),
+          ...integrations.map(
+            (integration) => _buildIntegrationCard(t, integration),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIntegrationCard(
+    TerminalThemeContext t,
+    Map<String, dynamic> integration,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final integrationId = integration['id'].toString();
+    final isConnected = integration['status'] == l10n.ruleStatusConnected;
+    final statusColor = isConnected ? t.lime : t.error;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: BauhausDesign.space2),
+      decoration: BoxDecoration(
+        color: t.panel,
+        border: Border.all(color: t.line, width: BauhausDesign.borderThick),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.inverseSurface,
+            padding: const EdgeInsets.symmetric(
+              horizontal: BauhausDesign.space3,
+              vertical: BauhausDesign.space2,
+            ),
+            child: Text(
+              l10n.systemIntegrations.toUpperCase(),
+              style: TerminalTheme.textTheme(context).labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onInverseSurface,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(width: 4, height: 34, color: statusColor),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        integration['name'].toString(),
+                        style: t.display(
+                          size: 14,
+                          weight: FontWeight.w800,
+                          color: t.text,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TerminalStatusChip(
+                      label: integration['status'].toString(),
+                      color: statusColor,
+                      filled: true,
+                      fontSize: 9.5,
+                    ),
+                    const SizedBox(width: 8),
+                    BauhausSwitch(
+                      value: integration['enabled'] == true,
+                      onChanged: (value) {
+                        setState(
+                          () => _integrationEnabledState[integrationId] = value,
+                        );
+                      },
+                      variant: BauhausSwitchVariant.primary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  integration['description'].toString(),
+                  style: t.mono(
+                    size: 11,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.lastSynced(integration['lastSync'].toString()),
+                  style: t.mono(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: t.muted,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    if (isConnected) ...[
+                      Expanded(
+                        child: TerminalActionButton(
+                          label: l10n.sync.toUpperCase(),
+                          outlined: true,
+                          height: 36,
+                          onPressed: () =>
+                              _syncIntegration(integration['name'].toString()),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: TerminalActionButton(
+                        label: l10n.configure.toUpperCase(),
+                        height: 36,
+                        onPressed: () => _configureIntegration(
+                          integration['name'].toString(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAdvancedTab(TerminalThemeContext t) {
+    final l10n = AppLocalizations.of(context)!;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(BauhausDesign.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildPanelTitle(l10n.advancedConfiguration),
+          const SizedBox(height: BauhausDesign.space3),
+          _buildSettingsSection(
+            t,
+            l10n.dataManagement,
+            children: [
+              _buildNumberField(
+                t,
+                l10n.priceHistoryRetention,
+                _retentionController,
+                30,
+                1095,
+                (value) => setState(() => _priceHistoryRetention = value),
+              ),
+              const SizedBox(height: 10),
+              _buildNumberField(
+                t,
+                l10n.bulkOperationLimit,
+                _bulkLimitController,
+                100,
+                10000,
+                (value) => setState(() => _bulkOperationLimit = value),
+              ),
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          _buildSettingsSection(
+            t,
+            l10n.notificationsAndAlerts,
+            children: [
+              _buildTerminalSwitchTile(
+                t,
+                l10n.enableNotifications,
+                l10n.enableNotificationsDesc,
+                _enableNotifications,
+                (value) => setState(() => _enableNotifications = value),
+              ),
+              const SizedBox(height: 8),
+              _buildTerminalSwitchTile(
+                t,
+                l10n.enablePriceHistory,
+                l10n.enablePriceHistoryDesc,
+                _enablePriceHistory,
+                (value) => setState(() => _enablePriceHistory = value),
+              ),
+            ],
+          ),
+          const SizedBox(height: BauhausDesign.space3),
+          _buildSettingsSection(
+            t,
+            l10n.systemMaintenance,
+            children: [
+              _buildMaintenanceRow(
+                t,
+                l10n.exportConfiguration,
+                l10n.exportConfigurationDesc,
+                Icons.download,
+                t.cobalt,
+                _exportConfiguration,
+              ),
+              const SizedBox(height: 8),
+              _buildMaintenanceRow(
+                t,
+                l10n.importConfiguration,
+                l10n.importConfigurationDesc,
+                Icons.upload,
+                t.lime,
+                _importConfiguration,
+              ),
+              const SizedBox(height: 8),
+              _buildMaintenanceRow(
+                t,
+                l10n.resetToDefaults,
+                l10n.resetToDefaultsDesc,
+                Icons.restore,
+                t.orange,
+                _resetToDefaults,
+              ),
+              const SizedBox(height: 8),
+              _buildMaintenanceRow(
+                t,
+                l10n.clearPriceHistory,
+                l10n.clearPriceHistoryDesc,
+                Icons.delete_forever,
+                t.error,
+                _clearPriceHistory,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSettingsSection(
+    TerminalThemeContext t,
+    String title, {
+    required List<Widget> children,
+    String? trailingTag,
+    Color? trailingTagAccent,
+  }) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: Theme.of(context).colorScheme.onSurface,
+          width: BauhausDesign.borderThick,
+        ),
+        color: t.panel,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            color: Theme.of(context).colorScheme.inverseSurface,
+            padding: const EdgeInsets.symmetric(
+              horizontal: BauhausDesign.space3,
+              vertical: BauhausDesign.space2,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title.toUpperCase(),
+                    style: TerminalTheme.textTheme(context).labelSmall
+                        ?.copyWith(
+                          color: Theme.of(context).colorScheme.onInverseSurface,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                        ),
+                  ),
+                ),
+                if (trailingTag != null) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: trailingTagAccent != null
+                          ? t.primaryContainer
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: trailingTagAccent ??
+                            Theme.of(context).colorScheme.onInverseSurface,
+                        width: 1,
+                      ),
+                    ),
+                    child: Text(
+                      trailingTag.toUpperCase(),
+                      style: t.mono(
+                        size: 9,
+                        weight: FontWeight.w800,
+                        color: trailingTagAccent != null
+                            ? t.onPrimaryContainer
+                            : Theme.of(context).colorScheme.onInverseSurface,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(BauhausDesign.space3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSliderSetting(
+    TerminalThemeContext t,
+    String label,
+    double value,
+    double min,
+    double max,
+    ValueChanged<double> onChanged,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.mono(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: t.muted,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${value.toStringAsFixed(1)}%',
+              style: t
+                  .mono(size: 12, weight: FontWeight.w800, color: t.lime)
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ],
+        ),
+        Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: ((max - min) / 1).round(),
+          onChanged: onChanged,
+          activeColor: t.lime,
+          inactiveColor: t.line,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNumberField(
+    TerminalThemeContext t,
+    String label,
+    TextEditingController controller,
+    int min,
+    int max,
+    ValueChanged<int> onChanged,
+  ) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+            label.toUpperCase(),
+            style: t.mono(
+              size: 10.5,
+              weight: FontWeight.w700,
+              color: t.text,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 3,
+          child: BauhausTextField(
+            controller: controller,
+            keyboardType: TextInputType.number,
+            hintText: '$min - $max',
+            onChanged: (text) {
+              final newValue = int.tryParse(text);
+              if (newValue != null && newValue >= min && newValue <= max) {
+                onChanged(newValue);
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMaintenanceRow(
+    TerminalThemeContext t,
     String title,
     String description,
     IconData icon,
     Color color,
     VoidCallback onPressed,
   ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: BauhausDesign.space2),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: BauhausDesign.borderThick,
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: t.card,
+        border: Border.all(color: t.line, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color,
+              border: Border.all(color: t.line, width: 1.5),
+            ),
+            child: Icon(icon, color: terminalInkOn(color), size: 18),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(BauhausDesign.space3),
-          child: Row(
-            children: [
-              Container(
-                width: BauhausDesign.space8 + BauhausDesign.space1,
-                height: BauhausDesign.space8 + BauhausDesign.space1,
-                decoration: BoxDecoration(
-                  color: color,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    width: BauhausDesign.borderThick,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title.toUpperCase(),
+                  style: t.display(
+                    size: 12.5,
+                    weight: FontWeight.w800,
+                    color: t.text,
                   ),
                 ),
-                child: Icon(
-                  icon,
-                  color: Theme.of(context).colorScheme.surface,
-                  size: BauhausDesign.iconMd,
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: t.mono(
+                    size: 9.5,
+                    weight: FontWeight.w500,
+                    color: t.muted,
+                  ),
                 ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TerminalTheme.textTheme(context).bodyMedium
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: BauhausDesign.space1),
-                    Text(
-                      description,
-                      style: TerminalTheme.textTheme(context).labelSmall
-                          ?.copyWith(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: BauhausDesign.space3),
-              // No fixed width: the old `space16 + space5 + 2` (86px) left
-              // ~65px for a ~64px "CONFIGURE" label at letterSpacing 0.5, so
-              // the final "E" wrapped onto its own line. Let the button size to
-              // its label instead.
-              _buildInlineActionButton(
-                label: AppLocalizations.of(context)!.configure.toUpperCase(),
-                onTap: onPressed,
-                isPrimary: true,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          TerminalActionButton(
+            label: AppLocalizations.of(context)!.configure.toUpperCase(),
+            onPressed: onPressed,
+            expand: false,
+            height: 34,
+          ),
+        ],
       ),
     );
   }
 
-  /// Persist configuration changes triggered via the AppBar Save icon.
-  ///
-  /// Saves General Pricing Settings to the backend and, if applicable,
-  /// updates the Fallback Base Rate. The Save icon is disabled while saving,
-  /// and user feedback is provided via a SnackBar.
   Future<void> _saveConfiguration() async {
     final l10n = AppLocalizations.of(context)!;
     if (_isLoading) return;
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     bool didSave = false;
     try {
-      // 1) Save General Pricing Settings
       final generalSettingsPayload = {
         'autoUpdatePricing': _autoUpdatePricing,
         'enablePriceValidation': _enablePriceValidation,
@@ -1455,16 +1625,17 @@ class _PricingConfigurationViewState
       );
       if (settingsResp['success'] == true) {
         didSave = true;
-        _showSnackBar(settingsResp['message'] ?? l10n.settingsSaved);
+        _showSnackBar(
+          settingsResp['message'] ?? l10n.settingsSaved,
+          isSuccess: true,
+        );
       } else {
-        // If validation errors come back, surface the first user-friendly message
         final msg =
             settingsResp['message'] ??
             l10n.failedToSaveSettings(l10n.errorGenericMessage);
-        _showSnackBar(msg);
+        _showSnackBar(msg, isError: true);
       }
 
-      // Save Fallback Base Rate if present and changed
       final input = _fallbackRateController.text.trim();
       final parsed = double.tryParse(input);
       final shouldSaveFallback =
@@ -1480,39 +1651,41 @@ class _PricingConfigurationViewState
 
       if (!mounted) return;
       if (!didSave) {
-        _showSnackBar(AppLocalizations.of(context)!.noChangesToSave);
+        _showSnackBar(l10n.noChangesToSave);
       }
     } catch (e) {
       if (!mounted) return;
-      _showSnackBar(
-        AppLocalizations.of(context)!.failedToSaveSettings(e.toString()),
-      );
+      _showSnackBar(l10n.failedToSaveSettings(e.toString()), isError: true);
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   void _resetConfiguration() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.resetConfigurationTitle),
-        content: Text(AppLocalizations.of(context)!.resetConfigurationConfirm),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.primary,
+        icon: Icons.restore,
+        title: Text(l10n.resetConfigurationTitle.toUpperCase()),
+        content: Text(l10n.resetConfigurationConfirm),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.cancel),
+          TerminalActionButton(
+            label: l10n.cancel.toUpperCase(),
+            outlined: true,
+            expand: false,
+            height: 38,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
-          TextButton(
+          TerminalActionButton(
+            label: l10n.reset.toUpperCase(),
+            expand: false,
+            height: 38,
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               _performReset();
             },
-            child: Text(AppLocalizations.of(context)!.reset),
           ),
         ],
       ),
@@ -1520,6 +1693,7 @@ class _PricingConfigurationViewState
   }
 
   void _performReset() {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _autoUpdatePricing = true;
       _enablePriceValidation = true;
@@ -1527,13 +1701,18 @@ class _PricingConfigurationViewState
       _enableBulkOperations = true;
       _enablePriceHistory = true;
       _enableNotifications = true;
-      _applyLocalizedDefaults(AppLocalizations.of(context)!);
+      _applyLocalizedDefaults(l10n);
+      _defaultBillingUnit = 'PER HOUR';
       _defaultMarkup = 15.0;
       _maxPriceVariation = 20.0;
       _priceHistoryRetention = 365;
       _bulkOperationLimit = 1000;
+      _retentionController.text = '365';
+      _bulkLimitController.text = '1000';
+      _ruleEnabledState.clear();
+      _integrationEnabledState.clear();
     });
-    _showSnackBar(AppLocalizations.of(context)!.configurationResetSuccess);
+    _showSnackBar(l10n.configurationResetSuccess, isSuccess: true);
   }
 
   void _addNewRule() {
@@ -1547,7 +1726,6 @@ class _PricingConfigurationViewState
   }
 
   void _deleteRule(String ruleId) {
-    // In a real app, this would delete via API
     _showSnackBar(AppLocalizations.of(context)!.pricingRuleDeleted);
   }
 
@@ -1576,64 +1754,63 @@ class _PricingConfigurationViewState
   }
 
   void _clearPriceHistory() {
+    final l10n = AppLocalizations.of(context)!;
+    final t = TerminalTheme.forContext(context);
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.priceHistoryClearedTitle),
-        content: Text(AppLocalizations.of(context)!.priceHistoryClearedConfirm),
+      builder: (dialogContext) => BauhausDialog(
+        tone: BauhausDialogTone.danger,
+        icon: Icons.delete_forever,
+        title: Text(l10n.priceHistoryClearedTitle.toUpperCase()),
+        content: Text(l10n.priceHistoryClearedConfirm),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.cancel),
+          TerminalActionButton(
+            label: l10n.cancel.toUpperCase(),
+            outlined: true,
+            expand: false,
+            height: 38,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
-          TextButton(
+          TerminalActionButton(
+            label: l10n.clear.toUpperCase(),
+            background: t.error,
+            expand: false,
+            height: 38,
             onPressed: () {
-              Navigator.pop(context);
-              _showSnackBar(
-                AppLocalizations.of(context)!.priceHistoryClearedSuccess,
-              );
+              Navigator.pop(dialogContext);
+              _showSnackBar(l10n.priceHistoryClearedSuccess, isSuccess: true);
             },
-            style: TextButton.styleFrom(foregroundColor: TerminalTheme.error),
-            child: Text(AppLocalizations.of(context)!.clear),
           ),
         ],
       ),
     );
   }
 
-  /// Load the organization's fallback base rate from the backend and update UI.
   Future<void> _loadFallbackBaseRate() async {
     final l10n = AppLocalizations.of(context)!;
-    setState(() {
-      _fallbackError = null;
-    });
+    setState(() => _fallbackError = null);
     try {
       final rate = await _api.getFallbackBaseRate(widget.organizationId);
+      if (!mounted) return;
       setState(() {
         _fallbackBaseRate = rate;
-        if (rate != null) {
-          _fallbackRateController.text = rate.toStringAsFixed(2);
-        } else {
-          // No configured rate (e.g., 404). Keep UI clean and editable.
-          _fallbackRateController.text = '';
-        }
+        _fallbackRateController.text =
+            rate != null ? rate.toStringAsFixed(2) : '';
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _fallbackError = l10n.failedLoadFallbackBaseRate(e.toString());
       });
     }
   }
 
-  /// Validate and save the fallback base rate via backend API.
   Future<void> _saveFallbackBaseRate() async {
     final l10n = AppLocalizations.of(context)!;
     final input = _fallbackRateController.text.trim();
     final parsed = double.tryParse(input);
     if (parsed == null || parsed <= 0) {
-      setState(() {
-        _fallbackError = l10n.validPositiveAmountError;
-      });
+      setState(() => _fallbackError = l10n.validPositiveAmountError);
       return;
     }
     setState(() {
@@ -1646,12 +1823,16 @@ class _PricingConfigurationViewState
         parsed,
         widget.adminEmail,
       );
+      if (!mounted) return;
       if (result['success'] == true) {
         setState(() {
           _fallbackBaseRate = parsed;
           _isSavingFallbackRate = false;
         });
-        _showSnackBar(result['message'] ?? l10n.fallbackRateUpdatedSuccess);
+        _showSnackBar(
+          result['message'] ?? l10n.fallbackRateUpdatedSuccess,
+          isSuccess: true,
+        );
       } else {
         setState(() {
           _isSavingFallbackRate = false;
@@ -1660,6 +1841,7 @@ class _PricingConfigurationViewState
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isSavingFallbackRate = false;
         _fallbackError = l10n.errorUpdatingFallbackBaseRate(e.toString());
@@ -1673,25 +1855,25 @@ class _PricingConfigurationViewState
     bool isError = false,
   }) {
     if (!mounted) return;
-
-    final color = isError
-        ? TerminalTheme.error
+    final t = TerminalTheme.forContext(context);
+    final bg = isError
+        ? t.error
         : isSuccess
-        ? TerminalTheme.success
-        : Theme.of(context).colorScheme.onSurface;
+        ? t.lime
+        : t.panel;
+    final fg = isError || isSuccess ? terminalInkOn(bg) : t.text;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
-          style: TerminalTheme.textTheme(
-            context,
-          ).bodyMedium?.copyWith(color: Theme.of(context).colorScheme.surface),
+          style: t.mono(size: 11.5, weight: FontWeight.w700, color: fg),
         ),
-        backgroundColor: color,
+        backgroundColor: bg,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BauhausDesign.radiusSm),
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: t.line, width: 1.5),
         ),
         margin: const EdgeInsets.all(BauhausDesign.space4),
       ),
