@@ -31,7 +31,42 @@ subprojects {
 
 subprojects {
     project.configurations.all {
-        resolutionStrategy.force 'com.android.tools.build:gradle:8.11.1'
+        resolutionStrategy.force 'com.android.tools.build:gradle:9.5.3'
+    }
+
+    // Compatibility bridge while android.builtInKotlin=false on AGP 9.x:
+    // Newer plugins skip applying kotlin-android when agpMajor >= 9, while
+    // older plugins (e.g. geocoding_android, google_maps_flutter_android)
+    // still apply kotlin-android unconditionally and fail if builtInKotlin=true.
+    // Ensuring kotlin-android is registered as soon as com.android.library is
+    // applied keeps both groups working on AGP 9.5.x + Gradle 9.9.x.
+    project.plugins.withId('com.android.library') {
+        def bf = project.buildFile
+        if (bf != null && bf.exists()) {
+            def text = bf.getText('UTF-8')
+            if (text.contains('KotlinAndroidProjectExtension') ||
+                text.contains('ANDROID_GRADLE_PLUGIN_VERSION')) {
+                if (!project.plugins.hasPlugin('org.jetbrains.kotlin.android')) {
+                    project.pluginManager.apply('org.jetbrains.kotlin.android')
+                }
+            }
+        }
+    }
+
+    // Running Gradle on JDK 27 causes Kotlin plugins without an explicit jvmTarget
+    // to default to JVM 27, mismatching Java's targetCompatibility (17).
+    project.tasks.matching { it.class.name.contains('KotlinCompile') }.configureEach { task ->
+        if (task.hasProperty('compilerOptions') && task.compilerOptions.hasProperty('jvmTarget')) {
+            def target = project.extensions.findByName('android')?.compileOptions?.targetCompatibility
+            def major = target?.majorVersion ?: '17'
+            def javaVer = (major == '8') ? '1.8' : major
+            def current = task.compilerOptions.jvmTarget.orNull?.target
+            if (current != javaVer) {
+                task.compilerOptions.jvmTarget.set(
+                    org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(javaVer)
+                )
+            }
+        }
     }
 }
 
