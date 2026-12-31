@@ -387,10 +387,10 @@ class _ScheduleDashboardScreenState
       Duration(days: _selectedDate.weekday - 1),
     );
     final weekLabel =
-        '${DateFormat('MMM yyyy').format(_selectedDate).toUpperCase()} // WK ${_isoWeekNumber(_selectedDate)}';
+        '${DateFormat('MMM yyyy').format(_selectedDate).toUpperCase()} · WK ${_isoWeekNumber(_selectedDate)}';
     final rosterTitle = _filterSingleDay
-        ? '${_weekdays[_selectedDate.weekday - 1]} ${_selectedDate.day} // ROSTER'
-        : 'WK ${_isoWeekNumber(_selectedDate)} // ROSTER';
+        ? '${_weekdays[_selectedDate.weekday - 1]} ${_selectedDate.day} · ROSTER'
+        : 'WK ${_isoWeekNumber(_selectedDate)} · ROSTER';
 
     return Column(
       children: [

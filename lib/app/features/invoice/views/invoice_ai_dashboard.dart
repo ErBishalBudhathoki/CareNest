@@ -157,7 +157,7 @@ class InvoiceAIDashboard extends ConsumerWidget {
             Row(
               children: [
                 Text(
-                  'AVG PAYMENT // 28D',
+                  'AVG PAYMENT · 28D',
                   style: t
                       .mono(
                         size: 9.5,
@@ -744,7 +744,7 @@ class _QuickGenerateWidgetState extends ConsumerState<_QuickGenerateWidget> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '01 // QUICK GENERATE',
+                  '01. QUICK GENERATE',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,

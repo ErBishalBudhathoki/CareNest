@@ -236,7 +236,7 @@ class _ClaimDashboardViewState extends ConsumerState<ClaimDashboardView> {
             child: Center(
               heightFactor: 1,
               child: Text(
-                'BULK // CSV',
+                'BULK · CSV',
                 style: t.mono(
                   size: 10,
                   weight: FontWeight.w800,

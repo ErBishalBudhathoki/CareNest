@@ -112,7 +112,7 @@ class _BankDetailsFormState extends ConsumerState<BankDetailsForm> {
                     children: [
                       Expanded(
                         child: Text(
-                          '02 // PAYOUT ACCOUNT',
+                          '02. PAYOUT ACCOUNT',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: t.mono(

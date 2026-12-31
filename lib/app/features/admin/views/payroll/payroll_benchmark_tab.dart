@@ -82,7 +82,7 @@ class _PayrollBenchmarkTabState extends ConsumerState<PayrollBenchmarkTab> {
           if (levelStats.isNotEmpty) ...[
             const SizedBox(height: 14),
             TerminalSectionBar(
-              title: '02 // ${l10n.payrollBenchmarkByLevel}',
+              title: '02. ${l10n.payrollBenchmarkByLevel}',
               trailing: '${levelStats.length} LEVELS',
               accent: t.secondary,
             ),
@@ -94,7 +94,7 @@ class _PayrollBenchmarkTabState extends ConsumerState<PayrollBenchmarkTab> {
           ],
           const SizedBox(height: 14),
           TerminalSectionBar(
-            title: '03 // ${l10n.payrollBenchmarkEmployees}',
+            title: '03. ${l10n.payrollBenchmarkEmployees}',
             trailing: '${summary.employees.length} STAFF',
             accent: t.lime,
           ),
@@ -183,7 +183,7 @@ class _ModelSyncStrip extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '${l10n.payrollBenchmarkModel.toUpperCase()} // '
+              '${l10n.payrollBenchmarkModel.toUpperCase()} · '
               '${(summary.modelVersion ?? 'NDIA').toUpperCase()}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -465,7 +465,7 @@ class _RateComparisonChart extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '01 // RATE COMPARISON',
+                      '01. RATE COMPARISON',
                       style: t.display(
                         size: 13.5,
                         weight: FontWeight.w800,

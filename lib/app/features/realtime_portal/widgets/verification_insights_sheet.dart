@@ -106,7 +106,7 @@ class _VerificationInsightsSheet extends ConsumerWidget {
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        'SHIFT AUDIT // $dateLabel',
+                        'SHIFT AUDIT · $dateLabel',
                         style: t.mono(
                           size: 9,
                           weight: FontWeight.w700,

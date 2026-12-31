@@ -193,7 +193,7 @@ class WorkerShiftCard extends StatelessWidget {
                             shift.incidentReportReference!.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
-                            'REF // ${shift.incidentReportReference!}',
+                            'REF · ${shift.incidentReportReference!}',
                             style: t.mono(
                               size: 9.5,
                               weight: FontWeight.w700,

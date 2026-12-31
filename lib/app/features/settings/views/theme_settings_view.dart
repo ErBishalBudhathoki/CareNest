@@ -36,7 +36,7 @@ class _ThemeSettingsViewBody extends ConsumerWidget {
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // UI',
+                  'APPEARANCE',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
@@ -79,7 +79,7 @@ class _ThemeSettingsViewBody extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             TerminalSectionBar(
-              title: '01 // ${l10n.appearance}',
+              title: '01. ${l10n.appearance}',
               trailing: isLightActive ? 'AA+ 16.4:1' : 'AAA 17.8:1',
             ),
             const SizedBox(height: 12),
@@ -108,7 +108,7 @@ class _ThemeSettingsViewBody extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             const TerminalSectionBar(
-              title: '02 // TELEMETRY CONTRAST & DENSITY',
+              title: '02. TELEMETRY CONTRAST & DENSITY',
             ),
             const SizedBox(height: 10),
             TerminalPanel(

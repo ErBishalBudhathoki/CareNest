@@ -307,7 +307,7 @@ class _FinancialIntelligenceDashboardState
                         border: Border.all(color: t.onPrimary, width: 1.5),
                       ),
                       child: Text(
-                        'NDIS // FIN',
+                        'FINANCE',
                         style: t.mono(
                           size: 9.5,
                           weight: FontWeight.w800,

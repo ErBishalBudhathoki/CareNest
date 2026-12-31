@@ -47,7 +47,6 @@ class _AdminComplianceManagementViewState
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: l10n.manageChecklistsTitle,
-              subtitle: 'NDIS // COMPLIANCE',
             ),
             body: state.isLoading
                 ? Center(child: CircularProgressIndicator(color: t.lime))

@@ -46,7 +46,7 @@ class _NotificationSettingsViewBody extends ConsumerWidget {
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // SYS',
+                  'SYSTEM',
                   style: t.mono(
                     size: 9.5,
                     weight: FontWeight.w800,
@@ -418,7 +418,7 @@ class _NotificationSettingsViewBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     return _buildGroupContainer(
       t,
-      header: '01 // Notification Categories',
+      header: '01. Notification Categories',
       badgeLabel: 'LIVE',
       badgeColor: t.lime,
       children: NotificationCategory.values.map((category) {
@@ -552,7 +552,7 @@ class _NotificationSettingsViewBody extends ConsumerWidget {
     final quietHours = preferences.quietHours;
     return _buildGroupContainer(
       t,
-      header: '02 // Quiet Hours',
+      header: '02. Quiet Hours',
       badgeLabel: '${quietHours.startTime}-${quietHours.endTime}',
       badgeColor: t.muted,
       children: [
@@ -613,7 +613,7 @@ class _NotificationSettingsViewBody extends ConsumerWidget {
   ) {
     return _buildGroupContainer(
       t,
-      header: '03 // Geofence Settings',
+      header: '03. Geofence Settings',
       badgeLabel: 'GPS',
       badgeColor: t.cobalt,
       children: [
@@ -722,7 +722,7 @@ class _NotificationSettingsViewBody extends ConsumerWidget {
   ) {
     return _buildGroupContainer(
       t,
-      header: '04 // Smart Features',
+      header: '04. Smart Features',
       badgeLabel: 'AUTO',
       badgeColor: t.orange,
       children: [
@@ -753,7 +753,7 @@ class _NotificationSettingsViewBody extends ConsumerWidget {
   ) {
     return _buildGroupContainer(
       t,
-      header: '05 // Notification Behavior',
+      header: '05. Notification Behavior',
       badgeLabel: 'AUDIT',
       badgeColor: t.orange,
       children: [

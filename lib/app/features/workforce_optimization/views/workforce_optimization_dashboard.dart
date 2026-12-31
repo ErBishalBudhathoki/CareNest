@@ -165,7 +165,6 @@ class _WorkforceOptimizationDashboardState
           subtitle: 'Optimization Command',
           centerTitle: false,
           actions: [
-            _buildHeaderTag(t, 'NDIS // OPS'),
             if (organizationId != null && organizationId.isNotEmpty)
               IconButton(
                 icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
@@ -230,27 +229,6 @@ class _WorkforceOptimizationDashboardState
     );
   }
 
-  Widget _buildHeaderTag(TerminalThemeContext t, String label) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.only(right: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          border: Border.all(color: t.onPrimary, width: 1.2),
-        ),
-        child: Text(
-          label,
-          style: t.mono(
-            size: 9.5,
-            weight: FontWeight.w800,
-            color: t.onPrimary,
-            letterSpacing: 0.7,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildTopKpiRow(TerminalThemeContext t, _WorkforceSummary summary) {
     return Row(
       children: [
@@ -288,7 +266,7 @@ class _WorkforceOptimizationDashboardState
     _WorkforceSummary summary,
   ) {
     return TerminalContextBanner(
-      label: 'OPS COMMAND // ${summary.periodLabel}',
+      label: 'OPS COMMAND · ${summary.periodLabel}',
       title: '${summary.primaryMetricValue} ${summary.primaryMetricLabel}',
       subtitle: summary.primaryDetail,
       trailing: TerminalStatusChip(

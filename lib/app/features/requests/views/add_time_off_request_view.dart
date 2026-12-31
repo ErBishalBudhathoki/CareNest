@@ -268,7 +268,7 @@ class _AddTimeOffRequestViewState
                         ),
                       ),
                       Text(
-                        'LEAVE // REQUEST',
+                        'LEAVE · REQUEST',
                         style: t.mono(
                           size: 9,
                           weight: FontWeight.w700,
@@ -294,7 +294,7 @@ class _AddTimeOffRequestViewState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TerminalSectionBar(
-                    title: '01 // ${l10n.leaveTypeLabel}',
+                    title: '01. ${l10n.leaveTypeLabel}',
                     trailing: 'REQUIRED',
                     accent: t.lime,
                   ),
@@ -396,7 +396,7 @@ class _AddTimeOffRequestViewState
                   ),
                   const SizedBox(height: 18),
                   TerminalSectionBar(
-                    title: '02 // DATE RANGE',
+                    title: '02. DATE RANGE',
                     trailing: daySpan > 0
                         ? '$daySpan DAY${daySpan == 1 ? '' : 'S'}'
                         : 'INVALID',
@@ -484,7 +484,7 @@ class _AddTimeOffRequestViewState
                   ),
                   const SizedBox(height: 18),
                   TerminalSectionBar(
-                    title: '03 // REASON & NOTES',
+                    title: '03. REASON & NOTES',
                     trailing: 'OPTIONAL',
                     accent: t.muted,
                   ),

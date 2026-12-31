@@ -259,18 +259,6 @@ class _PricingConfigurationViewState
         overflow: TextOverflow.ellipsis,
       ),
       actions: [
-        Center(
-          child: Text(
-            'NDIS // V4.2',
-            style: t.mono(
-              size: 10,
-              weight: FontWeight.w700,
-              color: fg.withValues(alpha: 0.85),
-              letterSpacing: 0.6,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
         _buildHeaderActionIcon(
           t: t,
           icon: Icons.refresh,
@@ -406,7 +394,7 @@ class _PricingConfigurationViewState
           const SizedBox(height: BauhausDesign.space3),
           _buildSettingsSection(
             t,
-            '01 // DEFAULT MARKUP & GST',
+            '01. DEFAULT MARKUP & GST',
             trailingTag: 'BASE RULES',
             trailingTagAccent: t.lime,
             children: [
@@ -444,18 +432,22 @@ class _PricingConfigurationViewState
                     child: BauhausDropdownField<String>(
                       label: l10n.pricingModel.toUpperCase(),
                       initialValue: _pricingModel,
-                      items: [
-                        l10n.optionNdisStandard,
-                        l10n.optionCustom,
-                        l10n.optionHybrid,
-                      ]
-                          .map(
-                            (opt) => DropdownMenuItem(
-                              value: opt,
-                              child: Text(opt, overflow: TextOverflow.ellipsis),
-                            ),
-                          )
-                          .toList(),
+                      items:
+                          [
+                                l10n.optionNdisStandard,
+                                l10n.optionCustom,
+                                l10n.optionHybrid,
+                              ]
+                              .map(
+                                (opt) => DropdownMenuItem(
+                                  value: opt,
+                                  child: Text(
+                                    opt,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
                       onChanged: (value) {
                         if (value != null) {
                           setState(() => _pricingModel = value);
@@ -469,16 +461,18 @@ class _PricingConfigurationViewState
               BauhausDropdownField<String>(
                 label: l10n.roundingMethod.toUpperCase(),
                 initialValue: _roundingMethod,
-                items: [
-                  l10n.optionNearestCent,
-                  l10n.optionRoundUp,
-                  l10n.optionRoundDown,
-                  l10n.optionNoRounding,
-                ]
-                    .map(
-                      (opt) => DropdownMenuItem(value: opt, child: Text(opt)),
-                    )
-                    .toList(),
+                items:
+                    [
+                          l10n.optionNearestCent,
+                          l10n.optionRoundUp,
+                          l10n.optionRoundDown,
+                          l10n.optionNoRounding,
+                        ]
+                        .map(
+                          (opt) =>
+                              DropdownMenuItem(value: opt, child: Text(opt)),
+                        )
+                        .toList(),
                 onChanged: (value) {
                   if (value != null) {
                     setState(() => _roundingMethod = value);
@@ -499,7 +493,7 @@ class _PricingConfigurationViewState
           const SizedBox(height: BauhausDesign.space3),
           _buildSettingsSection(
             t,
-            '02 // ROUNDING & CAPS',
+            '02. ROUNDING & CAPS',
             trailingTag: '4 CONTROLS',
             children: [
               _buildTerminalSwitchTile(
@@ -540,11 +534,15 @@ class _PricingConfigurationViewState
           const SizedBox(height: BauhausDesign.space3),
           _buildSettingsSection(
             t,
-            '04 // ${l10n.fallbackBaseRateSection.toUpperCase()}',
+            '04. ${l10n.fallbackBaseRateSection.toUpperCase()}',
             children: [
               Text(
                 l10n.organizationFallbackBaseRate,
-                style: t.display(size: 13, weight: FontWeight.w800, color: t.text),
+                style: t.display(
+                  size: 13,
+                  weight: FontWeight.w800,
+                  color: t.text,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -628,7 +626,8 @@ class _PricingConfigurationViewState
             children: [
               InkWell(
                 onTap: () => setState(
-                  () => _defaultMarkup = (_defaultMarkup - 0.5).clamp(0.0, 50.0),
+                  () =>
+                      _defaultMarkup = (_defaultMarkup - 0.5).clamp(0.0, 50.0),
                 ),
                 child: Container(
                   width: 48,
@@ -661,7 +660,8 @@ class _PricingConfigurationViewState
               ),
               InkWell(
                 onTap: () => setState(
-                  () => _defaultMarkup = (_defaultMarkup + 0.5).clamp(0.0, 50.0),
+                  () =>
+                      _defaultMarkup = (_defaultMarkup + 0.5).clamp(0.0, 50.0),
                 ),
                 child: Container(
                   width: 48,
@@ -863,7 +863,7 @@ class _PricingConfigurationViewState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '03 // PROVIDER REGISTRATION STATUS',
+            '03. PROVIDER REGISTRATION STATUS',
             style: t.display(
               size: 13.5,
               weight: FontWeight.w800,
@@ -908,7 +908,7 @@ class _PricingConfigurationViewState
                     ),
                     if (_ndisRegistrationNumber.isNotEmpty)
                       Text(
-                        'ID // $_ndisRegistrationNumber',
+                        'ID · $_ndisRegistrationNumber',
                         style: t
                             .mono(
                               size: 10,
@@ -923,7 +923,7 @@ class _PricingConfigurationViewState
                       )
                     else if (!_ndisStatusLoaded)
                       Text(
-                        'ORG // ${widget.organizationName.toUpperCase()}',
+                        'ORG · ${widget.organizationName.toUpperCase()}',
                         style: t.mono(
                           size: 10,
                           weight: FontWeight.w700,
@@ -1413,7 +1413,8 @@ class _PricingConfigurationViewState
                           ? t.primaryContainer
                           : Colors.transparent,
                       border: Border.all(
-                        color: trailingTagAccent ??
+                        color:
+                            trailingTagAccent ??
                             Theme.of(context).colorScheme.onInverseSurface,
                         width: 1,
                       ),
@@ -1508,11 +1509,7 @@ class _PricingConfigurationViewState
           flex: 2,
           child: Text(
             label.toUpperCase(),
-            style: t.mono(
-              size: 10.5,
-              weight: FontWeight.w700,
-              color: t.text,
-            ),
+            style: t.mono(size: 10.5, weight: FontWeight.w700, color: t.text),
           ),
         ),
         const SizedBox(width: 12),
@@ -1794,8 +1791,9 @@ class _PricingConfigurationViewState
       if (!mounted) return;
       setState(() {
         _fallbackBaseRate = rate;
-        _fallbackRateController.text =
-            rate != null ? rate.toStringAsFixed(2) : '';
+        _fallbackRateController.text = rate != null
+            ? rate.toStringAsFixed(2)
+            : '';
       });
     } catch (e) {
       if (!mounted) return;

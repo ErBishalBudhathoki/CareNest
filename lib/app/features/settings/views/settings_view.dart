@@ -370,36 +370,7 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
         title: AppLocalizations.of(context)!.settingsTitle,
         showBack: false,
         centerTitle: false,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  border: Border.all(color: t.onPrimary, width: 1.5),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(width: 6, height: 6, color: t.onPrimary),
-                    const SizedBox(width: 6),
-                    Text(
-                      'SYS_OK',
-                      style: t.mono(
-                        size: 10,
-                        weight: FontWeight.w800,
-                        color: t.onPrimary,
-                        letterSpacing: 0.7,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        actions: const [],
       ),
       body: CustomScrollView(
         slivers: [
@@ -849,13 +820,12 @@ class _SettingsViewState extends ConsumerState<_SettingsViewBody> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'SECURE // CONFIGURATION',
+              'SETTINGS',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: mono,
             ),
           ),
-          Text('SYS_OK', style: mono.copyWith(color: t.muted)),
         ],
       ),
     );

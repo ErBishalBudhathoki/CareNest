@@ -142,7 +142,7 @@ class _PayrollAuditTabState extends ConsumerState<PayrollAuditTab> {
           ),
           const SizedBox(height: 14),
           TerminalSectionBar(
-            title: '01 // Audit Ledger',
+            title: '01. Audit Ledger',
             trailing: '${filtered.length} ITEMS',
             accent: t.lime,
           ),
@@ -552,7 +552,7 @@ class _AdjustmentDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TerminalSectionBar(
-            title: '01 // ${l10n.payrollReason}',
+            title: '01. ${l10n.payrollReason}',
             accent: accent,
           ),
           const SizedBox(height: 8),
@@ -572,7 +572,7 @@ class _AdjustmentDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TerminalSectionBar(
-            title: '02 // ${l10n.payrollAuditTrail}',
+            title: '02. ${l10n.payrollAuditTrail}',
             accent: t.secondary,
           ),
           const SizedBox(height: 8),
@@ -613,7 +613,7 @@ class _AdjustmentDetailSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TerminalSectionBar(
-            title: '03 // ${l10n.payrollAffectedEmployees}',
+            title: '03. ${l10n.payrollAffectedEmployees}',
             trailing: '${a.affected.length} STAFF',
             accent: t.lime,
           ),

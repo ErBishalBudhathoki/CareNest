@@ -365,8 +365,8 @@ class _ChangePasswordViewState extends ConsumerState<_ChangePasswordViewBody> {
           Expanded(
             child: Text(
               widget.isResetFlow
-                  ? 'SECURITY // RESET CREDENTIAL'
-                  : 'SECURITY // ROTATE CREDENTIAL',
+                  ? 'RESET PASSWORD'
+                  : 'CHANGE PASSWORD',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(
@@ -408,7 +408,7 @@ class _ChangePasswordViewState extends ConsumerState<_ChangePasswordViewBody> {
           Row(
             children: [
               Text(
-                '01 //',
+                '01.',
                 style: t.mono(
                   size: 10.5,
                   weight: FontWeight.w800,
@@ -564,11 +564,11 @@ class _ChangePasswordViewState extends ConsumerState<_ChangePasswordViewBody> {
           final metCount = rules.values.where((met) => met).length;
           final strengthPercent = metCount * 25;
           final strengthLabel = switch (metCount) {
-            0 => '0% // CRITICAL',
-            1 => '25% // WEAK',
-            2 => '50% // FAIR',
-            3 => '75% // STRONG',
-            _ => '100% // OPTIMAL',
+            0 => '0% · CRITICAL',
+            1 => '25% · WEAK',
+            2 => '50% · FAIR',
+            3 => '75% · STRONG',
+            _ => '100% · OPTIMAL',
           };
           final meterColor = switch (metCount) {
             0 => t.muted,
@@ -583,7 +583,7 @@ class _ChangePasswordViewState extends ConsumerState<_ChangePasswordViewBody> {
               Row(
                 children: [
                   Text(
-                    '02 //',
+                    '02.',
                     style: t.mono(
                       size: 10.5,
                       weight: FontWeight.w800,

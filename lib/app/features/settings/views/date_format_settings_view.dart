@@ -32,7 +32,6 @@ class _DateFormatSettingsViewBody extends ConsumerWidget {
       appBar: TerminalAppBar(
         title: l10n.dateFormatAppBarTitle,
         centerTitle: false,
-        subtitle: 'LOCALE // DATE PARSE',
       ),
       body: vm.isLoading
           ? Center(child: CircularProgressIndicator(color: t.lime))
@@ -40,7 +39,7 @@ class _DateFormatSettingsViewBody extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
               children: [
                 TerminalContextBanner(
-                  label: 'LOCALE // DATE PARSE',
+                  label: 'DATE FORMAT',
                   title: l10n.formatOptions,
                   subtitle: l10n.dateFormatInfoMessage,
                   accent: t.cobalt,

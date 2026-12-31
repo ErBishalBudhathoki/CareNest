@@ -331,27 +331,21 @@ class TerminalPanel extends StatelessWidget {
     final bg = color ?? t.card;
     final stroke = borderColor ?? t.line;
 
-    final body = stripeColor == null
-        ? Padding(padding: padding, child: child)
-        : IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(width: 4, color: stripeColor),
-                Expanded(
-                  child: Padding(padding: padding, child: child),
-                ),
-              ],
-            ),
+    final side = BorderSide(color: stroke, width: borderWidth);
+    final border = stripeColor == null
+        ? Border.all(color: stroke, width: borderWidth)
+        : Border(
+            left: BorderSide(color: stripeColor!, width: 4),
+            top: side,
+            right: side,
+            bottom: side,
           );
 
     return Container(
       margin: margin,
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border.all(color: stroke, width: borderWidth),
-      ),
-      child: body,
+      padding: padding,
+      decoration: BoxDecoration(color: bg, border: border),
+      child: child,
     );
   }
 }

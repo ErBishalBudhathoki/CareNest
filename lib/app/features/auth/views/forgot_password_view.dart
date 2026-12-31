@@ -149,7 +149,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'AUTH // RECOVERY PROTOCOL',
+              'PASSWORD RECOVERY',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(
@@ -199,7 +199,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                 children: [
                   Expanded(
                     child: Text(
-                      'STEP 01 // VERIFY IDENTITY',
+                      'STEP 01 · VERIFY IDENTITY',
                       style: t.mono(
                         size: 10,
                         weight: FontWeight.w800,

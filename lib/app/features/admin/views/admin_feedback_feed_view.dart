@@ -196,7 +196,7 @@ class _AdminFeedbackFeedViewState extends ConsumerState<AdminFeedbackFeedView> {
                 ),
                 const SizedBox(height: 14),
                 TerminalSectionBar(
-                  title: '01 // LATEST FEEDBACK',
+                  title: '01. LATEST FEEDBACK',
                   trailing: '${visible.length} ENTRIES',
                   accent: _filter == _FeedbackFilter.flagged
                       ? t.orange

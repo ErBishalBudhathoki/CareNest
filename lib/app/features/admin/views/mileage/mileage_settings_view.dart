@@ -144,7 +144,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'NDIS_MILEAGE_ENGINE // ACTIVE',
+              'NDIS_MILEAGE_ENGINE · ACTIVE',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(
@@ -181,7 +181,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
             children: [
               Expanded(
                 child: Text(
-                  '01 // RATE PER KM',
+                  '01. RATE PER KM',
                   style: t.display(
                     size: 15,
                     weight: FontWeight.w800,
@@ -316,7 +316,7 @@ class _MileageSettingsViewState extends ConsumerState<MileageSettingsView> {
             children: [
               Expanded(
                 child: Text(
-                  '02 // REIMBURSEMENT SCOPE',
+                  '02. REIMBURSEMENT SCOPE',
                   style: t.display(
                     size: 14.5,
                     weight: FontWeight.w800,

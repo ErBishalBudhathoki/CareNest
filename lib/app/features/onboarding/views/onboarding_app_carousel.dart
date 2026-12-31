@@ -397,7 +397,7 @@ class _CarouselSlideState extends State<_CarouselSlide>
                           ),
                         ),
                         Text(
-                          '${badgeIndex.split('/').first} // ${meta.tag}',
+                          '${badgeIndex.split('/').first} · ${meta.tag}',
                           style: t.mono(
                             size: 10,
                             weight: FontWeight.w700,

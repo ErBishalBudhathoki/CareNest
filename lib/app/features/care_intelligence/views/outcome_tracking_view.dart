@@ -94,7 +94,6 @@ class _OutcomeTrackingViewState extends ConsumerState<OutcomeTrackingView> {
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: 'OUTCOME INSIGHTS',
-              subtitle: 'NDIS // GOALS',
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
@@ -111,7 +110,7 @@ class _OutcomeTrackingViewState extends ConsumerState<OutcomeTrackingView> {
                         ),
                       ),
                       child: Text(
-                        'NDIS // GOALS',
+                        'GOALS',
                         style: t.mono(
                           size: 9.5,
                           weight: FontWeight.w800,
@@ -143,7 +142,7 @@ class _OutcomeTrackingViewState extends ConsumerState<OutcomeTrackingView> {
                             title: 'OVERALL PROGRESS: $overallPercent%',
                             subtitle:
                                 'User is showing consistent improvement in physical mobility but may require more social intervention to meet quarterly goals.',
-                            trailingTag: 'CYCLE // ACTIVE',
+                            trailingTag: 'CYCLE · ACTIVE',
                             accent: t.lime,
                             footer: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

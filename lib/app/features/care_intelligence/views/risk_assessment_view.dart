@@ -188,7 +188,6 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: 'RISK ASSESSMENT',
-              subtitle: 'NDIS // RISK',
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
@@ -205,7 +204,7 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
                         ),
                       ),
                       child: Text(
-                        'NDIS // RISK',
+                        'RISK',
                         style: t.mono(
                           size: 9.5,
                           weight: FontWeight.w800,
@@ -272,7 +271,7 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
                           _buildOverallRiskCard(t, score, level, riskColor),
                           const SizedBox(height: 20),
                           TerminalSectionBar(
-                            title: 'RISK MATRIX // 3X3',
+                            title: 'RISK MATRIX · 3X3',
                             trailing: 'LIKELIHOOD VS IMPACT',
                             accent: t.orange,
                           ),
@@ -547,7 +546,7 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
               ),
               const Spacer(),
               TerminalStatusChip(
-                label: '${fallsRisk.riskLevel} // ${fallsRisk.riskScore}',
+                label: '${fallsRisk.riskLevel} · ${fallsRisk.riskScore}',
                 color: accent,
                 showLed: true,
                 fontSize: 9,
@@ -572,7 +571,7 @@ class _RiskAssessmentViewState extends ConsumerState<RiskAssessmentView> {
           if (fallsRisk.preventionStrategies.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'MITIGATION // ${fallsRisk.preventionStrategies.first}',
+              'MITIGATION · ${fallsRisk.preventionStrategies.first}',
               style: t.mono(
                 size: 10,
                 weight: FontWeight.w600,

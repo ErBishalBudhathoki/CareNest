@@ -188,7 +188,7 @@ class _ExpenseManagementViewState
         title: l10n.expensesTitle,
         subtitle: widget.organizationName?.trim().isNotEmpty == true
             ? widget.organizationName!.trim()
-            : 'FINANCE // LEDGER',
+            : 'FINANCE · LEDGER',
         centerTitle: false,
         onBack: () => Navigator.pop(context),
         actions: [
@@ -397,7 +397,7 @@ class _ExpenseManagementViewState
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
       children: [
         TerminalContextBanner(
-          label: 'LEDGER // CREATE CLAIM',
+          label: 'LEDGER · CREATE CLAIM',
           title: 'Add Expense',
           subtitle:
               'Create a new expense entry with details, receipts, and optional recurring settings.',

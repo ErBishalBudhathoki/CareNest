@@ -51,7 +51,6 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
           subtitle: 'NDIS Practice Standards',
           centerTitle: false,
           actions: [
-            _buildHeaderTag(t, 'NDIS // QA'),
             IconButton(
               icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
               tooltip: 'Refresh',
@@ -137,27 +136,6 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
     );
   }
 
-  Widget _buildHeaderTag(TerminalThemeContext t, String label) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.only(right: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
-          border: Border.all(color: t.onPrimary, width: 1.2),
-        ),
-        child: Text(
-          label,
-          style: t.mono(
-            size: 9,
-            weight: FontWeight.w800,
-            color: t.onPrimary,
-            letterSpacing: 0.7,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildLoading(TerminalThemeContext t) {
     return Center(
       child: TerminalPanel(
@@ -238,7 +216,7 @@ class _QualityAssuranceViewState extends ConsumerState<QualityAssuranceView> {
           Container(width: 6, height: 6, color: t.lime),
           const SizedBox(width: 6),
           Text(
-            'LIVE // NDIS',
+            'LIVE',
             style: t.mono(
               size: 10,
               weight: FontWeight.w800,

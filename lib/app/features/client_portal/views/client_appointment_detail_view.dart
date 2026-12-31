@@ -80,7 +80,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
                     Container(width: 6, height: 6, color: t.lime),
                     const SizedBox(width: 6),
                     Text(
-                      'NDIS // LIVE',
+                      'LIVE',
                       style: t.mono(
                         size: 10,
                         weight: FontWeight.w800,
@@ -256,7 +256,7 @@ class ClientAppointmentDetailView extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'LOCATION // VISIT ADDRESS',
+                  'LOCATION · VISIT ADDRESS',
                   style: t.mono(
                     size: 10.5,
                     weight: FontWeight.w700,

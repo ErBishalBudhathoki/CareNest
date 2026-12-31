@@ -69,7 +69,7 @@ class _QuickExpenseCaptureViewState
                     Container(width: 6, height: 6, color: t.lime),
                     const SizedBox(width: 5),
                     Text(
-                      'OCR // LIVE',
+                      'OCR READY',
                       style: t.mono(
                         size: 9,
                         weight: FontWeight.w800,
@@ -271,7 +271,7 @@ class _QuickExpenseCaptureViewState
             context: context,
             height: 290,
             badgeLabel: 'SCANNER READY',
-            footerLabel: 'OCR // AUTO-PARSE',
+            footerLabel: 'AUTO-PARSE',
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 28),
               child: Column(
@@ -357,7 +357,7 @@ class _QuickExpenseCaptureViewState
             context: context,
             height: 290,
             badgeLabel: 'RECEIPT LOCKED',
-            footerLabel: _ocrResult != null ? 'OCR // PARSED' : 'IMG // READY',
+            footerLabel: _ocrResult != null ? 'PARSED' : 'READY',
             child: _capturedImage != null
                 ? ThumbnailImage(image: FileImage(File(_capturedImage!.path)))
                 : Center(
@@ -374,7 +374,7 @@ class _QuickExpenseCaptureViewState
           const SizedBox(height: 14),
           TerminalSectionBar(
             title: l10n.receiptScanned,
-            trailing: 'NDIS // TAX INV',
+            trailing: 'TAX INVOICE',
             accent: t.lime,
           ),
           const SizedBox(height: 10),

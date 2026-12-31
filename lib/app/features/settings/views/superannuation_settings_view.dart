@@ -77,7 +77,7 @@ class _SuperannuationSettingsViewState
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'ATO // SGC',
+                  'SUPER',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
@@ -140,7 +140,7 @@ class _SuperannuationSettingsViewState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TerminalContextBanner(
-                    label: 'ATO // SG COMPLIANCE',
+                    label: 'SUPER COMPLIANCE',
                     title: 'Superannuation details',
                     subtitle:
                         'These details appear on your payslips under Superannuation guarantee. '
@@ -154,7 +154,7 @@ class _SuperannuationSettingsViewState
                   ),
                   const SizedBox(height: 18),
                   const TerminalSectionBar(
-                    title: '01 // FUND & MEMBER RECORD',
+                    title: '01. FUND & MEMBER RECORD',
                     trailing: 'PAYSLIP_SYNC',
                   ),
                   const SizedBox(height: 10),

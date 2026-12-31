@@ -145,7 +145,6 @@ class _FeedbackFormViewState extends State<_FeedbackFormViewBody> {
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: l10n?.feedbackTitle ?? 'Submit Feedback',
-        subtitle: 'NDIS // V2.4',
         onBack: () => Navigator.of(context).pop(),
       ),
       body: _submitted ? _buildSuccessState(t, l10n) : _buildForm(t, l10n),
@@ -238,7 +237,7 @@ class _FeedbackFormViewState extends State<_FeedbackFormViewBody> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TerminalContextBanner(
-                    label: 'FEEDBACK // DIAGNOSTICS',
+                    label: 'FEEDBACK · DIAGNOSTICS',
                     title: l10n?.feedbackTitle ?? 'Submit Feedback',
                     subtitle:
                         l10n?.feedbackSubtitle ??
@@ -256,7 +255,7 @@ class _FeedbackFormViewState extends State<_FeedbackFormViewBody> {
                           children: [
                             Expanded(
                               child: Text(
-                                '01 // ${(l10n?.feedbackTitleLabel ?? 'Issue Title').toUpperCase()}',
+                                '01. ${(l10n?.feedbackTitleLabel ?? 'Issue Title').toUpperCase()}',
                                 style: t.mono(
                                   size: 11,
                                   weight: FontWeight.w800,
@@ -318,7 +317,7 @@ class _FeedbackFormViewState extends State<_FeedbackFormViewBody> {
                           children: [
                             Expanded(
                               child: Text(
-                                '02 // ${(l10n?.feedbackDescriptionLabel ?? 'Description').toUpperCase()}',
+                                '02. ${(l10n?.feedbackDescriptionLabel ?? 'Description').toUpperCase()}',
                                 style: t.mono(
                                   size: 11,
                                   weight: FontWeight.w800,

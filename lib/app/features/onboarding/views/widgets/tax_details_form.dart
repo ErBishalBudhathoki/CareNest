@@ -100,7 +100,7 @@ class _TaxDetailsFormState extends ConsumerState<TaxDetailsForm> {
                     children: [
                       Expanded(
                         child: Text(
-                          '03 // TAX DECLARATION',
+                          '03. TAX DECLARATION',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: t.mono(

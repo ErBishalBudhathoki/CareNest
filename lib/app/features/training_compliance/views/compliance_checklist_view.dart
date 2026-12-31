@@ -40,7 +40,6 @@ class _ComplianceChecklistViewState
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: l10n.complianceChecklistsTitle,
-        subtitle: 'NDIS // CHECKLISTS',
       ),
       body: state.isLoading
           ? Center(child: CircularProgressIndicator(color: t.lime))
@@ -237,7 +236,7 @@ class _ChecklistDetailViewState
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: widget.checklist.title,
-        subtitle: 'CHECKLIST // AUDIT',
+        subtitle: 'CHECKLIST · AUDIT',
       ),
       body: Column(
         children: [

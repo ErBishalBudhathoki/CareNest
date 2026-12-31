@@ -64,7 +64,7 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
                     border: Border.all(color: t.onPrimary, width: 1.5),
                   ),
                   child: Text(
-                    'NDIS // PLAN',
+                    'CARE PLAN',
                     style: t.mono(
                       size: 10,
                       weight: FontWeight.w800,
@@ -176,7 +176,7 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
                           ),
                           const SizedBox(height: 20),
                           TerminalSectionBar(
-                            title: '01 // INTELLIGENT CARE PLAN',
+                            title: '01. INTELLIGENT CARE PLAN',
                             trailing: 'AI-OPTIMIZED',
                             accent: _activeStep == 0 ? t.lime : t.line,
                           ),
@@ -184,7 +184,7 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
                           _buildCarePlanInfo(t, state, generatedDate),
                           const SizedBox(height: 20),
                           TerminalSectionBar(
-                            title: '02 // SMART GOALS',
+                            title: '02. SMART GOALS',
                             trailing:
                                 '${state.goals.length.toString().padLeft(2, '0')} GOALS',
                             accent: _activeStep == 1 ? t.cobalt : t.line,
@@ -198,7 +198,7 @@ class _CarePlanBuilderViewState extends ConsumerState<CarePlanBuilderView> {
                             ),
                           const SizedBox(height: 20),
                           TerminalSectionBar(
-                            title: '03 // PLAN SUMMARY',
+                            title: '03. PLAN SUMMARY',
                             trailing: 'LEDGER',
                             accent: _activeStep == 2 ? t.orange : t.line,
                           ),

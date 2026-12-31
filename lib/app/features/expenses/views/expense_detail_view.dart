@@ -115,7 +115,7 @@ class _ExpenseDetailViewBody extends ConsumerWidget {
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: l10n.expensesDetailsTitle,
-        subtitle: 'EXPENSE // RECORD',
+        subtitle: 'EXPENSE · RECORD',
         centerTitle: false,
         actions: [
           IconButton(

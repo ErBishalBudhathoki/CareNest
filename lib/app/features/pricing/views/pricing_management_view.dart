@@ -347,7 +347,7 @@ class _PricingManagementViewState extends ConsumerState<PricingManagementView> {
                 border: Border.all(color: t.onPrimary, width: 1.5),
               ),
               child: Text(
-                'RULES // $customCount',
+                'RULES · $customCount',
                 maxLines: 1,
                 softWrap: false,
                 style: t

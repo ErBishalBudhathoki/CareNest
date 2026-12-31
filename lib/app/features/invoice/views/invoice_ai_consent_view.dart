@@ -58,7 +58,7 @@ class _InvoiceAIConsentViewState extends ConsumerState<InvoiceAIConsentView> {
             children: [
               Expanded(
                 child: Text(
-                  '$code // $title',
+                  '$code · $title',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,
@@ -131,7 +131,7 @@ class _InvoiceAIConsentViewState extends ConsumerState<InvoiceAIConsentView> {
                     Container(width: 6, height: 6, color: colorScheme.onPrimary),
                     const SizedBox(width: 5),
                     Text(
-                      'AI // VERIFY',
+                      'AI · VERIFY',
                       style: t.mono(
                         size: 9.5,
                         weight: FontWeight.w800,
@@ -174,7 +174,7 @@ class _InvoiceAIConsentViewState extends ConsumerState<InvoiceAIConsentView> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    'SYSTEM DISCLOSURE // VERTEX AI',
+                                    'SYSTEM DISCLOSURE · VERTEX AI',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: t.mono(

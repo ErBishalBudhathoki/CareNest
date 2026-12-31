@@ -55,7 +55,6 @@ class _TrainingModulesViewState
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: l10n.trainingModulesTitle,
-        subtitle: 'NDIS // TRAINING',
       ),
       body: state.isLoading
           ? Center(child: CircularProgressIndicator(color: t.lime))
@@ -265,7 +264,7 @@ class _TrainingDetailViewBody extends ConsumerWidget {
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: module.title,
-        subtitle: '${module.durationMinutes} MIN // ${module.contentType}',
+        subtitle: '${module.durationMinutes} MIN · ${module.contentType}',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(14),

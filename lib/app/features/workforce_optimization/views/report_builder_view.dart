@@ -112,7 +112,6 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
           title: 'Report Builder',
           subtitle: 'Custom Export Engine',
           centerTitle: false,
-          actions: [_buildHeaderTag(t, 'NDIS // V4.2')],
         ),
         body: Column(
           children: [
@@ -134,7 +133,7 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
                   if (_selectedTabIndex == 0) ...[
                     _buildSectionLabel(
                       t,
-                      '01 // QUICK TEMPLATES',
+                      '01. QUICK TEMPLATES',
                       _selectedTemplate != null
                           ? 'ACTIVE: ${_selectedTemplate!.toUpperCase()}'
                           : 'OPTIONAL PRESET',
@@ -144,19 +143,19 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
                     const SizedBox(height: 18),
                     _buildSectionLabel(
                       t,
-                      '02 // FIELD SCHEMA',
+                      '02. FIELD SCHEMA',
                       '${_selectedMetrics.length} / ${_metrics.length} SELECTED',
                     ),
                     const SizedBox(height: 10),
                     _buildMetricSelection(t),
                     const SizedBox(height: 18),
-                    _buildSectionLabel(t, '03 // DATE RANGE', 'LOCAL TZ'),
+                    _buildSectionLabel(t, '03. DATE RANGE', 'LOCAL TZ'),
                     const SizedBox(height: 10),
                     _buildPeriodSelection(t),
                     const SizedBox(height: 18),
                     _buildSectionLabel(
                       t,
-                      '04 // EXPORT FORMAT',
+                      '04. EXPORT FORMAT',
                       'READY: $_selectedFormat',
                     ),
                     const SizedBox(height: 10),
@@ -191,27 +190,6 @@ class _ReportBuilderViewState extends ConsumerState<ReportBuilderView> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderTag(TerminalThemeContext t, String label) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.only(right: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
-          border: Border.all(color: t.onPrimary, width: 1.2),
-        ),
-        child: Text(
-          label,
-          style: t.mono(
-            size: 9,
-            weight: FontWeight.w800,
-            color: t.onPrimary,
-            letterSpacing: 0.7,
-          ),
         ),
       ),
     );

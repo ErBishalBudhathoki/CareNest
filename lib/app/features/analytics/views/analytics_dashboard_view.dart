@@ -115,7 +115,7 @@ class AnalyticsDashboardView extends ConsumerWidget {
                         border: Border.all(color: t.onPrimary, width: 1.5),
                       ),
                       child: Text(
-                        'NDIS // LIVE',
+                        'LIVE',
                         style: t.mono(
                           size: 9.5,
                           weight: FontWeight.w800,

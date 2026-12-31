@@ -533,7 +533,7 @@ class _SubscriptionViewState extends ConsumerState<_SubscriptionViewBody> {
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // BILLING',
+                  'BILLING',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,

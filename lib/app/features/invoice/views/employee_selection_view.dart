@@ -168,23 +168,6 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
         title: 'SELECT EMPLOYEES',
         subtitle: l10n.chooseEmpAndClientsDesc,
         centerTitle: false,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                'NDIS // INV',
-                style: t.mono(
-                  size: 10,
-                  weight: FontWeight.w800,
-                  color: t.onPrimary,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
       body: _buildBody(t, state, filteredEmployees, l10n),
       bottomNavigationBar: _buildBottomBar(t, state, l10n),
@@ -247,7 +230,11 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
                   itemCount: filteredEmployees.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
-                    return _buildEmployeeCard(t, filteredEmployees[index], l10n);
+                    return _buildEmployeeCard(
+                      t,
+                      filteredEmployees[index],
+                      l10n,
+                    );
                   },
                 ),
         ),
@@ -332,7 +319,9 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     bool muted = false,
   }) {
     final enabled = onTap != null;
-    final fg = !enabled ? t.muted.withValues(alpha: 0.5) : (muted ? t.muted : t.text);
+    final fg = !enabled
+        ? t.muted.withValues(alpha: 0.5)
+        : (muted ? t.muted : t.text);
     return Material(
       color: t.card,
       child: InkWell(
@@ -371,7 +360,10 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(color: t.lime, strokeWidth: 2.5),
+                child: CircularProgressIndicator(
+                  color: t.lime,
+                  strokeWidth: 2.5,
+                ),
               ),
               const SizedBox(height: 14),
               Text(
@@ -533,10 +525,7 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     return Container(
       decoration: BoxDecoration(
         color: bgColor,
-        border: Border.all(
-          color: borderColor,
-          width: isSelected ? 1.5 : 1,
-        ),
+        border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1),
       ),
       child: Column(
         children: [
@@ -736,7 +725,11 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
               Expanded(
                 child: Text(
                   l10n.noClientsAssignedText,
-                  style: t.mono(size: 10.5, weight: FontWeight.w600, color: t.muted),
+                  style: t.mono(
+                    size: 10.5,
+                    weight: FontWeight.w600,
+                    color: t.muted,
+                  ),
                 ),
               ),
             ],
@@ -817,7 +810,9 @@ class _EmployeeSelectionViewState extends ConsumerState<EmployeeSelectionView> {
     final displayName = _safePersonName(client.name, fallback: 'Participant');
     final bg = isSelected ? t.primaryContainer : t.bg;
     final fg = isSelected ? t.onPrimaryContainer : t.text;
-    final subFg = isSelected ? t.onPrimaryContainer.withValues(alpha: 0.8) : t.muted;
+    final subFg = isSelected
+        ? t.onPrimaryContainer.withValues(alpha: 0.8)
+        : t.muted;
 
     void toggle() {
       ref

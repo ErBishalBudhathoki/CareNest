@@ -254,7 +254,7 @@ class _LiveTrackingViewState extends ConsumerState<LiveTrackingView> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'LIVE TRACKING // TELEMETRY',
+              'LIVE TRACKING · TELEMETRY',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(

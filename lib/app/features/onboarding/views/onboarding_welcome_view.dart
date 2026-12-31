@@ -95,7 +95,7 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
                     _buildIntroCard(),
                     const SizedBox(height: 14),
                     TerminalSectionBar(
-                      title: '01 // Activation Sequence',
+                      title: '01. Activation Sequence',
                       trailing: '4 MODULES',
                       accent: t.lime,
                     ),
@@ -207,7 +207,7 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Text(
-              'NDIS // 04',
+              'ONBOARDING',
               style: t.mono(
                 size: 10,
                 weight: FontWeight.w700,
@@ -231,7 +231,7 @@ class _OnboardingWelcomeViewState extends ConsumerState<OnboardingWelcomeView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ONBOARDING // PAYROLL & ROSTER ACTIVATION',
+            'ONBOARDING · PAYROLL & ROSTER ACTIVATION',
             style: t.mono(
               size: 10,
               weight: FontWeight.w700,

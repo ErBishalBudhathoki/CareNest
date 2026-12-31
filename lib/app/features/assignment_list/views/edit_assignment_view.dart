@@ -483,7 +483,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
             children: [
               Expanded(
                 child: Text(
-                  'ASSIGNMENT PAIR // ACTIVE',
+                  'ASSIGNMENT PAIR · ACTIVE',
                   style: t.mono(
                     size: 10.5,
                     weight: FontWeight.w800,
@@ -604,7 +604,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
             children: [
               Expanded(
                 child: Text(
-                  '01 // NDIS ITEM & OVERRIDE',
+                  '01. NDIS ITEM & OVERRIDE',
                   style: t.mono(
                     size: 11.5,
                     weight: FontWeight.w800,
@@ -823,7 +823,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
       children: [
         Expanded(
           child: TerminalSectionBar(
-            title: '02 // SCHEDULE WINDOWS',
+            title: '02. SCHEDULE WINDOWS',
             trailing:
                 '${dateList.length} SHIFT${dateList.length == 1 ? '' : 'S'}',
             accent: t.lime,
@@ -885,7 +885,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
             children: [
               Expanded(
                 child: Text(
-                  '${(index + 1).toString().padLeft(2, '0')} // SHIFT WINDOW',
+                  '${(index + 1).toString().padLeft(2, '0')} · SHIFT WINDOW',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,
@@ -1088,7 +1088,7 @@ class _EditAssignmentViewState extends ConsumerState<EditAssignmentView> {
                       ),
                       Text(
                         isHighIntensity
-                            ? 'ENABLED // HI-INTENSITY RATE FILTER'
+                            ? 'ENABLED · HI-INTENSITY RATE FILTER'
                             : 'STANDARD SUPPORT TIER',
                         style: t.mono(
                           size: 9.5,

@@ -286,7 +286,7 @@ class _ShiftExchangeViewState extends ConsumerState<_ShiftExchangeViewBody>
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'SYS_STATE: ONLINE // QUEUE_ACTIVE',
+                                'LIVE QUEUE',
                                 style: t.mono(
                                   size: 10,
                                   color: t.muted,

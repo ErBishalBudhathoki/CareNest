@@ -329,7 +329,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
           Divider(color: t.line, height: 1, thickness: 1),
           const SizedBox(height: 8),
           Text(
-            'DUE $dueFormatted // NET $daysUntilDue DAYS',
+            'DUE $dueFormatted · NET $daysUntilDue DAYS',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.mono(
@@ -383,7 +383,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
               children: [
                 Expanded(
                   child: Text(
-                    '01 // ${isEmployee ? 'EMPLOYEE' : 'PARTICIPANT'} & DETAILS',
+                    '01. ${isEmployee ? 'EMPLOYEE' : 'PARTICIPANT'} & DETAILS',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.mono(
@@ -527,7 +527,7 @@ class _InvoiceDetailViewState extends ConsumerState<InvoiceDetailView>
               children: [
                 Expanded(
                   child: Text(
-                    '02 // ${l10n.financialSummaryTitle.toUpperCase()}',
+                    '02. ${l10n.financialSummaryTitle.toUpperCase()}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.mono(

@@ -187,7 +187,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
             child: Center(
               widthFactor: 1,
               child: Text(
-                'SYS // LIVE',
+                'SYS · LIVE',
                 style: t.mono(
                   size: 10,
                   weight: FontWeight.w700,
@@ -468,7 +468,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '01 // ${l10n.stripeAccountHealth}',
+          title: '01. ${l10n.stripeAccountHealth}',
           accent: t.lime,
         ),
         const SizedBox(height: 8),
@@ -615,7 +615,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '02 // ${l10n.stripeRevenue30d}',
+          title: '02. ${l10n.stripeRevenue30d}',
           trailing: 'LAST 30 DAYS',
           accent: t.secondary,
         ),
@@ -799,7 +799,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '03 // ${l10n.stripePayoutHistory}',
+          title: '03. ${l10n.stripePayoutHistory}',
           trailing: 'LAST 30 DAYS',
           accent: t.lime,
         ),
@@ -998,7 +998,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '04 // ${l10n.stripeRecentPayments}',
+          title: '04. ${l10n.stripeRecentPayments}',
           trailing: payments.asData != null
               ? '${payments.asData!.value.length} ITEMS'
               : null,
@@ -1236,7 +1236,7 @@ class _StripeDashboardViewState extends ConsumerState<StripeDashboardView>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '05 // ${l10n.stripeRiskTitle}',
+          title: '05. ${l10n.stripeRiskTitle}',
           accent: t.orange,
         ),
         const SizedBox(height: 8),

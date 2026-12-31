@@ -505,7 +505,7 @@ class _OrganizationEditViewState
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // ORG',
+                  'ORG',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
@@ -533,7 +533,7 @@ class _OrganizationEditViewState
                     const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: '01 // ${l10n.generalInformation}',
+                      title: '01. ${l10n.generalInformation}',
                       icon: Icons.folder_outlined,
                       accentColor: t.lime,
                       badge: _buildSectionBadge('REQ'),
@@ -570,7 +570,7 @@ class _OrganizationEditViewState
                     const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: '02 // ${l10n.contactDetails}',
+                      title: '02. ${l10n.contactDetails}',
                       icon: Icons.contact_mail_outlined,
                       accentColor: t.cobalt,
                       badge: _buildSectionBadge('HQ'),
@@ -645,7 +645,7 @@ class _OrganizationEditViewState
                     const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: '03 // ${l10n.banking}',
+                      title: '03. ${l10n.banking}',
                       icon: Icons.account_balance_outlined,
                       accentColor: t.orange,
                       badge: _buildSectionBadge('PAY'),
@@ -706,7 +706,7 @@ class _OrganizationEditViewState
                     const SizedBox(height: 16),
                     _buildSectionCard(
                       context,
-                      title: '04 // ${l10n.ndisRegistration}',
+                      title: '04. ${l10n.ndisRegistration}',
                       icon: Icons.medical_services_outlined,
                       accentColor: t.lime,
                       badge: TerminalStatusChip(

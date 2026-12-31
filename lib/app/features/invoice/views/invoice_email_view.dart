@@ -458,7 +458,7 @@ class _InvoicingEmailViewState extends ConsumerState<InvoicingEmailView> {
                           children: [
                             Expanded(
                               child: Text(
-                                '01 // MAILBOX CONFIGURATION',
+                                '01. MAILBOX CONFIGURATION',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: t.mono(

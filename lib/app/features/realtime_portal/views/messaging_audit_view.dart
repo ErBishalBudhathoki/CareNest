@@ -430,7 +430,7 @@ class _MessagingAuditViewState extends ConsumerState<MessagingAuditView> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'AUDITING TRANSCRIPT // ${workerName.toUpperCase()}',
+                  'AUDITING TRANSCRIPT · ${workerName.toUpperCase()}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(

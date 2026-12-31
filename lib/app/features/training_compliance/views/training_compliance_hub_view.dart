@@ -199,7 +199,7 @@ class _HubBodyState extends ConsumerState<_HubBody> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'CARENEST // COMPLIANCE',
+                  'COMPLIANCE',
                   style: t.mono(size: 11, letterSpacing: 1.0),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

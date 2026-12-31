@@ -218,7 +218,7 @@ class _SilAbsenceSheetState extends ConsumerState<SilAbsenceSheet> {
                       _buildKpiStrip(t, ongoingCount, totalClaimed),
                       const SizedBox(height: 10),
                       TerminalSectionBar(
-                        title: '01 // ABSENCE HISTORY',
+                        title: '01. ABSENCE HISTORY',
                         trailing:
                             '${_rows.length.toString().padLeft(2, '0')} RECORDED',
                         accent: t.lime,
@@ -761,7 +761,7 @@ class _RecordAbsenceDialogState extends State<_RecordAbsenceDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '01 // ${l10n.silAbsenceReason.toUpperCase()}',
+            '01. ${l10n.silAbsenceReason.toUpperCase()}',
             style: t.mono(
               size: 10,
               weight: FontWeight.w700,
@@ -811,7 +811,7 @@ class _RecordAbsenceDialogState extends State<_RecordAbsenceDialog> {
             children: [
               Expanded(
                 child: Text(
-                  '02 // ABSENCE WINDOW',
+                  '02. ABSENCE WINDOW',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w700,

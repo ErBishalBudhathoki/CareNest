@@ -1217,8 +1217,8 @@ class _NdisPricingManagementViewState
 
   Widget _buildCatalogueBanner(TerminalThemeContext t) {
     final bannerText = _clientId != null
-        ? 'CLIENT + ORG OVERRIDE SCOPE // 2025-26'
-        : 'OFFICIAL PRICE GUIDE // 2025-26 CATALOGUE';
+        ? 'CLIENT + ORG OVERRIDE SCOPE · 2025-26'
+        : 'OFFICIAL PRICE GUIDE · 2025-26 CATALOGUE';
 
     return Container(
       width: double.infinity,
@@ -1576,7 +1576,7 @@ class _NdisPricingManagementViewState
                   updatedText ??
                       (hasOverride
                           ? 'RATE: \$${currentPrice.toStringAsFixed(2)}/$unitLabel'
-                          : 'GUIDE // ${item.generalCategory == 'Unknown' ? 'NDIS' : item.generalCategory.replaceAll(' Supports', '').toUpperCase()}'),
+                          : 'GUIDE · ${item.generalCategory == 'Unknown' ? 'NDIS' : item.generalCategory.replaceAll(' Supports', '').toUpperCase()}'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(

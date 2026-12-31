@@ -407,7 +407,7 @@ class _AddExpenseViewState extends ConsumerState<_AddExpenseViewBody> {
         Row(
           children: [
             Text(
-              '$index // ${title.toUpperCase()}',
+              '$index · ${title.toUpperCase()}',
               style: t.mono(
                 size: 10.5,
                 weight: FontWeight.w800,
@@ -435,7 +435,6 @@ class _AddExpenseViewState extends ConsumerState<_AddExpenseViewBody> {
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: isEdit ? l10n.editExpenseTitle : l10n.addExpenseTitle,
-        subtitle: 'NDIS // EXP',
         centerTitle: false,
       ),
       body: SafeArea(
@@ -445,7 +444,7 @@ class _AddExpenseViewState extends ConsumerState<_AddExpenseViewBody> {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
             children: [
               TerminalContextBanner(
-                label: isEdit ? 'LEDGER // EDIT RECORD' : 'LEDGER // NEW ENTRY',
+                label: isEdit ? 'LEDGER · EDIT RECORD' : 'LEDGER · NEW ENTRY',
                 title: l10n.expenseDetailsTitle,
                 subtitle: widget.organizationName?.trim().isNotEmpty == true
                     ? widget.organizationName!.trim()

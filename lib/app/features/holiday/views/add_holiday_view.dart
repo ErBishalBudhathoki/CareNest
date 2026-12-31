@@ -120,7 +120,7 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
                   border: Border.all(color: t.line, width: 1),
                 ),
                 child: Text(
-                  'NDIS // SCHADS',
+                  'SCHADS',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
@@ -156,7 +156,7 @@ class _AddHolidayScreenState extends ConsumerState<AddHolidayScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'SYSTEM READY // RATE OVERRIDE',
+                        'SYSTEM READY · RATE OVERRIDE',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.mono(

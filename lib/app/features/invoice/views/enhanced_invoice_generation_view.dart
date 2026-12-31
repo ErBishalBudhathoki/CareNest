@@ -571,7 +571,7 @@ class _EnhancedInvoiceGenerationViewState
                     border: Border.all(color: t.onPrimary, width: 1),
                   ),
                   child: Text(
-                    'WIZARD // INV',
+                    'WIZARD · INV',
                     style: t.mono(
                       size: 9,
                       weight: FontWeight.w800,
@@ -655,8 +655,8 @@ class _EnhancedInvoiceGenerationViewState
         ? 'PERIOD: ${_formatDate(_selectedStartDate!)} – ${_formatDate(_selectedEndDate!)}'
         : 'PERIOD: ${l10n.noPeriodSelected.toUpperCase()}';
     final metaRight = hasRange
-        ? '${_selectedEndDate!.difference(_selectedStartDate!).inDays + 1} DAYS // $totalClients CLT'
-        : '$totalEmployees EMP // $totalClients CLT';
+        ? '${_selectedEndDate!.difference(_selectedStartDate!).inDays + 1} DAYS · $totalClients CLT'
+        : '$totalEmployees EMP · $totalClients CLT';
 
     return TerminalContextBanner(
       label: widget.organizationName ?? l10n.organizationFallback,
@@ -787,7 +787,7 @@ class _EnhancedInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '01 // INVOICE TYPE & PERIOD',
+          title: '01. INVOICE TYPE & PERIOD',
           trailing: _invoiceType != null ? 'READY' : 'REQUIRED',
           accent: _invoiceType != null ? t.lime : t.orange,
         ),
@@ -1259,7 +1259,7 @@ class _EnhancedInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '02 // BILLING & ATTACHMENTS',
+          title: '02. BILLING & ATTACHMENTS',
           trailing: _showTax ? 'GST ${(_taxRate * 100).toStringAsFixed(0)}%' : 'EX GST',
           accent: t.lime,
         ),
@@ -1652,7 +1652,7 @@ class _EnhancedInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '03 // NDIS CAPS & OVERRIDES',
+          title: '03. NDIS CAPS & OVERRIDES',
           trailing: hasAnyIssue
               ? '${_missingRateItems.length + _missingClientRatesByItem.length} MISSING'
               : 'WITHIN CAP',
@@ -2021,7 +2021,7 @@ class _EnhancedInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '04 // LEDGER PREVIEW',
+          title: '04. LEDGER PREVIEW',
           trailing: _hasMissingBaseRates ? 'BLOCKED' : 'READY',
           accent: _hasMissingBaseRates ? t.orange : t.lime,
         ),

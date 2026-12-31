@@ -62,7 +62,6 @@ class _PerformanceAnalyticsViewState
           subtitle: 'Analytics Telemetry',
           centerTitle: false,
           actions: [
-            _buildHeaderTag(t, 'NDIS // PERF'),
             IconButton(
               icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
               tooltip: 'Refresh',
@@ -127,27 +126,6 @@ class _PerformanceAnalyticsViewState
                   ),
                 ],
               ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderTag(TerminalThemeContext t, String label) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.only(right: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
-          border: Border.all(color: t.onPrimary, width: 1.2),
-        ),
-        child: Text(
-          label,
-          style: t.mono(
-            size: 9,
-            weight: FontWeight.w800,
-            color: t.onPrimary,
-            letterSpacing: 0.7,
-          ),
-        ),
       ),
     );
   }
@@ -317,7 +295,7 @@ class _PerformanceAnalyticsViewState
                   ),
                 ),
               ),
-              TerminalStatusChip(label: '30D // LIVE', color: t.lime),
+              TerminalStatusChip(label: '30D · LIVE', color: t.lime),
             ],
           ),
           const SizedBox(height: 10),
@@ -443,9 +421,13 @@ class _PerformanceAnalyticsViewState
           children: [
             Icon(Icons.inbox_outlined, size: 20, color: t.muted),
             const SizedBox(width: 10),
-            Text(
-              'NO WORKER ANALYTICS AVAILABLE',
-              style: t.mono(size: 10.5, color: t.muted, letterSpacing: 0.6),
+            Flexible(
+              child: Text(
+                'NO WORKER ANALYTICS AVAILABLE',
+                style: t.mono(size: 10.5, color: t.muted, letterSpacing: 0.6),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

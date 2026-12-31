@@ -126,7 +126,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'LAUNCH ACCESS // 03 OF 03',
+                          'STEP 03 OF 03',
                           style: t.mono(
                             size: 11,
                             weight: FontWeight.w700,
@@ -309,7 +309,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
                             _TerminalField(
                               controller: _emailCtrl,
                               focusNode: _emailFocus,
-                              label: '01 // Email',
+                              label: '01. Email',
                               hint: 'you@example.com',
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
@@ -325,7 +325,7 @@ class _OnboardingAppSignupState extends State<OnboardingAppSignup>
                             _TerminalField(
                               controller: _passwordCtrl,
                               focusNode: _passwordFocus,
-                              label: '02 // Password',
+                              label: '02. Password',
                               hint: 'Min. 8 characters',
                               obscureText: _obscurePassword,
                               textInputAction: TextInputAction.done,

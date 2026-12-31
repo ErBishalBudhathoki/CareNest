@@ -581,7 +581,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const TerminalSectionBar(title: '01 // EDIT CLAIM'),
+            const TerminalSectionBar(title: '01. EDIT CLAIM'),
             const SizedBox(height: 12),
             Text(
               'DISTANCE (KM)',
@@ -624,7 +624,7 @@ class _TripReviewScreenState extends ConsumerState<TripReviewScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '01 // CLAIM METADATA',
+                  '01. CLAIM METADATA',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,

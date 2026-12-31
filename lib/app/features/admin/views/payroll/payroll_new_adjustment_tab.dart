@@ -227,7 +227,7 @@ class _PayrollNewAdjustmentTabState
             children: [
               Expanded(
                 child: Text(
-                  'PAYROLL CYCLE // ${_effectiveDate != null ? DateFormat('dd MMM yyyy').format(_effectiveDate!).toUpperCase() : 'SELECT DATE'}',
+                  'PAYROLL CYCLE · ${_effectiveDate != null ? DateFormat('dd MMM yyyy').format(_effectiveDate!).toUpperCase() : 'SELECT DATE'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t
@@ -284,7 +284,7 @@ class _PayrollNewAdjustmentTabState
                 const SizedBox(height: 12),
                 _formPanel(
                   t: t,
-                  header: '01 // Adjustment & Scope',
+                  header: '01. Adjustment & Scope',
                   tag: _scopeMode == 'all' ? 'ALL STAFF' : 'BY LEVELS',
                   tagColor: t.secondary,
                   child: Column(
@@ -327,7 +327,7 @@ class _PayrollNewAdjustmentTabState
                 const SizedBox(height: 12),
                 _formPanel(
                   t: t,
-                  header: '02 // Rate Delta & Effective Date',
+                  header: '02. Rate Delta & Effective Date',
                   tag: 'AUD %',
                   tagColor: t.muted,
                   child: IntrinsicHeight(
@@ -432,7 +432,7 @@ class _PayrollNewAdjustmentTabState
                 const SizedBox(height: 12),
                 _formPanel(
                   t: t,
-                  header: '03 // ${l10n.payrollReason}',
+                  header: '03. ${l10n.payrollReason}',
                   tag: 'REQUIRED',
                   tagColor: t.orange,
                   child: BauhausTextField(
@@ -444,7 +444,7 @@ class _PayrollNewAdjustmentTabState
                 const SizedBox(height: 12),
                 _formPanel(
                   t: t,
-                  header: '04 // ${l10n.payrollAffectedPreview}',
+                  header: '04. ${l10n.payrollAffectedPreview}',
                   tag: '${state.previewRows.length} STAFF',
                   tagColor: state.previewRows.isNotEmpty ? t.lime : t.muted,
                   child: Column(

@@ -601,7 +601,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                         border: Border.all(color: t.onPrimary, width: 1.2),
                       ),
                       child: Text(
-                        isSil ? 'SIL // ROSTER' : 'NDIS // STAFF',
+                        isSil ? 'SIL ROSTER' : 'STAFF',
                         style: t.mono(
                           size: 9.5,
                           weight: FontWeight.w800,
@@ -703,7 +703,7 @@ class _AssignC2EState extends ConsumerState<AssignC2E>
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: TerminalSectionBar(
-                                  title: '01 // ASSIGNABLE STAFF',
+                                  title: '01. ASSIGNABLE STAFF',
                                   trailing:
                                       '${usersToShow.length} ${usersToShow.length == 1 ? 'RECORD' : 'RECORDS'}',
                                   accent: t.lime,

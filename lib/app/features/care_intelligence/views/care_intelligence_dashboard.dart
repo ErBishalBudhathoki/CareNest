@@ -318,7 +318,7 @@ class _CareIntelligenceDashboardState
                     border: Border.all(color: t.onPrimary, width: 1.5),
                   ),
                   child: Text(
-                    'NDIS // V4',
+                    'NDIS',
                     style: t.mono(
                       size: 10,
                       weight: FontWeight.w800,

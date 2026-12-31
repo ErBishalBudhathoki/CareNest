@@ -80,7 +80,7 @@ class _PersonalDetailsFormState extends ConsumerState<PersonalDetailsForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildPanelHeader(
-                  title: '01 // RESIDENCE & ROSTERING',
+                  title: '01. RESIDENCE & ROSTERING',
                   badgeLabel: 'REQUIRED',
                   badgeColor: t.lime,
                 ),
@@ -110,7 +110,7 @@ class _PersonalDetailsFormState extends ConsumerState<PersonalDetailsForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildPanelHeader(
-                  title: '02 // EMERGENCY CONTACT',
+                  title: '02. EMERGENCY CONTACT',
                   badgeLabel: 'OPTIONAL',
                   badgeColor: t.cobalt,
                   filledBadge: true,

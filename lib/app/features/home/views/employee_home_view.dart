@@ -1285,7 +1285,7 @@ class _EmployeeHomeViewState extends ConsumerState<EmployeeHomeView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'BANKING & PAYOUTS // PRIMARY ACCOUNT',
+            'BANKING & PAYOUTS · PRIMARY ACCOUNT',
             style: t.mono(
               size: 11,
               weight: FontWeight.w500,

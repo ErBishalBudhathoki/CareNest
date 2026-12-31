@@ -766,8 +766,8 @@ class _DropdownMenuState extends ConsumerState<SelectClientForAssignment>
                         ),
                         child: Text(
                           widget.silContext != null
-                              ? 'SIL // ASSIGN'
-                              : 'NDIS // ASSIGN',
+                              ? 'SIL ASSIGN'
+                              : 'ASSIGN',
                           style: t.mono(
                             size: 9.5,
                             weight: FontWeight.w800,

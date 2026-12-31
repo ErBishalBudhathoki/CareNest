@@ -132,7 +132,7 @@ class _SILDashboardViewState extends ConsumerState<SILDashboardView>
                   border: Border.all(color: t.line, width: 1),
                 ),
                 child: Text(
-                  'NDIS // SIL',
+                  'SIL',
                   style: t.mono(
                     size: 9.5,
                     weight: FontWeight.w800,
@@ -297,7 +297,7 @@ class _PropertiesTab extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'ACTIVE ROSTER OF CARE // ${state.properties.length.toString().padLeft(2, '0')} SHOWN',
+                    'ACTIVE ROSTER OF CARE · ${state.properties.length.toString().padLeft(2, '0')} SHOWN',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t
@@ -367,8 +367,8 @@ class _PropertiesTab extends ConsumerWidget {
                         final statusTag = !property.active
                             ? l10n.silStatusInactive.toUpperCase()
                             : hasVacancy
-                            ? 'VACANCY // $vacant OPEN'
-                            : 'ACTIVE // $designLabel';
+                            ? 'VACANCY · $vacant OPEN'
+                            : 'ACTIVE · $designLabel';
 
                         return InkWell(
                           onTap: () => Navigator.of(context).pushNamed(
@@ -743,7 +743,7 @@ class _QuotesTab extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'SIL QUOTES // ${state.quotes.length.toString().padLeft(2, '0')} SHOWN',
+                    'SIL QUOTES · ${state.quotes.length.toString().padLeft(2, '0')} SHOWN',
                     style: t
                         .mono(
                           size: 10,
@@ -1496,7 +1496,7 @@ class _RostersOfCareTabState extends ConsumerState<_RostersOfCareTab> {
                     children: [
                       Expanded(
                         child: Text(
-                          'ROSTERS OF CARE // ${_rosters.length.toString().padLeft(2, '0')} SHOWN',
+                          'ROSTERS OF CARE · ${_rosters.length.toString().padLeft(2, '0')} SHOWN',
                           style: t
                               .mono(
                                 size: 10,
@@ -2582,7 +2582,7 @@ class _RatioRulesTabState extends ConsumerState<_RatioRulesTab> {
               children: [
                 Expanded(
                   child: Text(
-                    'RATIO RULES // ${state.rules.length.toString().padLeft(2, '0')} SHOWN',
+                    'RATIO RULES · ${state.rules.length.toString().padLeft(2, '0')} SHOWN',
                     style: t
                         .mono(
                           size: 10,

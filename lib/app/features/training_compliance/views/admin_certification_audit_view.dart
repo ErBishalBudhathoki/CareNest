@@ -84,7 +84,6 @@ class _AdminCertificationAuditViewState
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: l10n.certificationAuditTitle,
-              subtitle: 'NDIS // AUDIT',
             ),
             body: state.isLoading
                 ? Center(child: CircularProgressIndicator(color: t.lime))

@@ -85,27 +85,7 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
 
     return Scaffold(
       backgroundColor: t.bg,
-      appBar: TerminalAppBar(
-        title: 'BANK DETAILS',
-        centerTitle: false,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: Center(
-              heightFactor: 1,
-              child: Text(
-                _isOrganizationScope ? 'ORG // PAY' : 'NDIS // PAY',
-                style: t.mono(
-                  size: 10.5,
-                  weight: FontWeight.w800,
-                  color: t.onPrimary,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: TerminalAppBar(title: 'BANK DETAILS', centerTitle: false),
       body: Column(
         children: [
           _buildTelemetryStrip(),
@@ -233,8 +213,8 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
               Expanded(
                 child: Text(
                   _isOrganizationScope
-                      ? '01 // ORG PAYOUT ACCOUNT'
-                      : '01 // PAYOUT ACCOUNT',
+                      ? '01. ORG PAYOUT ACCOUNT'
+                      : '01. PAYOUT ACCOUNT',
                   style: t.mono(
                     size: 12,
                     weight: FontWeight.w800,
@@ -375,8 +355,8 @@ class _BankDetailsViewState extends ConsumerState<_BankDetailsViewBody> {
               Expanded(
                 child: Text(
                   _isOrganizationScope
-                      ? '02 // LIVE ORG SUMMARY'
-                      : '02 // LIVE SUMMARY',
+                      ? '02. LIVE ORG SUMMARY'
+                      : '02. LIVE SUMMARY',
                   style: t.mono(
                     size: 11.5,
                     weight: FontWeight.w800,

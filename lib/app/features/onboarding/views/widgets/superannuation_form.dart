@@ -122,7 +122,7 @@ class _SuperannuationFormState extends ConsumerState<SuperannuationForm> {
                     children: [
                       Expanded(
                         child: Text(
-                          '04 // SUPERANNUATION',
+                          '04. SUPERANNUATION',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: t.mono(

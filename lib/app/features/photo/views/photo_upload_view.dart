@@ -236,7 +236,6 @@ class _PhotoUploadScreenBodyState
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: 'Profile Photo',
-        subtitle: 'NDIS // MEDIA',
         onBack: () => Navigator.of(context).pop(),
       ),
       body: Column(
@@ -415,7 +414,7 @@ class _PhotoUploadScreenBodyState
             children: [
               Expanded(
                 child: Text(
-                  'UPLOAD QUEUE // $statusLabel',
+                  'UPLOAD QUEUE · $statusLabel',
                   style: t.mono(
                     size: 10.5,
                     weight: FontWeight.w800,

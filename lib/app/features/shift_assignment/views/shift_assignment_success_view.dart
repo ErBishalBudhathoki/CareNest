@@ -284,7 +284,7 @@ class _ShiftAssignmentSuccessViewState extends State<ShiftAssignmentSuccessView>
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'DISPATCH CONFIRMED // NDIS-ROSTER-SYNC',
+                  'DISPATCH CONFIRMED · NDIS-ROSTER-SYNC',
                   textAlign: TextAlign.center,
                   style: t.mono(
                     size: 10.5,

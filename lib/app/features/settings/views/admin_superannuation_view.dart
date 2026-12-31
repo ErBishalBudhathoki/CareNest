@@ -122,7 +122,7 @@ class _AdminSuperannuationViewState
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // PAYROLL',
+                  'PAYROLL',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
@@ -210,7 +210,7 @@ class _AdminSuperannuationViewState
                   ),
                   const SizedBox(height: 12),
                   TerminalContextBanner(
-                    label: 'SUPERSTREAM // SG_LEDGER',
+                    label: 'SUPERSTREAM · SG_LEDGER',
                     title: 'Employee superannuation',
                     subtitle:
                         'View or update the super fund and member number shown on '
@@ -263,7 +263,7 @@ class _AdminSuperannuationViewState
                   const SizedBox(height: 16),
                   TerminalSectionBar(
                     title: 'WORKER_BATCH_LEDGER (${filtered.length})',
-                    trailing: 'AUD // SG_SYNC',
+                    trailing: 'AUD · SG_SYNC',
                   ),
                   const SizedBox(height: 10),
                   if (filtered.isEmpty)
@@ -538,7 +538,7 @@ class _AdminEmployeeSuperannuationViewState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TerminalContextBanner(
-                    label: 'WORKER // SUPER RECORD',
+                    label: 'WORKER · SUPER RECORD',
                     title: displayName,
                     subtitle: 'Superannuation fund details used on payslips.',
                     accent: t.lime,
@@ -550,7 +550,7 @@ class _AdminEmployeeSuperannuationViewState
                   ),
                   const SizedBox(height: 16),
                   const TerminalSectionBar(
-                    title: '01 // FUND & MEMBER DETAILS',
+                    title: '01. FUND & MEMBER DETAILS',
                     trailing: 'ADMIN_EDIT',
                   ),
                   const SizedBox(height: 10),

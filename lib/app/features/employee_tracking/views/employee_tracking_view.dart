@@ -136,7 +136,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   Container(width: 6, height: 6, color: t.onPrimary),
                   const SizedBox(width: 6),
                   Text(
-                    isRefreshing ? 'SYNCING' : 'GPS // LIVE',
+                    isRefreshing ? 'SYNCING' : 'GPS · LIVE',
                     style: t.mono(
                       size: 10,
                       weight: FontWeight.w800,
@@ -439,7 +439,7 @@ class _EmployeeTrackingViewState extends ConsumerState<EmployeeTrackingView>
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'LIVE TELEMETRY // $activeTelemetryCount ACTIVE',
+                    'LIVE TELEMETRY · $activeTelemetryCount ACTIVE',
                     style: t.mono(
                       size: 10,
                       weight: FontWeight.w800,

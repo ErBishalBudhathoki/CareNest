@@ -158,7 +158,7 @@ class _OfflineSyncDashboardState extends State<_OfflineSyncDashboardBody> {
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // SYNC',
+                  'SYNC',
                   style: t.mono(
                     size: 9.5,
                     weight: FontWeight.w800,
@@ -302,12 +302,12 @@ class _OfflineSyncDashboardState extends State<_OfflineSyncDashboardBody> {
         ? t.error
         : t.lime;
     final headline = !_isOnline
-        ? 'OFFLINE // LOCAL QUEUE'
+        ? 'OFFLINE · LOCAL QUEUE'
         : failedCount > 0
-        ? 'ONLINE // ATTENTION REQUIRED'
+        ? 'ATTENTION REQUIRED'
         : pendingCount > 0
-        ? 'ONLINE // $pendingCount QUEUED'
-        : 'ONLINE // QUEUE CLEAR';
+        ? '$pendingCount QUEUED'
+        : 'QUEUE CLEAR';
     final subtitle = _isOnline
         ? 'Connected — queued actions sync automatically · Last sync ${_formatTime(_lastSync)}'
         : 'No connection — logging still works and is saved on this device';

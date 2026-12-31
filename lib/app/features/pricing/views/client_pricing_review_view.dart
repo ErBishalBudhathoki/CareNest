@@ -243,7 +243,7 @@ class _ClientPricingReviewViewState
                 border: Border.all(color: t.line, width: 1.5),
               ),
               child: Text(
-                'NDIS // 25-26',
+                'NDIS 25-26',
                 style: t.mono(
                   size: 9.5,
                   weight: FontWeight.w800,
@@ -341,7 +341,7 @@ class _ClientPricingReviewViewState
         padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
         children: [
           TerminalSectionBar(
-            title: '01 // PARTICIPANTS',
+            title: '01. PARTICIPANTS',
             trailing: '${_clientsWithAssignments.length} ACTIVE',
             accent: t.lime,
           ),
@@ -654,7 +654,7 @@ class _ClientPricingReviewViewState
         _buildPricingKpiRow(t, _supportItems),
         const SizedBox(height: 16),
         TerminalSectionBar(
-          title: '01 // SUPPORT ITEM RATES',
+          title: '01. SUPPORT ITEM RATES',
           trailing: '${_supportItems.length} ITEMS',
           accent: t.lime,
         ),
@@ -1312,7 +1312,7 @@ class _ClientPricingDetailPageState
                 border: Border.all(color: t.line, width: 1.5),
               ),
               child: Text(
-                'NDIS // 25-26',
+                'NDIS 25-26',
                 style: t.mono(
                   size: 9.5,
                   weight: FontWeight.w800,
@@ -1348,7 +1348,7 @@ class _ClientPricingDetailPageState
                   _buildPricingKpiRow(t, _items),
                   const SizedBox(height: 16),
                   TerminalSectionBar(
-                    title: '01 // SUPPORT ITEM RATES',
+                    title: '01. SUPPORT ITEM RATES',
                     trailing: '${_items.length} ITEMS',
                     accent: t.lime,
                   ),

@@ -109,7 +109,7 @@ class _AddUpdateInvoicingEmailViewState
             children: [
               Expanded(
                 child: Text(
-                  '$code // $title',
+                  '$code · $title',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(

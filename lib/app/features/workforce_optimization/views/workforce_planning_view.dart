@@ -72,7 +72,6 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
           subtitle: 'AI Demand & Staffing',
           centerTitle: false,
           actions: [
-            _buildHeaderTag(t, 'NDIS OPS'),
             IconButton(
               icon: Icon(Icons.refresh, color: t.onPrimary, size: 20),
               tooltip: 'Refresh',
@@ -163,27 +162,6 @@ class _WorkforcePlanningViewState extends ConsumerState<WorkforcePlanningView> {
                   ),
                 ],
               ),
-      ),
-    );
-  }
-
-  Widget _buildHeaderTag(TerminalThemeContext t, String label) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.only(right: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-        decoration: BoxDecoration(
-          border: Border.all(color: t.onPrimary, width: 1.2),
-        ),
-        child: Text(
-          label,
-          style: t.mono(
-            size: 9,
-            weight: FontWeight.w800,
-            color: t.onPrimary,
-            letterSpacing: 0.7,
-          ),
-        ),
       ),
     );
   }

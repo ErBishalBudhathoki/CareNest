@@ -292,7 +292,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
             children: [
               Expanded(
                 child: Text(
-                  '$code // ${title.toUpperCase()}',
+                  '$code · ${title.toUpperCase()}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(
@@ -347,7 +347,7 @@ class _AddBusinessDetailsState extends ConsumerState<AddBusinessDetails> {
             title: l10n.addBusinessTitle,
             centerTitle: false,
             onBack: () => Navigator.of(context).pop(),
-            actions: [_buildAppBarTag(t, 'ORG // PM')],
+            actions: [_buildAppBarTag(t, 'ORG · PM')],
           ),
           body: GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),

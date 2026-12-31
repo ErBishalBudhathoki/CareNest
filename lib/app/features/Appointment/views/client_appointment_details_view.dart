@@ -2201,7 +2201,7 @@ class _ClientAndAppointmentDetailsState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TerminalSectionBar(
-            title: '01 // CARE NOTES & PREFERENCES',
+            title: '01. CARE NOTES & PREFERENCES',
             trailing: '${preferences.length + (careNotes.isNotEmpty ? 1 : 0)}',
             accent: t.cobalt,
           ),
@@ -2291,7 +2291,7 @@ class _ClientAndAppointmentDetailsState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TerminalSectionBar(
-          title: '02 // SCHEDULE ROSTER',
+          title: '02. SCHEDULE ROSTER',
           trailing:
               '${scheduleList.length} ${scheduleList.length == 1 ? 'SHIFT' : 'SHIFTS'}',
           accent: t.lime,
@@ -2515,7 +2515,7 @@ class _ClientAndAppointmentDetailsState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TerminalSectionBar(
-          title: '03 // RECENT VISITS',
+          title: '03. RECENT VISITS',
           trailing: '${recentVisits.length} LOGGED',
           accent: t.cobalt,
         ),
@@ -2821,8 +2821,8 @@ class _ClientAndAppointmentDetailsState
                     ),
                     child: Text(
                       _loadedAppointmentDataFromCache
-                          ? 'CACHE // SYNC'
-                          : 'NDIS // LIVE',
+                          ? 'SYNCED'
+                          : 'LIVE',
                       style: t.mono(
                         size: 9.5,
                         weight: FontWeight.w800,
@@ -2856,7 +2856,7 @@ class _ClientAndAppointmentDetailsState
                             TerminalSectionBar(
                               title: 'CLIENT INFORMATION',
                               trailing: featuredShift != null
-                                  ? 'NDIS // LIVE'
+                                  ? 'LIVE'
                                   : 'STANDBY',
                               accent: t.lime,
                             ),

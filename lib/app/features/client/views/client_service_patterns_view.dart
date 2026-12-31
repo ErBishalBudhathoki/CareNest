@@ -388,7 +388,7 @@ class _ClientServicePatternsViewState
             children: [
               Expanded(
                 child: Text(
-                  'WEEKLY RHYTHM // MON-SUN',
+                  'WEEKLY RHYTHM · MON-SUN',
                   style: t.mono(
                     size: 10.5,
                     weight: FontWeight.w700,
@@ -865,8 +865,8 @@ class _PatternEditorSheetState extends ConsumerState<_PatternEditorSheet> {
                     Expanded(
                       child: Text(
                         widget.existing == null
-                            ? '01 // ADD EXPECTATION'
-                            : '01 // EDIT EXPECTATION',
+                            ? '01. ADD EXPECTATION'
+                            : '01. EDIT EXPECTATION',
                         style: t.mono(
                           size: 12,
                           weight: FontWeight.w800,

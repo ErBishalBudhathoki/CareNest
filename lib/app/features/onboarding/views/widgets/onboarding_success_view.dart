@@ -91,7 +91,7 @@ class OnboardingSuccessView extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              'CARENEST // NDIS-ONBOARD',
+              'CARENEST',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(

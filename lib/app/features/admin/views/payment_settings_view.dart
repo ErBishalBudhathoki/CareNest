@@ -194,7 +194,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
             child: Center(
               widthFactor: 1,
               child: Text(
-                'SYS // 04',
+                'SYS · 04',
                 style: t.mono(
                   size: 10,
                   weight: FontWeight.w700,
@@ -387,7 +387,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
 
     return _modulePanel(
       t: t,
-      title: '01 // Stripe Connect',
+      title: '01. Stripe Connect',
       trailing: TerminalStatusChip(
         label: statusLabel,
         color: statusColor,
@@ -643,7 +643,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
 
     return _modulePanel(
       t: t,
-      title: '02 // Payment Terms & Bank',
+      title: '02. Payment Terms & Bank',
       trailing: Text(
         'AUD',
         style: t.mono(
@@ -855,7 +855,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
   Widget _buildRemindersPanel(TerminalThemeContext t) {
     return _modulePanel(
       t: t,
-      title: '03 // Auto-Reminders',
+      title: '03. Auto-Reminders',
       trailing: Text(
         'DISPATCH',
         style: t.mono(
@@ -967,7 +967,7 @@ class _PaymentSettingsViewState extends ConsumerState<PaymentSettingsView>
 
     return _modulePanel(
       t: t,
-      title: '04 // ${l10n.paymentSettingsSubscriptionCardTitle}',
+      title: '04. ${l10n.paymentSettingsSubscriptionCardTitle}',
       trailing: TerminalStatusChip(
         label: statusLabel,
         color: badgeColor,

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:carenest/app/features/home/widgets/terminal_theme.dart';
-import 'package:carenest/app/shared/widgets/terminal_kit.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/onboarding_app_constants.dart';
@@ -116,17 +115,6 @@ class _OnboardingAppSplashState extends State<OnboardingAppSplash>
                                 height: 1.1,
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'NDIS OPERATIONS TERMINAL // v4.9',
-                              textAlign: TextAlign.center,
-                              style: t.mono(
-                                size: 11,
-                                weight: FontWeight.w700,
-                                color: t.muted,
-                                letterSpacing: 0.7,
-                              ),
-                            ),
                             const SizedBox(height: 10),
                             Text(
                               OnboardingContent.tagline.replaceAll('\n', ' '),
@@ -198,7 +186,7 @@ class _OnboardingAppSplashState extends State<OnboardingAppSplash>
                     Container(width: 8, height: 8, color: t.lime),
                     const SizedBox(width: 8),
                     Text(
-                      'ENCRYPTED • READY',
+                      'ENCRYPTED',
                       style: t.mono(
                         size: 10.5,
                         weight: FontWeight.w700,
@@ -207,15 +195,6 @@ class _OnboardingAppSplashState extends State<OnboardingAppSplash>
                       ),
                     ),
                   ],
-                ),
-                TerminalStatusChip(
-                  label: 'SYS_OK',
-                  color: t.lime,
-                  fontSize: 9.5,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
                 ),
               ],
             ),

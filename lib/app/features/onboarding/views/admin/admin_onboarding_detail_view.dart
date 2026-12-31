@@ -137,7 +137,7 @@ class AdminOnboardingDetailView extends ConsumerWidget {
                     const SizedBox(height: 12),
                   ],
                   TerminalContextBanner(
-                    label: 'APPLICANT // ${_safeRole(user)}',
+                    label: 'APPLICANT · ${_safeRole(user)}',
                     title: displayName,
                     subtitle: _formatBannerMeta(record),
                     accent: statusColor,
@@ -229,7 +229,7 @@ class AdminOnboardingDetailView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '01 // Personal Summary',
+          title: '01. Personal Summary',
           trailing: record.steps.personalDetails.status.toUpperCase(),
           accent: t.lime,
         ),
@@ -268,7 +268,7 @@ class AdminOnboardingDetailView extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TerminalSectionBar(title: '02 // Bank & Super', accent: t.lime),
+        TerminalSectionBar(title: '02. Bank & Super', accent: t.lime),
         const SizedBox(height: 8),
         TerminalPanel(
           color: t.panel,
@@ -305,7 +305,7 @@ class AdminOnboardingDetailView extends ConsumerWidget {
                   children: [
                     _buildKvRow(
                       t,
-                      'BSB // ACC',
+                      'BSB · ACC',
                       _formatBsbAccount(bank.bsb, bank.accountNumber),
                       tabular: true,
                     ),
@@ -355,7 +355,7 @@ class AdminOnboardingDetailView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '03 // Tax Declaration',
+          title: '03. Tax Declaration',
           trailing: 'ATO-TFN',
           accent: t.lime,
         ),
@@ -412,7 +412,7 @@ class AdminOnboardingDetailView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '04 // Uploaded Documents',
+          title: '04. Uploaded Documents',
           trailing: '$verifiedCount/${docs.length} VERIFIED',
           accent: t.lime,
         ),
@@ -933,7 +933,7 @@ class AdminOnboardingDetailView extends ConsumerWidget {
         : (cleanAcc.length > 4
               ? '•••• ${cleanAcc.substring(cleanAcc.length - 4)}'
               : cleanAcc);
-    return '${cleanBsb ?? '—'} // $maskedAcc';
+    return '${cleanBsb ?? '—'} · $maskedAcc';
   }
 
   String _maskTfn(String? tfn) {

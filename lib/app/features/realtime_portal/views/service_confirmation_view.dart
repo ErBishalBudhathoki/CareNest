@@ -206,7 +206,7 @@ class _ServiceConfirmationViewState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PortalSectionBar(
-          title: '01 // Service Checklist',
+          title: '01. Service Checklist',
           trailing: serviceName.toUpperCase(),
           accent: t.lime,
         ),
@@ -293,7 +293,7 @@ class _ServiceConfirmationViewState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PortalSectionBar(
-          title: '02 // Rate Your Experience',
+          title: '02. Rate Your Experience',
           trailing: 'WORKER',
           accent: t.orange,
         ),
@@ -400,7 +400,7 @@ class _ServiceConfirmationViewState
           children: [
             Expanded(
               child: PortalSectionBar(
-                title: '03 // Digital Signature',
+                title: '03. Digital Signature',
                 accent: t.lime,
               ),
             ),
@@ -460,7 +460,7 @@ class _ServiceConfirmationViewState
                   ),
                 ),
                 child: Text(
-                  'X // PARTICIPANT SIGN-OFF',
+                  'X · PARTICIPANT SIGN-OFF',
                   style: TerminalTheme.mono(
                     size: 9,
                     weight: FontWeight.w700,

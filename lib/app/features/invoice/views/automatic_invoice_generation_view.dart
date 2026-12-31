@@ -206,7 +206,7 @@ class _AutomaticInvoiceGenerationViewState
             child: Align(
               alignment: Alignment.center,
               child: Text(
-                'BATCH // RUN',
+                'BATCH · RUN',
                 style: t.mono(
                   size: 10,
                   weight: FontWeight.w800,
@@ -283,7 +283,7 @@ class _AutomaticInvoiceGenerationViewState
           ? '$days-DAY RANGE'
           : 'NDIS CYCLE ${_cycleNumberFor(start)}';
       readoutText =
-          '${_formatShortDayMonth(start)} – ${_formatCycleDate(end)} // $suffix';
+          '${_formatShortDayMonth(start)} – ${_formatCycleDate(end)} · $suffix';
     } else {
       readoutText = l10n.noPeriodSelectedText.toUpperCase();
     }
@@ -708,7 +708,7 @@ class _AutomaticInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '01 // RUN SCOPE',
+          title: '01. RUN SCOPE',
           trailing: showEmployees && showClients ? 'EMP + CLT' : (showEmployees ? 'EMPLOYEES' : 'CLIENTS'),
           accent: t.lime,
         ),
@@ -988,7 +988,7 @@ class _AutomaticInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '02 // ${l10n.generationCompleteTitle}',
+          title: '02. ${l10n.generationCompleteTitle}',
           trailing: '${state.generatedPdfPaths.length} PDFS',
           subtitle: l10n.generationCompleteDesc,
           accent: t.lime,

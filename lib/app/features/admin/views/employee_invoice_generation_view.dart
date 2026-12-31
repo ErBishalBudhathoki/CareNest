@@ -891,7 +891,7 @@ class _EmployeeInvoiceGenerationViewState
         : t.orange;
 
     return TerminalContextBanner(
-      label: 'SUPPORT WORKER // BILLING',
+      label: 'SUPPORT WORKER · BILLING',
       title: title,
       subtitle: widget.organizationName?.isNotEmpty == true
           ? widget.organizationName
@@ -938,7 +938,7 @@ class _EmployeeInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '01 // SELECT WORKERS',
+          title: '01. SELECT WORKERS',
           trailing: '${_employees.length} STAFF',
           accent: t.lime,
         ),
@@ -946,7 +946,7 @@ class _EmployeeInvoiceGenerationViewState
         _buildEmployeesList(),
         const SizedBox(height: 16),
         TerminalSectionBar(
-          title: '02 // WORKER CONFIG',
+          title: '02. WORKER CONFIG',
           trailing: '${selected.length} SELECTED',
           accent: selected.isEmpty ? t.line : t.cobalt,
         ),
@@ -969,7 +969,7 @@ class _EmployeeInvoiceGenerationViewState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TerminalSectionBar(
-          title: '03 // INVOICE OPTIONS',
+          title: '03. INVOICE OPTIONS',
           trailing: 'NDIS LINE ITEMS',
           accent: t.lime,
         ),
@@ -977,7 +977,7 @@ class _EmployeeInvoiceGenerationViewState
         _buildOptionsPanel(),
         const SizedBox(height: 16),
         TerminalSectionBar(
-          title: '04 // BANK DETAILS',
+          title: '04. BANK DETAILS',
           trailing: 'WORKER PAYOUT',
           subtitle: 'Admin bank details will not be used.',
           accent: t.cobalt,
@@ -995,7 +995,7 @@ class _EmployeeInvoiceGenerationViewState
         if (_generatedResults.isNotEmpty) ...[
           const SizedBox(height: 16),
           TerminalSectionBar(
-            title: '05 // GENERATED PDFS',
+            title: '05. GENERATED PDFS',
             trailing: '${_generatedResults.length} FILES',
             accent: t.lime,
           ),

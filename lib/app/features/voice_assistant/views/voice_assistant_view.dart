@@ -362,7 +362,6 @@ class _VoiceAssistantViewState extends ConsumerState<_VoiceAssistantViewBody> {
       backgroundColor: t.bg,
       appBar: const TerminalAppBar(
         title: 'Voice Assistant',
-        subtitle: 'NDIS // AUDIO',
       ),
       body: Column(
         children: [
@@ -414,8 +413,8 @@ class _VoiceAssistantViewState extends ConsumerState<_VoiceAssistantViewBody> {
     final isListening = _speechToText.isListening;
     final accent = isListening ? t.orange : (_speechEnabled ? t.lime : t.muted);
     final statusLabel = isListening
-        ? 'LISTENING // ACTIVE'
-        : (_speechEnabled ? 'VOICE // STANDBY' : 'VOICE // OFFLINE');
+        ? 'LISTENING · ACTIVE'
+        : (_speechEnabled ? 'VOICE · STANDBY' : 'VOICE · OFFLINE');
 
     return TerminalContextBanner(
       label: statusLabel,
@@ -442,7 +441,7 @@ class _VoiceAssistantViewState extends ConsumerState<_VoiceAssistantViewBody> {
             children: [
               Expanded(
                 child: Text(
-                  'AUDIO_STREAM // VOICE INPUT',
+                  'AUDIO_STREAM · VOICE INPUT',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,

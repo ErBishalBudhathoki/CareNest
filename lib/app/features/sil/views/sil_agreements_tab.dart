@@ -193,7 +193,7 @@ class _SilAgreementsTabState extends ConsumerState<SilAgreementsTab> {
               children: [
                 Expanded(
                   child: Text(
-                    'SERVICE AGREEMENTS // ${state.agreements.length.toString().padLeft(2, '0')} SHOWN',
+                    'SERVICE AGREEMENTS · ${state.agreements.length.toString().padLeft(2, '0')} SHOWN',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t

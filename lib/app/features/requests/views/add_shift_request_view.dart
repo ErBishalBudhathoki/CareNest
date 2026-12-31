@@ -314,7 +314,7 @@ class _AddShiftRequestViewState extends ConsumerState<_AddShiftRequestBody> {
                         ),
                       ),
                       Text(
-                        'NDIS // SHIFT',
+                        'SHIFT',
                         style: t.mono(
                           size: 9,
                           weight: FontWeight.w700,
@@ -346,7 +346,7 @@ class _AddShiftRequestViewState extends ConsumerState<_AddShiftRequestBody> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TerminalSectionBar(
-                          title: '01 // SHIFT WINDOW',
+                          title: '01. SHIFT WINDOW',
                           trailing: 'REQUIRED',
                           accent: t.lime,
                         ),
@@ -531,7 +531,7 @@ class _AddShiftRequestViewState extends ConsumerState<_AddShiftRequestBody> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TerminalSectionBar(
-                          title: '02 // ${l10n.jobLabel}',
+                          title: '02. ${l10n.jobLabel}',
                           trailing: 'REQUIRED',
                           accent: t.cobalt,
                         ),
@@ -616,7 +616,7 @@ class _AddShiftRequestViewState extends ConsumerState<_AddShiftRequestBody> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TerminalSectionBar(
-                          title: '03 // NOTES',
+                          title: '03. NOTES',
                           trailing: 'OPTIONAL',
                           accent: t.muted,
                         ),

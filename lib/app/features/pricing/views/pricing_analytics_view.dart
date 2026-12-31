@@ -217,7 +217,7 @@ class _PricingAnalyticsViewState extends ConsumerState<PricingAnalyticsView> {
                   border: Border.all(color: t.line, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // 25-26',
+                  'NDIS 25-26',
                   maxLines: 1,
                   softWrap: false,
                   style: t.mono(
@@ -474,7 +474,7 @@ class _PricingAnalyticsViewState extends ConsumerState<PricingAnalyticsView> {
             children: [
               Expanded(
                 child: Text(
-                  '01 // CAP VS APPLIED RATE',
+                  '01. CAP VS APPLIED RATE',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(
@@ -626,7 +626,7 @@ class _PricingAnalyticsViewState extends ConsumerState<PricingAnalyticsView> {
           children: [
             Expanded(
               child: Text(
-                '02 // TOP VARIANCE ITEMS',
+                '02. TOP VARIANCE ITEMS',
                 style: t.mono(
                   size: 11,
                   weight: FontWeight.w800,
@@ -808,7 +808,7 @@ class _PricingAnalyticsViewState extends ConsumerState<PricingAnalyticsView> {
             children: [
               Expanded(
                 child: Text(
-                  '03 // ${l10n.revenueBreakdown.toUpperCase()}',
+                  '03. ${l10n.revenueBreakdown.toUpperCase()}',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,

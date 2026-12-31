@@ -448,7 +448,7 @@ class _HolidayListViewState extends ConsumerState<HolidayListView> {
                 children: [
                   Expanded(
                     child: Text(
-                      'HOLIDAY SCHEDULE // $yearLabel',
+                      'HOLIDAY SCHEDULE · $yearLabel',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.mono(

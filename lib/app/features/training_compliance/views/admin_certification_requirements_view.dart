@@ -56,7 +56,6 @@ class _AdminCertificationRequirementsViewState
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: 'Certification Requirements',
-              subtitle: 'NDIS // ADMIN',
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
@@ -97,7 +96,7 @@ class _AdminCertificationRequirementsViewState
                             ),
                           ),
                           Text(
-                            'NDIS // ADMIN',
+                            'ADMIN',
                             style: t.mono(
                               size: 10,
                               weight: FontWeight.w700,

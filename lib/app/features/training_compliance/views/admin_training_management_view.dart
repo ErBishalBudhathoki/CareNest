@@ -66,7 +66,6 @@ class _AdminTrainingManagementViewState
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: l10n.manageTrainingTitle,
-              subtitle: 'NDIS // TRAINING',
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10),

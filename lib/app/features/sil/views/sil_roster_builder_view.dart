@@ -476,7 +476,7 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
                     ),
                   ),
                   child: Text(
-                    'NDIS // SIL',
+                    'SIL',
                     style: t.mono(
                       size: 9.5,
                       weight: FontWeight.w800,
@@ -801,7 +801,7 @@ class _SILRosterBuilderViewState extends ConsumerState<SILRosterBuilderView> {
               Text(
                 vacantCount > 0
                     ? '$vacantCount VACANT'
-                    : '${dayHours.toStringAsFixed(1)} HRS // ${dayEntries.length} SHIFT${dayEntries.length == 1 ? '' : 'S'}',
+                    : '${dayHours.toStringAsFixed(1)} HRS · ${dayEntries.length} SHIFT${dayEntries.length == 1 ? '' : 'S'}',
                 style: t
                     .mono(
                       size: 10,

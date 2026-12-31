@@ -108,7 +108,7 @@ class _OnboardingAppPersonalizationState
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'WORKSPACE SETUP // 02 OF 03',
+                          'WORKSPACE SETUP · 02 OF 03',
                           style: t.mono(
                             size: 11,
                             weight: FontWeight.w700,

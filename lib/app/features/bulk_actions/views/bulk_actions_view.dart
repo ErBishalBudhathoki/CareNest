@@ -91,7 +91,7 @@ class _BulkActionsViewState extends ConsumerState<BulkActionsView>
                         border: Border.all(color: t.onPrimary, width: 1.5),
                       ),
                       child: Text(
-                        'NDIS // OPS',
+                        'OPS',
                         style: t.mono(
                           size: 9.5,
                           weight: FontWeight.w800,

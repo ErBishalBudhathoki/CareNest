@@ -388,7 +388,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'BILLING PERIOD // TAP TO EDIT',
+                    'BILLING PERIOD · TAP TO EDIT',
                     style: TerminalTheme.mono(
                       size: 9,
                       weight: FontWeight.w700,
@@ -632,7 +632,7 @@ class _ClientInvoiceRunViewState extends ConsumerState<ClientInvoiceRunView> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${invoice.clientEmail} // ${invoice.kind == 'sil' ? 'SIL' : 'NDIS'}',
+                            '${invoice.clientEmail} · ${invoice.kind == 'sil' ? 'SIL' : 'NDIS'}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TerminalTheme.mono(

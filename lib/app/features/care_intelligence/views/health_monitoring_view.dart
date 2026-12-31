@@ -58,7 +58,7 @@ class _HealthMonitoringViewState extends ConsumerState<HealthMonitoringView> {
                     border: Border.all(color: t.onPrimary, width: 1.5),
                   ),
                   child: Text(
-                    'NDIS // VITALS',
+                    'VITALS',
                     style: t.mono(
                       size: 10,
                       weight: FontWeight.w800,

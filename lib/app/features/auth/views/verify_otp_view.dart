@@ -192,7 +192,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
             children: [
               Expanded(
                 child: Text(
-                  'OTP // 6-DIGIT VERIFICATION',
+                  'OTP · 6-DIGIT VERIFICATION',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(
@@ -437,7 +437,7 @@ class _VerifyOTPViewState extends ConsumerState<VerifyOTPView> {
         children: [
           Expanded(
             child: Text(
-              'NDIS-AUTH // TLS 1.3',
+              'NDIS-AUTH · TLS 1.3',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(

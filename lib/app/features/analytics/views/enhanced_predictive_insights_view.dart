@@ -93,7 +93,7 @@ class _EnhancedPredictiveInsightsViewState
                   child: Column(
                     children: [
                       TerminalContextBanner(
-                        label: 'MODEL // ACTIVE',
+                        label: 'ACTIVE',
                         title: 'NDIS TELEMETRY ENGINE',
                         trailingTag: '$totalSignals SIGNALS',
                         accent: t.lime,

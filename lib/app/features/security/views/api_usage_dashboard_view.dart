@@ -512,7 +512,6 @@ class _ApiUsageDashboardViewState
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: l10n.apiSecurity,
-        subtitle: 'NDIS // API',
         centerTitle: false,
         actions: [
           IconButton(
@@ -730,8 +729,8 @@ class _ApiUsageDashboardViewState
               ),
               TerminalStatusChip(
                 label: _liveEvents.isNotEmpty
-                    ? 'LIVE // ${_liveEvents.length}'
-                    : 'LIVE // 24H',
+                    ? 'LIVE · ${_liveEvents.length}'
+                    : 'LIVE · 24H',
                 color: t.lime,
                 showLed: true,
                 fontSize: 9,

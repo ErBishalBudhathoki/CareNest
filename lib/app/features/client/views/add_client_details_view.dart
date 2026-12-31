@@ -92,7 +92,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
                   border: Border.all(color: t.line, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // NEW',
+                  'NEW',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
@@ -173,7 +173,7 @@ class _AddClientDetailsState extends ConsumerState<AddClientDetails> {
               children: [
                 Expanded(
                   child: Text(
-                    '$index // ${title.toUpperCase()}',
+                    '$index · ${title.toUpperCase()}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.mono(

@@ -53,7 +53,6 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: l10n.workerDashboardTitle,
-              subtitle: 'LEGACY // V1',
               actions: [
                 IconButton(
                   tooltip: 'Scan Invoice',
@@ -126,7 +125,7 @@ class DeprecatedWorkerDashboardView extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TerminalContextBanner(
-                      label: 'WORKER PORTAL // LEGACY V1',
+                      label: 'WORKER PORTAL · LEGACY V1',
                       title: l10n.workerDashboardTitle,
                       subtitle:
                           'Shift telemetry, assigned history, and quick expense capture.',

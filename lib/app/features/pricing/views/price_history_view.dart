@@ -265,7 +265,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView>
             child: Padding(
               padding: const EdgeInsets.only(right: 14),
               child: Text(
-                'AUDIT // LOG',
+                'AUDIT · LOG',
                 maxLines: 1,
                 softWrap: false,
                 style: t

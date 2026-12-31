@@ -144,7 +144,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                       border: Border.all(color: t.onPrimary, width: 1),
                     ),
                     child: Text(
-                      'NDIS // V4.2',
+                      'NDIS',
                       style: t.mono(
                         size: 9.5,
                         weight: FontWeight.w800,
@@ -247,7 +247,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
             children: [
               Expanded(
                 child: Text(
-                  'SYS.REG // STEP 01-03',
+                  'SYS.REG · STEP 01-03',
                   style: t.mono(
                     size: 10,
                     weight: FontWeight.w800,
@@ -326,7 +326,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
         Row(
           children: [
             Text(
-              '$number //',
+              '$number · ',
               style: t.mono(
                 size: 10.5,
                 weight: FontWeight.w800,
@@ -539,7 +539,7 @@ class _SignUpViewState extends ConsumerState<SignUpView>
                     t: t,
                     signupViewModel: signupViewModel,
                     value: 'admin',
-                    levelTag: isAdmin ? 'LVL 09 // ACTIVE' : 'LVL 09',
+                    levelTag: isAdmin ? 'LVL 09 · ACTIVE' : 'LVL 09',
                     title: l10n.administrator,
                     subtitle: l10n.administratorDesc,
                   ),

@@ -79,7 +79,6 @@ class _MedicationManagementViewState
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: 'MEDICATION MGMT',
-              subtitle: 'NDIS // MAR',
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
@@ -96,7 +95,7 @@ class _MedicationManagementViewState
                         ),
                       ),
                       child: Text(
-                        'NDIS // MAR',
+                        'MEDS',
                         style: t.mono(
                           size: 9.5,
                           weight: FontWeight.w800,
@@ -622,7 +621,7 @@ class _MedicationManagementViewState
           if (state.compliance != null) ...[
             const SizedBox(height: 10),
             Text(
-              'PERIOD // ${state.compliance!.period.toUpperCase()}',
+              'PERIOD · ${state.compliance!.period.toUpperCase()}',
               style: t.mono(
                 size: 10,
                 weight: FontWeight.w600,
@@ -743,7 +742,7 @@ class _MedicationManagementViewState
           ),
           const SizedBox(height: 6),
           Text(
-            'REC // ${interaction.recommendation}',
+            'REC · ${interaction.recommendation}',
             style: t.mono(
               size: 10,
               weight: FontWeight.w600,

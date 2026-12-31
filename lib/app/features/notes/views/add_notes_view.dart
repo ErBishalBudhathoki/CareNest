@@ -133,7 +133,6 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: 'Add Notes',
-        subtitle: 'NDIS // LOG',
         onBack: () => Navigator.pop(context),
         actions: [
           if (!isStructured)
@@ -197,7 +196,7 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
                           children: [
                             Expanded(
                               child: Text(
-                                '01 // OBSERVATIONS',
+                                '01. OBSERVATIONS',
                                 style: t.mono(
                                   size: 11,
                                   weight: FontWeight.w800,
@@ -267,7 +266,7 @@ class _AddNotesViewState extends ConsumerState<_AddNotesViewBody> {
                         children: [
                           Expanded(
                             child: Text(
-                              '02 // VOICE DICTATION',
+                              '02. VOICE DICTATION',
                               style: t.mono(
                                 size: 10.5,
                                 weight: FontWeight.w800,

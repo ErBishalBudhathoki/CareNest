@@ -372,7 +372,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                 border: Border.all(color: t.line, width: 1.5),
               ),
               child: Text(
-                'NDIS // PRICE',
+                'PRICING',
                 style: t.mono(
                   size: 9.5,
                   weight: FontWeight.w800,
@@ -618,7 +618,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
             children: [
               Expanded(
                 child: Text(
-                  '01 // SCOPE SELECTOR',
+                  '01. SCOPE SELECTOR',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,
@@ -761,7 +761,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
             children: [
               Expanded(
                 child: Text(
-                  '02 // RATE ADJUSTMENT',
+                  '02. RATE ADJUSTMENT',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,
@@ -972,7 +972,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
             children: [
               Expanded(
                 child: Text(
-                  '03 // AFFECTED ITEMS PREVIEW',
+                  '03. AFFECTED ITEMS PREVIEW',
                   style: t.mono(
                     size: 11,
                     weight: FontWeight.w800,
@@ -1197,7 +1197,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '01 // ${l10n.importDataTitle.toUpperCase()}',
+                '01. ${l10n.importDataTitle.toUpperCase()}',
                 style: t.mono(
                   size: 11,
                   weight: FontWeight.w800,
@@ -1278,7 +1278,7 @@ class _BulkOperationsViewState extends ConsumerState<BulkOperationsView>
                 children: [
                   Expanded(
                     child: Text(
-                      '01 // ${l10n.exportDataTitle.toUpperCase()}',
+                      '01. ${l10n.exportDataTitle.toUpperCase()}',
                       style: t.mono(
                         size: 11,
                         weight: FontWeight.w800,

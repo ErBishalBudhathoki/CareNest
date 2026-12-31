@@ -964,7 +964,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'SCHADS // 25-26',
+                  'SCHADS · 25-26',
                   maxLines: 1,
                   softWrap: false,
                   style: t
@@ -1252,7 +1252,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
           children: [
             Expanded(
               child: Text(
-                '01 // RATE CLASSIFICATION',
+                '01. RATE CLASSIFICATION',
                 style: t.mono(
                   size: 11,
                   weight: FontWeight.w700,
@@ -1493,7 +1493,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
           children: [
             Expanded(
               child: Text(
-                '02 // PENALTY RATES',
+                '02. PENALTY RATES',
                 style: t.mono(
                   size: 11,
                   weight: FontWeight.w700,
@@ -1604,7 +1604,7 @@ class _EmployeePayRateViewState extends ConsumerState<EmployeePayRateView> {
           children: [
             Expanded(
               child: Text(
-                '03 // ACTIVE ALLOWANCES',
+                '03. ACTIVE ALLOWANCES',
                 style: t.mono(
                   size: 11,
                   weight: FontWeight.w700,

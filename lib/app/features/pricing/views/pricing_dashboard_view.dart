@@ -53,7 +53,7 @@ class _PricingDashboardViewState extends ConsumerState<PricingDashboardView> {
     final dt = (latest ?? DateTime.now()).toLocal();
     final hh = dt.hour.toString().padLeft(2, '0');
     final mm = dt.minute.toString().padLeft(2, '0');
-    return 'SYNC // $hh:$mm';
+    return 'SYNC · $hh:$mm';
   }
 
   void _navigateTo(String route) {
@@ -175,7 +175,7 @@ class _PricingDashboardViewState extends ConsumerState<PricingDashboardView> {
                 border: Border.all(color: t.line, width: 1.5),
               ),
               child: Text(
-                'NDIS // 25-26',
+                'NDIS 25-26',
                 maxLines: 1,
                 softWrap: false,
                 style: t.mono(
@@ -510,7 +510,7 @@ class _PricingDashboardViewState extends ConsumerState<PricingDashboardView> {
           children: [
             Expanded(
               child: Text(
-                '01 // PRICING MODULES',
+                '01. PRICING MODULES',
                 style: t.mono(
                   size: 11,
                   weight: FontWeight.w800,
@@ -616,7 +616,7 @@ class _PricingDashboardViewState extends ConsumerState<PricingDashboardView> {
           children: [
             Expanded(
               child: Text(
-                '02 // RECENT OVERRIDES',
+                '02. RECENT OVERRIDES',
                 style: t.mono(
                   size: 11,
                   weight: FontWeight.w800,

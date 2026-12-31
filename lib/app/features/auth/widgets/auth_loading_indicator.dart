@@ -137,7 +137,7 @@ class _AuthLoadingIndicatorState extends State<AuthLoadingIndicator>
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'AUTH // VERIFYING',
+                              'AUTH · VERIFYING',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: t.mono(

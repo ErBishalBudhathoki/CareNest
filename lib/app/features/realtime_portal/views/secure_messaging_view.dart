@@ -614,7 +614,7 @@ class _SecureMessagingViewState extends ConsumerState<SecureMessagingView> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'SECURE COMMS // TELEMETRY',
+              'SECURE COMMS · TELEMETRY',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(

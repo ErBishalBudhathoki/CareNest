@@ -131,7 +131,7 @@ class _AdminPayrollExportViewBodyState
                   border: Border.all(color: t.onPrimary, width: 1),
                 ),
                 child: Text(
-                  'NDIS // SCHADS',
+                  'SCHADS',
                   style: t.mono(
                     size: 9.5,
                     weight: FontWeight.w800,
@@ -160,7 +160,7 @@ class _AdminPayrollExportViewBodyState
                   children: [
                     TerminalContextBanner(
                       label:
-                          'PAY PERIOD // ${DateFormat('dd MMM', locale).format(_startDate)} – ${DateFormat('dd MMM yyyy', locale).format(_endDate)}',
+                          'PAY PERIOD · ${DateFormat('dd MMM', locale).format(_startDate)} – ${DateFormat('dd MMM yyyy', locale).format(_endDate)}',
                       title: '${_frequency.toUpperCase()} · SCHADS AWARD',
                       subtitle:
                           'Pay date ${DateFormat('dd MMM yyyy', locale).format(_payDate)} · Includes penalties, allowances, PAYG, super, leave, YTD and anomalies.',
@@ -244,7 +244,7 @@ class _AdminPayrollExportViewBodyState
                     ),
                     const SizedBox(height: 18),
                     const TerminalSectionBar(
-                      title: '01 // Pay frequency',
+                      title: '01. Pay frequency',
                       trailing: 'SELECT 1',
                     ),
                     const SizedBox(height: 10),
@@ -258,7 +258,7 @@ class _AdminPayrollExportViewBodyState
                     ),
                     const SizedBox(height: 18),
                     const TerminalSectionBar(
-                      title: '02 // Export format',
+                      title: '02. Export format',
                       trailing: 'SELECT 1',
                     ),
                     const SizedBox(height: 10),
@@ -326,7 +326,7 @@ class _AdminPayrollExportViewBodyState
                       children: [
                         Expanded(
                           child: TerminalSectionBar(
-                            title: '03 // Generated payroll',
+                            title: '03. Generated payroll',
                             trailing: '${state.exports.length} FILES',
                           ),
                         ),

@@ -196,7 +196,7 @@ class _AdvancedPayrollDashboardState
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: 'ADVANCED PAYROLL',
-        subtitle: 'PAYROLL ENGINE // $_selectedPeriod',
+        subtitle: 'PAYROLL ENGINE · $_selectedPeriod',
         actions: [
           IconButton(
             icon: Icon(Icons.refresh_rounded, color: t.onPrimary, size: 22),
@@ -371,7 +371,7 @@ class _AdvancedPayrollDashboardState
     final synced = summary != null;
 
     return TerminalContextBanner(
-      label: 'PAY RUN // $_selectedPeriod',
+      label: 'PAY RUN · $_selectedPeriod',
       title: 'NDIS SCHADS AWARD',
       subtitle: synced
           ? '${summary.totalEmployees} employee(s) active in current cycle.'
@@ -770,7 +770,7 @@ class _AdvancedPayrollDashboardState
                       ),
                     ),
                     Text(
-                      'PERIOD // ${calculation.period}',
+                      'PERIOD · ${calculation.period}',
                       style: t.mono(
                         size: 10,
                         weight: FontWeight.w600,

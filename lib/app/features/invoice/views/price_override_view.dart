@@ -728,7 +728,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
                   border: Border.all(color: t.onPrimary, width: 1.5),
                 ),
                 child: Text(
-                  'NDIS // RATE',
+                  'RATES',
                   style: t.mono(
                     size: 9.5,
                     weight: FontWeight.w800,
@@ -1113,7 +1113,7 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
               t: t,
               l10n: l10n,
               id: id,
-              indexLabel: '01 // CLIENT OVERRIDE',
+              indexLabel: '01. CLIENT OVERRIDE',
               entityLabel: 'PARTICIPANT',
               entityValue: clientName,
               active: isClientActive,
@@ -1137,8 +1137,8 @@ class _PriceOverrideViewState extends ConsumerState<PriceOverrideView> {
             l10n: l10n,
             id: id,
             indexLabel: widget.clientId.isNotEmpty
-                ? '02 // ORGANISATION OVERRIDE'
-                : '01 // ORGANISATION OVERRIDE',
+                ? '02. ORGANISATION OVERRIDE'
+                : '01. ORGANISATION OVERRIDE',
             entityLabel: 'PROVIDER',
             entityValue: 'Organisation Default',
             active: widget.clientId.isEmpty ? true : !isClientActive,

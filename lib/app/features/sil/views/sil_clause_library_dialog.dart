@@ -674,7 +674,7 @@ class _SilClauseInsertDialogState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'SIL // ${activeItems.length.toString().padLeft(2, '0')} ACTIVE TEMPLATES',
+              'SIL · ${activeItems.length.toString().padLeft(2, '0')} ACTIVE TEMPLATES',
               style: t
                   .mono(
                     size: 10,

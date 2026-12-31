@@ -112,7 +112,6 @@ class _IncidentManagementViewState
             backgroundColor: t.bg,
             appBar: TerminalAppBar(
               title: 'INCIDENT MANAGEMENT',
-              subtitle: 'NDIS // SAFETY',
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
@@ -422,7 +421,7 @@ class _IncidentManagementViewState
           if (patterns != null && patterns.preventiveActions.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'ACTION // ${patterns.preventiveActions.first}',
+              'ACTION · ${patterns.preventiveActions.first}',
               style: t.mono(
                 size: 10,
                 weight: FontWeight.w600,

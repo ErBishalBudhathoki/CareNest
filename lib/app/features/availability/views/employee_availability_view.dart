@@ -268,8 +268,8 @@ class _EmployeeAvailabilityViewState
               : 'Employee Availability');
     final title = _isSelf ? 'MY AVAILABILITY' : 'AVAILABILITY';
     final subtitle = _isSelf
-        ? 'SUPPORT WORKER // WEEKLY ROSTER'
-        : 'ADMIN OVERRIDE // WEEKLY ROSTER';
+        ? 'SUPPORT WORKER · WEEKLY ROSTER'
+        : 'ADMIN OVERRIDE · WEEKLY ROSTER';
 
     return Scaffold(
       backgroundColor: t.bg,
@@ -858,7 +858,7 @@ class _AdminAvailabilityListViewState
       backgroundColor: t.bg,
       appBar: TerminalAppBar(
         title: 'EMPLOYEE AVAILABILITY',
-        subtitle: 'ADMIN // ROSTER OVERRIDE',
+        subtitle: 'ADMIN · ROSTER OVERRIDE',
         centerTitle: false,
         onBack: () => Navigator.pop(context),
       ),
@@ -885,7 +885,7 @@ class _AdminAvailabilityListViewState
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
               children: [
                 TerminalContextBanner(
-                  label: 'TEAM ROSTER // AVAILABILITY',
+                  label: 'TEAM ROSTER · AVAILABILITY',
                   title: 'Employee Availability',
                   subtitle: 'View or override an employee\'s availability.',
                   accent: t.lime,

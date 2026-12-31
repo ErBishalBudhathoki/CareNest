@@ -772,7 +772,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
               return BauhausDialog(
                 tone: BauhausDialogTone.primary,
                 icon: Icons.attach_money,
-                title: const Text('PRICE OVERRIDE // CLIENT & ORG'),
+                title: const Text('PRICE OVERRIDE · CLIENT & ORG'),
                 contentPadding: EdgeInsets.zero,
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -1035,7 +1035,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TerminalSectionBar(
-          title: '01 // PARTICIPANT & WORKER',
+          title: '01. PARTICIPANT & WORKER',
           trailing: 'REQUIRED',
           accent: t.lime,
         ),
@@ -1089,7 +1089,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TerminalSectionBar(
-          title: '02 // SHIFT WINDOW',
+          title: '02. SHIFT WINDOW',
           trailing: _resolvedUserState,
           accent: t.cobalt,
         ),
@@ -1399,7 +1399,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TerminalSectionBar(
-          title: '03 // NDIS SUPPORT ITEM',
+          title: '03. NDIS SUPPORT ITEM',
           trailing: 'PRICE GUIDE',
           accent: t.lime,
         ),
@@ -1851,7 +1851,7 @@ class _TimeAndDatePickerState extends ConsumerState<ScheduleAssignment> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TerminalSectionBar(
-          title: '04 // ${l10n.addedSchedules.toUpperCase()}',
+          title: '04. ${l10n.addedSchedules.toUpperCase()}',
           trailing:
               '${dateList.length} ${dateList.length == 1 ? 'SHIFT' : 'SHIFTS'}',
           accent: t.orange,
