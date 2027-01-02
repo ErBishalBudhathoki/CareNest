@@ -95,11 +95,9 @@ void main() {
     if (!adminFound) {
       // fallback: call the same provider handler the button triggers
       print('STATE|tap did not navigate; running vm.login programmatically');
-      final loginConsumerState =
-          tester.state(find.byType(LoginView)) as ConsumerState<LoginView>;
-      final ref = loginConsumerState.ref;
-      final loginVm = ref.read(loginViewModelProvider.notifier);
       final loginCtx = tester.element(find.byType(LoginView));
+      final container = ProviderScope.containerOf(loginCtx);
+      final loginVm = container.read(loginViewModelProvider.notifier);
       await loginVm.login(loginCtx);
       await pumpFor(tester, 20);
       adminFound = await waitFor(
