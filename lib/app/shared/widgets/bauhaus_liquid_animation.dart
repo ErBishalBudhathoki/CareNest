@@ -123,73 +123,67 @@ class _BauhausLiquidPainter extends CustomPainter {
     // We'll give it a slightly different phase or speed to distinguish it.
     // Or just replicate the stacking logic by drawing two paths with offsets.
 
-    // Wave 1 Param
-    final pathBack = _createWavePath(
+    // Wave 1 (Back)
+    final backPoints = _createWavePoints(
       size,
       waveWidth,
       waveHeight,
       waveSpeed,
       yOffset + 5, // Reduced offset to keep waves closer together
     );
-    canvas.drawPath(pathBack, paintFillBack);
-    canvas.drawPath(pathBack, paintStroke);
+    canvas.drawPath(_createFillPath(size, backPoints), paintFillBack);
+    canvas.drawPath(_createStrokePath(backPoints), paintStroke);
 
-    // Wave 2 Param (Front)
-    // We shift the phase or speed slightly to make them independent
-    final pathFront = _createWavePath(
+    // Wave 2 (Front)
+    final frontPoints = _createWavePoints(
       size,
       waveWidth,
       waveHeight,
       waveSpeed + 1.5, // Phase shift
       yOffset,
     );
-    canvas.drawPath(pathFront, paintFillFront);
-    canvas.drawPath(pathFront, paintStroke);
+    canvas.drawPath(_createFillPath(size, frontPoints), paintFillFront);
+    canvas.drawPath(_createStrokePath(frontPoints), paintStroke);
   }
 
-  Path _createWavePath(
+  List<Offset> _createWavePoints(
     Size size,
     double waveWidth,
     double waveHeight,
     double waveSpeed,
     double verticalShift,
   ) {
-    final path = Path();
-    // We want the wave to be at the TOP of the path, filling down to bottom.
-    // Wait, original ClipperWidget filled:
-    // path.addPolygon(points) ... lineTo(width, height) ... lineTo(0, height) ... close
-    // Points were: (i, combinedWave * waveHeight + yOffset)
-    // So y=0 is top. As y increases, we go down.
-    // If yOffset is small (30), the wave is near the top of the container.
-
-    // We need to generate points exactly like the loop.
     final List<Offset> points = [];
     for (double i = 0; i <= size.width; i += 2) {
-      // Primary sine
-      double primary = math.sin((i * waveWidth) + waveSpeed);
-      // Secondary sine
-      double secondary =
+      final double primary = math.sin((i * waveWidth) + waveSpeed);
+      final double secondary =
           math.sin((i * waveWidth * 1.3) + (waveSpeed * 0.7)) * 0.3;
-      double combined = primary + secondary;
-
-      points.add(Offset(i, combined * waveHeight + verticalShift));
+      points.add(Offset(i, (primary + secondary) * waveHeight + verticalShift));
     }
 
-    // Ensure the final point at exactly size.width is added to close the gap
-    // Recalculate for size.width to match the wave function perfectly
-    double i = size.width;
-    double primary = math.sin((i * waveWidth) + waveSpeed);
-    double secondary =
-        math.sin((i * waveWidth * 1.3) + (waveSpeed * 0.7)) * 0.3;
-    double combined = primary + secondary;
-    points.add(Offset(i, combined * waveHeight + verticalShift));
+    // Ensure the final point at exactly size.width is added to close the gap.
+    final double endX = size.width;
+    final double primary = math.sin((endX * waveWidth) + waveSpeed);
+    final double secondary =
+        math.sin((endX * waveWidth * 1.3) + (waveSpeed * 0.7)) * 0.3;
+    points.add(
+      Offset(endX, (primary + secondary) * waveHeight + verticalShift),
+    );
+    return points;
+  }
 
-    path.addPolygon(points, false);
-    path.lineTo(size.width, 0); // Top Right
-    path.lineTo(0, 0); // Top Left
-    path.close();
+  Path _createFillPath(Size size, List<Offset> points) {
+    return Path()
+      ..addPolygon(points, false)
+      ..lineTo(size.width, 0)
+      ..lineTo(0, 0)
+      ..close();
+  }
 
-    return path;
+  /// Strokes only the open bottom wave contour so no dark border hugs the
+  /// top, left, or right screen edges behind the system status bar.
+  Path _createStrokePath(List<Offset> points) {
+    return Path()..addPolygon(points, false);
   }
 
   @override
